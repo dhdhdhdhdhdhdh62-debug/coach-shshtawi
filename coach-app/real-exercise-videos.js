@@ -268,7 +268,7 @@ window.CSH_REAL_VIDEOS=
   },
   "62": {
     "name": "Seated Cable Row (Close Grip)",
-    "url": "https://ymove.app/api/free/a695c691-cf4f-4d93-92e4-b832c08de504?type=video",
+    "url": "https://ymove.app/api/free/77976f52-b13a-4fd0-addf-f4404e3a8e95?type=video",
     "credit": "Your Move"
   },
   "63": {
