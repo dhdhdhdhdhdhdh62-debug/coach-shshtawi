@@ -889,10 +889,18 @@ window.CSH_REAL_VIDEOS=
     "name": "Hack Squat Machine",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/machine-hack-squat.mp4"
   },
+  "231": {
+    "name": "Pendulum Squat",
+    "url": "https://www.youtube.com/watch?v=BdcZWDiIwXA"
+  },
   "233": {
     "name": "Leg Extension",
     "url": "https://ymove.app/api/free/af0c3d19-5ee2-4a19-8688-f8504bb33e3c?type=video",
     "credit": "Your Move"
+  },
+  "235": {
+    "name": "Walking Lunge",
+    "url": "https://runrehab.pro/assets/exercises/knee-walking-lunge.mp4"
   },
   "236": {
     "name": "How To Reverse Lunge",
@@ -908,12 +916,20 @@ window.CSH_REAL_VIDEOS=
     "url": "https://www.youtube.com/watch?v=nYe_6hy7ebE",
     "credit": "Corebound Fitness"
   },
+  "238": {
+    "name": "Dumbbell Step-Up",
+    "url": "https://www.youtube.com/watch?v=HTb_NqqvoYY"
+  },
   "239": {
     "name": "Bodyweight Squat | Exercise Demo",
     "type": "youtube",
     "videoId": "vm1iZ16jJ3k",
     "url": "https://www.youtube.com/watch?v=vm1iZ16jJ3k",
     "credit": "JayTaylor"
+  },
+  "246": {
+    "name": "Box Jump",
+    "url": "https://www.youtube.com/watch?v=NBY9-kTuHEk"
   },
   "248": {
     "name": "Kettlebell Romanian Deadlift (variation)",
@@ -947,9 +963,25 @@ window.CSH_REAL_VIDEOS=
     "name": "Nordic Hamstring Curl",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/nordic-hamstring-curl.mp4"
   },
+  "259": {
+    "name": "Glute-Ham Raise",
+    "url": "https://video.wixstatic.com/video/5f6ce3_617f2502d7ff4bc8b54c513633f4886b/1080p/mp4/file.mp4"
+  },
   "261": {
     "name": "Barbell Hip Thrust",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/barbell-hip-thrust.mp4"
+  },
+  "262": {
+    "name": "Machine Hip Thrust",
+    "url": "https://player.vimeo.com/video/146523284"
+  },
+  "264": {
+    "name": "Glute Bridge",
+    "url": "https://www.youtube.com/watch?v=AeZPgIGtGWg"
+  },
+  "266": {
+    "name": "Sumo Deadlift",
+    "url": "https://vimeo.com/72696343"
   },
   "267": {
     "name": "Kettlebell Swing",
@@ -968,6 +1000,10 @@ window.CSH_REAL_VIDEOS=
   "278": {
     "name": "Lateral Lunge with Overhead Reach (variation)",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/alternating-lateral-lunge-with-overhead-reach.mp4"
+  },
+  "282": {
+    "name": "Hip Abduction Machine",
+    "url": "https://www.youtube.com/watch?v=G_8LItOiZ0Q"
   },
   "283": {
     "name": "Cable Hip Abduction",
@@ -988,9 +1024,25 @@ window.CSH_REAL_VIDEOS=
     "name": "Leg Press Calf Raise",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/45-degree-leg-press-calf-raise.mp4"
   },
+  "293": {
+    "name": "Single-Leg Dumbbell Calf Raise",
+    "url": "https://www.youtube.com/watch?v=PTn6icEeH3Y"
+  },
+  "294": {
+    "name": "Bodyweight Calf Raise",
+    "url": "https://www.youtube.com/watch?v=Wh8EXjjr6JU"
+  },
+  "295": {
+    "name": "Jump Rope",
+    "url": "https://www.youtube.com/watch?v=Y3wzaWE9QRY"
+  },
   "296": {
     "name": "Seated Calf Raise Machine",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/seated-calf-raise.mp4"
+  },
+  "297": {
+    "name": "Seated Dumbbell Calf Raise",
+    "url": "https://www.youtube.com/watch?v=Z0m8kEvdW0Y"
   },
   "299": {
     "name": "Tibialis Wall Raises (Exercise Demo)",
@@ -998,6 +1050,18 @@ window.CSH_REAL_VIDEOS=
     "videoId": "VzIcGAgBiaM",
     "url": "https://www.youtube.com/watch?v=VzIcGAgBiaM",
     "credit": "The Barefoot Sprinter"
+  },
+  "309": {
+    "name": "Power Clean",
+    "url": "https://www.youtube.com/watch?v=5vVSGITznQk"
+  },
+  "310": {
+    "name": "Hang Clean",
+    "url": "https://www.youtube.com/watch?v=WCdhjfg7fv4"
+  },
+  "314": {
+    "name": "Thruster",
+    "url": "https://www.youtube.com/watch?v=aea5BGj9a8Y"
   },
   "315": {
     "name": "Burpee (wide-stance variation)",
