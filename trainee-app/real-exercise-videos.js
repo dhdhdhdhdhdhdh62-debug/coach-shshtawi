@@ -734,6 +734,10 @@ window.CSH_REAL_VIDEOS=
     "url": "https://www.youtube.com/watch?v=AV5PmZJIrrw",
     "credit": "Colossus Fitness"
   },
+  "188": {
+    "name": "Machine Crunch",
+    "url": "https://vimeo.com/2592336"
+  },
   "191": {
     "name": "V-Up | Exercise Demonstration",
     "type": "youtube",
@@ -997,6 +1001,10 @@ window.CSH_REAL_VIDEOS=
     "name": "Hip Adduction Machine",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/hip-adduction-machine.mp4"
   },
+  "277": {
+    "name": "Sumo Squat",
+    "url": "https://www.youtube.com/watch?v=W7FIfsHD63U"
+  },
   "278": {
     "name": "Lateral Lunge with Overhead Reach (variation)",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/alternating-lateral-lunge-with-overhead-reach.mp4"
@@ -1051,6 +1059,10 @@ window.CSH_REAL_VIDEOS=
     "url": "https://www.youtube.com/watch?v=VzIcGAgBiaM",
     "credit": "The Barefoot Sprinter"
   },
+  "302": {
+    "name": "Plate Neck Flexion",
+    "url": "https://www.youtube.com/watch?v=mb6P_cIINmw"
+  },
   "309": {
     "name": "Power Clean",
     "url": "https://www.youtube.com/watch?v=5vVSGITznQk"
@@ -1076,6 +1088,14 @@ window.CSH_REAL_VIDEOS=
     "videoId": "cAf9Zj1WIF0",
     "url": "https://www.youtube.com/watch?v=cAf9Zj1WIF0",
     "credit": "Catalyst Athletics"
+  },
+  "318": {
+    "name": "Medicine Ball Slam",
+    "url": "https://www.youtube.com/watch?v=EsAhU1jHpiQ"
+  },
+  "319": {
+    "name": "Battle Ropes",
+    "url": "https://www.youtube.com/watch?v=KTcHetEk8Vw"
   },
   "320": {
     "name": "ISO-Lateral Hammer Strength Bench Press",
