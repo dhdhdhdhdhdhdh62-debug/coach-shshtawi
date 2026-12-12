@@ -1264,7 +1264,7 @@ document.addEventListener('click',async e=>{
   if(a==='login'){const em=$('olEm').value.trim(),pw=$('olPw').value;if(!em||!pw)return;return act(async()=>{await fb();await S.api.signInWithEmailAndPassword(S.auth,em,pw)},()=>'')}
   if(a==='logout')return act(async()=>{await S.api.signOut(S.auth);S.user=null},()=>'');
   if(a==='create')return act(()=>createLink(cid),()=>'تم إنشاء الرابط');
-  if(a==='send')return act(()=>sendProgram(cid,$('olp_'+cid).value),()=>'تم إرسال البرنامج — هيظهر عند المتدرب فورًا');
+  if(a==='send'){const _sel=$('olp_'+cid),_pid=_sel?_sel.value:'';return act(()=>sendProgram(cid,_pid),()=>'تم إرسال البرنامج — هيظهر عند المتدرب فورًا')}
   if(a==='live')return act(()=>syncContent(cid,true),r=>(r.prog||r.diet)?('اتحدّث عند المتدرب ✓ '+[r.prog?'البرنامج':'',r.diet?'النظام الغذائي':''].filter(Boolean).join(' + ')):'مفيش حاجة محتاجة تتحدّث');
   if(a==='liveall')return act(syncAllContent,r=>`اتحدّث ${r.np} برنامج و${r.nd} نظام غذائي عند المتدربين ✓`);
   if(a==='liveauto'){LS.setItem(AUTO_KEY,autoOn()?'0':'1');S.msg=autoOn()?'التحديث التلقائي اشتغل ✓':'التحديث التلقائي اتوقف — استخدم زرار تحديث المحتوى';return render()}
