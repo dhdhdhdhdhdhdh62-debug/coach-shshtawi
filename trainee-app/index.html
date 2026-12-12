@@ -581,7 +581,7 @@ function start(){
      msg('<div class="empty"><b>ماقدرناش نبعت الطلب</b><br>تأكد من الإنترنت، ولو استمرت المشكلة ابعت للكابتن رمز الخطأ ده: <code>'+code+'</code><br><small>لو ظهر permission-denied، لازم نشر قواعد Firestore المحدثة مع الملفات.</small><br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 18px;border-radius:10px">إعادة المحاولة</button></div>');
     }
    });
-  }catch(e){console.error(e);if(okLocal&&!appStarted){go();return}const code=String(e&&e.code||'unknown').replace(/[^a-z0-9/_-]/gi,'');msg('<div class="empty">تعذر التحقق من الرابط: <code>'+code+'</code>. تأكد من نشر قواعد Firestore المحدثة، ومن اتصال الإنترنت، ثم جرّب تاني.</div>')}
+  }catch(e){console.error(e);if(okLocal&&!appStarted){go();return}const code=String(e&&e.code||'unknown').replace(/[^a-z0-9/_-]/gi,'');if(!navigator.onLine||code==='unavailable'){$('sync').textContent='غير متصل';$('sync').className='status pend';addEventListener('online',()=>location.reload(),{once:true});msg('<div class="empty"><b>مفيش نت، ومفيش نسخة محفوظة لبرنامجك على الجهاز ده</b><br>افتح الرابط مرة واحدة والنت شغال، وبعدها هيفتح من غير نت.<br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 18px;border-radius:10px">إعادة المحاولة</button></div>');return}msg('<div class="empty">تعذر التحقق من الرابط: <code>'+code+'</code>. تأكد من نشر قواعد Firestore المحدثة، ومن اتصال الإنترنت، ثم جرّب تاني.</div>')}
  });
  setInterval(sweepExpiredChatMessages,60000);
  addEventListener('offline',()=>{$('sync').textContent='غير متصل — بتشتغل من آخر نسخة';$('sync').className='status pend'});

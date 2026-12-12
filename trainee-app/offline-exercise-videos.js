@@ -121,6 +121,54 @@ function paint(box){
   }else box.textContent='الفيديو ده محتاج إنترنت';
 }
 const repaint=()=>document.querySelectorAll('.csh-embed').forEach(paint);
+/* أوفلاين: لو فيديو الملف مش محفوظ، اعرض الصورة المتحركة بدل مشغّل فاضي */
+async function swapOffline(v){
+  if(navigator.onLine||!('caches' in window))return;
+  const src=v.getAttribute('src')||'',gif=gifFor(src);
+  if(!gif||await (await caches.open(CACHE)).match(src)||!v.isConnected)return;
+  const i=document.createElement('img');
+  i.src=gif;
+  i.alt='صورة متحركة للتمرين';
+  i.style.cssText='width:100%;max-width:560px;border-radius:12px';
+  v.replaceWith(i);
+}
+const swapAll=()=>document.querySelectorAll('video[src]').forEach(swapOffline);
+/* كل تمارين المكتبة: الصورة المتحركة (أو الفيديو لو مفيش صورة) + فيديوهات برنامجك */
+function library(){
+  const gifs=window.CSH_GIFD||{},vids=window.CSH_REAL_VIDEOS||{},list=wanted();
+  for(const u of Object.values(gifs))if(u.startsWith(OED))list.push(u);
+  for(const [id,v] of Object.entries(vids))if(!gifs[id]&&v&&v.url&&!embedUrl(v.url))list.push(v.url);
+  return [...new Set(list)];
+}
+let downloading=false;
+async function downloadAll(btn){
+  if(downloading)return;
+  if(!('caches' in window)){btn.textContent='المتصفح ده مش بيدعم الحفظ';return}
+  if(!navigator.onLine){btn.textContent='افتح النت الأول وجرّب تاني';return}
+  downloading=true;btn.disabled=true;
+  let done=0,bad=0;
+  try{
+    const cache=await caches.open(CACHE),list=library();
+    for(const url of list){
+      failed.delete(url);
+      await save(cache,url);
+      if(await cache.match(url))done++;else bad++;
+      btn.textContent='جاري التحميل… '+(done+bad)+' / '+list.length;
+    }
+    btn.textContent=bad?'اتحفظ '+done+' وفشل '+bad+' — اضغط للمحاولة تاني':'✓ التمارين اتحفظت أوفلاين';
+  }catch(e){console.warn('download all',e);btn.textContent='حصلت مشكلة (ممكن المساحة خلصت) — اضغط تاني'}
+  finally{downloading=false;btn.disabled=false}
+}
+function addButton(){
+  const host=document.getElementById('prog');
+  if(!host||!host.firstElementChild||document.getElementById('csh-dl'))return;
+  const b=document.createElement('button');
+  b.id='csh-dl';b.type='button';
+  b.textContent='⬇️ حمّل التمارين أوفلاين';
+  b.style.cssText='display:block;width:100%;margin:14px 0;padding:13px;border-radius:14px;border:1px solid var(--gold,#e2bd58);background:var(--panel,#111827);color:var(--gold2,#e2bd58);font:inherit;font-weight:700';
+  b.onclick=()=>downloadAll(b);
+  host.appendChild(b);
+}
 function embed(v){
   const src=v.getAttribute('src')||'';
   if(!embedUrl(src))return false;
@@ -143,7 +191,8 @@ function start(){
   const scan=()=>{
     queued=false;
     let fresh=false;
-    document.querySelectorAll('video[src]').forEach(v=>{if(!embed(v)&&!seen.has(v)){seen.add(v);fresh=true;if(io)io.observe(v)}});
+    addButton();
+    document.querySelectorAll('video[src]').forEach(v=>{if(!embed(v)&&!seen.has(v)){seen.add(v);fresh=true;if(io)io.observe(v);swapOffline(v)}});
     if(fresh)schedule();
   };
   new MutationObserver(()=>{if(!queued){queued=true;requestAnimationFrame(scan)}}).observe(document.body,{childList:true,subtree:true});
@@ -151,7 +200,7 @@ function start(){
   /* أي فيديو بيتشغّل بيتحفظ، حتى على باقة الموبايل */
   document.addEventListener('play',e=>{const u=e.target.tagName==='VIDEO'&&e.target.src;if(u&&/^https?:/.test(u))caches.open(CACHE).then(c=>save(c,u)).catch(()=>{})},true);
   window.addEventListener('online',()=>{failed.clear();repaint();schedule()});
-  window.addEventListener('offline',repaint);
+  window.addEventListener('offline',()=>{repaint();swapAll()});
   window.addEventListener('csh:gifd',()=>{repaint();schedule()});
   window.addEventListener('csh:program',schedule);
   if(conn().addEventListener)conn().addEventListener('change',schedule);

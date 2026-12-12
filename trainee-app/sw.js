@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-v58';
+const CACHE_NAME = 'csh-trainee-v59';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -137,6 +137,12 @@ async function precache() {
 
   const seen = new Set();
   await Promise.all(FIREBASE_ENTRY.map(url => cacheFirebase(cache, url, seen)));
+
+  // لو ملف أساسي ما نزلش، فشّل التثبيت: النسخة القديمة تفضل شغالة والمتصفح يعيد المحاولة.
+  const core = ['./index.html', './exercises.js', './firebase-config.js', './gifd.js', ...FIREBASE_ENTRY];
+  for (const url of core) {
+    if (!(await cache.match(url))) throw new Error('precache-missing: ' + url);
+  }
 }
 
 self.addEventListener('install', event => {
