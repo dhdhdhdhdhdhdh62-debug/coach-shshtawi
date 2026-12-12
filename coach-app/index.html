@@ -679,6 +679,7 @@ const isOff=()=>navigator.onLine===false||S.netFail;
 function cfg(){return (window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey&&window.FIREBASE_CONFIG.apiKey!=='PASTE_HERE')?window.FIREBASE_CONFIG:jget(CFG_KEY,null)}
 let FBP=null;
 function fb(){if(S.api)return Promise.resolve(S.api);if(!FBP)FBP=fb0().catch(e=>{FBP=null;throw e});return FBP}
+window.__cshS=S;window.__cshFb=fb;
 async function fb0(){
   const c=cfg();if(!c)throw new Error('no-config');
   const [A,Au,Fs]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
@@ -748,7 +749,7 @@ async function pull0(cid,opt){
       if(li>=0&&x.deleted){logs.splice(li,1);haveL.delete(id);ch++;return}
       if(li>=0&&!(Number(x.editedAt)>Number(logs[li].editedAt||0)))return;
       if(li<0&&x.deleted)return;const e=ex.find(q=>Number(q.id)===Number(x.exerciseId))||{};
-      const ps=Array.isArray(x.perSet)?x.perSet.map(q=>({weight:Number(q&&q.weight),reps:Number(q&&q.reps)})).filter(q=>Number.isFinite(q.weight)&&q.weight>=0&&Number.isFinite(q.reps)&&q.reps>=1):[];
+      const ps=Array.isArray(x.perSet)?x.perSet.map(q=>{const o={weight:Number(q&&q.weight),reps:Number(q&&q.reps)};if(q&&q.rest&&Number.isFinite(Number(q.rest.a)))o.rest={t:Number(q.rest.t)||0,a:Number(q.rest.a)};return o}).filter(q=>Number.isFinite(q.weight)&&q.weight>=0&&Number.isFinite(q.reps)&&q.reps>=1):[];
       let sets=Number(x.sets)||0,reps=Number(x.reps)||0,weight=Number(x.weight)||0;
       if(ps.length){const top=ps.reduce((a,b)=>(b.weight>a.weight||(b.weight===a.weight&&b.reps>a.reps))?b:a,ps[0]);sets=ps.length;reps=top.reps;weight=top.weight}
       const vol=ps.length?ps.reduce((n,q)=>n+q.weight*q.reps,0):sets*reps*weight;
@@ -757,7 +758,7 @@ async function pull0(cid,opt){
     else if(x.kind==='body'){const id='fbm_'+d.id;if(haveM.has(id))return;
       ms.unshift({id,clientId:cid,date:x.date,weight:x.weight!=null?String(x.weight):'',waist:x.waist!=null?String(x.waist):'',chest:x.chest!=null?String(x.chest):'',arm:x.arm!=null?String(x.arm):'',thigh:x.thigh!=null?String(x.thigh):'',notes:x.notes||''});n++}
     else if(x.kind==='habit'){const id='fbh_'+d.id;if(!haveH.has(id)){haveH.add(id);habs.unshift({id,clientId:cid,date:x.date,water:Number(x.water)||0,sleep:Number(x.sleep)||0,food:String(x.food||''),prot:x.prot?1:0,at:Number(x.createdAt)||0});hn++}}
-    else if(x.kind==='ready'){const id='fbr_'+d.id,R=jget('csh_ready_v1',[]);if(!R.some(q=>q.id===id)){R.unshift({id,clientId:cid,date:x.date,s:Number(x.s),t:Number(x.t),p:Number(x.p),low:!!x.low});jset('csh_ready_v1',R.slice(0,200));if(x.low&&Date.now()-Number(x.createdAt)<864e5)try{cshChime('ready')}catch(_){}}}
+    else if(x.kind==='ready'){const id='fbr_'+d.id,R=jget('csh_ready_v1',[]);if(!R.some(q=>q.id===id)){R.unshift({id,clientId:cid,date:x.date,s:Number(x.s),t:Number(x.t),p:Number(x.p),st:x.st!=null?Number(x.st):null,fa:x.fa!=null?Number(x.fa):null,low:!!x.low});jset('csh_ready_v1',R.slice(0,200));if(x.low&&Date.now()-Number(x.createdAt)<864e5)try{cshChime('ready')}catch(_){}}}
     else if(x.kind==='weekly'){const id='fbw_'+d.id,W=jget('csh_weekly_v1',[]);if(!W.some(q=>q.id===id)){W.unshift({id,clientId:cid,date:x.date,week:x.week,s:Number(x.s),t:Number(x.t),h:Number(x.h),e:Number(x.e),low:!!x.low,note:String(x.note||'').slice(0,200),at:Number(x.createdAt)||0});jset('csh_weekly_v1',W.slice(0,300));wn++;if(x.low&&Date.now()-Number(x.createdAt)<864e5)try{cshChime('ready')}catch(_){}}}
     else if(x.kind==='renew'){const id='fbn_'+d.id,Rn=jget('csh_renew_req_v1',[]);if(!Rn.some(q=>q.id===id)){Rn.unshift({id,clientId:cid,date:x.date,months:Number(x.months)||0,pkg:String(x.pkg||'').slice(0,40),price:Number(x.price)||0,note:String(x.note||'').slice(0,160),at:Number(x.createdAt)||0,done:false});jset('csh_renew_req_v1',Rn.slice(0,200));rn++}}
     else if(x.kind==='pain'){const id='fbq_'+d.id;if(!havePn.has(id)){havePn.add(id);pains.unshift({id,clientId:cid,date:x.date,exercise:String(x.exercise||'').slice(0,120),note:String(x.note||'').slice(0,200),at:Number(x.createdAt)||0,done:false});pn++}}});
@@ -6810,4 +6811,4 @@ html[data-theme=light] #cshPkgSheet input[type=text],html[data-theme=light] #csh
 html[data-theme=light] #cshPkgSheet label{color:#5c3a18}
 </style>
 <style id="csh-lite">*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.flame,.flame *,.bdg .sh,.status.pend::before,.ui-ring.full{animation:none!important;filter:none!important}article.ex,.exercise-card{content-visibility:auto;contain-intrinsic-size:auto 240px}</style>
-</body></html>
+<script src="load-mgmt.js?v=1"></script></body></html>
