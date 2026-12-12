@@ -95,7 +95,8 @@ function paint(box){
     i.onerror=()=>{box.textContent='الفيديو ده محتاج إنترنت'};
     if(gif.startsWith(OED)){
       const c=document.createElement('small');
-      c.textContent='Open Exercises Dataset · Laurent Wu · CC BY 4.0';
+      const hit=Object.entries(window.CSH_REAL_VIDEOS||{}).find(([,v])=>v&&v.url===src);
+      c.textContent=(hit&&(window.CSH_GIF_APPROX||[]).includes(hit[0])?'صورة تقريبية · ':'')+'Open Exercises Dataset · Laurent Wu · CC BY 4.0';
       c.style.cssText='position:absolute;bottom:2px;left:6px;right:6px;direction:ltr;font-size:10px;color:#fff;background:rgba(0,0,0,.6);border-radius:6px';
       box.appendChild(c);
     }
