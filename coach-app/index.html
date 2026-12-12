@@ -759,6 +759,15 @@ async function autoProgTick(){
       if(did)say('اتحدّث برنامج '+nameOf(cid)+' عنده ✓')}
   }catch(e){console.error('auto prog',e)}finally{S.tickBusy=false}}
 setInterval(autoProgTick,5000);
+S.sel={};
+function progPicker(cid,pr){
+  if(!pr.length)return `<div class="ol-r"><select id="olp_${esc(cid)}" disabled><option value="">لا توجد برامج محفوظة</option></select></div>`;
+  const cur=progFor(cid),want=S.sel[cid]!=null?String(S.sel[cid]):(cur?String(cur.id):'');
+  const mine=pr.filter(p=>p.clientId===cid),other=pr.filter(p=>p.clientId!==cid);
+  const opt=p=>`<option value="${esc(p.id)}"${String(p.id)===want?' selected':''}>${esc(p.name)}</option>`;
+  const list=mine.length&&other.length?`<optgroup label="برامج ${esc(nameOf(cid))}">${mine.map(opt).join('')}</optgroup><optgroup label="كل البرامج">${other.map(opt).join('')}</optgroup>`:pr.map(opt).join('');
+  return `<div class="ol-s">اختار البرنامج اللي هيتبعت:</div><div class="ol-r"><select id="olp_${esc(cid)}" data-sel="${esc(cid)}">${list}</select></div><div class="ol-r"><button class="ol-b" data-a="send" data-c="${esc(cid)}" ${S.busy?'disabled':''}>إرسال البرنامج</button></div>`}
+document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('#onlineSheet select[data-sel]');if(s)S.sel[s.dataset.sel]=s.value});
 function liveCard(){const on=autoOn();
   return `<div class="ol-c"><b>🔄 تحديث المحتوى</b><div class="ol-s">أي تعديل تعمله في البرنامج أو النظام الغذائي بعد ما تبعته بيتحدّث في نفس رابط المتدرب، من غير ما تبعت لينك جديد.</div><div class="ol-r"><button class="ol-b" data-a="liveall" ${S.busy?'disabled':''}>تحديث الكل دلوقتي</button><button class="ol-b ol-g" data-a="liveauto">التحديث التلقائي: ${on?'شغّال ✓':'موقوف'}</button></div></div>`}
 function liveLine(cid){
@@ -1240,7 +1249,7 @@ function render(){
     cl.forEach(x=>{const l=S.links[x.id];h+=`<div class="ol-c"><b>${esc(x.name)}</b>${newChip(x.id)}${habLine(x.id)}`;
       if(!l)h+=`<button class="ol-b" data-a="create" data-c="${esc(x.id)}" ${S.busy?'disabled':''}>إنشاء رابط للمتدرب</button>`;
       else{h+=`<div class="ol-s">البرنامج الحالي عند المتدرب: ${esc(l.program||'لا يوجد')}</div>${liveLine(x.id)}
-        <div class="ol-r"><select id="olp_${esc(x.id)}">${pr.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')||'<option value="">لا توجد برامج محفوظة</option>'}</select><button class="ol-b" data-a="send" data-c="${esc(x.id)}" ${S.busy||!pr.length?'disabled':''}>إرسال البرنامج</button></div>
+        ${progPicker(x.id,pr)}
         <div class="ol-r"><button class="ol-b" data-a="wa" data-c="${esc(x.id)}">إرسال الرابط واتساب</button><button class="ol-b ol-g" data-a="copy" data-c="${esc(x.id)}">نسخ الرابط</button><button class="ol-b ol-g" data-a="pull" data-c="${esc(x.id)}" ${S.busy?'disabled':''}>سحب سجلاته</button><button class="ol-b ol-g" data-a="rotate" data-c="${esc(x.id)}" ${S.busy?'disabled':''}>رابط جديد</button></div>`+cmPanel(x.id)}
       h+='</div>'});
   }
