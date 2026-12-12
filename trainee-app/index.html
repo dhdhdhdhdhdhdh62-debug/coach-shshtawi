@@ -31,7 +31,7 @@ html[data-theme=light] #cshSplash{--sb:#e4cdb1;--sg:#b8651a;--sg2:#5c3a18;--st:#
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'">
 <script>/* رقم واتساب الكابتن بصيغة دولية بدون + (مثال: 201012345678). لو فاضي الزرار بيختفي */
 window.CSH_WA='201066382935';</script>
-<script src="firebase-config.js"></script><script type="module" src="push.js"></script><script type="module" src="features.js"></script><script src="social.js"></script>
+<script src="firebase-config.js"></script><script type="module" src="push.js"></script><script type="module" src="features.js"></script><script src="social.js"></script><script src="load-mgmt.js?v=1"></script>
 <script>/* عنوان Cloud Function الآمن؛ مفتاح xAI يبقى على الخادم فقط. */window.CSH_AI_URL='https://us-central1-coach-shshtawy.cloudfunctions.net/coachAI';</script>
 <script src="foods.js"></script>
 <script src="diet-plans.js"></script>
@@ -496,7 +496,7 @@ if(!/^[a-z0-9]{16,40}$/.test(tid)){msg('<div class="empty">الرابط ناقص
 else if(!CFG||!CFG.apiKey){msg('<div class="empty">الصفحة لسه غير مُعدّة (ملف firebase-config.js ناقص). كلّم الكابتن.</div>')}
 else start();
 
-let T=null,LOGS=[],day=0,tab='prog';
+let T=null,LOGS=[],day=0,tab='prog';window.__CSH={get T(){return T},get LOGS(){return LOGS},get day(){return day},today:()=>today()};
 /* تقليل التعليق: كل تسجيل بيطلّع لقطتين من Firestore — ما نعيدش رسم السجل والقياسات (تقيلين) إلا لو بياناتهم اتغيرت فعلًا. تسجيل عادة/أكل بس بيحدّث كارت العادات وكارت الالتزام. */
 let _sH='',_sHb='';
 function logsChanged(){
@@ -764,7 +764,7 @@ function exDone(id){
 function putSets(id,name,sets,rir,notes){
  const x=sx(id),p=x.parts[x.parts.length-1],l=p&&LOGS.find(a=>a.id===p.id);
  const open=p&&Date.now()-p.createdAt<EDIT_MS&&navigator.onLine!==false&&(l?(!l.pending||Date.now()-p.createdAt<10000):Date.now()-p.createdAt<10000);
- const m=new Map((open?p.sets:[]).map(s=>[s.n,s]));sets.forEach(s=>m.set(s.n,s));
+ const m=new Map((open?p.sets:[]).map(s=>[s.n,s]));sets.forEach(s=>{const o=m.get(s.n);if(o&&o.rest&&!s.rest)s.rest=o.rest;try{window.CSHLM&&window.CSHLM.tagSet(id,s)}catch(_){}m.set(s.n,s)});
  const perSet=[...m.values()].sort((a,b)=>a.n-b.n),top=topOf(perSet);
  const data={sets:perSet.length,reps:top.reps,weight:top.weight,perSet,rir,notes};
  try{const k=String(id)+'|'+top.weight;window.__prSeen=window.__prSeen||{};const pw=Math.max(0,...LOGS.filter(l=>l.kind==='workout'&&String(l.exerciseId)===String(id)&&l.date!==today()).map(l=>Number(l.weight)||0));if(pw>0&&top.weight>pw&&!window.__prSeen[k]){window.__prSeen[k]=1;toast('🏆 رقم قياسي جديد في '+name+' — '+top.weight+' كجم! برافو عليك 🔥');fx('pr')}}catch(e){}
@@ -793,7 +793,7 @@ function setsForm(it){
  <details class="more"${(d.rir||d.notes)?' open':''}><summary>⚙️ خيارات إضافية</summary>
  <div class="sbtns"><button type="button" class="mini" data-a="copy">انسخ الجولة ١ للباقي</button>${extraBtn(it)}</div>
  <label>RIR — كام تكرار كان لسه ممكن تعملهم في آخر جولة؟</label>
- <select name="rir">${rirs.map(v=>`<option value="${v}"${(d.rir||'')===v?' selected':''}>${rirTxt(v)}</option>`).join('')}</select>
+ <select name="rir">${rirs.map(v=>`<option value="${v}"${(d.rir||'')===v?' selected':''}>${rirTxt(v)}</option>`).join('')}</select>${window.CSHLM?window.CSHLM.rirHelp():''}
  <textarea name="notes" placeholder="ملاحظة (اختياري)" maxlength="400">${esc(d.notes||'')}</textarea></details>
  <button class="btn" type="submit">حفظ كل الجولات</button></form></details>`}
 function grab(f){const id=f.dataset.ex,rows=[...f.querySelectorAll('.srow')],g=(r,n)=>r.querySelector('[name='+n+']').value;
@@ -1030,7 +1030,7 @@ function saveWorkout(f,only){
  if(changed.length&&autoRest()){const its=((T&&T.program&&T.program.items)||[]),it=its.find(a=>String(a.id)===String(exId)&&(Number(a.day)||0)===day)||its.find(a=>String(a.id)===String(exId));
   if(it){const gi=grpInfo(it);
    if(gi&&!gi.last){gnote=' — كمّل على التمرين اللي بعده من غير راحة';}
-   else{const rs=gi?gi.rest:it.rest;if(rs){window.__rtNext=nextSetHint(exId);rtStop();rtBox();rtTotal=restSecs(rs)*1000;rtEnd=Date.now()+rtTotal;rtTick();rtInt=setInterval(rtTick,250)}}}}
+   else{const rs=(window.CSHLM&&window.CSHLM.restFor(it,gi))||(gi?gi.rest:it.rest);if(rs){window.__rtNext=nextSetHint(exId);rtStop();rtBox();rtTotal=restSecs(rs)*1000;rtEnd=Date.now()+rtTotal;try{window.CSHLM&&window.CSHLM.restStart(exId,rtTotal/1000)}catch(_){}rtTick();rtInt=setInterval(rtTick,250)}}}}
  const sg=only===undefined?sugOf(exId,Object.values(savedSets(exId))):0;
  toast((isPR?'🏆 رقم قياسي جديد! '+top.weight+' كجم — برافو':only!==undefined?'الجولة '+(only+1)+' اتحفظت ✓':'اتسجل ✓')+gnote+(sg?' — قفلت كل التكرارات! 💡 جرّب '+sg+' كجم المرة الجاية':''));
  markDone();
@@ -1800,7 +1800,7 @@ function editForm(l){
  let rows='';for(let i=0;i<W.length;i++)rows+=setRow(i,W[i],R[i]);
  return `<div class="log"><form class="edf" data-id="${esc(l.id)}" style="width:100%"><b>${esc(logName(l))}</b><small style="color:var(--mut)"> • ${esc(l.date)} • تعديل</small><div class="sets">${rows}</div>
  <div class="sbtns"><button type="button" class="mini" data-ed="add">＋ جولة</button><button type="button" class="mini" data-ed="rm">− جولة</button></div>
- <label>RIR</label><select name="rir">${RIRS.map(v=>`<option value="${v}"${rir===v?' selected':''}>${rirTxt(v)}</option>`).join('')}</select>
+ <label>RIR</label><select name="rir">${RIRS.map(v=>`<option value="${v}"${rir===v?' selected':''}>${rirTxt(v)}</option>`).join('')}</select>${window.CSHLM?window.CSHLM.rirHelp():''}
  <textarea name="notes" placeholder="ملاحظة (اختياري)" maxlength="400">${esc(nt)}</textarea>
  <button class="btn" type="submit">حفظ التعديل</button><button type="button" class="mini" data-ed="cancel" style="margin-top:8px">إلغاء</button></form></div>`
 }
@@ -1822,7 +1822,7 @@ function saveEdit(f){
   const ws=String(EDIT.w[i]).trim(),rs=String(EDIT.r[i]).trim();if(ws===''&&rs==='')continue;
   const w=num(ws),r=num(rs);
   if(!(Number.isFinite(w)&&w>=0&&w<=1500&&Number.isFinite(r)&&r>=1&&r<=1000)){toast('راجع أرقام الجولة '+(i+1));return}
-  perSet.push({weight:w,reps:Math.round(r)})}
+  {const o0={weight:w,reps:Math.round(r)},old=Array.isArray(l.perSet)?l.perSet[i]:null;if(old&&old.rest&&Number(old.weight)===w&&Number(old.reps)===o0.reps)o0.rest=old.rest;perSet.push(o0)}}
  if(!perSet.length){toast('سجّل جولة واحدة على الأقل — أو احذف التسجيل');return}
  const top=perSet.reduce((a,b)=>(b.weight>a.weight||(b.weight===a.weight&&b.reps>a.reps))?b:a,perSet[0]);
  window.__upd&&window.__upd(l.id,{perSet,sets:perSet.length,reps:top.reps,weight:top.weight,rir:String(EDIT.rir||'').slice(0,10),notes:String(EDIT.notes||'').slice(0,400),editedAt:Date.now()});
@@ -1901,7 +1901,7 @@ function rtStop(){clearInterval(rtInt);rtInt=null;rtLastCountdown=0;const b=$('r
 function rtTick(){const raw=Math.max(0,(rtEnd-Date.now())/1000),sec=Math.ceil(raw);if(sec<=3&&sec>0&&sec!==rtLastCountdown){rtLastCountdown=sec;if(typeof fx==='function')fx('tick');try{const cfg=JSON.parse(localStorage.getItem('csh_snd_v1_trainee')||localStorage.getItem('csh_snd_v1')||'{}');if(cfg.vibe!==false&&navigator.vibrate)navigator.vibrate(35)}catch(e){}}const left=Math.max(0,Math.round(raw)),b=rtBox();b.style.setProperty('--p',rtTotal?Math.min(100,Math.max(0,(rtEnd-Date.now())/rtTotal*100)):0);$('rtT').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');{const hn=$('rtN');if(hn&&hn.textContent!==(window.__rtNext||''))hn.textContent=window.__rtNext||''}
  if(left>3)window.__rtL=null;else if(left>0&&window.__rtL!==left){window.__rtL=left;fx('tick')}
  if(left<=0&&!b.classList.contains('done')){b.classList.add('done');clearInterval(rtInt);rtInt=null;if(!fxOn())beep();else fx('go');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}toast('خلصت الراحة — يلا للجولة الجاية 💪');setTimeout(()=>{if($('rt')&&$('rt').classList.contains('done'))rtStop()},8000)}}
-document.addEventListener('click',e=>{const b=e.target.closest('.rest');if(!b)return;{const a=b.closest('article.ex');window.__rtNext=a?nextSetHint(a.dataset.id):''}rtStop();rtBox();rtTotal=restSecs(b.dataset.rest)*1000;rtEnd=Date.now()+rtTotal;rtTick();rtInt=setInterval(rtTick,250)});
+document.addEventListener('click',e=>{const b=e.target.closest('.rest');if(!b)return;{const a=b.closest('article.ex');window.__rtNext=a?nextSetHint(a.dataset.id):''}rtStop();rtBox();rtTotal=restSecs(b.dataset.rest)*1000;rtEnd=Date.now()+rtTotal;try{const _a=b.closest('article.ex');if(_a&&window.CSHLM)window.CSHLM.restStart(_a.dataset.id,rtTotal/1000)}catch(_){}rtTick();rtInt=setInterval(rtTick,250)});
 
 // ===== صورة البرنامج للمشاركة =====
 const loadImg=u=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u});
