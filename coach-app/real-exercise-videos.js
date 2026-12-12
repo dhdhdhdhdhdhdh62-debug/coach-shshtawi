@@ -716,9 +716,23 @@ window.CSH_REAL_VIDEOS=
     "url": "https://www.youtube.com/watch?v=pM1Om4Kq3uk",
     "credit": "ShapeSense"
   },
+  "181": {
+    "name": "Dumbbell Reverse Wrist Curl - Proper Form & Technique",
+    "type": "youtube",
+    "videoId": "_tcLwn78rSw",
+    "url": "https://www.youtube.com/watch?v=_tcLwn78rSw",
+    "credit": "Steev"
+  },
   "184": {
     "name": "Weighted Crunch (variation)",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/weighted-crunch.mp4"
+  },
+  "187": {
+    "name": "How to PROPERLY Cable Crunch to Shape Your Abs",
+    "type": "youtube",
+    "videoId": "AV5PmZJIrrw",
+    "url": "https://www.youtube.com/watch?v=AV5PmZJIrrw",
+    "credit": "Colossus Fitness"
   },
   "191": {
     "name": "V-Up | Exercise Demonstration",
@@ -792,14 +806,73 @@ window.CSH_REAL_VIDEOS=
     "url": "https://www.youtube.com/watch?v=ma2OjgP5XDc",
     "credit": "Warbird Academy"
   },
+  "212": {
+    "name": "Side Plank and Modified Side Plank",
+    "type": "youtube",
+    "videoId": "uYFr0SXviXo",
+    "url": "https://www.youtube.com/watch?v=uYFr0SXviXo",
+    "credit": "Point Performance"
+  },
+  "213": {
+    "name": "Suitcase Carry - Exercise Demonstration",
+    "type": "youtube",
+    "videoId": "CtrXZ8rGR8E",
+    "url": "https://www.youtube.com/watch?v=CtrXZ8rGR8E",
+    "credit": "VTS Performance"
+  },
+  "214": {
+    "name": "Forearm Plank | Fitness Assessment Demonstration",
+    "url": "https://www.dvidshub.net/video/embed/825280",
+    "credit": "301st Fighter Wing / DVIDS"
+  },
+  "216": {
+    "name": "Core Exercise: Dead Bug",
+    "type": "youtube",
+    "videoId": "g_BYB0R-4Ws",
+    "url": "https://www.youtube.com/watch?v=g_BYB0R-4Ws",
+    "credit": "Children's Hospital Colorado"
+  },
+  "217": {
+    "name": "Hollow Hold Demo",
+    "type": "youtube",
+    "videoId": "wFwDgJxNHJI",
+    "url": "https://www.youtube.com/watch?v=wFwDgJxNHJI",
+    "credit": "Steph Gaudreau"
+  },
+  "218": {
+    "name": "Ab Wheel Rollout - Exercise Demo",
+    "type": "youtube",
+    "videoId": "3b8K6BCvBBA",
+    "url": "https://www.youtube.com/watch?v=3b8K6BCvBBA",
+    "credit": "Pike Fitness"
+  },
+  "220": {
+    "name": "How to do Mountain Climbers Exercise the RIGHT way",
+    "type": "youtube",
+    "videoId": "De3Gl-nC7IQ",
+    "url": "https://www.youtube.com/watch?v=De3Gl-nC7IQ",
+    "credit": "Nick Tumminello"
+  },
   "222": {
     "name": "Barbell Back Squat",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/barbell-back-squat.mp4"
+  },
+  "223": {
+    "name": "Barbell Front Squat",
+    "url": "https://www.dvidshub.net/video/embed/517485",
+    "credit": "U.S. Marine Corps / DVIDS"
   },
   "225": {
     "name": "Goblet Squat",
     "url": "https://ymove.app/api/free/a2a797d0-f6f6-436e-8616-6c1d93e73d67?type=video",
     "credit": "Your Move"
+  },
+  "227": {
+    "name": "How To Squat On The Smith Machine",
+    "type": "youtube",
+    "videoId": "DUWK_gKcRCc",
+    "url": "https://www.youtube.com/watch?v=DUWK_gKcRCc",
+    "credit": "Naomi Kong"
   },
   "228": {
     "name": "Leg Press",
@@ -814,10 +887,38 @@ window.CSH_REAL_VIDEOS=
     "url": "https://ymove.app/api/free/af0c3d19-5ee2-4a19-8688-f8504bb33e3c?type=video",
     "credit": "Your Move"
   },
+  "237": {
+    "name": "Bulgarian Split Squat - Exercise Demonstration",
+    "type": "youtube",
+    "videoId": "nYe_6hy7ebE",
+    "url": "https://www.youtube.com/watch?v=nYe_6hy7ebE",
+    "credit": "Corebound Fitness"
+  },
+  "239": {
+    "name": "Bodyweight Squat | Exercise Demo",
+    "type": "youtube",
+    "videoId": "vm1iZ16jJ3k",
+    "url": "https://www.youtube.com/watch?v=vm1iZ16jJ3k",
+    "credit": "JayTaylor"
+  },
   "248": {
     "name": "Kettlebell Romanian Deadlift (variation)",
     "url": "https://ymove.app/api/free/e7175536-9d7d-4f5d-8d49-26c3411eac80?type=video",
     "credit": "Your Move"
+  },
+  "250": {
+    "name": "Dumbbell Romanian Deadlift | TECHNIQUE for Beginners",
+    "type": "youtube",
+    "videoId": "hQgFixeXdZo",
+    "url": "https://www.youtube.com/watch?v=hQgFixeXdZo",
+    "credit": "J2FIT Strength & Conditioning"
+  },
+  "252": {
+    "name": "Single Leg Romanian Deadlift (RDL) Demo",
+    "type": "youtube",
+    "videoId": "t3EGyc_tltQ",
+    "url": "https://www.youtube.com/watch?v=t3EGyc_tltQ",
+    "credit": "Steph Gaudreau"
   },
   "253": {
     "name": "Lying Cable Leg Curl (variation)",
