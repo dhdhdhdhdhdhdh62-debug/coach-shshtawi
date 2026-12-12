@@ -626,6 +626,10 @@ window.CSH_REAL_VIDEOS=
     "name": "Skull Crusher",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/ez-bar-skullcrusher.mp4"
   },
+  "155": {
+    "name": "Overhead Triceps Extension Machine",
+    "url": "https://www.youtube.com/watch?v=xRHpDHlZ5OM"
+  },
   "156": {
     "name": "Close-Grip Bench Press",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/close-grip-bench-press.mp4"
@@ -708,6 +712,10 @@ window.CSH_REAL_VIDEOS=
     "videoId": "2vspW4N4BMs",
     "url": "https://www.youtube.com/watch?v=2vspW4N4BMs",
     "credit": "FIT.nl"
+  },
+  "179": {
+    "name": "Wrist Roller",
+    "url": "https://player.vimeo.com/video/760001989"
   },
   "180": {
     "name": "Reverse Barbell Wrist Curl",
@@ -1062,6 +1070,14 @@ window.CSH_REAL_VIDEOS=
   "302": {
     "name": "Plate Neck Flexion",
     "url": "https://www.youtube.com/watch?v=mb6P_cIINmw"
+  },
+  "304": {
+    "name": "Lateral Neck Flexion",
+    "url": "https://www.youtube.com/watch?v=g4m7EXQYJEQ"
+  },
+  "306": {
+    "name": "4-Way Neck Machine",
+    "url": "https://www.youtube.com/watch?v=4SfJZoy_1vA"
   },
   "309": {
     "name": "Power Clean",
