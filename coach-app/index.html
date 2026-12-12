@@ -1309,6 +1309,12 @@ const fab=document.createElement('button');fab.id='onlineFab';fab.type='button';
   document.body.appendChild(b)}
  function activate(w){if(!w)return;try{w.postMessage({type:'SKIP_WAITING'})}catch(e){}}
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||reloading)return;reloading=true;location.reload()});
+ navigator.serviceWorker.addEventListener('message',e=>{
+  if(!e.data||e.data.type!=='CONTENT_UPDATED'||document.getElementById('updBar'))return;
+  bar({postMessage:()=>location.reload()})});
+ const look=()=>{if(document.visibilityState==='visible'&&navigator.onLine)navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage({type:'CHECK_UPDATES'}))};
+ setTimeout(look,8000);setInterval(look,300000);
+ document.addEventListener('visibilitychange',look);window.addEventListener('online',look);
  navigator.serviceWorker.register('sw.js').then(reg=>{
   if(reg.waiting&&navigator.serviceWorker.controller)activate(reg.waiting);
   reg.addEventListener('updatefound',()=>{const n=reg.installing;if(n)n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller)activate(n)})});
