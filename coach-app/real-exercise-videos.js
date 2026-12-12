@@ -766,6 +766,13 @@ window.CSH_REAL_VIDEOS=
     "url": "https://www.youtube.com/watch?v=nBsP27-x7LU",
     "credit": "Live Lean TV Daily Exercises"
   },
+  "196": {
+    "name": "Reverse Crunch | Exercise Demo",
+    "type": "youtube",
+    "videoId": "va7BOD26MOY",
+    "url": "https://www.youtube.com/watch?v=va7BOD26MOY",
+    "credit": "Red Dot Fitness"
+  },
   "199": {
     "name": "Flutter Kicks (Exercise Library)",
     "type": "youtube",
@@ -887,6 +894,13 @@ window.CSH_REAL_VIDEOS=
     "url": "https://ymove.app/api/free/af0c3d19-5ee2-4a19-8688-f8504bb33e3c?type=video",
     "credit": "Your Move"
   },
+  "236": {
+    "name": "How To Reverse Lunge",
+    "type": "youtube",
+    "videoId": "xrPteyQLGAo",
+    "url": "https://www.youtube.com/watch?v=xrPteyQLGAo",
+    "credit": "PureGym"
+  },
   "237": {
     "name": "Bulgarian Split Squat - Exercise Demonstration",
     "type": "youtube",
@@ -959,6 +973,13 @@ window.CSH_REAL_VIDEOS=
     "name": "Cable Hip Abduction",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/cable-hip-abduction.mp4"
   },
+  "284": {
+    "name": "Banded Lateral Walk - How to Demo",
+    "type": "youtube",
+    "videoId": "gVztZCGQRFA",
+    "url": "https://www.youtube.com/watch?v=gVztZCGQRFA",
+    "credit": "Group HIIT"
+  },
   "288": {
     "name": "Standing Calf Raise Machine",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/standing-machine-calf-raise.mp4"
@@ -971,11 +992,25 @@ window.CSH_REAL_VIDEOS=
     "name": "Seated Calf Raise Machine",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/seated-calf-raise.mp4"
   },
+  "299": {
+    "name": "Tibialis Wall Raises (Exercise Demo)",
+    "type": "youtube",
+    "videoId": "VzIcGAgBiaM",
+    "url": "https://www.youtube.com/watch?v=VzIcGAgBiaM",
+    "credit": "The Barefoot Sprinter"
+  },
   "315": {
     "name": "Burpee (wide-stance variation)",
     "url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Burpee.webm",
     "credit": "Wikimedia",
     "creditText": "Taco Fleur · CC BY-SA 4.0",
     "creditUrl": "https://commons.wikimedia.org/wiki/File:Burpee.webm"
+  },
+  "316": {
+    "name": "Turkish Get-Up",
+    "type": "youtube",
+    "videoId": "cAf9Zj1WIF0",
+    "url": "https://www.youtube.com/watch?v=cAf9Zj1WIF0",
+    "credit": "Catalyst Athletics"
   }
 };
