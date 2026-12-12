@@ -1012,5 +1012,9 @@ window.CSH_REAL_VIDEOS=
     "videoId": "cAf9Zj1WIF0",
     "url": "https://www.youtube.com/watch?v=cAf9Zj1WIF0",
     "credit": "Catalyst Athletics"
+  },
+  "320": {
+    "name": "ISO-Lateral Hammer Strength Bench Press",
+    "url": "https://www.youtube.com/watch?v=2ONfXehJEIM"
   }
 };
