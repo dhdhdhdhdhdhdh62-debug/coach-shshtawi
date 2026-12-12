@@ -4,6 +4,7 @@
 const CACHE='csh-exercise-videos-v1';
 const DONE='csh-videos-ready';
 const failed=new Set();
+const OED='https://laurentwu.github.io/open-exercises-dataset/';
 let running=false,again=false,timer=0;
 const conn=()=>navigator.connection||{};
 const metered=()=>conn().saveData||conn().type==='cellular'||/2g/.test(conn().effectiveType||'');
@@ -12,8 +13,10 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function wanted(){
   const map=window.CSH_REAL_VIDEOS||{};
   const list=(window.CSH_PROGRAM_IDS||[]).map(id=>map[id]&&map[id].url).filter(Boolean);
-  if(!metered())for(const v of Object.values(window.CSH_REAL_VIDEOS||{}))if(v&&v.url)list.push(v.url);
-  return [...new Set(list)].filter(u=>!embedUrl(u));
+  if(!window.CSH_PROGRAM_IDS&&!metered())for(const v of Object.values(window.CSH_REAL_VIDEOS||{}))if(v&&v.url)list.push(v.url);
+  const vids=list.filter(u=>!embedUrl(u));
+  const gifs=(window.CSH_PROGRAM_IDS||[]).map(id=>(window.CSH_GIFD||{})[id]).filter(u=>u&&u.startsWith(OED));
+  return [...new Set([...gifs,...vids])];
 }
 async function save(cache,url){
   if(failed.has(url)||await cache.match(url))return false;
@@ -89,6 +92,13 @@ function paint(box){
     i.alt='صورة متحركة للتمرين';
     i.style.cssText='width:100%;height:100%;object-fit:contain';
     box.appendChild(i);
+    i.onerror=()=>{box.textContent='الفيديو ده محتاج إنترنت'};
+    if(gif.startsWith(OED)){
+      const c=document.createElement('small');
+      c.textContent='Open Exercises Dataset · Laurent Wu · CC BY 4.0';
+      c.style.cssText='position:absolute;bottom:2px;left:6px;right:6px;direction:ltr;font-size:10px;color:#fff;background:rgba(0,0,0,.6);border-radius:6px';
+      box.appendChild(c);
+    }
   }else box.textContent='الفيديو ده محتاج إنترنت';
 }
 const repaint=()=>document.querySelectorAll('.csh-embed').forEach(paint);
@@ -123,7 +133,7 @@ function start(){
   document.addEventListener('play',e=>{const u=e.target.tagName==='VIDEO'&&e.target.src;if(u&&/^https?:/.test(u))caches.open(CACHE).then(c=>save(c,u)).catch(()=>{})},true);
   window.addEventListener('online',()=>{failed.clear();repaint();schedule()});
   window.addEventListener('offline',repaint);
-  window.addEventListener('csh:gifd',repaint);
+  window.addEventListener('csh:gifd',()=>{repaint();schedule()});
   window.addEventListener('csh:program',schedule);
   if(conn().addEventListener)conn().addEventListener('change',schedule);
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
