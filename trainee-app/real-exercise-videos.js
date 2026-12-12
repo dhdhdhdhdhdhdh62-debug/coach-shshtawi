@@ -943,6 +943,10 @@ window.CSH_REAL_VIDEOS=
     "name": "Box Jump",
     "url": "https://www.youtube.com/watch?v=NBY9-kTuHEk"
   },
+  "247": {
+    "name": "Sled Push",
+    "url": "https://www.youtube.com/watch?v=QwscR2BhdEg"
+  },
   "248": {
     "name": "Kettlebell Romanian Deadlift (variation)",
     "url": "https://ymove.app/api/free/e7175536-9d7d-4f5d-8d49-26c3411eac80?type=video",
@@ -1067,9 +1071,17 @@ window.CSH_REAL_VIDEOS=
     "url": "https://www.youtube.com/watch?v=VzIcGAgBiaM",
     "credit": "The Barefoot Sprinter"
   },
+  "300": {
+    "name": "Tibialis Raise Machine",
+    "url": "https://www.youtube.com/watch?v=MIrGOAr-Njk"
+  },
   "302": {
     "name": "Plate Neck Flexion",
     "url": "https://www.youtube.com/watch?v=mb6P_cIINmw"
+  },
+  "303": {
+    "name": "Plate Neck Extension",
+    "url": "https://www.youtube.com/watch?v=yRX7bGVx-ZE"
   },
   "304": {
     "name": "Lateral Neck Flexion",
