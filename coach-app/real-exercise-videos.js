@@ -112,13 +112,6 @@ window.CSH_REAL_VIDEOS=
     "url": "https://www.youtube.com/watch?v=aHZuTZBrRAs",
     "credit": "Sergio Tejeda"
   },
-  "24": {
-    "name": "Interval Chest Push-Up (variation)",
-    "url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Interval_Push-ups.webm",
-    "credit": "Wikimedia",
-    "creditText": "Taco Fleur · CC BY-SA 4.0",
-    "creditUrl": "https://commons.wikimedia.org/wiki/File:Interval_Push-ups.webm"
-  },
   "25": {
     "name": "How to Do a Wide Grip Push-Up | Chest Workout",
     "type": "youtube",
@@ -233,6 +226,13 @@ window.CSH_REAL_VIDEOS=
     "name": "Barbell Bent-Over Row",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/bent-over-row.mp4"
   },
+  "54": {
+    "name": "Bent-Over Barbell Row (variation; not Pendlay Row)",
+    "url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Bent-over_row_-_exercise_demonstration_video.webm",
+    "credit": "Wikimedia",
+    "creditText": "FitnessScape · CC BY 3.0",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Bent-over_row_-_exercise_demonstration_video.webm"
+  },
   "56": {
     "name": "T-Bar Row",
     "url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/How_to_do_a_T-Bar_Row_in_strength_training_workouts.webm",
@@ -265,6 +265,11 @@ window.CSH_REAL_VIDEOS=
     "videoId": "eS5kmxxsTr0",
     "url": "https://www.youtube.com/watch?v=eS5kmxxsTr0",
     "credit": "Rapid Fitness"
+  },
+  "62": {
+    "name": "Seated Cable Row (Close Grip)",
+    "url": "https://ymove.app/api/free/a695c691-cf4f-4d93-92e4-b832c08de504?type=video",
+    "credit": "Your Move"
   },
   "63": {
     "name": "Seated Cable Row (Wide Grip) — Wide-Grip Low Row",
@@ -300,19 +305,16 @@ window.CSH_REAL_VIDEOS=
     "name": "Dumbbell Shrug",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/dumbbell-shrug.mp4"
   },
+  "73": {
+    "name": "Barbell Shrug (machine-exercise variation)",
+    "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/barbell-shrug.mp4"
+  },
   "75": {
     "name": "How to Rack Pull (Deadlift Variation) | Advanced Training Techniques",
     "type": "youtube",
     "videoId": "sqflK1W7wZk",
     "url": "https://www.youtube.com/watch?v=sqflK1W7wZk",
     "credit": "Fitness Culture"
-  },
-  "76": {
-    "name": "One-Sided Kettlebell Farmer Walk (variation)",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Kettlebell_Farmer_Walks.webm",
-    "credit": "Wikimedia",
-    "creditText": "Taco Fleur · CC BY-SA 4.0",
-    "creditUrl": "https://commons.wikimedia.org/wiki/File:Kettlebell_Farmer_Walks.webm"
   },
   "77": {
     "name": "DB Incline Y Raise (Great Upper Back Movement!)",
@@ -408,11 +410,6 @@ window.CSH_REAL_VIDEOS=
     "url": "https://www.youtube.com/watch?v=MbBDsXTDPXc",
     "credit": "Pike Fitness"
   },
-  "99": {
-    "name": "Kettlebell Push Press (variation)",
-    "url": "https://ymove.app/api/free/3880aaa4-e1c0-4153-95d0-da44ea01e099?type=video",
-    "credit": "Your Move"
-  },
   "101": {
     "name": "Standing Landmine Shoulder Press – Developing Overhead Control",
     "type": "youtube",
@@ -495,7 +492,7 @@ window.CSH_REAL_VIDEOS=
   },
   "121": {
     "name": "Face Pull",
-    "url": "https://ymove.app/api/free/77976f52-b13a-4fd0-addf-f4404e3a8e95?type=video",
+    "url": "https://ymove.app/api/free/d9b9cf47-c5ff-4672-b8a8-2fe5f4845231?type=video",
     "credit": "Your Move"
   },
   "124": {
@@ -587,7 +584,7 @@ window.CSH_REAL_VIDEOS=
   },
   "144": {
     "name": "Rope Hammer Curl",
-    "url": "https://ymove.app/api/free/d9b9cf47-c5ff-4672-b8a8-2fe5f4845231?type=video",
+    "url": "https://ymove.app/api/free/f32940f7-7da6-4741-a72f-13e52c56a79c?type=video",
     "credit": "Your Move"
   },
   "145": {
@@ -645,11 +642,6 @@ window.CSH_REAL_VIDEOS=
     "videoId": "8JBHlaS7Dkk",
     "url": "https://www.youtube.com/watch?v=8JBHlaS7Dkk",
     "credit": "BarBend"
-  },
-  "166": {
-    "name": "Rope Triceps Pushdown",
-    "url": "https://ymove.app/api/free/f32940f7-7da6-4741-a72f-13e52c56a79c?type=video",
-    "credit": "Your Move"
   },
   "168": {
     "name": "How To Do Reverse Grip Triceps Pushdown | Exercise Demo",
@@ -718,10 +710,6 @@ window.CSH_REAL_VIDEOS=
     "videoId": "_tcLwn78rSw",
     "url": "https://www.youtube.com/watch?v=_tcLwn78rSw",
     "credit": "Steev"
-  },
-  "184": {
-    "name": "Weighted Crunch (variation)",
-    "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/weighted-crunch.mp4"
   },
   "187": {
     "name": "How to PROPERLY Cable Crunch to Shape Your Abs",
@@ -935,11 +923,6 @@ window.CSH_REAL_VIDEOS=
     "name": "Sled Push",
     "url": "https://www.youtube.com/watch?v=QwscR2BhdEg"
   },
-  "248": {
-    "name": "Kettlebell Romanian Deadlift (variation)",
-    "url": "https://ymove.app/api/free/e7175536-9d7d-4f5d-8d49-26c3411eac80?type=video",
-    "credit": "Your Move"
-  },
   "250": {
     "name": "Dumbbell Romanian Deadlift | TECHNIQUE for Beginners",
     "type": "youtube",
@@ -953,11 +936,6 @@ window.CSH_REAL_VIDEOS=
     "videoId": "t3EGyc_tltQ",
     "url": "https://www.youtube.com/watch?v=t3EGyc_tltQ",
     "credit": "Steph Gaudreau"
-  },
-  "253": {
-    "name": "Lying Cable Leg Curl (variation)",
-    "url": "https://ymove.app/api/free/856b4128-b57d-4b08-b0de-7f19b4553020?type=video",
-    "credit": "Your Move"
   },
   "254": {
     "name": "Seated Leg Curl",
@@ -990,11 +968,6 @@ window.CSH_REAL_VIDEOS=
   "267": {
     "name": "Kettlebell Swing",
     "url": "https://ymove.app/api/free/13263f92-5fe2-4d92-bec0-808f8b315620?type=video",
-    "credit": "Your Move"
-  },
-  "268": {
-    "name": "Glute Kickback Machine (variation)",
-    "url": "https://ymove.app/api/free/5611abf4-57f7-4153-b29d-a17cd7e2907d?type=video",
     "credit": "Your Move"
   },
   "275": {
