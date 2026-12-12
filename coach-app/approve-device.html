@@ -30,7 +30,30 @@
     .theme-toggle{flex:0 0 auto;width:44px;height:44px;padding:0;font-size:19px}
     [hidden]{display:none!important}
   </style>
-</head>
+<style id="nosway-fix">
+/* ===== منع الحركة الجانبية العشوائية (يمين/شمال) في كل الصفحات ===== */
+html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
+@supports (overflow:clip){html,body{overflow-x:clip}}
+img,video,iframe,canvas,svg,table,pre,textarea,select{max-width:100%}
+img,video{height:auto}
+/* نافذة تفاصيل التمرين في المكتبة */
+.enc-modal{overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y}
+.enc-sheet,.enc-card .enc-sheet{max-width:100%;box-sizing:border-box;overflow-x:hidden}
+.enc-sheet *{min-width:0;box-sizing:border-box}
+.enc-sheet h1,.enc-sheet h2,.enc-sheet h3,.enc-sheet h4,.enc-sheet p,.enc-sheet li,.enc-sheet span,.enc-sheet b,.enc-sheet small,.enc-sheet a,.enc-sheet figcaption,.enc-sheet summary{overflow-wrap:anywhere}
+.enc-sheet .xc-tab,.enc-sheet .xc-fav,.enc-sheet button{overflow-wrap:normal}
+.enc-sheet img,.enc-sheet video,.enc-sheet iframe,.enc-sheet svg,.enc-sheet figure,.enc-sheet .med-box,.enc-sheet .exgif{max-width:100%}
+.xc-main,.xc-left,.xc-main>*,.xc-left>*,.xc-grid>*{min-width:0;max-width:100%}
+.xc-headname{min-width:0;overflow-wrap:anywhere}
+.xc-tabs{touch-action:pan-x pan-y;overscroll-behavior-x:contain}
+.xc-anat-fig{touch-action:pan-x pan-y}
+@media(max-width:860px){.xc-grid{grid-template-columns:minmax(0,1fr)!important}}
+/* تفاصيل التمرين داخل برنامج المتدرب */
+details.how,details.how *,.exgif,.exgif *{min-width:0;max-width:100%;box-sizing:border-box}
+details.how summary,details.how p,details.how li,.exgif figcaption{overflow-wrap:anywhere}
+/* منع السحب الأفقي والزووم بالصوابع على مستوى الصفحة كلها (التمرير الرأسي شغال عادي) */
+html,body{touch-action:pan-y}
+</style></head>
 <body>
 <main>
   <div class="page-head"><div><div class="eyebrow">COACH SHSHTAWI • CONTROL CENTER</div><h1>طلبات تفعيل روابط المتدربين</h1></div><button id="themeToggle" class="theme-toggle" type="button" aria-label="تغيير الوضع الفاتح أو الداكن">☀️</button></div>
