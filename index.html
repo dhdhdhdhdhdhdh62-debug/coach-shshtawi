@@ -1148,6 +1148,7 @@ function cmPanel(cid){
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.cm){if(d.open)S.cm.add(d.dataset.cm);else S.cm.delete(d.dataset.cm)}},true);
 function sheet(){let s=$('onlineSheet');if(!s){s=document.createElement('div');s.id='onlineSheet';s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');document.body.appendChild(s)}return s}
 function close(){const s=$('onlineSheet');if(s)s.remove()}
+S.sel=S.sel||{};document.addEventListener('change',e=>{const t=e.target.closest&&e.target.closest('#onlineSheet select[data-sel]');if(t)S.sel[t.dataset.sel]=t.value});
 async function act(fn,okMsg){S.busy=true;render();try{const r=await fn();S.msg=okMsg?okMsg(r):''}catch(e){console.error(e);if(isNet(e)){S.netFail=true;S.msg='مفيش اتصال بالإنترنت دلوقتي — اتحوّلت لوضع الأوفلاين.'}else if(e&&e.message==='conflict')S.msg='فيه نسخة سحابية من جهاز تاني — اختار استرجاعها أو الكتابة فوقها';else if(e&&e.code==='permission-denied'&&S.bkErr==='rules')S.msg='محتاج تحدّث قواعد Firebase الأول (شوف كارت النسخة السحابية)';else S.msg='حصل خطأ: '+(e&&e.code?e.code:(e&&e.message)||e)}S.busy=false;render()}
 function render(){
   const s=$('onlineSheet');if(!s)return;const c=cfg();let h=`<div class="ol-box"><div class="ol-head"><b>المتدربين أونلاين</b><button class="ol-x" data-a="close" aria-label="إغلاق">✕</button></div>`;
@@ -1173,7 +1174,7 @@ function render(){
     cl.forEach(x=>{const l=S.links[x.id];h+=`<div class="ol-c"><b>${esc(x.name)}</b>${newChip(x.id)}${habLine(x.id)}`;
       if(!l)h+=`<button class="ol-b" data-a="create" data-c="${esc(x.id)}" ${S.busy?'disabled':''}>إنشاء رابط للمتدرب</button>`;
       else{h+=`<div class="ol-s">البرنامج الحالي عند المتدرب: ${esc(l.program||'لا يوجد')}</div>
-        <div class="ol-r"><select id="olp_${esc(x.id)}">${pr.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')||'<option value="">لا توجد برامج محفوظة</option>'}</select><button class="ol-b" data-a="send" data-c="${esc(x.id)}" ${S.busy||!pr.length?'disabled':''}>إرسال البرنامج</button></div>
+        <div class="ol-r"><select id="olp_${esc(x.id)}" data-sel="${esc(x.id)}">${pr.map(p=>`<option value="${esc(p.id)}"${String(p.id)===String(S.sel[x.id])?' selected':''}>${esc(p.name)}</option>`).join('')||'<option value="">لا توجد برامج محفوظة</option>'}</select><button class="ol-b" data-a="send" data-c="${esc(x.id)}" ${S.busy||!pr.length?'disabled':''}>إرسال البرنامج</button></div>
         <div class="ol-r"><button class="ol-b" data-a="wa" data-c="${esc(x.id)}">إرسال الرابط واتساب</button><button class="ol-b ol-g" data-a="copy" data-c="${esc(x.id)}">نسخ الرابط</button><button class="ol-b ol-g" data-a="pull" data-c="${esc(x.id)}" ${S.busy?'disabled':''}>سحب سجلاته</button><button class="ol-b ol-g" data-a="rotate" data-c="${esc(x.id)}" ${S.busy?'disabled':''}>رابط جديد</button></div>`+cmPanel(x.id)}
       h+='</div>'});
   }
@@ -1188,7 +1189,7 @@ document.addEventListener('click',async e=>{
   if(a==='login'){const em=$('olEm').value.trim(),pw=$('olPw').value;if(!em||!pw)return;return act(async()=>{await fb();await S.api.signInWithEmailAndPassword(S.auth,em,pw)},()=>'')}
   if(a==='logout')return act(async()=>{await S.api.signOut(S.auth);S.user=null},()=>'');
   if(a==='create')return act(()=>createLink(cid),()=>'تم إنشاء الرابط');
-  if(a==='send')return act(()=>sendProgram(cid,$('olp_'+cid).value),()=>'تم إرسال البرنامج — هيظهر عند المتدرب فورًا');
+  if(a==='send'){const _sel=$('olp_'+cid),_pid=_sel?_sel.value:'';return act(()=>sendProgram(cid,_pid),()=>'تم إرسال البرنامج — هيظهر عند المتدرب فورًا')}
   if(a==='pull')return act(async()=>{const n=await pull(cid);markSeen(cid);return n},n=>n?`اتضاف ${n} سجل جديد لملف المتدرب`:'مفيش سجلات جديدة');
   if(a==='rotate'){if(!confirm('هيتلغي الرابط القديم لهذا المتدرب وهيتعمل رابط جديد. سجلاته وصوره هتتسحب عندك الأول وبرنامجه هيتنقل للرابط الجديد. متأكد؟'))return;return act(()=>rotate(cid),()=>'تم إلغاء الرابط القديم وعمل رابط جديد — ابعته للمتدرب (إرسال الرابط واتساب)')}
   if(a==='restore'){await act(restore,r=>`اتسترجع ${r.nc} متدرب و${r.np} برنامج و${r.nl} سجل/صورة — التطبيق هيتحدث دلوقتي`);if(/اتسترجع/.test(S.msg))setTimeout(()=>location.reload(),2500);return}
