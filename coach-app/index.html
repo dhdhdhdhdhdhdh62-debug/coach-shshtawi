@@ -670,7 +670,7 @@ export function buildSnapshot(p,exById){
     return {id:e.id,ar:e.ar,en:e.en,primary:String(e.primary||'').split('/')[0].trim(),tip:firstSentence(e.execution),
       sets:it.sets??'',reps:it.reps??'',rest:it.rest??'',load:it.load??'',notes:it.notes??'',day:Number(it.day)||0,method:it.method||'',methodName:((window.TRAINING_METHODS_BY||{})[it.method]||{}).an||((window.TRAINING_METHODS_BY||{})[it.method]||{}).en||'',methodNote:it.methodNote||'',methodAr:((window.TRAINING_METHODS_BY||{})[it.method]||{}).ar||'',group:it.superset||''}}).filter(Boolean);
   const days=Array.isArray(p.days)&&p.days.length?p.days.map(d=>typeof d==='string'?d:(d&&d.name)||'يوم'):[];
-  return {name:p.name||'برنامج',goal:p.goal||'',notes:p.notes||'',days,items};
+  return {name:p.name||'برنامج',goal:p.goal||'',notes:p.notes||'',days,items,pid:p.id==null?null:p.id};
 }
 
 let S={app:null,auth:null,db:null,user:null,api:null,busy:false,msg:'',netFail:false,links:jget(LINK_KEY,{}),newCounts:jget(NEW_KEY,{}),pb:new Set(),bkMeta:null,bkErr:'',bkConflict:null,bkBusy:false,bkForce:false,autoDone:false,lastAuto:0};
@@ -694,7 +694,7 @@ const linkFor=cid=>{const l=S.links[cid];return l&&baseUrl()?baseUrl()+'#'+l.tid
 
 async function syncLinks(){
   const {collection,getDocs}=S.api;const snap=await getDocs(collection(S.db,'trainees'));const m={};
-  snap.forEach(d=>{const x=d.data();if(x.clientId)m[x.clientId]={tid:d.id,program:x.program?x.program.name:'',days:x.program&&Array.isArray(x.program.days)?x.program.days.length:0,fb:x.feedback||{},exs:exList(x.program&&x.program.items)}});
+  snap.forEach(d=>{const x=d.data();if(x.clientId)m[x.clientId]={tid:d.id,program:x.program?x.program.name:'',days:x.program&&Array.isArray(x.program.days)?x.program.days.length:0,fb:x.feedback||{},exs:exList(x.program&&x.program.items),pid:x.program&&x.program.pid!=null?x.program.pid:null,snapSig:x.program?canon(x.program):''}});
   S.links=m;jset(LINK_KEY,m);
 }
 async function createLink(cid){
@@ -702,13 +702,79 @@ async function createLink(cid){
   await setDoc(doc(S.db,'trainees',tid),{clientId:cid,name:c.name,program:null,createdAt:Date.now(),updatedAt:Date.now()});
   S.links[cid]={tid,program:''};jset(LINK_KEY,S.links);
 }
+/* ===== تحديث المحتوى: أي تعديل في البرنامج أو النظام الغذائي المبعوت يوصل لنفس رابط المتدرب ===== */
+const PMAP_KEY='csh_link_prog_v1',AUTO_KEY='csh_autosync_v1';
+function canon(o){if(Array.isArray(o))return '['+o.map(canon).join(',')+']';if(o&&typeof o==='object')return '{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+canon(o[k])).join(',')+'}';return JSON.stringify(o===undefined?null:o)}
+const autoOn=()=>LS.getItem(AUTO_KEY)!=='0';
+S.timers={};S.base={};S.pend={};S.tickBusy=false;
+const normPhone=v=>{let d=String(v||'').replace(/[^\d]/g,'');if(d.indexOf('00')===0)d=d.slice(2);if(d.length===11&&d[0]==='0')d='20'+d.slice(1);return d};
+function phoneOfClient(cid){const c=clients().find(x=>x.id===cid)||{},m=jget('csh_phones_v1',{});const n=normPhone(c.phone||m[cid]||'');return n.length>=8?n:''}
+function savePhone(cid,n){const m=jget('csh_phones_v1',{});m[cid]=n;jset('csh_phones_v1',m)}
+function rememberProg(cid,pid){const m=jget(PMAP_KEY,{});if(String(m[cid])!==String(pid)){m[cid]=pid;jset(PMAP_KEY,m)}}
+function progFor(cid){const l=S.links[cid];if(!l)return null;const all=programs(),m=jget(PMAP_KEY,{}),pid=l.pid!=null?l.pid:m[cid];
+  let p=pid!=null?all.find(x=>String(x.id)===String(pid)):null;
+  if(!p&&l.program){const byName=all.filter(x=>x.name===l.program);p=byName.find(x=>x.clientId===cid)||(byName.length===1?byName[0]:null)}
+  return p||null}
+function snapOf(p){const ex=(typeof EXERCISES!=='undefined')?EXERCISES:[];const s=buildSnapshot(p,id=>ex.find(e=>Number(e.id)===Number(id)));return s.items.length?s:null}
+function progState(cid){const l=S.links[cid];if(!l||!l.program)return null;const p=progFor(cid);if(!p)return {st:'missing'};const s=snapOf(p);if(!s)return {st:'empty'};return {st:canon(s)===l.snapSig?'ok':'stale'}}
+async function pushProg(cid,why){
+  const l=S.links[cid],p=progFor(cid);if(!l||!p)return false;const s=snapOf(p);if(!s)return false;
+  const sig=canon(s);if(sig===l.snapSig&&why!=='force'){S.base[cid]=sig;return false}
+  const {doc,updateDoc}=S.api;await updateDoc(doc(S.db,'trainees',l.tid),{program:s,updatedAt:Date.now()});
+  l.program=s.name;l.days=Array.isArray(s.days)?s.days.length:0;l.exs=exList(s.items);l.pid=p.id;l.snapSig=sig;S.base[cid]=sig;rememberProg(cid,p.id);jset(LINK_KEY,S.links);return true}
+async function pushDiet(cid,force){
+  const D=window.CSH_DIET,l=S.links[cid];if(!D||!D.payloadFor||!l||!D.wasSent(cid))return false;
+  if(!force&&!D.pending(cid))return false;
+  const pl=D.payloadFor(cid);if(!pl)return false;
+  const {doc,updateDoc,getDoc}=S.api,ref=doc(S.db,'trainees',l.tid);
+  if(!pl.target||(pl.rest&&!pl.rest.target)){try{const sn=await getDoc(ref),rn=sn.exists()?sn.data().nutrition:null;if(rn){if(!pl.target&&rn.target)pl.target=rn.target;if(pl.rest&&!pl.rest.target&&rn.rest&&rn.rest.target)pl.rest.target=rn.rest.target}}catch(e){}}
+  await updateDoc(ref,{nutrition:pl,updatedAt:Date.now()});D.markSent(cid,pl);return true}
+async function syncContent(cid,force){
+  const r={prog:false,diet:false};if(!S.links[cid])return r;
+  r.prog=await pushProg(cid,force?'force':'');r.diet=await pushDiet(cid,!!force);return r}
+async function syncAllContent(){
+  let np=0,nd=0;
+  for(const cid of Object.keys(S.links)){if(!clients().some(c=>c.id===cid))continue;const r=await syncContent(cid,true);if(r.prog)np++;if(r.diet)nd++}
+  return {np,nd}}
+async function liveReady(){
+  if(!cfg()||!baseUrl()||isOff())return false;
+  try{await fb();if(S.auth.authStateReady)await S.auth.authStateReady()}catch(e){return false}
+  const u=S.auth.currentUser;if(!u||u.isAnonymous)return false;S.user=u;return true}
+const nameOf=cid=>(clients().find(x=>x.id===cid)||{}).name||'المتدرب';
+async function autoDiet(cid){
+  if(!autoOn()||!(await liveReady()))return;
+  try{if(!S.links[cid])await syncLinks();if(!S.links[cid])return;if(await pushDiet(cid,false))say('اتحدّث النظام الغذائي عند '+nameOf(cid)+' ✓')}catch(e){console.error('auto diet',e)}}
+window.cshLiveAuto=function(kind,cid){if(kind!=='diet'||!autoOn())return;clearTimeout(S.timers['d'+cid]);S.timers['d'+cid]=setTimeout(()=>autoDiet(cid),6000)};
+async function autoProgTick(){
+  if(!autoOn()||S.tickBusy||document.visibilityState!=='visible'||!S.user||!S.api||isOff())return;
+  S.tickBusy=true;
+  try{
+    for(const cid of Object.keys(S.links||{})){
+      const l=S.links[cid];if(!l||!l.tid||!l.program)continue;
+      const p=progFor(cid);if(!p)continue;const s=snapOf(p);if(!s)continue;const sig=canon(s);
+      if(S.base[cid]===undefined){S.base[cid]=sig;continue}
+      if(sig===S.base[cid]){delete S.pend[cid];continue}
+      const pd=S.pend[cid];if(!pd||pd.sig!==sig){S.pend[cid]={sig};continue}
+      const did=await pushProg(cid,'auto');S.base[cid]=sig;delete S.pend[cid];
+      if(did)say('اتحدّث برنامج '+nameOf(cid)+' عنده ✓')}
+  }catch(e){console.error('auto prog',e)}finally{S.tickBusy=false}}
+setInterval(autoProgTick,5000);
+function liveCard(){const on=autoOn();
+  return `<div class="ol-c"><b>🔄 تحديث المحتوى</b><div class="ol-s">أي تعديل تعمله في البرنامج أو النظام الغذائي بعد ما تبعته بيتحدّث في نفس رابط المتدرب، من غير ما تبعت لينك جديد.</div><div class="ol-r"><button class="ol-b" data-a="liveall" ${S.busy?'disabled':''}>تحديث الكل دلوقتي</button><button class="ol-b ol-g" data-a="liveauto">التحديث التلقائي: ${on?'شغّال ✓':'موقوف'}</button></div></div>`}
+function liveLine(cid){
+  const ps=progState(cid),D=window.CSH_DIET,t=[];let can=false;
+  if(ps){if(ps.st==='ok'){t.push('البرنامج محدّث ✓');can=true}else if(ps.st==='stale'){t.push('⚠ البرنامج اتعدّل ولسه ما وصلش للمتدرب');can=true}else if(ps.st==='missing')t.push('البرنامج الأصلي مش موجود عندك — اللي عند المتدرب زي ما هو')}
+  if(D&&D.wasSent&&D.wasSent(cid)){t.push(D.pending(cid)?'⚠ النظام الغذائي فيه تعديلات لسه ما وصلتش':'النظام الغذائي محدّث ✓');can=true}
+  if(!t.length)return '';
+  return `<div class="ol-s">${t.map(esc).join(' • ')}</div>`+(can?`<div class="ol-r"><button class="ol-b" data-a="live" data-c="${esc(cid)}" ${S.busy?'disabled':''}>🔄 تحديث المحتوى عند المتدرب</button></div>`:'')}
+
 async function sendProgram(cid,pid){
   const l=S.links[cid],p=programs().find(x=>String(x.id)===String(pid));if(!l||!p)return false;
   const ex=(typeof EXERCISES!=='undefined')?EXERCISES:[];
   const snap=buildSnapshot(p,id=>ex.find(e=>Number(e.id)===Number(id)));
   if(!snap.items.length){say('البرنامج فاضي');return false}
   const {doc,updateDoc}=S.api;await updateDoc(doc(S.db,'trainees',l.tid),{program:snap,name:(clients().find(x=>x.id===cid)||{}).name||'',updatedAt:Date.now()});
-  l.program=snap.name;l.days=Array.isArray(snap.days)?snap.days.length:0;l.exs=exList(snap.items);jset(LINK_KEY,S.links);return true;
+  l.program=snap.name;l.days=Array.isArray(snap.days)?snap.days.length:0;l.exs=exList(snap.items);l.pid=p.id;l.snapSig=canon(snap);S.base[cid]=l.snapSig;rememberProg(cid,p.id);jset(LINK_KEY,S.links);return true;
 }
 async function pushChal(cid){
   const l=S.links[cid];if(!l)return;
@@ -1169,11 +1235,11 @@ function render(){
   else{
     const cl=clients(),pr=programs();
     h+=`<p class="ol-s">${esc(S.user.email||'')} <button class="ol-l" data-a="logout">خروج</button></p>`;
-    h+=bkCard();h+=`<div class="ol-c"><b>استرجاع المتدربين وبرامجهم</b><div class="ol-s">بيرجّع المتدربين وبرامجهم وسجلاتهم وصورهم من روابط المتدربين (من غير المدفوعات والحضور — دول في النسخة السحابية فوق).</div><button class="ol-b ol-g" data-a="restore" ${S.busy?'disabled':''}>استرجاع المتدربين فقط</button></div>`;
+    h+=bkCard();h+=liveCard();h+=`<div class="ol-c"><b>استرجاع المتدربين وبرامجهم</b><div class="ol-s">بيرجّع المتدربين وبرامجهم وسجلاتهم وصورهم من روابط المتدربين (من غير المدفوعات والحضور — دول في النسخة السحابية فوق).</div><button class="ol-b ol-g" data-a="restore" ${S.busy?'disabled':''}>استرجاع المتدربين فقط</button></div>`;
     if(!cl.length)h+='<p>مفيش متدربين. أضف متدرب من صفحة المتدربين الأول.</p>';
     cl.forEach(x=>{const l=S.links[x.id];h+=`<div class="ol-c"><b>${esc(x.name)}</b>${newChip(x.id)}${habLine(x.id)}`;
       if(!l)h+=`<button class="ol-b" data-a="create" data-c="${esc(x.id)}" ${S.busy?'disabled':''}>إنشاء رابط للمتدرب</button>`;
-      else{h+=`<div class="ol-s">البرنامج الحالي عند المتدرب: ${esc(l.program||'لا يوجد')}</div>
+      else{h+=`<div class="ol-s">البرنامج الحالي عند المتدرب: ${esc(l.program||'لا يوجد')}</div>${liveLine(x.id)}
         <div class="ol-r"><select id="olp_${esc(x.id)}">${pr.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')||'<option value="">لا توجد برامج محفوظة</option>'}</select><button class="ol-b" data-a="send" data-c="${esc(x.id)}" ${S.busy||!pr.length?'disabled':''}>إرسال البرنامج</button></div>
         <div class="ol-r"><button class="ol-b" data-a="wa" data-c="${esc(x.id)}">إرسال الرابط واتساب</button><button class="ol-b ol-g" data-a="copy" data-c="${esc(x.id)}">نسخ الرابط</button><button class="ol-b ol-g" data-a="pull" data-c="${esc(x.id)}" ${S.busy?'disabled':''}>سحب سجلاته</button><button class="ol-b ol-g" data-a="rotate" data-c="${esc(x.id)}" ${S.busy?'disabled':''}>رابط جديد</button></div>`+cmPanel(x.id)}
       h+='</div>'});
@@ -1190,6 +1256,9 @@ document.addEventListener('click',async e=>{
   if(a==='logout')return act(async()=>{await S.api.signOut(S.auth);S.user=null},()=>'');
   if(a==='create')return act(()=>createLink(cid),()=>'تم إنشاء الرابط');
   if(a==='send')return act(()=>sendProgram(cid,$('olp_'+cid).value),()=>'تم إرسال البرنامج — هيظهر عند المتدرب فورًا');
+  if(a==='live')return act(()=>syncContent(cid,true),r=>(r.prog||r.diet)?('اتحدّث عند المتدرب ✓ '+[r.prog?'البرنامج':'',r.diet?'النظام الغذائي':''].filter(Boolean).join(' + ')):'مفيش حاجة محتاجة تتحدّث');
+  if(a==='liveall')return act(syncAllContent,r=>`اتحدّث ${r.np} برنامج و${r.nd} نظام غذائي عند المتدربين ✓`);
+  if(a==='liveauto'){LS.setItem(AUTO_KEY,autoOn()?'0':'1');S.msg=autoOn()?'التحديث التلقائي اشتغل ✓':'التحديث التلقائي اتوقف — استخدم زرار تحديث المحتوى';return render()}
   if(a==='pull')return act(async()=>{const n=await pull(cid);markSeen(cid);return n},n=>n?`اتضاف ${n} سجل جديد لملف المتدرب`:'مفيش سجلات جديدة');
   if(a==='rotate'){if(!confirm('هيتلغي الرابط القديم لهذا المتدرب وهيتعمل رابط جديد. سجلاته وصوره هتتسحب عندك الأول وبرنامجه هيتنقل للرابط الجديد. متأكد؟'))return;return act(()=>rotate(cid),()=>'تم إلغاء الرابط القديم وعمل رابط جديد — ابعته للمتدرب (إرسال الرابط واتساب)')}
   if(a==='restore'){await act(restore,r=>`اتسترجع ${r.nc} متدرب و${r.np} برنامج و${r.nl} سجل/صورة — التطبيق هيتحدث دلوقتي`);if(/اتسترجع/.test(S.msg))setTimeout(()=>location.reload(),2500);return}
@@ -1201,7 +1270,7 @@ document.addEventListener('click',async e=>{
   if(a==='fb_q'){return act(()=>setLogNote(cid,b.dataset.l,String(b.dataset.t||'').slice(0,400)),()=>'اتبعت التشجيع ✓')}
   if(a==='fb_log'){const lid=b.dataset.l,t=((($('oll_'+lid)||{}).value)||'').trim().slice(0,400);return act(()=>setLogNote(cid,lid,t),()=>t?'اتبعت التعليق على الأداء':'اتمسح التعليق على الأداء')}
   if(a==='copy'){try{await navigator.clipboard.writeText(linkFor(cid));say('تم نسخ الرابط')}catch(e){prompt('انسخ الرابط:',linkFor(cid))}}
-  if(a==='wa'){const c=clients().find(x=>x.id===cid),u=linkFor(cid);const t=`*Coach Shshtawi* 🏋️\nأهلًا ${c?c.name:''} 👋\nده رابط صفحتك الخاصة: ${u}\nافتحه وسجّل تمارينك وقياساتك أول بأول، وبرنامجك هيظهر لك فيه.`;window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')}
+  if(a==='wa'){const c=clients().find(x=>x.id===cid),u=linkFor(cid);const t=`*Coach Shshtawi* 🏋️\nأهلًا ${c?c.name:''} 👋\nده رابط صفحتك الخاصة: ${u}\nافتحه وسجّل تمارينك وقياساتك أول بأول، وبرنامجك هيظهر لك فيه.`;let n=phoneOfClient(cid);if(!n){const v=prompt('رقم واتساب '+(c?c.name:'المتدرب')+' (مثال 01012345678) — هيتحفظ عشان المرة الجاية:','');if(v===null)return;n=normPhone(v);if(n.length<8){say('الرقم غير صحيح');return}savePhone(cid,n)}window.open('https://wa.me/'+n+'?text='+encodeURIComponent(t),'_blank','noopener')}
 });
 async function open(){S.msg=S.msg||'';sheet();render();if(cfg()&&baseUrl()&&!S.api&&!isOff()){try{await fb()}catch(e){if(isNet(e)){S.netFail=true;S.msg='مفيش اتصال بالإنترنت — اتحوّلت لوضع الأوفلاين.'}else S.msg='تعذر تحميل Firebase: '+((e&&e.code)||(e&&e.message)||e);render()}}}
 window.addEventListener('online',()=>{S.netFail=false;if($('onlineSheet')){S.msg='';open()}});
@@ -5749,7 +5818,7 @@ section[id^="page-"]:not(.hidden):not(#page-home){animation:cx-page .32s ease}
    if(adjBak){adjBak=null;undoUI()}st.upd=Date.now();var id=cid();if(!id){label();return}
    var B=bothMeals(),o=rd();o[id]={meals:B.train,rest:B.rest?{meals:B.rest}:null,cut:st.cut,planTg:st.planTg||null,updated:new Date().toISOString(),upd:st.upd,sentAt:st.sentAt||0,sentTarget:st.sentTarget||''};
    try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){toast('تعذّر حفظ النظام');return}
-   label()}
+   label();try{if(st.sentAt&&window.cshLiveAuto)window.cshLiveAuto('diet',id)}catch(e){}}
   function load(){adjBak=null;var id=cid(),d=id?rd()[id]:null;
    st.meals=d&&Array.isArray(d.meals)?d.meals:fresh();
    st.alt=d&&d.rest&&Array.isArray(d.rest.meals)?d.rest.meals:null;
@@ -5849,6 +5918,20 @@ section[id^="page-"]:not(.hidden):not(#page-home){animation:cx-page .32s ease}
  function buildMeals(ms){return ms.filter(function(m){return m.items.some(function(it){return FM[it.fid]})}).map(function(m){var items=m.items.filter(function(it){return FM[it.fid]});
     return {name:m.name,total:(function(t){return {k:Math.round(t.kcal),p:Math.round(t.p),c:Math.round(t.c),f:Math.round(t.f)}})(sum(items)),
      items:items.map(function(it){var o=pk(it.fid,it.qty);o.alts=(it.alts||[]).filter(function(a){return FM[a.fid]}).map(function(a){return pk(a.fid,a.qty)});return o})}})}
+  function dietTg(id){try{var n=JSON.parse(localStorage.getItem('csh_nutrition_v1')||'{}')||{};return n[id]||null}catch(e){return null}}
+  function restTgC(b,cutv){var cut=Math.max(0,Math.min(80,+cutv||0)),c=Math.round(b.carbs*(1-cut/100));return {kcal:Math.round(b.protein*4+c*4+b.fat*9),protein:b.protein,carbs:c,fat:b.fat,goal:b.goal||''}}
+  function payloadFor(id){
+   var d=rd()[id];if(!d||!Array.isArray(d.meals))return null;
+   var live=(id===cid()),B=live?bothMeals():null,train=live?B.train:d.meals,rest=live?B.rest:(d.rest&&Array.isArray(d.rest.meals)?d.rest.meals:null);
+   var meals=buildMeals(train||[]);if(!meals.length)return null;
+   var tg=(live?(curTg()||st.planTg):(dietTg(id)||d.planTg))||null,rm=rest?buildMeals(rest):[],cutv=live?st.cut:(d.cut!=null&&isFinite(+d.cut)?+d.cut:30);
+   var p={v:2,sentAt:Date.now(),target:tg?{kcal:tg.kcal,protein:tg.protein,carbs:tg.carbs,fat:tg.fat,goal:tg.goal||''}:null,meals:meals};
+   if(rm.length)p.rest={target:tg?restTgC(tg,cutv):null,meals:rm};
+   return p}
+  function wasSent(id){var d=rd()[id];return !!(d&&d.sentAt)}
+  function pending(id){var d=rd()[id];return !!(d&&d.sentAt&&(d.upd||0)>d.sentAt)}
+  function markSent(id,pl){var o=rd();if(o[id]){o[id].sentAt=pl.sentAt;if(pl.target)o[id].sentTarget=tgKey(pl.target);try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+   if(id===cid()){st.sentAt=pl.sentAt;if(pl.target)st.sentTarget=tgKey(pl.target);label()}}
   async function send(){
   var id=cid();if(!id){toast('اختار متدرب الأول');return}
   var B=bothMeals(),meals=buildMeals(B.train);
@@ -6080,6 +6163,7 @@ section[id^="page-"]:not(.hidden):not(#page-home){animation:cx-page .32s ease}
   plans:openPlans,closePlans:closePlans,
   addMeal:function(){var n=prompt('اسم الوجبة','وجبة '+(st.meals.length+1));if(n&&n.trim()){st.meals.push({id:uid(),name:n.trim(),items:[]});render();save()}},
   reset:function(){if(!confirm('مسح وجبات '+(st.dt==='rest'?'يوم الراحة':'يوم التمرين')+' والرجوع للوجبات الافتراضية؟'))return;st.meals=fresh();render();save()},
+  payloadFor:payloadFor,wasSent:wasSent,pending:pending,markSent:markSent,
   copy:copyTxt,send:send,closePick:closePick,load:load,suggest:openSug,pdf:printDiet,adjust:runAdjust,undoAdj:undoAdj,shop:openShop,closeShop:closeShop,shopCopy:shopCopy,shopPdf:shopPdf,closeSug:closeSug,runSug:runSug};
  var _g=window.go;window.go=function(p){var r=_g.apply(this,arguments);if(p==='nutrition')setTimeout(load,0);return r};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
