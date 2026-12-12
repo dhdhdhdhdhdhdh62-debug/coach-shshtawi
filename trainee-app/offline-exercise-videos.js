@@ -72,12 +72,12 @@ function gifFor(src){
   return hit&&(window.CSH_GIFD||{})[hit[0]]||'';
 }
 function paint(box){
-  const src=box.dataset.video,online=navigator.onLine,gif=online?'':gifFor(src);
-  const state=online?'online':gif?'gif':'none';
+  const src=box.dataset.video,online=navigator.onLine,gif=gifFor(src);
+  const state=online&&(box.dataset.full||!gif)?'online':gif?(online?'gif-online':'gif'):'none';
   if(box.dataset.state===state)return;
   box.dataset.state=state;
   box.textContent='';
-  if(online){
+  if(state==='online'){
     const f=document.createElement('iframe');
     f.src=embedUrl(src);
     f.title='فيديو التمرين';
@@ -92,7 +92,15 @@ function paint(box){
     i.alt='صورة متحركة للتمرين';
     i.style.cssText='width:100%;height:100%;object-fit:contain';
     box.appendChild(i);
-    i.onerror=()=>{box.textContent='الفيديو ده محتاج إنترنت'};
+    if(online){
+      const b=document.createElement('button');
+      b.type='button';
+      b.textContent='▶ الشرح الكامل';
+      b.style.cssText='position:absolute;top:6px;left:6px;border:0;border-radius:20px;padding:6px 12px;font-size:12px;background:rgba(0,0,0,.75);color:#ffe0a0';
+      b.onclick=()=>{box.dataset.full='1';paint(box)};
+      box.appendChild(b);
+    }
+    i.onerror=()=>{if(navigator.onLine){box.dataset.full='1';paint(box)}else box.textContent='الفيديو ده محتاج إنترنت'};
     if(gif.startsWith(OED)){
       const c=document.createElement('small');
       c.textContent='Open Exercises Dataset · Laurent Wu · CC BY 4.0';
