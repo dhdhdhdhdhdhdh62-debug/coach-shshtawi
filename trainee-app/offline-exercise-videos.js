@@ -18,14 +18,25 @@ function wanted(){
   const gifs=(window.CSH_PROGRAM_IDS||[]).map(id=>(window.CSH_GIFD||{})[id]).filter(u=>u&&u.startsWith(OED));
   return [...new Set([...gifs,...vids])];
 }
+/* تجديد الفيديوهات المحفوظة: أي فيديو عدّى عليه أكتر من 7 أيام بيتحمّل تاني لما النت يكون واي فاي، والنسخة القديمة تفضل لحد ما الجديدة تنزل كاملة. */
+const STAMP='csh-videos-stamp',MAXAGE=7*864e5;
+function stamps(){try{return JSON.parse(localStorage.getItem(STAMP)||'{}')}catch(e){return {}}}
+function mark(url){try{const s=stamps();s[url]=Date.now();localStorage.setItem(STAMP,JSON.stringify(s))}catch(e){}}
 async function save(cache,url){
-  if(failed.has(url)||await cache.match(url))return false;
+  if(failed.has(url))return false;
+  const have=await cache.match(url);
+  if(have){
+    const t=stamps()[url];
+    if(!t){mark(url);return false}
+    if(Date.now()-t<MAXAGE||metered()||!navigator.onLine)return false;
+  }
   try{
     const r=await fetch(url,{mode:'cors',credentials:'omit',cache:'no-store'});
     if(r.status!==200)throw new Error('unavailable');
     await cache.put(url,r);
-    return true;
-  }catch(e){if(navigator.onLine)failed.add(url);return false}
+    mark(url);
+    return !have;
+  }catch(e){if(!have&&navigator.onLine)failed.add(url);return false}
 }
 function toast(msg){
   const t=document.createElement('div');
@@ -146,6 +157,7 @@ function start(){
   if(conn().addEventListener)conn().addEventListener('change',schedule);
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   schedule();
+  setInterval(schedule,6*36e5);
 }
 if(document.readyState==='complete')start();else window.addEventListener('load',start,{once:true});
 })();
