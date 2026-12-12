@@ -10,7 +10,8 @@ const metered=()=>conn().saveData||conn().type==='cellular'||/2g/.test(conn().ef
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* تمارين برنامج المتدرب الأول، وبعدها باقي المكتبة (على الواي فاي بس) */
 function wanted(){
-  const list=[...document.querySelectorAll('#prog video[src]')].map(v=>v.src);
+  const map=window.CSH_REAL_VIDEOS||{};
+  const list=(window.CSH_PROGRAM_IDS||[]).map(id=>map[id]&&map[id].url).filter(Boolean);
   if(!metered())for(const v of Object.values(window.CSH_REAL_VIDEOS||{}))if(v&&v.url)list.push(v.url);
   return [...new Set(list)].filter(u=>!embedUrl(u));
 }
@@ -62,21 +63,43 @@ function embedUrl(src){
   for(const [re,to] of EMBEDS){const m=re.exec(src);if(m)return to(m)}
   return '';
 }
-function embed(v){
-  const src=embedUrl(v.getAttribute('src')||'');
-  if(!src)return false;
-  const box=document.createElement('div');
-  box.style.cssText='position:relative;width:100%;max-width:560px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font-size:13px;text-align:center';
-  if(navigator.onLine){
+/* أونلاين: مشغّل الموقع. أوفلاين: الصورة المتحركة المحفوظة جوه التطبيق لو موجودة. */
+function gifFor(src){
+  const hit=Object.entries(window.CSH_REAL_VIDEOS||{}).find(([,v])=>v&&v.url===src);
+  return hit&&(window.CSH_GIFD||{})[hit[0]]||'';
+}
+function paint(box){
+  const src=box.dataset.video,online=navigator.onLine,gif=online?'':gifFor(src);
+  const state=online?'online':gif?'gif':'none';
+  if(box.dataset.state===state)return;
+  box.dataset.state=state;
+  box.textContent='';
+  if(online){
     const f=document.createElement('iframe');
-    f.src=src;
+    f.src=embedUrl(src);
     f.title='فيديو التمرين';
     f.loading='lazy';
     f.allow='accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share';
     f.allowFullscreen=true;
     f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';
     box.appendChild(f);
-  }else box.textContent='الفيديو ده أونلاين بس ومحتاج إنترنت';
+  }else if(gif){
+    const i=document.createElement('img');
+    i.src=gif;
+    i.alt='صورة متحركة للتمرين';
+    i.style.cssText='width:100%;height:100%;object-fit:contain';
+    box.appendChild(i);
+  }else box.textContent='الفيديو ده محتاج إنترنت';
+}
+const repaint=()=>document.querySelectorAll('.csh-embed').forEach(paint);
+function embed(v){
+  const src=v.getAttribute('src')||'';
+  if(!embedUrl(src))return false;
+  const box=document.createElement('div');
+  box.className='csh-embed';
+  box.dataset.video=src;
+  box.style.cssText='position:relative;width:100%;max-width:560px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font-size:13px;text-align:center';
+  paint(box);
   v.replaceWith(box);
   return true;
 }
@@ -98,7 +121,10 @@ function start(){
   scan();
   /* أي فيديو بيتشغّل بيتحفظ، حتى على باقة الموبايل */
   document.addEventListener('play',e=>{const u=e.target.tagName==='VIDEO'&&e.target.src;if(u&&/^https?:/.test(u))caches.open(CACHE).then(c=>save(c,u)).catch(()=>{})},true);
-  window.addEventListener('online',()=>{failed.clear();schedule()});
+  window.addEventListener('online',()=>{failed.clear();repaint();schedule()});
+  window.addEventListener('offline',repaint);
+  window.addEventListener('csh:gifd',repaint);
+  window.addEventListener('csh:program',schedule);
   if(conn().addEventListener)conn().addEventListener('change',schedule);
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   schedule();

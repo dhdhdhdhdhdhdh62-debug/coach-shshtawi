@@ -357,7 +357,7 @@ html[data-theme=light] #food .tick.on{color:#fff}
 </style>
 <style id="hide-sync-status">#sync,#cshNetStatus{display:none!important}</style>
 <script defer src="./real-exercise-videos.js?v=19"></script>
-<script defer src="./offline-exercise-videos.js?v=3"></script></head>
+<script defer src="./offline-exercise-videos.js?v=4"></script></head>
 <body>
 <style id="csh-splash-zap">
 #cshSplash .cs-wrap{position:relative;width:min(70vw,300px);animation:cx-zap 1.7s ease both}
@@ -688,6 +688,7 @@ function renderAll(){
 let SETOPEN=false;
 function renderProg(){
  const p=T&&T.program,el=$('prog');
+ window.CSH_PROGRAM_IDS=((p&&p.items)||[]).map(it=>String(it.id));window.dispatchEvent(new Event('csh:program'));
  if(!p||!Array.isArray(p.items)||!p.items.length){el.innerHTML='<div class="empty">لسه الكابتن مأضفلكش برنامج. هيظهر هنا أول ما يتبعت.</div>';return}
  const days=Array.isArray(p.days)&&p.days.length?p.days:['البرنامج'];
  if(day>=days.length)day=0;
