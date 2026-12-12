@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-v27';;
+const CACHE_NAME = 'csh-root-v28';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -144,6 +144,12 @@ async function precache() {
 
   const seen = new Set();
   await Promise.all(FIREBASE_ENTRY.map(url => cacheFirebase(cache, url, seen)));
+
+  // لو ملف أساسي ما نزلش، فشّل التثبيت: النسخة القديمة تفضل شغالة والمتصفح يعيد المحاولة.
+  const core = ['./index.html', './exercises.js', './firebase-config.js', './trainee-app/gifd.js', ...FIREBASE_ENTRY];
+  for (const url of core) {
+    if (!(await cache.match(url))) throw new Error('precache-missing: ' + url);
+  }
 }
 
 self.addEventListener('install', event => {
@@ -159,7 +165,7 @@ self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(keys
-      .filter(key => key.startsWith('csh-trainee-') && key !== CACHE_NAME && key !== FONT_CACHE)
+      .filter(key => key.startsWith('csh-root-') && key !== CACHE_NAME)
       .map(key => caches.delete(key)));
     await self.clients.claim();
   })());
@@ -262,7 +268,7 @@ self.addEventListener('fetch', event => {
   }
 
   // Local exercise MP4s and downloaded fallback videos are available offline.
-  if (request.destination === 'video' || /\.(mp4|webm|mov)(?:$|\?)/i.test(url.href) || url.hostname === 'ymove.app') {
+  if (request.destination === 'video' || /\.(mp4|webm|mov)(?:$|\?)/i.test(url.href) || url.hostname === 'ymove.app' || url.href.startsWith('https://laurentwu.github.io/open-exercises-dataset/media/')) {
     event.respondWith((async () => {
       const cache = await caches.open('csh-exercise-videos-v1');
       const cached = await cache.match(request.url);
