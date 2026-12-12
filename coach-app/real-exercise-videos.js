@@ -699,6 +699,10 @@ window.CSH_REAL_VIDEOS=
     "url": "https://www.youtube.com/watch?v=3rsKOL8scsU",
     "credit": "My PT Hub"
   },
+  "176": {
+    "name": "Hand Gripper Squeeze",
+    "url": "https://www.youtube.com/watch?v=4vyQMJqKPYY"
+  },
   "177": {
     "name": "How To Do Plate Pinches",
     "type": "youtube",
