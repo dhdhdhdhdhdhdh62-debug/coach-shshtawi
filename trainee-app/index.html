@@ -1255,14 +1255,16 @@ const MEDAL_DEFS='<svg width="0" height="0" style="position:absolute" aria-hidde
  +'<linearGradient id="gm-x" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--lk1)"/><stop offset="1" style="stop-color:var(--lk2)"/></linearGradient></defs></svg>';
 function badgeCard(){
  const b=badgeList(),got=b.filter(x=>x.ok).length;
- return `<details class="cp cpd" data-cf="badges"${CF.badges?' open':''}><summary>🏅 إنجازاتك <small><bdi dir="ltr">${got} / ${b.length}</bdi></small></summary>${MEDAL_DEFS}<div class="bdg">${b.map(x=>`<div class="${x.ok?'got':'lk'}" title="${esc(x.d)}">${medal(x)}<span>${esc(x.t)}</span><small>${x.ok?'تمّ ✓':'<bdi dir="ltr">'+x.p+' / '+x.max+'</bdi>'}</small></div>`).join('')}</div></details>`
+ return `<details class="cp cpd" data-cf="badges"${CF.badges?' open':''}><summary>🏅 إنجازاتك <small><bdi dir="ltr">${got} / ${b.length}</bdi></small></summary>${MEDAL_DEFS}<div class="bdg">${b.map(x=>`<div class="${x.ok?'got':'lk'}"${x.ok?` data-badge="${x.id}" role="button" style="cursor:pointer"`:''} title="${esc(x.d)}">${medal(x)}<span>${esc(x.t)}</span><small>${x.ok?'تمّ ✓':'<bdi dir="ltr">'+x.p+' / '+x.max+'</bdi>'}</small></div>`).join('')}</div></details>`
 }
+function badgeShare(id){const b=badgeList().find(x=>x.id===id&&x.ok);if(b&&window.cshRecord)window.cshRecord({icon:b.ic,exercise:b.t,desc:b.d,name:(T&&T.name)||'',date:today()})}
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-badge]');if(el)badgeShare(el.dataset.badge)});
 function checkBadges(){
  const ok=badgeList().filter(b=>b.ok).map(b=>b.id),k='csh_badges_'+tid;let old=null;
  try{old=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}
  if(!Array.isArray(old)){try{localStorage.setItem(k,JSON.stringify(LOGS.length?ok:[]))}catch(e){}return}
  const nw=ok.filter(i=>!old.includes(i));
- if(nw.length){try{localStorage.setItem(k,JSON.stringify(ok))}catch(e){}const b=badgeList().find(x=>x.id===nw[0]);if(b&&document.visibilityState==='visible'){fx('badge');toast('🏅 إنجاز جديد: '+b.t)}}
+ if(nw.length){try{localStorage.setItem(k,JSON.stringify(ok))}catch(e){}const b=badgeList().find(x=>x.id===nw[0]);if(b&&document.visibilityState==='visible'){fx('badge');toast('🏅 إنجاز جديد: '+b.t);if(b.id!=='pr')setTimeout(()=>{if(!document.getElementById('prCard'))badgeShare(b.id)},1500)}}
 }
 
 // ===== تقييم الحصة =====
@@ -2221,18 +2223,21 @@ main#prog:not(.hidden),main#hist:not(.hidden),main#body:not(.hidden),main#photos
 })();
 
 window.cshRecord=function(r){
- var B=window.cshBrand,W=1080,H=1650,cv=document.createElement('canvas');cv.width=W;cv.height=H;var g=cv.getContext('2d');
+ var B=window.cshBrand,W=1080,H=1920,
+ CHEERS=['وحش! تعبك بان 💪','إنت أقوى من امبارح 🔥','كمّل كده يا بطل 🚀','رقم جديد ومستوى جديد 👑','الالتزام بيكسب دايماً ⚡'],
+ cheer=CHEERS[Math.floor(Math.random()*CHEERS.length)],isB=!!r.icon,cv=document.createElement('canvas');cv.width=W;cv.height=H;var g=cv.getContext('2d');
  var F='Cairo, system-ui, Tahoma, Arial';
  function draw(logo){
-  var K=B.page(g,W,H,logo,'رقم قياسي جديد 🏆',r.name||'');
-  var y0=B.HD+40;B.box(g,56,y0,W-112,1010,K);
+  var K=B.page(g,W,H,logo,isB?'فتحت إنجاز جديد 🏅':'رقم قياسي جديد 🏆',r.name||'');
+  var y0=B.HD+40;B.box(g,56,y0,W-112,1250,K);
   g.textAlign='center';g.direction='rtl';
   function text(t,y,size,color,weight){g.fillStyle=color;var s=size;do{g.font=(weight||800)+' '+s+'px '+F;s-=4}while(g.measureText(t).width>W-200&&s>24);g.fillText(t,W/2,y)}
   g.direction='ltr';text(r.exercise,y0+150,66,K.name,800);
   g.fillStyle=K.cardLn;g.fillRect(160,y0+230,W-320,2);
-  text(String(r.weight),y0+470,300,K.em,800);g.direction='rtl';
-  text('كجم × '+r.reps+' تكرار',y0+720,62,K.meta,700);
+  text(isB?r.icon:String(r.weight),y0+470,300,K.em,800);g.direction='rtl';
+  text(isB?r.desc:'كجم × '+r.reps+' تكرار',y0+720,62,K.meta,700);
   text(r.date,y0+880,42,K.meta,600);
+  text(cheer,y0+1100,66,K.title,800);
   B.foot(g,W,H,K);
  }
  function show(){
