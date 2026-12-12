@@ -1,0 +1,254 @@
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var E=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var LAST='csh_last_backup_v1',META='csh_encyclopedia_meta_v1',QUOTA=5000000;
+function say(m){try{toast(m)}catch(e){}}
+/* إصلاح: التوست الأصلي كان مؤقّته القديم بيقفل الرسالة الجديدة بدري */
+var _tt;
+window.toast=function(msg){var t=$('toast');if(!t)return;t.textContent=msg;t.classList.remove('hidden');clearTimeout(_tt);_tt=setTimeout(function(){t.classList.add('hidden')},String(msg).length>60?4500:2600)};
+
+/* ---------- حارس المساحة: أي حفظ يفشل بسبب امتلاء التخزين يطلّع تحذير واضح ---------- */
+var rawSet=Storage.prototype.setItem;
+(function(){
+ var lastWarn=0;
+ function isQuota(e){return !!e&&(e.name==='QuotaExceededError'||e.name==='NS_ERROR_DOM_QUOTA_REACHED'||e.code===22||e.code===1014)}
+ Storage.prototype.setItem=function(k,v){
+  try{return rawSet.call(this,k,v)}
+  catch(e){
+   if(isQuota(e)&&Date.now()-lastWarn>4000){lastWarn=Date.now();say('تحذير: المساحة ممتلئة والتعديل الأخير ما اتحفظش. خد نسخة احتياطية وامسح صور قديمة.')}
+   throw e;
+  }
+ };
+})();
+function rawStore(k,v){return rawSet.call(localStorage,k,v)}
+
+/* ---------- بيانات التخزين ---------- */
+var LABELS={csh_progress_photos_v1:'صور التقدم',csh_exercise_media_v1:'صور التمارين',csh_clients_v1:'ملفات المتدربين (والصور الشخصية)',csh_custom_templates_v1:'قوالبي',csh_logs_v1:'سجل الأداء',coachShshtawyPrograms:'البرامج',csh_payments_v1:'المدفوعات',csh_measurements_v1:'القياسات',csh_attendance_v1:'الحضور'};
+function isDataKey(k){return k!==LAST&&k!==META&&(/^csh_/.test(k)||k==='coachShshtawyPrograms')}
+function allKeys(){var a=[];for(var i=0;i<localStorage.length;i++)a.push(localStorage.key(i));return a}
+function sizeOf(k){var v=localStorage.getItem(k);return k.length+(v?v.length:0)}
+function usage(){var t=0;allKeys().forEach(function(k){t+=sizeOf(k)});return t}
+function topKey(){var best=null,bs=0;allKeys().forEach(function(k){var s=sizeOf(k);if(s>bs){bs=s;best=k}});return best?{label:LABELS[best]||best,size:bs}:null}
+function hasData(){return allKeys().some(function(k){if(!isDataKey(k)||k==='csh_exercise_favorites_v1')return false;var v=localStorage.getItem(k);return !!v&&v.length>20})}
+function lastBackup(){try{var v=localStorage.getItem(LAST);var d=v?new Date(v):null;return d&&!isNaN(d)?d:null}catch(e){return null}}
+function daysSince(d){return Math.floor((Date.now()-d.getTime())/864e5)}
+function fmtSize(n){return n>=1e6?(n/1e6).toFixed(1)+' ميجا':Math.round(n/1e3)+' كيلو'}
+function status(){
+ var used=usage(),pct=Math.min(100,Math.round(used/QUOTA*100)),lb=lastBackup(),has=hasData(),bk,cb=Number(localStorage.getItem('cshx_bk_at'))||0,cloud=false;
+ if(cb&&(!lb||cb>lb.getTime())){lb=new Date(cb);cloud=true}
+ if(!has)bk={level:'ok',text:'لسه مفيش بيانات تحتاج نسخة احتياطية'};
+ else if(!lb)bk={level:'bad',text:'لم تأخذ نسخة احتياطية بعد'};
+ else{var d=daysSince(lb),nm=cloud?'آخر نسخة سحابية':'آخر نسخة احتياطية';bk={level:d>=7?'warn':'ok',text:d<=0?nm+': النهارده':nm+' من '+d+' يوم'}}
+ var sl=pct>=90?'bad':pct>=70?'warn':'ok';
+ var worst=(bk.level==='bad'||sl==='bad')?'bad':(bk.level==='warn'||sl==='warn')?'warn':'ok';
+ return {used:used,pct:pct,bk:bk,sl:sl,worst:worst,top:topKey()};
+}
+
+/* ---------- كارت "حماية بياناتك" في الرئيسية ---------- */
+function ensureCard(){
+ var home=$('page-home');if(!home)return null;
+ var c=$('cshDataCard');
+ if(!c){c=document.createElement('section');c.id='cshDataCard';c.className='home-panel csh-data';
+  var kp=home.querySelector('.home-kpis');if(kp&&kp.parentNode)kp.parentNode.insertBefore(c,kp.nextSibling);else home.insertBefore(c,home.firstChild)}
+ return c;
+}
+function refreshCard(){
+ var c=ensureCard();if(!c)return;var s=status();
+ var pill={ok:'مطمئن',warn:'محتاج انتباه',bad:'محتاج إجراء'}[s.worst];
+ c.innerHTML='<div class="home-panel-head"><div><h3>حماية بياناتك</h3><p>'+(Number(localStorage.getItem('cshx_bk_at'))?'بياناتك على الجهاز ده ومعاها نسخة سحابية مشفرة بتتحدث تلقائيًا':'بياناتك محفوظة على الجهاز ده فقط — النسخة الاحتياطية هي أمانك')+'</p></div><span class="csh-pill '+s.worst+'">'+pill+'</span></div>'
+  +'<div class="csh-row"><span class="csh-dot '+s.bk.level+'"></span><span>'+E(s.bk.text)+'</span></div>'
+  +'<div class="csh-bar '+s.sl+'" role="progressbar" aria-valuenow="'+s.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="المساحة المستخدمة"><i style="width:'+Math.max(2,s.pct)+'%"></i></div>'
+  +'<div class="csh-sub">المساحة المستخدمة: '+s.pct+'٪ تقريبًا ('+fmtSize(s.used)+')'+(s.top&&s.pct>=30?' • الأكبر: '+E(s.top.label):'')+(s.sl!=='ok'?' — احذف صور قديمة بعد ما تاخد نسخة':'')+'</div>'
+  +'<div class="csh-actions"><button type="button" class="btn primary" data-csh="export">نسخة احتياطية الآن</button><button type="button" class="btn" data-csh="restore">استعادة نسخة</button><button type="button" class="btn" data-csh="trash">سلة المحذوفات</button><button type="button" class="btn" data-csh="audit">سجل التغييرات</button></div>';
+}
+
+/* ---------- تصدير ---------- */
+function ymd(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function exportBackup(){
+ var data={app:'Coach Shshtawi Training System',version:3,schema:2,createdAt:new Date().toISOString(),data:{},raw:[]};
+ allKeys().filter(isDataKey).sort().forEach(function(k){var v=localStorage.getItem(k);if(v===null)return;
+  try{data.data[k]=JSON.parse(v)}catch(e){data.data[k]=v;data.raw.push(k)}});
+ var n=Object.keys(data.data).length;
+ if(!n){say('مفيش بيانات تتحفظ في نسخة احتياطية لسه');return}
+ var blob=new Blob([JSON.stringify(data)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='Coach-Shshtawi-Backup-'+ymd()+'.json';document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(url)},1500);
+ try{rawStore(LAST,new Date().toISOString())}catch(e){}
+ refreshCard();say('تم تنزيل النسخة الاحتياطية — احتفظ بالملف في مكان آمن (Drive أو واتساب لنفسك)');
+}
+
+/* ---------- استعادة (مع تراجع تلقائي لو فشلت) ---------- */
+function fail(m){say(m)}
+function restoreFromFile(file){
+ if(!file)return;
+ var r=new FileReader();
+ r.onerror=function(){fail('تعذر قراءة الملف')};
+ r.onload=function(){
+  var obj;try{obj=JSON.parse(r.result)}catch(e){return fail('الملف ده مش نسخة احتياطية صالحة')}
+  if(!obj||typeof obj.data!=='object'||!obj.data)return fail('الملف مش نسخة من التطبيق ده');
+  var keys=Object.keys(obj.data).filter(isDataKey);
+  if(!keys.length)return fail('الملف لا يحتوي بيانات متوافقة');
+  var when='';try{when=obj.createdAt?new Date(obj.createdAt).toLocaleString('ar-EG'):''}catch(e){}
+  if(!confirm('استعادة '+keys.length+' مجموعة بيانات'+(when?' من نسخة بتاريخ '+when:'')+'؟\nالبيانات الحالية في نفس المجموعات هتتبدل. لو حصل خطأ هنرجّع بياناتك زي ما كانت.'))return;
+  var snap={};keys.forEach(function(k){snap[k]=localStorage.getItem(k)});
+  var raw=Array.isArray(obj.raw)?obj.raw:[];
+  try{
+   keys.forEach(function(k){var v=obj.data[k];rawStore(k,raw.indexOf(k)>-1&&typeof v==='string'?v:JSON.stringify(v))});
+  }catch(e){
+   keys.forEach(function(k){try{if(snap[k]===null)localStorage.removeItem(k);else rawStore(k,snap[k])}catch(_){}});
+   return fail('المساحة مش كفاية لاستعادة النسخة — بياناتك الحالية ما اتغيرتش');
+  }
+  say('تمت استعادة البيانات — جاري تحديث التطبيق');setTimeout(function(){location.reload()},700);
+ };
+ r.readAsText(file);
+}
+var fileInput=null;
+function pickRestore(){
+ if(!fileInput){fileInput=document.createElement('input');fileInput.type='file';fileInput.accept='.json,application/json';fileInput.id='cshRestoreFile';fileInput.style.display='none';
+  fileInput.addEventListener('change',function(){var f=fileInput.files&&fileInput.files[0];fileInput.value='';restoreFromFile(f)});document.body.appendChild(fileInput)}
+ fileInput.click();
+}
+window.cshOpenTrash=cshOpenTrash;window.cshOpenAudit=cshOpenAudit;window.coachExportBackup=exportBackup;
+window.coachImportBackup=pickRestore;
+window.addEventListener('cshx-backup',function(){try{refreshCard()}catch(e){}});
+
+/* ---------- مشاركة البرنامج ---------- */
+function itemLine(x){
+ var p=[];
+ if(x.sets!==''&&x.sets!=null)p.push(x.sets+' جولات');
+ if(x.reps)p.push('التكرارات '+x.reps);
+ if(x.rest)p.push('الراحة '+x.rest);
+ if(x.load)p.push('الحمل: '+x.load);
+ var rr=(x.rirTarget!=null&&x.rirTarget!=='')?x.rirTarget:x.rir;if(rr!==''&&rr!=null)p.push('RIR '+rr);
+ if(x.rpeTarget||x.rpe)p.push('RPE '+(x.rpeTarget||x.rpe));
+ if(x.tempo)p.push('الإيقاع '+x.tempo);
+ return p.join(' • ');
+}
+function exOf(id){try{return EXERCISES.find(function(z){return z.id===id})||{}}catch(e){return {}}}
+function clientName(p){try{var c=p.clientId&&loadClients().find(function(c){return c.id===p.clientId});return c?c.name:''}catch(e){return ''}}
+function programText(p){
+ var L=['*الكابتن ششتاوي — COACH SHSHTAWI*','*البرنامج:* '+(p.name||'برنامج تدريبي')],cl=clientName(p);
+ if(cl)L.push('*المتدرب:* '+cl);
+ var meta=[p.goal&&('الهدف: '+p.goal),p.level&&('المستوى: '+p.level)].filter(Boolean).join(' | ');if(meta)L.push(meta);
+ var dys=(Array.isArray(p.days)&&p.days.length>1)?p.days:null;
+ function pushItems(list){list.forEach(function(x,i){var e=exOf(x.id);
+  L.push((i+1)+') '+(e.en||e.ar||'تمرين')+(x.superset?' [سوبر-ست '+x.superset+']':'')+(cshMethodText(x)?'  ⚡ '+cshMethodText(x):''));
+  var d=itemLine(x);if(d)L.push('   '+d);
+  if(x.notes)L.push('   ملاحظة: '+x.notes)})}
+ if(dys){dys.forEach(function(d,di){var li=(p.items||[]).filter(function(x){return (Number.isInteger(x.day)?x.day:0)===di});if(!li.length)return;L.push('','*'+d.name+(d.focus?' — '+d.focus:'')+'*');pushItems(li)})}
+ else{L.push('','*التمارين*');pushItems(p.items||[])}
+ if(p.notes&&String(p.notes).trim())L.push('','*ملاحظات المدرب:*',String(p.notes).trim());
+ return L.join('\n');
+}
+function builderProgram(){
+ var g=function(id){var e=$(id);return e?e.value:''};
+ var nm='';try{nm=clean(g('programName'))}catch(e){nm=g('programName')}
+ return {id:null,name:nm,clientId:g('builderClient'),goal:g('programGoal'),level:g('programLevel'),notes:g('programNotes'),items:(typeof currentItems!=='undefined'?currentItems:[]).slice(),days:(typeof PB!=='undefined'&&PB.days)?PB.days.map(function(d){return {name:d.name,focus:d.focus||''}}):null};
+}
+function closeShare(){var w=$('cshShare');if(w)w.remove()}
+function copyText(t){
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){say('تم نسخ النص')},function(){legacyCopy(t)})}else legacyCopy(t)
+}
+function legacyCopy(t){var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();say(ok?'تم نسخ النص':'تعذر النسخ — انسخ النص يدويًا')}
+function openShare(p){
+ closeShare();
+ var w=document.createElement('div');w.id='cshShare';w.className='csh-modal';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','مشاركة البرنامج');
+ w.innerHTML='<div class="csh-sheet"><div class="csh-sheet-head"><h3>مشاركة البرنامج</h3><button type="button" class="csh-x" data-x="1" aria-label="إغلاق">×</button></div>'
+  +'<p class="muted" style="margin:0 0 8px;font-size:12px">تقدر تعدّل النص قبل ما تبعته.</p><textarea id="cshShareText" dir="rtl" aria-label="نص البرنامج"></textarea>'
+  +'<div class="csh-share-actions"><button type="button" class="btn primary" data-s="wa">إرسال واتساب</button>'+(navigator.share?'<button type="button" class="btn" data-s="share">مشاركة…</button>':'')
+  +'<button type="button" class="btn" data-s="copy">نسخ النص</button><button type="button" class="btn" data-s="pdf">PDF / طباعة</button></div></div>';
+ document.body.appendChild(w);$('cshShareText').value=programText(p);w._p=p;
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeShare()});
+
+/* ---------- طباعة / PDF بدون نافذة منبثقة ---------- */
+function printHtml(p){
+ var items=p.items||[],days=(Array.isArray(p.days)&&p.days.length)?p.days:[{name:'التمارين',focus:''}];
+ var prof={};try{prof=JSON.parse(localStorage.getItem('csh_coach_profile_v1')||'{}')||{}}catch(e){}
+ var coach=prof.name||'Coach Shshtawi',cl=clientName(p),R=null;try{R=window.CSH_ENC._internals}catch(e){}
+ var date=new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'});
+ function mus(id){try{var r=R.rec(id);return r?r.primary_muscles.map(function(k){return R.MUSCLES[k]?R.MUSCLES[k][0]:k}).join('، '):''}catch(e){return ''}}
+ function mins(li){try{return window.PB.minutes(li)}catch(e){return 0}}
+ var info=[['المتدرب',cl],['الهدف',p.goal],['المستوى',p.level],['الأيام',days.length>1?days.length+' أيام':''],['التاريخ',date]].filter(function(i){return i[1]})
+  .map(function(i){return '<div><span>'+E(i[0])+'</span>'+E(i[1])+'</div>'}).join('');
+ var anySS=false;
+ var secs=days.map(function(d,di){
+  var li=days.length===1?items:items.filter(function(x){return (Number.isInteger(x.day)?x.day:0)===di});
+  if(!li.length)return '';
+  var rows=li.map(function(x,i){var e=exOf(x.id),m=mus(x.id),meth=(typeof cshMethodText==='function'&&cshMethodText(x))||'',rir=(x.rirTarget!=null&&x.rirTarget!=='')?x.rirTarget:x.rir;
+   if(x.superset)anySS=true;
+   var load=(x.load&&String(x.load).indexOf('حسب')!==0)?'الحمل: '+x.load:'';
+   return '<tr><td class="n">'+(i+1)+(x.superset?'<span class="ss">'+E(x.superset)+'</span>':'')+'</td><td class="ex"><b>'+E(e.en||e.ar||'')+'</b>'+(m?'<small>'+E(m)+'</small>':'')+(meth?'<em>⚡ '+E(meth)+'</em>':'')+(load?'<em>'+E(load)+'</em>':'')+(x.notes?'<em>'+E(x.notes)+'</em>':'')+'</td><td>'+E(x.sets)+'</td><td dir="ltr">'+E(x.reps)+'</td><td>'+E(x.rest)+'</td><td dir="ltr">'+E(x.tempo||'')+'</td><td>'+E(rir==null?'':rir)+'</td><td class="w"></td></tr>'}).join('');
+  var mm=mins(li);
+  return '<section class="ps-day"><div class="ps-dh"><span>'+E(d.name)+(d.focus?' — '+E(d.focus):'')+'</span><small>'+li.length+' تمارين'+(mm?' • ≈ '+mm+' دقيقة':'')+'</small></div>'
+   +'<table><thead><tr><th>#</th><th>التمرين</th><th>الجولات</th><th>التكرارات</th><th>الراحة</th><th>Tempo</th><th>RIR</th><th>الوزن (كجم)</th></tr></thead><tbody>'+rows+'</tbody></table></section>'}).join('');
+ return '<div class="ps-bg"></div><div class="ps-wm"><img src="logo-mark.png" alt=""><b>COACH SHSHTAWI</b></div><div class="ps-page"><div class="ps-th"><i class="ps-sp"></i></div><div class="ps-tf"><i class="ps-sp2"></i></div><div class="ps-tb"><div class="ps-tr"><div class="ps-tc"><div class="ps-head"><img class="ps-logo" src="logo-mark.png" alt="CS"><div class="ps-bt"><b>COACH SHSHTAWI</b><small>'+(coach!=='Coach Shshtawi'?E(coach)+' • ':'')+'Train Smart .. Get Stronger</small></div><div class="ps-title">'+E(p.name||'برنامج تدريبي')+'</div></div>'
+  +'<div class="ps-info">'+info+'</div>'
+  +(p.notes&&String(p.notes).trim()?'<div class="ps-notes"><b>ملاحظات المدرب:</b> '+E(String(p.notes).trim()).replace(/\n/g,'<br>')+'</div>':'')
+  +secs
+  +'<div class="ps-legend"><b>Tempo:</b> النزول - توقف أسفل - الصعود - توقف أعلى (بالثواني) • <b>RIR:</b> عدد التكرارات اللي تفضل قبل الفشل'+(anySS?' • <b>نفس الحرف (A/B/C):</b> سوبر-ست، نفّذ التمرينين بالتبادل وارتاح بعد الزوج':'')+'</div>'
+  +'</div></div></div></div>'
+  +'<div class="ps-foot">COACH SHSHTAWI • Train Smart .. Get Stronger • <a class="ps-ig" href="https://www.instagram.com/coach_shshtawy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@coach_shshtawy</a>'+(String(window.CSH_WA||'').replace(/\D/g,'').length>=8?' • <a class="ps-ig" href="https://wa.me/'+String(window.CSH_WA).replace(/\D/g,'')+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6L3 21z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1.5-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2L9 8.5z"/></svg>WhatsApp</a>':'')+'</div>';
+}
+function printProgramSheet(p){
+ if(!p||!p.items||!p.items.length){say('أضف تمارين قبل الطباعة');return}
+ var d=$('cshPrintSheet');if(!d){d=document.createElement('div');d.id='cshPrintSheet';document.body.appendChild(d)}
+ d.innerHTML=printHtml(p);document.body.classList.add('csh-printing');document.documentElement.classList.add('csh-printing');
+ var t=document.title;document.title='COACH SHSHTAWI - '+(p.name||'برنامج');
+ var done=function(){document.body.classList.remove('csh-printing');document.documentElement.classList.remove('csh-printing');document.title=t;window.removeEventListener('afterprint',done)};
+ window.addEventListener('afterprint',done);setTimeout(done,120000);
+ setTimeout(function(){window.print()},80);
+}
+window.printProgram=function(){printProgramSheet(builderProgram())};
+
+/* ---------- أزرار المشاركة في القايمة المحفوظة والبيلدر ---------- */
+function decorateSaved(){
+ [].forEach.call(document.querySelectorAll('#savedPrograms .saveditem'),function(it){
+  var act=it.querySelector('.actions');if(!act||act.querySelector('.csh-share-btn'))return;
+  var op=act.querySelector('button[onclick^="loadProgram("]'),m=op&&op.getAttribute('onclick').match(/loadProgram\((\d+)\)/);if(!m)return;
+  var b=document.createElement('button');b.type='button';b.className='btn csh-share-btn';b.textContent='مشاركة';b.setAttribute('data-pid',m[1]);
+  act.insertBefore(b,act.querySelector('.danger')||null);
+ });
+}
+function decorateBuilder(){
+ var pb=document.querySelector('button[onclick="printProgram()"]');
+ if(pb&&!$('cshShareBuilder')){var b=document.createElement('button');b.id='cshShareBuilder';b.type='button';b.className='btn';b.textContent='مشاركة';pb.parentNode.insertBefore(b,pb)}
+}
+function decorateMenu(){
+ var m=$('coachMenu');if(!m||m.querySelector('[data-csh]'))return;
+ [['export','نسخة احتياطية'],['restore','استعادة نسخة']].forEach(function(a){var b=document.createElement('button');b.type='button';b.setAttribute('data-csh',a[0]);b.textContent=a[1];m.appendChild(b)});
+}
+
+/* ---------- ربط الأحداث ---------- */
+document.addEventListener('click',function(e){
+ var t=e.target.closest&&e.target.closest('[data-csh],.csh-share-btn,#cshShareBuilder,#cshShare [data-s],#cshShare [data-x]');if(!t)return;
+ var c=t.getAttribute('data-csh');
+ if(c){var m=$('coachMenu');if(m)m.classList.add('hidden');if(c==='export')exportBackup();else if(c==='restore')pickRestore();else if(c==='trash')cshOpenTrash();else if(c==='audit')cshOpenAudit();return}
+ if(t.classList.contains('csh-share-btn')){var pid=t.getAttribute('data-pid'),p;try{p=loadPrograms().filter(function(x){return String(x.id)===pid})[0]}catch(_){}
+  if(p)openShare(p);else say('تعذر فتح البرنامج');return}
+ if(t.id==='cshShareBuilder'){var bp=builderProgram();if(!bp.items.length){say('أضف تمارين قبل المشاركة');return}openShare(bp);return}
+ var w=$('cshShare');if(!w)return;
+ if(t.hasAttribute('data-x')){closeShare();return}
+ var s=t.getAttribute('data-s'),txt=$('cshShareText').value;
+ if(s==='wa'){var u='https://wa.me/?text='+encodeURIComponent(txt);var win=window.open(u,'_blank','noopener');if(!win)say('تعذر فتح واتساب — استخدم نسخ النص')}
+ else if(s==='share'){navigator.share({title:(w._p&&w._p.name)||'برنامج تدريبي',text:txt}).catch(function(){})}
+ else if(s==='copy')copyText(txt);
+ else if(s==='pdf'){var p2=w._p;closeShare();printProgramSheet(p2)}
+});
+document.addEventListener('mousedown',function(e){if(e.target.id==='cshShare')closeShare()});
+
+var _go=window.go;
+window.go=function(pg){var r=_go.apply(this,arguments);
+ if(pg==='home')setTimeout(refreshCard,30);if(pg==='saved')decorateSaved();if(pg==='builder')decorateBuilder();return r};
+var _rs=window.renderSaved;
+if(typeof _rs==='function')window.renderSaved=function(){var r=_rs.apply(this,arguments);decorateSaved();return r};
+
+function boot(){
+ decorateMenu();decorateBuilder();decorateSaved();refreshCard();
+ try{if(!sessionStorage.getItem('csh_nudged')){sessionStorage.setItem('csh_nudged','1');var s=status();
+  if(s.bk.level!=='ok')setTimeout(function(){say(s.bk.level==='bad'?'خد نسخة احتياطية من بياناتك — من كارت "حماية بياناتك" في الرئيسية':s.bk.text+' — يستحسن تاخد نسخة جديدة')},1800)}}catch(e){}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+

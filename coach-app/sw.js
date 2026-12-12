@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-v62';
+const CACHE_NAME = 'csh-coach-v63';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -39,6 +39,23 @@ try {
 
 // الملفات الأساسية اللازمة لفتح التطبيق والصفحات الرئيسية دون اتصال.
 const APP_SHELL = [
+  './js/app-main.js?v=1',
+  './js/phase1-training-intelligence.js?v=1',
+  './js/encyclopedia-v2.js?v=1',
+  './js/methods-v1.js?v=1',
+  './js/data-safety-v7.js?v=1',
+  './js/coach-ops-v2.js?v=1',
+  './js/coach-insights-v1.js?v=1',
+  './js/coach-insights-v2.js?v=1',
+  './js/coach-v50.js?v=1',
+  './js/csh-nutrition.js?v=1',
+  './js/csh-diet.js?v=1',
+  './js/coach-load-nutrition.js?v=1',
+  './js/coach-stall-v1.js?v=1',
+  './js/csh-embedded-sfx.js?v=1',
+  './js/csh-sfx-v1.js?v=1',
+  './js/csh-communication-followup-js.js?v=1',
+  './js/csh-b4.js?v=1',
   './',
   './index.html',
   './trainee.html',
