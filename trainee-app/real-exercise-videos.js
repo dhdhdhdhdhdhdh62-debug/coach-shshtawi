@@ -490,6 +490,11 @@ window.CSH_REAL_VIDEOS=
     "name": "Cable Reverse Fly",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/bent-over-low-pulley-rear-delt-fly.mp4"
   },
+  "121": {
+    "name": "Face Pull",
+    "url": "https://ymove.app/api/free/d9b9cf47-c5ff-4672-b8a8-2fe5f4845231?type=video",
+    "credit": "Your Move"
+  },
   "124": {
     "name": "How To Do Band Pull Apart | Exercise Demo",
     "type": "youtube",
@@ -575,6 +580,11 @@ window.CSH_REAL_VIDEOS=
   "142": {
     "name": "Hammer Curl",
     "url": "https://ymove.app/api/free/b11e6c6f-b2e8-44ca-95dc-adf0dcd34426?type=video",
+    "credit": "Your Move"
+  },
+  "144": {
+    "name": "Rope Hammer Curl",
+    "url": "https://ymove.app/api/free/f32940f7-7da6-4741-a72f-13e52c56a79c?type=video",
     "credit": "Your Move"
   },
   "145": {
