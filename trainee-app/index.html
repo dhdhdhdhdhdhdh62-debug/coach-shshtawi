@@ -874,21 +874,24 @@ function rdyLow(){const r=rdyGet();return !!(r&&r.s!=null&&r.t!=null&&r.p!=null&
 const CISK=()=>'csh_ci_skip_'+today();
 function ciSkipped(){try{return localStorage.getItem(CISK())==='1'}catch(e){return false}}
 function ciPend(){const r=rdyGet()||{};return{r:!(r.s!=null&&r.t!=null&&r.p!=null),w:!wkDone()}}
-function ciPill(){setTimeout(ciSync,0);const p=ciPend();if(!(p.r||p.w)||!ciSkipped())return '';return '<button type="button" class="ci-pill" data-ci="open">🩺 فاضل تقييم '+(p.r&&p.w?'اليوم والأسبوع':p.r?'اليوم':'الأسبوع')+'</button>'}
+function ciPill(){setTimeout(ciSync,0);const p=ciPend();return '';return '<button type="button" class="ci-pill" data-ci="open">🩺 فاضل تقييم '+(p.r&&p.w?'اليوم والأسبوع':p.r?'اليوم':'الأسبوع')+'</button>'}
 let ciEl=null,ciUser=false,ciTimer=null,ciR=false,ciW=false;
-function ciCss(){if(document.getElementById('ci-css'))return;const s=document.createElement('style');s.id='ci-css';s.textContent='#cshCi{position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;direction:rtl}#cshCi.on{display:flex}#cshCi .sh{width:100%;max-width:520px;max-height:88vh;overflow:auto;background:var(--card,#101a2c);color:var(--txt,#eef2f8);border-radius:22px 22px 0 0;padding:14px 14px calc(env(safe-area-inset-bottom,0px) + 16px);box-shadow:0 -8px 30px rgba(0,0,0,.4)}#cshCi .sh .rdy{margin:0 0 10px}#cshCi .rbody[hidden]{display:block!important}#cshCi .rtg{display:none}#cshCi .later{display:block;width:100%;margin-top:6px;padding:10px;border:0;background:transparent;color:var(--mut,#93a1b8);font:700 14px Cairo,system-ui,sans-serif;cursor:pointer}.ci-pill{display:inline-block;margin:6px 0;padding:6px 12px;border-radius:99px;border:1px solid var(--line,#1d2a40);background:transparent;color:var(--mut,#93a1b8);font:700 12.5px Cairo,system-ui,sans-serif;cursor:pointer}';document.head.appendChild(s)}
+function ciCss(){if(document.getElementById('ci-css'))return;const s=document.createElement('style');s.id='ci-css';s.textContent='#cshCi{position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;direction:rtl}#cshCi.on{display:flex}#cshCi .sh{width:100%;max-width:520px;max-height:88vh;overflow:auto;background:var(--panel);color:var(--txt);border-radius:22px 22px 0 0;padding:14px 14px calc(env(safe-area-inset-bottom,0px) + 16px);box-shadow:0 -8px 30px rgba(0,0,0,.4)}#cshCi .sh .rdy{margin:0 0 10px}#cshCi .rbody[hidden]{display:block!important}#cshCi .rtg{display:none}#cshCi .later{display:block;width:100%;margin-top:6px;padding:10px;border:0;background:transparent;color:var(--mut,#93a1b8);font:700 14px Cairo,system-ui,sans-serif;cursor:pointer}.ci-pill{display:inline-block;margin:6px 0;padding:6px 12px;border-radius:99px;border:1px solid var(--line,#1d2a40);background:transparent;color:var(--mut,#93a1b8);font:700 12.5px Cairo,system-ui,sans-serif;cursor:pointer}';document.head.appendChild(s)}
 function ciClose(skip){if(!ciEl)return;ciEl.classList.remove('on');window.__ciOpen=false;if(skip){try{localStorage.setItem(CISK(),'1')}catch(e){}}ciUser=false;renderProg()}
 function ciDraw(){const p=ciPend();if(!ciEl)return;const body=(ciR?rdyCard():'')+(ciW?wkCard():'');ciEl.querySelector('.sh').innerHTML='<div class="b4row" style="margin-bottom:8px"><b>✅ تسجيل سريع</b></div>'+body+'<button type="button" class="later" data-ci="later">بعدين</button>'}
+let ciWant=false;
+function ciFab(on){let f=document.getElementById('ciFab');if(!f){f=document.createElement('button');f.id='ciFab';f.type='button';f.dataset.ci='open';f.setAttribute('aria-label','تقييم اليوم لسه ما اتسجلش');f.innerHTML='🩺<i></i>';document.body.appendChild(f)}f.hidden=!on}
 function ciSync(){
  if(!T||!T.program)return;ciCss();const p=ciPend();
  if(!ciEl){ciEl=document.createElement('div');ciEl.id='cshCi';ciEl.innerHTML='<div class="sh"></div>';document.body.appendChild(ciEl);
   ciEl.addEventListener('click',e=>{if(e.target===ciEl){ciClose(true);return}const b=e.target.closest&&e.target.closest('[data-ci="later"]');if(b)ciClose(true)})}
  const open=ciEl.classList.contains('on');
- if(!open){if((p.r||p.w)&&!ciSkipped()&&!ciUser){window.__ciOpen=true;ciUser=true;ciR=p.r;ciW=p.w;ciEl.classList.add('on');ciDraw()}return}
+ ciFab(p.r||p.w);
+ if(!open){if((p.r||p.w)&&ciWant){ciWant=false;window.__ciOpen=true;ciUser=true;ciR=p.r;ciW=p.w;ciEl.classList.add('on');ciDraw()}return}
  if(!((ciR&&p.r)||(ciW&&p.w))){clearTimeout(ciTimer);ciDraw();ciTimer=setTimeout(()=>ciClose(false),1200);return}
  /* لو الجاهزية خلصت والأسبوع لسه، نفضل نعرض الاتنين لحد ما يخلص */
  ciDraw()}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ci="open"]');if(!b)return;try{localStorage.removeItem(CISK())}catch(_){}ciUser=false;ciSync()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ci="open"]');if(!b)return;ciWant=true;ciSync()});
 let rdyJust=false;
 function rdyOpen(){if(window.__ciOpen)return true;let v=null;try{v=localStorage.getItem('csh_rdy_open')}catch(e){}if(v==='1')return true;if(v==='0')return false;const r=rdyGet()||{};return rdyJust||!(r.s!=null&&r.t!=null&&r.p!=null)}
 function rdyCard(){
@@ -1255,10 +1258,16 @@ const MEDAL_DEFS='<svg width="0" height="0" style="position:absolute" aria-hidde
  +'<linearGradient id="gm-x" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--lk1)"/><stop offset="1" style="stop-color:var(--lk2)"/></linearGradient></defs></svg>';
 function badgeCard(){
  const b=badgeList(),got=b.filter(x=>x.ok).length;
- return `<details class="cp cpd" data-cf="badges"${CF.badges?' open':''}><summary>🏅 إنجازاتك <small><bdi dir="ltr">${got} / ${b.length}</bdi></small></summary>${MEDAL_DEFS}<div class="bdg">${b.map(x=>`<div class="${x.ok?'got':'lk'}"${x.ok?` data-badge="${x.id}" role="button" style="cursor:pointer"`:''} title="${esc(x.d)}">${medal(x)}<span>${esc(x.t)}</span><small>${x.ok?'تمّ ✓':'<bdi dir="ltr">'+x.p+' / '+x.max+'</bdi>'}</small></div>`).join('')}</div></details>`
+ return `<details class="cp cpd" data-cf="badges"${CF.badges?' open':''}><summary>🏅 إنجازاتك <small><bdi dir="ltr">${got} / ${b.length}</bdi></small></summary>${MEDAL_DEFS}<button type="button" id="wkShare" class="ci-share">📤 شارك ملخص أسبوعك</button><div class="bdg">${b.map(x=>`<div class="${x.ok?'got':'lk'}"${x.ok?` data-badge="${x.id}" role="button" style="cursor:pointer"`:''} title="${esc(x.d)}">${medal(x)}<span>${esc(x.t)}</span><small>${x.ok?'تمّ ✓':'<bdi dir="ltr">'+x.p+' / '+x.max+'</bdi>'}</small></div>`).join('')}</div></details>`
 }
 function badgeShare(id){const b=badgeList().find(x=>x.id===id&&x.ok);if(b&&window.cshRecord)window.cshRecord({icon:b.ic,exercise:b.t,desc:b.d,name:(T&&T.name)||'',date:today()})}
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-badge]');if(el)badgeShare(el.dataset.badge)});
+function weekShare(){const from=Date.now()-6*864e5,d0=new Date(from);d0.setHours(0,0,0,0);
+ const w=LOGS.filter(l=>l.kind==='workout'&&new Date(l.date+'T12:00:00')>=d0);if(!w.length){toast('سجّل تمرين الأول');return}
+ const days=new Set(w.map(l=>l.date)).size,vol=Math.round(w.reduce((a,l)=>a+(Array.isArray(l.perSet)&&l.perSet.length?l.perSet.reduce((b,x)=>b+x.weight*x.reps,0):(Number(l.sets)||0)*(Number(l.reps)||0)*(Number(l.weight)||0)),0)),top=Math.max(0,...w.map(l=>Number(l.weight)||0));
+ window.cshRecord&&window.cshRecord({head:'ملخص أسبوعي 📊',icon:String(days),exercise:'أيام تمرين في آخر ٧ أيام',desc:'إجمالي '+vol+' كجم • أعلى وزن '+top+' كجم',name:(T&&T.name)||'',date:today()})}
+function startWorkout(){const el=[...document.querySelectorAll('[data-ex]')].find(x=>x.offsetParent);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});else toast('افتح تبويب التمرين الأول')}
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('#wkShare,#goFab');if(c)c.id==='wkShare'?weekShare():startWorkout()});
 function checkBadges(){
  const ok=badgeList().filter(b=>b.ok).map(b=>b.id),k='csh_badges_'+tid;let old=null;
  try{old=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}
@@ -2228,7 +2237,7 @@ window.cshRecord=function(r){
  cheer=CHEERS[Math.floor(Math.random()*CHEERS.length)],isB=!!r.icon,cv=document.createElement('canvas');cv.width=W;cv.height=H;var g=cv.getContext('2d');
  var F='Cairo, system-ui, Tahoma, Arial';
  function draw(logo){
-  var K=B.page(g,W,H,logo,isB?'فتحت إنجاز جديد 🏅':'رقم قياسي جديد 🏆',r.name||'');
+  var K=B.page(g,W,H,logo,r.head?r.head:isB?'فتحت إنجاز جديد 🏅':'رقم قياسي جديد 🏆',r.name||'');
   var y0=B.HD+40;B.box(g,56,y0,W-112,1250,K);
   g.textAlign='center';g.direction='rtl';
   function text(t,y,size,color,weight){g.fillStyle=color;var s=size;do{g.font=(weight||800)+' '+s+'px '+F;s-=4}while(g.measureText(t).width>W-200&&s>24);g.fillText(t,W/2,y)}
@@ -2655,4 +2664,12 @@ html:root body header #cshTopActions{min-width:0;max-width:100%}
 </style>
 <script>try{var _i=document.getElementById('inst');if(_i){_i.setAttribute('aria-label','ثبّت تطبيق المتدرب');_i.setAttribute('title','ثبّت تطبيق المتدرب')}}catch(e){}</script>
 <style id="csh-lite">*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.flame,.flame *,.bdg .sh,.status.pend::before,.ui-ring.full{animation:none!important;filter:none!important}article.ex,.exercise-card{content-visibility:auto;contain-intrinsic-size:auto 240px}</style>
+<style>
+#ciFab,#goFab{position:fixed;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:9000;border:1px solid var(--line);background:var(--panel);color:var(--txt);box-shadow:0 4px 14px rgba(0,0,0,.25);font:800 14px Cairo,system-ui,sans-serif;cursor:pointer}
+#ciFab{right:14px;width:52px;height:52px;border-radius:50%;font-size:24px}
+#ciFab[hidden]{display:none}
+#ciFab i{position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:var(--bad);border:2px solid var(--panel)}
+#goFab{left:14px;height:48px;padding:0 18px;border-radius:24px;background:var(--gold);color:#1a1405}
+.ci-share{width:100%;min-height:44px;margin:8px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--txt);font:800 14px Cairo,system-ui,sans-serif}
+</style><button type="button" id="goFab">▶ ابدأ التمرين</button>
 </body></html>
