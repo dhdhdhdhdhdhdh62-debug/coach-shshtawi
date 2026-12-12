@@ -6910,4 +6910,38 @@ html[data-theme=light] #cshPkgSheet input[type=text],html[data-theme=light] #csh
 html[data-theme=light] #cshPkgSheet label{color:#5c3a18}
 </style>
 <style id="csh-lite">*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.flame,.flame *,.bdg .sh,.status.pend::before,.ui-ring.full{animation:none!important;filter:none!important}article.ex,.exercise-card{content-visibility:auto;contain-intrinsic-size:auto 240px}</style>
-<script src="load-mgmt.js?v=1"></script></body></html>
+<script src="load-mgmt.js?v=1"></script><style>
+#cshHeroes{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--txt)}
+#cshHeroes h3{margin:0 0 6px;font-size:16px}
+#cshHeroes div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+#cshHeroes small{display:block;color:var(--mut)}
+#cshHeroes button{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--txt);font:700 13px Cairo,system-ui,sans-serif}
+</style><script>
+(function(){
+const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return []}};
+let last='';
+function heroes(){
+ const d=new Date();d.setDate(d.getDate()-6);const from=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ const names=new Map(get('csh_clients_v1').map(c=>[String(c.id),c])),best={},out={};
+ get('csh_logs_v1').filter(l=>l.date&&Number(l.weight)>0).sort((a,b)=>a.date.localeCompare(b.date)).forEach(l=>{
+  const k=l.clientId+'|'+(l.exerciseId||l.exercise),w=Number(l.weight);
+  if(best[k]&&w>best[k]&&l.date>=from&&names.has(String(l.clientId)))(out[l.clientId]=out[l.clientId]||{})[k]={ex:l.exercise,w};
+  best[k]=Math.max(best[k]||0,w)});
+ return Object.entries(out).map(([id,x])=>({c:names.get(id),list:Object.values(x)})).sort((a,b)=>b.list.length-a.list.length).slice(0,5)}
+function draw(){
+ const at=document.getElementById('homeSummary');if(!at)return;
+ const h=heroes(),key=JSON.stringify(h.map(x=>[x.c.id,x.c.name,x.list]));let box=document.getElementById('cshHeroes');
+ if(key===last&&box)return;last=key;
+ if(!box){box=document.createElement('section');box.id='cshHeroes';at.insertAdjacentElement('afterend',box)}
+ box.hidden=!h.length;box.textContent='';
+ const t=document.createElement('h3');t.textContent='🏆 أبطال الأسبوع';box.appendChild(t);
+ h.forEach(x=>{const row=document.createElement('div'),info=document.createElement('span'),n=document.createElement('b'),s=document.createElement('small'),b=document.createElement('button');
+  n.textContent=x.c.name||'';s.textContent=x.list.map(r=>r.ex+' '+r.w+' كجم').join('، ');info.append(n,s);
+  b.type='button';b.textContent='👏 هنّيه';
+  b.onclick=()=>{let ph=String(x.c.phone||'').replace(/\D/g,'');if(/^01\d{9}$/.test(ph))ph='2'+ph;
+   window.open('https://wa.me/'+ph+'?text='+encodeURIComponent('عاش يا '+(x.c.name||'بطل')+'! 🔥 كسرت رقمك في '+x.list.map(r=>r.ex+' ('+r.w+' كجم)').join(' و')+'. فخور بيك 💪'),'_blank','noopener')};
+  row.append(info,b);box.appendChild(row)})}
+draw();setInterval(()=>{if(!document.hidden)draw()},5000);
+})();
+</script>
+</body></html>
