@@ -2103,6 +2103,7 @@ function renderPhotos(){
  const look=()=>{if(document.visibilityState==='visible'&&navigator.onLine)navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage({type:'CHECK_UPDATES'}))};
  setTimeout(look,8000);setInterval(look,300000);
  document.addEventListener('visibilitychange',look);window.addEventListener('online',look);
+ navigator.serviceWorker.register('../legacy-link-sw.js',{scope:'../trainee.html'}).catch(()=>{});
  navigator.serviceWorker.register('sw.js').then(reg=>{
   if(reg.waiting&&navigator.serviceWorker.controller)activate(reg.waiting);
   reg.addEventListener('updatefound',()=>{const n=reg.installing;if(n)n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller)activate(n)})});
