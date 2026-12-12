@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-v59';
+const CACHE_NAME = 'csh-trainee-v60';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -152,7 +152,39 @@ self.addEventListener('install', event => {
 // الصفحة تعرض للمستخدم خيار التحديث؛ لذلك لا نستبدل النسخة الحالية تلقائيًا.
 self.addEventListener('message', event => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (event.data && event.data.type === 'CHECK_UPDATES') event.waitUntil(checkUpdates());
 });
+
+// أي ملف صفحة أو كود اترفع من جديد يتحدّث في الكاش، حتى من غير تغيير رقم النسخة.
+let checking = null;
+function checkUpdates() {
+  if (!checking) checking = (async () => {
+    const cache = await caches.open(CACHE_NAME);
+    let changed = false;
+    for (const request of await cache.keys()) {
+      const url = new URL(request.url);
+      if (url.origin !== self.location.origin || !/(\/|\.html|\.js)$/.test(url.pathname)) continue;
+      try {
+        const fresh = await fetch(request.url, { cache: 'no-cache' });
+        if (!fresh.ok) continue;
+        const old = await cache.match(request);
+        const [a, b] = await Promise.all([old.arrayBuffer(), fresh.clone().arrayBuffer()]);
+        const x = new Uint8Array(a), y = new Uint8Array(b);
+        if (x.length === y.length && x.every((v, i) => v === y[i])) continue;
+        await cache.put(request, fresh);
+        changed = true;
+      } catch (_) {
+        // أوفلاين: سيب النسخة المحفوظة زي ما هي.
+      }
+    }
+    if (changed) {
+      const pages = await self.clients.matchAll({ type: 'window' });
+      pages.filter(c => c.url.startsWith(self.registration.scope))
+        .forEach(c => c.postMessage({ type: 'CONTENT_UPDATED' }));
+    }
+  })().finally(() => { checking = null; });
+  return checking;
+}
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
