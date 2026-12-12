@@ -233,13 +233,6 @@ window.CSH_REAL_VIDEOS=
     "name": "Barbell Bent-Over Row",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/bent-over-row.mp4"
   },
-  "54": {
-    "name": "Bent-Over Barbell Row (variation; not Pendlay Row)",
-    "url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Bent-over_row_-_exercise_demonstration_video.webm",
-    "credit": "Wikimedia",
-    "creditText": "FitnessScape · CC BY 3.0",
-    "creditUrl": "https://commons.wikimedia.org/wiki/File:Bent-over_row_-_exercise_demonstration_video.webm"
-  },
   "56": {
     "name": "T-Bar Row",
     "url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/How_to_do_a_T-Bar_Row_in_strength_training_workouts.webm",
@@ -272,11 +265,6 @@ window.CSH_REAL_VIDEOS=
     "videoId": "eS5kmxxsTr0",
     "url": "https://www.youtube.com/watch?v=eS5kmxxsTr0",
     "credit": "Rapid Fitness"
-  },
-  "62": {
-    "name": "Seated Cable Row (Close Grip)",
-    "url": "https://ymove.app/api/free/a695c691-cf4f-4d93-92e4-b832c08de504?type=video",
-    "credit": "Your Move"
   },
   "63": {
     "name": "Seated Cable Row (Wide Grip) — Wide-Grip Low Row",
@@ -311,10 +299,6 @@ window.CSH_REAL_VIDEOS=
   "71": {
     "name": "Dumbbell Shrug",
     "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/dumbbell-shrug.mp4"
-  },
-  "73": {
-    "name": "Barbell Shrug (machine-exercise variation)",
-    "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/barbell-shrug.mp4"
   },
   "75": {
     "name": "How to Rack Pull (Deadlift Variation) | Advanced Training Techniques",
