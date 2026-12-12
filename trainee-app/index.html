@@ -455,7 +455,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
 <script type="module">
 import {initializeApp,getApps} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInAnonymously} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,onSnapshot,addDoc,setDoc,updateDoc,deleteDoc,getDoc,getDocs,query,where,orderBy,limit} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,onSnapshot,addDoc,setDoc,updateDoc,deleteDoc,getDoc,getDocFromCache,getDocs,query,where,orderBy,limit} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2600)}
@@ -521,11 +521,11 @@ function start(){
    }
   }catch(e){console.warn('chat expiry cleanup',e)}finally{chatSweepBusy=false}
  }
-	 const go=()=>{if(appStarted)return;appStarted=true;if(linkAccessWatch){linkAccessWatch();linkAccessWatch=null}
+	 const go=()=>{if(appStarted)return;appStarted=true;try{localStorage.setItem('csh_ok_'+tid,'1')}catch(_){}if(linkAccessWatch){linkAccessWatch();linkAccessWatch=null}
   onSnapshot(doc(db,'trainees',tid),{includeMetadataChanges:true},s=>{
    $('sync').textContent=s.metadata.fromCache?'غير متصل — بتشتغل من آخر نسخة':'متصل ✓';$('sync').className='status'+(s.metadata.fromCache?' pend':'');
    if(!s.exists()){if(!s.metadata.fromCache)msg('<div class="empty">الرابط ده غير صالح أو اتلغى. كلّم الكابتن.</div>');return}
-   T=s.data();try{coachPing()}catch(e){}renderAll()});
+   T=s.data();try{coachPing()}catch(e){}renderAll()},err=>{if(err&&err.code==='permission-denied'&&!T){try{localStorage.removeItem('csh_ok_'+tid)}catch(_){}msg('<div class="empty"><b>الرابط محتاج تفعيل</b><br>افتح الرابط مرة واحدة والنت شغال وابعت طلب التفعيل للكابتن.<br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 18px;border-radius:10px">إعادة المحاولة</button></div>')}else console.warn('trainee listener',err&&err.code)});
   onSnapshot(query(collection(db,'trainees',tid,'logs'),orderBy('createdAt','desc'),limit(1000)),{includeMetadataChanges:true},s=>{
    LOGS=s.docs.map(d=>({id:d.id,...d.data(),pending:d.metadata.hasPendingWrites})).filter(l=>!l.deleted);
    const p=LOGS.some(l=>l.pending);if(p){$('sync').textContent='في سجلات مستنية المزامنة…';$('sync').className='status pend'}
@@ -536,6 +536,15 @@ function start(){
   sweepExpiredChatMessages();
  };
  auth.authStateReady().then(async()=>{
+  /* أوفلاين-أولًا: لو بيانات المتدرب متخزّنة على الجهاز (أو الجهاز اتفعّل قبل كده) افتح فورًا من غير أي انتظار للنت، وأونلاين أو أوفلاين نفس الحكاية. */
+  let okLocal=false,cached=false;try{okLocal=localStorage.getItem('csh_ok_'+tid)==='1'}catch(_){}
+  try{const cs=await getDocFromCache(doc(db,'trainees',tid));cached=cs.exists()}catch(_){}
+  if(okLocal||cached){
+   go();
+   if(!auth.currentUser)signInAnonymously(auth).catch(()=>{});
+   setTimeout(()=>{if(!T)msg('<div class="empty"><b>مفيش نسخة محفوظة لسه</b><br>افتح الرابط مرة واحدة والنت شغال عشان البرنامج يتحمّل على جهازك.</div>')},8000);
+   return;
+  }
   try {
    if(!auth.currentUser) await signInAnonymously(auth);
    const uid=auth.currentUser.uid;
@@ -572,7 +581,7 @@ function start(){
      msg('<div class="empty"><b>ماقدرناش نبعت الطلب</b><br>تأكد من الإنترنت، ولو استمرت المشكلة ابعت للكابتن رمز الخطأ ده: <code>'+code+'</code><br><small>لو ظهر permission-denied، لازم نشر قواعد Firestore المحدثة مع الملفات.</small><br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 18px;border-radius:10px">إعادة المحاولة</button></div>');
     }
    });
-  }catch(e){console.error(e);const code=String(e&&e.code||'unknown').replace(/[^a-z0-9/_-]/gi,'');msg('<div class="empty">تعذر التحقق من الرابط: <code>'+code+'</code>. تأكد من نشر قواعد Firestore المحدثة، ومن اتصال الإنترنت، ثم جرّب تاني.</div>')}
+  }catch(e){console.error(e);if(okLocal&&!appStarted){go();return}const code=String(e&&e.code||'unknown').replace(/[^a-z0-9/_-]/gi,'');msg('<div class="empty">تعذر التحقق من الرابط: <code>'+code+'</code>. تأكد من نشر قواعد Firestore المحدثة، ومن اتصال الإنترنت، ثم جرّب تاني.</div>')}
  });
  setInterval(sweepExpiredChatMessages,60000);
  addEventListener('offline',()=>{$('sync').textContent='غير متصل — بتشتغل من آخر نسخة';$('sync').className='status pend'});
