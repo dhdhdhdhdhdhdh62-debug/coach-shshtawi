@@ -1344,6 +1344,20 @@ const fab=document.createElement('button');fab.id='onlineFab';fab.type='button';
         const ok=await sendProgram(cid,pid);return {ok:!!ok,created,reason:ok?'':'empty'};
       }catch(e){console.error(e);return {ok:false,reason:isNet(e)?'offline':(e&&e.code==='permission-denied'?'perm':'error')}}
     },
+    async getFoodPick(cid){
+      if(!cfg()||!baseUrl())return {ok:false,reason:'config'};
+      if(isOff())return {ok:false,reason:'offline'};
+      try{await fb();if(S.auth.authStateReady)await S.auth.authStateReady()}catch(e){return {ok:false,reason:isNet(e)?'offline':'error'}}
+      const u=S.auth.currentUser;if(!u||u.isAnonymous)return {ok:false,reason:'login'};S.user=u;
+      try{
+        if(!S.links[cid])await syncLinks();
+        if(!S.links[cid])return {ok:false,reason:'nolink'};
+        const {collection,query,where,getDocs}=S.api;
+        const sn=await getDocs(query(collection(S.db,'trainees',S.links[cid].tid,'replies'),where('kind','==','foodpick')));
+        let last=null;sn.forEach(d=>{const x=d.data();if(!last||Number(x.createdAt)>Number(last.createdAt))last=x});
+        return last?{ok:true,pick:last}:{ok:false,reason:'none'};
+      }catch(e){console.error(e);return {ok:false,reason:isNet(e)?'offline':'error'}}
+    },
     async sendNutrition(cid,payload){
       if(!cfg()||!baseUrl())return {ok:false,reason:'config'};
       if(isOff())return {ok:false,reason:'offline'};
@@ -1437,18 +1451,27 @@ html[data-theme=light] #dietRemain{background:#f7ead6;border-color:#ceb699}
 #sugPick .sgr span:first-child,#shopPick .sgr span:first-child{flex:1}
 #minePick{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
 #minePick.open{display:flex}
-#minePick .fp{background:#111925;border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:560px;height:90vh;height:90dvh;display:flex;flex-direction:column;padding:14px}
+#minePick .fp{background:#111925;border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:560px;height:95vh;height:95dvh;display:flex;flex-direction:column;padding:14px}
 #minePick .fph{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
 #minePick input{width:100%;background:#0b111a;border:1px solid #2b3f61;color:var(--txt);padding:11px 12px;border-radius:12px;outline:none;font-size:15px;margin-top:6px}
 #minePick .fc{display:flex;gap:6px;overflow-x:auto;padding:8px 0;flex:0 0 auto}
 #minePick .fc button{flex:0 0 auto;background:#0e1620;color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;cursor:pointer}
 #minePick .fc button.on{background:var(--gold);color:#111;border-color:var(--gold);font-weight:700}
-#minePick .fl{overflow-y:auto;flex:1;min-height:0}
+#minePick .fl{overflow-y:auto;flex:1;min-height:170px}
+#minePick .mo label{display:flex;align-items:center;gap:6px;margin:0}
+#minePick .fp>.btn,#minePick .dstat,#minePick #mineTg{flex:0 0 auto}
+#minePick #minePull,#minePick #mineBanCat{padding:7px 12px;font-size:13px}
 #minePick .fr{display:flex;justify-content:space-between;gap:8px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
 #minePick .fr.on{color:var(--gold2);font-weight:700}
 #minePick .fr small{color:var(--muted);display:block;font-size:11px;margin-top:2px;font-weight:400}
 #minePick .fr b{color:var(--gold2);font-size:12px;white-space:nowrap}
-#mineSel{max-height:28vh;overflow-y:auto;flex:0 0 auto}
+#dietVar .btn.on{background:var(--gold);color:#111;border-color:var(--gold);font-weight:700}
+#minePick .fr.no>div{text-decoration:line-through;opacity:.5}
+#minePick .fr>div{flex:1}
+#minePick .bn{background:transparent;border:0;font-size:16px;cursor:pointer;color:inherit;padding:0 4px}
+#minePick .mo{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;padding-top:8px}
+#minePick .mo input{width:auto;margin:0;padding:0}
+#mineSel{max-height:16vh;overflow-y:auto;flex:0 1 auto}
 #mineSel .ms{display:flex;align-items:center;gap:8px;font-size:13px;padding:4px 0;border-top:1px solid var(--line)}
 #mineSel .ms span{flex:1}
 #mineSel select{background:#0b111a;border:1px solid #2b3f61;color:var(--txt);border-radius:8px;padding:5px;font:inherit;font-size:12px}
@@ -1746,6 +1769,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
 <div class="panel" id="dietPanel"><h3>النظام الغذائي</h3>
 <div class="muted" id="dietWho">اختار متدرب من فوق عشان يتحفظ نظامه تلقائيًا.</div>
 <div class="dma" id="dietDay"><button class="btn on" type="button" data-dt="train">🏋️ يوم تمرين</button><button class="btn" type="button" data-dt="rest">😴 يوم راحة</button><span id="dietCutBox" style="display:none;align-items:center;gap:6px;font-size:13px">خفض الكارب <input id="dietCut" class="dq" type="number" min="0" max="80" step="5" inputmode="decimal" value="30">٪</span></div>
+<div class="dma" id="dietVar" style="display:none"></div>
 <div class="dsum" id="dietSummary"></div>
 <div id="dietRemain"></div>
 <div id="dietMeals"></div>
@@ -1757,7 +1781,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
 <div class="dma"><button class="btn" type="button" onclick="CSH_DIET.addMeal()">＋ وجبة</button><button class="btn" type="button" onclick="CSH_DIET.copy()">نسخ النظام للواتساب</button><button class="btn" type="button" onclick="CSH_DIET.pdf()">PDF النظام</button><button class="btn danger" type="button" onclick="CSH_DIET.reset()">مسح النظام</button></div>
 <div class="dma"><button class="btn primary" type="button" onclick="CSH_DIET.send()" style="width:100%;padding:12px;font-size:15px">إرسال النظام للمتدرب</button></div>
 </div>
-<div id="minePick" role="dialog" aria-modal="true" aria-label="نظام من أكلي"><div class="fp"><div class="fph"><strong>🍽️ عاوز تاكل إيه؟</strong><button type="button" onclick="CSH_DIET.closeMine()" style="background:transparent;border:0;color:var(--red);font-size:22px;cursor:pointer">✕</button></div><div class="dstat" id="mineTg"></div><input id="mineQ" type="search" placeholder="ابحث عن صنف…" autocomplete="off"><div class="fc" id="mineCats"></div><div class="fl" id="mineList"></div><div id="mineSel"></div><button class="btn primary" type="button" id="mineGo" onclick="CSH_DIET.runMine()" style="width:100%;padding:12px;margin-top:8px"></button></div></div>
+<div id="minePick" role="dialog" aria-modal="true" aria-label="نظام من أكلي"><div class="fp"><div class="fph"><strong>🍽️ عاوز تاكل إيه؟</strong><button type="button" onclick="CSH_DIET.closeMine()" style="background:transparent;border:0;color:var(--red);font-size:22px;cursor:pointer">✕</button></div><div class="dstat" id="mineTg"></div><button class="btn" type="button" id="minePull" style="margin-top:6px">📥 هات اختيارات المتدرب</button><input id="mineQ" type="search" placeholder="ابحث عن صنف…" autocomplete="off"><div class="fc" id="mineCats"></div><div class="dstat" id="mineBanN"></div><button class="btn" type="button" id="mineBanCat" style="display:none"></button><div class="fl" id="mineList"></div><div id="mineSel"></div><div class="mo"><label><input type="checkbox" id="mineAlt" checked> بدائل تلقائية</label><label><input type="checkbox" id="mineWk" checked> 3 أيام مختلفة</label></div><button class="btn primary" type="button" id="mineGo" onclick="CSH_DIET.runMine()" style="width:100%;padding:12px;margin-top:8px"></button></div></div>
 <div id="shopPick" role="dialog" aria-modal="true" aria-label="قايمة المشتريات"><div class="fp"><div class="fph"><strong>🛒 قايمة المشتريات</strong><button type="button" onclick="CSH_DIET.closeShop()" style="background:transparent;border:0;color:var(--red);font-size:22px;cursor:pointer">✕</button></div><div class="sgr"><span id="shopDtL">أيام التمرين في الأسبوع</span><input id="shopDt" class="dq" type="number" min="0" max="7" step="1" inputmode="numeric" value="4"><span>يوم</span></div><div class="sgr" id="shopRestRow"><span>أيام الراحة في الأسبوع</span><input id="shopDr" class="dq" type="number" min="0" max="7" step="1" inputmode="numeric" value="3"><span>يوم</span></div><div id="shopOut" style="white-space:pre-wrap;line-height:1.9;margin:10px 0;font-size:13px"></div><div style="display:flex;gap:8px"><button class="btn" type="button" style="flex:1;padding:12px" onclick="CSH_DIET.shopCopy()">نسخ للواتساب</button><button class="btn primary" type="button" style="flex:1;padding:12px" onclick="CSH_DIET.shopPdf()">PDF</button></div></div></div>
 <div id="planPick" role="dialog" aria-modal="true" aria-label="الأنظمة الجاهزة"><div class="fp"><div class="fph"><strong>📚 الأنظمة الجاهزة</strong><button type="button" onclick="CSH_DIET.closePlans()" style="background:transparent;border:0;color:var(--red);font-size:22px;cursor:pointer">✕</button></div><div class="muted">اختار نظام وهيتحمّل في وجبات المتدرب (يوم التمرين أو الراحة حسب اللي مفتوح). تقدر تعدّل أي كمية أو بديل بعدها وتبعته له.</div><div id="planList"></div></div></div>
 <div id="sugPick" role="dialog" aria-modal="true" aria-label="اقتراح نظام"><div class="fp"><div class="fph"><strong>اقترح نظام</strong><button type="button" onclick="CSH_DIET.closeSug()" style="background:transparent;border:0;color:var(--red);font-size:22px;cursor:pointer">✕</button></div><div class="muted">وزّع الماكروز على الوجبات بالنسب دي، وهيرشح أصناف من المكتبة بكميات محسوبة. بعدها عدّل زي ما تحب.</div><div id="sugRows"></div><div id="sugTot" class="dstat"></div><button class="btn primary" type="button" onclick="CSH_DIET.runSug()" style="width:100%;padding:12px;font-size:15px;margin-top:10px">ولّد النظام</button></div></div>
@@ -3059,7 +3083,7 @@ section[id^="page-"]:not(.hidden):not(#page-home){animation:cx-page .32s ease}
  walk(document.body);
 })();
 </script><script id="csh-nutrition" src="js/csh-nutrition.js?v=1"></script>
-<script id="csh-diet" src="js/csh-diet.js?v=2"></script>
+<script id="csh-diet" src="js/csh-diet.js?v=3"></script>
 <script id="coach-load-nutrition" src="js/coach-load-nutrition.js?v=1"></script>
 <script id="coach-stall-v1" src="js/coach-stall-v1.js?v=1"></script>
 <script id="csh-embedded-sfx" src="js/csh-embedded-sfx.js?v=1"></script><script id="csh-sfx-v1" src="js/csh-sfx-v1.js?v=1"></script>
