@@ -832,7 +832,7 @@ async function pull0(cid,opt){
       else{logs.unshift({id,clientId:cid,exerciseId:Number(x.exerciseId)||0,exercise:e.ar||x.exercise,section:e.section||'',primary:e.primary||'',secondary:e.secondary||'',date:x.date,sets,reps,weight,perSet:ps,volume:vol,rir:String(x.rir||''),rpe:'',tempo:'',quality:'',notes:x.notes||'',source:'trainee',editedAt:Number(x.editedAt)||0});n++;try{cshPrCheck(cid,logs,logs[0],d.id)}catch(_){}}}
     else if(x.kind==='body'){const id='fbm_'+d.id;if(haveM.has(id))return;
       ms.unshift({id,clientId:cid,date:x.date,weight:x.weight!=null?String(x.weight):'',waist:x.waist!=null?String(x.waist):'',chest:x.chest!=null?String(x.chest):'',arm:x.arm!=null?String(x.arm):'',thigh:x.thigh!=null?String(x.thigh):'',notes:x.notes||''});n++}
-    else if(x.kind==='habit'){const id='fbh_'+d.id;if(!haveH.has(id)){haveH.add(id);habs.unshift({id,clientId:cid,date:x.date,water:Number(x.water)||0,sleep:Number(x.sleep)||0,food:String(x.food||''),prot:x.prot?1:0,at:Number(x.createdAt)||0});hn++}}
+    else if(x.kind==='habit'){const id='fbh_'+d.id;if(!haveH.has(id)){haveH.add(id);habs.unshift({id,clientId:cid,date:x.date,water:Number(x.water)||0,sleep:Number(x.sleep)||0,food:String(x.food||''),prot:x.prot?1:0,ml:x.ml&&Array.isArray(x.ml.n)?{n:x.ml.n.slice(0,10).map(s=>String(s).slice(0,40)),a:(x.ml.a||[]).slice(0,10).map(v=>v?1:0)}:null,at:Number(x.createdAt)||0});hn++}}
     else if(x.kind==='ready'){const id='fbr_'+d.id,R=jget('csh_ready_v1',[]);if(!R.some(q=>q.id===id)){R.unshift({id,clientId:cid,date:x.date,s:Number(x.s),t:Number(x.t),p:Number(x.p),st:x.st!=null?Number(x.st):null,fa:x.fa!=null?Number(x.fa):null,low:!!x.low});jset('csh_ready_v1',R.slice(0,200));if(x.low&&Date.now()-Number(x.createdAt)<864e5)try{cshChime('ready')}catch(_){}}}
     else if(x.kind==='weekly'){const id='fbw_'+d.id,W=jget('csh_weekly_v1',[]);if(!W.some(q=>q.id===id)){W.unshift({id,clientId:cid,date:x.date,week:x.week,s:Number(x.s),t:Number(x.t),h:Number(x.h),e:Number(x.e),low:!!x.low,note:String(x.note||'').slice(0,200),at:Number(x.createdAt)||0});jset('csh_weekly_v1',W.slice(0,300));wn++;if(x.low&&Date.now()-Number(x.createdAt)<864e5)try{cshChime('ready')}catch(_){}}}
     else if(x.kind==='renew'){const id='fbn_'+d.id,Rn=jget('csh_renew_req_v1',[]);if(!Rn.some(q=>q.id===id)){Rn.unshift({id,clientId:cid,date:x.date,months:Number(x.months)||0,pkg:String(x.pkg||'').slice(0,40),price:Number(x.price)||0,note:String(x.note||'').slice(0,160),at:Number(x.createdAt)||0,done:false});jset('csh_renew_req_v1',Rn.slice(0,200));rn++}}
@@ -1749,7 +1749,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
 <option value="1.725">عالي — تمرين ٦–٧ أيام أسبوعيًا (×1.725)</option>
 <option value="1.9">عالي جدًا — تمرين مكثف أو شغل بدني (×1.9)</option></select></div>
 <div class="field"><label for="nutGoal">الهدف</label><select id="nutGoal"><option value="cut">تخسيس</option><option value="keep">ثبات</option><option value="bulk">زيادة</option></select></div>
-<div class="field"><label for="nutAdj">التعديل على السعرات (%)</label><input id="nutAdj" type="number" min="-40" max="40" step="0.5" inputmode="decimal"></div>
+<div class="field"><label for="nutAdj">التعديل على السعرات (سعرة، مثلًا ‎-500)</label><input id="nutAdj" type="number" min="-1500" max="1500" step="50" inputmode="decimal"></div>
 <div class="field"><label for="nutProt">بروتين (جم لكل كجم)</label><input id="nutProt" type="number" min="0.8" max="4" step="0.1" value="2" inputmode="decimal"></div>
 <div class="field"><label for="nutFat">دهون (% من السعرات)</label><input id="nutFat" type="number" min="10" max="50" step="1" value="25" inputmode="numeric"></div>
 <div class="field"><label for="nutRate">معدل التغيير (كجم/أسبوع)</label><input id="nutRate" type="number" min="-1.5" max="1" step="0.05" inputmode="decimal" placeholder="مثال: -0.5"></div>
@@ -1770,6 +1770,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
 <div class="muted" id="dietWho">اختار متدرب من فوق عشان يتحفظ نظامه تلقائيًا.</div>
 <div class="dma" id="dietDay"><button class="btn on" type="button" data-dt="train">🏋️ يوم تمرين</button><button class="btn" type="button" data-dt="rest">😴 يوم راحة</button><span id="dietCutBox" style="display:none;align-items:center;gap:6px;font-size:13px">خفض الكارب <input id="dietCut" class="dq" type="number" min="0" max="80" step="5" inputmode="decimal" value="30">٪</span></div>
 <div class="dma" id="dietVar" style="display:none"></div>
+<div class="dsum" id="dietAdh" style="display:none"></div>
 <div class="dsum" id="dietSummary"></div>
 <div id="dietRemain"></div>
 <div id="dietMeals"></div>
@@ -3083,8 +3084,8 @@ section[id^="page-"]:not(.hidden):not(#page-home){animation:cx-page .32s ease}
  new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')one(m.target);else [].forEach.call(m.addedNodes,walk)})}).observe(document.body,{subtree:true,childList:true,characterData:true});
  walk(document.body);
 })();
-</script><script id="csh-nutrition" src="js/csh-nutrition.js?v=1"></script>
-<script id="csh-diet" src="js/csh-diet.js?v=4"></script>
+</script><script id="csh-nutrition" src="js/csh-nutrition.js?v=2"></script>
+<script id="csh-diet" src="js/csh-diet.js?v=5"></script>
 <script id="coach-load-nutrition" src="js/coach-load-nutrition.js?v=1"></script>
 <script id="coach-stall-v1" src="js/coach-stall-v1.js?v=1"></script>
 <script id="csh-embedded-sfx" src="js/csh-embedded-sfx.js?v=1"></script><script id="csh-sfx-v1" src="js/csh-sfx-v1.js?v=1"></script>
