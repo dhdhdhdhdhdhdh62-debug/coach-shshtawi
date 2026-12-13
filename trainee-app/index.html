@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070d18">
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://securetoken.googleapis.com"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Coach Shshtawi"><link rel="manifest" href="trainee.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="Coach Shshtawi"><meta property="og:title" content="Coach Shshtawi"><meta property="og:description" content="صفحتك الخاصة: برنامجك وتمارينك وتقدمك مع الكابتن"><meta property="og:image" content="https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/"><meta name="twitter:card" content="summary"><meta name="description" content="Coach Shshtawi — صفحة المتدرب"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex,nofollow">
@@ -544,7 +544,7 @@ function start(){
    onSnapshot(query(collection(db,'trainees',tid,'replies'),orderBy('createdAt','desc'),limit(100)),{includeMetadataChanges:true},s=>{
     REPLIES=s.docs.map(d=>({id:d.id,...d.data(),pending:d.metadata.hasPendingWrites})).reverse();
     if(T){renderProg();renderHist()}},e=>console.error(e));
-  sweepExpiredChatMessages();
+  setTimeout(sweepExpiredChatMessages,8000);
  };
  auth.authStateReady().then(async()=>{
   /* أوفلاين-أولًا: لو بيانات المتدرب متخزّنة على الجهاز (أو الجهاز اتفعّل قبل كده) افتح فورًا من غير أي انتظار للنت، وأونلاين أو أوفلاين نفس الحكاية. */
@@ -603,7 +603,7 @@ function netState(c){netCached=c;if(!c){clearTimeout(netTimer);clearTimeout(netM
  if(!navigator.onLine){netShow('غير متصل — بتشتغل من آخر نسخة',true);return}
  /* لو السيرفر ردّ من ثواني، ما نرجّعش «جاري الاتصال…» مع كل لقطة من الكاش */
  if(netOkAt&&Date.now()-netOkAt<20000){netShow('متصل ✓',false);if(!netBusy)netSched(8000);return}
- netShow('جاري الاتصال…',true);if(!netBusy)netSched(600)}
+ netShow('جاري الاتصال…',true);if(!netBusy)netSched(50)}
 /* إعادة تشغيل قنوات Firestore لما النت شغال والسيرفر لسه مش بيرد (بيحل التعليق بعد تغيّر الشبكة) */
 async function netReconnect(){const n=Date.now();if(n-netKick<8000)return;netKick=n;try{await disableNetwork(db);await enableNetwork(db)}catch(e){try{await enableNetwork(db)}catch(x){}}}
 async function netProbe(){if(!netCached||!tid||netBusy)return;clearTimeout(netTimer);
@@ -755,7 +755,7 @@ function b4Go(){if(window.__cshGo)return;window.__cshGo=1;
   const m={start:'prog',prog:'prog',weekly:'prog',food:'food',sub:'habits'}[g];if(!m)return;tab=m;
   setTimeout(()=>{try{if(g==='start'){const d=document.querySelector('#prog details[data-ex]');if(d){d.open=true;d.scrollIntoView({block:'start',behavior:'smooth'})}}else if(g==='weekly'){const w=document.querySelector('.wkc');if(w)w.scrollIntoView({block:'center',behavior:'smooth'})}}catch(e){}},450)}catch(e){}}
 
-function renderAll(){
+function renderAll(){window.__cshRendered=true;
  $('msg').classList.add('hidden');$('tabs').classList.remove('hidden');b4Go();showTab();
  $('hello').textContent='أهلًا '+(T.name||'');
  const p=T.program;$('progName').textContent=p?p.name+(p.goal?' • '+p.goal:''):'';
