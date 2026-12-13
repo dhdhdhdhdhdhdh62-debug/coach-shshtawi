@@ -15,7 +15,7 @@ function wanted(){
   const list=(window.CSH_PROGRAM_IDS||[]).map(id=>map[id]&&map[id].url).filter(Boolean);
   if(!window.CSH_PROGRAM_IDS&&!metered())for(const v of Object.values(window.CSH_REAL_VIDEOS||{}))if(v&&v.url)list.push(v.url);
   const vids=list.filter(u=>!embedUrl(u));
-  const gifs=(window.CSH_PROGRAM_IDS||[]).map(id=>(window.CSH_GIFD||{})[id]).filter(u=>u&&u.startsWith(OED));
+  const gifs=(window.CSH_PROGRAM_IDS?window.CSH_PROGRAM_IDS.map(id=>(window.CSH_GIFD||{})[id]):Object.values(window.CSH_GIFD||{})).filter(u=>u&&u.startsWith(OED));
   return [...new Set([...gifs,...vids])];
 }
 async function save(cache,url){
@@ -54,6 +54,38 @@ async function run(){
     }
   }catch(e){console.warn('offline videos',e)}
   finally{running=false;if(again){again=false;schedule()}}
+}
+/* لوحة الكابتن: عدّاد المحفوظ وزرار تحميل يدوي (يشتغل حتى على باقة الموبايل) */
+function everything(){
+  const vids=Object.values(window.CSH_REAL_VIDEOS||{}).map(v=>v&&v.url).filter(u=>u&&!embedUrl(u));
+  const gifs=Object.values(window.CSH_GIFD||{}).filter(u=>u&&u.startsWith(OED));
+  return [...new Set([...gifs,...vids])];
+}
+async function panel(){
+  const host=document.getElementById('page-library');
+  if(!host||!('caches' in window))return;
+  let box=document.getElementById('cshVideoPanel');
+  if(!box){
+    box=document.createElement('div');box.id='cshVideoPanel';box.className='panel';box.style.cssText='margin-bottom:10px;clear:both';
+    box.innerHTML='<strong>🎥 الفيديوهات الأوفلاين</strong><div class="muted" data-st style="font-size:12.5px;margin:4px 0"></div><button type="button" class="btn primary">حمّل الفيديوهات للأوفلاين</button><div class="muted" style="font-size:11.5px;margin-top:4px">فيديوهات YouTube وVimeo مش بتتحفظ؛ لو التمرين ليه صورة متحركة هتظهر بدلها.</div>';
+    const head=host.querySelector('.sectionhead');head?head.insertAdjacentElement('afterend',box):host.prepend(box);
+    const btn=box.querySelector('button'),st=box.querySelector('[data-st]');
+    btn.onclick=async()=>{
+      if(!navigator.onLine){st.textContent='محتاج إنترنت للتحميل أول مرة.';return}
+      btn.disabled=true;failed.clear();
+      const cache=await caches.open(CACHE),list=everything();let ok=0,bad=0;
+      for(const url of list){
+        await save(cache,url);
+        (await cache.match(url))?ok++:bad++;
+        st.textContent='جاري التحميل… '+(ok+bad)+' من '+list.length;
+      }
+      btn.disabled=false;
+      st.textContent='محفوظ '+ok+' من '+list.length+(bad?' · تعذر تحميل '+bad:' ✓');
+    };
+  }
+  const cache=await caches.open(CACHE),list=everything();let ok=0;
+  for(const url of list)if(await cache.match(url))ok++;
+  if(!box.querySelector('button').disabled)box.querySelector('[data-st]').textContent='محفوظ '+ok+' من '+list.length+' ملف';
 }
 function schedule(){clearTimeout(timer);timer=setTimeout(run,4000)}
 /* فيديوهات YouTube وVimeo وDVIDS محتاجة مشغّل الموقع نفسه، ومش بتتحفظ أوفلاين */
@@ -139,6 +171,7 @@ function start(){
   if(conn().addEventListener)conn().addEventListener('change',schedule);
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   schedule();
+  if(!window.CSH_PROGRAM_IDS){panel();window.addEventListener('csh:gifd',panel)}
 }
 if(document.readyState==='complete')start();else window.addEventListener('load',start,{once:true});
 })();
