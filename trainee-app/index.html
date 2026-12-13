@@ -1212,7 +1212,7 @@ function checkProt(N,tk){
  const k='csh_prot_'+tid+'_'+today();let seen=null;try{seen=localStorage.getItem(k)}catch(e){}
  if(seen)return;try{localStorage.setItem(k,'1')}catch(e){}
  const h=habLoad(),o={kind:'habit',date:today(),water:h.w,prot:1};if(h.s)o.sleep=h.s;if(h.f)o.food=h.f;
- window.__save(o);toast('🥩 حققت هدف البروتين النهارده!');fx('badge')}
+ window.__save(addMl(o));toast('🥩 حققت هدف البروتين النهارده!');fx('badge')}
 
 // ===== شريط الهدف =====
 function goalParts(){
@@ -1477,7 +1477,7 @@ document.addEventListener('click',e=>{
  else if(a==='save'){
   if(!h.w&&!h.s&&!h.f){toast('سجّل حاجة واحدة على الأقل');return}
   const o={kind:'habit',date:today(),water:h.w};if(h.s)o.sleep=h.s;if(h.f)o.food=h.f;
-  window.__save(o);toast('اتسجل ✓');habStore();habRender();return}
+  window.__save(addMl(o));toast('اتسجل ✓');habStore();habRender();return}
  habStore();habRender()});
 // ===== نظامي الغذائي: بيتبعت من الكابتن في T.nutrition. تعليم الوجبات محلي لكل يوم، وزرار التسجيل بيحوّله لسجل "الأكل" في عاداتي =====
 const DK=()=>'csh_dtype_'+tid+'_'+today();
@@ -1498,7 +1498,16 @@ const WK=()=>'csh_wk_'+tid+'_'+today();
 const weekList=N=>N&&Array.isArray(N.week)?[N.meals].concat(N.week.map(w=>w&&w.meals).filter(a=>Array.isArray(a)&&a.length)):[];
 function weekIdx(){const n=weekList(T&&T.nutrition).length;if(n<2)return 0;let v=null;try{v=localStorage.getItem(WK())}catch(e){}if(v!=null&&+v>=0&&+v<n)return +v;return Math.floor(Date.parse(today()+'T00:00:00Z')/864e5)%n}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-wk]');if(!b)return;try{localStorage.setItem(WK(),b.dataset.wk)}catch(x){}renderFood();habRender()});
-function nutView(){const C=T&&T.nutrition;const N=(C&&Array.isArray(C.meals)&&C.meals.length)?C:selfPlan();if(!N)return N;const R=N.rest;if(dayType()==='rest'&&R&&Array.isArray(R.meals)&&R.meals.length)return Object.assign({},N,{meals:R.meals,target:R.target||N.target});const L=weekList(N);if(L.length>1)return Object.assign({},N,{meals:L[weekIdx()]});return N}
+const SUBK=()=>FK().replace('csh_meals_','csh_sub_');
+function subGet(){try{return JSON.parse(localStorage.getItem(SUBK())||'{}')||{}}catch(e){return {}}}
+function applySub(N){if(!N||!Array.isArray(N.meals))return N;const s=subGet();if(!Object.keys(s).length)return N;
+ return Object.assign({},N,{meals:N.meals.map((m,i)=>{const t=Object.assign({},m.total);let ch=false;
+  const items=(m.items||[]).map((it,j)=>{const k=s[i+'-'+j],a=it.alts&&it.alts[k];if(!a)return it;ch=true;['k','p','c','f'].forEach(x=>{t[x]=Math.round((Number(t[x])||0)+(Number(a[x])||0)-(Number(it[x])||0))});return Object.assign({},a,{alts:it.alts,sel:k,was:it.n})});
+  return ch?Object.assign({},m,{items,total:t}):m})})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sub]');if(!b)return;const p=b.dataset.sub.split('-'),s=subGet();
+ if(p[2]==='x')delete s[p[0]+'-'+p[1]];else s[p[0]+'-'+p[1]]=Number(p[2]);try{localStorage.setItem(SUBK(),JSON.stringify(s))}catch(x){}renderFood();habRender()});
+function nutView(){return applySub(nutBase())}
+function nutBase(){const C=T&&T.nutrition;const N=(C&&Array.isArray(C.meals)&&C.meals.length)?C:selfPlan();if(!N)return N;const R=N.rest;if(dayType()==='rest'&&R&&Array.isArray(R.meals)&&R.meals.length)return Object.assign({},N,{meals:R.meals,target:R.target||N.target});const L=weekList(N);if(L.length>1)return Object.assign({},N,{meals:L[weekIdx()]});return N}
 function dayVarCard(){const n=weekList(T&&T.nutrition).length;if(n<2||dayType()==='rest')return '';const i=weekIdx();return `<section class="ex"><div class="dtg">${['يوم أ','يوم ب','يوم ج'].slice(0,n).map((t,k)=>`<button type="button" class="tick${k===i?' on':''}" data-wk="${k}">${t}</button>`).join('')}</div></section>`}
 function dtCard(){const R=T&&T.nutrition&&T.nutrition.rest;if(!R||!Array.isArray(R.meals)||!R.meals.length)return '';const d=dayType();return `<section class="ex"><div class="dtg"><button type="button" class="tick${d==='train'?' on':''}" data-xdt="train">🏋️ يوم تمرين</button><button type="button" class="tick${d==='rest'?' on':''}" data-xdt="rest">😴 يوم راحة</button></div></section>`}
 const FK=()=>'csh_meals_'+tid+'_'+today()+(dayType()==='rest'?'_r':(weekIdx()?'_v'+weekIdx():''));
@@ -1524,7 +1533,7 @@ function checkFoodDone(){
  if(seen){toast('كملت أكل النهارده ✅');return}
  try{localStorage.setItem(CELE_KEY(),'1')}catch(e){}
  const h=habLoad();h.f='good';habStore();
- const o={kind:'habit',date:today(),water:h.w};if(h.s)o.sleep=h.s;o.food='good';window.__save(o);
+ const o={kind:'habit',date:today(),water:h.w};if(h.s)o.sleep=h.s;o.food='good';window.__save(addMl(o));
  habRender();renderFood();
  const s=foodStreak(foodDayMap());
  try{if(navigator.vibrate)navigator.vibrate([60,40,60])}catch(e){}
@@ -1731,6 +1740,49 @@ function pickSheet(){
   window.__reply({kind:'foodpick',ref:'foodpick',text,picks:o.like.slice(),no:o.no.slice()});o.at=Date.now();pickStore(o);b4Close();toast(navigator.onLine?'اتبعت للكابتن ✓':'هيتبعت أول ما النت يرجع');renderFood()};
  draw()}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-pickopen]'))pickSheet()});
+/* --- كمّل يومك: يقترح من أكلك اللي يقفل الباقي من البروتين والسعرات --- */
+let fillOpen=false;
+function fillPool(){const N=T&&T.nutrition;if(!N||!xHas())return [];const o=pickLoad(),no=o.no.concat(Array.isArray(N.ban)?N.ban:[]),ids=new Set(o.like);
+ [N.meals,N.rest&&N.rest.meals].concat((N.week||[]).map(w=>w.meals)).forEach(ms=>(ms||[]).forEach(m=>(m.items||[]).forEach(it=>[it].concat(it.alts||[]).forEach(a=>{const f=FOODS.find(x=>x.name===a.n);if(f)ids.add(f.id)}))));
+ return [...ids].filter(i=>!no.includes(i)&&xFM()[i]).map(i=>xFM()[i])}
+function fillB(f){const g=f.unit==='جرام';if(g){if([18,19,165].includes(f.id))return {s:10,lo:20,hi:80};if(f.cat==='خضار')return {s:50,lo:50,hi:200};if(f.kcal>400)return {s:5,lo:10,hi:50};return {s:10,lo:30,hi:300}}
+ if(f.unit==='رغيف')return {s:0.5,lo:0.5,hi:2};if(/ملعقة|سكوب|علبة|كوب/.test(f.unit))return {s:0.5,lo:0.5,hi:2};if(/حبة|موزة|تفاحة|برتقالة/.test(f.unit))return {s:0.5,lo:0.5,hi:2};if(f.unit==='تمرة')return {s:1,lo:1,hi:6};return {s:1,lo:1,hi:4}}
+function fillIdeas(R){
+ const pool=fillPool().filter(f=>f.kcal>0&&f.cat!=='خضار'),isP=f=>f.p*4/f.kcal>=0.3,P=pool.filter(isP),O=pool.filter(f=>!isP(f)),kc=R.kcal,pr=Math.max(0,R.p),out=[];
+ const fit=fs=>{const v=fs.map(f=>({f,b:fillB(f),u:foodCalc(f,1),q:fillB(f).lo}));
+  const err=()=>{let k=0,p=0;v.forEach(x=>{k+=x.u.kcal*x.q;p+=x.u.p*x.q});const dk=(k-kc)/kc,dp=(p-pr)/Math.max(pr,25);return 3*dk*dk*(dk>0?2:1)+2*dp*dp*(dp<0?4:0.5)};
+  let cur=err();for(let g=0;g<200;g++){let best=null;v.forEach(x=>{[x.b.s,-x.b.s].forEach(d=>{const q=x.q+d;if(q<x.b.lo-1e-9||q>x.b.hi+1e-9)return;x.q=q;const e=err();x.q=q-d;if(e<cur-1e-9){cur=e;best=[x,q]}})});if(!best)break;best[0].q=best[1]}
+  out.push({e:cur+fs.length*0.005,v})};
+ pool.forEach(f=>fit([f]));P.forEach(a=>{O.forEach(b=>fit([a,b]));P.forEach(b=>{if(b.id>a.id)fit([a,b])})});
+ out.sort((a,b)=>a.e-b.e);const seen=new Set(),res=[];
+ for(const c of out){if(c.v.some(x=>seen.has(x.f.id)))continue;c.v.forEach(x=>seen.add(x.f.id));res.push(c);if(res.length===3)break}return res}
+function fillRest(N){const tk=foodTicks(),t={kcal:0,p:0};(N.meals||[]).forEach((m,i)=>{if(tk[i]&&m.total){t.kcal+=Number(m.total.k)||0;t.p+=Number(m.total.p)||0}});const x=xTotals();t.kcal+=x.kcal;t.p+=x.p;
+ return {kcal:Math.round(N.target.kcal-t.kcal),p:Math.round(N.target.protein-t.p)}}
+let fillLast=[];
+function fillCard(N){if(!N||!N.target||!N.target.kcal||!xHas())return '';
+ const R=fillRest(N);let h=`<section class="ex"><h3>كمّل يومك</h3><div class="hmut">${R.kcal>100?`فاضلك ${fN(R.kcal)} سعر${R.p>0?' و '+fN(R.p)+' جم بروتين':''}`:'وصلت لسعرات النهارده ✓'}</div>`;
+ if(R.kcal>100){
+  if(!fillOpen)h+='<button type="button" class="btn" data-fill="open">آكل إيه عشان أقفل يومي؟</button>';
+  else{const cap=R.kcal>900?{kcal:900,p:Math.round(R.p*900/R.kcal)}:R;fillLast=fillIdeas(cap);
+   h+=(R.kcal>900?'<div class="hmut">الباقي كبير، فدي اقتراحات لوجبة واحدة (حوالي 900 سعر). لو لسه عندك وجبات في نظامك ابدأ بيها.</div>':'')+
+   (fillLast.length?fillLast.map((c,i)=>{let k=0,p=0;c.v.forEach(x=>{k+=x.u.kcal*x.q;p+=x.u.p*x.q});return `<div class="mi"><div class="mn"><b>${c.v.map(x=>esc(x.f.name)+' '+fN(x.q)+' '+esc(xUnit(x.f))).join(' + ')}</b></div><div class="ma">${fN(Math.round(k))} سعر • بروتين ${fN(Math.round(p))} <button type="button" class="tick" data-fill="${i}">أكلت ده</button></div></div>`}).join(''):'<div class="hmut">مفيش أكل كفاية أقترح منه — استخدم «اختار أكلك».</div>')}}
+ return h+'</section>'}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fill]');if(!b)return;
+ if(b.dataset.fill==='open'){fillOpen=true;renderFood();return}
+ const c=fillLast[+b.dataset.fill];if(!c)return;const a=xItems();c.v.forEach(x=>a.push({fid:x.f.id,qty:x.q}));xStore(a);fillOpen=false;renderFood();habRender();toast('اتحسبت في يومك ✓')});
+/* --- تقرير الوجبات للكابتن: أنهي وجبة اتعلّمت --- */
+function mlOf(date){const N=T&&T.nutrition;if(!N||!Array.isArray(N.meals))return null;let best=null;
+ ['','_v1','_v2','_r'].forEach(sf=>{let tk={};try{tk=JSON.parse(localStorage.getItem('csh_meals_'+tid+'_'+date+sf)||'{}')||{}}catch(e){}
+  const c=Object.keys(tk).length;if(c&&(!best||c>best.c))best={c,sf,tk}});
+ if(!best)return null;const ms=best.sf==='_r'?N.rest&&N.rest.meals:best.sf?N.week&&N.week[Number(best.sf.slice(2))-1]&&N.week[Number(best.sf.slice(2))-1].meals:N.meals;
+ if(!ms||!ms.length)return null;return {n:ms.map(m=>String(m.name).slice(0,40)),a:ms.map((m,i)=>best.tk[i]?1:0)}}
+function addMl(o){const m=mlOf(o.date);if(m)o.ml=m;return o}
+function autoMl(){if(!tid||!T||!window.__save||!navigator.onLine)return;const d=cairoDay0();d.setDate(d.getDate()-1);const y=ymd(d),key='csh_mlsent_'+tid;
+ try{if(localStorage.getItem(key)===y)return}catch(e){return}const m=mlOf(y);if(!m)return;
+ const l=LOGS.find(x=>x.kind==='habit'&&x.date===y),done=m.a.filter(Boolean).length;
+ if(!(l&&l.ml&&String(l.ml.a)===String(m.a))){const o={kind:'habit',date:y,water:l?Number(l.water)||0:0,food:(l&&l.food)||(done===m.a.length?'good':done*2>=m.a.length?'mid':'bad'),ml:m};if(l&&l.sleep)o.sleep=l.sleep;window.__save(o)}
+ localStorage.setItem(key,y)}
+setTimeout(autoMl,12000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(autoMl,4000)});
 function renderFood(){
  const el=$('food');if(!el)return;const N=nutView();
  const open=[...el.querySelectorAll('details[open]')].map(d=>d.dataset.d);
@@ -1740,8 +1792,8 @@ function renderFood(){
  const tg=N.target;ek+=Math.round(xTotals().kcal);let h=selfBar(N)+dtCard()+dayVarCard();
  if(tg&&tg.kcal)h+=`<section class="ex"><h3>هدفي اليومي</h3><div class="nk"><b>${fN(tg.kcal)}</b><span>سعر</span></div><div class="nm3"><div><b>${fN(tg.protein)}</b><small>بروتين (جم)</small></div><div><b>${fN(tg.carbs)}</b><small>كارب (جم)</small></div><div><b>${fN(tg.fat)}</b><small>دهون (جم)</small></div></div></section>`;
  h+=`<section class="ex"><h3>النهارده</h3><div class="hl"><b>أكلت ${done} من ${n} وجبات</b><span class="hmut">${fN(ek)} سعر${tg&&tg.kcal?' من '+fN(tg.kcal):''}</span></div><div class="nbar"><i style="width:${Math.round(done/n*100)}%"></i></div>${macroBars(N,tk,true)}</section>`;
- h+=adhCard();h+=N.meals.map((m,i)=>{const t=m.total||{};return `<section class="ex meal${tk[i]?' ate':''}"><div class="mh"><div><h3>${esc(m.name)}</h3><small>${fN(t.k)} سعر • بروتين ${fN(t.p)} • كارب ${fN(t.c)} • دهون ${fN(t.f)}</small></div><button type="button" class="tick${tk[i]?' on':''}" data-meal="${i}" aria-pressed="${tk[i]?'true':'false'}">${tk[i]?'✓ أكلتها':'أكلتها'}</button></div>`+
-  (m.items||[]).map((it,j)=>`<div class="mi"><div class="mn"><b>${esc(it.n)}</b><span>${fq(it)}</span></div>${it.alts&&it.alts.length?`<details data-d="${i}-${j}"><summary>بدائل (${it.alts.length})</summary>${it.alts.map(a=>`<div class="ma">أو <b>${esc(a.n)}</b> — ${fq(a)} <small>• ${fN(a.k)} سعر</small></div>`).join('')}</details>`:''}</div>`).join('')+`</section>`}).join('');
+ h+=fillCard(N);h+=adhCard();h+=N.meals.map((m,i)=>{const t=m.total||{};return `<section class="ex meal${tk[i]?' ate':''}"><div class="mh"><div><h3>${esc(m.name)}</h3><small>${fN(t.k)} سعر • بروتين ${fN(t.p)} • كارب ${fN(t.c)} • دهون ${fN(t.f)}</small></div><button type="button" class="tick${tk[i]?' on':''}" data-meal="${i}" aria-pressed="${tk[i]?'true':'false'}">${tk[i]?'✓ أكلتها':'أكلتها'}</button></div>`+
+  (m.items||[]).map((it,j)=>`<div class="mi"><div class="mn"><b>${esc(it.n)}</b><span>${fq(it)}</span></div>${it.sel!=null?`<div class="ma">بدل ${esc(it.was)} <button type="button" class="tick" data-sub="${i}-${j}-x">رجّع الأصلي</button></div>`:''}${it.alts&&it.alts.length?`<details data-d="${i}-${j}"><summary>بدائل (${it.alts.length})</summary>${it.alts.map((a,k)=>`<div class="ma">أو <b>${esc(a.n)}</b> — ${fq(a)} <small>• ${fN(a.k)} سعر</small> ${it.sel===k?'✓':`<button type="button" class="tick" data-sub="${i}-${j}-${k}">أكلت ده</button>`}</div>`).join('')}</details>`:''}</div>`).join('')+`</section>`}).join('');
  h+=pickCard();h+=xCard();h+=shopBtn();h+=`<button type="button" class="btn" data-fsave="1">سجّل التزامي النهارده</button><p class="nnote">القيم تقديرية. لو عندك مرض مزمن أو حمل راجع دكتور قبل ما تطبّق النظام.${N.sentAt?'<br>آخر تحديث من الكابتن: '+esc(new Date(N.sentAt).toLocaleDateString('ar-EG'))+'':''}</p>`;
  el.innerHTML=h;
  el.querySelectorAll('details[data-d]').forEach(d=>{if(open.includes(d.dataset.d))d.open=true});habRender();try{checkProt(N,tk)}catch(e){console.error(e)}}
@@ -1752,7 +1804,7 @@ document.addEventListener('click',e=>{
  const tk=foodTicks(),n=N.meals.length,done=Object.keys(tk).filter(k=>tk[k]&&+k<n).length;
  if(!done){toast('علّم الوجبات اللي أكلتها الأول');return}
  const f=done===n?'good':(done*2>=n?'mid':'bad'),h=habLoad();h.f=f;habStore();
- const o={kind:'habit',date:today(),water:h.w};if(h.s)o.sleep=h.s;o.food=f;window.__save(o);
+ const o={kind:'habit',date:today(),water:h.w};if(h.s)o.sleep=h.s;o.food=f;window.__save(addMl(o));
  toast('اتسجل التزامك: '+({good:'ملتزم ✅',mid:'نص نص 🟡',bad:'مش ملتزم ❌'})[f]);habRender();renderFood()});
 function renderBody(){
  const oldF=$('bf'),keep=oldF?[...oldF.elements].map(x=>x.value):null;
