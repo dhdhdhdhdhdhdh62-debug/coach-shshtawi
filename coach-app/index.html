@@ -3595,9 +3595,9 @@ html:root body #cshTopActions>#cshToolsBtn{order:99;width:auto!important;min-wid
   function patch(){
     root.querySelectorAll('.builder-choice').forEach(function(card){
       var button=card.querySelector('button[onclick*="addExercise"]');
-      var match=(button&&button.getAttribute('onclick')||'').match(/addExercise\\s*\\(\\s*(\\d+)/);
-      if(!match)return;
-      var id=Number(match[1]);
+      var raw=button&&button.getAttribute('onclick')||''; var pos=raw.indexOf('addExercise('); var digits=pos<0?null:raw.slice(pos+12).match(/^[0-9]+/);
+      if(!digits)return;
+      var id=Number(digits[0]);
       if(!local.has(id))return;
       var img=card.querySelector('img');
       if(!img)return;
