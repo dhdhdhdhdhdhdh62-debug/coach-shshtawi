@@ -106,7 +106,7 @@ function saveClient(){
  let name=clean($('clientName').value);if(!name){toast('اكتب اسم المتدرب');return}
  const commit=(photoData)=>{
   let all=loadClients(),id=$('clientEditId').value||('cl_'+Date.now()),old=all.find(x=>x.id===id)||{};
-  let ph=String($('clientPhone')?.value||'').replace(/[^\d]/g,'');if(ph.indexOf('00')===0)ph=ph.slice(2);if(ph.length===11&&ph.charAt(0)==='0')ph='20'+ph.slice(1);
+  let ph=String($('clientPhone')?.value||'').replace(/[٠-٩]/g,x=>x.charCodeAt(0)-1632).replace(/[^\d]/g,'');if(ph.indexOf('00')===0)ph=ph.slice(2);if(ph.length===11&&ph.charAt(0)==='0')ph='20'+ph.slice(1);
   if(ph&&ph.length<8){toast('رقم الواتساب غير صحيح');return}
   try{let pm=JSON.parse(localStorage.getItem('csh_phones_v1')||'{}')||{};if(ph)pm[id]=ph;else delete pm[id];localStorage.setItem('csh_phones_v1',JSON.stringify(pm))}catch(e){}
   let obj={...old,id,name,phone:ph,age:$('clientAge').value,height:$('clientHeight').value,weight:$('clientWeight').value,notes:$('clientNotes').value,
