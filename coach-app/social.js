@@ -108,7 +108,7 @@
     if (!name) return null;
     const days = await workoutDays7(f, tid);
     const id = await lbId(tid);
-    await f.setDoc(f.doc(f.db, 'leaderboard', id), { name: name.slice(0, 20), days, updatedAt: Date.now() });
+    await f.setDoc(f.doc(f.db, 'leaderboard', id), { name: name.slice(0, 20), days, updatedAt: Date.now(), owner: f.auth.currentUser.uid });
     return { id, days };
   }
 
