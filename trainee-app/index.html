@@ -465,7 +465,7 @@ window.__cshT0=Date.now();
 <script type="module">
 import {initializeApp,getApps} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInAnonymously,setPersistence,browserLocalPersistence} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,onSnapshot,addDoc,setDoc,updateDoc,deleteDoc,getDoc,getDocFromCache,getDocFromServer,getDocs,query,where,orderBy,limit} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,onSnapshot,addDoc,setDoc,updateDoc,deleteDoc,getDoc,getDocFromCache,getDocFromServer,getDocs,query,where,orderBy,limit,startAfter} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2600)}
@@ -543,13 +543,35 @@ function start(){
    }
   }catch(e){console.warn('chat expiry cleanup',e)}finally{chatSweepBusy=false}
  }
-	 const go=()=>{if(appStarted)return;appStarted=true;window.__cshStarted=true;try{sessionStorage.removeItem('csh_autoretry')}catch(_){}try{localStorage.setItem('csh_ok_'+tid,'1')}catch(_){}if(linkAccessWatch){linkAccessWatch();linkAccessWatch=null}
+	 let logsCursor=null,logsHasMore=false,logsLoading=false;
+ window.__CSH_LOGS_MORE=false;window.__CSH_LOGS_BUSY=false;
+ window.__CSH_LOAD_OLDER=async function(){
+  if(logsLoading||!logsHasMore||!logsCursor)return;
+  logsLoading=true;window.__CSH_LOGS_BUSY=true;renderHist();
+  try{
+   const snap=await getDocs(query(collection(db,'trainees',tid,'logs'),orderBy('createdAt','desc'),startAfter(logsCursor),limit(50)));
+   if(!snap.empty){
+    const extra=snap.docs.map(d=>({id:d.id,...d.data(),pending:d.metadata.hasPendingWrites})).filter(l=>!l.deleted);
+    const have=new Set(LOGS.map(l=>l.id));LOGS=LOGS.concat(extra.filter(l=>!have.has(l.id)));
+    logsCursor=snap.docs[snap.docs.length-1];
+   }
+   logsHasMore=snap.size===50;window.__CSH_LOGS_MORE=logsHasMore;
+   logsChanged();updateLast();updBadges();updCommit();
+  }catch(e){console.warn('load older trainee logs',e);toast('تعذر تحميل السجلات الأقدم — حاول تاني')}
+  finally{logsLoading=false;window.__CSH_LOGS_BUSY=false;renderHist()}
+ };
+ document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('#loadOlderLogs'))window.__CSH_LOAD_OLDER()});
+ const go=()=>{if(appStarted)return;appStarted=true;window.__cshStarted=true;try{sessionStorage.removeItem('csh_autoretry')}catch(_){}try{localStorage.setItem('csh_ok_'+tid,'1')}catch(_){}if(linkAccessWatch){linkAccessWatch();linkAccessWatch=null}
   onSnapshot(doc(db,'trainees',tid),{includeMetadataChanges:true},s=>{
    netState(s.metadata.fromCache);
    if(!s.exists()){if(!s.metadata.fromCache)msg('<div class="empty">الرابط ده غير صالح أو اتلغى. كلّم الكابتن.</div>');return}
    {const d=s.data(),k=JSON.stringify(d);if(T&&k===lastTKey)return;lastTKey=k;T=d}try{coachPing()}catch(e){}renderAll()},err=>{if(err&&err.code==='permission-denied'&&!T){if(auth.currentUser&&navigator.onLine){try{localStorage.removeItem('csh_ok_'+tid)}catch(_){}msg('<div class="empty"><b>الرابط محتاج تفعيل من الكابتن</b><br>السيرفر رفض صلاحية الحساب الحالي. اطلب إعادة تفعيل الرابط.</div>')}else{console.warn('Trainee listener waiting for auth/network',err&&err.code);netShow('في انتظار استعادة جلسة الدخول…',true)}}else console.warn('trainee listener',err&&err.code)});
-  onSnapshot(query(collection(db,'trainees',tid,'logs'),orderBy('createdAt','desc'),limit(1000)),{includeMetadataChanges:true},s=>{
+  onSnapshot(query(collection(db,'trainees',tid,'logs'),orderBy('createdAt','desc'),limit(50)),{includeMetadataChanges:true},s=>{
+   const prior=LOGS.filter(l=>l.pending);
    LOGS=s.docs.map(d=>({id:d.id,...d.data(),pending:d.metadata.hasPendingWrites})).filter(l=>!l.deleted);
+   const ids=new Set(LOGS.map(l=>l.id));LOGS=LOGS.concat(prior.filter(l=>!ids.has(l.id)));
+   logsCursor=s.docs.length?s.docs[s.docs.length-1]:null;
+   logsHasMore=s.size===50;window.__CSH_LOGS_MORE=logsHasMore;
    const p=LOGS.some(l=>l.pending);if(p){$('sync').textContent='في سجلات مستنية المزامنة…';$('sync').className='status pend';try{netNow()}catch(_){}}else{try{if($('sync').textContent.indexOf('مستنية')>-1){if(netCached)netNow();else netShow('متصل ✓',false)}}catch(_){}}
    logsChanged();updateLast();updBadges();updCommit()},e=>console.error(e));
    onSnapshot(query(collection(db,'trainees',tid,'replies'),orderBy('createdAt','desc'),limit(100)),{includeMetadataChanges:true},s=>{
@@ -1469,7 +1491,7 @@ async function monthReport(btn){
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#mrBtn');if(b)monthReport(b)});
 function renderHist(){
  const w=LOGS.filter(l=>l.kind==='workout');
- $('hist').innerHTML=mrCard()+commitCard()+loadCard(w)+weekCard(w)+badgeCard()+strengthChart(w)+(w.length?histDays(w):'<div class="empty">لسه مسجلتش أي تمرين.</div>');
+ $('hist').innerHTML=mrCard()+commitCard()+loadCard(w)+weekCard(w)+badgeCard()+strengthChart(w)+(w.length?histDays(w):'<div class="empty">لسه مسجلتش أي تمرين.</div>')+(window.__CSH_LOGS_MORE?'<button type="button" class="btn" id="loadOlderLogs" style="width:100%;margin:12px 0" '+(window.__CSH_LOGS_BUSY?'disabled':'')+'>'+(window.__CSH_LOGS_BUSY?'جاري تحميل السجلات…':'تحميل السجلات الأقدم')+'</button>':'');
  const cx=$('cx');if(cx)cx.onchange=e=>{chartEx=e.target.value;renderHist()};
  $('hist').querySelectorAll('details[data-cf]').forEach(d=>d.addEventListener('toggle',()=>{CF[d.dataset.cf]=d.open}));
  $('hist').querySelectorAll('details[data-hd]').forEach(d=>d.addEventListener('toggle',()=>{HD[d.dataset.hd]=d.open}));
