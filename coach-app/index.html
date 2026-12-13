@@ -1559,7 +1559,23 @@ details.how,details.how *,.exgif,.exgif *{min-width:0;max-width:100%;box-sizing:
 details.how summary,details.how p,details.how li,.exgif figcaption{overflow-wrap:anywhere}
 /* منع السحب الأفقي والزووم بالصوابع على مستوى الصفحة كلها (التمرير الرأسي شغال عادي) */
 html,body{touch-action:pan-y}
-</style></head><body>
+</style><style id="csh-light-fix-v2">
+/* نوافذ كانت بتفضل غامقة في الوضع الفاتح — بقت تتبع الثيم */
+html[data-theme=light] .hx2-box{background:#f7e7d0!important;border-color:#d4b48a!important;color:#3b2108}
+html[data-theme=light] .hx2-box h3{color:#8a4a12!important}
+html[data-theme=light] .hx2-box select,html[data-theme=light] .hx2-box textarea,html[data-theme=light] .hx2-sel select{background:#fff8ea!important;color:#3b2108!important;border-color:#d4b48a!important}
+html[data-theme=light] #cshRenewSheet .rn-box{background:#f7e7d0!important;color:#3b2108!important;border-color:#d4b48a!important}
+html[data-theme=light] #cshRenewSheet h3{color:#8a4a12!important}
+html[data-theme=light] #cshRenewSheet .rn-s{color:#7a5a3a!important}
+html[data-theme=light] #cshRenewSheet label{color:#5c3a18!important}
+html[data-theme=light] #cshRenewSheet input,html[data-theme=light] #cshRenewSheet select,html[data-theme=light] #cshRenewSheet pre{background:#fff8ea!important;color:#3b2108!important;border-color:#d4b48a!important}
+html[data-theme=light] #cshRenewSheet .rn-new{background:#efd8b8!important;color:#8a4a12!important}
+html[data-theme=light] .comm-row,html[data-theme=light] .follow-row{background:#f3e0c8!important;border-color:#d4b48a!important;color:#3b2108}
+html[data-theme=light] .follow-row small{color:#7a5a3a!important}
+html[data-theme=light] #homeExtra3 input,html[data-theme=light] #homeExtra4 input,html[data-theme=light] #homeExtra4 select{background:#fff8ea!important;color:#3b2108!important;border-color:#d4b48a!important}
+html[data-theme=light] [style*="background:#16233b"]{background:#e3cba8!important}
+</style>
+</head><body>
 
 <style id="csh-offline-icon">
 #cshOfflineStatus{top:auto;right:auto;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);transform:none;width:44px;height:44px;padding:0;justify-content:center;align-items:center!important;border-radius:50%;cursor:pointer}
