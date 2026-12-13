@@ -621,6 +621,8 @@ function netState(c){netCached=c;if(!c){clearTimeout(netTimer);clearTimeout(netM
  if(!navigator.onLine){netShow('غير متصل — بتشتغل من آخر نسخة',true);return}
  /* لو السيرفر ردّ من ثواني، ما نرجّعش «جاري الاتصال…» مع كل لقطة من الكاش */
  if(netOkAt&&Date.now()-netOkAt<20000){netShow('متصل ✓',false);if(!netBusy)netSched(8000);return}
+ /* أثناء فترة الانتظار التصاعدية لا تسمح للقطات الكاش بإعادة ضبط المؤقت إلى 50ms. */
+ if(netTry>0){netShow('السيرفر لسه مش بيرد — بياناتك محفوظة',true);return}
  netShow('جاري الاتصال…',true);if(!netBusy)netSched(50)}
 /* فحص اتصال خفيف مع مهلة وفواصل متزايدة لتجنب الطلبات المتكررة. */
 async function netProbe(){if(!netCached||!tid||netBusy)return;clearTimeout(netTimer);
