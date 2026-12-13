@@ -1674,7 +1674,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
 </header>
 <section class="hero hero-v2" id="homeHero"><div class="hero-top"><div class="eyebrow">COACH SHSHTAWI • CONTROL CENTER</div><div class="hero-time"><div class="home-clock" id="homeClock" aria-label="الوقت الآن"></div><div class="home-date" id="homeDate"></div></div></div><h2 id="homeGreeting">أهلًا يا كوتش</h2><p id="homeSummary">موسوعتك التدريبية وأدواتك في مكان واحد.</p><div class="hero-search"><input id="homeSearch" placeholder="ابحث عن تمرين… مثال: Row أو سحب" onkeydown="if(event.key==='Enter')homeSearchGo()"><button class="btn primary" onclick="homeSearchGo()">بحث في المكتبة</button></div><div class="qk"><button type="button" onclick="go('builder')"><i class="q-plus"></i>برنامج جديد</button><button type="button" onclick="go('clients')"><i class="q-userplus"></i>متدرب</button><button type="button" onclick="go('nutrition')"><i class="q-food"></i>التغذية</button><button type="button" onclick="go('library')"><i class="q-search"></i>المكتبة</button><button type="button" onclick="var f=document.getElementById('onlineFab');if(f)f.click()"><i class="q-world"></i>أونلاين</button></div></section>
 <div class="stats"><div class="stat"><strong id="exerciseCount">198</strong><span>تمرين في المكتبة</span></div><div class="stat"><strong id="sectionCount">14</strong><span>قسم تدريبي</span></div><div class="stat"><strong id="savedCount">0</strong><span>برنامج محفوظ</span></div></div>
-<nav class="nav"><button class="active" data-page="home" onclick="go('home')">الرئيسية</button><button data-page="communication" onclick="go('communication')">التواصل</button><button data-page="library" onclick="go('library')">مكتبة التمارين</button><button data-page="methods" onclick="go('methods')">طرق التدريب</button><button data-page="builder" onclick="go('builder')">البرامج</button><button data-page="clients" onclick="go('clients')">المتدربين</button><button data-page="membership" onclick="go('membership')">الحضور والاشتراكات</button><button data-page="schedule" onclick="go('schedule')">الجدول</button><button data-page="progress" onclick="go('progress')">سجل الأداء والتقدم</button><button data-page="dashboard" onclick="go('dashboard')">لوحة التطور</button><button data-page="intelligence" onclick="go('intelligence')">تحليل البرنامج</button><button data-page="nutrition" onclick="go('nutrition')">التغذية</button><button data-page="guide" onclick="go('guide')">دليل الاستخدام</button><button type="button" onclick="location.href='approve-device.html'" title="مراجعة طلبات تفعيل روابط المتدربين">تفعيل روابط المتدربين</button></nav>
+<nav class="nav"><button class="active" data-page="home" onclick="go('home')">الرئيسية</button><button data-page="communication" onclick="go('communication')">التواصل</button><button data-page="library" onclick="go('library')">مكتبة التمارين</button><button data-page="methods" onclick="go('methods')">طرق التدريب</button><button data-page="builder" onclick="go('builder')">البرامج</button><button data-page="clients" onclick="go('clients')">المتدربين</button><button data-page="membership" onclick="go('membership')">الحضور والاشتراكات</button><button data-page="schedule" onclick="go('schedule')">الجدول</button><button data-page="progress" onclick="go('progress')">التطور والأداء</button><button data-page="nutrition" onclick="go('nutrition')">التغذية</button><button data-page="guide" onclick="go('guide')">دليل الاستخدام</button><button type="button" onclick="location.href='approve-device.html'" title="مراجعة طلبات تفعيل روابط المتدربين">تفعيل روابط المتدربين</button></nav>
 <main>
 <section id="page-home" class="home-dashboard">
 <div class="home-kpis">
@@ -3474,7 +3474,7 @@ draw();setInterval(()=>{if(!document.hidden)draw()},5000);
 })();
 </script>
 <style id="csh-merge-pages-v1">
-.pg-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}
+.pg-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:0 0 12px}
 .pg-tabs button{min-height:40px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--txt,inherit);font:800 13px Cairo,system-ui,sans-serif;cursor:pointer}
 .pg-tabs button[aria-current]{background:#e2b04e;color:#1a1405;border-color:#e2b04e}
 #homeFollow{margin:12px 0}#homeFollow .panel{border:0;padding:0;background:transparent;box-shadow:none}#homeFollow .comm-note{display:none}
@@ -3493,17 +3493,25 @@ draw();setInterval(()=>{if(!document.hidden)draw()},5000);
   box.style.display=host.querySelector('.follow-row')?'':'none';
   var clear=el('hmClear');if(clear)clear.style.display=box.style.display==='none'?'':'none';
  }
+ var GROUPS=[[['builder','تصميم برنامج'],['saved','برامجي المحفوظة']],
+  [['progress','سجل الأداء'],['dashboard','القياسات والصور'],['intelligence','تحليل البرنامج']]];
+ /* المتدرب المختار يفضل هو هو لما تنقل بين سجل الأداء والقياسات */
+ function pick(id,v){var x=el(id);if(!x)return false;x.value=v;return x.value===v}
+ function carry(from,to){
+  var src=el(from==='progress'?'logClient':from==='dashboard'?'dashClient':''),v=src&&src.value;if(!v)return;
+  try{if(to==='dashboard')window.openDashboard(v);
+   if(to==='progress'&&pick('logClient',v)){pick('volumeClient',v);window.renderLogExerciseOptions();window.renderProgress()}}catch(e){console.error(e)}}
  function tabs(){
-  ['builder','saved'].forEach(function(p){
-   var sec=el('page-'+p);if(!sec||sec.querySelector('.pg-tabs'))return;
+  GROUPS.forEach(function(g){g.forEach(function(cur){
+   var p=cur[0],sec=el('page-'+p);if(!sec||sec.querySelector('.pg-tabs'))return;
    var d=document.createElement('div');d.className='pg-tabs';
-   [['builder','تصميم برنامج'],['saved','برامجي المحفوظة']].forEach(function(t){
+   g.forEach(function(t){
     var b=document.createElement('button');b.type='button';b.textContent=t[1];
-    if(t[0]===p)b.setAttribute('aria-current','page');else b.onclick=function(){window.go(t[0])};
+    if(t[0]===p)b.setAttribute('aria-current','page');else b.onclick=function(){window.go(t[0]);carry(p,t[0])};
     d.appendChild(b)});
-   sec.insertBefore(d,sec.firstChild)});
+   sec.insertBefore(d,sec.firstChild)})});
  }
- var PARENT={saved:'builder','client-profile':'clients'};
+ var PARENT={saved:'builder','client-profile':'clients',dashboard:'progress',intelligence:'progress'};
  var prev=window.go;
  window.go=function(page){
   var wantFollow=page==='followup';if(wantFollow)page='home';
