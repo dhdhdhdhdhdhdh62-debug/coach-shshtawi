@@ -9,7 +9,7 @@
 /* عدّل هنا */
 var PLANS=[];   // مثال: ['شهر: السعر','٣ شهور: السعر']
 var PHOTOS=[];  // مثال: ['1.jpg','2.jpg'] صور بموافقة أصحابها
-var PHONE='';   // سيبه فاضي لو الرقم موجود في firebase-config.js
+var PHONE='201066382935';   // سيبه فاضي لو الرقم موجود في firebase-config.js
 var n=String(PHONE||window.CSH_WA||'').replace(/\D/g,''),a=document.getElementById('wa');
 if(n.length>7){a.href='https://wa.me/'+n+'?text='+encodeURIComponent('عايز أشترك يا كابتن');a.hidden=false}
 PLANS.forEach(function(p){var li=document.createElement('li');li.textContent=p;document.querySelector('#plans ul').appendChild(li);document.getElementById('plans').hidden=false});
