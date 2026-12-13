@@ -1,7 +1,7 @@
 /* حاسبة التغذية: Mifflin-St Jeor (أو Katch-McArdle لو نسبة الدهون معروفة) + ماكروز + معدل كجم/أسبوع + مراجعة أسبوعية + حفظ تلقائي. بتتخزن في csh_nutrition_v1 مفتاحها clientId */
 (function(){
  var KEY='csh_nutrition_v1',$=function(i){return document.getElementById(i)},last=null,loading=false,saveT=0;
- var DEF_ADJ={cut:-20,keep:0,bulk:10},KCAL_KG=7700;
+ var DEF_ADJ={cut:-500,keep:0,bulk:300},KCAL_KG=7700,ADJ_MAX=1500;
  function rd(){try{var o=JSON.parse(localStorage.getItem(KEY)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return {}}}
  function wr(o){try{localStorage.setItem(KEY,JSON.stringify(o));return true}catch(e){return false}}
  function jg(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
@@ -33,7 +33,7 @@
    $('nutWeight').value=lw?lw.w:(c.weight||'');
    if(wn)wn.textContent=lw?'الوزن مسحوب من آخر قياس متسجل ('+lw.d+').':(c.weight?'الوزن من ملف المتدرب — مفيش قياسات متسجلة لسه.':'');
    $('nutSex').value=st.sex||'m';$('nutAct').value=st.act||'1.55';$('nutGoal').value=st.goal||'keep';
-   $('nutAdj').value=st.adj!=null?st.adj:DEF_ADJ[$('nutGoal').value];
+   $('nutAdj').value=st.adjK!=null?st.adjK:(st.kcal&&st.tdee?Math.round(st.kcal-st.tdee):DEF_ADJ[$('nutGoal').value]);
    $('nutProt').value=st.protPerKg||2;$('nutFat').value=st.fatPct||25;
    $('nutBF').value=st.bf||'';$('nutPBase').value=st.pBase||'a';
    $('nutTargetW').value=st.targetW||parseFloat(g.target)||'';
@@ -45,12 +45,12 @@
   var age=num('nutAge'),h=num('nutHeight'),w=num('nutWeight');if(!age||!h||!w)return;
   var t=bmrOf(w,h,age,$('nutSex').value,num('nutBF'))*num('nutAct'),r=parseFloat($('nutRate').value);
   if(!t||!isFinite(r))return;
-  $('nutAdj').value=Math.max(-40,Math.min(40,Math.round(r*KCAL_KG/7/t*1000)/10));calc(true)}
+  $('nutAdj').value=Math.max(-ADJ_MAX,Math.min(ADJ_MAX,Math.round(r*KCAL_KG/7)));calc(true)}
  function calc(fromRate){
   fromRate=fromRate===true;
-  var sex=$('nutSex').value,age=num('nutAge'),h=num('nutHeight'),w=num('nutWeight'),act=num('nutAct'),adj=num('nutAdj'),pk=num('nutProt'),fp=num('nutFat'),bf=num('nutBF'),base=$('nutPBase').value,tw=num('nutTargetW'),box=$('nutResult');
+  var sex=$('nutSex').value,age=num('nutAge'),h=num('nutHeight'),w=num('nutWeight'),act=num('nutAct'),adjK=num('nutAdj'),pk=num('nutProt'),fp=num('nutFat'),bf=num('nutBF'),base=$('nutPBase').value,tw=num('nutTargetW'),box=$('nutResult');
   if(!age||!h||!w){last=null;document.dispatchEvent(new Event('nut:calc'));box.innerHTML='<div class="empty">اكتب العمر والطول والوزن عشان تظهر النتيجة.</div>';return}
-  var useK=bf>=3&&bf<=60,lbm=useK?w*(1-bf/100):0,bmr=bmrOf(w,h,age,sex,bf),tdee=bmr*act,kcal=tdee*(1+adj/100),warn=[],note=[];
+  var useK=bf>=3&&bf<=60,lbm=useK?w*(1-bf/100):0,bmr=bmrOf(w,h,age,sex,bf),tdee=bmr*act,kcal=Math.max(0,tdee+adjK),adj=Math.round(adjK/tdee*1000)/10,warn=[],note=[];
   var bmi=w/Math.pow(h/100,2),ideal=25*Math.pow(h/100,2),ref=w,refName='الوزن الفعلي';
   if(base==='l'){if(useK){ref=lbm;refName='الكتلة الخالية';note.push('على الكتلة الخالية المعتاد ٢٫٢–٢٫٦ جم/كجم.')}else warn.push('اكتب نسبة الدهون عشان تتحسب الكتلة الخالية — البروتين اتحسب على الوزن الفعلي.')}
   else if(base==='j'){if(w>ideal){ref=ideal+0.25*(w-ideal);refName='الوزن المعدّل'}}
@@ -72,12 +72,12 @@
    else if(df*rate<0)eta='السعرات دي عكس اتجاه الهدف';
    else{var wk=Math.ceil(Math.abs(df/rate)),dt=new Date(Date.now()+wk*7*864e5);eta='حوالي '+wk+' أسبوع (تقريبًا '+dt.toLocaleDateString('ar-EG',{month:'long',year:'numeric'})+') — تقدير ثابت، راجعه كل أسبوع'}}
   var tot=pk4+fk+ck||1,pp=pk4/tot*100,fpp=fk/tot*100,cp=ck/tot*100;
-  last={sex:sex,age:age,height:h,weight:w,act:String(act),goal:$('nutGoal').value,adj:adj,protPerKg:pk,fatPct:fp,bf:bf||0,pBase:base,targetW:tw||0,rate:Math.round(rate*100)/100,bmr:Math.round(bmr),tdee:Math.round(tdee),kcal:Math.round(kcal),protein:Math.round(p),fat:Math.round(f),carbs:Math.round(c)};
+  last={sex:sex,age:age,height:h,weight:w,act:String(act),goal:$('nutGoal').value,adj:adj,adjK:adjK,protPerKg:pk,fatPct:fp,bf:bf||0,pBase:base,targetW:tw||0,rate:Math.round(rate*100)/100,bmr:Math.round(bmr),tdee:Math.round(tdee),kcal:Math.round(kcal),protein:Math.round(p),fat:Math.round(f),carbs:Math.round(c)};
   document.dispatchEvent(new Event('nut:calc'));
   box.innerHTML='<div class="nut-big">'+
    '<div class="nut-box"><small>معدل الحرق الأساسي</small><b>'+fmt(bmr)+'</b></div>'+
    '<div class="nut-box"><small>سعرات الصيانة</small><b>'+fmt(tdee)+'</b></div>'+
-   '<div class="nut-box main"><small>السعرات المستهدفة ('+(adj>0?'+':'')+adj+'٪)</small><b>'+fmt(kcal)+' سعر</b></div>'+
+   '<div class="nut-box main"><small>السعرات المستهدفة ('+(adjK>0?'+':adjK<0?'−':'')+fmt(Math.abs(adjK))+' سعر)</small><b>'+fmt(kcal)+' سعر</b></div>'+
    '<div class="nut-box"><small>بروتين</small><b>'+fmt(p)+' جم</b></div>'+
    '<div class="nut-box"><small>دهون</small><b>'+fmt(f)+' جم</b></div>'+
    '<div class="nut-box" style="grid-column:1/-1"><small>كربوهيدرات</small><b>'+fmt(c)+' جم</b></div></div>'+
@@ -122,12 +122,14 @@
   else if(corr<0&&nk<min)msg='محتاج تقليل سعرات، بس الهدف الجديد هينزل تحت الحد الأدنى ('+fmt(min)+') — الأفضل تزوّد النشاط بدل ما تقلل الأكل.';
   else{
    msg='المقترح: '+(corr>0?'زوّد ':'قلّل ')+Math.abs(corr)+' سعر يوميًا (الهدف الجديد ≈ '+fmt(nk)+').'+(ad.pct==null?' (مفيش تسجيل التزام أكل — اتأكد إنه ماشي على النظام الأول.)':'');
-   btn='<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn primary" type="button" onclick="CSH_NUT.applyAdj('+corr+')">طبّق ('+(corr>0?'+':'−')+Math.abs(corr)+' سعر)</button></div><div class="muted" style="margin-top:6px">بعد التطبيق افتح النظام الغذائي وابعته للمتدرب تاني.</div>'}
+   btn='<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn primary" type="button" onclick="CSH_NUT.applyAdj('+corr+')">عدّل وظبّط وابعت ('+(corr>0?'+':'−')+Math.abs(corr)+' سعر)</button></div><div class="muted" style="margin-top:6px">بعد التطبيق افتح النظام الغذائي وابعته للمتدرب تاني.</div>'}
   box.innerHTML=h+'<div class="dstat">'+msg+'</div>'+btn}
  function applyAdj(corr){
   corr=Number(corr);if(!last||!isFinite(corr)||!last.tdee)return;
-  var nk=last.kcal+corr;$('nutAdj').value=Math.max(-40,Math.min(40,Math.round((nk/last.tdee-1)*1000)/10));calc();
-  toast('اتعدّل هدف السعرات إلى '+fmt(last.kcal)+' — ابعت النظام للمتدرب تاني')}
+  var nk=last.kcal+corr,id=$('nutClient').value,D=window.CSH_DIET,full=!!(D&&D.hasDiet&&D.hasDiet(id));
+  if(full&&!confirm('هيتعدّل الهدف إلى '+fmt(nk)+' سعر، وتتظبط كميات النظام، ويتبعت للمتدرب. تكمل؟'))return;
+  $('nutAdj').value=Math.max(-ADJ_MAX,Math.min(ADJ_MAX,Math.round(nk-last.tdee)));calc();
+  if(full)D.reAdjust();else toast('اتعدّل هدف السعرات إلى '+fmt(last.kcal)+' — المتدرب لسه مالوش نظام')}
  function save(){
   var id=$('nutClient').value;if(!id){toast('اختار متدرب الأول عشان تحفظ');return}
   if(!last){toast('كمّل البيانات الأول');return}
@@ -143,6 +145,7 @@
   fillClients();
   ['nutSex','nutAge','nutHeight','nutWeight','nutAct','nutAdj','nutProt','nutFat','nutBF','nutPBase','nutTargetW'].forEach(function(i){var e=$(i);if(!e)return;e.addEventListener('input',onIn);e.addEventListener('change',onIn)});
   $('nutRate').addEventListener('input',rateChanged);$('nutRate').addEventListener('change',rateChanged);
+  $('nutAdj').addEventListener('change',function(){var v=num('nutAdj');if($('nutGoal').value==='cut'&&v>0){$('nutAdj').value=-v;calc()}});
   $('nutGoal').addEventListener('change',goalChanged);$('nutClient').addEventListener('change',pick);
   if(!$('nutAdj').value)$('nutAdj').value=DEF_ADJ[$('nutGoal').value];calc();review()}
  window.CSH_NUT={target:function(){return last},save:save,copy:copy,applyAdj:applyAdj,refresh:function(){fillClients();pick()}};
