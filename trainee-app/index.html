@@ -535,12 +535,9 @@ function start(){
   try{const lk='csh_sweep_'+tid,last=Number(localStorage.getItem(lk))||0;if(Date.now()-last<600000)return;localStorage.setItem(lk,String(Date.now()))}catch(_){}
   chatSweepBusy=true;
   try{
-   for(let pass=0;pass<10;pass++){
-    const expired=await getDocs(query(collection(db,'trainees',tid,'messages'),where('createdAt','<=',Date.now()-300000),limit(200)));
-    if(expired.empty)break;
-    const results=await Promise.allSettled(expired.docs.map(d=>deleteDoc(d.ref)));
-    if(results.every(r=>r.status==='rejected')||expired.size<200)break;
-   }
+   /* تنظيف دفعة صغيرة فقط في الخلفية؛ لا نسمح لفتح التطبيق بحذف آلاف الرسائل دفعة واحدة. */
+   const expired=await getDocs(query(collection(db,'trainees',tid,'messages'),where('createdAt','<=',Date.now()-300000),limit(40)));
+   if(!expired.empty)await Promise.allSettled(expired.docs.map(d=>deleteDoc(d.ref)));
   }catch(e){console.warn('chat expiry cleanup',e)}finally{chatSweepBusy=false}
  }
 	 let logsCursor=null,logsHasMore=false,logsLoading=false;
