@@ -683,7 +683,7 @@ function shopW(g){g=Math.round(g/10)*10;return g>=1000?(+(g/1000).toFixed(2))+' 
 function shopQ(o){if(o.u==='جم'||o.u==='جرام')return shopW(o.q);const n=Math.ceil(o.q*2-1e-9)/2;return n+' '+o.u+(o.g?' (≈ '+shopW(o.g)+')':'')}
 function shopAgg(dT,dR){const C=T&&T.nutrition;if(!C)return [];const tot=new Map();
  const add=(ms,mult)=>{if(!Array.isArray(ms)||!(mult>0))return;ms.forEach(m=>(m.items||[]).forEach(it=>{const k=it.n+'|'+it.u,o=tot.get(k)||{k,n:it.n,u:it.u,q:0,g:0};o.q+=(Number(it.q)||0)*mult;o.g+=(Number(it.g)||0)*mult;tot.set(k,o)}))};
- add(C.meals,dT);add(C.rest&&C.rest.meals,dR);
+ const WL=Array.isArray(C.week)&&C.week.length?[C.meals].concat(C.week.map(w=>w.meals)):[C.meals];WL.forEach(ms=>add(ms,dT/WL.length));add(C.rest&&C.rest.meals,dR);
  const FL=typeof FOODS!=='undefined'?FOODS:[],cats={};
  tot.forEach(o=>{const f=FL.find(x=>x.name===o.n),c=f?f.cat:'أخرى';(cats[c]=cats[c]||[]).push(o)});
  const order=(typeof FOOD_CATS!=='undefined'?FOOD_CATS:[]).filter(c=>cats[c]).concat(Object.keys(cats).filter(c=>!(typeof FOOD_CATS!=='undefined'?FOOD_CATS:[]).includes(c)));
@@ -1494,9 +1494,14 @@ document.addEventListener('click',e=>{
  if(b.dataset.gofood!=null){const t=document.querySelector('#tabs button[data-t="food"]');if(t)t.click();return}
  try{if(b.dataset.planchange!=null)localStorage.removeItem(SPK());else localStorage.setItem(SPK(),b.dataset.plan);localStorage.removeItem(FK())}catch(x){toast('تعذر الحفظ');return}
  renderFood();habRender();if(b.dataset.plan)toast('اتفعّل النظام ✓')});
-function nutView(){const C=T&&T.nutrition;const N=(C&&Array.isArray(C.meals)&&C.meals.length)?C:selfPlan();if(!N)return N;const R=N.rest;if(dayType()==='rest'&&R&&Array.isArray(R.meals)&&R.meals.length)return Object.assign({},N,{meals:R.meals,target:R.target||N.target});return N}
+const WK=()=>'csh_wk_'+tid+'_'+today();
+const weekList=N=>N&&Array.isArray(N.week)?[N.meals].concat(N.week.map(w=>w&&w.meals).filter(a=>Array.isArray(a)&&a.length)):[];
+function weekIdx(){const n=weekList(T&&T.nutrition).length;if(n<2)return 0;let v=null;try{v=localStorage.getItem(WK())}catch(e){}if(v!=null&&+v>=0&&+v<n)return +v;return Math.floor(Date.parse(today()+'T00:00:00Z')/864e5)%n}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-wk]');if(!b)return;try{localStorage.setItem(WK(),b.dataset.wk)}catch(x){}renderFood();habRender()});
+function nutView(){const C=T&&T.nutrition;const N=(C&&Array.isArray(C.meals)&&C.meals.length)?C:selfPlan();if(!N)return N;const R=N.rest;if(dayType()==='rest'&&R&&Array.isArray(R.meals)&&R.meals.length)return Object.assign({},N,{meals:R.meals,target:R.target||N.target});const L=weekList(N);if(L.length>1)return Object.assign({},N,{meals:L[weekIdx()]});return N}
+function dayVarCard(){const n=weekList(T&&T.nutrition).length;if(n<2||dayType()==='rest')return '';const i=weekIdx();return `<section class="ex"><div class="dtg">${['يوم أ','يوم ب','يوم ج'].slice(0,n).map((t,k)=>`<button type="button" class="tick${k===i?' on':''}" data-wk="${k}">${t}</button>`).join('')}</div></section>`}
 function dtCard(){const R=T&&T.nutrition&&T.nutrition.rest;if(!R||!Array.isArray(R.meals)||!R.meals.length)return '';const d=dayType();return `<section class="ex"><div class="dtg"><button type="button" class="tick${d==='train'?' on':''}" data-xdt="train">🏋️ يوم تمرين</button><button type="button" class="tick${d==='rest'?' on':''}" data-xdt="rest">😴 يوم راحة</button></div></section>`}
-const FK=()=>'csh_meals_'+tid+'_'+today()+(dayType()==='rest'?'_r':'');
+const FK=()=>'csh_meals_'+tid+'_'+today()+(dayType()==='rest'?'_r':(weekIdx()?'_v'+weekIdx():''));
 function foodTicks(){try{return JSON.parse(localStorage.getItem(FK())||'{}')||{}}catch(e){return {}}}
 const fN=v=>Number(v||0).toLocaleString('en-US');
 const fq=it=>esc(it.q)+' '+esc(it.u)+(it.u!=='جم'&&it.g?' (≈'+fN(it.g)+' جم)':'');
@@ -1703,18 +1708,41 @@ document.addEventListener('click',e=>{
  if(d.xdel!=null){const a=xItems();a.splice(+d.xdel,1);xStore(a);renderFood()}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-xdt]');if(!b)return;try{localStorage.setItem(DK(),b.dataset.xdt==='rest'?'rest':'train')}catch(x){}renderFood()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')xClose()});
+/* --- اختار أكلك: بيتبعت للكابتن على replies بنوع foodpick --- */
+const pickKey=()=>'csh_pick_'+tid;
+function pickLoad(){try{const o=JSON.parse(localStorage.getItem(pickKey())||'{}')||{};return {like:Array.isArray(o.like)?o.like:[],no:Array.isArray(o.no)?o.no:[],at:o.at||0}}catch(e){return {like:[],no:[],at:0}}}
+function pickStore(o){try{localStorage.setItem(pickKey(),JSON.stringify(o))}catch(e){}}
+function pickCard(){if(typeof FOODS==='undefined')return '';const o=pickLoad();return `<section class="ex"><h3>🍽️ اختار أكلك</h3><div class="hmut">علّم الأكل اللي بتحبه واللي ما بتاكلوش، والكابتن يظبط لك الموازين.${o.at?'<br>آخر مرة بعت: '+esc(new Date(o.at).toLocaleDateString('ar-EG')):''}</div><button type="button" class="btn" data-pickopen="1">${o.at?'عدّل وابعت تاني':'اختار وابعت للكابتن'}</button></section>`}
+function pickSheet(){
+ const o=pickLoad(),sh=b4Open('');
+ sh.querySelector('.b4s').innerHTML=`<style>#pkList .tick{min-width:42px}#pkList .tick.on[data-pl]{background:#2e7d4f;border-color:#2e7d4f;color:#fff}#pkList .tick.on[data-pn]{background:#c0392b;border-color:#c0392b}</style><h3>🍽️ عاوز تاكل إيه؟</h3><div class="b4m">✓ = بحبه • 🚫 = ما باكلوش أو عندي حساسية</div><input id="pkQ" type="search" placeholder="ابحث عن صنف…" autocomplete="off" style="width:100%"><div id="pkList" style="max-height:45vh;overflow-y:auto"></div><div class="b4m" id="pkN"></div><button type="button" class="btn" id="pkSend">ابعت للكابتن</button><button type="button" class="btn b4alt" id="pkX">إغلاق</button>`;
+ const norm=t=>String(t||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+ const draw=()=>{const q=norm($('pkQ').value.trim());let cat='',h='';
+  FOODS.forEach(f=>{if(q&&!norm(f.name).includes(q))return;if(f.cat!==cat){cat=f.cat;h+=`<div class="b4m" style="margin-top:10px"><b>${esc(cat)}</b></div>`}
+   h+=`<div style="display:flex;gap:8px;align-items:center;padding:6px 0"><span style="flex:1">${esc(f.name)}</span><button type="button" class="tick${o.like.includes(f.id)?' on':''}" data-pl="${f.id}" aria-label="بحبه">✓</button><button type="button" class="tick${o.no.includes(f.id)?' on':''}" data-pn="${f.id}" aria-label="ما باكلوش">🚫</button></div>`});
+  $('pkList').innerHTML=h||'<div class="b4m">مفيش صنف بالاسم ده.</div>';$('pkN').textContent='اخترت '+o.like.length+' • ممنوع '+o.no.length};
+ $('pkQ').oninput=draw;$('pkX').onclick=b4Close;
+ $('pkList').onclick=e=>{const b=e.target.closest('[data-pl],[data-pn]');if(!b)return;const like=b.dataset.pl!=null,id=Number(like?b.dataset.pl:b.dataset.pn),mine=like?o.like:o.no,other=like?o.no:o.like;
+  const i=mine.indexOf(id);if(i>=0)mine.splice(i,1);else{mine.push(id);const j=other.indexOf(id);if(j>=0)other.splice(j,1)}
+  pickStore(o);const top=$('pkList').scrollTop;draw();$('pkList').scrollTop=top};
+ $('pkSend').onclick=()=>{if(!o.like.length&&!o.no.length){toast('علّم على الأكل الأول');return}if(!window.__reply){toast('لسه بنتصل — جرّب تاني');return}
+  const names=a=>a.map(i=>(FOODS.find(f=>f.id===i)||{}).name).filter(Boolean).join('، ');
+  const text=('🍽️ اخترت أكلي: '+(names(o.like)||'—')+(o.no.length?' | ما باكلش: '+names(o.no):'')).slice(0,400);
+  window.__reply({kind:'foodpick',ref:'foodpick',text,picks:o.like.slice(),no:o.no.slice()});o.at=Date.now();pickStore(o);b4Close();toast(navigator.onLine?'اتبعت للكابتن ✓':'هيتبعت أول ما النت يرجع');renderFood()};
+ draw()}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-pickopen]'))pickSheet()});
 function renderFood(){
  const el=$('food');if(!el)return;const N=nutView();
  const open=[...el.querySelectorAll('details[open]')].map(d=>d.dataset.d);
- if(!N||!Array.isArray(N.meals)||!N.meals.length){el.innerHTML=(typeof CSH_PLANS!=='undefined'?planPicker():'<div class="empty">الكابتن لسه ماحطش لك نظام غذائي.<br>أول ما يبعته هيظهر هنا.</div>')+xCard();habRender();return}
+ if(!N||!Array.isArray(N.meals)||!N.meals.length){el.innerHTML=(typeof CSH_PLANS!=='undefined'?planPicker():'<div class="empty">الكابتن لسه ماحطش لك نظام غذائي.<br>أول ما يبعته هيظهر هنا.</div>')+pickCard()+xCard();habRender();return}
  const tk=foodTicks(),n=N.meals.length;let done=0,ek=0;
  N.meals.forEach((m,i)=>{if(tk[i]){done++;ek+=Number(m.total&&m.total.k)||0}});
- const tg=N.target;ek+=Math.round(xTotals().kcal);let h=selfBar(N)+dtCard();
+ const tg=N.target;ek+=Math.round(xTotals().kcal);let h=selfBar(N)+dtCard()+dayVarCard();
  if(tg&&tg.kcal)h+=`<section class="ex"><h3>هدفي اليومي</h3><div class="nk"><b>${fN(tg.kcal)}</b><span>سعر</span></div><div class="nm3"><div><b>${fN(tg.protein)}</b><small>بروتين (جم)</small></div><div><b>${fN(tg.carbs)}</b><small>كارب (جم)</small></div><div><b>${fN(tg.fat)}</b><small>دهون (جم)</small></div></div></section>`;
  h+=`<section class="ex"><h3>النهارده</h3><div class="hl"><b>أكلت ${done} من ${n} وجبات</b><span class="hmut">${fN(ek)} سعر${tg&&tg.kcal?' من '+fN(tg.kcal):''}</span></div><div class="nbar"><i style="width:${Math.round(done/n*100)}%"></i></div>${macroBars(N,tk,true)}</section>`;
  h+=adhCard();h+=N.meals.map((m,i)=>{const t=m.total||{};return `<section class="ex meal${tk[i]?' ate':''}"><div class="mh"><div><h3>${esc(m.name)}</h3><small>${fN(t.k)} سعر • بروتين ${fN(t.p)} • كارب ${fN(t.c)} • دهون ${fN(t.f)}</small></div><button type="button" class="tick${tk[i]?' on':''}" data-meal="${i}" aria-pressed="${tk[i]?'true':'false'}">${tk[i]?'✓ أكلتها':'أكلتها'}</button></div>`+
   (m.items||[]).map((it,j)=>`<div class="mi"><div class="mn"><b>${esc(it.n)}</b><span>${fq(it)}</span></div>${it.alts&&it.alts.length?`<details data-d="${i}-${j}"><summary>بدائل (${it.alts.length})</summary>${it.alts.map(a=>`<div class="ma">أو <b>${esc(a.n)}</b> — ${fq(a)} <small>• ${fN(a.k)} سعر</small></div>`).join('')}</details>`:''}</div>`).join('')+`</section>`}).join('');
- h+=xCard();h+=shopBtn();h+=`<button type="button" class="btn" data-fsave="1">سجّل التزامي النهارده</button><p class="nnote">القيم تقديرية. لو عندك مرض مزمن أو حمل راجع دكتور قبل ما تطبّق النظام.${N.sentAt?'<br>آخر تحديث من الكابتن: '+esc(new Date(N.sentAt).toLocaleDateString('ar-EG'))+'':''}</p>`;
+ h+=pickCard();h+=xCard();h+=shopBtn();h+=`<button type="button" class="btn" data-fsave="1">سجّل التزامي النهارده</button><p class="nnote">القيم تقديرية. لو عندك مرض مزمن أو حمل راجع دكتور قبل ما تطبّق النظام.${N.sentAt?'<br>آخر تحديث من الكابتن: '+esc(new Date(N.sentAt).toLocaleDateString('ar-EG'))+'':''}</p>`;
  el.innerHTML=h;
  el.querySelectorAll('details[data-d]').forEach(d=>{if(open.includes(d.dataset.d))d.open=true});habRender();try{checkProt(N,tk)}catch(e){console.error(e)}}
 document.addEventListener('click',e=>{
