@@ -26,16 +26,16 @@
   w.style.color=stale?'#ff8a8a':'';w.textContent=t}
  function save(){
    if(adjBak){adjBak=null;undoUI()}st.upd=Date.now();var id=cid();if(!id){label();return}
-   var B=bothMeals(),o=rd();o[id]={meals:B.train,week:allDays().slice(1).map(function(m){return {meals:m}}),rest:B.rest?{meals:B.rest}:null,cut:st.cut,planTg:st.planTg||null,updated:new Date().toISOString(),upd:st.upd,sentAt:st.sentAt||0,sentTarget:st.sentTarget||''};
+   var B=bothMeals(),o=rd();o[id]={meals:B.train,week:allDays().slice(1).map(function(m){return {meals:m}}),rest:B.rest?{meals:B.rest}:null,cut:st.cut,ram:st.ram||null,planTg:st.planTg||null,updated:new Date().toISOString(),upd:st.upd,sentAt:st.sentAt||0,sentTarget:st.sentTarget||''};
    try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){toast('تعذّر حفظ النظام');return}
    label();try{if(st.sentAt&&window.cshLiveAuto)window.cshLiveAuto('diet',id)}catch(e){}}
   function load(){adjBak=null;var id=cid(),d=id?rd()[id]:null;
    st.meals=d&&Array.isArray(d.meals)?d.meals:fresh();
    st.alt=d&&d.rest&&Array.isArray(d.rest.meals)?d.rest.meals:null;
    st.dt='train';st.vi=0;st.days=d&&Array.isArray(d.week)&&d.week.length?[null].concat(d.week.map(function(w){return w.meals||[]})):null;st.cut=d&&d.cut!=null&&isFinite(+d.cut)?+d.cut:30;
-   st.planTg=d&&d.planTg?d.planTg:null;st.sentAt=d?(d.sentAt||0):0;st.upd=d?(d.upd||0):0;st.sentTarget=d?(d.sentTarget||''):'';
+   st.planTg=d&&d.planTg?d.planTg:null;st.ram=d&&d.ram?d.ram:null;st.sentAt=d?(d.sentAt||0):0;st.upd=d?(d.upd||0):0;st.sentTarget=d?(d.sentTarget||''):'';
    [st.meals,st.alt||[]].concat((st.days||[]).slice(1)).forEach(function(ms){ms.forEach(function(m){m.items.forEach(function(it){if(!Array.isArray(it.alts))it.alts=[]})})});
-   pm=null;pi=null;render();label();dayUI()}
+   pm=null;pi=null;render();label();dayUI();ramUI()}
   var DAYN=['يوم أ','يوم ب','يوم ج'];
   function trainList(){return st.dt==='train'?st.meals:st.alt}
   function allDays(){var t=trainList();return st.days?st.days.map(function(d,i){return i===st.vi?t:d}):[t]}
@@ -149,7 +149,7 @@
    var live=(id===cid()),B=live?bothMeals():null,train=live?B.train:d.meals,rest=live?B.rest:(d.rest&&Array.isArray(d.rest.meals)?d.rest.meals:null);
    var meals=buildMeals(train||[]);if(!meals.length)return null;
    var tg=(live?(curTg()||st.planTg):(dietTg(id)||d.planTg))||null,rm=rest?buildMeals(rest):[],cutv=live?st.cut:(d.cut!=null&&isFinite(+d.cut)?+d.cut:30);
-   var p={v:2,sentAt:Date.now(),target:tg?{kcal:tg.kcal,protein:tg.protein,carbs:tg.carbs,fat:tg.fat,goal:tg.goal||''}:null,meals:meals};
+   var p={v:2,sentAt:Date.now(),target:tg?{kcal:tg.kcal,protein:tg.protein,carbs:tg.carbs,fat:tg.fat,goal:tg.goal||''}:null,meals:meals};if(live?st.ram:d.ram)p.ramadan=true;
    var wk=(live?allDays().slice(1):(d.week||[]).map(function(w){return w.meals})).map(function(ms){return {meals:buildMeals(ms||[])}}).filter(function(w){return w.meals.length});if(wk.length)p.week=wk;
    if(rm.length)p.rest={target:tg?restTgC(tg,cutv):null,meals:rm};
    return p}
@@ -162,7 +162,7 @@
   var B=bothMeals(),meals=buildMeals(B.train);
    if(!meals.length){toast('نظام يوم التمرين فاضي — أضف أصناف الأول');return}
    var tg=curTg()||st.planTg||null,rm=B.rest?buildMeals(B.rest):[];
-   var payload={v:2,sentAt:Date.now(),target:tg?{kcal:tg.kcal,protein:tg.protein,carbs:tg.carbs,fat:tg.fat,goal:tg.goal}:null,meals:meals};
+   var payload={v:2,sentAt:Date.now(),target:tg?{kcal:tg.kcal,protein:tg.protein,carbs:tg.carbs,fat:tg.fat,goal:tg.goal}:null,meals:meals};if(st.ram)payload.ramadan=true;
    if(rm.length&&tg){var r=restTg(tg);payload.rest={target:{kcal:r.kcal,protein:r.protein,carbs:r.carbs,fat:r.fat,goal:r.goal},meals:rm}}
   var wk=allDays().slice(1).map(function(ms){return {meals:buildMeals(ms)}}).filter(function(w){return w.meals.length});if(wk.length)payload.week=wk;
   var O=window.cshOnline;if(!O){toast('الإرسال الأونلاين مش متاح في الصفحة دي');return}
@@ -172,6 +172,31 @@
    if(r.created)O.open('النظام اتبعت ✓ — واتعمل للمتدرب رابط جديد، ابعته له من "إرسال الرابط واتساب"');else toast('اتبعت النظام للمتدرب ✓ هيظهر عنده فورًا');return}
   var why={config:'لسه محتاج تضبط Firebase من "المتدربين أونلاين" عشان يتبعت.',offline:'مفيش نت دلوقتي — جرّب تاني لما النت يرجع.',login:'سجّل دخول الكابتن من "المتدربين أونلاين" الأول.',perm:'Firebase رفض الإرسال — راجع قواعد Firestore.',error:'حصل خطأ في الإرسال — جرّب تاني.'}[r.reason]||'الإرسال ما تمش.';
   if(r.reason==='login'||r.reason==='config')O.open(why);else toast(why)}
+ function toRamadan(ms){
+   var out=[{id:uid(),name:'الفطار',items:[]},{id:uid(),name:'سناك',items:[]},{id:uid(),name:'السحور',items:[]}];
+   var hasLunch=ms.some(function(m){return kindOf(m.name)==='l'&&m.items.length});
+   ms.forEach(function(m){var k=kindOf(m.name),to=out[k==='s'?1:k==='l'||(k==='d'&&!hasLunch)?0:2];
+     JSON.parse(JSON.stringify(m.items)).forEach(function(it){var same=to.items.filter(function(x){return x.fid===it.fid})[0];if(same)same.qty=Math.round((+same.qty+ +it.qty)*100)/100;else to.items.push(it)})});
+   return out}
+ function toggleRamadan(){
+   if(!cid()){toast('اختار متدرب الأول');return}
+   var B=bothMeals(),days=allDays();
+   if(st.ram){
+     if(!confirm('الرجوع للوجبات العادية هيرجّع النظام اللي قبل رمضان. تكمل؟'))return;
+     var o=st.ram;st.ram=null;st.meals=o.train;st.alt=o.rest;st.days=o.week?[null].concat(o.week):null;
+   }else{
+     if(!allItems().length){toast('أضف أصناف أو اعمل نظام الأول');return}
+     var old={train:JSON.parse(JSON.stringify(days[0])),rest:B.rest?JSON.parse(JSON.stringify(B.rest)):null,week:days.length>1?JSON.parse(JSON.stringify(days.slice(1))):null};
+     var train=toRamadan(days[0]),rest=B.rest?toRamadan(B.rest):null,week=days.slice(1).map(toRamadan);
+     st.ram=old;st.meals=train;st.alt=rest;st.days=week.length?[null].concat(week):null;
+   }
+   st.dt='train';st.vi=0;adjBak=null;closePick();render();save();dayUI();ramUI();
+   toast(st.ram?'🌙 وضع رمضان: فطار وسناك وسحور بنفس السعرات — ابعت النظام للمتدرب':'رجعت للوجبات العادية')}
+ function ramUI(){var b=$('dietRam');if(!b){var a=$('dietDay');if(!a)return;b=document.createElement('button');b.type='button';b.id='dietRam';b.className='btn';b.style.cssText='width:100%;margin:8px 0';b.onclick=toggleRamadan;a.parentNode.insertBefore(b,a)}
+   b.textContent=st.ram?'🌙 رمضان شغال — ارجع للوجبات العادية':'🌙 وضع رمضان (فطار وسناك وسحور)'}
+ /* أول مرة: علّم الأكل المتاح اللي المتدرب اختاره في رابط التسجيل */
+ function intakeFoods(){var c=cl().find(function(x){return x.id===cid()}),t=String(c&&c.intake&&c.intake.foodLikes||''),m=t.match(/المتاح: ([^|]*)/);if(!m)return [];
+   return m[1].split('،').map(function(n){n=n.trim();var f=FOODS.filter(function(f){return f.name===n})[0];return f&&okFood(f.id)?{fid:f.id,meal:null}:null}).filter(Boolean)}
  function init(){
   $('dietMeals').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
    if(b.dataset.add!=null)return openPick(+b.dataset.add);
@@ -226,7 +251,7 @@
   /*SUG-START*/
   var rot=0,sp=[];
   var DEFP={3:[30,40,30],4:[25,15,35,25],5:[25,10,30,10,25],6:[20,10,25,10,25,10]};
-  function kindOf(n){n=String(n||'');if(/فطار|صباح/.test(n))return 'b';if(/سناك|خفيف/.test(n))return 's';if(/عشا/.test(n))return 'd';return 'l'}
+  function kindOf(n){n=String(n||'');if(st.ram&&/فطار/.test(n))return 'l';if(/سحور/.test(n))return 'b';if(/فطار|صباح/.test(n))return 'b';if(/سناك|خفيف/.test(n))return 's';if(/عشا/.test(n))return 'd';return 'l'}
   var TPL={
    b:{prot:[73,82,80],carb:[1,18,4],fat:[134,141,90],veg:[[92,1],[93,1]]},
    s:{prot:[80,81,164,82],carb:[114,115,125,18],fat:[134,135,138],veg:[]},
@@ -402,7 +427,7 @@
   function openMine(){
    var tg=dayTg();if(!tg){needTarget();return}
    if(!st.meals.length){toast('أضف وجبة الأول');return}
-   var saved=mineRead()[cid()||'_'];mine=(Array.isArray(saved)?saved:[]).filter(function(p){return okFood(p.fid)}).map(function(p){return {fid:p.fid,meal:p.meal!=null&&p.meal<st.meals.length?p.meal:null}});
+   var saved=mineRead()[cid()||'_'];if(!saved&&cid())saved=intakeFoods();mine=(Array.isArray(saved)?saved:[]).filter(function(p){return okFood(p.fid)}).map(function(p){return {fid:p.fid,meal:p.meal!=null&&p.meal<st.meals.length?p.meal:null}});
    mc='';$('mineQ').value='';
    $('mineTg').textContent='الهدف: '+r0(tg.kcal)+' سعر • ب '+r0(tg.protein)+' • ك '+r0(tg.carbs)+' • د '+r0(tg.fat)+' — على '+st.meals.length+' وجبات';
    $('mineCats').innerHTML=['الكل'].concat(FOOD_CATS).map(function(c,i){return '<button type="button" data-c="'+(i?esc(c):'')+'" class="'+(i?'':'on')+'">'+esc(c)+'</button>'}).join('');
