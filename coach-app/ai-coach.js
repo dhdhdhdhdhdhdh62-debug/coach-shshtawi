@@ -146,7 +146,25 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
       catch(err){host.innerHTML=`<p class="ai-bad">${esc(err.message||'تعذر تحليل الصورة.')}</p>`}
     }
     async function submitRequest(type,data){
-      try{if(!user)user=await readyUser();const {addDoc,collection}=fs;const docData={type,status:'pending_review',uid:user.uid,createdAt:Date.now()};if(type==='question'){docData.question=data.question;docData.draft=data.draft;}else{docData.items=data.items;docData.note=data.note||'';docData.mealDate=dayKey();}await addDoc(collection(db,'trainees',traineeId,'aiRequests'),docData);notify('وصل للكابتن للمراجعة. مش هيتبعت رد نهائي قبل موافقته.');pendingDraft[type]=null;drawRequests();}
+      try{
+        if(!user)user=await readyUser();
+        const {doc,setDoc,collection}=fs;
+        const docData={type,status:'pending_review',uid:user.uid,createdAt:Date.now()};
+        if(type==='question'){docData.question=data.question;docData.draft=data.draft;}else{docData.items=data.items;docData.note=data.note||'';docData.mealDate=dayKey();}
+        /* المعرّف يتولّد على الجهاز: لو الطلب اتبعت مرتين بعد رجوع النت مش هيتكرر، ومش بنستنى رد السيرفر (أوفلاين كان الزر بيفضل معلّق). */
+        const ref=doc(collection(db,'trainees',traineeId,'aiRequests'));
+        let late=false;
+        const write=setDoc(ref,docData);
+        write.catch(()=>{if(late)notify('الطلب اللي اتحفظ على جهازك السيرفر رفضه — ابعته تاني.');});
+        let sent=false;
+        if(navigator.onLine!==false){
+          /* أونلاين: استنى التأكيد حتى 4 ثواني، وبعدها اعتبره محفوظ ومتحوّل للإرسال في الخلفية. */
+          sent=await Promise.race([write.then(()=>true),new Promise(r=>setTimeout(()=>r(false),4000))]);
+        }
+        if(!sent)late=true;
+        notify(sent?'وصل للكابتن للمراجعة. مش هيتبعت رد نهائي قبل موافقته.':'اتحفظ على جهازك وهيتبعت للكابتن أول ما النت يرجع.');
+        pendingDraft[type]=null;drawRequests();
+      }
       catch(e){notify(e.message||'تعذر إرسال الطلب للمراجعة.');}
     }
     function drawRequests(){
