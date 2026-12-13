@@ -66,7 +66,7 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
     try{
       const f=await firestore();
       const snap=await f.getDocs(f.collection(f.db,'trainees',tid,'messages'));
-      await Promise.all(snap.docs.map(async d=>{try{const data=d.data()||{};await f.deleteDoc(d.ref);if(f.deleteObject)await f.deleteObject(f.storageRef(f.storage,data.audioPath||('traineeAudio/'+tid+'/'+d.id+'.webm')))}catch(_){}}));
+      await Promise.all(snap.docs.map(async d=>{try{const data=d.data()||{};await f.deleteDoc(d.ref);if(data.audioPath&&f.deleteObject)await f.deleteObject(f.storageRef(f.storage,data.audioPath))}catch(_){}}));
       status('اتحذفت رسائل الشات بعد 5 دقائق',true);
     }catch(_){ }
   }
@@ -125,7 +125,7 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
   setInterval(checkSuppReminders,30000);
   async function syncMessage(message){
     if(!activeTid) return;
-    try { const f=await firestore(); const remote={...message}; delete remote.audioData; await f.addDoc(f.collection(f.db,'trainees',activeTid,'messages'), remote); status('تمت مزامنة الرسالة مع Firestore', true); } catch(_){ status('الرسالة محفوظة محليًا وستحتاج Rules للمزامنة', false); }
+    try { const f=await firestore(); const remote={...message}; await f.addDoc(f.collection(f.db,'trainees',activeTid,'messages'), remote); status('تمت مزامنة الرسالة مع Firestore', true); } catch(_){ status('الرسالة محفوظة محليًا وستحتاج Rules للمزامنة', false); }
   }
   async function sendMessage(text){
     text = String(text||'').trim(); if(!text) return;
@@ -136,12 +136,13 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
   function audioDataUrl(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob)})}
   async function sendAudio(blob,duration){
     if(!activeTid)return;
-    const id=crypto.randomUUID?crypto.randomUUID():String(Date.now()), audioPath='traineeAudio/'+activeTid+'/'+id+'.webm', base={type:'audio',from:role,createdAt:Date.now(),id,duration:Math.round(duration),audioPath};
-    let url='',local='';
-    try{const f=await firestore();const path=f.storageRef(f.storage,audioPath);await f.uploadBytes(path,blob,{contentType:blob.type||'audio/webm'});url=await f.getDownloadURL(path)}catch(_){try{local=await audioDataUrl(blob)}catch(e){}}
-    if(!url&&!local){status('تعذر حفظ الرسالة الصوتية',false);return}
-    const m={...base,...(url?{audioUrl:url}:{audioData:local})};const rows=messages();rows.push(m);write(key('chat',activeTid),rows);renderMessages();
-    if(url)await syncMessage(m);else status('اتحفظت صوتيًا على الجهاز؛ الرفع السحابي يحتاج Storage Rules',false);
+    const id=crypto.randomUUID?crypto.randomUUID():String(Date.now());
+    let data='';
+    try{data=await audioDataUrl(blob)}catch(_){}
+    if(!data){status('تعذر حفظ الرسالة الصوتية',false);return}
+    if(data.length>850000){status('الرسالة الصوتية طويلة؛ سجّل رسالة أقصر (حتى دقيقة)',false);return}
+    const m={type:'audio',from:role,createdAt:Date.now(),id,duration:Math.round(duration),audioData:data};
+    const rows=messages();rows.push(m);write(key('chat',activeTid),rows);renderMessages();await syncMessage(m);
   }
   async function deleteMessage(index){
     const rows=messages(), message=rows[index]; if(!message) return;
@@ -218,11 +219,11 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
       if(!navigator.mediaDevices||!window.MediaRecorder){status('المتصفح لا يدعم تسجيل الصوت',false);return}
       try{
         const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-        const mime=MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?'audio/webm;codecs=opus':'audio/webm';
-        audioChunks=[];audioStarted=Date.now();recorder=new MediaRecorder(stream,{mimeType:mime});
+        const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+        audioChunks=[];audioStarted=Date.now();recorder=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:24000}:{audioBitsPerSecond:24000});
         recorder.ondataavailable=e=>{if(e.data&&e.data.size)audioChunks.push(e.data)};
-        recorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const blob=new Blob(audioChunks,{type:mime});const duration=(Date.now()-audioStarted)/1000;recorder=null;audioBtn.disabled=false;audioBtn.classList.remove('recording');audioBtn.textContent='🎙 تسجيل';await sendAudio(blob,duration)};
-        recorder.start();audioBtn.textContent='⏹ إيقاف التسجيل';audioBtn.classList.add('recording');status('جاري تسجيل الرسالة الصوتية… اضغط إيقاف عند الانتهاء',true);
+        recorder.onstop=async()=>{clearTimeout(window.__cshAT);stream.getTracks().forEach(t=>t.stop());const blob=new Blob(audioChunks,{type:mime||'audio/webm'});const duration=(Date.now()-audioStarted)/1000;recorder=null;audioBtn.disabled=false;audioBtn.classList.remove('recording');audioBtn.textContent='🎙 تسجيل';await sendAudio(blob,duration)};
+        recorder.start();window.__cshAT=setTimeout(()=>{if(recorder&&recorder.state==='recording'){audioBtn.textContent='جاري الحفظ…';audioBtn.disabled=true;recorder.stop()}},60000);audioBtn.textContent='⏹ إيقاف التسجيل';audioBtn.classList.add('recording');status('جاري التسجيل… اضغط إيقاف عند الانتهاء (حد أقصى دقيقة)',true);
       }catch(_){status('اسمح للمتصفح باستخدام الميكروفون عشان تسجل رسالة صوتية',false)}
     });
     if(activeTid){ listenRemote(); loadRemoteSupplements(); }
