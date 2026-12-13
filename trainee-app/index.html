@@ -381,7 +381,11 @@ details.how,details.how *,.exgif,.exgif *{min-width:0;max-width:100%;box-sizing:
 details.how summary,details.how p,details.how li,.exgif figcaption{overflow-wrap:anywhere}
 /* منع السحب الأفقي والزووم بالصوابع على مستوى الصفحة كلها (التمرير الرأسي شغال عادي) */
 html,body{touch-action:pan-y}
-</style></head>
+</style><style id="csh-trim-v1">/* تخفيف الواجهة: الساعة موجودة في الموبايل، و«محتوى اليوم» مكرر مع تبويب عاداتي — امسح السطر لو عاوز ترجّعهم */
+header .clock{display:none!important}
+#cshDailyContent{display:none!important}
+</style>
+</head>
 <body>
 <style id="csh-splash-zap">
 #cshSplash .cs-wrap{position:relative;width:min(70vw,300px);animation:cx-zap 1.7s ease both}
