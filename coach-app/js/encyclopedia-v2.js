@@ -561,7 +561,9 @@ const Lib={limit:60,sig:'',
  more(){Lib.limit+=60;Lib.render()},
  tags(r){return `<span class="tg t-${r.exercise_type}">${L.type[r.exercise_type]}</span><span class="tg">${esc(r.movement_pattern)}</span><span class="tg d-${r.difficulty}">${L.diff[r.difficulty]}</span>${r.training_location.map(l=>`<span class="tg">${L.loc[l]}</span>`).join('')}${r.equipment.map(k=>`<span class="tg eq">${esc(eAr(k))}</span>`).join('')}`},
  card(r,favs){
-  const fav=favs.includes(r.id),hasPhoto=!!(window.CSH_STILL&&CSH_STILL.local(r.id));const visual=hasPhoto?CSH_STILL.html(r.id,{alt:r.name_ar}):Anatomy.pair(r,{h:150});
+  const fav=favs.includes(r.id),localPhoto=!!(window.CSH_STILL&&CSH_STILL.local(r.id)),customPhoto=!!(r.media&&(r.media.start_image||r.media.end_image)),hasPhoto=localPhoto||customPhoto;
+  const photo=(r.media&&r.media.start_image)||(r.media&&r.media.end_image)||(localPhoto?CSH_STILL.src(r.id,'start'):'');
+  const visual=hasPhoto?`<img class="csh-still" loading="lazy" decoding="async" width="300" height="200" src="${esc(photo)}" alt="${esc(r.name_ar)}" onerror="this.style.display='none';this.parentElement.classList.add('csh-still-failed')">`:Anatomy.pair(r,{h:150});
   return `<article class="exc${hasPhoto ? ' has-still' : ''}" data-id="${r.id}"><button class="exc-anat" type="button" onclick="CSH_ENC.openCard(${r.id})" aria-label="فتح بطاقة ${esc(r.name_ar)}">${visual}</button>
   <div class="exc-body"><h3>${esc(r.name_en)}</h3>
   <small class="muted">${esc(sectionAr(r))} • ${esc(r.legacy.primary_text)}</small>
