@@ -8,6 +8,26 @@
   function C(){return window.__CSH||{}}
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
   function logs(){return (C().LOGS||[]).filter(function(l){return l.date&&l.exercise&&!l.deleted&&(!l.kind||l.kind==='workout')})}
+  function card(n,sets,vol,pr,date){
+    var c=document.createElement('canvas');c.width=1080;c.height=1920;var g=c.getContext('2d'),logo=new Image();
+    function text(v,y,size,color){g.fillStyle=color||'#f7ecd3';g.font='800 '+size+'px Cairo, system-ui, sans-serif';g.fillText(v,540,y,960)}
+    function draw(){
+      g.fillStyle='#14100a';g.fillRect(0,0,1080,1920);g.strokeStyle='#d7ad62';g.lineWidth=8;g.strokeRect(40,40,1000,1840);
+      g.direction='rtl';g.textAlign='center';
+      if(logo.naturalWidth)g.drawImage(logo,390,130,300,300*logo.naturalHeight/logo.naturalWidth);
+      text('خلصت تمرينتي 💪',650,88,'#e8c275');
+      text(vol.toLocaleString('en-US'),900,190);text('كجم إجمالي',990,54,'#bfae8a');
+      text(n+' تمارين و'+sets+' جولة',1140,64);
+      pr.slice(0,3).forEach(function(x,i){text('🏆 '+x,1290+i*90,48,'#e8c275')});
+      text('Coach Shshtawi',1730,70,'#d7ad62');text(date,1815,40,'#bfae8a');
+      c.toBlob(function(blob){
+        var f=new File([blob],'coach-shshtawi.png',{type:'image/png'});
+        function save(){var a=el('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.appendChild(a);a.click();a.remove()}
+        if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(e){if(e.name!=='AbortError')save()});else save();
+      },'image/png');
+    }
+    logo.onload=logo.onerror=draw;logo.src='logo-mark.png';
+  }
   function finish(){
     var box=document.querySelector('#rate .rate-box');if(!box||box.querySelector('.cm-fin'))return;
     var t=C().today(),all=logs(),now=all.filter(function(l){return l.date===t});if(!now.length)return;
@@ -18,7 +38,7 @@
     var text=Object.keys(best).length+' تمارين، '+sets+' جولة، '+Math.round(vol).toLocaleString('en-US')+' كجم إجمالي';
     var d=el('div','cm-fin');d.appendChild(el('b','',text));
     if(pr.length)d.appendChild(el('p','','🏆 رقم جديد: '+pr.join('، ')));
-    if(navigator.share){var b=el('button','mini','📤 شارك');b.type='button';b.onclick=function(){navigator.share({text:'خلصت تمرينتي 💪 '+text+(pr.length?'\n🏆 '+pr.join('، '):'')+'\nCoach Shshtawi'}).catch(function(){})};d.appendChild(b)}
+    var btn=el('button','mini','🏆 كارت الإنجاز');btn.type='button';btn.onclick=function(){card(Object.keys(best).length,sets,Math.round(vol),pr,t)};d.appendChild(btn);
     box.insertBefore(d,box.children[1]||null);
   }
   function calendar(){
