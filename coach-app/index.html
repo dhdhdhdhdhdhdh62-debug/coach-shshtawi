@@ -1707,7 +1707,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
 <div class="wordmark"><b>COACH SHSHTAWI</b><span>Training System PRO+</span></div></div>
 <span style="order:5;display:flex;gap:6px;flex:0 0 auto"><button class="thm-btn" id="lng" type="button" aria-label="تغيير لغة أسماء التمارين" style="font-size:13px;font-weight:800">EN</button><button class="thm-btn" id="thm" type="button" aria-label="تبديل الوضع الليلي/النهاري">☀️</button></span>
 </header>
-<section class="hero hero-v2" id="homeHero"><div class="hero-top"><div class="eyebrow">COACH SHSHTAWI • CONTROL CENTER</div><div class="hero-time"><div class="home-clock" id="homeClock" aria-label="الوقت الآن"></div><div class="home-date" id="homeDate"></div></div></div><h2 id="homeGreeting">أهلًا يا كوتش</h2><p id="homeSummary">موسوعتك التدريبية وأدواتك في مكان واحد.</p><div class="hero-search"><input id="homeSearch" placeholder="ابحث عن تمرين… مثال: Row أو سحب" onkeydown="if(event.key==='Enter')homeSearchGo()"><button class="btn primary" onclick="homeSearchGo()">بحث في المكتبة</button></div><div class="qk"><button type="button" onclick="go('builder')"><i class="q-plus"></i>برنامج جديد</button><button type="button" onclick="go('clients')"><i class="q-userplus"></i>متدرب</button><button type="button" onclick="go('nutrition')"><i class="q-food"></i>التغذية</button><button type="button" onclick="go('library')"><i class="q-search"></i>المكتبة</button><button type="button" onclick="var f=document.getElementById('onlineFab');if(f)f.click()"><i class="q-world"></i>أونلاين</button></div></section>
+<section class="hero hero-v2" id="homeHero"><div class="hero-top"><div class="eyebrow">COACH SHSHTAWI • CONTROL CENTER</div><div class="hero-time"><div class="home-clock" id="homeClock" aria-label="الوقت الآن"></div><div class="home-date" id="homeDate"></div></div></div><h2 id="homeGreeting">أهلًا يا كوتش</h2><p id="homeSummary">موسوعتك التدريبية وأدواتك في مكان واحد.</p><div class="hero-search"><input id="homeSearch" placeholder="ابحث عن تمرين… مثال: Row أو سحب" onkeydown="if(event.key==='Enter')homeSearchGo()"><button class="btn primary" onclick="homeSearchGo()">بحث في المكتبة</button></div><div class="qk"><button type="button" onclick="go('builder')"><i class="q-plus"></i>برنامج جديد</button><button type="button" onclick="go('clients')"><i class="q-userplus"></i>متدرب</button><button type="button" onclick="go('nutrition')"><i class="q-food"></i>التغذية</button><button type="button" onclick="go('library')"><i class="q-search"></i>المكتبة</button></div></section>
 <div class="stats"><div class="stat"><strong id="exerciseCount">198</strong><span>تمرين في المكتبة</span></div><div class="stat"><strong id="sectionCount">14</strong><span>قسم تدريبي</span></div><div class="stat"><strong id="savedCount">0</strong><span>برنامج محفوظ</span></div></div>
 <nav class="nav"><button class="active" data-page="home" onclick="go('home')">الرئيسية</button><button data-page="communication" onclick="go('communication')">التواصل</button><button data-page="library" onclick="go('library')">مكتبة التمارين</button><button data-page="methods" onclick="go('methods')">طرق التدريب</button><button data-page="builder" onclick="go('builder')">البرامج</button><button data-page="clients" onclick="go('clients')">المتدربين</button><button data-page="membership" onclick="go('membership')">الحضور والاشتراكات</button><button data-page="schedule" onclick="go('schedule')">الجدول</button><button data-page="progress" onclick="go('progress')">التطور والأداء</button><button data-page="nutrition" onclick="go('nutrition')">التغذية</button><button data-page="guide" onclick="go('guide')">دليل الاستخدام</button><button type="button" onclick="location.href='approve-device.html'" title="مراجعة طلبات تفعيل روابط المتدربين">تفعيل روابط المتدربين</button></nav>
 <main>
@@ -3565,6 +3565,20 @@ body:has(#page-home.hidden) #cshPushCard{display:none!important}
  function start(){tabs();followPanel()}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
  setTimeout(followPanel,1500);
+})();
+</script>
+<style id="csh-tools-fold-v1">
+/* أيقونات الهيدر متجمعة في زر «أدوات» واحد، والشات ظاهر على طول */
+#cshTopActions:not(.tools-open)>:not(#cshToolsBtn):not(#cshFeaturesBtn):not(.csh-followup-icon){display:none!important}
+html:root body #cshTopActions>#cshToolsBtn{order:99;width:auto!important;min-width:max-content!important;height:36px!important;padding:0 14px!important;border-radius:99px!important;white-space:nowrap;border:1px solid #9b762e;background:#e2b04e;color:#17130c;font:800 12px Cairo,system-ui,sans-serif;cursor:pointer}
+</style><script id="csh-tools-fold-js">
+(function(){
+ function add(){var d=document.getElementById('cshTopActions');if(!d||document.getElementById('cshToolsBtn'))return;
+  var b=document.createElement('button');b.type='button';b.id='cshToolsBtn';b.textContent='⚙️ أدوات';b.setAttribute('aria-expanded','false');
+  b.onclick=function(){var o=d.classList.toggle('tools-open');b.setAttribute('aria-expanded',o);b.textContent=o?'✕ قفل':'⚙️ أدوات'};
+  d.appendChild(b)}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();
+ [500,1500,4000].forEach(function(t){setTimeout(add,t)});
 })();
 </script>
 </body></html>
