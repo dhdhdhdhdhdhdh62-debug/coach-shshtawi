@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-v70';
+const CACHE_NAME = 'csh-trainee-v71';
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
 const FONT_CACHE = 'csh-trainee-fonts-v1';
@@ -44,7 +44,6 @@ const APP_SHELL = [
   './',
   './index.html',
   './trainee.html',
-  './approve-device.html',
   './exercises.js',
   './assets/mm.js?v=1',
   './assets/mqt.js?v=1',
@@ -63,11 +62,9 @@ const APP_SHELL = [
   './load-mgmt.js',
   './social.js',
   './ai-coach.js',
-  './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
   './logo-mark.png',
-  './join.js',
   './icon-maskable-192.png',
   './icon-maskable-512.png'
 ];

@@ -145,28 +145,79 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
       try{if(!user)user=await readyUser();const image=await imageData(file);const result=await callAI({type:'meal_image',tid:traineeId,image},user);const items=(Array.isArray(result.items)?result.items:[]).map(x=>({name:String(x.name||'').slice(0,70),grams:Number(x.grams)||0,kcal:Number(x.kcal)||0,p:Number(x.p)||0,c:Number(x.c)||0,f:Number(x.f)||0})).filter(x=>x.name&&x.grams>0);if(!items.length)throw new Error('الصورة غير واضحة كفاية لتقدير الوجبة.');pendingDraft.meal={items,note:String(result.note||'تقدير بصري تقريبي')};const total=items.reduce((n,x)=>n+x.kcal,0);host.innerHTML=`<div class="ai-card"><b>التقدير التقريبي: <span class="ai-cal">${Math.round(total)} سعرة</span></b><p>${items.map(x=>`${esc(x.name)} (${Math.round(x.grams)} جم، ${Math.round(x.kcal)} سعرة)`).join('<br>')}</p><p class="ai-muted">${esc(result.note||'التقدير تقريبي وقد يختلف حسب المكونات والكمية.')}</p><button id="cshAiSendMeal">أرسل التقدير للكابتن للتصحيح</button></div>`;sheet.querySelector('#cshAiSendMeal').onclick=()=>submitRequest('meal',pendingDraft.meal);}
       catch(err){host.innerHTML=`<p class="ai-bad">${esc(err.message||'تعذر تحليل الصورة.')}</p>`}
     }
-    async function submitRequest(type,data){
+    const AI_REQUEST_OUTBOX_KEY='csh_ai_request_outbox_'+traineeId;
+    const readRequestOutbox=()=>{try{const value=JSON.parse(localStorage.getItem(AI_REQUEST_OUTBOX_KEY)||'[]');return Array.isArray(value)?value:[];}catch(_){return [];}};
+    const saveRequestOutbox=items=>{try{localStorage.setItem(AI_REQUEST_OUTBOX_KEY,JSON.stringify(items));return true;}catch(_){return false;}};
+    const requestWritesInFlight=new Set();
+    function removeOutboxRequest(requestId){
+      saveRequestOutbox(readRequestOutbox().filter(item=>item.id!==requestId));
+    }
+    async function flushRequestOutbox(){
+      if(navigator.onLine===false)return;
       try{
         if(!user)user=await readyUser();
-        const {doc,setDoc,collection}=fs;
+        const {doc,setDoc}=fs;
+        const queued=readRequestOutbox();
+        for(const item of queued){
+          if(!item||!item.id||item.tid!==traineeId||!item.data||requestWritesInFlight.has(item.id))continue;
+          requestWritesInFlight.add(item.id);
+          const ref=doc(db,'trainees',traineeId,'aiRequests',item.id);
+          Promise.resolve(setDoc(ref,item.data))
+            .then(()=>removeOutboxRequest(item.id))
+            .catch(()=>{})
+            .finally(()=>requestWritesInFlight.delete(item.id));
+        }
+      }catch(_){}
+    }
+    window.addEventListener('online',flushRequestOutbox);
+    async function submitRequest(type,data){
+      try{
+        if(!data||typeof data!=='object')throw new Error('بيانات الطلب غير مكتملة.');
+        if(!user)user=await readyUser();
+        const {doc,setDoc}=fs;
         const docData={type,status:'pending_review',uid:user.uid,createdAt:Date.now()};
-        if(type==='question'){docData.question=data.question;docData.draft=data.draft;}else{docData.items=data.items;docData.note=data.note||'';docData.mealDate=dayKey();}
-        /* المعرّف يتولّد على الجهاز: لو الطلب اتبعت مرتين بعد رجوع النت مش هيتكرر، ومش بنستنى رد السيرفر (أوفلاين كان الزر بيفضل معلّق). */
-        const ref=doc(collection(db,'trainees',traineeId,'aiRequests'));
-        let late=false;
-        const write=setDoc(ref,docData);
-        write.catch(()=>{if(late)notify('الطلب اللي اتحفظ على جهازك السيرفر رفضه — ابعته تاني.');});
+        if(type==='question'){
+          docData.question=String(data.question||'').slice(0,800);
+          docData.draft=String(data.draft||'').slice(0,600);
+          if(!docData.question)throw new Error('اكتب السؤال الأول.');
+        }else if(type==='meal'){
+          docData.items=Array.isArray(data.items)?data.items:[];
+          docData.note=String(data.note||'').slice(0,300);
+          docData.mealDate=dayKey();
+          if(!docData.items.length)throw new Error('بيانات الوجبة غير مكتملة.');
+        }else{
+          throw new Error('نوع الطلب غير معروف.');
+        }
+
+        /* نفس المعرّف يُستخدم في المحاولة الأولى وأي إعادة إرسال؛ فلا يتكرر الطلب. */
+        const requestId=data._requestId||(data._requestId=(crypto.randomUUID?crypto.randomUUID():`ai_${Date.now()}_${Math.random().toString(36).slice(2,12)}`));
+        const queued={id:requestId,tid:traineeId,data:docData};
+        const outbox=readRequestOutbox();
+        if(!outbox.some(item=>item.id===requestId))outbox.push(queued);
+        saveRequestOutbox(outbox);
+
+        const ref=doc(db,'trainees',traineeId,'aiRequests',requestId);
+        requestWritesInFlight.add(requestId);
+        const write=Promise.resolve(setDoc(ref,docData));
+        write.then(()=>removeOutboxRequest(requestId))
+          .catch(()=>{notify('تعذر تأكيد وصول الطلب للسيرفر. سيظل محفوظًا لمحاولة إرساله مرة أخرى.');})
+          .finally(()=>requestWritesInFlight.delete(requestId));
+
         let sent=false;
         if(navigator.onLine!==false){
-          /* أونلاين: استنى التأكيد حتى 4 ثواني، وبعدها اعتبره محفوظ ومتحوّل للإرسال في الخلفية. */
-          sent=await Promise.race([write.then(()=>true),new Promise(r=>setTimeout(()=>r(false),4000))]);
+          sent=await Promise.race([
+            write.then(()=>true),
+            new Promise(resolve=>setTimeout(()=>resolve(false),4000))
+          ]);
         }
-        if(!sent)late=true;
-        notify(sent?'وصل للكابتن للمراجعة. مش هيتبعت رد نهائي قبل موافقته.':'اتحفظ على جهازك وهيتبعت للكابتن أول ما النت يرجع.');
-        pendingDraft[type]=null;drawRequests();
+        notify(sent?'وصل للكابتن للمراجعة. مش هيتبعت رد نهائي قبل موافقته.':'الطلب محفوظ على الجهاز، وهيُعاد إرساله تلقائيًا عند توفر الإنترنت.');
+        pendingDraft[type]=null;
+        drawRequests();
+      }catch(e){
+        notify(e.message||'تعذر إرسال الطلب للمراجعة.');
       }
-      catch(e){notify(e.message||'تعذر إرسال الطلب للمراجعة.');}
     }
+
     function drawRequests(){
       const host=sheet.querySelector('#cshAiRequests');if(!host)return;
       if(!requests.length){host.innerHTML='<p class="ai-muted">لسه مفيش طلبات أو ردود.</p>';return;}
@@ -181,7 +232,7 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
       catch(_){ }
     }
     firebase().then(({auth:a})=>{authMWait(a)}).catch(()=>{});
-    function authMWait(a){a.onAuthStateChanged(u=>{if(u&&!u.isAnonymous){return}if(u){user=u;loadTraineeRequests(u)}});}
+    function authMWait(a){a.onAuthStateChanged(u=>{if(u&&!u.isAnonymous)return;if(u){user=u;flushRequestOutbox();loadTraineeRequests(u);}});}
   } else {
     launcher('ملخصات وطلبات AI');
     let coachUser=null, links={}, clients=[], cachedRequests=[];const unsubs=new Map();
