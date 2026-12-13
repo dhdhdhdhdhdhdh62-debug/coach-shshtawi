@@ -562,7 +562,8 @@ function start(){
  auth.authStateReady().then(async()=>{
   /* أوفلاين-أولًا: لو بيانات المتدرب متخزّنة على الجهاز (أو الجهاز اتفعّل قبل كده) افتح فورًا من غير أي انتظار للنت، وأونلاين أو أوفلاين نفس الحكاية. */
   let okLocal=false,cached=false;try{okLocal=localStorage.getItem('csh_ok_'+tid)==='1'}catch(_){}
-  try{const cs=await getDocFromCache(doc(db,'trainees',tid));cached=cs.exists()}catch(_){}
+  /* لو الجهاز سبق تفعيله، ما نعملش قراءة كاش إضافية قبل فتح الواجهة. */
+  if(!okLocal){try{const cs=await getDocFromCache(doc(db,'trainees',tid));cached=cs.exists()}catch(_){}}
   if(okLocal||cached){
    go();
    if(!auth.currentUser)signInAnonymously(auth).catch(()=>{});
@@ -627,8 +628,8 @@ async function netProbe(){if(!netCached||!tid||netBusy)return;clearTimeout(netTi
  if(netTry>0)netShow('بنعيد المحاولة…',true);
  try{await Promise.race([getDocFromServer(doc(db,'trainees',tid)),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),6000))]);ok=true}catch(e){}
  netBusy=false;if(!netCached)return;
- if(ok){netTry=0;netOkAt=Date.now();clearTimeout(netMsgT);netShow('متصل ✓',false);netReconnect();netSched(30000);return}
- netTry++;if(netTry>=2)netReconnect();
+ if(ok){netTry=0;netOkAt=Date.now();clearTimeout(netMsgT);netShow('متصل ✓',false);netSched(30000);return}
+ netTry++;
  /* «السيرفر مش بيرد» لحظة، وبعدها «بنعيد المحاولة…» لحد ما يرجع «متصل ✓» لوحده */
  netShow('السيرفر مش بيرد',true);clearTimeout(netMsgT);
  netMsgT=setTimeout(()=>{if(netCached&&!netBusy)netShow('بنعيد المحاولة…',true)},1500);
