@@ -1,5 +1,7 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-v67';
+const CACHE_NAME = 'csh-trainee-v68';
+const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
+const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -162,7 +164,10 @@ self.addEventListener('message', event => {
 
 // أي ملف صفحة أو كود اترفع من جديد يتحدّث في الكاش، حتى من غير تغيير رقم النسخة.
 let checking = null;
+let lastCheck = 0;
 function checkUpdates() {
+  if (Date.now() - lastCheck < 5 * 60 * 1000) return Promise.resolve();
+  lastCheck = Date.now();
   if (!checking) checking = (async () => {
     const cache = await caches.open(CACHE_NAME);
     let changed = false;
@@ -195,7 +200,7 @@ self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(keys
-      .filter(key => key.startsWith('csh-trainee-') && key !== CACHE_NAME && key !== FONT_CACHE)
+      .filter(key => key.startsWith('csh-trainee-') && key !== CACHE_NAME && key !== FONT_CACHE && key !== META_CACHE)
       .map(key => caches.delete(key)));
     await self.clients.claim();
   })());
@@ -246,31 +251,66 @@ async function networkFirstNavigation(request) {
 }
 
 async function fastNavigation(request, event) {
-  // افتح النسخة المخزنة فورًا (مهم في الجيم والنت ضعيف) وحدّثها في الخلفية.
+  // افتح النسخة المخزنة فورًا (مهم في الجيم والنت ضعيف) وحدّثها في الخلفية بطلب شرطي محدود.
   const cache = await caches.open(CACHE_NAME);
   const cached = await cache.match(request, { ignoreSearch: true });
-  const refresh = fetch(request).then(response => {
-    if (response && response.ok) cache.put(request, response.clone());
-    return response;
-  }).catch(() => null);
-  event.waitUntil(refresh);
-  if (cached) return cached;
-  const fresh = await refresh;
-  return fresh || navigationFallback(request);
+  if (cached) {
+    revalidate(cache, request, event);
+    return cached;
+  }
+  // أول زيارة لهذه الصفحة: شبكة بمهلة، وبعدها نرجع لقشرة التطبيق المخزنة بدل الانتظار بلا نهاية.
+  try {
+    const fresh = await withTimeout(fetch(request), NETWORK_TIMEOUT);
+    if (fresh && fresh.ok) event.waitUntil(cache.put(request, fresh.clone()));
+    return fresh;
+  } catch (_) {
+    return navigationFallback(request);
+  }
+}
+
+
+// السبب الجذري للبطء: كل فتح للتطبيق كان يعيد تحميل index.html (426KB) و gifd.js (1.3MB) وكل ملف ثابت من الشبكة
+// حتى لو لم يتغير، فتتزاحم مع تحميل الصفحة على النت الضعيف. الآن: نُظهر النسخة المخزنة فورًا، ونفحص التحديث
+// بطلب شرطي (If-None-Match → 304 بدون جسم) وبحد أقصى مرة كل REVALIDATE_MS لكل ملف.
+async function dueForRevalidate(url) {
+  try {
+    const meta = await caches.open(META_CACHE);
+    const hit = await meta.match(url);
+    if (hit) {
+      const t = Number(await hit.text());
+      if (t && Date.now() - t < REVALIDATE_MS) return false;
+    }
+    await meta.put(url, new Response(String(Date.now())));
+  } catch (_) {}
+  return true;
+}
+
+async function revalidate(cache, request, event) {
+  if (!(await dueForRevalidate(request.url))) return null;
+  const job = fetch(new Request(request.url, { cache: 'no-cache', credentials: 'same-origin' }))
+    .then(response => {
+      if (response && response.ok) return putIfValid(cache, request, response);
+      return response;
+    }).catch(() => null);
+  event.waitUntil(job);
+  return job;
 }
 
 async function staleWhileRevalidate(request, event) {
   const cache = await caches.open(CACHE_NAME);
   const cached = await cache.match(request, { ignoreSearch: true });
-
-  const refresh = fetch(request).then(response => {
-    if (response && response.ok) return putIfValid(cache, request, response);
-    return response;
-  }).catch(() => null);
-
-  // حدّث الكاش في الخلفية، لكن أعد النسخة المخزنة فورًا إن وجدت.
-  event.waitUntil(refresh);
-  return cached || (await refresh) || Response.error();
+  if (cached) {
+    revalidate(cache, request, event);   // في الخلفية، ومحدود بمرة كل 10 دقائق
+    return cached;
+  }
+  // غير مخزّن: نحمّله مع مهلة حتى لا يتعلّق على نت ضعيف.
+  try {
+    const fresh = await withTimeout(fetch(request), NETWORK_TIMEOUT * 3);
+    if (fresh && fresh.ok) await putIfValid(cache, request, fresh);
+    return fresh;
+  } catch (_) {
+    return Response.error();
+  }
 }
 
 self.addEventListener('fetch', event => {
