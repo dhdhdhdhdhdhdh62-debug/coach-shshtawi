@@ -572,7 +572,10 @@ function logsChanged(){
   finally{logsLoading=false;window.__CSH_LOGS_BUSY=false;renderHist()}
  };
  document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('#loadOlderLogs'))window.__CSH_LOAD_OLDER()});
- const go=()=>{if(appStarted)return;appStarted=true;window.__cshStarted=true;try{sessionStorage.removeItem('csh_autoretry')}catch(_){}try{localStorage.setItem('csh_ok_'+tid,'1')}catch(_){}if(linkAccessWatch){linkAccessWatch();linkAccessWatch=null}
+ let unsubs=[];const _os=onSnapshot;
+ const restartListeners=()=>{unsubs.forEach(u=>{try{u()}catch(_){}});unsubs=[];attachListeners()};
+ const go=()=>{if(appStarted)return;appStarted=true;window.__cshStarted=true;try{sessionStorage.removeItem('csh_autoretry')}catch(_){}try{localStorage.setItem('csh_ok_'+tid,'1')}catch(_){}if(linkAccessWatch){linkAccessWatch();linkAccessWatch=null}attachListeners()};
+ const attachListeners=()=>{const onSnapshot=(...a)=>{const u=_os(...a);unsubs.push(u);return u};
   onSnapshot(doc(db,'trainees',tid),{includeMetadataChanges:true},s=>{
    netState(s.metadata.fromCache);
    if(!s.exists()){if(!s.metadata.fromCache)msg('<div class="empty">الرابط ده غير صالح أو اتلغى. كلّم الكابتن.</div>');return}
@@ -592,20 +595,26 @@ function logsChanged(){
     if(T){renderProg();renderHist()}},e=>console.error(e));
   setTimeout(sweepExpiredChatMessages,8000);
  };
- (async()=>{try{await waitFor(setPersistence(auth,browserLocalPersistence),4000,'persistence-timeout')}catch(persistenceError){console.warn('Firebase local persistence delayed',persistenceError)}try{await waitFor(auth.authStateReady(),5000,'auth-ready-timeout')}catch(authReadyError){console.warn('Firebase auth initialization delayed',authReadyError)}
-  /* أوفلاين-أولًا: لو بيانات المتدرب متخزّنة على الجهاز (أو الجهاز اتفعّل قبل كده) افتح فورًا من غير أي انتظار للنت، وأونلاين أو أوفلاين نفس الحكاية. */
+ let authBusy=false;
+ /* استعادة جلسة الدخول في الخلفية: لا تمنع عرض البيانات المحفوظة أبدًا، ولو اتأخرت نعيد ربط المستمعين بعدها. */
+ const restoreAuth=async()=>{if(authBusy)return;authBusy=true;try{
+  try{await waitFor(setPersistence(auth,browserLocalPersistence),4000,'persistence-timeout')}catch(persistenceError){console.warn('Firebase local persistence delayed',persistenceError)}
+  try{await waitFor(auth.authStateReady(),5000,'auth-ready-timeout')}catch(authReadyError){console.warn('Firebase auth initialization delayed',authReadyError)}
+  const had=!!auth.currentUser;
+  if(!had&&navigator.onLine){try{await waitFor(signInAnonymously(auth),15000,'auth-timeout')}catch(authError){console.warn('Trainee auth restore delayed',authError)}}
+  if(!had&&auth.currentUser&&appStarted)restartListeners();
+ }finally{authBusy=false}};
+ addEventListener('online',()=>{if(!auth.currentUser)restoreAuth()});
+ (async()=>{await Promise.resolve();
+  /* افتح فورًا: لو الجهاز اتفعّل قبل كده أو البيانات متخزّنة، ما نستناش لا Auth ولا نت — أونلاين أو أوفلاين نفس الحكاية. */
   let okLocal=false,cached=false;try{okLocal=localStorage.getItem('csh_ok_'+tid)==='1'}catch(_){}
-  /* لو الجهاز سبق تفعيله، ما نعملش قراءة كاش إضافية قبل فتح الواجهة. */
   if(!okLocal){try{const cs=await waitFor(getDocFromCache(doc(db,'trainees',tid)),1800,'cache-read-timeout');cached=cs.exists()}catch(_){}}
   if(okLocal||cached){
-   if(!auth.currentUser&&navigator.onLine){
-    try{await Promise.race([signInAnonymously(auth),new Promise((_,reject)=>setTimeout(()=>reject(new Error('auth-timeout')),7000))])}
-    catch(authError){console.warn('Trainee auth restore delayed',authError)}
-   }
-   go();
+   go();restoreAuth();
    setTimeout(()=>{if(!T&&!cached)msg('<div class="empty"><b>بياناتك محفوظة لكن السيرفر متأخر</b><br>هنعرض النسخة المخزنة ونستكمل المزامنة لما الاتصال يستقر.</div>')},10000);
    return;
   }
+  await restoreAuth();
   try {
    if(!auth.currentUser) await waitFor(signInAnonymously(auth),8000,'auth-signin-timeout');
    const uid=auth.currentUser.uid;
