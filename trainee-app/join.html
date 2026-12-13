@@ -58,6 +58,9 @@ button.go:disabled{opacity:.6}
 <select id="goal"><option value="">اختار</option><option>خسارة وزن</option><option>زيادة عضلات</option><option>تضخيم وتنشيف</option><option>لياقة وصحة عامة</option><option>تأهيل بعد إصابة</option><option>حاجة تانية</option></select>
 <label for="plan">طريقة الاشتراك</label>
 <select id="plan"><option value="">اختار</option><option value="شهري">شهري</option><option value="ربع سنوي">ربع سنوي (3 شهور)</option><option value="نصف سنوي">نصف سنوي (6 شهور)</option><option value="سنوي">سنوي</option><option value="جلسات">باقة جلسات</option><option value="تجريبي">تجريبي</option></select>
+<label for="disc">كود الخصم <span style="font-weight:600;opacity:.7">(اختياري)</span></label>
+<input id="disc" maxlength="12" placeholder="اكتب الكود لو معاك" dir="ltr" autocapitalize="characters" autocomplete="off">
+<div id="discMsg" style="font-size:13px;font-weight:700;margin-top:4px" aria-live="polite"></div>
 <label for="refc">كود الإحالة <span style="font-weight:600;opacity:.7">(لو جاي من طرف صاحب — اختياري)</span></label>
 <input id="refc" maxlength="20" placeholder="مثال: CSAB12CD" dir="ltr" autocapitalize="characters" autocomplete="off">
 </div>
@@ -112,6 +115,11 @@ $('avail').addEventListener('change',e=>{if(foodText().length>500){e.target.chec
 function foodText(){const a=checked('#avail'),t=val('foodLikes');return a.length?'المتاح: '+a.join('، ')+(t?' | '+t:''):t}
 const ref=(new URLSearchParams(location.search).get('ref')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,20);
 if(ref)$('refc').value=ref.toUpperCase();
+const CODES={CS30:30},codeV=()=>String($('disc').value||'').trim().toUpperCase();
+/* الكود بيتحفظ في أول سطر من الملاحظات */
+const DISC_RE=/^كود خصم (\w+) \(\d+%\)\n?/;
+function discShow(){const c=codeV(),o=CODES[c];$('discMsg').textContent=!c?'':o?'✅ اتفعّل خصم '+o+'% على الباقة':'الكود مش صحيح';$('discMsg').style.color=o?'var(--ok)':'var(--bad)'}
+$('disc').addEventListener('input',discShow);
 const AR='٠١٢٣٤٥٦٧٨٩';const dig=s=>String(s||'').replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[^\d+]/g,'');
 const val=id=>String($(id).value||'').trim();
 const checked=sel=>[...document.querySelectorAll(sel+' input:checked')].map(i=>i.value);
@@ -129,6 +137,7 @@ async function boot(){
 function setChecks(sel,str){const set=new Set(String(str||'').split('،').map(x=>x.trim()));document.querySelectorAll(sel+' input').forEach(i=>{i.checked=set.has(i.value)})}
 function fill(d){
   ['name','phone','age','height','weight','goal','plan','level','place','injuries','foodLikes','foodDislikes','allergies','notes'].forEach(k=>{if(d[k]!=null&&$(k))$(k).value=d[k]});
+  const dm=String(d.notes||'').match(DISC_RE);if(dm){$('disc').value=dm[1];$('notes').value=String(d.notes).replace(DISC_RE,'');discShow()}
   const fm=String(d.foodLikes||'').match(/^المتاح: ([^|]*)(?:\| )?([\s\S]*)$/);
   if(fm){setChecks('#avail',fm[1]);$('foodLikes').value=fm[2]}
   if(d.mealsPerDay)$('meals').value=d.mealsPerDay;
@@ -152,10 +161,11 @@ $('f').addEventListener('submit',async e=>{
   if(name.length<2){say('اكتب اسمك بالكامل');$('name').focus();return}
   if(phone.replace(/\D/g,'').length<10){say('رقم الواتساب مش صحيح — اكتبه كامل');$('phone').focus();return}
   if(!db){say('لسه بنجهّز الاتصال، جرّب بعد ثواني');return}
+  const code=codeV();if(code&&!CODES[code]){say('كود الخصم مش صحيح — صححه أو امسحه');$('disc').focus();return}
   const likes=checked('#likes'),lt=val('likesTxt');if(lt)likes.push(lt);
   const dpw=(document.querySelector('input[name=dpw]:checked')||{}).value||'';
   const now=Date.now();
-  const data={name,phone,age:val('age'),height:val('height'),weight:val('weight'),goal:val('goal'),plan:val('plan'),daysPerWeek:dpw,trainDays:checked('#trainDays').join('، '),place:val('place'),level:val('level'),likesTrain:likes.join('، ').slice(0,300),foodLikes:foodText().slice(0,500),foodDislikes:val('foodDislikes'),allergies:val('allergies'),injuries:val('injuries'),mealsPerDay:val('meals'),notes:val('notes'),status:'new',createdAt:(old&&old.createdAt)||now,updatedAt:now};
+  const data={name,phone,age:val('age'),height:val('height'),weight:val('weight'),goal:val('goal'),plan:val('plan'),daysPerWeek:dpw,trainDays:checked('#trainDays').join('، '),place:val('place'),level:val('level'),likesTrain:likes.join('، ').slice(0,300),foodLikes:foodText().slice(0,500),foodDislikes:val('foodDislikes'),allergies:val('allergies'),injuries:val('injuries'),mealsPerDay:val('meals'),notes:[code?'كود خصم '+code+' ('+CODES[code]+'%)':'',val('notes')].filter(Boolean).join('\n').slice(0,800),status:'new',createdAt:(old&&old.createdAt)||now,updatedAt:now};
   const refv=val('refc').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);
   if(refv)data.ref=refv;
   const b=$('go');b.disabled=true;b.textContent='جاري الإرسال…';
