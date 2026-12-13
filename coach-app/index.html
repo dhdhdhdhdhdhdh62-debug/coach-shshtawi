@@ -3584,4 +3584,33 @@ html:root body #cshTopActions>#cshToolsBtn{order:99;width:auto!important;min-wid
 })();
 </script>
 <script src="js/csh-needs-me.js?v=1"></script>
+
+<!-- CSH-BUILDER-STILLS-FORCE-V1 -->
+<script id="csh-builder-stills-force-v1">
+(function(){
+  var root=document.getElementById('builderChoices');
+  if(!root)return;
+  var local=new Set([1,2,11,12,17,18,24,40,46,53,56,57,62,82,91,92,95,107,110,118,121,125,130,133,134,136,138,142,149,151,154,156,162,165,166,184,187,192,202,207,214,218,222,225,228,229,233,235,237,248,250,252,253,254,259,261,264,266,267,268,288,292,293,296,320]);
+  var base='https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/assets/still/';
+  function patch(){
+    root.querySelectorAll('.builder-choice').forEach(function(card){
+      var button=card.querySelector('button[onclick*="addExercise"]');
+      var match=(button&&button.getAttribute('onclick')||'').match(/addExercise\\s*\\(\\s*(\\d+)/);
+      if(!match)return;
+      var id=Number(match[1]);
+      if(!local.has(id))return;
+      var img=card.querySelector('img');
+      if(!img)return;
+      var target=base+id+'.jpg';
+      if(img.getAttribute('data-csh-still-src')===target)return;
+      var fallback=img.getAttribute('src')||'';
+      img.setAttribute('data-csh-still-src',target);
+      img.onerror=function(){this.onerror=null;if(fallback)this.src=fallback;};
+      img.src=target;
+    });
+  }
+  new MutationObserver(patch).observe(root,{childList:true,subtree:true});
+  patch();
+})();
+</script>
 </body></html>
