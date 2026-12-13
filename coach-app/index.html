@@ -706,10 +706,23 @@ async function createLink(cid){
 const PMAP_KEY='csh_link_prog_v1',AUTO_KEY='csh_autosync_v1';
 function canon(o){if(Array.isArray(o))return '['+o.map(canon).join(',')+']';if(o&&typeof o==='object')return '{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+canon(o[k])).join(',')+'}';return JSON.stringify(o===undefined?null:o)}
 const autoOn=()=>LS.getItem(AUTO_KEY)!=='0';
-S.timers={};S.base={};S.pend={};S.tickBusy=false;
-const normPhone=v=>{let d=String(v||'').replace(/[^\d]/g,'');if(d.indexOf('00')===0)d=d.slice(2);if(d.length===11&&d[0]==='0')d='20'+d.slice(1);return d};
+/* آخر نسخة برنامج اترفعت من الجهاز ده — بتتحفظ عشان التعديل ما يضيعش لو التطبيق اتقفل قبل الرفع */
+const BASE_KEY='cshx_sync_base_v1';
+const hashOf=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return s.length+':'+h};
+const getBase=cid=>jget(BASE_KEY,{})[cid];
+function setBase(cid,sig){const m=jget(BASE_KEY,{}),h=hashOf(sig);if(m[cid]!==h){m[cid]=h;jset(BASE_KEY,m)}}
+S.timers={};S.pend={};S.tickBusy=false;
+const normPhone=v=>{let d=String(v||'').replace(/[٠-٩]/g,x=>x.charCodeAt(0)-1632).replace(/[^\d]/g,'');if(d.indexOf('00')===0)d=d.slice(2);if(d.length===11&&d[0]==='0')d='20'+d.slice(1);return d};
 function phoneOfClient(cid){const c=clients().find(x=>x.id===cid)||{},m=jget('csh_phones_v1',{});const n=normPhone(c.phone||m[cid]||'');return n.length>=8?n:''}
 function savePhone(cid,n){const m=jget('csh_phones_v1',{});m[cid]=n;jset('csh_phones_v1',m)}
+/* واتساب مباشرة على رقم المتدرب المحفوظ (ولو مفيش رقم بيطلبه مرة واحدة ويحفظه) */
+function openWa(cid,text){let n=phoneOfClient(cid);if(!n){const v=prompt('رقم واتساب '+nameOf(cid)+' (مثال 01012345678) — هيتحفظ:','');if(v===null)return;n=normPhone(v);if(n.length<8){say('الرقم غير صحيح');return}savePhone(cid,n)}window.open('https://wa.me/'+n+(text?'?text='+encodeURIComponent(text):''),'_blank','noopener')}
+function waBar(cid,what){const old=document.getElementById('cshWaBar');if(old)old.remove();
+  const d=document.createElement('div');d.id='cshWaBar';d.dir='rtl';d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 76px);z-index:100000;display:flex;gap:8px;max-width:480px;margin:auto';
+  const b=document.createElement('button');b.type='button';b.textContent='💬 بلّغ '+nameOf(cid)+' على واتساب';b.style.cssText='flex:1;border:0;border-radius:14px;padding:13px;background:#25d366;color:#06210f;font:800 14px Cairo,system-ui';
+  const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','إغلاق');x.style.cssText='border:0;border-radius:14px;padding:0 16px;background:#172437;color:#fff';
+  b.onclick=()=>{d.remove();const u=linkFor(cid);openWa(cid,'أهلًا '+nameOf(cid)+' 👋\nحدّثتلك '+what+' في صفحتك'+(u?':\n'+u:'.'))};x.onclick=()=>d.remove();
+  d.append(b,x);document.body.appendChild(d);setTimeout(()=>d.remove(),20000)}
 function rememberProg(cid,pid){const m=jget(PMAP_KEY,{});if(String(m[cid])!==String(pid)){m[cid]=pid;jset(PMAP_KEY,m)}}
 function progFor(cid){const l=S.links[cid];if(!l)return null;const all=programs(),m=jget(PMAP_KEY,{}),pid=l.pid!=null?l.pid:m[cid];
   let p=pid!=null?all.find(x=>String(x.id)===String(pid)):null;
@@ -719,9 +732,9 @@ function snapOf(p){const ex=(typeof EXERCISES!=='undefined')?EXERCISES:[];const 
 function progState(cid){const l=S.links[cid];if(!l||!l.program)return null;const p=progFor(cid);if(!p)return {st:'missing'};const s=snapOf(p);if(!s)return {st:'empty'};return {st:canon(s)===l.snapSig?'ok':'stale'}}
 async function pushProg(cid,why){
   const l=S.links[cid],p=progFor(cid);if(!l||!p)return false;const s=snapOf(p);if(!s)return false;
-  const sig=canon(s);if(sig===l.snapSig&&why!=='force'){S.base[cid]=sig;return false}
+  const sig=canon(s);if(sig===l.snapSig&&why!=='force'){setBase(cid,sig);return false}
   const {doc,updateDoc}=S.api;await updateDoc(doc(S.db,'trainees',l.tid),{program:s,updatedAt:Date.now()});
-  l.program=s.name;l.days=Array.isArray(s.days)?s.days.length:0;l.exs=exList(s.items);l.pid=p.id;l.snapSig=sig;S.base[cid]=sig;rememberProg(cid,p.id);jset(LINK_KEY,S.links);return true}
+  l.program=s.name;l.days=Array.isArray(s.days)?s.days.length:0;l.exs=exList(s.items);l.pid=p.id;l.snapSig=sig;setBase(cid,sig);rememberProg(cid,p.id);jset(LINK_KEY,S.links);return true}
 async function pushDiet(cid,force){
   const D=window.CSH_DIET,l=S.links[cid];if(!D||!D.payloadFor||!l||!D.wasSent(cid))return false;
   if(!force&&!D.pending(cid))return false;
@@ -750,12 +763,16 @@ async function autoProgTick(){
   S.tickBusy=true;
   try{
     for(const cid of Object.keys(S.links||{})){
-      const l=S.links[cid];if(!l||!l.tid||!l.program)continue;
+      const l=S.links[cid];if(!l||!l.tid)continue;
+      const D=window.CSH_DIET;
+      if(D&&D.pending&&D.pending(cid)){if(S.pend['d'+cid]){if(await pushDiet(cid,false))say('اتحدّث النظام الغذائي عند '+nameOf(cid)+' ✓');delete S.pend['d'+cid]}else S.pend['d'+cid]=1}
+      if(!l.program)continue;
       const p=progFor(cid);if(!p)continue;const s=snapOf(p);if(!s)continue;const sig=canon(s);
-      if(S.base[cid]===undefined){S.base[cid]=sig;continue}
-      if(sig===S.base[cid]){delete S.pend[cid];continue}
+      const base=getBase(cid);
+      if(base===undefined){setBase(cid,sig);continue}
+      if(hashOf(sig)===base){delete S.pend[cid];continue}
       const pd=S.pend[cid];if(!pd||pd.sig!==sig){S.pend[cid]={sig};continue}
-      const did=await pushProg(cid,'auto');S.base[cid]=sig;delete S.pend[cid];
+      const did=await pushProg(cid,'auto');setBase(cid,sig);delete S.pend[cid];
       if(did)say('اتحدّث برنامج '+nameOf(cid)+' عنده ✓')}
   }catch(e){console.error('auto prog',e)}finally{S.tickBusy=false}}
 setInterval(autoProgTick,5000);
@@ -783,7 +800,7 @@ async function sendProgram(cid,pid){
   const snap=buildSnapshot(p,id=>ex.find(e=>Number(e.id)===Number(id)));
   if(!snap.items.length){say('البرنامج فاضي');return false}
   const {doc,updateDoc}=S.api;await updateDoc(doc(S.db,'trainees',l.tid),{program:snap,name:(clients().find(x=>x.id===cid)||{}).name||'',updatedAt:Date.now()});
-  l.program=snap.name;l.days=Array.isArray(snap.days)?snap.days.length:0;l.exs=exList(snap.items);l.pid=p.id;l.snapSig=canon(snap);S.base[cid]=l.snapSig;rememberProg(cid,p.id);jset(LINK_KEY,S.links);return true;
+  l.program=snap.name;l.days=Array.isArray(snap.days)?snap.days.length:0;l.exs=exList(snap.items);l.pid=p.id;l.snapSig=canon(snap);setBase(cid,l.snapSig);rememberProg(cid,p.id);jset(LINK_KEY,S.links);return true;
 }
 async function pushChal(cid){
   const l=S.links[cid];if(!l)return;
@@ -1237,7 +1254,7 @@ function render(){
     else if(!Object.keys(S.links).length)h+='<p>مفيش روابط محفوظة على الجهاز. سجّل دخول مرة واحدة وإنت أونلاين عشان الروابط تتحفظ وتفتح أوفلاين بعد كده.</p>';
     cl.forEach(x=>{const l=S.links[x.id];h+=`<div class=\"ol-c\"><b>${esc(x.name)}</b>`;
       if(!l)h+='<div class=\"ol-s\">مفيش رابط لسه — محتاج نت لإنشائه.</div>';
-      else h+=`<div class=\"ol-s\">البرنامج الحالي عند المتدرب: ${esc(l.program||'لا يوجد')}</div><div class=\"ol-r\"><button class=\"ol-b\" data-a=\"wa\" data-c=\"${esc(x.id)}\">إرسال الرابط واتساب</button><button class=\"ol-b ol-g\" data-a=\"copy\" data-c=\"${esc(x.id)}\">نسخ الرابط</button></div>`;
+      else h+=`<div class=\"ol-s\">البرنامج الحالي عند المتدرب: ${esc(l.program||'لا يوجد')}</div><div class=\"ol-r\"><button class=\"ol-b\" data-a=\"wa\" data-c=\"${esc(x.id)}\">إرسال الرابط واتساب</button><button class=\"ol-b ol-g\" data-a=\"copy\" data-c=\"${esc(x.id)}\">نسخ الرابط</button><button class=\"ol-b\" data-a=\"chat\" data-c=\"${esc(x.id)}\">💬 شات واتساب</button></div>`;
       h+='</div>'});
   }
   else if(!S.user&&!S.authReady&&!S.authSlow&&!S.busy){h+=`<p class="ol-s">⏳ جاري التحقق من الحساب…</p>`}
@@ -1251,7 +1268,7 @@ function render(){
       if(!l)h+=`<button class="ol-b" data-a="create" data-c="${esc(x.id)}" ${S.busy?'disabled':''}>إنشاء رابط للمتدرب</button>`;
       else{h+=`<div class="ol-s">البرنامج الحالي عند المتدرب: ${esc(l.program||'لا يوجد')}</div>${liveLine(x.id)}
         ${progPicker(x.id,pr)}
-        <div class="ol-r"><button class="ol-b" data-a="wa" data-c="${esc(x.id)}">إرسال الرابط واتساب</button><button class="ol-b ol-g" data-a="copy" data-c="${esc(x.id)}">نسخ الرابط</button><button class="ol-b ol-g" data-a="pull" data-c="${esc(x.id)}" ${S.busy?'disabled':''}>سحب سجلاته</button><button class="ol-b ol-g" data-a="rotate" data-c="${esc(x.id)}" ${S.busy?'disabled':''}>رابط جديد</button></div>`+cmPanel(x.id)}
+        <div class="ol-r"><button class="ol-b" data-a="wa" data-c="${esc(x.id)}">إرسال الرابط واتساب</button><button class="ol-b ol-g" data-a="copy" data-c="${esc(x.id)}">نسخ الرابط</button><button class="ol-b" data-a="chat" data-c="${esc(x.id)}">💬 شات واتساب</button><button class="ol-b ol-g" data-a="pull" data-c="${esc(x.id)}" ${S.busy?'disabled':''}>سحب سجلاته</button><button class="ol-b ol-g" data-a="rotate" data-c="${esc(x.id)}" ${S.busy?'disabled':''}>رابط جديد</button></div>`+cmPanel(x.id)}
       h+='</div>'});
   }
   if(S.busy)h+='<p class="ol-s">لحظة…</p>';
@@ -1266,7 +1283,7 @@ document.addEventListener('click',async e=>{
   if(a==='login'){const em=$('olEm').value.trim(),pw=$('olPw').value;if(!em||!pw)return;return act(()=>Promise.race([(async()=>{await fb();await S.api.signInWithEmailAndPassword(S.auth,em,pw)})(),new Promise((_,j)=>setTimeout(()=>j(new Error('slow')),20000))]),()=>'')}
   if(a==='logout')return act(async()=>{await S.api.signOut(S.auth);S.user=null},()=>'');
   if(a==='create')return act(()=>createLink(cid),()=>'تم إنشاء الرابط');
-  if(a==='send'){const _sel=$('olp_'+cid),_pid=_sel?_sel.value:'';return act(()=>sendProgram(cid,_pid),()=>'تم إرسال البرنامج — هيظهر عند المتدرب فورًا')}
+  if(a==='send'){const _sel=$('olp_'+cid),_pid=_sel?_sel.value:'';return act(()=>sendProgram(cid,_pid),ok=>{if(ok){waBar(cid,'البرنامج');return 'تم إرسال البرنامج — هيظهر عند المتدرب فورًا'}return S.msg})}
   if(a==='live')return act(()=>syncContent(cid,true),r=>(r.prog||r.diet)?('اتحدّث عند المتدرب ✓ '+[r.prog?'البرنامج':'',r.diet?'النظام الغذائي':''].filter(Boolean).join(' + ')):'مفيش حاجة محتاجة تتحدّث');
   if(a==='liveall')return act(syncAllContent,r=>`اتحدّث ${r.np} برنامج و${r.nd} نظام غذائي عند المتدربين ✓`);
   if(a==='liveauto'){LS.setItem(AUTO_KEY,autoOn()?'0':'1');S.msg=autoOn()?'التحديث التلقائي اشتغل ✓':'التحديث التلقائي اتوقف — استخدم زرار تحديث المحتوى';return render()}
@@ -1281,6 +1298,7 @@ document.addEventListener('click',async e=>{
   if(a==='fb_q'){return act(()=>setLogNote(cid,b.dataset.l,String(b.dataset.t||'').slice(0,400)),()=>'اتبعت التشجيع ✓')}
   if(a==='fb_log'){const lid=b.dataset.l,t=((($('oll_'+lid)||{}).value)||'').trim().slice(0,400);return act(()=>setLogNote(cid,lid,t),()=>t?'اتبعت التعليق على الأداء':'اتمسح التعليق على الأداء')}
   if(a==='copy'){try{await navigator.clipboard.writeText(linkFor(cid));say('تم نسخ الرابط')}catch(e){prompt('انسخ الرابط:',linkFor(cid))}}
+  if(a==='chat'){openWa(cid,'');return}
   if(a==='wa'){const c=clients().find(x=>x.id===cid),u=linkFor(cid);const t=`*Coach Shshtawi* 🏋️\nأهلًا ${c?c.name:''} 👋\nده رابط صفحتك الخاصة: ${u}\nافتحه وسجّل تمارينك وقياساتك أول بأول، وبرنامجك هيظهر لك فيه.`;let n=phoneOfClient(cid);if(!n){const v=prompt('رقم واتساب '+(c?c.name:'المتدرب')+' (مثال 01012345678) — هيتحفظ عشان المرة الجاية:','');if(v===null)return;n=normPhone(v);if(n.length<8){say('الرقم غير صحيح');return}savePhone(cid,n)}window.open('https://wa.me/'+n+'?text='+encodeURIComponent(t),'_blank','noopener')}
 });
 async function open(){S.msg=S.msg||'';sheet();render();if(!S.authReady&&!S.authSlow)setTimeout(()=>{if(!S.authReady&&!S.authSlow){S.authSlow=true;render()}},8000);if(cfg()&&baseUrl()&&!S.api&&!isOff()){try{await fb()}catch(e){if(isNet(e)){S.netFail=true;S.msg='مفيش اتصال بالإنترنت — اتحوّلت لوضع الأوفلاين.'}else S.msg='تعذر تحميل Firebase: '+((e&&e.code)||(e&&e.message)||e);render()}}}
@@ -1341,7 +1359,7 @@ const fab=document.createElement('button');fab.id='onlineFab';fab.type='button';
       try{
         if(!S.links[cid])await syncLinks();
         let created=false;if(!S.links[cid]){await createLink(cid);created=true}
-        const ok=await sendProgram(cid,pid);return {ok:!!ok,created,reason:ok?'':'empty'};
+        const ok=await sendProgram(cid,pid);if(ok)waBar(cid,'البرنامج');return {ok:!!ok,created,reason:ok?'':'empty'};
       }catch(e){console.error(e);return {ok:false,reason:isNet(e)?'offline':(e&&e.code==='permission-denied'?'perm':'error')}}
     },
     async getFoodPick(cid){
@@ -1367,6 +1385,7 @@ const fab=document.createElement('button');fab.id='onlineFab';fab.type='button';
         if(!S.links[cid])await syncLinks();
         let created=false;if(!S.links[cid]){await createLink(cid);created=true}
         const {doc,updateDoc}=S.api;await updateDoc(doc(S.db,'trainees',S.links[cid].tid),{nutrition:payload,updatedAt:Date.now()});
+        waBar(cid,'النظام الغذائي');
         return {ok:true,created,reason:''};
       }catch(e){console.error(e);return {ok:false,reason:isNet(e)?'offline':(e&&e.code==='permission-denied'?'perm':'error')}}
     }
@@ -1908,7 +1927,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
    else{changed.forEach(function(n){if(n.nodeValue===n.__eg)n.nodeValue=n.__en});changed.clear()}}});
 })();
 </script>
-<script src="js/app-main.js?v=1"></script><script>document.addEventListener("DOMContentLoaded",()=>{try{renderGoalGuide()}catch(e){}});</script>
+<script src="js/app-main.js?v=2"></script><script>document.addEventListener("DOMContentLoaded",()=>{try{renderGoalGuide()}catch(e){}});</script>
 
 
 <script id="phase1-training-intelligence" src="js/phase1-training-intelligence.js?v=1"></script>
