@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Coach Shshtawi"><link rel="manifest" href="trainee.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="Coach Shshtawi"><meta property="og:title" content="Coach Shshtawi"><meta property="og:description" content="صفحتك الخاصة: برنامجك وتمارينك وتقدمك مع الكابتن"><meta property="og:image" content="https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/"><meta name="twitter:card" content="summary"><meta name="description" content="Coach Shshtawi — صفحة المتدرب"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex,nofollow">
-<script>window.cshAuto=function(){var s=null,u=null;try{s=localStorage.getItem("csh_theme");u=localStorage.getItem("csh_theme_user")}catch(e){}if(u&&s)return s;if(s==="light")return s;return window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"};if(cshAuto()==="light")document.documentElement.dataset.theme="light"</script>
+<script>window.cshAuto=function(){var s=null,u=null;try{s=localStorage.getItem("csh_theme");u=localStorage.getItem("csh_theme_user")}catch(e){}if(u&&s)return s;return "light"};if(cshAuto()==="light")document.documentElement.dataset.theme="light"</script>
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><style id="csh-splash-css">
 #cshSplash{--sb:#070d18;--sg:#e2b04e;--sg2:#f0c97a;--st:#eef2f8;--sm:#93a1b8;position:fixed;inset:0;z-index:100000;background:var(--sb);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:env(safe-area-inset-top) 24px env(safe-area-inset-bottom);opacity:1;visibility:visible;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;direction:rtl;text-align:center;-webkit-tap-highlight-color:transparent}
@@ -455,7 +455,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
 <script type="module">
 import {initializeApp,getApps} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInAnonymously} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,onSnapshot,addDoc,setDoc,updateDoc,deleteDoc,getDoc,getDocFromCache,getDocs,query,where,orderBy,limit} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,onSnapshot,addDoc,setDoc,updateDoc,deleteDoc,getDoc,getDocFromCache,getDocFromServer,getDocs,query,where,orderBy,limit} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2600)}
@@ -523,7 +523,7 @@ function start(){
  }
 	 const go=()=>{if(appStarted)return;appStarted=true;try{localStorage.setItem('csh_ok_'+tid,'1')}catch(_){}if(linkAccessWatch){linkAccessWatch();linkAccessWatch=null}
   onSnapshot(doc(db,'trainees',tid),{includeMetadataChanges:true},s=>{
-   $('sync').textContent=s.metadata.fromCache?'غير متصل — بتشتغل من آخر نسخة':'متصل ✓';$('sync').className='status'+(s.metadata.fromCache?' pend':'');
+   netState(s.metadata.fromCache);
    if(!s.exists()){if(!s.metadata.fromCache)msg('<div class="empty">الرابط ده غير صالح أو اتلغى. كلّم الكابتن.</div>');return}
    T=s.data();try{coachPing()}catch(e){}renderAll()},err=>{if(err&&err.code==='permission-denied'&&!T){try{localStorage.removeItem('csh_ok_'+tid)}catch(_){}msg('<div class="empty"><b>الرابط محتاج تفعيل</b><br>افتح الرابط مرة واحدة والنت شغال وابعت طلب التفعيل للكابتن.<br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 18px;border-radius:10px">إعادة المحاولة</button></div>')}else console.warn('trainee listener',err&&err.code)});
   onSnapshot(query(collection(db,'trainees',tid,'logs'),orderBy('createdAt','desc'),limit(1000)),{includeMetadataChanges:true},s=>{
@@ -584,7 +584,22 @@ function start(){
   }catch(e){console.error(e);if(okLocal&&!appStarted){go();return}const code=String(e&&e.code||'unknown').replace(/[^a-z0-9/_-]/gi,'');if(!navigator.onLine||code==='unavailable'){$('sync').textContent='غير متصل';$('sync').className='status pend';addEventListener('online',()=>location.reload(),{once:true});msg('<div class="empty"><b>مفيش نت، ومفيش نسخة محفوظة لبرنامجك على الجهاز ده</b><br>افتح الرابط مرة واحدة والنت شغال، وبعدها هيفتح من غير نت.<br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 18px;border-radius:10px">إعادة المحاولة</button></div>');return}msg('<div class="empty">تعذر التحقق من الرابط: <code>'+code+'</code>. تأكد من نشر قواعد Firestore المحدثة، ومن اتصال الإنترنت، ثم جرّب تاني.</div>')}
  });
  setInterval(sweepExpiredChatMessages,60000);
- addEventListener('offline',()=>{$('sync').textContent='غير متصل — بتشتغل من آخر نسخة';$('sync').className='status pend'});
+ /* حالة الاتصال: نسخة محفوظة مش معناها إن مفيش نت، فبنتأكد من السيرفر الأول */
+let netTimer=null,netBusy=false,netCached=true;
+function netShow(t,p){$('sync').textContent=t;$('sync').className='status'+(p?' pend':'')}
+function netState(c){netCached=c;if(!c){clearTimeout(netTimer);netShow('متصل ✓',false);return}
+ if(!navigator.onLine){netShow('غير متصل — بتشتغل من آخر نسخة',true);return}
+ netShow('جاري الاتصال…',true);clearTimeout(netTimer);netTimer=setTimeout(netProbe,2500)}
+async function netProbe(){if(netBusy||!netCached||!tid)return;clearTimeout(netTimer);
+ if(!navigator.onLine){netShow('غير متصل — بتشتغل من آخر نسخة',true);return}
+ netBusy=true;let ok=false;
+ try{await Promise.race([getDocFromServer(doc(db,'trainees',tid)),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),10000))]);ok=true}catch(e){}
+ netBusy=false;if(!netCached)return;
+ if(ok){netShow('متصل ✓',false);return}
+ netShow('السيرفر مش بيرد — بتشتغل من آخر نسخة',true);netTimer=setTimeout(netProbe,15000)}
+addEventListener('online',()=>{netCached=true;setTimeout(netProbe,800)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&netCached)netProbe()});
+addEventListener('offline',()=>{netCached=true;$('sync').textContent='غير متصل — بتشتغل من آخر نسخة';$('sync').className='status pend'});
  addEventListener('online',()=>{$('sync').textContent='رجع النت — جاري المزامنة…';$('sync').className='status pend';sweepExpiredChatMessages()});
  window.__savePhoto=(o)=>addDoc(collection(db,'trainees',tid,'photos'),{...o,createdAt:Date.now()}).catch(e=>{console.error(e);toast('تعذر رفع الصورة — حاول تاني')});
   window.__reply=(o)=>addDoc(collection(db,'trainees',tid,'replies'),{...o,createdAt:Date.now()}).catch(e=>{console.error(e);toast('تعذر إرسال الرد — حاول تاني')});
@@ -662,17 +677,20 @@ function subCard(){const i=subInfo();if(!i)return '';const s=i.s,st=subState(i),
 function renewSheet(){const i=subInfo();if(!i)return;
  const pk=(Array.isArray(i.s.pk)?i.s.pk:[]).filter(p=>p&&p.n&&Number(p.m)>0),list=pk.length?pk:[{n:'شهر',m:1},{n:'3 شهور',m:3},{n:'6 شهور',m:6},{n:'سنة',m:12}];
  const base=i.s.end>=today()?i.s.end:today();let sel=Math.max(0,list.findIndex(p=>p.n===i.s.type));if(sel<0)sel=0;let note='';
+  const CODES={CS30:30};let code='',off=0;
+  const cut=v=>Math.round((Number(v)||0)*(100-off)/100),money=v=>v.toLocaleString('en-US')+' ج.م';
  const PY=i.s.pay||{},PM=[];if(PY.ip)PM.push({k:'instapay',t:'إنستا باي',v:PY.ip,ic:'⚡'});if(PY.vc)PM.push({k:'vodafone',t:'فودافون كاش',v:PY.vc,ic:'📱'});if(PY.cash)PM.push({k:'cash',t:'نقدي',v:'',ic:'💵'});let meth=PM.length?PM[0].k:'',ref='';
  const payHtml=()=>{if(!PM.length)return '';return '<div class="b4m" style="margin-top:10px"><b>طريقة الدفع</b></div>'+PM.map(m=>`<div class="b4opt${m.k===meth?' on':''}" data-pm="${m.k}"><span><b>${m.ic} ${m.t}</b>${m.v?`<br><small class="b4m" dir="ltr">${esc(m.v)}</small>`:''}</span>${m.v?`<button type="button" class="b4go" data-cp="${esc(m.v)}">نسخ</button>`:''}</div>`).join('')+(meth==='cash'?'<div class="b4m">هتدفع للكابتن نقدًا، وهو اللي هيأكد التجديد.</div>':'<div class="b4m">حوّل المبلغ على الرقم اللي فوق، وبعدها اكتب رقم العملية أو آخر 4 أرقام من رقم التحويل (اختياري) وابعت الطلب. الاشتراك بيتجدد بعد ما الكابتن يتأكد من التحويل.</div><input class="b4in" id="rnRef" maxlength="40" placeholder="رقم العملية / آخر 4 أرقام (اختياري)" value="'+esc(ref)+'">')};
- const grabF=()=>{note=($('rnNote')||{}).value||note;ref=($('rnRef')||{}).value||ref};
+ const grabF=()=>{code=($('rnCode')||{}).value??code;note=($('rnNote')||{}).value||note;ref=($('rnRef')||{}).value||ref};
  const sh=b4Open('');
- const draw=()=>{const p=list[sel];sh.querySelector('.b4s').innerHTML=`<h3>🔄 تجديد الاشتراك</h3><div class="b4m">ينتهي حاليًا: ${esc(i.s.end)} — اختار المدة وابعت الطلب، والكابتن هيأكد معاك الدفع.</div>`+list.map((q,k)=>`<div class="b4opt${k===sel?' on':''}" data-pk="${k}"><span><b>${esc(q.n)}</b>${q.o?`<br><small class="b4m">${esc(q.o)}</small>`:''}</span><span>${Number(q.p)>0?Number(q.p).toLocaleString('en-US')+' ج.م':''}</span></div>`).join('')+`<div class="b4m" style="margin-top:8px">هينتهي بعد التجديد: <b>${b4AddM(base,Number(p.m))}</b></div>${payHtml()}<input class="b4in" id="rnNote" maxlength="160" placeholder="ملاحظة (اختياري)" value="${esc(note)}"><button type="button" class="btn" id="rnSend">ابعت الطلب للكابتن</button><button type="button" class="btn b4alt" id="rnX">إلغاء</button>`;
-  sh.querySelectorAll('[data-pk]').forEach(o=>o.onclick=()=>{grabF();sel=Number(o.dataset.pk);draw()});
+ const draw=()=>{const p=list[sel];sh.querySelector('.b4s').innerHTML=`<h3>🔄 تجديد الاشتراك</h3><div class="b4m">ينتهي حاليًا: ${esc(i.s.end)} — اختار المدة وابعت الطلب، والكابتن هيأكد معاك الدفع.</div>`+list.map((q,k)=>`<div class="b4opt${k===sel?' on':''}" data-pk="${k}"><span><b>${esc(q.n)}</b>${q.o?`<br><small class="b4m">${esc(q.o)}</small>`:''}</span><span>${Number(q.p)>0?(off?`<s class="b4m">${money(Number(q.p))}</s> <b>${money(cut(q.p))}</b>`:money(Number(q.p))):''}</span></div>`).join('')+`<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input class="b4in" id="rnCode" maxlength="12" dir="ltr" placeholder="كود الخصم" value="${esc(code)}" style="flex:1;margin:0;min-width:0"><button type="button" class="b4go" id="rnApply">تطبيق</button></div>${off?`<div class="b4m">✅ اتفعّل خصم ${off}%</div>`:''}<div class="b4m" style="margin-top:8px">هينتهي بعد التجديد: <b>${b4AddM(base,Number(p.m))}</b></div>${payHtml()}<input class="b4in" id="rnNote" maxlength="160" placeholder="ملاحظة (اختياري)" value="${esc(note)}"><button type="button" class="btn" id="rnSend">ابعت الطلب للكابتن</button><button type="button" class="btn b4alt" id="rnX">إلغاء</button>`;
+  $('rnApply').onclick=()=>{grabF();const k=code.trim().toUpperCase();off=CODES[k]||0;toast(off?'اتفعّل خصم '+off+'% ✓':'الكود مش صحيح');draw()};
+   sh.querySelectorAll('[data-pk]').forEach(o=>o.onclick=()=>{grabF();sel=Number(o.dataset.pk);draw()});
   sh.querySelectorAll('[data-pm]').forEach(o=>o.onclick=()=>{grabF();meth=o.dataset.pm;draw()});
   sh.querySelectorAll('[data-cp]').forEach(b=>b.onclick=e=>{e.stopPropagation();const v=b.dataset.cp;const ok=()=>toast('اتنسخ ✓');try{navigator.clipboard.writeText(v).then(ok,()=>{})}catch(_){const a=document.createElement('textarea');a.value=v;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(__){}a.remove()}});
   $('rnX').onclick=b4Close;
   $('rnSend').onclick=()=>{if(typeof window.__save!=='function'){toast('مش متصل دلوقتي — جرّب تاني');return}
-   const q=list[sel],nt=String(($('rnNote')||{}).value||'').trim().slice(0,160),rec={kind:'renew',date:today(),months:Number(q.m),pkg:String(q.n).slice(0,40),price:Number(q.p)||0,end:i.s.end};if(nt)rec.note=nt;if(meth){rec.method=meth;const rf=String(($('rnRef')||{}).value||ref||'').trim().slice(0,40);if(rf&&meth!=='cash')rec.ref=rf}
+   const q=list[sel],nt=String(($('rnNote')||{}).value||'').trim().slice(0,160),rec={kind:'renew',date:today(),months:Number(q.m),pkg:String(q.n).slice(0,40),price:cut(q.p),end:i.s.end};const full=[off?('كود خصم CS30 ('+off+'%)'):'',nt].filter(Boolean).join(' — ').slice(0,160);if(full)rec.note=full;if(meth){rec.method=meth;const rf=String(($('rnRef')||{}).value||ref||'').trim().slice(0,40);if(rf&&meth!=='cash')rec.ref=rf}
    window.__save(rec,()=>{try{localStorage.removeItem(RNK())}catch(e){}renderProg();renderHabits()});
    b4Set(RNK(),{at:Date.now(),end:i.s.end});b4Close();toast('اتبعت طلب التجديد للكابتن ✓');renderProg();renderHabits()}};
  draw()}
