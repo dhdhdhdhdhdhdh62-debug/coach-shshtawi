@@ -239,6 +239,41 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
     window.addEventListener('csh:push-ready',registerToken); if(window.CSHPush&&CSHPush.getToken())registerToken();
   }
   window.CSHFeatures={open,sendMessage,registerToken};
+  /* ===== تنظيف هيدر المتدرب: زرار البدء كبير + باقي الأدوات في شبكة مرتبة بأسماء ===== */
+  function tidyHeader(){
+    if(!traineeMode) return;
+    var S='html:root:root body header #cshTopActions';
+    var T=[S+' #ciFab',S+' #cshAiFab',S+' #cshSocialBtn',S+' #cshFeaturesBtn',S+' .csh-followup-icon',S+' #cshAudioToggle',S+' #cshSafetyToggle',S+' #lng',S+' #thm',S+' #inst:not(.hidden)'];
+    var css=
+    'html:root:root body header{grid-template-areas:"logo main clock" "tools tools tools" "stat stat stat"!important}'+
+    'html:root:root body header .hrow .hbtns:empty{display:none!important}'+
+    'html:root:root body header .hrow .hbtns:not(:empty){grid-area:auto!important;grid-column:1/-1!important;justify-self:end!important}'+
+    S+'{grid-area:tools!important;justify-self:stretch!important;width:100%!important;max-width:none!important;min-width:0!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;margin:0!important;padding:0!important;overflow:visible!important}'+
+    S+' #goFab{grid-column:1/-1!important;order:-1!important;position:relative!important;inset:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;width:100%!important;height:54px!important;margin:0!important;padding:0 16px!important;border-radius:18px!important;font:800 18px Cairo,system-ui,sans-serif!important;box-shadow:0 6px 16px rgba(0,0,0,.28)!important}'+
+    S+' #cshAudioTools,'+S+' #cshSafetyTools{position:relative!important;display:block!important;width:100%!important;min-width:0!important;margin:0!important}'+
+    T.join(',')+'{position:relative!important;inset:auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;height:58px!important;min-height:58px!important;margin:0!important;padding:4px 2px!important;border-radius:16px!important;border:1px solid rgba(226,176,78,.4)!important;background:rgba(255,255,255,.1)!important;color:#f6e7cf!important;font-size:22px!important;line-height:1!important;box-shadow:none!important;opacity:1!important;transform:none!important;white-space:nowrap!important;cursor:pointer}'+
+    T.join('::after,')+'::after{content:attr(data-lbl);font:700 11px/1.1 Cairo,system-ui,sans-serif;color:#ecd7b3;max-width:100%;overflow:hidden;text-overflow:ellipsis}'+
+    S+' #lng,'+S+' #thm{font-size:16px!important}'+
+    S+' #inst:not(.hidden){font-size:0!important}'+
+    S+' #inst:not(.hidden)::before{content:"📲"!important;font-size:22px!important;line-height:1!important}'+
+    S+' #ciFab[hidden]{display:none!important}'+
+    S+' #ciFab{order:1}'+S+' #cshFeaturesBtn,'+S+' .csh-followup-icon{order:2}'+S+' #cshAiFab{order:3}'+S+' #cshSocialBtn{order:4}'+
+    S+' #cshAudioTools{order:5}'+S+' #cshSafetyTools{order:6}'+S+' #lng{order:7}'+S+' #thm{order:8}'+S+' #inst{order:9}'+
+    'html:root body #uiTop .qk{display:none!important}';
+    var st=document.getElementById('csh-header-clean-v1');
+    if(!st){st=document.createElement('style');st.id='csh-header-clean-v1';st.textContent=css;document.body.appendChild(st)}
+    var LB={ciFab:'تقييم اليوم',cshAiFab:'المساعد',cshSocialBtn:'الترتيب',cshFeaturesBtn:'الشات',cshSafetyToggle:'الحماية',cshAudioToggle:'الصوت',lng:'اللغة',thm:'الوضع',inst:'تثبيت'};
+    function fix(){
+      var d=document.getElementById('cshTopActions'); if(!d) return;
+      ['lng','thm','inst'].forEach(function(id){var b=document.getElementById(id);if(b&&b.parentNode!==d)d.appendChild(b)});
+      Object.keys(LB).forEach(function(id){var b=document.getElementById(id);if(b&&b.getAttribute('data-lbl')!==LB[id])b.setAttribute('data-lbl',LB[id])});
+    }
+    fix();
+    var pend=false;
+    new MutationObserver(function(){if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;fix()})}).observe(document.body,{childList:true,subtree:true});
+    [400,1500,4000].forEach(function(t){setTimeout(fix,t)});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tidyHeader);else tidyHeader();
   runChatCleanup();
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
 })();
