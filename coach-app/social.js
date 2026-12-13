@@ -139,7 +139,7 @@
 #cshSocialSheet .sc{font-weight:800;color:#e2b04e}
 :root[data-theme="light"] #cshSocialSheet .sc{color:#a35d12}
 #cshSocialSheet .x{float:left;background:none;border:0;color:inherit;font-size:22px;cursor:pointer}
-#cshSocialSheet .err{color:#ff8a7a;font-size:13px;margin:6px 0}
+#cshSocialSheet .err{color:#ff8a7a;font-size:13px;margin:6px 0} html[data-theme=light] #cshSocialSheet .err{color:#b3261e}
 #cshSocialSheet select{box-sizing:border-box;padding:8px;border-radius:10px;border:1px solid rgba(226,176,78,.5);background:rgba(255,255,255,.08);color:inherit;font:13px Cairo,system-ui,sans-serif;margin:4px 0;width:100%}
 #cshSocialSheet .rf{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 6px 8px}
 #cshSocialSheet .rf .nm{flex:1;min-width:90px}
