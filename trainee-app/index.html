@@ -454,8 +454,8 @@ setTimeout(out,4000);el.addEventListener('click',out);
 /* تحميل بطيء ≠ فشل: مراحل بدل رسالة خطأ فجأة بعد 12 ثانية. أول ما التطبيق يشتغل (window.__cshStarted) كل ده بيبطل لوحده. */
 function sy(t,p){var s=document.getElementById('sync');if(s){s.textContent=t;s.className='status'+(p?' pend':'')}}
 function stuck(){var m=document.getElementById('msg');return !window.__cshStarted&&m&&!m.classList.contains('hidden')&&!!m.querySelector('.sk,#slowHint,.empty.err')}
-setTimeout(function(){if(!stuck())return;sy('بنعيد المحاولة…',true);var m=document.getElementById('msg');if(m&&!document.getElementById('slowHint')){var h=document.createElement('div');h.id='slowHint';h.className='empty';h.textContent='النت بطيء شوية… الصفحة بتتحمّل لوحدها، استنى ثواني.';m.insertBefore(h,m.firstChild)}},7000);
-setTimeout(function(){if(!stuck())return;var m=document.getElementById('msg');var h=document.getElementById('slowHint');if(h)h.textContent='التحميل اتأخر شوية. هنحتفظ بجلسة الدخول ومش هنعمل Refresh تلقائي.';if(!document.getElementById('cshManualRetry')){var b=document.createElement('button');b.className='btn';b.id='cshManualRetry';b.type='button';b.textContent='إعادة المحاولة يدويًا';b.onclick=function(){b.disabled=true;b.textContent='جاري إعادة المحاولة…';location.reload()};m.appendChild(b)}sy('الاتصال متأخر — مستنيين رد السيرفر',true)},32000);
+setTimeout(function(){if(!stuck())return;sy('بنعيد المحاولة…',true);var m=document.getElementById('msg');if(m&&!document.getElementById('slowHint')){var h=document.createElement('div');h.id='slowHint';h.className='empty';h.textContent='جاري التحقق من جلسة المتدرب والبيانات…';m.insertBefore(h,m.firstChild)}},7000);
+setTimeout(function(){if(!stuck())return;var m=document.getElementById('msg');var h=document.getElementById('slowHint');if(h)h.textContent='التحقق لسه مستني رد خدمة تسجيل الدخول أو قاعدة البيانات. مش هنعتبر ده بطء في الإنترنت ومش هنعمل Refresh تلقائي.';if(!document.getElementById('cshManualRetry')){var b=document.createElement('button');b.className='btn';b.id='cshManualRetry';b.type='button';b.textContent='إعادة المحاولة يدويًا';b.onclick=function(){b.disabled=true;b.textContent='جاري إعادة المحاولة…';location.reload()};m.appendChild(b)}sy('الاتصال متأخر — مستنيين رد السيرفر',true)},32000);
 addEventListener('online',function(){if(stuck()){sy('رجع الإنترنت — جاري استكمال الاتصال',true);var h=document.getElementById('slowHint');if(h)h.textContent='رجع الإنترنت. جاري استكمال الاتصال؛ مش محتاجين نعيد تحميل الصفحة تلقائيًا.'}});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&stuck()&&navigator.onLine!==false)sy('جاري استكمال التحميل…',true)});
 window.__cshT0=Date.now();
@@ -466,6 +466,7 @@ window.__cshT0=Date.now();
 import {initializeApp,getApps} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInAnonymously,setPersistence,browserLocalPersistence} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,onSnapshot,addDoc,setDoc,updateDoc,deleteDoc,getDoc,getDocFromCache,getDocFromServer,getDocs,query,where,orderBy,limit,startAfter} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+const waitFor=(promise,ms,label)=>Promise.race([Promise.resolve(promise),new Promise((_,reject)=>setTimeout(()=>reject(new Error(label)),ms))]);
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2600)}
@@ -578,11 +579,11 @@ function start(){
     if(T){renderProg();renderHist()}},e=>console.error(e));
   setTimeout(sweepExpiredChatMessages,8000);
  };
- (async()=>{try{await setPersistence(auth,browserLocalPersistence)}catch(persistenceError){console.warn('Firebase local persistence',persistenceError)}await auth.authStateReady();
+ (async()=>{try{await waitFor(setPersistence(auth,browserLocalPersistence),4000,'persistence-timeout')}catch(persistenceError){console.warn('Firebase local persistence delayed',persistenceError)}try{await waitFor(auth.authStateReady(),5000,'auth-ready-timeout')}catch(authReadyError){console.warn('Firebase auth initialization delayed',authReadyError)}
   /* أوفلاين-أولًا: لو بيانات المتدرب متخزّنة على الجهاز (أو الجهاز اتفعّل قبل كده) افتح فورًا من غير أي انتظار للنت، وأونلاين أو أوفلاين نفس الحكاية. */
   let okLocal=false,cached=false;try{okLocal=localStorage.getItem('csh_ok_'+tid)==='1'}catch(_){}
   /* لو الجهاز سبق تفعيله، ما نعملش قراءة كاش إضافية قبل فتح الواجهة. */
-  if(!okLocal){try{const cs=await getDocFromCache(doc(db,'trainees',tid));cached=cs.exists()}catch(_){}}
+  if(!okLocal){try{const cs=await waitFor(getDocFromCache(doc(db,'trainees',tid)),1800,'cache-read-timeout');cached=cs.exists()}catch(_){}}
   if(okLocal||cached){
    if(!auth.currentUser&&navigator.onLine){
     try{await Promise.race([signInAnonymously(auth),new Promise((_,reject)=>setTimeout(()=>reject(new Error('auth-timeout')),7000))])}
@@ -593,12 +594,12 @@ function start(){
    return;
   }
   try {
-   if(!auth.currentUser) await signInAnonymously(auth);
+   if(!auth.currentUser) await waitFor(signInAnonymously(auth),8000,'auth-signin-timeout');
    const uid=auth.currentUser.uid;
    const memberRef=doc(db,'trainees',tid,'members',uid);
    const linkRef=doc(db,'trainees',tid,'linkAccess','status');
-   const linkP=getDoc(linkRef);linkP.catch(()=>{});
-   const memP=getDoc(memberRef);memP.catch(()=>{});
+   const linkP=waitFor(getDoc(linkRef),9000,'link-check-timeout');linkP.catch(()=>{});
+   const memP=waitFor(getDoc(memberRef),9000,'member-check-timeout');memP.catch(()=>{});
    /* بالتوازي: أول ما العضوية أو تفعيل الرابط يرد «أيوه» نفتح فورًا بدل ما نستنى الأول وبعدين التاني */
    const yes=await new Promise(res=>{let n=2;const one=v=>{if(v)res(true);else if(--n===0)res(false)};
     memP.then(m=>one(m.exists()),()=>one(false));
@@ -612,7 +613,7 @@ function start(){
    const requestRef=doc(db,'accessRequests',requestId);
    const sentKey='csh_req_'+requestId;
    let alreadySent=false;
-   try{alreadySent=(await getDoc(requestRef)).exists()}catch(pe){try{alreadySent=localStorage.getItem(sentKey)==='1'}catch(_){}}
+   try{alreadySent=(await waitFor(getDoc(requestRef),5000,'request-check-timeout')).exists()}catch(pe){try{alreadySent=localStorage.getItem(sentKey)==='1'}catch(_){}}
    if(alreadySent){
     msg('<div class="empty"><b>طلبك وصل للكابتن وقيد المراجعة</b><br>سيب الصفحة مفتوحة؛ بعد ما الكابتن يوافق على الرابط، هيفتح تلقائيًا على أي جهاز يفتحه.<br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 18px;border-radius:10px">تحقق من الموافقة</button></div>');return
    }
@@ -630,7 +631,7 @@ function start(){
      msg('<div class="empty"><b>ماقدرناش نبعت الطلب</b><br>تأكد من الإنترنت، ولو استمرت المشكلة ابعت للكابتن رمز الخطأ ده: <code>'+code+'</code><br><small>لو ظهر permission-denied، لازم نشر قواعد Firestore المحدثة مع الملفات.</small><br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 18px;border-radius:10px">إعادة المحاولة</button></div>');
     }
    });
-  }catch(e){console.error(e);const code=String(e&&e.code||'unknown').replace(/[^a-z0-9/_-]/gi,'');if(okLocal&&!appStarted&&(cached||!navigator.onLine)){go();return}if(!navigator.onLine||code==='unavailable'||code==='deadline-exceeded'||code==='cancelled'){$('sync').textContent='السيرفر غير متاح — بياناتك محفوظة';$('sync').className='status pend';msg('<div class="empty"><b>السيرفر متأخر في الرد</b><br>مش هنمسح تفعيلك أو نعيد تحميل الصفحة تلقائيًا. جرّب تاني لما الاتصال يستقر.<br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 18px;border-radius:10px">إعادة المحاولة يدويًا</button></div>');return}msg('<div class="empty">تعذر التحقق من الرابط: <code>'+code+'</code>. تأكد من نشر قواعد Firestore المحدثة، ومن اتصال الإنترنت، ثم جرّب تاني.</div>')}
+  }catch(e){console.error(e);const code=String(e&&e.code||'unknown').replace(/[^a-z0-9/_-]/gi,'');const reason=String(e&&e.message||'');if(okLocal&&!appStarted&&(cached||!navigator.onLine)){go();return}if(/timeout/i.test(reason)){$('sync').textContent='تأخر رد خدمة تسجيل الدخول أو التحقق';$('sync').className='status pend';msg('<div class="empty"><b>خدمة تسجيل الدخول أو التحقق لم ترد في الوقت المحدد</b><br>ده مش قياس لسرعة الإنترنت. تم إيقاف الانتظار بدل ما الصفحة تفضل معلّقة. جرّب إعادة المحاولة، ولو تكررت هنحدد الخدمة المتأخرة من سجل الأخطاء.<br><button type="button" onclick="location.reload()" style="margin-top:10px;padding:10px 18px;border-radius:10px">إعادة المحاولة</button></div>');return}if(!navigator.onLine||code==='unavailable'||code==='deadline-exceeded'||code==='cancelled'){$('sync').textContent='الخدمة غير متاحة مؤقتًا — بياناتك محفوظة';$('sync').className='status pend';msg('<div class="empty"><b>الخدمة لم ترد حاليًا</b><br>مش هنمسح تفعيلك أو نعيد تحميل الصفحة تلقائيًا. جرّب تاني لما الخدمة تستجيب.<br><button type="button" onclick="location.reload()" style="margin-top:10px;padding:10px 18px;border-radius:10px">إعادة المحاولة يدويًا</button></div>');return}msg('<div class="empty">تعذر التحقق من الرابط: <code>'+code+'</code>. تأكد من نشر قواعد Firestore المحدثة، ومن اتصال الإنترنت، ثم جرّب تاني.</div>')}
  })();
  setInterval(sweepExpiredChatMessages,60000);
  /* حالة الاتصال: نسخة محفوظة مش معناها إن مفيش نت، فبنتأكد من السيرفر الأول */
