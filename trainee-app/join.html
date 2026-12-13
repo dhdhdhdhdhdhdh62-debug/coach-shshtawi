@@ -78,6 +78,8 @@ button.go:disabled{opacity:.6}
 </div>
 
 <div class="card"><h2>🍽 الأكل</h2>
+<label>إيه الأكل المتاح عندك؟ <small>(علّم عليه عشان الكابتن يعمل نظامك منه)</small></label>
+<div id="avail"></div>
 <label for="foodLikes">بتحب تاكل إيه؟</label><textarea id="foodLikes" maxlength="500" placeholder="مثلًا: فراخ، رز، بيض، فول..."></textarea>
 <label for="foodDislikes">مبتحبش أو مبتاكلش إيه؟</label><textarea id="foodDislikes" maxlength="500"></textarea>
 <label for="allergies">عندك حساسية من أكل؟ <small>(اختياري)</small></label><input id="allergies" maxlength="300">
@@ -95,6 +97,7 @@ button.go:disabled{opacity:.6}
 <div id="done" class="card done" style="display:none"><b>✅</b><h2 id="doneT">وصلت بياناتك للكابتن</h2><p id="doneP" style="color:var(--mut);margin:0">هيتواصل معاك على الواتساب قريبًا.</p>
 <button class="go" id="again" type="button" style="margin-top:14px;background:transparent;color:var(--gold);border:1px solid var(--gold)">تعديل بياناتي</button></div>
 
+<script src="foods.js"></script>
 <script src="firebase-config.js"></script>
 <script type="module">
 const FB='https://www.gstatic.com/firebasejs/10.12.2/',$=id=>document.getElementById(id);
@@ -102,6 +105,11 @@ const DAYS=['السبت','الأحد','الإثنين','الثلاثاء','ال�
 const LIKES=['حديد','كارديو','جري','كروس فيت','يوجا / مرونة','كمال أجسام','سباحة','كرة','تمارين بوزن الجسم'];
 $('trainDays').innerHTML=DAYS.map(d=>`<label><input type="checkbox" value="${d}"><span>${d}</span></label>`).join('');
 $('likes').innerHTML=LIKES.map(d=>`<label><input type="checkbox" value="${d}"><span>${d}</span></label>`).join('');
+const catNames=typeof FOOD_CATS!=='undefined'?FOOD_CATS.filter(c=>c!=='مكملات'&&c!=='حلويات ومشروبات'):[];
+$('avail').innerHTML=catNames.map((c,i)=>`<details${i<1?' open':''}><summary style="cursor:pointer;font-weight:700;padding:6px 0">${c}</summary><div class="chips" style="padding-bottom:8px">${FOODS.filter(f=>f.cat===c).map(f=>`<label><input type="checkbox" value="${f.name}"><span>${f.name}</span></label>`).join('')}</div></details>`).join('');
+/* بتتحفظ جوه خانة "بتحب تاكل" (حدها ٥٠٠ حرف) */
+$('avail').addEventListener('change',e=>{if(foodText().length>500){e.target.checked=false;say('اخترت أصناف كتير — اكتفي بالأساسي')}});
+function foodText(){const a=checked('#avail'),t=val('foodLikes');return a.length?'المتاح: '+a.join('، ')+(t?' | '+t:''):t}
 const ref=(new URLSearchParams(location.search).get('ref')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,20);
 if(ref)$('refc').value=ref.toUpperCase();
 const AR='٠١٢٣٤٥٦٧٨٩';const dig=s=>String(s||'').replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[^\d+]/g,'');
@@ -121,6 +129,8 @@ async function boot(){
 function setChecks(sel,str){const set=new Set(String(str||'').split('،').map(x=>x.trim()));document.querySelectorAll(sel+' input').forEach(i=>{i.checked=set.has(i.value)})}
 function fill(d){
   ['name','phone','age','height','weight','goal','plan','level','place','injuries','foodLikes','foodDislikes','allergies','notes'].forEach(k=>{if(d[k]!=null&&$(k))$(k).value=d[k]});
+  const fm=String(d.foodLikes||'').match(/^المتاح: ([^|]*)(?:\| )?([\s\S]*)$/);
+  if(fm){setChecks('#avail',fm[1]);$('foodLikes').value=fm[2]}
   if(d.mealsPerDay)$('meals').value=d.mealsPerDay;
   if(d.ref&&!$('refc').value)$('refc').value=String(d.ref).toUpperCase();
   if(d.daysPerWeek){const r=document.querySelector('input[name=dpw][value="'+d.daysPerWeek+'"]');if(r)r.checked=true}
@@ -145,7 +155,7 @@ $('f').addEventListener('submit',async e=>{
   const likes=checked('#likes'),lt=val('likesTxt');if(lt)likes.push(lt);
   const dpw=(document.querySelector('input[name=dpw]:checked')||{}).value||'';
   const now=Date.now();
-  const data={name,phone,age:val('age'),height:val('height'),weight:val('weight'),goal:val('goal'),plan:val('plan'),daysPerWeek:dpw,trainDays:checked('#trainDays').join('، '),place:val('place'),level:val('level'),likesTrain:likes.join('، ').slice(0,300),foodLikes:val('foodLikes'),foodDislikes:val('foodDislikes'),allergies:val('allergies'),injuries:val('injuries'),mealsPerDay:val('meals'),notes:val('notes'),status:'new',createdAt:(old&&old.createdAt)||now,updatedAt:now};
+  const data={name,phone,age:val('age'),height:val('height'),weight:val('weight'),goal:val('goal'),plan:val('plan'),daysPerWeek:dpw,trainDays:checked('#trainDays').join('، '),place:val('place'),level:val('level'),likesTrain:likes.join('، ').slice(0,300),foodLikes:foodText().slice(0,500),foodDislikes:val('foodDislikes'),allergies:val('allergies'),injuries:val('injuries'),mealsPerDay:val('meals'),notes:val('notes'),status:'new',createdAt:(old&&old.createdAt)||now,updatedAt:now};
   const refv=val('refc').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);
   if(refv)data.ref=refv;
   const b=$('go');b.disabled=true;b.textContent='جاري الإرسال…';

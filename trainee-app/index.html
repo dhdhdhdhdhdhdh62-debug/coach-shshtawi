@@ -1506,7 +1506,9 @@ function applySub(N){if(!N||!Array.isArray(N.meals))return N;const s=subGet();if
   return ch?Object.assign({},m,{items,total:t}):m})})}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sub]');if(!b)return;const p=b.dataset.sub.split('-'),s=subGet();
  if(p[2]==='x')delete s[p[0]+'-'+p[1]];else s[p[0]+'-'+p[1]]=Number(p[2]);try{localStorage.setItem(SUBK(),JSON.stringify(s))}catch(x){}renderFood();habRender()});
-function nutView(){return applySub(nutBase())}
+function nutView(){const N=applySub(nutBase());return window.CSH_X?window.CSH_X.adjust(N):N}
+/* واجهة صغيرة لملف extras.js */
+window.__XA={get T(){return T},get tid(){return tid},today,esc,fN:v=>fN(v),toast,b4Open,b4Close,xItems,xStore,render:()=>renderFood()};
 function nutBase(){const C=T&&T.nutrition;const N=(C&&Array.isArray(C.meals)&&C.meals.length)?C:selfPlan();if(!N)return N;const R=N.rest;if(dayType()==='rest'&&R&&Array.isArray(R.meals)&&R.meals.length)return Object.assign({},N,{meals:R.meals,target:R.target||N.target});const L=weekList(N);if(L.length>1)return Object.assign({},N,{meals:L[weekIdx()]});return N}
 function dayVarCard(){const n=weekList(T&&T.nutrition).length;if(n<2||dayType()==='rest')return '';const i=weekIdx();return `<section class="ex"><div class="dtg">${['يوم أ','يوم ب','يوم ج'].slice(0,n).map((t,k)=>`<button type="button" class="tick${k===i?' on':''}" data-wk="${k}">${t}</button>`).join('')}</div></section>`}
 function dtCard(){const R=T&&T.nutrition&&T.nutrition.rest;if(!R||!Array.isArray(R.meals)||!R.meals.length)return '';const d=dayType();return `<section class="ex"><div class="dtg"><button type="button" class="tick${d==='train'?' on':''}" data-xdt="train">🏋️ يوم تمرين</button><button type="button" class="tick${d==='rest'?' on':''}" data-xdt="rest">😴 يوم راحة</button></div></section>`}
@@ -1721,7 +1723,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')xClose()});
 const pickKey=()=>'csh_pick_'+tid;
 function pickLoad(){try{const o=JSON.parse(localStorage.getItem(pickKey())||'{}')||{};return {like:Array.isArray(o.like)?o.like:[],no:Array.isArray(o.no)?o.no:[],at:o.at||0}}catch(e){return {like:[],no:[],at:0}}}
 function pickStore(o){try{localStorage.setItem(pickKey(),JSON.stringify(o))}catch(e){}}
-function pickCard(){if(typeof FOODS==='undefined')return '';const o=pickLoad();return `<section class="ex"><h3>🍽️ اختار أكلك</h3><div class="hmut">علّم الأكل اللي بتحبه واللي ما بتاكلوش، والكابتن يظبط لك الموازين.${o.at?'<br>آخر مرة بعت: '+esc(new Date(o.at).toLocaleDateString('ar-EG')):''}</div><button type="button" class="btn" data-pickopen="1">${o.at?'عدّل وابعت تاني':'اختار وابعت للكابتن'}</button></section>`}
+function pickCard(){if(typeof FOODS==='undefined')return '';const o=pickLoad();if(o.at&&Date.now()-o.at<7*864e5)return '';return `<section class="ex"><h3>🍽️ اختار أكلك</h3><div class="hmut">علّم الأكل اللي بتحبه واللي ما بتاكلوش، والكابتن يظبط لك الموازين.${o.at?'<br>آخر مرة بعت: '+esc(new Date(o.at).toLocaleDateString('ar-EG')):''}</div><button type="button" class="btn" data-pickopen="1">${o.at?'عدّل وابعت تاني':'اختار وابعت للكابتن'}</button></section>`}
 function pickSheet(){
  const o=pickLoad(),sh=b4Open('');
  sh.querySelector('.b4s').innerHTML=`<style>#pkList .tick{min-width:42px}#pkList .tick.on[data-pl]{background:#2e7d4f;border-color:#2e7d4f;color:#fff}#pkList .tick.on[data-pn]{background:#c0392b;border-color:#c0392b}</style><h3>🍽️ عاوز تاكل إيه؟</h3><div class="b4m">✓ = بحبه • 🚫 = ما باكلوش أو عندي حساسية</div><input id="pkQ" type="search" placeholder="ابحث عن صنف…" autocomplete="off" style="width:100%"><div id="pkList" style="max-height:45vh;overflow-y:auto"></div><div class="b4m" id="pkN"></div><button type="button" class="btn" id="pkSend">ابعت للكابتن</button><button type="button" class="btn b4alt" id="pkX">إغلاق</button>`;
@@ -1786,7 +1788,7 @@ setTimeout(autoMl,12000);document.addEventListener('visibilitychange',()=>{if(!d
 function renderFood(){
  const el=$('food');if(!el)return;const N=nutView();
  const open=[...el.querySelectorAll('details[open]')].map(d=>d.dataset.d);
- if(!N||!Array.isArray(N.meals)||!N.meals.length){el.innerHTML=(typeof CSH_PLANS!=='undefined'?planPicker():'<div class="empty">الكابتن لسه ماحطش لك نظام غذائي.<br>أول ما يبعته هيظهر هنا.</div>')+pickCard()+xCard();habRender();return}
+ if(!N||!Array.isArray(N.meals)||!N.meals.length){el.innerHTML=(typeof CSH_PLANS!=='undefined'?planPicker():'<div class="empty">الكابتن لسه ماحطش لك نظام غذائي.<br>أول ما يبعته هيظهر هنا.</div>')+pickCard()+xCard();window.CSH_X&&window.CSH_X.paint(el,N);habRender();return}
  const tk=foodTicks(),n=N.meals.length;let done=0,ek=0;
  N.meals.forEach((m,i)=>{if(tk[i]){done++;ek+=Number(m.total&&m.total.k)||0}});
  const tg=N.target;ek+=Math.round(xTotals().kcal);let h=selfBar(N)+dtCard()+dayVarCard();
@@ -1795,7 +1797,7 @@ function renderFood(){
  h+=fillCard(N);h+=adhCard();h+=N.meals.map((m,i)=>{const t=m.total||{};return `<section class="ex meal${tk[i]?' ate':''}"><div class="mh"><div><h3>${esc(m.name)}</h3><small>${fN(t.k)} سعر • بروتين ${fN(t.p)} • كارب ${fN(t.c)} • دهون ${fN(t.f)}</small></div><button type="button" class="tick${tk[i]?' on':''}" data-meal="${i}" aria-pressed="${tk[i]?'true':'false'}">${tk[i]?'✓ أكلتها':'أكلتها'}</button></div>`+
   (m.items||[]).map((it,j)=>`<div class="mi"><div class="mn"><b>${esc(it.n)}</b><span>${fq(it)}</span></div>${it.sel!=null?`<div class="ma">بدل ${esc(it.was)} <button type="button" class="tick" data-sub="${i}-${j}-x">رجّع الأصلي</button></div>`:''}${it.alts&&it.alts.length?`<details data-d="${i}-${j}"><summary>بدائل (${it.alts.length})</summary>${it.alts.map((a,k)=>`<div class="ma">أو <b>${esc(a.n)}</b> — ${fq(a)} <small>• ${fN(a.k)} سعر</small> ${it.sel===k?'✓':`<button type="button" class="tick" data-sub="${i}-${j}-${k}">أكلت ده</button>`}</div>`).join('')}</details>`:''}</div>`).join('')+`</section>`}).join('');
  h+=pickCard();h+=xCard();h+=shopBtn();h+=`<button type="button" class="btn" data-fsave="1">سجّل التزامي النهارده</button><p class="nnote">القيم تقديرية. لو عندك مرض مزمن أو حمل راجع دكتور قبل ما تطبّق النظام.${N.sentAt?'<br>آخر تحديث من الكابتن: '+esc(new Date(N.sentAt).toLocaleDateString('ar-EG'))+'':''}</p>`;
- el.innerHTML=h;
+ el.innerHTML=h;window.CSH_X&&window.CSH_X.paint(el,N);
  el.querySelectorAll('details[data-d]').forEach(d=>{if(open.includes(d.dataset.d))d.open=true});habRender();try{checkProt(N,tk)}catch(e){console.error(e)}}
 document.addEventListener('click',e=>{
  const b=e.target.closest&&e.target.closest('[data-meal],[data-fsave]');if(!b)return;
@@ -2640,6 +2642,7 @@ header.top-v3 #cshTopActions{order:6!important;margin:0 0 0 8px!important}
 </script>
 
 <script src="ai-coach.js"></script>
+<script src="extras.js?v=1"></script>
 <style id="csh-trainee-header-v2">
 /* هيدر المتدرب: شريط رفيع ثابت زي شريط المدرب، و«أهلًا» بحجم صغير */
 html body header{position:sticky;top:0;z-index:30;max-width:none!important;margin:0!important;padding:env(safe-area-inset-top) 0 0!important;background:rgba(7,13,24,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid #1d2a40}
