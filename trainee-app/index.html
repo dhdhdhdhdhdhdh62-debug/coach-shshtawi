@@ -502,7 +502,18 @@ showInst();
 let lastLogId='';
 const autoRest=()=>{try{return localStorage.getItem('csh_autorest')!=='0'}catch(e){return true}};
 
-let tid=(location.hash||'').slice(1).trim(); if(!/^[a-z0-9]{16,40}$/.test(tid)){try{tid=(standalone?localStorage.getItem('csh_trainee_app_tid'):'')||localStorage.getItem('csh_tid')||''}catch(e){tid=''}} else{try{localStorage.setItem('csh_tid',tid);if(standalone)localStorage.setItem('csh_trainee_app_tid',tid)}catch(e){}} const CFG=window.FIREBASE_CONFIG;
+const _tidOk=v=>/^[a-z0-9]{16,40}$/.test(v||'');
+const _ckGet=()=>{try{const m=document.cookie.match(/(?:^|; )csh_tid=([a-z0-9]{16,40})/);return m?m[1]:''}catch(e){return ''}};
+const _ckSet=v=>{try{document.cookie='csh_tid='+v+';path='+location.pathname.replace(/[^/]*$/,'')+';max-age=31536000;samesite=lax'}catch(e){}};
+let tid=(location.hash||'').slice(1).trim();
+if(!_tidOk(tid)){
+ /* التطبيق اتفتح من غير لينك (من أيقونة الشاشة الرئيسية): نرجّع آخر متدرب اتفتح على الجهاز ده */
+ try{tid=(standalone?localStorage.getItem('csh_trainee_app_tid'):'')||localStorage.getItem('csh_tid')||''}catch(e){tid=''}
+ if(!_tidOk(tid))tid=_ckGet();
+ if(_tidOk(tid)){try{history.replaceState(null,'',location.pathname+location.search+'#'+tid)}catch(e){}}
+}else{try{localStorage.setItem('csh_tid',tid);if(standalone)localStorage.setItem('csh_trainee_app_tid',tid)}catch(e){}_ckSet(tid)}
+if(_tidOk(tid)){try{localStorage.setItem('csh_tid',tid)}catch(e){}_ckSet(tid)}
+const CFG=window.FIREBASE_CONFIG;
 if(!/^[a-z0-9]{16,40}$/.test(tid)){msg('<div class="empty">الرابط ناقص. افتح الرابط اللي الكابتن بعته لك كامل.</div>')}
 else if(!CFG||!CFG.apiKey){msg('<div class="empty">الصفحة لسه غير مُعدّة (ملف firebase-config.js ناقص). كلّم الكابتن.</div>')}
 else start();
@@ -562,10 +573,12 @@ function start(){
    const memberRef=doc(db,'trainees',tid,'members',uid);
    const linkRef=doc(db,'trainees',tid,'linkAccess','status');
    const linkP=getDoc(linkRef);linkP.catch(()=>{});
-   const member=await getDoc(memberRef);
-   if(member.exists()){go();return}
-   let linkState=null;try{linkState=await linkP}catch(le){console.warn('link status check',le&&le.code)}
-   if(linkState&&linkState.exists()&&linkState.data().enabled===true){go();return}
+   const memP=getDoc(memberRef);memP.catch(()=>{});
+   /* بالتوازي: أول ما العضوية أو تفعيل الرابط يرد «أيوه» نفتح فورًا بدل ما نستنى الأول وبعدين التاني */
+   const yes=await new Promise(res=>{let n=2;const one=v=>{if(v)res(true);else if(--n===0)res(false)};
+    memP.then(m=>one(m.exists()),()=>one(false));
+    linkP.then(l=>one(l.exists()&&l.data().enabled===true),le=>{console.warn('link status check',le&&le.code);one(false)})});
+   if(yes){go();return}
    if(linkAccessWatch)linkAccessWatch();
    linkAccessWatch=onSnapshot(linkRef,{includeMetadataChanges:true},approved=>{
     if(approved.exists()&&approved.data().enabled===true&&!approved.metadata.fromCache){if(linkAccessWatch){linkAccessWatch();linkAccessWatch=null}msg('<div class="empty">تم تفعيل رابطك — جاري فتح تطبيقك…</div>');go()}
