@@ -395,8 +395,12 @@
    var no=(r.pick.no||[]).map(Number).filter(function(i){return FM[i]});if(no.length)banIds(no,true);
    mine=(r.pick.picks||[]).map(Number).filter(okFood).map(function(i){return {fid:i,meal:null}});mineKeep();mineSel();mineList();
    toast('اتحمّلت اختياراته بتاريخ '+new Date(r.pick.createdAt).toLocaleDateString('ar-EG')+': '+mine.length+' صنف'+(no.length?' • '+no.length+' ممنوع':''))}
+  function needTarget(){
+   alert('لازم تحسب السعرات الأول: اختار المتدرب واكتب العمر والطول والوزن في الحاسبة اللي فوق.');
+   var e=['nutAge','nutHeight','nutWeight'].map($).filter(function(x){return x&&!parseFloat(x.value)})[0]||$('nutAge');
+   if(e){e.scrollIntoView({block:'center',behavior:'smooth'});e.focus({preventScroll:true})}}
   function openMine(){
-   var tg=dayTg();if(!tg){toast('احسب هدف المتدرب في الحاسبة الأول');return}
+   var tg=dayTg();if(!tg){needTarget();return}
    if(!st.meals.length){toast('أضف وجبة الأول');return}
    var saved=mineRead()[cid()||'_'];mine=(Array.isArray(saved)?saved:[]).filter(function(p){return okFood(p.fid)}).map(function(p){return {fid:p.fid,meal:p.meal!=null&&p.meal<st.meals.length?p.meal:null}});
    mc='';$('mineQ').value='';
