@@ -904,11 +904,45 @@ function newChip(cid){const n=S.newCounts[cid];return n?` <span class="ol-new">�
 function updateFab(){const f=$('onlineFab');if(f){const n=totalNew();f.textContent='🌐 المتدربين أونلاين'+(n?' • 🔔 '+n.toLocaleString('ar-EG'):'')}decorateClients()}
 function decorateClients(){
   document.querySelectorAll('#clientList .client-card').forEach(card=>{
-    card.querySelectorAll('.csh-new').forEach(x=>x.remove());
+    card.querySelectorAll('.csh-new,.csh-online').forEach(x=>x.remove());
     const b=card.querySelector('button[onclick*="openClientProfile"]'),m=b&&/'([^']+)'/.exec(b.getAttribute('onclick')||'');if(!m)return;
+    onlineRow(card,m[1]);
     const n=S.newCounts[m[1]];if(!n||!card.firstElementChild)return;
     const el=document.createElement('small');el.className='csh-new';el.textContent='🔔 '+newText(n);card.firstElementChild.appendChild(el)});
+  onlineTop();
 }
+/* ===== الأونلاين جوه صفحة المتدربين: الرابط والإرسال والتحديث في كارت كل متدرب ===== */
+function onlineTop(){
+  const list=$('clientList');if(!list)return;let b=$('cshOnlineTop');
+  if(!b){b=document.createElement('button');b.id='cshOnlineTop';b.type='button';b.className='btn';b.style.cssText='width:100%;margin:0 0 10px';b.onclick=()=>{S.msg='';open()};list.parentNode.insertBefore(b,list)}
+  const n=totalNew(),t='🌐 الأونلاين: الدخول وطلبات التسجيل والمزامنة'+(n?' • 🔔 '+n.toLocaleString('ar-EG'):'');if(b.textContent!==t)b.textContent=t;
+  const nav=document.querySelector('.nav button[data-page="clients"]');if(nav)nav.classList.toggle('csh-dot',n>0)}
+function onlineRow(card,cid){
+  const l=S.links[cid],row=document.createElement('div');row.className='csh-online';
+  const add=(text,fn)=>{const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=text;b.onclick=fn;row.appendChild(b)};
+  if(l){
+    const st=[],ps=progState(cid),D=window.CSH_DIET;
+    if(ps&&ps.st==='ok')st.push('البرنامج محدّث ✓');else if(ps&&ps.st==='stale')st.push('⚠ البرنامج لسه ما وصلش');
+    if(D&&D.wasSent&&D.wasSent(cid))st.push(D.pending(cid)?'⚠ الدايت لسه ما وصلش':'الدايت محدّث ✓');
+    if(st.length){const s=document.createElement('small');s.textContent=st.join(' • ');row.appendChild(s)}
+    add('📲 ابعت الرابط',()=>sendLinkWa(cid));
+    add('📋 نسخ الرابط',async()=>{try{await navigator.clipboard.writeText(linkFor(cid));say('تم نسخ الرابط')}catch(e){prompt('انسخ الرابط:',linkFor(cid))}});
+    add('🔄 تحديث المحتوى',()=>cardUpdate(cid));
+    add('⚙️ المزيد',()=>moreOnline(cid));
+  }else add('🔗 إنشاء رابط للمتدرب',()=>cardCreate(cid));
+  card.appendChild(row)}
+function moreOnline(cid){S.msg='';open();setTimeout(()=>{const x=document.querySelector('#onlineSheet [data-c="'+cid+'"]'),c=x&&x.closest('.ol-c');if(c)c.scrollIntoView({block:'start'})},400)}
+async function needLogin(){if(await liveReady())return false;S.msg=isOff()?'مفيش اتصال بالإنترنت دلوقتي.':'سجّل دخول الكابتن الأول.';open();return true}
+async function cardUpdate(cid){
+  if(await needLogin())return;
+  try{const r=await syncContent(cid,true);say(r.prog||r.diet?'اتحدّث عند '+nameOf(cid)+' ✓':'مفيش برنامج أو دايت مبعوت يتحدّث — ابعته الأول');decorateClients()}
+  catch(e){console.error(e);say('تعذر التحديث — جرّب تاني')}}
+async function cardCreate(cid){
+  if(await needLogin())return;
+  try{await syncLinks();if(!S.links[cid])await createLink(cid);say('الرابط جاهز ✓');decorateClients()}
+  catch(e){console.error(e);say('تعذر إنشاء الرابط — جرّب تاني')}}
+function sendLinkWa(cid){const u=linkFor(cid);if(!u){say('الرابط مش جاهز');return}
+  openWa(cid,`*Coach Shshtawi* 🏋️\nأهلًا ${nameOf(cid)} 👋\nده رابط صفحتك الخاصة: ${u}\nافتحه وسجّل تمارينك وقياساتك أول بأول، وبرنامجك هيظهر لك فيه.`)}
 function markSeen(cid){if(cid&&S.newCounts[cid]){delete S.newCounts[cid];jset(NEW_KEY,S.newCounts);updateFab()}}
 async function autoPull(){
   let total=0;
@@ -1243,6 +1277,7 @@ function sheet(){let s=$('onlineSheet');if(!s){s=document.createElement('div');s
 function close(){const s=$('onlineSheet');if(s)s.remove()}
 async function act(fn,okMsg){S.busy=true;render();try{const r=await fn();S.msg=okMsg?okMsg(r):''}catch(e){console.error(e);if(e&&e.message==='slow'){S.msg='الاتصال بطيء أو واقف — جرّب تاني بعد شوية.'}else if(e&&/^auth\/(invalid-credential|wrong-password|user-not-found|invalid-email)$/.test(e.code||'')){S.msg='الإيميل أو كلمة السر غلط.'}else if(e&&e.code==='auth/too-many-requests'){S.msg='محاولات كتير — استنى شوية وجرّب تاني.'}else if(isNet(e)){S.netFail=true;S.msg='مفيش اتصال بالإنترنت دلوقتي — اتحوّلت لوضع الأوفلاين.'}else if(e&&e.message==='conflict')S.msg='فيه نسخة سحابية من جهاز تاني — اختار استرجاعها أو الكتابة فوقها';else if(e&&e.code==='permission-denied'&&S.bkErr==='rules')S.msg='محتاج تحدّث قواعد Firebase الأول (شوف كارت النسخة السحابية)';else S.msg='حصل خطأ: '+(e&&e.code?e.code:(e&&e.message)||e)}S.busy=false;render()}
 function render(){
+  try{decorateClients()}catch(e){console.error(e)}
   const s=$('onlineSheet');if(!s)return;const c=cfg();let h=`<div class="ol-box"><div class="ol-head"><b>المتدربين أونلاين</b><button class="ol-x" data-a="close" aria-label="إغلاق">✕</button></div>`;
   if(S.msg)h+=`<p class="ol-msg">${esc(S.msg)}</p>`;
   if(!c){h+=`<p>الصق إعدادات Firebase (الكود اللي بيبدأ بـ apiKey) هنا:</p><textarea id="olCfg" rows="6" dir="ltr"></textarea><button class="ol-b" data-a="savecfg">حفظ الإعدادات</button><p class="ol-s">الأفضل تحط الإعدادات في ملف firebase-config.js جنب الملفات (شوف دليل الإعداد).</p>`}
@@ -3474,6 +3509,13 @@ draw();setInterval(()=>{if(!document.hidden)draw()},5000);
 })();
 </script>
 <style id="csh-merge-pages-v1">
+/* الأونلاين بقى جوه المتدربين: الزر العايم مخفي، وكارت التنبيهات في الرئيسية بس */
+#onlineFab{display:none!important}
+body:has(#page-home.hidden) #cshPushCard{display:none!important}
+.csh-online{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:none;width:100%;margin-top:8px;grid-column:1/-1}
+.csh-online small{grid-column:1/-1}.csh-online .btn{min-height:38px;font-size:12px;padding:6px}
+.csh-online>.btn:only-of-type{grid-column:1/-1}
+.nav button.csh-dot{position:relative}.nav button.csh-dot::after{content:"";position:absolute;top:6px;inset-inline-end:22%;width:8px;height:8px;border-radius:50%;background:#e5484d}
 .pg-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:0 0 12px}
 .pg-tabs button{min-height:40px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--txt,inherit);font:800 13px Cairo,system-ui,sans-serif;cursor:pointer}
 .pg-tabs button[aria-current]{background:#e2b04e;color:#1a1405;border-color:#e2b04e}
