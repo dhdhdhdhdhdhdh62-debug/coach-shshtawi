@@ -465,7 +465,7 @@ window.__cshT0=Date.now();
 <script type="module">
 import {initializeApp,getApps} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInAnonymously,setPersistence,browserLocalPersistence} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,onSnapshot,addDoc,setDoc,updateDoc,deleteDoc,getDoc,getDocFromCache,getDocFromServer,getDocs,query,where,orderBy,limit,startAfter} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+ import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,onSnapshot,addDoc,setDoc,updateDoc,deleteDoc,getDoc,getDocFromCache,getDocFromServer,getDocs,query,where,orderBy,limit,startAfter} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const waitFor=(promise,ms,label)=>Promise.race([Promise.resolve(promise),new Promise((_,reject)=>setTimeout(()=>reject(new Error(label)),ms))]);
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -525,9 +525,22 @@ function logsChanged(){
  const sh=JSON.stringify(LOGS.filter(l=>l.kind!=='habit')),hb=JSON.stringify(LOGS.filter(l=>l.kind==='habit'));
  const hc=sh!==_sH,bc=hb!==_sHb;_sH=sh;_sHb=hb;
  if(hc){renderHist();renderBody();renderHabits()}else if(bc){habRender();renderFood()}}
-function start(){
- const app=getApps().find(a=>a.name==='[DEFAULT]')||initializeApp(CFG);
- const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()}),experimentalAutoDetectLongPolling:true});
+ function start(){
+  const app=getApps().find(a=>a.name==='[DEFAULT]')||initializeApp(CFG);
+  /*
+   * Android WebAPK/Chrome قد يرفض تفعيل IndexedDB إذا كان هناك تبويب قديم
+   * أو جلسة سابقة ماسكة القفل. قبل ذلك كان الاستثناء يوقف الـ module كله،
+   * فتظل الشاشة على «جاري التحقق» بلا أي رسالة. استخدم الكاش عندما ينجح،
+   * ثم ارجع لقاعدة Firestore العادية حتى يفتح التطبيق في كل الحالات.
+   */
+  let db;
+  try{
+   const androidWebView=/Android|; wv\)|WebView/i.test(navigator.userAgent||'');
+   db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()}),experimentalAutoDetectLongPolling:!androidWebView,experimentalForceLongPolling:androidWebView});
+  }catch(cacheError){
+   console.warn('Firestore persistent cache unavailable; using memory/network mode',cacheError);
+   db=getFirestore(app);
+  }
 	 const auth=getAuth(app);
 	 let appStarted=false,linkAccessWatch=null;
 	 let chatSweepBusy=false,lastTKey='',lastRKey='';
@@ -649,9 +662,13 @@ function netState(c){netCached=c;if(!c){clearTimeout(netTimer);clearTimeout(netM
 async function netProbe(){if(!netCached||!tid||netBusy)return;clearTimeout(netTimer);
  if(!navigator.onLine){netShow('غير متصل — بتشتغل من آخر نسخة',true);return}
  netBusy=true;if(netTry>0)netShow('جاري استعادة الاتصال…',true);
- let ok=false;try{await Promise.race([getDocFromServer(doc(db,'trainees',tid)),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),8000))]);ok=true}catch(e){}
+ let ok=false,denied=false;try{await Promise.race([getDocFromServer(doc(db,'trainees',tid)),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),8000))]);ok=true}catch(e){
+  /* permission-denied رد من السيرفر، وليس عطل اتصال؛ لا نعرض رسالة مضللة. */
+  denied=String(e&&e.code||'')==='permission-denied';
+ }
  netBusy=false;if(!netCached)return;
  if(ok){netTry=0;netOkAt=Date.now();clearTimeout(netMsgT);netShow('متصل ✓',false);netSched(60000);return}
+ if(denied){netTry=0;netShow('الرابط محتاج تفعيل من الكابتن',true);netSched(60000);return}
  netTry++;netShow('السيرفر لسه مش بيرد — بياناتك محفوظة',true);
  netSched(Math.min(30000,3000*Math.pow(2,Math.min(netTry-1,3))))}
 function netNow(){netCached=true;netTry=0;netSched(300)}
