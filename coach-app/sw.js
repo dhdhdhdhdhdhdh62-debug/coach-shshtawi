@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-v79';
+const CACHE_NAME = 'csh-coach-v80';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -42,7 +42,7 @@ const APP_SHELL = [
   './js/csh-needs-me.js?v=1',
   './js/app-main.js?v=2',
   './js/phase1-training-intelligence.js?v=1',
-  './js/encyclopedia-v2.js?v=3',
+  './js/encyclopedia-v2.js?v=4',
   './js/library-picker-v1.js?v=1',
   './js/coach-tweaks-v1.js?v=1',
   './js/methods-v1.js?v=1',
@@ -76,7 +76,7 @@ const APP_SHELL = [
   './load-mgmt.js',
   './social.js',
   './gifd.js',
-  './exercise-stills.js?v=1',
+  './exercise-stills.js?v=2',
   './ai-coach.js',
   './manifest.webmanifest',
   './icon-192.png',
@@ -86,6 +86,9 @@ const APP_SHELL = [
   './icon-maskable-192.png',
   './icon-maskable-512.png'
 ];
+// Cache shared exercise photos for offline coach use.
+const EXERCISE_STILL_IDS = [1, 2, 11, 12, 17, 18, 24, 40, 46, 53, 56, 57, 62, 82, 91, 92, 95, 107, 110, 118, 121, 125, 130, 133, 134, 136, 138, 142, 149, 151, 154, 156, 162, 165, 166, 184, 187, 192, 202, 207, 214, 218, 222, 225, 228, 229, 233, 235, 237, 248, 250, 252, 253, 254, 259, 261, 264, 266, 267, 268, 288, 292, 293, 296, 320];
+APP_SHELL.push(...EXERCISE_STILL_IDS.flatMap(id => [`../trainee-app/assets/still/${id}.jpg`, `../trainee-app/assets/still/${id}b.jpg`]));
 
 const FIREBASE_ENTRY = [
   'firebase-app.js',
