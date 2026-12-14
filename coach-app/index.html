@@ -1968,8 +1968,18 @@ setTimeout(out,4000);el.addEventListener('click',out);
 <script src="js/app-main.js?v=2"></script><script>document.addEventListener("DOMContentLoaded",()=>{try{renderGoalGuide()}catch(e){}});</script>
 
 
-<script id="phase1-training-intelligence" src="js/phase1-training-intelligence.js?v=1"></script>
-<script id="encyclopedia-v2" src="js/encyclopedia-v2.js?v=5"></script>
+<style id="wv-css">
+.wv-sum{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.wv-sum span{background:#0b111a;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:12px;color:var(--muted)}.wv-sum b{color:var(--gold2);font-size:15px}
+.wv-list{display:grid;gap:10px;margin-top:12px}.wv-row{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#0c131d}
+.wv-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.wv-name{font-weight:800;font-size:14px}.wv-num{color:var(--gold2);font-size:20px}.wv-num small{font-size:11px;color:var(--muted);font-weight:500}
+.wv-bar{position:relative;height:10px;background:#21314b;border-radius:20px;margin:8px 0 6px;overflow:hidden}.wv-bar i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--gold2);border-radius:20px;opacity:.95}.wv-bar u{position:absolute;inset-block:0;background:#6bd6a133;border-inline:1px dashed #6bd6a1aa;z-index:1;pointer-events:none;text-decoration:none}
+.wv-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted)}.wv-tag{font-weight:800}.wv-ok .wv-tag{color:var(--green)}.wv-low .wv-tag,.wv-missing .wv-tag{color:#f0a23c}.wv-high .wv-tag{color:var(--red)}.wv-low .wv-bar i,.wv-missing .wv-bar i{background:#f0a23c}.wv-high .wv-bar i{background:var(--red)}
+.wv-days{display:flex;gap:6px 12px;flex-wrap:wrap;margin-top:7px;padding-top:7px;border-top:1px dashed var(--line);font-size:11px;color:var(--muted)}.wv-days b{color:var(--txt)}.wv-ind{opacity:.8}
+.wv-idle{margin-top:12px;font-size:12px;color:var(--muted);border:1px dashed #2f4468;border-radius:12px;padding:9px 12px}.wv-idle b{color:#f0a23c}
+html[data-theme=light] .wv-row{background:#fbf5ea;border-color:#e2d2bb}html[data-theme=light] .wv-sum span{background:#f4ead9;border-color:#e2d2bb}html[data-theme=light] .wv-bar{background:#f0e2d1}html[data-theme=light] .wv-bar i{background:#b8863b}html[data-theme=light] .wv-num,html[data-theme=light] .wv-sum b{color:#8a5f1c}html[data-theme=light] .wv-days b{color:#2b2218}html[data-theme=light] .wv-idle{border-color:#d6c3a6}
+</style>
+<script id="phase1-training-intelligence" src="js/phase1-training-intelligence.js?v=2"></script>
+<script id="encyclopedia-v2" src="js/encyclopedia-v2.js?v=6"></script>
 <script id="library-picker-v1" src="js/library-picker-v1.js?v=1"></script>
 <script id="coach-profile">
 (function(){
