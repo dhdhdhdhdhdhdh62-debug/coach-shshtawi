@@ -200,6 +200,16 @@ footer{padding:26px 0 110px;text-align:center;font-size:14px;color:var(--mute)}
 .btn.alt{background:transparent;color:var(--ink);border:2px solid var(--gold)}
 .sh-cta+.sh-cta{margin-top:10px}
 .pcnt{font-weight:800}
+.ad .note{color:var(--mute);margin-bottom:18px}
+.sp{display:block;position:relative;border:1.5px solid var(--line);background:var(--surf);border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+.sp input{position:absolute;opacity:0;pointer-events:none}
+.sp b{display:block;font:800 17px Changa,sans-serif}
+.sp span{display:block;color:var(--mute);font-size:15px;line-height:1.6}
+.sp em{font-style:normal;font-size:13.5px;font-weight:600;color:var(--gold)}
+.sp:has(input:checked){border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.sp:has(input:focus-visible){outline:3px solid var(--gl);outline-offset:2px}
+.sh-up{background:var(--navy);color:var(--bone);border-radius:12px;padding:12px 14px;margin:16px 0 0;font-size:15.5px}
+.sh-lbl{font:800 19px Changa,sans-serif;margin:18px 0 8px}
 </style>
 </head>
 <body>
@@ -333,6 +343,14 @@ footer{padding:26px 0 110px;text-align:center;font-size:14px;color:var(--mute)}
   </div>
 </section>
 
+<section class="ad" id="addons">
+  <div class="wrap">
+    <h2>محتاج حاجة واحدة بس؟</h2>
+    <p class="note">لو عايز نظام غذائي بس أو نظام تمرين بس، ده اختيارك.</p>
+    <div id="addList"></div>
+  </div>
+</section>
+
 <div class="sheet" id="sheet" hidden>
   <div class="sh-bg" data-close></div>
   <div class="sh-box" role="dialog" aria-modal="true" aria-labelledby="shT" id="shBox"></div>
@@ -400,8 +418,27 @@ var OFFER={
     title:'متبقي %d أماكن لـ %s',
     text:'المتابعة فردية، عشان كده عدد المتدربين محدود.' }
 };
+/* ============ باقات منفصلة (غذاء بس / تمرين بس) ============
+   price: رقم بالجنيه. سيبه فاضي '' لو مش عايز تعلن سعر (هيظهر "السعر على واتساب"). */
+var ADD=[
+ {id:'diet',name:'نظام غذائي بس',len:'شهر كامل',price:300,
+  for:'لو عندك تمرينك وعايز بس أكلك يتحسب على جسمك وهدفك.',
+  feat:[['سعراتك وماكروزك على جسمك','متحسبة على وزنك وطولك وهدفك، مش جدول منسوخ.'],['مبني على أكلك أنت','بتكتب اللي بتحبه واللي مبتحبوش والحساسية، والنظام بيتبني عليهم.'],['التطبيق باسمك','تشوف نظامك وتسجّل أكلك في أي وقت.']]},
+ {id:'train',name:'نظام تمرين بس',len:'شهر كامل',price:300,
+  for:'لو بتظبط أكلك بنفسك وعايز برنامج تمرين مكتوب صح على مقاسك.',
+  feat:[['برنامج على مقاسك','على هدفك وعدد أيامك ومكان تمرينك.'],['شرح وحركة لكل تمرينة','تفهم تعملها صح من غير تخمين.'],['كل سيت بيتسجل في التطبيق','وتشوف تقدمك بالأرقام.']],
+  splits:[
+   ['أبر / لور','علوي وسفلي','٤ أيام','الجسم نصفين: يوم للنص العلوي ويوم للسفلي. متوازن وسهل تلتزم بيه.'],
+   ['أنتيريور / بوستيريور','أمامي وخلفي','٤ أيام','يوم للعضلات الأمامية (صدر وكتف وكوادز) ويوم للخلفية (ضهر وهامسترنج وجلوتس).'],
+   ['أرنولد سبليت','صدر وضهر / كتف وذراع / رجل','٦ أيام','حجم تمرين عالي، مناسب لو بتتمرن بانتظام ومعاك وقت.'],
+   ['بوش / بول / ليجز','دفع وسحب ورجل','٣ أو ٦ أيام','مرونة في عدد الأيام وتقدر تكرره مرتين في الأسبوع.'],
+   ['فول بدي','الجسم كله','٣ أيام','الجسم كله في كل تمرينة. ممتاز للمبتدئ أو لو وقتك ضيق.'],
+   ['مش عارف، اختارلي','','','قولّي أيامك وهدفك وأنا أختارلك الأنسب.']
+  ]}
+];
+function fmt(n){return Number(n).toLocaleString('ar-EG')}
 /* ============ عدّاد الضغطات (Firestore REST) ============ */
-var STAT_IDS={'شهري':'p1','ربع سنوي':'p3','نصف سنوي':'p6','سنوي':'p12'};
+var STAT_IDS={'diet':'diet','train':'train','شهري':'p1','ربع سنوي':'p3','نصف سنوي':'p6','سنوي':'p12'};
 function track(docId,field,once){
   try{
     var cfg=window.firebaseConfig; if(!cfg||!cfg.apiKey||!docId)return;
@@ -439,6 +476,35 @@ function open(i,from){
    +'<a class="btn sh-cta" href="'+p.join+'" data-track="'+sid+':join">اشترك في '+E(p.name)+' (سجّل بياناتك)</a>'
    +'<a class="btn alt sh-cta" target="_blank" rel="noopener" href="'+E(waLink('عايز أشترك في باقة '+p.name+' ('+p.len+' - '+p.price+' جنيه) يا كابتن'))+'" data-track="'+sid+':wa">أو كلّم الكابتن على واتساب</a>'
    +'<p class="sh-fine">التسجيل دقيقتين، وبيوصل للكابتن على طول.</p>';
+  sh.hidden=false;document.body.classList.add('lock');box.scrollTop=0;box.querySelector('.sh-x').focus();
+}
+var AL=document.getElementById('addList');
+ADD.forEach(function(a,i){
+  var b=document.createElement('button');b.type='button';b.className='pc t1';
+  b.innerHTML='<span class="pc-top"><span><span class="pc-name">'+E(a.name)+'</span><span class="pc-len">'+E(a.len)+'</span></span><span class="pc-price">'+(a.price?E(fmt(a.price))+' ج<small>جنيه مصري</small>':'<small>السعر على واتساب</small>')+'</span></span><span class="pc-more">اعرف التفاصيل ‹</span>';
+  b.onclick=function(){openAdd(i,b)};AL.appendChild(b);
+});
+function openAdd(i,from){
+  var a=ADD[i];last=from;track(a.id,'open');
+  var sum=ADD.reduce(function(t,x){return t+(x.price||0)},0),full=PK[0],fp=parseInt(String(full.price).replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}),10);
+  var h='<button type="button" class="sh-x" data-close aria-label="إغلاق">✕</button>'
+   +'<div class="sh-head"><h3 id="shT">'+E(a.name)+' <span class="pc-len">'+E(a.len)+'</span></h3></div>'
+   +'<div class="sh-price">'+(a.price?E(fmt(a.price))+' جنيه':'السعر على واتساب')+'</div>'
+   +'<div class="sh-for"><b>مناسب لمين؟</b>'+E(a.for)+'</div><dl>'+a.feat.map(function(f){return '<dt>'+E(f[0])+'</dt><dd>'+E(f[1])+'</dd>'}).join('')+'</dl>';
+  if(a.splits){
+    h+='<div class="sh-lbl">اختار طريقة التقسيم</div>'+a.splits.map(function(x,k){return '<label class="sp"><input type="radio" name="split" value="'+k+'"'+(k===a.splits.length-1?' checked':'')+'><b>'+E(x[0])+'</b>'+(x[1]?'<em>'+E(x[1])+' · '+E(x[2])+'</em>':'')+'<span>'+E(x[3])+'</span></label>'}).join('');
+  }
+  if(sum&&fp&&sum>fp)h+='<div class="sh-up">الاتنين لوحدهم '+E(fmt(sum))+' جنيه. باقة '+E(full.name)+' بـ '+E(full.price)+' جنيه فيها الاتنين ومتابعة أسبوعية مع الكابتن.</div>';
+  h+='<a class="btn sh-cta" id="addWa" target="_blank" rel="noopener" data-track="'+a.id+':wa" href="#">كلّم الكابتن على واتساب</a><p class="sh-fine">بنتفق على التفاصيل على واتساب.</p>';
+  box.innerHTML=h;
+  var wa=box.querySelector('#addWa');
+  function upd(){
+    var t='عايز أشترك في '+a.name+(a.price?' ('+a.len+' - '+fmt(a.price)+' جنيه)':'');
+    var r=box.querySelector('input[name=split]:checked');
+    if(a.splits&&r){var x=a.splits[+r.value];t+=' بتقسيم: '+x[0]}
+    wa.href=waLink(t+' يا كابتن')
+  }
+  box.addEventListener('change',upd);upd();
   sh.hidden=false;document.body.classList.add('lock');box.scrollTop=0;box.querySelector('.sh-x').focus();
 }
 function close(){sh.hidden=true;document.body.classList.remove('lock');if(last)last.focus()}
