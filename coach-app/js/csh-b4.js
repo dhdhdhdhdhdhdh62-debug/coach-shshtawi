@@ -11,7 +11,7 @@
  /* ===== الباقات والعروض ===== */
  var PK='csh_packages_v1',TYPES={1:'شهري',3:'ربع سنوي',6:'نصف سنوي',12:'سنوي'};
  window.cshPkgs=function(all){var a=null;try{a=JSON.parse(localStorage.getItem(PK))}catch(e){}
-  if(!Array.isArray(a)||!a.length)a=[{n:'شهر',m:1,p:500,o:'',on:1},{n:'3 شهور',m:3,p:1000,o:'',on:1},{n:'6 شهور',m:6,p:1500,o:'',on:1},{n:'سنة',m:12,p:2000,o:'',on:1}];
+  if(!Array.isArray(a)||!a.length)a=[{n:'شهر',m:1,p:499,o:'',on:1},{n:'3 شهور',m:3,p:999,o:'',on:1},{n:'6 شهور',m:6,p:1499,o:'',on:1},{n:'سنة',m:12,p:1999,o:'',on:1}];
   a=a.filter(function(p){return p&&p.n&&Number(p.m)>0});
   return all?a:a.filter(function(p){return p.on!==0&&p.on!==false})};
  window.cshPkgType=function(m,cur){return TYPES[Number(m)]||cur};
