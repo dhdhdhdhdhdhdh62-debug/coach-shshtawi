@@ -81,13 +81,56 @@ p{margin:0 0 14px}
 
 /* packages */
 .pk .note{color:var(--mute);margin-bottom:22px}
-.pk article{border:1px solid var(--line);border-inline-start:4px solid var(--gold);background:var(--surf);border-radius:12px;padding:18px 18px 14px;margin-bottom:14px}
-.pk .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.pk h3{font-size:22px;font-weight:800}
-.pk .price{font:800 26px Changa,sans-serif;color:var(--gold);white-space:nowrap}
-.pk .per{font-size:14px;color:var(--mute);margin:0 0 8px}
-.pk ul{margin:0;padding:0 18px 0 0;color:var(--ink)}
-.pk li{margin:2px 0}
+.pc{display:block;width:100%;text-align:start;font:inherit;color:var(--ink);background:var(--surf);border:1px solid var(--line);border-inline-start:4px solid var(--gold);border-radius:14px;padding:18px 18px 16px;margin-bottom:14px;cursor:pointer;transition:transform .15s,border-color .15s}
+.pc:active{transform:scale(.985)}
+.pc.t2{border-inline-start-width:7px}.pc.t3{border-inline-start-width:11px}
+.pc.t4{background:var(--navy);color:var(--bone);border:2px solid var(--gl);padding:22px 18px 18px}
+.pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.pc-name{font:800 24px/1.2 Changa,sans-serif;display:block}
+.pc-len{font-size:14.5px;color:var(--mute)}
+.pc.t4 .pc-len,.pc.t4 .pc-per{color:#c9cfdd}
+.pc-price{font:800 30px/1 Changa,sans-serif;color:var(--gold);white-space:nowrap;text-align:end}
+.pc-price small{display:block;font:500 13px "IBM Plex Sans Arabic",sans-serif;color:var(--mute);margin-top:4px}
+.pc.t4 .pc-price{color:var(--gl)}.pc.t4 .pc-price small{color:#c9cfdd}
+.pc-per{margin:10px 0 0;font-size:15px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.chips li{background:rgba(184,138,46,.14);border-radius:99px;padding:3px 12px;font-size:14px;font-weight:600}
+.pc.t4 .chips li{background:rgba(232,194,117,.18)}
+.pc-more{display:block;margin-top:14px;font-weight:600;color:var(--gold)}
+.pc.t4 .pc-more{color:var(--gl)}
+.tag{display:inline-block;vertical-align:middle;background:var(--gl);color:#1a1405;font:800 13px/1 Changa,sans-serif;padding:5px 10px;border-radius:99px;margin-inline-start:6px}
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sh-bg{position:absolute;inset:0;background:rgba(5,8,16,.66)}
+.sh-box{position:relative;width:100%;max-width:680px;max-height:90dvh;overflow-y:auto;background:var(--bg);color:var(--ink);border-radius:24px 24px 0 0;padding:26px 22px calc(26px + env(safe-area-inset-bottom,0px));animation:up .3s ease}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.sh-box{animation:none}}
+.sh-x{position:absolute;top:12px;inset-inline-start:12px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--surf);color:var(--ink);font-size:20px;cursor:pointer}
+.sh-head{margin:34px 0 4px}
+.sh-head h3{font-size:32px;font-weight:800}
+.sh-price{font:800 40px/1.1 Changa,sans-serif;color:var(--gold);margin:10px 0 2px}
+.sh-save{display:inline-block;background:var(--navy);color:var(--gl);padding:4px 12px;border-radius:99px;font-size:14px;font-weight:600;margin-top:6px}
+.sh-for{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:18px 0}
+.sh-for b{display:block;font:800 17px Changa,sans-serif;margin-bottom:2px}
+.sh-box dl{margin:0 0 8px}
+.sh-box dt{font:800 19px Changa,sans-serif;margin-top:16px;padding-inline-start:30px;position:relative}
+.sh-box dt::before{content:"✓";position:absolute;inset-inline-start:0;top:0;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#fff;font:800 13px/22px sans-serif;text-align:center}
+.sh-box dd{margin:2px 0 0;padding-inline-start:30px;color:var(--mute);font-size:16px;line-height:1.75}
+.sh-how{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;font-weight:600}
+.sh-cta{display:block;text-align:center;margin-top:20px}
+.sh-fine{font-size:13.5px;color:var(--mute);text-align:center;margin:10px 0 0}
+body.lock{overflow:hidden}
+.ref table{width:100%;border-collapse:collapse;margin-top:14px;background:var(--surf);border-radius:12px;overflow:hidden}
+.ref th,.ref td{padding:12px 14px;text-align:start;border-bottom:1px solid var(--line)}
+.ref th{font:800 15px Changa,sans-serif;color:var(--mute)}
+.ref td:last-child{font-weight:600;color:var(--gold)}
+.faq details{border-bottom:1px solid var(--line);padding:4px 0}
+.faq summary{cursor:pointer;font:800 18px Changa,sans-serif;padding:12px 0;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";float:inline-end;color:var(--gold)}
+.faq details[open] summary::after{content:"−"}
+.faq details p{color:var(--mute);margin:0 0 12px}
 /* about */
 .about{background:var(--navy);color:var(--bone)}
 .about h2{color:var(--gl)}
@@ -155,6 +198,12 @@ footer{padding:26px 0 110px;text-align:center;font-size:14px;color:var(--mute)}
       <dd>بتقول وزنك وإحساسك، والبرنامج بيتعدل على اللي بيحصل معاك فعلاً.</dd>
       <dt>اشتراكك قدامك</dt>
       <dd>تشوف باقي مدتك وتجدد بضغطة واحدة من التطبيق.</dd>
+      <dt>مساعد جوه التطبيق يقدّر أكلك</dt>
+      <dd>أكلت حاجة برا خطتك؟ اكتبها والمساعد يقدّرلك سعراتها، فمتبقاش مضطر تخمّن.</dd>
+      <dt>لوحة ترتيب بين المتدربين</dt>
+      <dd>أيام التزامك بتتحسب وبتشوف مكانك بين باقي المتدربين. المنافسة الحلوة بتخليك تيجي حتى لو مش عايز.</dd>
+      <dt>جدول مكملات وتنبيهات</dt>
+      <dd>مواعيد مكملاتك قدامك، والتطبيق بيفكّرك.</dd>
     </dl>
   </div>
 </section>
@@ -173,27 +222,38 @@ footer{padding:26px 0 110px;text-align:center;font-size:14px;color:var(--mute)}
 <section class="pk" id="plans">
   <div class="wrap">
     <h2>اختار باقتك</h2>
-    <p class="note">كل باقة ليها مميزاتها، وكل ما المدة تطول السعر في الشهر بينزل.</p>
-    <article>
-      <div class="top"><h3>باقة الشهر</h3><span class="price">٥٠٠ جنيه</span></div>
-      <p class="per">شهر كامل</p>
-      <ul><li>برنامج تمرين بيتجدد كل ١٥ يوم</li><li>نظام غذائي بيتجدد كل ١٥ يوم</li><li>متابعة أسبوعية مع الكابتن</li></ul>
-    </article>
-    <article>
-      <div class="top"><h3>باقة ٣ شهور</h3><span class="price">١٠٠٠ جنيه</span></div>
-      <p class="per">يعني حوالي ٣٣٣ جنيه في الشهر</p>
-      <ul><li>تواصل يومي مع الكابتن، وأي وقت تحتاجه</li><li>برنامج ونظام غذائي على مقاسك</li></ul>
-    </article>
-    <article>
-      <div class="top"><h3>باقة ٦ شهور</h3><span class="price">١٥٠٠ جنيه</span></div>
-      <p class="per">يعني ٢٥٠ جنيه في الشهر</p>
-      <ul><li>تواصل يومي مع الكابتن، وأي وقت تحتاجه</li><li>برنامج ونظام غذائي على مقاسك</li></ul>
-    </article>
-    <article>
-      <div class="top"><h3>باقة السنة</h3><span class="price">٢٠٠٠ جنيه</span></div>
-      <p class="per">يعني حوالي ١٦٧ جنيه في الشهر</p>
-      <ul><li>تواصل يومي مع الكابتن، وأي وقت تحتاجه</li><li>سنة كاملة من البرنامج والنظام الغذائي والمتابعة</li></ul>
-    </article>
+    <p class="note">كل باقة ليها شخصيتها ومميزاتها. اضغط على أي باقة تشوف كل تفاصيلها.</p>
+    <div id="pkList"></div>
+  </div>
+</section>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sh-bg" data-close></div>
+  <div class="sh-box" role="dialog" aria-modal="true" aria-labelledby="shT" id="shBox"></div>
+</div>
+
+<section class="ref">
+  <div class="wrap">
+    <h2>صاحبك يشترك، وانت تاخد شهور هدية</h2>
+    <p>أول ما تبقى متدرب هتاخد كود خاص بيك. كل صاحب يسجل بيه، بتاخد هدية على قد باقته:</p>
+    <table>
+      <tr><th>صاحبك اشترك في</th><th>وانت بتاخد</th></tr>
+      <tr><td>باقة الشهر</td><td>شهر مجاني</td></tr>
+      <tr><td>باقة ٣ شهور</td><td>شهرين مجانًا</td></tr>
+      <tr><td>باقة ٦ شهور</td><td>٣ شهور مجانًا</td></tr>
+      <tr><td>باقة السنة</td><td>٦ شهور مجانًا</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="faq">
+  <div class="wrap">
+    <h2>أسئلة بتيجي في بالك</h2>
+    <details><summary>مش بروح جيم، ينفع؟</summary><p>أيوه. وانت بتسجل بتختار مكان تمرينك، والبرنامج بيتبني على اللي متاح عندك.</p></details>
+    <details><summary>عندي إصابة أو ألم قديم</summary><p>في خانة للإصابات في التسجيل، والكابتن بيحسب حسابها. ولو حسيت بألم في أي تمرينة، بتبلّغ عنه من التطبيق وهو بيشوفه.</p></details>
+    <details><summary>في أكل مبحبوش أو عندي حساسية</summary><p>بتكتب اللي بتحبه واللي مبتحبوش والحساسية وقت التسجيل، والنظام الغذائي بيتبني عليهم.</p></details>
+    <details><summary>مش عارف أبدأ منين</summary><p>سجّل بياناتك، دقيقتين بس. والباقي علينا: الكابتن بيجهزلك خطتك وبتلاقيها مستنياك في التطبيق.</p></details>
+    <details><summary>وأجدد إزاي؟</summary><p>من جوه التطبيق بضغطة واحدة، والطلب بيوصل للكابتن على طول.</p></details>
   </div>
 </section>
 
@@ -218,5 +278,30 @@ footer{padding:26px 0 110px;text-align:center;font-size:14px;color:var(--mute)}
 <footer><div class="wrap">الكابتن ششتاوي · تدريب وتغذية ومتابعة</div></footer>
 
 <div class="bar"><a class="btn" href="https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/join.html">سجّل بياناتك وابدأ</a></div>
+<script>
+var PK=[{"id": "شهري", "t": 1, "name": "الانطلاقة", "len": "شهر كامل", "price": "٥٠٠", "per": "شهر تبدأ بيه وتشوف الفرق بنفسك", "save": "", "for": "لو أول مرة تتمرن بنظام، أو عايز تجرب الكابتن قبل ما تلتزم بمدة أطول.", "hi": ["تجديد كل ١٥ يوم", "متابعة أسبوعية"], "feat": [["برنامج تمرين على مقاسك", "مكتوب على هدفك وعدد أيامك ومكان تمرينك، وكل تمرينة بشرح وحركة."], ["بيتجدد كل ١٥ يوم", "بنغيّر البرنامج قبل ما جسمك يتعود عليه، علشان التقدم ما يقفش."], ["نظام غذائي بيتحدّث كل ١٥ يوم", "سعراتك وماكروزك متحسبة على جسمك وهدفك، وبتتظبط مع تقدمك."], ["متابعة أسبوعية مع الكابتن", "مرة كل أسبوع بتكلمه وتراجعوا أرقامك سوا."], ["التطبيق كامل باسمك", "بتسجّل كل سيت، وتشوف تطورك بالأرقام في أي وقت."]], "how": "بتتكلم مع الكابتن مرة في الأسبوع، وبين المرات دي التطبيق بيمشّيك خطوة بخطوة.", "join": "https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/join.html?plan=شهري"}, {"id": "ربع سنوي", "t": 2, "name": "التحوّل", "len": "٣ شهور", "price": "١٠٠٠", "per": "حوالي ٣٣٣ جنيه في الشهر", "save": "بتوفر ٥٠٠ جنيه عن الشهر بشهر", "for": "لو عايز نتيجة تبان فعلاً، ومحتاج حد تسأله في أي يوم، مش مرة في الأسبوع.", "hi": ["تواصل يومي", "تعديل فوري"], "feat": [["تواصل يومي مع الكابتن", "اسأل في أي يوم عن تمرينة أو وجبة، وتلاقي ردّ برسالة عادية أو صوتية."], ["تعديل فوري على خطتك", "لو حسيت بألم أو وزنك وقف، الخطة بتتغير على طول من غير ما تستنى ميعاد."], ["برنامج وغذاء بيتجددوا كل ١٥ يوم", "مبنيين على اللي سجلته فعلاً، مش على تخمين."], ["تعليق الكابتن على تمارينك", "بيراجع تسجيلك ويقولك تظبط إيه في كل تمرينة."], ["تقييم أسبوعي", "وزنك وإحساسك بيتراجعوا كل أسبوع، والخطة بتتظبط عليهم."]], "how": "التواصل يومي، يعني مفيش سؤال بيستنى لآخر الأسبوع.", "join": "https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/join.html?plan=ربع سنوي"}, {"id": "نصف سنوي", "t": 3, "name": "الإتقان", "len": "٦ شهور", "price": "١٥٠٠", "per": "حوالي ٢٥٠ جنيه في الشهر", "save": "بتوفر ١٥٠٠ جنيه عن الشهر بشهر", "for": "لو ناوي تبني جسمك صح على مدى طويل، وعايز خطتك تتحرك معاك بسرعة.", "hi": ["تجديد كل ١٠ أيام", "مراجعة شهرية"], "feat": [["برنامج وغذاء بيتجددوا كل ١٠ أيام", "خطتك بتتغير أسرع، يعني تقدمك أسرع، ومفيش وقت بيضيع في تمرين جسمك اتعوّد عليه."], ["مراجعة شهرية بالأرقام", "كل شهر تشوف وزنك والتزامك وتطور أوزانك قدامك، وتعرف رايح فين."], ["تواصل يومي مع الكابتن", "رسايل عادية وصوتية في أي وقت."], ["تعديل فوري عند الألم أو التثبيت", "الخطة بتتغير أول ما يحصل، مش بعد أسبوعين."], ["جدول مكملاتك ومواعيدها", "متسجل في التطبيق، فمتنساش حاجة."], ["تعليق على تمارينك وتقييم أسبوعي", "متابعة تفصيلية، مش مجرد برنامج."]], "how": "خطتك بتتغير كل ١٠ أيام، وكل شهر بتقعد مع أرقامك وتشوف اللي اتحقق.", "join": "https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/join.html?plan=نصف سنوي"}, {"id": "سنوي", "t": 4, "name": "النخبة", "len": "سنة كاملة", "price": "٢٠٠٠", "per": "حوالي ١٦٧ جنيه في الشهر", "save": "الشهر بشهر هيكلفك ٦٠٠٠، يعني بتوفر ٤٠٠٠ جنيه", "tag": "الأوفر والأشمل", "for": "لو عايز تغيير حقيقي ومستمر، وعايز الكابتن معاك طول السنة بأولوية، حتى في رمضان والسفر.", "hi": ["أولوية في الرد", "خطة رمضان والسفر"], "feat": [["برنامج وغذاء بيتجددوا كل ١٠ أيام", "خطتك بتتحرك معاك بسرعة، دايماً على آخر أرقامك."], ["أولوية في الرد", "رسايلك بتتردّ الأول، من غير ما تستنى."], ["تقييم بداية شامل", "في أول أسبوع بنقعد على قياساتك وأهدافك وإصاباتك، ونبني السنة كلها على أساس صح."], ["خطة على مراحل للسنة كلها", "بناء، وبعدين تنشيف، وبعدين تثبيت. متخطط من البداية مش بالصدفة."], ["خطة رمضان والسفر والمناسبات", "الظروف دي بتبوّظ أي نظام عادي. معاك الخطة بتتغير على قدها بدل ما تقطع وترجع من الأول."], ["مكالمة تقييم كل ٣ شهور", "صوت أو فيديو، نقيّم اللي فات ونظبط المرحلة اللي جاية."], ["تواصل يومي وتعديل فوري وتعليق على تمارينك", "كل مميزات المتابعة اللصيقة، وتقييم أسبوعي، وجدول مكملاتك."]], "how": "الكابتن معاك طول السنة، بأولوية، وخطة السنة كلها قدامك من أول يوم.", "join": "https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/join.html?plan=سنوي"}];
+(function(){
+var L=document.getElementById('pkList'),sh=document.getElementById('sheet'),box=document.getElementById('shBox'),last=null;
+function E(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML}
+PK.forEach(function(p,i){
+  var b=document.createElement('button');b.type='button';b.className='pc t'+p.t;
+  b.innerHTML='<span class="pc-top"><span><span class="pc-name">'+E(p.name)+(p.tag?'<span class="tag">'+E(p.tag)+'</span>':'')+'</span><span class="pc-len">'+E(p.len)+'</span></span><span class="pc-price">'+E(p.price)+' ج<small>جنيه مصري</small></span></span>'
+   +'<p class="pc-per">'+E(p.per)+(p.save?'. '+E(p.save):'')+'</p><ul class="chips">'+p.hi.map(function(h){return '<li>'+E(h)+'</li>'}).join('')+'</ul><span class="pc-more">اعرف كل التفاصيل ‹</span>';
+  b.onclick=function(){open(i,b)};L.appendChild(b);
+});
+function open(i,from){
+  var p=PK[i];last=from;
+  box.innerHTML='<button type="button" class="sh-x" data-close aria-label="إغلاق">✕</button>'
+   +'<div class="sh-head"><h3 id="shT">'+E(p.name)+' <span class="pc-len">'+E(p.len)+'</span></h3></div>'
+   +'<div class="sh-price">'+E(p.price)+' جنيه</div><div class="pc-per">'+E(p.per)+'</div>'+(p.save?'<span class="sh-save">'+E(p.save)+'</span>':'')
+   +'<div class="sh-for"><b>مناسبة لمين؟</b>'+E(p.for)+'</div><dl>'+p.feat.map(function(f){return '<dt>'+E(f[0])+'</dt><dd>'+E(f[1])+'</dd>'}).join('')+'</dl>'
+   +'<div class="sh-how">'+E(p.how)+'</div><a class="btn sh-cta" href="'+p.join+'">اشترك في '+E(p.name)+'</a><p class="sh-fine">التسجيل دقيقتين، وبيوصل للكابتن على طول.</p>';
+  sh.hidden=false;document.body.classList.add('lock');box.scrollTop=0;box.querySelector('.sh-x').focus();
+}
+function close(){sh.hidden=true;document.body.classList.remove('lock');if(last)last.focus()}
+sh.addEventListener('click',function(e){if(e.target.closest('[data-close]'))close()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)close()});
+})();
+</script>
 </body>
 </html>
