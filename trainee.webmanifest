@@ -6,8 +6,8 @@
   "dir": "rtl",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#070d18",
-  "theme_color": "#070d18",
+  "background_color": "#e4cdb1",
+  "theme_color": "#e4cdb1",
   "start_url": "./trainee.html",
   "scope": "./trainee.html",
   "icons": [
