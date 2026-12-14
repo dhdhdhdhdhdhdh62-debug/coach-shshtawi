@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>إحصائيات صفحة العرض — الكابتن</title>
+<style>
+:root{--bg:#0d1424;--surf:#16203a;--ink:#f3ead8;--mute:#a9b0c2;--gl:#e8c275;--line:#2a3558}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,Tahoma,sans-serif;padding:20px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.w{max-width:680px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px;color:var(--gl)}
+p.s{color:var(--mute);margin:0 0 18px}
+input,button{font:inherit;border-radius:12px;border:1.5px solid var(--line);padding:12px 14px;min-height:48px;background:var(--surf);color:var(--ink);width:100%;margin-bottom:10px}
+button{background:var(--gl);color:#1a1405;font-weight:800;border:0;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:var(--surf);border-radius:12px;overflow:hidden;margin:10px 0 18px}
+th,td{padding:11px 10px;text-align:center;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-size:14px}td:first-child,th:first-child{text-align:start;font-weight:700}
+.top{color:var(--gl);font-weight:800}
+.box{overflow-x:auto}
+.err{color:#ff9a8f;min-height:1.5em}
+.note{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body><div class="w">
+<h1>إحصائيات صفحة العرض</h1>
+<p class="s">للكابتن فقط. سجّل دخولك بنفس إيميل وكلمة سر تطبيق الكابتن.</p>
+<form id="lf"><input id="em" type="email" autocomplete="username" placeholder="الإيميل" required><input id="pw" type="password" autocomplete="current-password" placeholder="كلمة السر" required><button type="submit">دخول</button></form>
+<p class="err" id="err" role="alert"></p>
+<div id="out" hidden></div>
+</div>
+<script src="../firebase-config.js"></script>
+<script type="module">
+import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import{getAuth,signInWithEmailAndPassword}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import{getFirestore,collection,getDocs}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+const app=initializeApp(window.firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const N=v=>(v||0).toLocaleString('ar-EG');
+const PL=[['p1','الانطلاقة (شهر)','شهري'],['p3','التحوّل (٣ شهور)','ربع سنوي'],['p6','الإتقان (٦ شهور)','نصف سنوي'],['p12','النخبة (سنة)','سنوي'],['diet','نظام غذائي بس','—'],['train','نظام تمرين بس','—']];
+document.getElementById('lf').addEventListener('submit',async e=>{
+  e.preventDefault();const err=document.getElementById('err');err.textContent='';
+  try{
+    await signInWithEmailAndPassword(auth,document.getElementById('em').value.trim(),document.getElementById('pw').value);
+    const st={};(await getDocs(collection(db,'offerStats'))).forEach(d=>st[d.id]=d.data());
+    const joined={};(await getDocs(collection(db,'joinRequests'))).forEach(d=>{const p=d.data().plan||'';joined[p]=(joined[p]||0)+1});
+    const site=st.site||{};const maxOpen=Math.max(0,...PL.map(p=>(st[p[0]]||{}).open||0));
+    let h='<table><tr><th>الزيارات</th><th>استخدموا الحاسبة</th><th>ضغطوا تسجيل بعد الحاسبة</th><th>طلبوا التجربة</th></tr><tr><td>'+N(site.view)+'</td><td>'+N(site.calc)+'</td><td>'+N(site.calcJoin)+'</td><td>'+N(site.trial)+'</td></tr></table>';
+    h+='<div class="box"><table><tr><th>الباقة</th><th>فتحوا التفاصيل</th><th>ضغطوا تسجيل</th><th>ضغطوا واتساب</th><th>سجّلوا فعلاً</th></tr>';
+    PL.forEach(([id,name,key])=>{const r=st[id]||{};h+='<tr><td>'+name+'</td><td'+((r.open||0)===maxOpen&&maxOpen>0?' class="top"':'')+'>'+N(r.open)+'</td><td>'+N(r.join)+'</td><td>'+N(r.wa)+'</td><td>'+N(joined[key])+'</td></tr>'});
+    h+='</table></div><p class="note">الأرقام تقريبية: بتحسب الضغطات مش الأشخاص، والزائر ممكن يضغط أكتر من مرة. "سجّلوا فعلاً" من طلبات الانضمام الحقيقية في التطبيق.</p>';
+    const o=document.getElementById('out');o.innerHTML=h;o.hidden=false;document.getElementById('lf').hidden=true;
+  }catch(x){err.textContent='ماقدرتش أدخل أو أقرا الأرقام. اتأكد من الإيميل وكلمة السر، ومن نشر قواعد Firestore الجديدة.'}
+});
+</script>
+</body></html>
