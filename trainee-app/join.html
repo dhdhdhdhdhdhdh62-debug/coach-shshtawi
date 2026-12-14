@@ -36,6 +36,27 @@ button.go:disabled{opacity:.6}
 .hp{position:absolute;top:0;left:0;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
 .done{text-align:center;padding:26px 10px}.done b{font-size:44px;display:block}
 .note{font-size:12px;color:var(--mut);text-align:center;margin-top:10px}
+
+/* Registration wizard */
+.wiz-head{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 12px}
+.wiz-top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;font-weight:800}
+.wiz-track{height:7px;background:var(--line);border-radius:20px;overflow:hidden;margin-top:9px}
+.wiz-track i{display:block;height:100%;width:16.66%;background:var(--gold);border-radius:20px;transition:width .2s}
+.wiz-dots{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}
+.wiz-dots span{font-size:10px;color:var(--mut);padding:3px 7px;border:1px solid var(--line);border-radius:20px}
+.wiz-dots span.on{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:800}
+.wiz-nav{display:flex;gap:9px;margin:10px 0 14px}
+.wiz-nav button{flex:1;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);color:var(--txt);font:700 15px Cairo,sans-serif}
+.wiz-nav button.primary{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.wiz-nav button:disabled{opacity:.35}
+.wiz-step{animation:wizIn .18s ease}
+.wiz-step[hidden]{display:none!important}
+@keyframes wizIn{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
+#reviewBox{font-size:13px;line-height:1.9}
+#reviewBox .rv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+#reviewBox .rv span{color:var(--mut)}
+#reviewBox .rv b{text-align:left;overflow-wrap:anywhere}
+@media(max-width:390px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}.row>div:last-child{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -43,8 +64,13 @@ button.go:disabled{opacity:.6}
 <div id="msg" class="msg"></div>
 <form id="f" novalidate autocomplete="off">
 <input class="hp" name="website" tabindex="-1" aria-hidden="true">
+<div class="wiz-head" id="wizHead" aria-live="polite">
+ <div class="wiz-top"><span id="wizTitle">الخطوة 1 من 6</span><span id="wizPercent">17%</span></div>
+ <div class="wiz-track"><i id="wizBar"></i></div>
+ <div class="wiz-dots" id="wizDots"><span class="on">بياناتك</span><span>الهدف</span><span>التمرين</span><span>الأكل</span><span>ملاحظات</span><span>مراجعة</span></div>
+</div>
 
-<div class="card"><h2>👤 بياناتك</h2>
+<div class="card wiz-step" data-wiz-step="1"><h2>👤 بياناتك</h2>
 <label for="name">الاسم بالكامل *</label><input id="name" maxlength="80" required>
 <label for="phone">رقم الواتساب *</label><input id="phone" type="tel" inputmode="tel" maxlength="20" placeholder="01xxxxxxxxx" required>
 <div class="row" style="margin-top:10px">
@@ -53,7 +79,7 @@ button.go:disabled{opacity:.6}
 <div><label for="weight">الوزن (كجم)</label><input id="weight" type="number" inputmode="decimal" min="25" max="300" step="0.1"></div>
 </div></div>
 
-<div class="card"><h2>🎯 الهدف والاشتراك</h2>
+<div class="card wiz-step" data-wiz-step="2"><h2>🎯 الهدف والاشتراك</h2>
 <label for="goal">هدفك إيه؟</label>
 <select id="goal"><option value="">اختار</option><option>خسارة وزن</option><option>زيادة عضلات</option><option>تضخيم وتنشيف</option><option>لياقة وصحة عامة</option><option>تأهيل بعد إصابة</option><option>حاجة تانية</option></select>
 <label for="plan">طريقة الاشتراك</label>
@@ -65,7 +91,7 @@ button.go:disabled{opacity:.6}
 <input id="refc" maxlength="20" placeholder="مثال: CSAB12CD" dir="ltr" autocapitalize="characters" autocomplete="off">
 </div>
 
-<div class="card"><h2>🏋️ التمرين</h2>
+<div class="card wiz-step" data-wiz-step="3"><h2>🏋️ التمرين</h2>
 <label>كام يوم في الأسبوع تقدر تتمرن؟</label>
 <div class="chips" id="daysPerWeek"><label><input type="radio" name="dpw" value="2"><span>2</span></label><label><input type="radio" name="dpw" value="3"><span>3</span></label><label><input type="radio" name="dpw" value="4"><span>4</span></label><label><input type="radio" name="dpw" value="5"><span>5</span></label><label><input type="radio" name="dpw" value="6"><span>6</span></label></div>
 <label>الأيام المناسبة ليك <small>(اختياري)</small></label>
@@ -80,7 +106,7 @@ button.go:disabled{opacity:.6}
 <label for="injuries">عندك إصابات أو ظروف صحية؟ <small>(اختياري)</small></label><textarea id="injuries" maxlength="500" placeholder="مثلًا: ألم في الركبة، ضغط..."></textarea>
 </div>
 
-<div class="card"><h2>🍽 الأكل</h2>
+<div class="card wiz-step" data-wiz-step="4"><h2>🍽 الأكل</h2>
 <label>إيه الأكل المتاح عندك؟ <small>(علّم عليه عشان الكابتن يعمل نظامك منه)</small></label>
 <div id="avail"></div>
 <label for="foodLikes">بتحب تاكل إيه؟</label><textarea id="foodLikes" maxlength="500" placeholder="مثلًا: فراخ، رز، بيض، فول..."></textarea>
@@ -90,10 +116,20 @@ button.go:disabled{opacity:.6}
 <select id="meals"><option value="">اختار</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
 </div>
 
-<div class="card"><h2>📝 حاجة تانية</h2>
+<div class="card wiz-step" data-wiz-step="5"><h2>📝 حاجة تانية</h2>
 <label for="notes">أي ملاحظات للكابتن <small>(اختياري)</small></label><textarea id="notes" maxlength="800"></textarea></div>
 
-<button class="go" id="go" type="submit">ابعت بياناتي للكابتن</button>
+
+<div class="card wiz-step" data-wiz-step="6" hidden>
+ <h2>🔎 راجع بياناتك</h2>
+ <p style="font-size:13px;color:var(--mut);margin:0 0 10px">اتأكد إن البيانات صحيحة قبل ما تبعتها للكابتن.</p>
+ <div id="reviewBox"></div>
+</div>
+<div class="wiz-nav" id="wizNav">
+ <button type="button" id="wizBack" disabled>رجوع</button>
+ <button type="button" class="primary" id="wizNext">التالي</button>
+</div>
+<button class="go" id="go" type="submit" hidden>ابعت بياناتي للكابتن</button>
 <p class="note">بياناتك بتوصل للكابتن بس.</p>
 </form>
 
@@ -113,6 +149,41 @@ $('avail').innerHTML=catNames.map((c,i)=>`<details${i<1?' open':''}><summary sty
 /* بتتحفظ جوه خانة "بتحب تاكل" (حدها ٥٠٠ حرف) */
 $('avail').addEventListener('change',e=>{if(foodText().length>500){e.target.checked=false;say('اخترت أصناف كتير — اكتفي بالأساسي')}});
 function foodText(){const a=checked('#avail'),t=val('foodLikes');return a.length?'المتاح: '+a.join('، ')+(t?' | '+t:''):t}
+
+const WIZ_NAMES=['بياناتك','الهدف والاشتراك','التمرين','الأكل','ملاحظات','مراجعة'];
+let wizStep=1;
+function reviewRows(){
+ const rows=[
+ ['الاسم',val('name')],['واتساب',val('phone')],['السن',val('age')],['الطول',val('height')?val('height')+' سم':''],['الوزن',val('weight')?val('weight')+' كجم':''],
+ ['الهدف',val('goal')],['الاشتراك',val('plan')],['أيام التمرين',((document.querySelector('input[name=dpw]:checked')||{}).value||'')],['المستوى',val('level')],['مكان التمرين',val('place')],
+ ['الأكل المتاح',checked('#avail').join('، ')],['الأطعمة المفضلة',val('foodLikes')],['أطعمة لا تفضلها',val('foodDislikes')],['الحساسية',val('allergies')],['ملاحظات',val('notes')]
+ ].filter(x=>x[1]);
+ $('reviewBox').innerHTML=rows.map(x=>'<div class="rv"><span>'+x[0]+'</span><b>'+String(x[1]).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))+'</b></div>').join('')||'مفيش بيانات للمراجعة';
+}
+function showWizard(n){
+ wizStep=Math.max(1,Math.min(6,n));
+ document.querySelectorAll('[data-wiz-step]').forEach(el=>{el.hidden=Number(el.dataset.wizStep)!==wizStep});
+ $('wizTitle').textContent='الخطوة '+wizStep+' من 6 — '+WIZ_NAMES[wizStep-1];
+ $('wizPercent').textContent=Math.round(wizStep/6*100)+'%';
+ $('wizBar').style.width=(wizStep/6*100)+'%';
+ [...$('wizDots').children].forEach((el,i)=>{el.classList.toggle('on',i+1===wizStep);el.setAttribute('aria-current',i+1===wizStep?'step':'false')});
+ $('wizBack').disabled=wizStep===1;
+ $('wizNext').hidden=wizStep===6;
+ $('go').hidden=wizStep!==6;
+ if(wizStep===6)reviewRows();
+ $('wizHead').scrollIntoView({block:'start',behavior:'smooth'});
+}
+$('wizNext').addEventListener('click',()=>{
+ if(wizStep===1){
+  const name=val('name'),phone=dig(val('phone'));
+  if(name.length<2){say('اكتب اسمك بالكامل');$('name').focus();return}
+  if(phone.replace(/\\D/g,'').length<10){say('رقم الواتساب مش صحيح — اكتبه كامل');$('phone').focus();return}
+ }
+ showWizard(wizStep+1);
+});
+$('wizBack').addEventListener('click',()=>showWizard(wizStep-1));
+showWizard(1);
+
 const ref=(new URLSearchParams(location.search).get('ref')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,20);
 if(ref)$('refc').value=ref.toUpperCase();
 const CODES={CS30:30},codeV=()=>String($('disc').value||'').trim().toUpperCase();
