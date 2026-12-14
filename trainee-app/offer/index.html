@@ -6,8 +6,22 @@
 <title>الكابتن ششتاوي | تمرين وتغذية ومتابعة في تطبيق باسمك</title>
 <meta name="claude:search" content="صفحة تعريف واشتراك للكابتن ششتاوي، مدرب لياقة مصري. بتشرح تطبيق التمرين والتغذية والمتابعة الأسبوعية وبتخلي الزائر يسجل بياناته أو يكلم الكابتن على واتساب. تصميم كحلي وذهبي، مناسب للموبايل. زي صفحة هبوط لمدرب أونلاين.">
 <meta name="description" content="برنامج تمرين على مقاسك، أكل محسوب، ومتابعة من الكابتن ششتاوي في تطبيق باسمك.">
-<meta property="og:title" content="الكابتن ششتاوي — تمرين وتغذية ومتابعة">
-<meta property="og:description" content="برنامجك وأكلك وأوزانك في تطبيق واحد، والكابتن شايف كل تمرينة.">
+<link rel="canonical" href="https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/offer/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:site_name" content="الكابتن ششتاوي">
+<meta property="og:url" content="https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/offer/">
+<meta property="og:title" content="تمرينك مش هيبقى تخمين تاني | الكابتن ششتاوي">
+<meta property="og:description" content="برنامج على مقاسك، أكل محسوب، ومتابعة من الكابتن نفسه في تطبيق باسمك. سجّل بياناتك في دقيقتين.">
+<meta property="og:image" content="https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/offer/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="الكابتن ششتاوي: تمرين وأكل محسوب ومتابعة في تطبيق باسمك">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="تمرينك مش هيبقى تخمين تاني | الكابتن ششتاوي">
+<meta name="twitter:description" content="برنامج على مقاسك، أكل محسوب، ومتابعة من الكابتن نفسه في تطبيق باسمك.">
+<meta name="twitter:image" content="https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/offer/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Changa:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
@@ -145,6 +159,47 @@ footer{padding:26px 0 110px;text-align:center;font-size:14px;color:var(--mute)}
 /* sticky bar */
 .bar{position:fixed;inset-inline:0;bottom:0;z-index:20;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 40%);pointer-events:none}
 .bar a{pointer-events:auto;display:block;max-width:648px;margin:0 auto;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+
+/* calculator */
+.calc{background:var(--surf);border-block:1px solid var(--line)}
+.calc .lead{color:var(--mute)}
+.cf{display:grid;gap:16px;margin-top:22px}
+.cf label,.cf .lbl{display:block;font:800 16px Changa,sans-serif;margin-bottom:6px}
+.cf .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cf input[type=text],.cf select{width:100%;font:inherit;font-size:18px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;min-height:52px}
+.cf input:focus,.cf select:focus{border-color:var(--gold)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;text-align:center;font:600 16px/1.3 "IBM Plex Sans Arabic",sans-serif;padding:13px 8px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;min-height:52px}
+.seg input:checked+span{background:var(--navy);color:var(--gl);border-color:var(--gl)}
+.seg input:focus-visible+span{outline:3px solid var(--gl);outline-offset:2px}
+.cf .btn{border:0;cursor:pointer;width:100%;margin-top:4px}
+.cerr{color:#b3261e;font-weight:600;min-height:1.4em;margin:0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cerr{color:#ff9a8f}}
+:root[data-theme="dark"] .cerr{color:#ff9a8f}
+.cres{margin-top:22px;background:var(--navy);color:var(--bone);border:2px solid var(--gl);border-radius:16px;padding:22px 18px}
+.cres[hidden]{display:none}
+.cres .big{font:800 52px/1.1 Changa,sans-serif;color:var(--gl)}
+.cres .big small{font:500 17px "IBM Plex Sans Arabic",sans-serif;color:#c9cfdd;margin-inline-start:6px}
+.cres .why{color:#c9cfdd;font-size:15.5px;margin:4px 0 16px}
+.mac{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mac div{background:#16203a;border-radius:12px;padding:12px 8px;text-align:center}
+.mac b{display:block;font:800 24px/1.2 Changa,sans-serif;color:var(--gl)}
+.mac span{font-size:14px;color:#c9cfdd}
+.cres .fine{font-size:13.5px;color:#a9b0c2;margin:14px 0 0}
+.cres .next{margin-top:18px;padding-top:16px;border-top:1px solid #2a3558}
+.cres .next b{display:block;font:800 21px Changa,sans-serif;margin-bottom:10px}
+.cres .next .btn{display:block;text-align:center}
+/* promo (trial / limited spots) */
+.promo{padding:28px 0 0}
+.promo .box{margin:0 0 0;background:var(--navy);color:var(--bone);border:2px solid var(--gl);border-radius:16px;padding:18px;text-align:center}
+.promo .box+.box{margin-top:12px}
+.promo b{display:block;font:800 22px/1.4 Changa,sans-serif;color:var(--gl)}
+.promo p{margin:4px 0 0;color:#d6d9e4}
+.promo .btn{margin-top:12px;padding:13px 22px;font-size:17px}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--gold)}
+.sh-cta+.sh-cta{margin-top:10px}
+.pcnt{font-weight:800}
 </style>
 </head>
 <body>
@@ -156,6 +211,7 @@ footer{padding:26px 0 110px;text-align:center;font-size:14px;color:var(--mute)}
     <p class="sub">برنامج على مقاسك، وأكل محسوب، ومتابعة من الكابتن نفسه. كله في تطبيق باسمك على موبايلك.</p>
     <p style="margin-top:26px"><a class="btn" href="https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/join.html">سجّل بياناتك وابدأ</a></p>
     <p class="micro">التسجيل دقيقتين، وبيوصل للكابتن على طول.</p>
+    <p style="margin:6px 0 0"><a class="ghost" href="#calc" data-track="site:calcLink">احسب سعراتك مجانًا في ٣٠ ثانية ‹</a></p>
 
     <div class="phone play" aria-label="شكل التطبيق وأنت بتسجل تمرينك">
       <div class="ph-top"><span>تمرين النهارده</span><span>صدر وترايسبس</span></div>
@@ -219,6 +275,56 @@ footer{padding:26px 0 110px;text-align:center;font-size:14px;color:var(--mute)}
   </div>
 </section>
 
+<section class="calc" id="calc">
+  <div class="wrap">
+    <h2>احسب سعراتك مجانًا</h2>
+    <p class="lead">اكتب بياناتك وهتعرف سعراتك اليومية وماكروزك. تقدير مبدئي مبني على معادلة معروفة، والخطة الكاملة بتتظبط على جسمك أنت.</p>
+    <form class="cf" id="cf" novalidate autocomplete="off">
+      <div><span class="lbl" id="lSex">النوع</span>
+        <div class="seg" role="radiogroup" aria-labelledby="lSex">
+          <label><input type="radio" name="sex" value="m" checked><span>ذكر</span></label>
+          <label><input type="radio" name="sex" value="f"><span>أنثى</span></label>
+        </div></div>
+      <div class="row2">
+        <div><label for="cAge">السن</label><input type="text" id="cAge" inputmode="numeric" placeholder="مثلاً ٢٦"></div>
+        <div><label for="cW">الوزن (كجم)</label><input type="text" id="cW" inputmode="decimal" placeholder="مثلاً ٨٠"></div>
+      </div>
+      <div><label for="cH">الطول (سم)</label><input type="text" id="cH" inputmode="numeric" placeholder="مثلاً ١٧٥"></div>
+      <div><label for="cAct">مستوى نشاطك</label>
+        <select id="cAct">
+          <option value="1.2">قليل الحركة (شغل مكتبي وبدون تمرين)</option>
+          <option value="1.375" selected>خفيف (تمرين ١ - ٣ أيام في الأسبوع)</option>
+          <option value="1.55">متوسط (تمرين ٣ - ٥ أيام)</option>
+          <option value="1.725">عالي (تمرين ٦ - ٧ أيام أو شغل بدني)</option>
+        </select></div>
+      <div><span class="lbl" id="lGoal">هدفك</span>
+        <div class="seg" role="radiogroup" aria-labelledby="lGoal">
+          <label><input type="radio" name="goal" value="cut" checked><span>تنشيف</span></label>
+          <label><input type="radio" name="goal" value="keep"><span>تثبيت</span></label>
+          <label><input type="radio" name="goal" value="gain"><span>تضخيم</span></label>
+        </div></div>
+      <p class="cerr" id="cErr" role="alert"></p>
+      <button type="submit" class="btn">احسب سعراتي</button>
+    </form>
+    <div class="cres" id="cRes" hidden aria-live="polite">
+      <div class="big" id="rKcal"></div>
+      <p class="why" id="rWhy"></p>
+      <div class="mac">
+        <div><b id="rP"></b><span>بروتين</span></div>
+        <div><b id="rC"></b><span>كارب</span></div>
+        <div><b id="rF"></b><span>دهون</span></div>
+      </div>
+      <p class="fine">ده تقدير مبدئي مش تشخيص، ومش بديل لطبيب لو عندك مرض أو إصابة أو حمل.</p>
+      <div class="next">
+        <b>عايز خطة كاملة على مقاسك؟</b>
+        <a class="btn" href="https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/join.html" data-track="site:calcJoin">سجّل بياناتك</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="promo" id="promo" hidden><div class="wrap" id="promoBox"></div></section>
+
 <section class="pk" id="plans">
   <div class="wrap">
     <h2>اختار باقتك</h2>
@@ -278,7 +384,41 @@ footer{padding:26px 0 110px;text-align:center;font-size:14px;color:var(--mute)}
 <footer><div class="wrap">الكابتن ششتاوي · تدريب وتغذية ومتابعة</div></footer>
 
 <div class="bar"><a class="btn" href="https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/join.html">سجّل بياناتك وابدأ</a></div>
+<script src="../firebase-config.js"></script>
 <script>
+
+/* ============ إعدادات الكابتن (غيّرها بنفسك) ============
+   العرض التجريبي والأماكن المحدودة مقفولين افتراضيًا.
+   افتحهم (enabled:true) بس لو الكلام حقيقي، لأن الزائر هيصدّقه. */
+var WA_NUMBER='201066382935';
+var OFFER={
+  trial:{ enabled:false, days:3,
+    title:'جرّب الكابتن %d أيام مجانًا',
+    text:'اطلب التجربة على واتساب وهنقولك تبدأ إزاي.' },
+  spots:{ enabled:false, left:5, month:'الشهر الجاي',
+    until:'2027-01-31',          /* بعد التاريخ ده الإعلان بيختفي لوحده */
+    title:'متبقي %d أماكن لـ %s',
+    text:'المتابعة فردية، عشان كده عدد المتدربين محدود.' }
+};
+/* ============ عدّاد الضغطات (Firestore REST) ============ */
+var STAT_IDS={'شهري':'p1','ربع سنوي':'p3','نصف سنوي':'p6','سنوي':'p12'};
+function track(docId,field,once){
+  try{
+    var cfg=window.firebaseConfig; if(!cfg||!cfg.apiKey||!docId)return;
+    if(once){try{var k='st:'+docId+':'+field;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}}
+    var name='projects/'+cfg.projectId+'/databases/(default)/documents/offerStats/'+docId;
+    fetch('https://firestore.googleapis.com/v1/projects/'+cfg.projectId+'/databases/(default)/documents:commit?key='+encodeURIComponent(cfg.apiKey),{
+      method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({writes:[{update:{name:name,fields:{}},updateMask:{fieldPaths:[]},updateTransforms:[{fieldPath:field,increment:{integerValue:'1'}}]}]})
+    }).catch(function(){});
+  }catch(e){}
+}
+function waLink(text){return 'https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(text)}
+document.addEventListener('click',function(e){
+  var a=e.target.closest('[data-track]');if(!a)return;
+  var t=a.getAttribute('data-track').split(':');track(t[0],t[1]);
+});
+track('site','view',true);
 var PK=[{"id": "شهري", "t": 1, "name": "الانطلاقة", "len": "شهر كامل", "price": "٥٠٠", "per": "شهر تبدأ بيه وتشوف الفرق بنفسك", "save": "", "for": "لو أول مرة تتمرن بنظام، أو عايز تجرب الكابتن قبل ما تلتزم بمدة أطول.", "hi": ["تجديد كل ١٥ يوم", "متابعة أسبوعية"], "feat": [["برنامج تمرين على مقاسك", "مكتوب على هدفك وعدد أيامك ومكان تمرينك، وكل تمرينة بشرح وحركة."], ["بيتجدد كل ١٥ يوم", "بنغيّر البرنامج قبل ما جسمك يتعود عليه، علشان التقدم ما يقفش."], ["نظام غذائي بيتحدّث كل ١٥ يوم", "سعراتك وماكروزك متحسبة على جسمك وهدفك، وبتتظبط مع تقدمك."], ["متابعة أسبوعية مع الكابتن", "مرة كل أسبوع بتكلمه وتراجعوا أرقامك سوا."], ["التطبيق كامل باسمك", "بتسجّل كل سيت، وتشوف تطورك بالأرقام في أي وقت."]], "how": "بتتكلم مع الكابتن مرة في الأسبوع، وبين المرات دي التطبيق بيمشّيك خطوة بخطوة.", "join": "https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/join.html?plan=شهري"}, {"id": "ربع سنوي", "t": 2, "name": "التحوّل", "len": "٣ شهور", "price": "١٠٠٠", "per": "حوالي ٣٣٣ جنيه في الشهر", "save": "بتوفر ٥٠٠ جنيه عن الشهر بشهر", "for": "لو عايز نتيجة تبان فعلاً، ومحتاج حد تسأله في أي يوم، مش مرة في الأسبوع.", "hi": ["تواصل يومي", "تعديل فوري"], "feat": [["تواصل يومي مع الكابتن", "اسأل في أي يوم عن تمرينة أو وجبة، وتلاقي ردّ برسالة عادية أو صوتية."], ["تعديل فوري على خطتك", "لو حسيت بألم أو وزنك وقف، الخطة بتتغير على طول من غير ما تستنى ميعاد."], ["برنامج وغذاء بيتجددوا كل ١٥ يوم", "مبنيين على اللي سجلته فعلاً، مش على تخمين."], ["تعليق الكابتن على تمارينك", "بيراجع تسجيلك ويقولك تظبط إيه في كل تمرينة."], ["تقييم أسبوعي", "وزنك وإحساسك بيتراجعوا كل أسبوع، والخطة بتتظبط عليهم."]], "how": "التواصل يومي، يعني مفيش سؤال بيستنى لآخر الأسبوع.", "join": "https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/join.html?plan=ربع سنوي"}, {"id": "نصف سنوي", "t": 3, "name": "الإتقان", "len": "٦ شهور", "price": "١٥٠٠", "per": "حوالي ٢٥٠ جنيه في الشهر", "save": "بتوفر ١٥٠٠ جنيه عن الشهر بشهر", "for": "لو ناوي تبني جسمك صح على مدى طويل، وعايز خطتك تتحرك معاك بسرعة.", "hi": ["تجديد كل ١٠ أيام", "مراجعة شهرية"], "feat": [["برنامج وغذاء بيتجددوا كل ١٠ أيام", "خطتك بتتغير أسرع، يعني تقدمك أسرع، ومفيش وقت بيضيع في تمرين جسمك اتعوّد عليه."], ["مراجعة شهرية بالأرقام", "كل شهر تشوف وزنك والتزامك وتطور أوزانك قدامك، وتعرف رايح فين."], ["تواصل يومي مع الكابتن", "رسايل عادية وصوتية في أي وقت."], ["تعديل فوري عند الألم أو التثبيت", "الخطة بتتغير أول ما يحصل، مش بعد أسبوعين."], ["جدول مكملاتك ومواعيدها", "متسجل في التطبيق، فمتنساش حاجة."], ["تعليق على تمارينك وتقييم أسبوعي", "متابعة تفصيلية، مش مجرد برنامج."]], "how": "خطتك بتتغير كل ١٠ أيام، وكل شهر بتقعد مع أرقامك وتشوف اللي اتحقق.", "join": "https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/join.html?plan=نصف سنوي"}, {"id": "سنوي", "t": 4, "name": "النخبة", "len": "سنة كاملة", "price": "٢٠٠٠", "per": "حوالي ١٦٧ جنيه في الشهر", "save": "الشهر بشهر هيكلفك ٦٠٠٠، يعني بتوفر ٤٠٠٠ جنيه", "tag": "الأوفر والأشمل", "for": "لو عايز تغيير حقيقي ومستمر، وعايز الكابتن معاك طول السنة بأولوية، حتى في رمضان والسفر.", "hi": ["أولوية في الرد", "خطة رمضان والسفر"], "feat": [["برنامج وغذاء بيتجددوا كل ١٠ أيام", "خطتك بتتحرك معاك بسرعة، دايماً على آخر أرقامك."], ["أولوية في الرد", "رسايلك بتتردّ الأول، من غير ما تستنى."], ["تقييم بداية شامل", "في أول أسبوع بنقعد على قياساتك وأهدافك وإصاباتك، ونبني السنة كلها على أساس صح."], ["خطة على مراحل للسنة كلها", "بناء، وبعدين تنشيف، وبعدين تثبيت. متخطط من البداية مش بالصدفة."], ["خطة رمضان والسفر والمناسبات", "الظروف دي بتبوّظ أي نظام عادي. معاك الخطة بتتغير على قدها بدل ما تقطع وترجع من الأول."], ["مكالمة تقييم كل ٣ شهور", "صوت أو فيديو، نقيّم اللي فات ونظبط المرحلة اللي جاية."], ["تواصل يومي وتعديل فوري وتعليق على تمارينك", "كل مميزات المتابعة اللصيقة، وتقييم أسبوعي، وجدول مكملاتك."]], "how": "الكابتن معاك طول السنة، بأولوية، وخطة السنة كلها قدامك من أول يوم.", "join": "https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/join.html?plan=سنوي"}];
 (function(){
 var L=document.getElementById('pkList'),sh=document.getElementById('sheet'),box=document.getElementById('shBox'),last=null;
@@ -290,17 +430,77 @@ PK.forEach(function(p,i){
   b.onclick=function(){open(i,b)};L.appendChild(b);
 });
 function open(i,from){
-  var p=PK[i];last=from;
+  var p=PK[i],sid=STAT_IDS[p.id];last=from;track(sid,'open');
   box.innerHTML='<button type="button" class="sh-x" data-close aria-label="إغلاق">✕</button>'
    +'<div class="sh-head"><h3 id="shT">'+E(p.name)+' <span class="pc-len">'+E(p.len)+'</span></h3></div>'
    +'<div class="sh-price">'+E(p.price)+' جنيه</div><div class="pc-per">'+E(p.per)+'</div>'+(p.save?'<span class="sh-save">'+E(p.save)+'</span>':'')
    +'<div class="sh-for"><b>مناسبة لمين؟</b>'+E(p.for)+'</div><dl>'+p.feat.map(function(f){return '<dt>'+E(f[0])+'</dt><dd>'+E(f[1])+'</dd>'}).join('')+'</dl>'
-   +'<div class="sh-how">'+E(p.how)+'</div><a class="btn sh-cta" href="'+p.join+'">اشترك في '+E(p.name)+'</a><p class="sh-fine">التسجيل دقيقتين، وبيوصل للكابتن على طول.</p>';
+   +'<div class="sh-how">'+E(p.how)+'</div>'
+   +'<a class="btn sh-cta" href="'+p.join+'" data-track="'+sid+':join">اشترك في '+E(p.name)+' (سجّل بياناتك)</a>'
+   +'<a class="btn alt sh-cta" target="_blank" rel="noopener" href="'+E(waLink('عايز أشترك في باقة '+p.name+' ('+p.len+' - '+p.price+' جنيه) يا كابتن'))+'" data-track="'+sid+':wa">أو كلّم الكابتن على واتساب</a>'
+   +'<p class="sh-fine">التسجيل دقيقتين، وبيوصل للكابتن على طول.</p>';
   sh.hidden=false;document.body.classList.add('lock');box.scrollTop=0;box.querySelector('.sh-x').focus();
 }
 function close(){sh.hidden=true;document.body.classList.remove('lock');if(last)last.focus()}
 sh.addEventListener('click',function(e){if(e.target.closest('[data-close]'))close()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)close()});
+})();
+
+/* ============ حاسبة السعرات ============ */
+(function(){
+  var f=document.getElementById('cf');if(!f)return;
+  function num(v){
+    v=String(v||'').replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[۰-۹]/g,function(d){return d.charCodeAt(0)-1776}).replace(/[٫،,]/g,'.').trim();
+    return v===''?NaN:Number(v);
+  }
+  function ar(n){return Math.round(n).toLocaleString('ar-EG')}
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var err=document.getElementById('cErr'),res=document.getElementById('cRes');
+    var age=num(document.getElementById('cAge').value),w=num(document.getElementById('cW').value),h=num(document.getElementById('cH').value);
+    var sex=f.elements.sex.value,goal=f.elements.goal.value,act=parseFloat(document.getElementById('cAct').value);
+    err.textContent='';
+    if(!(age>=16&&age<=80)){err.textContent='اكتب سنك بين ١٦ و ٨٠.';return}
+    if(!(w>=35&&w<=250)){err.textContent='اكتب وزنك بالكيلو، من ٣٥ لـ ٢٥٠.';return}
+    if(!(h>=130&&h<=230)){err.textContent='اكتب طولك بالسنتيمتر، من ١٣٠ لـ ٢٣٠.';return}
+    /* معادلة Mifflin-St Jeor */
+    var bmr=10*w+6.25*h-5*age+(sex==='m'?5:-161);
+    var tdee=bmr*act,kcal,why,pPer,fPer;
+    if(goal==='cut'){kcal=tdee*0.8;why='ده أقل من احتياجك اليومي بحوالي ٢٠٪ عشان تنزل بالتدريج.';pPer=2.0;fPer=0.8}
+    else if(goal==='gain'){kcal=tdee*1.1;why='ده أعلى من احتياجك اليومي بحوالي ١٠٪ عشان تزيد من غير دهون زيادة.';pPer=1.8;fPer=0.9}
+    else{kcal=tdee;why='ده احتياجك اليومي تقريبًا لتثبيت وزنك.';pPer=1.8;fPer=0.9}
+    var floor=sex==='m'?1500:1200,note='';
+    if(kcal<floor){kcal=floor;note=' رفعناها للحد الأدنى الآمن.'}
+    kcal=Math.round(kcal/10)*10;
+    var p=Math.round(pPer*w),fat=Math.round(fPer*w),c=Math.round((kcal-p*4-fat*9)/4);
+    if(c<50)c=50;
+    document.getElementById('rKcal').innerHTML=ar(kcal)+'<small>سعرة في اليوم</small>';
+    document.getElementById('rWhy').textContent=why+note;
+    document.getElementById('rP').textContent=ar(p)+' جم';
+    document.getElementById('rC').textContent=ar(c)+' جم';
+    document.getElementById('rF').textContent=ar(fat)+' جم';
+    res.hidden=false;res.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'});
+    track('site','calc');
+  });
+})();
+
+/* ============ التجربة المجانية / الأماكن المحدودة (حسب إعدادات الكابتن) ============ */
+(function(){
+  var box=document.getElementById('promoBox'),sec=document.getElementById('promo');if(!box||!OFFER)return;
+  function el(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML}
+  var out='';
+  var sp=OFFER.spots;
+  if(sp&&sp.enabled&&sp.left>0){
+    var alive=true;
+    if(sp.until){var end=new Date(sp.until+'T23:59:59');alive=!isNaN(end)&&new Date()<=end}
+    if(alive)out+='<div class="box"><b>'+el(sp.title.replace('%d',Number(sp.left).toLocaleString('ar-EG')).replace('%s',sp.month))+'</b><p>'+el(sp.text||'')+'</p></div>';
+  }
+  var tr=OFFER.trial;
+  if(tr&&tr.enabled){
+    out+='<div class="box"><b>'+el(tr.title.replace('%d',Number(tr.days).toLocaleString('ar-EG')))+'</b><p>'+el(tr.text||'')+'</p>'
+      +'<a class="btn" target="_blank" rel="noopener" data-track="site:trial" href="'+el(waLink('عايز أجرب التجربة المجانية يا كابتن'))+'">اطلب التجربة على واتساب</a></div>';
+  }
+  if(out){box.innerHTML=out;sec.hidden=false}
 })();
 </script>
 </body>
