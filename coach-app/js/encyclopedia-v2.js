@@ -806,12 +806,29 @@ const Prog={
  renderVolume(){
   const host=$('programItems');if(!host)return;let box=$('encProgramVolume');
   if(!box){box=document.createElement('section');box.id='encProgramVolume';box.className='panel';box.style.marginTop='14px';const after=$('programTrainingAnalysis')||host;after.insertAdjacentElement('afterend',box)}
-  const items=cur()||[],v=Prog.volume(items);
-  if(!items.length){box.innerHTML='<h3>حجم التدريب للبرنامج</h3><div class="muted">أضف تمارين ليظهر الحجم لكل عضلة.</div>';return}
-  const rows=Object.entries(v.byMuscle).sort((a,b)=>b[1]-a[1]),max=Math.max(1,...rows.map(x=>x[1]));
-  box.innerHTML=`<div class="row between"><h3>حجم التدريب للبرنامج (جولات فعّالة)</h3><button class="btn primary" onclick="CSH_ENC.analyzeBuilder()">تحليل متقدم — Exercise Intelligence ↗</button></div>
-  <div class="muted" style="font-size:12px">الجولات للعضلة الأساسية = 1، وللمساعدة = 0.5. يتحدث تلقائيًا عند الإضافة أو الحذف أو الاستبدال أو تعديل الجولات.</div>
-  <div class="ti-volume">${rows.map(([k,n])=>`<div class="ti-vol-row"><span>${esc(mAr(k))}</span><div class="ti-bar"><i style="width:${Math.min(100,n/max*100)}%"></i></div><b>${Number.isInteger(n)?n:n.toFixed(1)}</b></div>`).join('')}</div>`;
+  const items=cur()||[];
+  if(!items.length){box.innerHTML='<h3>الجولات الأسبوعية لكل عضلة</h3><div class="muted">أضف تمارين ليظهر عدد جولات الصدر والظهر والباقي في الأسبوع.</div>';return}
+  const a=Intel.analyze(items,{freq:1,scope:'full'});
+  const nDays=(typeof PB!=='undefined'&&PB.days)?PB.days.length:1;
+  const dayName=d=>(typeof PB!=='undefined'&&PB.days[d]&&PB.days[d].name)||('اليوم '+(d+1));
+  const perDay=g=>{const o={};items.forEach(it=>{const r=rec(it.id!==undefined?it.id:it.exerciseId);if(!r)return;const n=Math.max(0,Number(it.sets)||0),d=Number(it.day)||0;
+   if(r.primary_muscles.some(k=>g.m.includes(k)))o[d]=(o[d]||0)+n;else if(r.secondary_muscles.some(k=>g.m.includes(k)))o[d]=(o[d]||0)+n*.5});return o};
+  const LBL={ok:'في النطاق المرجعي',low:'أقل من المرجعي',high:'أعلى من المرجعي',missing:'بدون عمل مباشر'};
+  const shown=a.groups.filter(x=>x.tot>0),idle=a.groups.filter(x=>x.tot===0&&x.mn>0);
+  const scale=Math.max(1,...shown.map(x=>Math.max(x.tot,x.mx)));
+  const trainedDays=new Set(items.map(it=>Number(it.day)||0)).size;
+  const rows=shown.map(x=>{
+   const pd=perDay(x.g),dk=Object.keys(pd).map(Number).sort((p,q)=>p-q);
+   const days=nDays>1&&dk.length?`<div class="wv-days">${dk.map(d=>`<span>${esc(dayName(d))}: <b>${fix(pd[d])}</b></span>`).join('')}</div>`:'';
+   const ind=x.indirect>0?` <span class="wv-ind">(منها ${fix(x.indirect)} غير مباشرة)</span>`:'';
+   return `<div class="wv-row wv-${x.status}"><div class="wv-head"><span class="wv-name">${esc(x.g.ar)}</span><b class="wv-num">${fix(x.tot)}<small> جولة / أسبوع</small></b></div>
+   <div class="wv-bar"><u style="inset-inline-start:${x.mn/scale*100}%;width:${Math.max(0,(x.mx-x.mn))/scale*100}%"></u><i style="width:${Math.min(100,x.tot/scale*100)}%"></i></div>
+   <div class="wv-meta"><span>المرجعي ${x.mn}–${x.mx}${ind}</span><span class="wv-tag">${LBL[x.status]||''}</span></div>${days}</div>`}).join('');
+  box.innerHTML=`<div class="row between"><h3>الجولات الأسبوعية لكل عضلة</h3><button class="btn primary" onclick="CSH_ENC.analyzeBuilder()">تحليل متقدم — Exercise Intelligence ↗</button></div>
+  <div class="wv-sum"><span><b>${fix(a.totalSets)}</b> جولة في الأسبوع</span><span><b>${trainedDays}</b> ${trainedDays===1?'يوم تدريب':'أيام تدريب'}</span><span><b>${shown.length}</b> مجموعة عضلية</span></div>
+  <div class="muted" style="font-size:12px">البرنامج بكل أيامه يُحسب كأسبوع واحد. العضلة الأساسية = جولة، والمساعدة = نصف جولة. النطاقات مرجعية فقط والقرار للكابتن، ولا يتغير البرنامج تلقائيًا.</div>
+  <div class="wv-list">${rows}</div>
+  ${idle.length?`<div class="wv-idle"><b>بدون جولات حاليًا:</b> ${idle.map(x=>esc(x.g.ar)).join('، ')}</div>`:''}`;
  }
 };
 /* ============================ PROGRAM DESIGNER (days / prescription / tempo) ============================

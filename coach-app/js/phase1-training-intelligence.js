@@ -110,11 +110,13 @@ function addIntelligencePanel(){
 
 // 3) Program preview: per-muscle sets and weekly frequency based on the program's schedule assumptions.
 function addBuilderAnalysis(){
+ return; // replaced by the weekly per-muscle panel (encProgramVolume) in encyclopedia-v2.js
  const host=$('programItems');if(!host||$('programTrainingAnalysis'))return;
  const p=document.createElement('section');p.className='panel';p.id='programTrainingAnalysis';p.style.marginTop='14px';p.innerHTML='<h3>تحليل البرنامج قبل الحفظ</h3><div id="programTrainingAnalysisBody" class="muted">أضف التمارين لعرض إجمالي الجولات وتوزيعها حسب العضلة.</div>';
  host.insertAdjacentElement('afterend',p);
 }
 function renderBuilderAnalysis(){
+ const old=$('programTrainingAnalysis');if(old)old.remove();
  const root=$('programTrainingAnalysisBody');if(!root)return;
  const items=typeof currentItems!=='undefined'?currentItems:[];const agg={};let total=0;
  items.forEach(it=>{const e=exs().find(x=>Number(x.id)===Number(it.id));if(!e)return;const sets=Math.max(0,Number(it.sets)||0);total+=sets;const p=muscleName(e);agg[p]=(agg[p]||0)+sets;secondaryNames(e).forEach(m=>{agg[m]=(agg[m]||0)+sets*.5})});
