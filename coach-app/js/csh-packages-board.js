@@ -4,9 +4,9 @@
   /* قواعد كل باقة. days = كل كام يوم يتجدد. لو null مفيش ميعاد ثابت (بيظهر آخر تحديث بس) */
   var RULES={
     'شهري':{prog:15,diet:15,fu:7,daily:false},
-    'ربع سنوي':{prog:null,diet:null,fu:null,daily:true},
-    'نصف سنوي':{prog:null,diet:null,fu:null,daily:true},
-    'سنوي':{prog:null,diet:null,fu:null,daily:true}
+    'ربع سنوي':{prog:15,diet:15,fu:null,daily:true},
+    'نصف سنوي':{prog:10,diet:10,fu:null,daily:true},
+    'سنوي':{prog:10,diet:10,fu:null,daily:true}
   };
   var DAY=864e5;
   function get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
@@ -75,7 +75,7 @@
     box.textContent='';
     box.appendChild(el('h3','','مواعيد المتدربين حسب الباقة'));
     group(box,'مشتركين الشهري (برنامج وغذاء كل ١٥ يوم، متابعة أسبوعية)',all.filter(function(x){return !x.R.daily}));
-    group(box,'باقي الباقات (تواصل يومي)',all.filter(function(x){return x.R.daily}));
+    group(box,'باقي الباقات (تواصل يومي): ٣ شهور كل ١٥ يوم، ٦ شهور وسنة كل ١٠ أيام',all.filter(function(x){return x.R.daily}));
   }
   var css=el('style');css.textContent='#cshBoard{margin:12px 0}#cshBoard h3{margin:0 0 6px}#cshBoard h4{margin:16px 0 6px;color:#d7ad62}.pb-row{border-top:1px solid var(--line);padding:9px 0;border-inline-start:3px solid transparent;padding-inline-start:10px}.pb-late{border-inline-start-color:#e0564f}.pb-soon{border-inline-start-color:#d7ad62}.pb-who{font-family:inherit;color:inherit;background:none;border:0;text-align:start;padding:0;cursor:pointer;display:block}.pb-who b,.pb-who small{display:block}.pb-who small{opacity:.75}.pb-items{margin-top:6px}.pb-it{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;padding:3px 0}.pb-bad span{color:#e0564f;font-weight:700}.pb-warn span{color:#d7ad62}.pb-ok{font-family:inherit;cursor:pointer;background:none;color:inherit;border:1px solid var(--line);border-radius:10px;padding:4px 12px}.pb-empty{opacity:.6;font-size:14px;padding:6px 0}';
   document.head.appendChild(css);
