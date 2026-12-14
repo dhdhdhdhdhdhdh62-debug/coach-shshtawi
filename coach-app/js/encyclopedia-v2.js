@@ -561,9 +561,10 @@ const Lib={limit:60,sig:'',
  more(){Lib.limit+=60;Lib.render()},
  tags(r){return `<span class="tg t-${r.exercise_type}">${L.type[r.exercise_type]}</span><span class="tg">${esc(r.movement_pattern)}</span><span class="tg d-${r.difficulty}">${L.diff[r.difficulty]}</span>${r.training_location.map(l=>`<span class="tg">${L.loc[l]}</span>`).join('')}${r.equipment.map(k=>`<span class="tg eq">${esc(eAr(k))}</span>`).join('')}`},
  card(r,favs){
-  const fav=favs.includes(r.id),localPhoto=!!(window.CSH_STILL&&CSH_STILL.local(r.id)),customPhoto=!!(r.media&&(r.media.start_image||r.media.end_image)),hasPhoto=localPhoto||customPhoto;
-  const photo=(r.media&&r.media.start_image)||(r.media&&r.media.end_image)||(localPhoto?CSH_STILL.src(r.id,'start'):'');
-  const visual=hasPhoto?`<img class="csh-still" loading="lazy" decoding="async" width="300" height="200" src="${esc(photo)}" alt="${esc(r.name_ar)}" onerror="this.style.display='none';this.parentElement.classList.add('csh-still-failed')">`:Anatomy.pair(r,{h:150});
+  const fav=favs.includes(r.id),stillPhoto=!!(window.CSH_STILL&&CSH_STILL.has(r.id)),customPhoto=!!(r.media&&(r.media.start_image||r.media.end_image)),hasPhoto=stillPhoto||customPhoto;
+  const photo=(r.media&&r.media.start_image)||(r.media&&r.media.end_image)||'';
+  const img=photo?`<img class="csh-still" loading="lazy" decoding="async" width="300" height="200" src="${esc(photo)}" alt="${esc(r.name_ar)}" onerror="CSH_STILL.fail(this)">`:stillPhoto?CSH_STILL.html(r.id,{alt:r.name_ar}):'';
+  const visual=img+Anatomy.pair(r,{h:150});
   return `<article class="exc${hasPhoto ? ' has-still' : ''}" data-id="${r.id}"><button class="exc-anat" type="button" onclick="CSH_ENC.openCard(${r.id})" aria-label="فتح بطاقة ${esc(r.name_ar)}">${visual}</button>
   <div class="exc-body"><h3>${esc(r.name_en)}</h3>
   <small class="muted">${esc(sectionAr(r))} • ${esc(r.legacy.primary_text)}</small>
@@ -794,7 +795,7 @@ const Prog={
    if(card.querySelector('[data-enc]'))return;const btn=card.querySelector('button[onclick^="removeExercise"]');const m=btn?.getAttribute('onclick')?.match(/removeExercise\((\d+)\)/);if(!m)return;
    const id=Number(m[1]),it=(cur()||[]).find(x=>Number(x.id)===id),r=rec(id);if(!it||!r)return;
    const box=document.createElement('div');box.dataset.enc='1';box.className='enc-item-tools';
-   box.innerHTML=`<div class="enc-item-mini">${(window.CSH_STILL&&CSH_STILL.local(id))?CSH_STILL.html(id,{alt:r.name_ar}):Anatomy.pair(r,{h:84})}<div><div class="exc-tags">${Lib.tags(r)}</div><div class="exc-mus"><span class="dot r-p"></span>${r.primary_muscles.map(k=>esc(mAr(k))).join('، ')}</div></div></div>
+   box.innerHTML=`<div class="enc-item-mini">${(window.CSH_STILL&&CSH_STILL.has(id))?CSH_STILL.html(id,{alt:r.name_ar}):Anatomy.pair(r,{h:84})}<div><div class="exc-tags">${Lib.tags(r)}</div><div class="exc-mus"><span class="dot r-p"></span>${r.primary_muscles.map(k=>esc(mAr(k))).join('، ')}</div></div></div>
    <div class="program-fields"><div class="field"><label>RPE مستهدف</label><input type="number" min="1" max="10" step="0.5" value="${esc(it.rpeTarget??'')}" placeholder="اختياري" onchange="updateItem(${id},'rpeTarget',this.value)"></div></div>
    <div class="row"><button class="btn" onclick="CSH_ENC.openCard(${id},{trainee:false})">تفاصيل التمرين</button><button class="btn primary" onclick="CSH_ENC.openCard(${id},{alts:true})">بدائل / استبدال</button></div>`;
    card.appendChild(box)});

@@ -37,7 +37,7 @@ window.renderBuilderChoices=function(){
   host.innerHTML=list.map(e=>{
     const other=usedElsewhere(e.id),here=PB.dayItems().some(x=>Number(x.id)===e.id);
     const label=other?'🔒 في '+PB.days[other.day].name:here?'✓ مضاف':'+ أضف';
-    return `<article class="builder-choice${other?' locked':''}"><img loading="lazy" src="${muscleMap(e)}" alt="العضلة المستهدفة"><div><strong>${escH(e.en)}</strong><small class="muted" style="display:block">${escH(short(e.region))}</small></div><button class="btn" onclick="addExercise(${e.id})"${other||here?' disabled':''}>${escH(label)}</button></article>`;
+    return `<article class="builder-choice${other?' locked':''}">${(window.CSH_STILL&&CSH_STILL.html(e.id,{alt:e.ar}))||`<img loading="lazy" src="${muscleMap(e)}" alt="العضلة المستهدفة">`}<div><strong>${escH(e.en)}</strong><small class="muted" style="display:block">${escH(short(e.region))}</small></div><button class="btn" onclick="addExercise(${e.id})"${other||here?' disabled':''}>${escH(label)}</button></article>`;
   }).join('')||'<div class="empty">مفيش تمارين مطابقة، جرّب عضلة أو بحث تاني.</div>';
   host.scrollTop=top;
   window.CSH_ENC._internals.Prog.decorate();
@@ -126,6 +126,11 @@ style.textContent=`
 .rg{min-height:34px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--txt);font:inherit;cursor:pointer}
 .rg.on{background:var(--gold);border-color:var(--gold);color:#1b1206;font-weight:700}
 .builder-choice.locked{opacity:.5}
+#builderChoices .builder-choice:has(.csh-still){grid-template-columns:1fr 1fr!important;gap:8px!important;padding:8px!important}
+#builderChoices .builder-choice:has(.csh-still)>.csh-still{grid-column:1/-1;width:100%!important;height:auto!important;aspect-ratio:3/2;object-fit:cover}
+#builderChoices .builder-choice:has(.csh-still)>div{grid-column:1/-1}
+#builderChoices .builder-choice:has(.csh-still)>button{width:100%;margin:0;white-space:nowrap}
+#builderChoices .builder-choice:has(.csh-still)>button:only-of-type{grid-column:1/-1}
 .pb-sortbtn{width:100%;margin:8px 0}
 #pbSortList{list-style:none;margin:0;padding:0}
 #pbSortList li{display:flex;align-items:center;gap:8px;padding:8px;margin-bottom:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
