@@ -177,7 +177,7 @@ $('wizNext').addEventListener('click',()=>{
  if(wizStep===1){
   const name=val('name'),phone=dig(val('phone'));
   if(name.length<2){say('اكتب اسمك بالكامل');$('name').focus();return}
-  if(phone.replace(/\\D/g,'').length<10){say('رقم الواتساب مش صحيح — اكتبه كامل');$('phone').focus();return}
+  if(phone.replace(/\D/g,'').length<10){say('رقم الواتساب مش صحيح — اكتبه كامل');$('phone').focus();return}
  }
  showWizard(wizStep+1);
 });
