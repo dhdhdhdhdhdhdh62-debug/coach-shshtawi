@@ -480,6 +480,42 @@ function alertsFor(E,all){
  const w2=C.weekAgg(flat,E.today,0,14);if(w2.rest.n>=6&&w2.rest.ok/w2.rest.n<0.6)out.push({c:'yellow',t:'عدم الالتزام بفترات الراحة المحددة ('+Math.round(w2.rest.ok/w2.rest.n*100)+'%)'});
  return {out,down,cur,prev,flat};
 }
+/* ===== حجم العضلات الأسبوعي من أداء المتدرب الفعلي: مباشر/غير مباشر + توزيع الأيام + مقارنة الأسابيع ===== */
+function muscleCard(all,ids,today,lv){
+ const X=window.CSH_ENC&&window.CSH_ENC._internals,rec=X&&X.rec,GR=X&&X.GROUPS,rg=X&&X.rangeOf;
+ const lim=C.LEVELS[lv].sets[1],DAYMS=864e5,fx=n=>Number.isInteger(n)?String(n):(Math.round(n*10)/10).toString();
+ const agg={};
+ ids.forEach(id=>{
+  const lib=libOf(id),r=(rec&&GR)?rec(id):null;let tg=[];
+  if(r&&GR){GR.forEach((g,ix)=>{if(r.primary_muscles.some(k=>g.m.includes(k)))tg.push({g,w:1,ix});else if(r.secondary_muscles.some(k=>g.m.includes(k)))tg.push({g,w:.5,ix})})}
+  if(!tg.length){const nm=sectionAr(lib&&lib.section);tg=[{g:{k:'s_'+nm,ar:nm,r:null},w:1,ix:99}]}
+  (all[id]||[]).forEach(s=>{const d=C.dayDiff(today,s.date);if(!(d>=0&&d<28))return;const w=Math.floor(d/7),n=(s.sets||[]).length;if(!n)return;
+   tg.forEach(t=>{const a=agg[t.g.k]||(agg[t.g.k]={g:t.g,ix:t.ix,d:[0,0,0,0],i:[0,0,0,0],day:{}});
+    if(t.w===1)a.d[w]+=n;else a.i[w]+=n*.5;
+    if(w===0)a.day[s.date]=(a.day[s.date]||0)+n*t.w})});
+ });
+ const rows=Object.values(agg).filter(a=>a.d[0]+a.i[0]>0).sort((x,y)=>x.ix-y.ix||(y.d[0]+y.i[0])-(x.d[0]+x.i[0]));
+ if(!rows.length)return '';
+ const days=[];for(let k=6;k>=0;k--){const t=C.ts(today)-k*DAYMS,iso=new Date(t).toISOString().slice(0,10);let nm='';try{nm=new Date(t).toLocaleDateString('ar-EG',{weekday:'short',timeZone:'UTC'})}catch(_){}days.push({iso,nm})}
+ const rngOf=a=>{if(a.g.r&&rg){const x=rg(a.g);return [x[0],x[1]]}return null};
+ const scale=Math.max(1,...rows.map(a=>{const r=rngOf(a);return Math.max(a.d[0]+a.i[0],r?r[1]:lim)}));
+ let D=0,I=0,pT=0;rows.forEach(a=>{D+=a.d[0];I+=a.i[0];pT+=a.d[1]+a.i[1]});
+ const body=rows.map(a=>{
+  const t=a.d[0]+a.i[0],pv=a.d[1]+a.i[1],r=rngOf(a);
+  let st='ok';if(r){if(t>r[1])st='high';else if(r[0]>0&&t<r[0])st='low'}else{st=t>lim?'high':t>=lim*.6?'ok':'low'}
+  const lab={ok:'في النطاق',low:'أقل من المرجعي',high:'أعلى من المرجعي'}[st];
+  const col=st==='high'?COLORS.red:st==='low'?COLORS.yellow:COLORS.green;
+  const df=t-pv,chg=pv===0?'جديدة هذا الأسبوع':df===0?'ثابتة عن الأسبوع السابق':(df>0?'▲ +':'▼ −')+fx(Math.abs(df))+' عن الأسبوع السابق';
+  const trend=[3,2,1,0].map(w=>fx(a.d[w]+a.i[w])).join(' ← ');
+  return `<div class="lm-mv"><div class="lm-mv-h"><span class="lm-mv-n">${esc(a.g.ar)}</span><b style="color:${col}">${fx(t)}<small> جولة</small></b></div>`
+  +`<div class="lm-mv-bar"><i class="d" style="width:${Math.min(100,a.d[0]/scale*100)}%;background:${col}"></i><i class="s" style="width:${Math.min(100,a.i[0]/scale*100)}%;background:${col}"></i></div>`
+  +`<div class="lm-mv-m"><span>${a.i[0]>0?fx(a.d[0])+' مباشرة + '+fx(a.i[0])+' غير مباشرة':'كلها مباشرة'}</span><span style="color:${col};font-weight:700">${lab}${r?' ('+r[0]+'–'+r[1]+')':''}</span></div>`
+  +`<div class="lm-mv-m"><span>${chg}</span><span>آخر ٤ أسابيع: ${L(trend)}</span></div>`
+  +`<div class="lm-mv-d">${days.map(d=>{const c=a.day[d.iso]||0;return `<span class="${c?'on':''}" title="${esc(d.iso)}"><b>${c?fx(c):'·'}</b><small>${esc(d.nm)}</small></span>`}).join('')}</div></div>`}).join('');
+ const wd=pT?C.pctChange(D+I,pT):null;
+ return `<div class="lm-card"><h3>الحجم الأسبوعي لكل عضلة</h3><div class="lm-grid"><div><b>${fx(D+I)}</b><small>إجمالي جولات آخر ٧ أيام${wd!=null?' ('+(wd>=0?'+':'')+wd+'%)':''}</small></div><div><b>${fx(D)}</b><small>مباشرة</small></div><div><b>${fx(I)}</b><small>غير مباشرة (نصف جولة)</small></div></div>`
+  +`<div class="lm-mvs">${body}</div><small class="lm-n">العضلة الأساسية = جولة والمساعدة = نصف جولة. المربعات السبعة توزيع الجولات على آخر ٧ أيام. النطاقات مرجعية، والقرار للكابتن ولا يتغير شيء تلقائيًا.</small></div>`;
+}
 function coachPage(){
  const cl=CE.clients();
  if(!CS.cid||!cl.some(c=>c.id===CS.cid))CS.cid=(cl[0]&&cl[0].id)||'';
@@ -498,9 +534,8 @@ function coachPage(){
  +`<h4>التعب والاستشفاء</h4>${rdyAll.length?`<p class="lm-l">آخر إجابات الجاهزية: ${rdyAll.slice(0,3).map(r=>esc(dstr(r.date))+' — '+(r.low?'ضعيفة':'جيدة')).join(' • ')}</p>`:'<p class="lm-l">لم يسجّل المتدرب جاهزيته بعد.</p>'}`
  +fa.map(x=>`<div class="lm-adv" style="border-color:${COLORS[x.c]}66;color:${COLORS[x.c]}">${DOT[x.c]} ${esc(x.t)}</div>`).join('')+`</div>`;
  /* العضلات */
- const mus={};ids.forEach(id=>{const lib=libOf(id),g=sectionAr(lib&&lib.section);all[id].forEach(s=>{if(C.dayDiff(E.today,s.date)<7)mus[g]=(mus[g]||0)+s.sets.length})});
- const lim=C.LEVELS[lv].sets[1],mk=Object.keys(mus).sort((a,b)=>mus[b]-mus[a]);
- if(mk.length)h+=`<div class="lm-card"><h3>الحجم الأسبوعي لكل عضلة</h3><div class="lm-mus">${mk.map(g=>`<div><span>${esc(g)}</span><i style="width:${Math.min(100,Math.round(mus[g]/lim*100))}%;background:${mus[g]>lim?COLORS.red:mus[g]>=lim*0.6?COLORS.green:COLORS.yellow}"></i><em>${mus[g]}</em></div>`).join('')}</div><small class="lm-n">الحد الأعلى المرجعي لمستوى ${C.LEVELS[lv].ar}: ${lim} مجموعة/أسبوع (أحمر = أعلى منه).</small></div>`;
+ let mc='';try{mc=muscleCard(all,ids,E.today,lv)}catch(_){mc=''}
+ h+=mc;
  /* تنبيهات */
  h+=`<div class="lm-card"><h3>التنبيهات</h3>${A.out.length?A.out.slice(0,14).map(x=>`<div class="lm-al" data-lm-open="${esc(x.id||'')}" style="border-color:${COLORS[x.c]}66"><span>${DOT[x.c]}</span> ${esc(x.t)}</div>`).join(''):'<p class="lm-l">لا تنبيهات الآن ✅</p>'}</div>`;
  /* جدول التمارين */
@@ -575,6 +610,10 @@ const css=`.lm-lock{overflow:hidden}
 .lm-deload{border:1px solid #ff8a8a66;color:#ff8a8a;border-radius:12px;padding:9px 11px;margin:8px 0;font-weight:700;font-size:13px}
 .lm-mus{display:grid;gap:7px;margin-top:10px}.lm-mus>div{display:grid;grid-template-columns:96px 1fr 28px;align-items:center;gap:8px;font-size:12.5px}
 .lm-mus i{display:block;height:9px;border-radius:9px}.lm-mus em{font-style:normal;color:var(--mut,var(--muted,#93a1b8))}
+.lm-mvs{display:grid;gap:10px;margin-top:10px}.lm-mv{border:1px solid var(--line,#22304a);border-radius:14px;padding:10px 12px}.lm-mv-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.lm-mv-n{font-weight:800;font-size:13.5px}.lm-mv-h b{font-size:19px}.lm-mv-h small{font-size:11px;font-weight:500;color:var(--mut,var(--muted,#93a1b8))}
+.lm-mv-bar{display:flex;height:9px;background:rgba(147,161,184,.2);border-radius:9px;overflow:hidden;margin:7px 0 6px}.lm-mv-bar i{display:block;height:100%}.lm-mv-bar i.s{opacity:.45}
+.lm-mv-m{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--mut,var(--muted,#93a1b8));margin-top:2px}
+.lm-mv-d{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}.lm-mv-d span{display:flex;flex-direction:column;align-items:center;border-radius:8px;padding:3px 0;background:rgba(147,161,184,.1);color:var(--mut,var(--muted,#93a1b8))}.lm-mv-d span.on{background:rgba(215,173,98,.22);color:inherit}.lm-mv-d b{font-size:13px}.lm-mv-d small{font-size:9.5px}
 .lm-empty{padding:14px;text-align:center;color:var(--mut,var(--muted,#93a1b8));font-size:13px}
 .lm-bg{position:fixed;inset:0;z-index:99990;background:rgba(3,6,12,.72);display:flex;align-items:flex-end;justify-content:center}
 .lm-sheet{width:min(720px,100%);max-height:92vh;overflow:auto;background:var(--bg,#070d18);border:1px solid var(--line,#22304a);border-radius:22px 22px 0 0;padding:14px 14px calc(22px + env(safe-area-inset-bottom,0px));color:var(--txt,#eef2f8);direction:rtl;-webkit-overflow-scrolling:touch}
