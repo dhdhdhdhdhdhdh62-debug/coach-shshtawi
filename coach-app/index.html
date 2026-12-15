@@ -997,8 +997,7 @@ async function backupNow(manual){
   const txt=JSON.stringify({v:1,data}),sg=sig(txt);
   if(!manual&&sg===LS.getItem(BK_SIG))return false;
   const {doc,getDoc,setDoc,deleteDoc}=S.api;
-  try{
-    const mref=doc(S.db,BK,'meta'),ms=await getDoc(mref),cur=ms.exists()?ms.data():null;
+  try{    const mref=doc(S.db,BK,'meta'),ms=await getDoc(mref),cur=ms.exists()?ms.data():null;
     if(cur&&cur.device!==devId()&&Number(cur.updatedAt)>(Number(LS.getItem(BK_AT))||0)&&!S.bkForce){S.bkConflict=cur;throw new Error('conflict')}
     const sealed=await seal(txt,pass),CH=600000,parts=[];
     for(let i=0;i<sealed.data.length;i+=CH)parts.push(sealed.data.slice(i,i+CH));
@@ -1997,8 +1996,7 @@ html[data-theme=light] .wv-row{background:#fbf5ea;border-color:#e2d2bb}html[data
  }
  window.coachMenuToggle=function(ev){if(ev)ev.stopPropagation();const m=$('coachMenu');if(m)m.classList.toggle('hidden')};
  document.addEventListener('click',e=>{const c=$('coachChip'),m=$('coachMenu');if(m&&c&&!c.contains(e.target))m.classList.add('hidden')});
- window.coachPickPhoto=function(){
-  const m=$('coachMenu');if(m)m.classList.add('hidden');
+ window.coachPickPhoto=function(){  const m=$('coachMenu');if(m)m.classList.add('hidden');
   const i=document.createElement('input');i.type='file';i.accept='image/*';
   i.onchange=()=>{const f=i.files&&i.files[0];if(!f||!f.type.startsWith('image/'))return;
    const rdr=new FileReader();rdr.onload=()=>{const im=new Image();im.onload=()=>{
@@ -2997,8 +2995,7 @@ html[data-theme=light] .nav button:hover{background:#ead8c0!important;color:#2e1
 html[data-theme=light] .nav button.active{background:linear-gradient(135deg,#ffa14f,#ff963d)!important}
 html[data-theme=light] .sectionhead{border-right:4px solid #ec9951}
 html[data-theme=light] .sectionhead h2{color:#2e1d0f}
-html[data-theme=light] .eyebrow{color:#8b480e}
-html[data-theme=light] .btn.primary{background:linear-gradient(135deg,#ffa14f,#ff963d)!important}
+html[data-theme=light] .eyebrow{color:#8b480e}html[data-theme=light] .btn.primary{background:linear-gradient(135deg,#ffa14f,#ff963d)!important}
 html[data-theme=light] .field input:focus,html[data-theme=light] .field select:focus,html[data-theme=light] .field textarea:focus,html[data-theme=light] .hero-search input:focus{border-color:#ec9951!important}
 html[data-theme=light] .membership-status{background:#d1ebdf!important;color:#20603d!important;border-color:#79d2a8!important}
 html[data-theme=light] .membership-status.expired{background:#e7d5d5!important;color:#9b2727!important;border-color:#d27979!important}
@@ -3574,5 +3571,7 @@ html:root body #cshTopActions>#cshToolsBtn{order:99;width:auto!important;min-wid
 <script src="js/csh-needs-me.js?v=1"></script>
 <script src="js/csh-packages-board.js?v=1"></script>
 <link rel="stylesheet" href="coach-home-v3.css?v=7">
+<link rel="stylesheet" href="coach-workbench-v1.css?v=2">
 <script src="./coach-home-v3.js?v=4"></script>
+<script src="./js/coach-client-workbench-v1.js?v=2"></script>
 </body></html>

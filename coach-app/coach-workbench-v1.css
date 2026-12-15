@@ -1,0 +1,87 @@
+/* Coach Shshtawy — workbench polish; presentation only. */
+:root{--cw-r:18px;--cw-focus:#9a5418;--cw-space:clamp(12px,2vw,20px)}
+html:root body .sectionhead{align-items:flex-start;gap:14px;padding:4px 0 13px;margin:10px 0 16px;border-bottom:1px solid var(--line)}
+html:root body .sectionhead h2{line-height:1.3;letter-spacing:-.02em}
+html:root body .sectionhead .muted{max-width:72ch;line-height:1.65}
+html:root body main>section:not(.hidden){animation:cw-reveal .18s ease-out both}
+@keyframes cw-reveal{from{opacity:.72;transform:translateY(4px)}to{opacity:1;transform:none}}
+html:root body .panel,html:root body .profile-panel,html:root body .home-panel{border-radius:var(--cw-r)}
+html:root body .field :is(input,select,textarea){min-height:44px;border-radius:12px}
+html:root body .field textarea{min-height:80px}
+html:root body .actions{align-items:center;flex-wrap:wrap}
+html:root body button:focus-visible,html:root body a:focus-visible,html:root body input:focus-visible,html:root body select:focus-visible,html:root body textarea:focus-visible{outline:3px solid var(--cw-focus)!important;outline-offset:2px}
+html:root body .table-wrap{max-width:100%;overscroll-behavior-inline:contain;border-radius:12px}
+html:root body .chart-box{min-width:0;overflow:hidden}
+html:root body .chart-box svg{max-width:100%;overflow:visible}
+
+/* Client roster filters */
+.cw-toolbar{display:grid;grid-template-columns:minmax(180px,1.35fr) minmax(160px,.8fr) minmax(145px,.7fr) auto;gap:9px;align-items:end;margin:4px 0 12px;padding:12px;border:1px solid var(--line);border-radius:15px;background:color-mix(in srgb,var(--panel) 82%,transparent)}
+.cw-toolbar .field{min-width:0}.cw-toolbar .field label{font-weight:800}
+.cw-clear{min-height:44px;white-space:nowrap}
+.cw-count{align-self:center;color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap}
+.cw-empty{margin:8px 0}
+.client-card[data-filtered="true"]{display:none!important}
+html[data-theme="light"] .cw-toolbar{background:#FFF8EC;border-color:#D4B48A}
+html[data-theme="light"] .cw-count{color:#684522}
+
+/* Program workflow: keep the editable plan visible beside exercise selection on wide screens. */
+@media(min-width:1100px){#page-builder>.builder>.panel:last-child{position:sticky;top:78px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;scrollbar-width:thin}}
+#page-builder #builderChoices{overscroll-behavior:contain}
+#page-builder .program-item{min-width:0}
+#page-builder .program-fields .field{min-width:0}
+
+/* Exercise library and anatomy/alternatives */
+#page-library .exercise-card{min-width:0;transition:border-color .15s,transform .15s}
+#page-library .exercise-card:hover{border-color:var(--gold);transform:translateY(-1px)}
+#page-library .exercise-card .detail{line-height:1.8}
+.cw-alternatives{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 10px}
+.cw-alternatives button{min-height:38px;border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:var(--panel2);color:var(--txt);font-weight:700;font-size:12px}
+html[data-theme="light"] .cw-alternatives button{background:#F1DCC0;color:#5C3A18;border-color:#D4B48A}
+
+/* Nutrition and analytics summaries */
+#page-nutrition .nut-grid{gap:10px}
+#page-nutrition #nutResult .nut-big{gap:9px}
+#page-nutrition #nutResult .nut-box{border-radius:14px;min-width:0}
+#page-nutrition #nutResult .nut-box b{overflow-wrap:anywhere}
+#page-nutrition #dietPanel{margin-top:14px}
+#page-dashboard .dashboard-kpi, #page-progress .metric{min-width:0}
+#page-dashboard .dashboard-kpi strong{overflow-wrap:anywhere}
+html[data-theme="light"] #page-nutrition .nut-box{background:#FFF8EC!important;color:#3B2108!important;border:1px solid #D4B48A}
+html[data-theme="light"] #page-nutrition .nut-box small{color:#806044!important}
+html[data-theme="light"] #page-nutrition .nut-box b{color:#8A4A12!important}
+html[data-theme="light"] #page-nutrition .nut-bar{background:#E5D1B6}
+html[data-theme="light"] #page-nutrition .dstat,html[data-theme="light"] #page-nutrition .nut-note{color:#5C3A18}
+html[data-theme="light"] .hx2-box,html[data-theme="light"] #cshRenewSheet .rn-box,html[data-theme="light"] #minePick .fp,html[data-theme="light"] #shopPick .fp,html[data-theme="light"] #planPick .fp,html[data-theme="light"] #sugPick .fp,html[data-theme="light"] #foodPick .fp{background:#FFF8EC!important;color:#3B2108!important;border-color:#D4B48A!important}
+html[data-theme="light"] .hx2-box :is(select,textarea),html[data-theme="light"] #cshRenewSheet :is(input,select){background:#FFFAF2!important;color:#3B2108!important;border-color:#D4B48A!important}
+html[data-theme="light"] .hx2-box h3{color:#8A4A12!important}
+
+@media(max-width:760px){
+  html:root body .wrap{padding:12px 12px calc(100px + env(safe-area-inset-bottom,0px))}
+  html:root body .sectionhead{align-items:stretch;flex-direction:column}
+  html:root body .sectionhead>.actions{width:100%}
+  html:root body .sectionhead>.actions .btn{flex:1 1 auto}
+  html:root body .builder{grid-template-columns:minmax(0,1fr)!important}
+  html:root body .client-card{align-items:stretch;gap:10px}
+  html:root body .client-card .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%}
+  html:root body .client-card .actions .btn{min-height:42px;padding:8px 7px;white-space:normal}
+  .cw-toolbar{grid-template-columns:minmax(0,1fr);gap:8px;padding:10px}
+  .cw-clear{width:100%}
+  .cw-count{white-space:normal}
+  #page-library .exercise-card{grid-template-columns:96px minmax(0,1fr)!important}
+  #page-library .exercise-visual{aspect-ratio:1/1}
+  #page-library .exercise-card .exercise-actions .btn{min-height:40px}
+  #page-library .exercise-card .exercise-actions{gap:6px}
+  #page-nutrition .builder{grid-template-columns:minmax(0,1fr)!important}
+  #page-nutrition .nut-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #page-nutrition .nut-grid .full{grid-column:1/-1}
+  #page-progress .table-wrap table{min-width:700px}
+  #page-dashboard .table-wrap table{min-width:620px}
+}
+@media(max-width:390px){
+  html:root body .wrap{padding-inline:9px}
+  #page-library .exercise-card{grid-template-columns:78px minmax(0,1fr)!important;padding:8px;gap:8px}
+  #page-library .exercise-card .exercise-actions{display:grid;grid-template-columns:1fr}
+  #page-nutrition .nut-grid{grid-template-columns:minmax(0,1fr)}
+  #page-nutrition .nut-grid .full{grid-column:auto}
+}
+@media(prefers-reduced-motion:reduce){html:root body main>section:not(.hidden),#page-library .exercise-card{animation:none;transition:none}}
