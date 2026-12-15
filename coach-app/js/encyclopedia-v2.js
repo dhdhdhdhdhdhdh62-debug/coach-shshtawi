@@ -784,6 +784,16 @@ const Prog={
   else{ni.reps=B.exercise_type==='Isolation'?'10–15':'6–10';msg='تم الاستبدال مع الحفاظ على الجولات والراحة؛ التكرارات أُعيدت لنطاق مناسب للنوع '+L.type[B.exercise_type]}
   if(c.eqChange||!c.full)ni.load='حسب القدرة';
   a[i]=ni;if(typeof renderProgramItems==='function')renderProgramItems();Modal.close();say(msg);return true},
+ volumeAdvice(shown,lvAr){
+  const hi=shown.filter(x=>x.status==='high'),lo=shown.filter(x=>x.status==='low'),names=a=>a.map(x=>esc(x.g.ar)).join('، ');
+  let v='';
+  if(hi.length)v=`<div class="wv-idle"><b>⚠ فوق نطاق مستوى «${esc(lvAr)}»:</b> ${names(hi)} — قلّل الجولات، أو اعمل أسبوع تخفيف لو المتدرب مرهق.</div>`;
+  else if(lo.length)v=`<div class="wv-idle"><b>ℹ تحت نطاق مستوى «${esc(lvAr)}»:</b> ${names(lo)} — زوّد جولة أو اتنين في الأسبوع، وماتزودش غير لو بيتعافى كويس.</div>`;
+  return v+`<details class="pb-help"><summary>امتى أرفع الفوليوم وامتى أقلله؟</summary>
+   <p class="muted"><b>ابدأ بالأقل اللي بيحرّك التطور.</b> لو المتدرب بيتطور على 10 جولات للعضلة، ماتزودش.</p>
+   <p class="muted"><b>زوّد (جولة أو اتنين كل أسبوع أو اتنين)</b> لو الأوزان أو التكرارات بتزيد، والنوم والأكل كويسين، ومفيش ألم مفاصل.</p>
+   <p class="muted"><b>قلّل / اعمل تخفيف</b> لو الأوزان وقفت أو نزلت 2–3 أسابيع، أو فيه إرهاق ونوم وحش ومفاصل بتوجع، أو بعد 4–8 أسابيع فوليوم عالي، أو وقت ضغط وعجز سعرات.</p>
+   <div><button class="btn" onclick="PB.deload()">إنشاء برنامج التخفيف من الحالي</button></div></details>`},
  volume(items=cur()||[]){
   const out={};let total=0;(items||[]).forEach(it=>{const r=rec(it.id!==undefined?it.id:it.exerciseId);if(!r)return;const n=Math.max(0,Number(it.sets)||0);total+=n;
    r.primary_muscles.forEach(k=>{out[k]=(out[k]||0)+n});r.secondary_muscles.forEach(k=>{if(!r.primary_muscles.includes(k))out[k]=(out[k]||0)+n*.5})});
@@ -808,7 +818,7 @@ const Prog={
   if(!box){box=document.createElement('section');box.id='encProgramVolume';box.className='panel';box.style.marginTop='14px';const after=$('programTrainingAnalysis')||host;after.insertAdjacentElement('afterend',box)}
   const items=cur()||[];
   if(!items.length){box.innerHTML='<h3>الجولات الأسبوعية لكل عضلة</h3><div class="muted">أضف تمارين ليظهر عدد جولات الصدر والظهر والباقي في الأسبوع.</div>';return}
-  const a=Intel.analyze(items,{freq:1,scope:'full'});
+  const lvAr=$('programLevel')?.value||'متوسط',a=Intel.analyze(items,{freq:1,scope:'full',level:lvAr});
   const nDays=(typeof PB!=='undefined'&&PB.days)?PB.days.length:1;
   const dayName=d=>(typeof PB!=='undefined'&&PB.days[d]&&PB.days[d].name)||('اليوم '+(d+1));
   const perDay=g=>{const o={};items.forEach(it=>{const r=rec(it.id!==undefined?it.id:it.exerciseId);if(!r)return;const n=Math.max(0,Number(it.sets)||0),d=Number(it.day)||0;
@@ -828,7 +838,8 @@ const Prog={
   <div class="wv-sum"><span><b>${fix(a.totalSets)}</b> جولة في الأسبوع</span><span><b>${trainedDays}</b> ${trainedDays===1?'يوم تدريب':'أيام تدريب'}</span><span><b>${shown.length}</b> مجموعة عضلية</span></div>
   <div class="muted" style="font-size:12px">البرنامج بكل أيامه يُحسب كأسبوع واحد. العضلة الأساسية = جولة، والمساعدة = نصف جولة. النطاقات مرجعية فقط والقرار للكابتن، ولا يتغير البرنامج تلقائيًا.</div>
   <div class="wv-list">${rows}</div>
-  ${idle.length?`<div class="wv-idle"><b>بدون جولات حاليًا:</b> ${idle.map(x=>esc(x.g.ar)).join('، ')}</div>`:''}`;
+  ${idle.length?`<div class="wv-idle"><b>بدون جولات حاليًا:</b> ${idle.map(x=>esc(x.g.ar)).join('، ')}</div>`:''}
+   ${Prog.volumeAdvice(shown,lvAr)}`;
  }
 };
 /* ============================ PROGRAM DESIGNER (days / prescription / tempo) ============================
@@ -856,7 +867,14 @@ const PB={
   endurance:{Compound:{sets:3,reps:'12–15',rest:'60 ث',tempo:'2-0-2-0',rir:3},Isolation:{sets:3,reps:'15–20',rest:'45 ث',tempo:'2-0-2-0',rir:3}},
   general:{Compound:{sets:3,reps:'8–12',rest:'90 ث',tempo:'2-0-2-0',rir:2},Isolation:{sets:3,reps:'10–15',rest:'60 ث',tempo:'2-0-2-0',rir:2}}
  },
- presetFor(r,goal){const g=PB.PRESET[goal||PB.goalKey()],t=r&&r.exercise_type==='Isolation'?'Isolation':'Compound';return {...g[t]}},
+ /* عضلات خفيفة/صغيرة: تتحمّل تكرارات أعلى (12–20) بدل 10–15 */
+ LIGHT:['calves','soleus','forearm_flexors','forearm_extensors','side_delt','rear_delt','abs_upper','abs_lower','obliques','core','adductors','abductors'],
+ presetFor(r,goal,level){
+  const gk=goal||PB.goalKey(),lv=level||PB.levelKey(),iso=!!(r&&r.exercise_type==='Isolation'),d={...PB.PRESET[gk][iso?'Isolation':'Compound']};
+  if(lv==='Beginner'){d.sets=Math.max(2,d.sets-1);d.rir=Math.min(4,d.rir+1)}
+  else if(lv==='Advanced'&&gk==='hyper'&&!iso)d.sets=d.sets+1;
+  if(iso&&gk!=='endurance'&&r.primary_muscles&&PB.LIGHT.includes(r.primary_muscles[0]))d.reps=gk==='strength'?'10–15':'12–20';
+  return d},
  GOALAR:{strength:'قوة',hyper:'تضخيم',endurance:'تحمل',general:'عام'},
  /* ---- timing ---- */
  num(s){const m=String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).match(/\d+(\.\d+)?/g);return m?m.map(Number):[]},
@@ -1296,18 +1314,20 @@ const GROUPS=[
  {k:'calves',ar:'السمانة',m:['calves','soleus'],r:[4,16],iso:true}
 ];
 const intelCfg=()=>{const c=Core.read(KEYS.intel,{});return c&&typeof c==='object'?c:{}};
-const rangeOf=g=>{const c=intelCfg().ranges?.[g.k];return c&&Number.isFinite(+c[0])&&Number.isFinite(+c[1])?[+c[0],+c[1]]:g.r};
+const LVL_SCALE={Beginner:{mn:.75,mx:.6},Intermediate:{mn:1,mx:.8},Advanced:{mn:1.25,mx:1}};
+const rangeOf=(g,level)=>{const c=intelCfg().ranges?.[g.k];if(c&&Number.isFinite(+c[0])&&Number.isFinite(+c[1]))return [+c[0],+c[1]];
+ const sc=LVL_SCALE[L.lvlMap[level]||level];if(!sc)return g.r;const mn=Math.round(g.r[0]*sc.mn);return [mn,Math.max(mn,Math.round(g.r[1]*sc.mx))]};
 const fix=n=>Number.isInteger(n)?String(n):(Math.round(n*10)/10).toString();
 const Intel={last:null,
  source(){const s=$('inSource')?.value||'builder';
   if(s==='builder')return {kind:'builder',name:$('programName')?.value||'البرنامج الحالي في المنشئ',items:(cur()||[]).map(x=>({...x})),level:$('programLevel')?.value||'متوسط'};
   const p=Core.programs().find(x=>String(x.id)===s);return p?{kind:'saved',id:p.id,name:p.name,items:(p.items||[]).map(x=>({...x,id:x.id!==undefined?x.id:x.exerciseId})),level:p.level||'متوسط'}:{kind:'builder',name:'—',items:[],level:'متوسط'}},
- analyze(items,{freq=1,scope='full'}={}){
+ analyze(items,{freq=1,scope='full',level}={}){
   const rows=items.map(it=>({it,r:rec(it.id),sets:Math.max(0,Number(it.sets)||0)})).filter(x=>x.r&&x.sets>0);
   const totalSets=rows.reduce((n,x)=>n+x.sets,0);
   const groups=GROUPS.map(g=>{let direct=0,indirect=0;
    rows.forEach(({r,sets})=>{if(r.primary_muscles.some(k=>g.m.includes(k)))direct+=sets;else if(r.secondary_muscles.some(k=>g.m.includes(k)))indirect+=sets*.5});
-   const [mn,mx]=rangeOf(g),tot=(direct+indirect)*freq;let status='ok';
+   const [mn,mx]=rangeOf(g,level),tot=(direct+indirect)*freq;let status='ok';
    if(scope==='full'&&direct===0&&mn>0)status='missing';else if(direct+indirect===0)status='none';else if(tot<mn&&mn>0&&(scope==='full'||direct>0))status='low';else if(tot>mx)status='high';
    return {g,direct,indirect,tot,mn,mx,status}});
   const fine={};rows.forEach(({r,sets})=>{r.primary_muscles.forEach(k=>{(fine[k]=fine[k]||{d:0,i:0,s:0}).d+=sets});r.secondary_muscles.forEach(k=>{if(!r.primary_muscles.includes(k))(fine[k]=fine[k]||{d:0,i:0,s:0}).i+=sets*.5});r.stabilizer_muscles.forEach(k=>{(fine[k]=fine[k]||{d:0,i:0,s:0}).s+=1})});
@@ -1375,7 +1395,7 @@ const Intel={last:null,
   sel.innerHTML='<option value="builder">البرنامج الحالي في المنشئ (غير محفوظ)</option>'+Core.programs().map(p=>`<option value="${esc(p.id)}">${esc(p.name)} — برنامج محفوظ</option>`).join('');
   if([...sel.options].some(o=>o.value===prev))sel.value=prev;
   const src=Intel.source(),freq=Math.max(1,Math.min(14,Number($('inFreq').value)||1)),scope=$('inScope').value,loc=$('inLoc').value;
-  const a=Intel.analyze(src.items,{freq,scope}),rep=Intel.report(a,src,loc);Intel.last={a,rep,src};
+  const a=Intel.analyze(src.items,{freq,scope,level:src.level}),rep=Intel.report(a,src,loc);Intel.last={a,rep,src};
   if(a.empty||!a.count){root.innerHTML='<div class="empty">لا توجد تمارين لتحليلها. أضف تمارين في منشئ البرامج أو اختر برنامجًا محفوظًا.</div>';return}
   const stLbl={ok:['ضمن النطاق','ok'],low:['أقل من المرجع','warn'],high:['أعلى من المرجع','warn'],missing:['لا عمل مباشر','bad'],none:['غير مُدرَّب','muted']};
   const canApply=src.kind==='builder';
@@ -1450,6 +1470,15 @@ const Tests={
   T('Exercise Intelligence: كشف خلل الدفع/السحب ونقص العضلات',()=>{const a=Intel.analyze([{id:11,sets:4},{id:12,sets:4},{id:91,sets:3}],{freq:1,scope:'full'});const src={items:[{id:11},{id:12},{id:91}],level:'متوسط'},rep=Intel.report(a,src,'');return ok(a.pull===0&&a.push===11&&rep.W.some(w=>/بلا أي سحب/.test(w))&&a.groups.find(g=>g.g.k==='lats').status==='missing'&&rep.sugg.length>0)});
   T('Exercise Intelligence: برنامج متوازن يخلو من تحذير الدفع/السحب',()=>{const a=Intel.analyze([{id:11,sets:3},{id:53,sets:3},{id:222,sets:3},{id:248,sets:3}],{freq:1,scope:'day'});const rep=Intel.report(a,{items:[],level:'متوسط'},'');return ok(a.push===3&&a.pull===3&&!rep.W.some(w=>/السحب:الدفع|بلا أي/.test(w)))});
   T('Exercise Intelligence: لا يعدّل البرامج المحفوظة تلقائيًا',()=>{const b=localStorage.getItem(KEYS.programs);Intel.analyze([{id:11,sets:3}],{});return ok(b===localStorage.getItem(KEYS.programs))});
+  T('المنشئ: المبتدئ جولات أقل من المتقدم، والعضلات الخفيفة تكرارات أعلى',()=>{
+   const c=recs.find(r=>r.exercise_type==='Compound'),cal=recs.find(r=>r.exercise_type==='Isolation'&&r.primary_muscles[0]==='calves'),bic=recs.find(r=>r.exercise_type==='Isolation'&&r.primary_muscles[0]==='biceps');
+   if(!c||!cal||!bic)return ok(false,'تمارين الاختبار غير متاحة');
+   const b=PB.presetFor(c,'hyper','Beginner'),a=PB.presetFor(c,'hyper','Advanced'),k=PB.presetFor(cal,'hyper','Intermediate'),m=PB.presetFor(bic,'hyper','Intermediate');
+   return ok(b.sets<a.sets&&b.rir>=a.rir&&b.sets>=2&&k.reps==='12–20'&&m.reps==='10–15',`b${b.sets}/a${a.sets}/${k.reps}/${m.reps}`)});
+  T('Exercise Intelligence: نطاق الحجم الأسبوعي بيكبر مع المستوى',()=>{
+   const g=GROUPS[0];if(intelCfg().ranges&&intelCfg().ranges[g.k])return ok(true,'نطاق يدوي محفوظ — اتخطى');
+   const b=rangeOf(g,'مبتدئ'),i=rangeOf(g,'متوسط'),a=rangeOf(g,'متقدم');
+   return ok(b[1]<i[1]&&i[1]<=a[1]&&b[0]<=i[0]&&i[0]<=a[0]&&b[0]<=b[1],JSON.stringify([b,i,a]))});
   T('الهجرة: لم تتغير أي مفاتيح بيانات قديمة أثناء الاختبار',()=>ok(snap()===before));
   return res;
  },
