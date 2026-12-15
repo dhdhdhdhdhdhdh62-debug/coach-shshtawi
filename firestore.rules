@@ -74,12 +74,31 @@ service cloud.firestore {
       allow delete: if isCoach();
     }
 
+    // عدّاد ضغطات صفحة العرض: أي زائر يقدر يزوّد عدّاد بمقدار ١ فقط، والكابتن وحده يقرأ الأرقام.
+    function statDelta(f) {
+      return request.resource.data.get(f, 0) - (resource == null ? 0 : resource.data.get(f, 0));
+    }
+    function validStatField(f) { return statDelta(f) >= 0 && statDelta(f) <= 1; }
+    match /offerStats/{sid} {
+      allow get, list: if isCoach();
+      allow create, update: if sid in ['site', 'p1', 'p3', 'p6', 'p12', 'diet', 'train']
+        && request.resource.data.keys().hasOnly(['view', 'calc', 'calcLink', 'calcJoin', 'trial', 'open', 'wa', 'join'])
+        && validStatField('view') && validStatField('calc') && validStatField('calcLink')
+        && validStatField('calcJoin') && validStatField('trial')
+        && validStatField('open') && validStatField('wa') && validStatField('join');
+      allow delete: if isCoach();
+    }
+
     match /coachBackup/{id} {
       allow read, write: if isCoach();
     }
 
     match /pushTokens/{id} {
-      allow create, update: if signedIn()
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.token is string;
+      allow update: if signedIn()
+        && resource.data.ownerUid == request.auth.uid
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.token is string;
       allow get, list, delete: if signedIn()
@@ -162,9 +181,11 @@ service cloud.firestore {
         allow delete: if false;
       }
 
+      // الرسايل: كل طرف يعدّل ويمسح رسايله هو بس. الكابتن يقدر يمسح أي رسالة (إدارة المحادثة).
       match /messages/{mid} {
         allow read: if canAccess(tid);
         allow create: if canAccess(tid)
+          && request.resource.data.keys().hasOnly(['type', 'from', 'createdAt', 'id', 'duration', 'audioData', 'text'])
           && request.resource.data.from in ['coach', 'trainee']
           && ((isCoach() && request.resource.data.from == 'coach')
             || ((isMember(tid) || hasApprovedLink(tid)) && request.resource.data.from == 'trainee'))
@@ -172,13 +193,22 @@ service cloud.firestore {
           && request.resource.data.createdAt > request.time.toMillis() - 300000
           && request.resource.data.createdAt < request.time.toMillis() + 60000
           && ((request.resource.data.get('type', '') == 'audio'
-                && request.resource.data.audioPath is string)
-              || validText('text', 600));
-        allow update: if isCoach()
-          || ((isMember(tid) || hasApprovedLink(tid)) && resource.data.from == 'trainee');
+                && request.resource.data.audioData is string
+                && request.resource.data.audioData.size() <= 900000
+                && !request.resource.data.keys().hasAny(['text'])
+                && (!request.resource.data.keys().hasAny(['duration'])
+                    || request.resource.data.duration is number))
+              || (!request.resource.data.keys().hasAny(['type', 'audioData', 'duration'])
+                && validText('text', 600)));
+        // تعديل النص فقط، على رسايل نفس الطرف، ومش على الصوتيات.
+        allow update: if ((isCoach() && resource.data.from == 'coach')
+            || ((isMember(tid) || hasApprovedLink(tid)) && resource.data.from == 'trainee'))
+          && resource.data.get('type', '') != 'audio'
+          && request.resource.data.from == resource.data.from
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'editedAt'])
+          && validText('text', 600);
         allow delete: if isCoach()
-          || ((isMember(tid) || hasApprovedLink(tid)) && (resource.data.from == 'trainee'
-            || resource.data.createdAt <= request.time.toMillis() - 300000));
+          || ((isMember(tid) || hasApprovedLink(tid)) && resource.data.from == 'trainee');
       }
 
       // الواجهة الحالية تحفظ المكملات كحقل في مستند المتدرب؛
@@ -186,6 +216,30 @@ service cloud.firestore {
       match /supplements/{sid} {
         allow read, write: if canAccess(tid);
       }
+    }
+
+    // لوحة الترتيب: كل متدرب يكتب ويمسح صفه هو بس (owner = uid بتاعه). الكابتن يمسح أي صف.
+    function validLb() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'days', 'updatedAt', 'owner'])
+        && d.keys().hasAll(['name', 'days', 'updatedAt', 'owner'])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 20
+        && d.days is int && d.days >= 0 && d.days <= 7
+        && d.updatedAt is number
+        && d.owner is string;
+    }
+    match /leaderboard/{lid} {
+      allow read: if signedIn();
+      allow create: if isTrainee()
+        && lid.matches('^[a-f0-9]{24}$')
+        && validLb()
+        && request.resource.data.owner == request.auth.uid;
+      allow update: if isTrainee()
+        && resource.data.owner == request.auth.uid
+        && request.resource.data.owner == resource.data.owner
+        && validLb();
+      allow delete: if isCoach()
+        || (isTrainee() && resource.data.owner == request.auth.uid);
     }
 
     match /{document=**} {
