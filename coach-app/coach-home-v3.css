@@ -196,3 +196,23 @@ html:root:root body #moreSheet .more-grid button.active{background:linear-gradie
   #chHome .ch-kpi-i svg{width:23px!important;height:23px!important}
   #chHome .ch-q svg{width:24px!important;height:24px!important}
 }
+
+
+/* Final compact mobile navigation sizing */
+@media(max-width:760px){
+  html:root:root body nav.nav button.nav-primary::before,
+  html:root:root body nav.nav button.nav-more::before{
+    width:16px!important;height:16px!important;min-width:16px!important;
+    flex:0 0 16px!important;background-size:16px 16px!important;
+  }
+  html:root:root body nav.nav button.nav-primary,
+  html:root:root body nav.nav button.nav-more{
+    font-size:11px!important;line-height:1.1!important;gap:1px!important;
+    padding:4px 1px!important;
+  }
+  html:root:root body nav.nav button.active{
+    font-size:12px!important;height:66px!important;min-height:66px!important;
+    margin-top:-8px!important;border-radius:16px!important;
+  }
+  html:root:root body nav.nav{min-height:68px!important;padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px))!important}
+}
