@@ -78,7 +78,14 @@
     });
     items.sort(function (a, b) { return a.pri - b.pri || (b.gap || 0) - (a.gap || 0); });
     var open = items.filter(function (i) { return !i.done; }).length;
-    return { clients: cl.length, plans: pr.length, nutri: nutri, follow: open, active: active, fresh: fresh, items: items, logs: lg, now: now };
+    var schedule = rd('csh_schedule_v1', []); if (!Array.isArray(schedule)) schedule = [];
+    var dayName = DAY_NAMES[(now.getDay() + 1) % 7];
+    var todaySchedule = schedule.filter(function (x) { return x.day === dayName; }).map(function (x) {
+      var c = cl.find(function (z) { return z.id === x.clientId; });
+      var p = pr.find(function (z) { return String(z.id) === String(x.programId); });
+      return { id: x.clientId, name: c ? c.name : 'متدرب غير موجود', program: p ? p.name : 'برنامج تدريبي' };
+    });
+    return { clients: cl.length, plans: pr.length, nutri: nutri, follow: open, active: active, fresh: fresh, items: items, today: todaySchedule, logs: lg, now: now };
   }
 
   /* ---------- الرسم البياني ---------- */
@@ -124,20 +131,25 @@
     var sec = document.createElement('section'); sec.id = 'chHome';
     sec.innerHTML =
       '<div class="ch-hero" id="chHero"><div class="ch-hero-txt"><div class="ch-hi">أهلاً بك في</div><div class="ch-brand">COACH SHSHTAWI</div><i class="ch-swoosh"></i><div class="ch-date">' + IC.cal + '<span id="chDate"></span></div></div></div>' +
+      '<section class="ch-start" id="chStart" aria-labelledby="chStartTitle"><div class="ch-start-copy"><span class="ch-start-step">ابدأ من هنا</span><h2 id="chStartTitle">ابدأ بإضافة أول متدرب</h2><p>بعدها أنشئ برنامجه وسجّل أول حصة؛ كل شيء هتتابعه من لوحة واحدة.</p><div class="ch-start-flow"><span>١. أضف متدربًا</span><i aria-hidden="true">←</i><span>٢. أنشئ برنامجه</span><i aria-hidden="true">←</i><span>٣. تابع تقدمه</span></div></div><div class="ch-start-actions"><button type="button" class="ch-start-primary" id="chFirstClient">' + IC.userplus + '<span>إضافة أول متدرب</span></button><button type="button" class="ch-start-secondary" data-chgo="builder">إنشاء برنامج</button></div></section>' +
       '<div class="ch-kpis" id="chKpis">' +
-      kpi('clients', IC.users, 'المتدربين', 'chK_clients') + kpi('plans', IC.dumbbell, 'الخطط', 'chK_plans') + kpi('nutri', IC.apple, 'التغذية', 'chK_nutri') +
-      kpi('follow', IC.calcheck, 'المتابعات', 'chK_follow') + kpi('active', IC.users, 'النشطين', 'chK_active') + kpi('fresh', IC.star, 'الجديد', 'chK_fresh') + '</div>' +
-      '<div class="ch-card"><div class="ch-card-h"><h3><span class="ch-ico">' + IC.bars + '</span>نشاط الأسبوع</h3><label class="ch-sel"><select id="chRange" aria-label="الفترة"><option value="0">هذا الأسبوع</option><option value="1">الأسبوع الماضي</option></select><span class="ch-sel-i">' + IC.chev + '</span></label></div><div id="chChart"></div></div>' +
+      kpi('clients', IC.users, 'المتدربين', 'chK_clients') + kpi('plans', IC.dumbbell, 'الخطط', 'chK_plans') +
+      kpi('follow', IC.calcheck, 'محتاجين متابعة', 'chK_follow') + kpi('active', IC.users, 'النشطين', 'chK_active') + '</div>' +
+      '<details class="ch-more-kpis" id="chMoreKpis"><summary>مؤشرات إضافية</summary><div class="ch-more-kpis-grid">' +
+      kpi('nutri', IC.apple, 'خطط التغذية', 'chK_nutri') + kpi('fresh', IC.star, 'متدربين جدد', 'chK_fresh') + '</div></details>' +
+      '<div class="ch-card" id="chToday"><div class="ch-card-h"><div><h3><span class="ch-ico">' + IC.cal + '</span>حصص اليوم</h3><p>حسب جدول التدريب الأسبوعي</p></div><button type="button" data-chgo="schedule">فتح الجدول ↗</button></div><div id="chTodayList"></div></div>' +
       '<div class="ch-card" id="chFollow"><div class="ch-card-h"><h3><span class="ch-ico">' + IC.history + '</span>آخر المتابعات</h3></div><div id="chFollowList"></div></div>' +
-      '<div class="ch-card"><div class="ch-card-h"><h3><span class="ch-ico">' + IC.bolt + '</span>اختصارات سريعة</h3></div><div class="ch-quick">' +
+      '<div class="ch-card ch-quick-card" id="chQuick"><div class="ch-card-h"><h3><span class="ch-ico">' + IC.bolt + '</span>اختصارات سريعة</h3></div><div class="ch-quick">' +
       qk("go('clients');setTimeout(function(){var i=document.getElementById('clientName');if(i)i.focus()},120)", IC.userplus, 'إضافة متدرب') + qk("go('builder')", IC.dumbbell.replace('stroke-width="1.9"', 'stroke-width="2.4"'), 'إنشاء برنامج') +
-      qk("go('library')", IC.book, 'مكتبة التمارين') + qk("go('nutrition')", IC.appleF, 'خطة غذائية') + '</div></div>';
+      qk("go('library')", IC.book, 'مكتبة التمارين') + qk("go('nutrition')", IC.appleF, 'خطة غذائية') + '</div></div>' +
+      '<div class="ch-card"><div class="ch-card-h"><h3><span class="ch-ico">' + IC.bars + '</span>نشاط الأسبوع</h3><label class="ch-sel"><select id="chRange" aria-label="الفترة"><option value="0">هذا الأسبوع</option><option value="1">الأسبوع الماضي</option></select><span class="ch-sel-i">' + IC.chev + '</span></label></div><div id="chChart"></div></div>';
     host.insertBefore(sec, host.firstChild);
     try { new MutationObserver(function () { if (host.firstChild !== sec) host.insertBefore(sec, host.firstChild); }).observe(host, { childList: true }); } catch (e) { }
     sec.addEventListener('click', function (e) {
       var k = e.target.closest('[data-chgo]'); if (k) { try { go(k.dataset.chgo); } catch (x) { } return; }
       var r = e.target.closest('[data-chrow]'); if (r) { var id = r.dataset.chid; try { r.dataset.chrow === 'mem' ? openMembership(id) : openClientProfile(id); } catch (x) { } }
     });
+    $('chFirstClient').addEventListener('click', function () { try { go('clients'); setTimeout(function () { var i = $('clientName'); if (i) i.focus(); }, 120); } catch (e) { } });
     $('chRange').addEventListener('change', function () { RANGE = Number(this.value) || 0; paint(); });
   }
   function kpi(go, icon, label, id) { return '<button type="button" class="ch-kpi" data-chgo="' + ({ clients: 'clients', plans: 'saved', nutri: 'nutrition', follow: 'membership', active: 'progress', fresh: 'clients' })[go] + '"><span class="ch-kpi-i">' + icon + '</span><small>' + label + '</small><strong id="' + id + '">0</strong></button>'; }
@@ -152,11 +164,18 @@
     try {
       build(); adopt(); var D = compute();
       var set = function (id, v) { var e = $(id); if (e) e.textContent = N(v); };
-      set('chK_clients', D.clients); set('chK_plans', D.plans); set('chK_nutri', D.nutri); set('chK_follow', D.follow); set('chK_active', D.active); set('chK_fresh', D.fresh);
+      var metrics = { chK_clients: D.clients, chK_plans: D.plans, chK_nutri: D.nutri, chK_follow: D.follow, chK_active: D.active, chK_fresh: D.fresh };
+      Object.keys(metrics).forEach(function (id) { set(id, metrics[id]); var e = $(id); var card = e && e.closest('.ch-kpi'); if (card) card.hidden = Number(metrics[id]) === 0; });
+      var coreKpis = $('chKpis'); if (coreKpis) coreKpis.hidden = [D.clients, D.plans, D.follow, D.active].every(function (v) { return Number(v) === 0; });
+      var moreKpis = $('chMoreKpis'); if (moreKpis) moreKpis.hidden = Number(D.nutri) === 0 && Number(D.fresh) === 0;
+      var start = $('chStart'); if (start) start.hidden = D.clients > 0;
+      var quick = $('chQuick'); if (quick) quick.hidden = D.clients === 0;
+      var todayCard = $('chToday'); if (todayCard) todayCard.hidden = D.clients === 0 && D.today.length === 0;
       var dt = $('chDate'); if (dt) { try { dt.textContent = D.now.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Cairo' }); } catch (e) { dt.textContent = D.now.toLocaleDateString('ar-EG'); } }
       var ch = $('chChart'); if (ch) {
         var ser = weekSeries(D.logs, D.now, RANGE);
-        ch.innerHTML = chartSvg(ser) + (D.logs.length ? '' : '<p class="ch-empty">سجّل أداء التمارين للمتدربين وهيظهر نشاطهم هنا.</p>');
+        var hasActivity = ser.some(function (day) { return day.v > 0; });
+        ch.innerHTML = hasActivity ? chartSvg(ser) : '<div class="ch-chart-empty"><span class="ch-chart-empty-icon">' + IC.bars + '</span><div><b>لسه مفيش نشاط مسجّل للفترة دي</b><p>بعد تسجيل أول حصة هيظهر نشاط المتدربين هنا.</p></div><button type="button" data-chgo="progress">سجّل أول حصة</button></div>';
       }
       var fl = $('chFollowList'); if (fl) {
         var rows = D.items.slice(0, 3);
@@ -164,6 +183,11 @@
           return '<div class="ch-row" role="button" tabindex="0" data-chrow="' + r.kind + '" data-chid="' + esc(r.id) + '"><span class="ch-av">' + esc(initials(r.name)) + '</span><div class="ch-row-m"><b>' + esc(r.name) + '</b><small>' + esc(r.why) + (r.when ? ' • ' + esc(r.when) : '') + '</small></div>' +
             (r.done ? '<span class="ch-chip done">تم الرد ' + IC.check + '</span>' : '<span class="ch-chip">قيد المتابعة ' + IC.clock + '</span>') + '</div>';
         }).join('') : '<p class="ch-empty">' + (D.clients ? 'كله تمام — مفيش متابعات مطلوبة دلوقتي.' : 'ضيف أول متدرب عشان تبدأ المتابعة هنا.') + '</p>';
+      }
+      var tl = $('chTodayList'); if (tl) {
+        tl.innerHTML = D.today.length ? D.today.map(function (r) {
+          return '<div class="ch-today-row"><button type="button" class="ch-today-person" data-chrow="client" data-chid="' + esc(r.id) + '"><span class="ch-today-av">' + esc(initials(r.name)) + '</span><span class="ch-today-copy"><b>' + esc(r.name) + '</b><small>' + esc(r.program) + '</small></span></button><button type="button" class="ch-today-log" data-chgo="progress">تسجيل حصة</button></div>';
+        }).join('') : '<div class="ch-today-empty"><span>مفيش حصص مجدولة النهارده.</span><button type="button" data-chgo="schedule">أضف حصة للجدول</button></div>';
       }
       var bd = $('chBellN'); if (bd) { bd.textContent = D.follow > 99 ? '99+' : String(D.follow); bd.hidden = !D.follow; }
     } catch (e) { try { console.error('home-v3', e); } catch (_) { } }
