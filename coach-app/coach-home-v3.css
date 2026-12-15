@@ -280,3 +280,57 @@ html:not([data-theme=light]) #chHome #chToday .ch-card-h>button{color:#F0B66E}
   html:root:root body #cshInstallBtn:not([hidden]){position:static!important;left:auto!important;bottom:auto!important;width:fit-content!important;max-width:calc(100vw - 24px);display:block;margin:14px auto 100px!important}
   html:root:root body #cshInstallBtn[hidden]{display:none!important}
 }
+
+
+/* ===== Onboarding, fast session logging, and actionable alerts ===== */
+#chHome .ch-start{grid-template-columns:1fr;gap:14px}
+#chHome .ch-onboarding-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#chHome .ch-onboarding-step{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:9px;min-height:66px;padding:9px 11px;border:1px solid var(--ch-line);border-radius:13px;background:var(--ch-card1);color:var(--ch-ink);text-align:right;cursor:pointer}
+#chHome .ch-onboarding-step:not(:disabled):hover{border-color:var(--ch-or);background:var(--ch-card2)}
+#chHome .ch-onboarding-step:disabled{opacity:.56;cursor:not-allowed}
+#chHome .ch-onboarding-step.is-done{border-color:#78A477;background:rgba(65,130,77,.08)}
+#chHome .ch-step-status{width:27px;height:27px;display:grid;place-items:center;border:1px solid var(--ch-line);border-radius:50%;color:var(--ch-or);font-size:12px;font-weight:900}
+#chHome .ch-step-status svg{width:20px;height:20px}
+#chHome .ch-step-copy{display:grid;gap:2px;min-width:0}
+#chHome .ch-step-copy b{font-size:12px;color:var(--ch-ink)}
+#chHome .ch-step-copy small{font-size:10px;color:var(--ch-mute);line-height:1.4}
+#chHome .ch-step-cta{font-size:10px;font-weight:800;color:var(--ch-or2);white-space:nowrap}
+html:not([data-theme=light]) #chHome .ch-step-cta{color:#F0B66E}
+#chHome .ch-alert-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#chHome .ch-alert-tile{appearance:none;display:grid;grid-template-columns:32px minmax(0,1fr) 14px;align-items:center;gap:8px;min-width:0;min-height:78px;padding:10px;border:1px solid var(--ch-line);border-radius:15px;background:var(--ch-card1);color:var(--ch-ink);text-align:right;cursor:pointer}
+#chHome .ch-alert-tile:hover{border-color:var(--ch-or)}
+#chHome .ch-alert-tile.is-warn{border-color:#D89A55;background:linear-gradient(140deg,rgba(224,56,43,.07),var(--ch-card1))}
+#chHome .ch-alert-tile.is-today{border-color:#D89A55;background:linear-gradient(140deg,rgba(217,130,43,.12),var(--ch-card1))}
+#chHome .ch-alert-tile.is-clear{background:var(--ch-card1)}
+#chHome .ch-alert-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:rgba(217,130,43,.13);color:var(--ch-or)}
+#chHome .ch-alert-icon svg{width:20px;height:20px}
+#chHome .ch-alert-copy{display:grid;gap:1px;min-width:0}
+#chHome .ch-alert-copy b{font-size:18px;line-height:1.1;color:var(--ch-ink)}
+#chHome .ch-alert-copy small{font-size:10px;font-weight:800;color:var(--ch-ink);line-height:1.35}
+#chHome .ch-alert-copy em{overflow:hidden;color:var(--ch-mute);font-size:9px;font-style:normal;text-overflow:ellipsis;white-space:nowrap}
+#chHome .ch-alert-arrow{color:var(--ch-or);font-size:14px;font-weight:900}
+#chHome .ch-chip.warn{color:#81520D;background:#FFF0C7;border-color:#D9A94D}
+#chHome .ch-chip.danger{color:#8A241E;background:#FFE2DD;border-color:#D97668}
+html:not([data-theme=light]) #chHome .ch-chip.warn{color:#FFD58B;background:#3C2B13;border-color:#8A672E}
+html:not([data-theme=light]) #chHome .ch-chip.danger{color:#FFB7AD;background:#3D211D;border-color:#9D5145}
+#chHome .ch-log-program-hint{display:block;margin-top:5px;color:var(--ch-or2);font-size:11px;font-weight:700;line-height:1.6}
+html:not([data-theme=light]) #chHome .ch-log-program-hint{color:#F0B66E}
+@media(max-width:760px){
+  #chHome .ch-onboarding-steps{grid-template-columns:1fr}
+  #chHome .ch-alert-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #chHome .ch-alert-tile[data-chalert="today"]{grid-column:1/-1}
+}
+@media(max-width:380px){
+  #chHome .ch-alert-tile{grid-template-columns:27px minmax(0,1fr) 10px;gap:6px;padding:8px}
+  #chHome .ch-alert-icon{width:26px;height:26px}
+  #chHome .ch-alert-copy small{font-size:9px}
+  #chHome .ch-alert-copy em{font-size:8px}
+  #chHome .ch-step-cta{font-size:9px}
+}
+
+/* Keep the legacy attention rows from widening the page on mobile. */
+@media(max-width:760px){
+  #page-home #homeAttention{grid-template-columns:minmax(0,1fr)!important;min-width:0}
+  #page-home #homeAttention>.home-item{min-width:0;flex-wrap:wrap;box-sizing:border-box}
+  #page-home #homeAttention>.home-item>div:first-child{flex:1 1 100%;min-width:0}
+}
