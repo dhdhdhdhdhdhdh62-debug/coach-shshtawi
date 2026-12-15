@@ -1,8 +1,10 @@
-/* مين محتاجني النهارده */
+/* محتاج انتباهك: كل اللي المدرب لازم يتصرف فيه في كارت واحد
+   (ألم، تجديد، غياب، وزن ثابت، اشتراك منتهي، وتأخر برنامج/غذاء الباقات) */
 (function(){
   var SEEN='csh_needs_seen_v1';
   function get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
   function days(d){var t=new Date(d+'T12:00:00'),n=new Date();n.setHours(12,0,0,0);return Math.round((n-t)/864e5)}
+  function memState(c){try{return typeof membershipState==='function'?membershipState(c):null}catch(e){return null}}
   function collect(){
     var cl=get('csh_clients_v1',[]),logs=get('csh_logs_v1',[]),ms=get('csh_measurements_v1',[]),
         pain=get('csh_pain_v1',[]),week=get('csh_weekly_v1',[]),renew=get('csh_renew_req_v1',[]),seen=get(SEEN,{}),out=[];
@@ -11,6 +13,9 @@
       function add(key,text,w){if(!seen[c.id+'|'+key])why.push({key:c.id+'|'+key,text:text,w:w})}
       pain.filter(function(p){return p.clientId===c.id&&!p.done}).slice(0,2).forEach(function(p){add('p'+p.id,'ألم في '+(p.exercise||'تمرين'),5)});
       renew.filter(function(r){return r.clientId===c.id&&!r.done}).slice(0,1).forEach(function(r){add('r'+r.id,'طلب تجديد',4)});
+      var s=memState(c);
+      if(s&&s.cls==='expired')add('m-exp','الاشتراك منتهي',4);
+      else if(s&&s.cls==='soon')add('m-soon','الاشتراك قرب ينتهي',3);
       week.filter(function(x){return x.clientId===c.id&&days(x.date)<=10}).slice(0,1).forEach(function(x){add('w'+x.id,x.low?'تقييمه الأسبوعي ضعيف':'بعت تقييم أسبوعي',x.low?4:3)});
       var last=logs.filter(function(l){return l.clientId===c.id&&l.date}).map(function(l){return l.date}).sort().pop();
       if(last&&days(last)>=5)add('a'+last,'غايب بقاله '+days(last)+' يوم',2);
@@ -23,19 +28,35 @@
     });
     return out.sort(function(a,b){return b.why[0].w-a.why[0].w});
   }
-  var all=false,sig='';
+  function late(){try{return window.cshPackages?window.cshPackages.late():{n:0,ids:[],max:0}}catch(e){return {n:0,ids:[],max:0}}}
+  var all=false,sig='',lastN=-1;
   function el(t,cls,txt){var e=document.createElement(t);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
+  function nAr(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})}
   function render(force){
     var home=document.getElementById('page-home');if(!home)return;
-    var list=collect(),s=JSON.stringify(list)+all;
+    var list=collect(),lt=late(),s=JSON.stringify(list)+all+JSON.stringify(lt);
     var box=document.getElementById('cshNeeds');
     if(!force&&box&&s===sig)return;sig=s;
     if(!box){box=el('article','home-panel');box.id='cshNeeds';var ref=home.querySelector('.home-priority');
       if(ref)ref.parentNode.insertBefore(box,ref);else home.appendChild(box)}
+    /* عدد المتدربين المحتاجين انتباه = اتحاد اللي عندهم مشكلة + اللي متأخر لهم تجديد */
+    var ids={};list.forEach(function(x){ids[x.c.id]=1});lt.ids.forEach(function(i){ids[i]=1});
+    var N=Object.keys(ids).length;
     box.textContent='';
-    box.appendChild(el('h3','',list.length?'مين محتاجني النهارده ('+list.length+')':'مفيش حد محتاجك دلوقتي 👌'));
-    (all?list:list.slice(0,5)).forEach(function(x){
-      var row=el('div','nm-row'+(x.why[0].w>=4?' nm-hot':'')),who=el('button','nm-who');who.type='button';
+    box.appendChild(el('h3','',N?'محتاج انتباهك ('+N+')':'مفيش حاجة محتاجة انتباهك دلوقتي 👌'));
+    var rows=list.map(function(x){return {w:x.why[0].w,x:x}});
+    if(lt.n)rows.push({w:lt.max>=7?3.5:2.5,pk:lt});
+    rows.sort(function(a,b){return b.w-a.w});
+    (all?rows:rows.slice(0,5)).forEach(function(r){
+      var row=el('div','nm-row'+(r.w>=4?' nm-hot':'')),who=el('button','nm-who');who.type='button';
+      if(r.pk){
+        who.appendChild(el('b','','تجديدات الباقات المتأخرة'));
+        who.appendChild(el('small','',nAr(r.pk.n)+' متدرب متأخر عليهم برنامج أو غذاء أو متابعة'+(r.pk.max?' — أكتر تأخير '+nAr(r.pk.max)+' يوم':'')));
+        who.onclick=function(){try{window.cshPackages.focus()}catch(e){}};
+        var go=el('button','nm-ok','افتح');go.type='button';go.onclick=who.onclick;
+        row.appendChild(who);row.appendChild(go);box.appendChild(row);return;
+      }
+      var x=r.x;
       who.appendChild(el('b','',x.c.name||'متدرب'));
       who.appendChild(el('small','',x.why.map(function(y){return y.text}).join('، ')));
       who.onclick=function(){if(window.openClientProfile)window.openClientProfile(x.c.id)};
@@ -44,9 +65,12 @@
         try{localStorage.setItem(SEEN,JSON.stringify(seen))}catch(e){}render(true)};
       row.appendChild(who);row.appendChild(ok);box.appendChild(row);
     });
-    if(list.length>5){var m=el('button','nm-more',all?'أقل':'الكل ('+list.length+')');m.type='button';m.onclick=function(){all=!all;render(true)};box.appendChild(m)}
+    if(rows.length>5){var m=el('button','nm-more',all?'أقل':'الكل ('+rows.length+')');m.type='button';m.onclick=function(){all=!all;render(true)};box.appendChild(m)}
+    window.cshNeedsCount=N;
+    if(N!==lastN){lastN=N;try{window.dispatchEvent(new CustomEvent('csh:needs-changed',{detail:N}))}catch(e){}}
   }
-  var css=el('style');css.textContent='#cshNeeds{margin:12px 0}#cshNeeds h3{margin:0 0 8px}.nm-row{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 0}.nm-row button,.nm-more{font-family:inherit;cursor:pointer;background:none;color:inherit}.nm-who{flex:1;text-align:start;border:0;border-inline-start:3px solid #d7ad62;padding:2px 10px}.nm-who b,.nm-who small{display:block}.nm-who small{opacity:.75}.nm-hot .nm-who{border-inline-start-color:#e0564f}.nm-ok,.nm-more{border:1px solid var(--line);border-radius:10px;padding:6px 12px}';
+  var css=el('style');css.textContent='#cshNeeds{margin:12px 0}#cshNeeds h3{margin:0 0 6px;font-size:18px;font-weight:800}.nm-row{display:flex;gap:8px;align-items:center;border-top:1px solid var(--ch-line,var(--line));padding:8px 0}.nm-row button,.nm-more{font-family:inherit;cursor:pointer;background:none;color:inherit}.nm-who{flex:1;text-align:start;border:0;border-inline-start:4px solid #E2A65E;padding:3px 10px;min-height:44px}.nm-who b,.nm-who small{display:block}.nm-who b{font-size:16px}.nm-who small{font-size:13px;line-height:1.5;color:var(--ch-mute,inherit);opacity:1}.nm-hot .nm-who{border-inline-start-color:#E0382B}.nm-ok,.nm-more{border:1px solid var(--ch-line,var(--line));border-radius:10px;padding:8px 14px;min-height:40px;font-weight:700}.nm-more{width:100%;margin-top:4px}';
   document.head.appendChild(css);
+  window.cshNeeds={render:render};
   render();setInterval(function(){if(!document.hidden)render()},4000);
 })();
