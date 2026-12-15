@@ -46,7 +46,7 @@ html:root:root body header.top-v3 #cshTopActions>#cshToolsBtn[aria-expanded="tru
 /* الهيرو */
 .ch-hero{position:relative;overflow:hidden;min-height:140px;border-radius:22px;border:1px solid var(--ch-line);background:linear-gradient(100deg,#F6D9AE 0%,#FBEAD0 46%,#F9E2BD 100%);box-shadow:var(--ch-shadow);display:flex;align-items:center}
 html:not([data-theme=light]) .ch-hero{background:linear-gradient(100deg,#3a2a18,#2c2116 55%,#35271a)}
-.ch-hero::before{content:"";position:absolute;top:0;bottom:0;left:0;width:60%;background:url(assets/coach-hero.jpg) left center/auto 100% no-repeat;-webkit-mask-image:linear-gradient(to left,transparent 0,#000 38%);mask-image:linear-gradient(to left,transparent 0,#000 38%)}
+.ch-hero::before{content:"";position:absolute;top:0;bottom:0;left:0;width:60%;background:url(./coach-hero.jpg) left center/auto 100% no-repeat;-webkit-mask-image:linear-gradient(to left,transparent 0,#000 38%);mask-image:linear-gradient(to left,transparent 0,#000 38%)}
 .ch-hero::after{content:"";position:absolute;top:-12%;bottom:-12%;right:-26px;width:84px;background:linear-gradient(180deg,#F2B567,#DF8B2D);opacity:.55;transform:skewX(-24deg);box-shadow:-30px 0 0 -10px rgba(240,184,104,.55)}
 .ch-hero-txt{position:relative;z-index:2;margin-inline-end:auto;width:52%;padding:12px 16px 12px 6px;text-align:right;display:flex;flex-direction:column;align-items:flex-end}
 .ch-hi{font-size:clamp(18px,5.4vw,28px);font-weight:800;line-height:1.25;color:var(--ch-ink)}
