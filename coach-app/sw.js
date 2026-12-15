@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-v101';
+const CACHE_NAME = 'csh-coach-v102';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -40,8 +40,8 @@ try {
 // الملفات الأساسية اللازمة لفتح التطبيق والصفحات الرئيسية دون اتصال.
 const APP_SHELL = [
   './js/csh-needs-me.js?v=1',
-  './coach-home-v3.js?v=2',
-  './coach-home-v3.css?v=4',
+  './coach-home-v3.js?v=3',
+  './coach-home-v3.css?v=5',
   './coach-hero.jpg',
   './js/csh-packages-board.js?v=1',
   './js/app-main.js?v=2',
