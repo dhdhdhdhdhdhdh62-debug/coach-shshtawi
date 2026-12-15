@@ -216,3 +216,67 @@ html:root:root body #moreSheet .more-grid button.active{background:linear-gradie
   }
   html:root:root body nav.nav{min-height:68px!important;padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px))!important}
 }
+
+/* ===== Dashboard hierarchy and first-run guidance ===== */
+#chHome .ch-start[hidden],#chHome .ch-kpis[hidden],#chHome .ch-more-kpis[hidden],#chHome .ch-quick-card[hidden],#chHome .ch-kpi[hidden]{display:none!important}
+#chHome .ch-start{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px;padding:18px 20px;border:1px solid #DDA253;border-radius:20px;background:linear-gradient(120deg,#FFF5E5,#F9E3C1);box-shadow:0 8px 22px rgba(150,90,20,.14);color:var(--ch-ink)}
+html:not([data-theme=light]) #chHome .ch-start{background:linear-gradient(120deg,#342619,#2b2015);border-color:#8a6335}
+#chHome .ch-start-step{display:inline-flex;padding:4px 10px;border-radius:99px;background:rgba(217,130,43,.14);color:#8A4A12;font-size:11px;font-weight:800}
+html:not([data-theme=light]) #chHome .ch-start-step{color:#F0B66E}
+#chHome .ch-start h2{margin:7px 0 3px;font-size:clamp(19px,3vw,24px);line-height:1.4;color:var(--ch-ink)}
+#chHome .ch-start p{margin:0;color:var(--ch-mute);font-size:13px;line-height:1.7}
+#chHome .ch-start-flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:11px;color:var(--ch-mute);font-size:11px;font-weight:700}
+#chHome .ch-start-flow i{font-style:normal;color:var(--ch-or)}
+#chHome .ch-start-actions{display:grid;gap:8px;min-width:176px}
+#chHome .ch-start-actions button{min-height:46px;padding:10px 14px;border-radius:13px;font:800 13px Cairo,system-ui,sans-serif;cursor:pointer}
+#chHome .ch-start-primary{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #B96310;background:linear-gradient(135deg,#E9A34F,#C66E19);color:#fff8ee;box-shadow:0 4px 12px rgba(188,99,16,.2)}
+#chHome .ch-start-primary svg{width:20px;height:20px;flex:0 0 20px}
+#chHome .ch-start-secondary{border:1px solid var(--ch-line);background:var(--ch-card1);color:var(--ch-ink)}
+#chHome .ch-kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#chHome .ch-kpi{min-height:94px;justify-content:center;padding:12px 8px}
+#chHome .ch-more-kpis{border:1px solid var(--ch-line);border-radius:15px;background:var(--ch-card1);color:var(--ch-ink);overflow:hidden}
+#chHome .ch-more-kpis summary{min-height:44px;padding:11px 14px;cursor:pointer;font-size:12px;font-weight:800;list-style:none}
+#chHome .ch-more-kpis summary::-webkit-details-marker{display:none}
+#chHome .ch-more-kpis summary::after{content:'＋';float:left;color:var(--ch-or)}
+#chHome .ch-more-kpis[open] summary::after{content:'−'}
+#chHome .ch-more-kpis-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 9px 9px}
+#chHome .ch-chart-empty{min-height:90px;display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px;border:1px dashed var(--ch-line);border-radius:14px;background:rgba(217,130,43,.045)}
+#chHome .ch-chart-empty-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:rgba(217,130,43,.12);color:var(--ch-or)}
+#chHome .ch-chart-empty-icon svg{width:20px;height:20px}
+#chHome .ch-chart-empty b{font-size:13px;color:var(--ch-ink)}
+#chHome .ch-chart-empty p{margin:3px 0 0;color:var(--ch-mute);font-size:11px;line-height:1.6}
+#chHome .ch-chart-empty button{min-height:40px;padding:8px 12px;border:1px solid #B96310;border-radius:11px;background:#D9822B;color:#fff8ee;font:800 12px Cairo,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#chHome #chToday[hidden]{display:none!important}
+#chHome #chToday .ch-card-h p{margin:2px 0 0;color:var(--ch-mute);font-size:11px}
+#chHome #chToday .ch-card-h>button{min-height:38px;padding:7px 10px;border:1px solid var(--ch-line);border-radius:10px;background:var(--ch-card2);color:#8A4A12;font:800 11px Cairo,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+html:not([data-theme=light]) #chHome #chToday .ch-card-h>button{color:#F0B66E}
+#chHome .ch-today-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--ch-line)}
+#chHome .ch-today-person{display:flex;align-items:center;gap:10px;min-width:0;padding:0;border:0;background:transparent;color:var(--ch-ink);text-align:right;cursor:pointer}
+#chHome .ch-today-av{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#E59A43,#B9600F);color:#fff;font-size:13px;font-weight:800}
+#chHome .ch-today-copy{display:grid;gap:2px;min-width:0}
+#chHome .ch-today-copy b{overflow:hidden;color:var(--ch-ink);font-size:13px;text-overflow:ellipsis;white-space:nowrap}
+#chHome .ch-today-copy small{color:var(--ch-mute);font-size:11px}
+#chHome .ch-today-log,#chHome .ch-today-empty button{min-height:40px;padding:8px 11px;border:1px solid #B96310;border-radius:11px;background:#D9822B;color:#fff8ee;font:800 11px Cairo,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#chHome .ch-today-empty{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:4px;color:var(--ch-mute);font-size:12px}
+#chHome :is(.ch-start button,.ch-more-kpis summary,.ch-chart-empty button,.ch-kpi):focus-visible{outline:3px solid #8A4A12;outline-offset:2px}
+@media(max-width:760px){
+  #chHome .ch-start{grid-template-columns:1fr;gap:13px;padding:15px}
+  #chHome .ch-start-actions{grid-template-columns:1fr 1fr;min-width:0}
+  #chHome .ch-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #chHome .ch-kpi{min-height:84px}
+  #chHome .ch-chart-empty{grid-template-columns:30px minmax(0,1fr);gap:9px;padding:12px}
+  #chHome .ch-chart-empty button{grid-column:1/-1;width:100%}
+  #chHome .ch-today-row{align-items:flex-start}
+  #chHome .ch-today-empty{align-items:stretch;flex-direction:column}
+  #chHome .ch-today-empty button{width:100%}
+}
+@media(max-width:380px){
+  #chHome .ch-start-flow{gap:5px;font-size:10px}
+  #chHome .ch-start-actions{grid-template-columns:1fr}
+  #chHome .ch-kpis{gap:6px}
+  #chHome .ch-kpi{padding:10px 5px}
+}
+@media(max-width:760px){
+  html:root:root body #cshInstallBtn:not([hidden]){position:static!important;left:auto!important;bottom:auto!important;width:fit-content!important;max-width:calc(100vw - 24px);display:block;margin:14px auto 100px!important}
+  html:root:root body #cshInstallBtn[hidden]{display:none!important}
+}
