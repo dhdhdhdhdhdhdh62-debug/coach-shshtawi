@@ -34,8 +34,10 @@ html:root:root body .coach-menu button{color:var(--ch-ink)!important}
 html:root:root body header.top-v3 #cshTopActions{order:3!important;margin:0!important;gap:5px!important;padding:0!important;flex:0 0 auto}
 html:root:root body header.top-v3 #cshTopActions>button,html:root:root body header.top-v3 #cshTopActions .csh-followup-icon,html:root:root body header.top-v3 #cshTopActions #cshFeaturesBtn{width:34px!important;min-width:34px!important;height:34px!important;font-size:16px!important;background:linear-gradient(#F2B060,#E59A43)!important;border:1px solid #D98A2E!important;color:#4A2A0B!important;box-shadow:0 3px 8px rgba(150,90,20,.25)!important}
 html:root:root body header.top-v3 #cshTopActions>#cshToolsBtn{width:34px!important;min-width:34px!important;height:34px!important;padding:0!important;border-radius:50%!important;font-size:0!important;display:grid!important;place-items:center}
-html:root:root body header.top-v3 #cshTopActions>#cshToolsBtn::before{content:"⚙️";font-size:18px;line-height:1}
-html:root:root body header.top-v3 #cshTopActions>#cshToolsBtn[aria-expanded="true"]::before{content:"✕";font-size:16px;font-weight:800}
+/* أيقونة الأدوات: أيقونة خطية (مفاتيح ضبط) بنفس لون باقي أيقونات الهيدر بدل إيموجي ملوّن */
+html:root:root body header.top-v3 #cshTopActions>#cshToolsBtn svg{display:none!important}
+html:root:root body header.top-v3 #cshTopActions>#cshToolsBtn::before{content:"";display:block;width:19px;height:19px;margin-top:3px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6'/%3E%3C/svg%3E") center/contain no-repeat}
+html:root:root body header.top-v3 #cshTopActions>#cshToolsBtn[aria-expanded="true"]::before{content:"✕";margin-top:0;width:auto;height:auto;background:none;-webkit-mask:none;mask:none;font-size:16px;font-weight:800;line-height:1}
 
 /* ---------- الصفحة الرئيسية ---------- */
 #page-home>.home-kpis,#page-home>.home-weekpanel,#page-home .home-main-grid,#page-home>.home-footer,#homeHero{display:none!important}
@@ -334,3 +336,78 @@ html:not([data-theme=light]) #chHome .ch-log-program-hint{color:#F0B66E}
   #page-home #homeAttention>.home-item{min-width:0;flex-wrap:wrap;box-sizing:border-box}
   #page-home #homeAttention>.home-item>div:first-child{flex:1 1 100%;min-width:0}
 }
+
+
+/* ===== ترتيب الرئيسية v1: أخف وأوضح ===== */
+/* الهيرو: شريط ترحيب رفيع بدل بانر كبير */
+#chHome .ch-hero{min-height:96px!important}
+#chHome .ch-hero::before{background-size:cover!important;background-position:left 20%!important}
+#chHome .ch-swoosh{display:none!important}
+@media(max-width:760px){
+  #chHome .ch-hero{min-height:88px!important}
+  #chHome .ch-hero-txt{padding:8px 14px 8px 6px!important}
+  #chHome .ch-hi{font-size:14px!important}
+  #chHome .ch-brand{font-size:18px!important}
+  #chHome .ch-date{font-size:12px!important;margin-top:3px}
+}
+@media(min-width:761px){#chHome .ch-hero{min-height:120px!important}}
+
+/* خطة التجهيز: سطر واحد بعد أول خطوة */
+#chHome .ch-start.is-compact{grid-template-columns:auto minmax(0,1fr)!important;align-items:center;gap:10px;padding:10px 12px}
+#chHome .ch-start.is-compact .ch-onboarding-steps{grid-template-columns:1fr}
+#chHome .ch-start.is-compact .ch-onboarding-step{min-height:50px}
+#chHome .ch-step-copy b{font-size:14px}
+#chHome .ch-step-copy small{font-size:12px}
+#chHome .ch-step-cta{font-size:12px;color:#8A4A12}
+#chHome .ch-onboarding-step:disabled{opacity:.72}
+
+/* المؤشرات: ٣ بس (المحتاجين انتباه ظاهرين في الشريط اللي تحتها) */
+#chHome .ch-kpis{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))!important}
+@media(max-width:760px){#chHome .ch-kpi{min-height:72px!important;padding:8px 4px!important}}
+
+/* شريط التنبيهات: ٣ مربعات في صف واحد */
+@media(max-width:760px){
+  #chHome .ch-alert-strip{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px}
+  #chHome .ch-alert-tile[data-chalert="today"]{grid-column:auto!important}
+  #chHome .ch-alert-tile{grid-template-columns:minmax(0,1fr)!important;min-height:64px!important;padding:8px 6px!important;gap:2px!important;text-align:center}
+  #chHome .ch-alert-icon,#chHome .ch-alert-arrow,#chHome .ch-alert-copy em{display:none!important}
+  #chHome .ch-alert-copy{justify-items:center;text-align:center}
+  #chHome .ch-alert-copy b{font-size:20px}
+  #chHome .ch-alert-copy small{font-size:12px;line-height:1.3}
+}
+
+/* سطر المشاكل (نسخة احتياطية / إشعارات) */
+#chHome .ch-sys{display:grid;gap:6px}
+#chHome .ch-sys[hidden]{display:none!important}
+.ch-sys-chip{display:flex;align-items:center;gap:9px;width:100%;min-height:44px;padding:8px 12px;border-radius:13px;border:1px solid;font:700 13px/1.4 Cairo,system-ui,sans-serif;text-align:start;cursor:pointer}
+.ch-sys-chip i{width:9px;height:9px;border-radius:50%;flex:0 0 9px}
+.ch-sys-chip span{flex:1;min-width:0}
+.ch-sys-chip u{text-decoration:none;font-weight:800;padding:5px 11px;border-radius:99px;background:rgba(0,0,0,.07)}
+.ch-sys-chip.is-bad{background:#FFE9E5;color:#8A241E;border-color:#D97668}.ch-sys-chip.is-bad i{background:#E0382B}
+.ch-sys-chip.is-warn{background:#FFF3D6;color:#7A4B0C;border-color:#D9A94D}.ch-sys-chip.is-warn i{background:#D9822B}
+html:not([data-theme=light]) .ch-sys-chip.is-bad{background:#3D211D;color:#FFB7AD;border-color:#9D5145}
+html:not([data-theme=light]) .ch-sys-chip.is-warn{background:#3C2B13;color:#FFD58B;border-color:#8A672E}
+html:not([data-theme=light]) .ch-sys-chip u{background:rgba(255,255,255,.1)}
+
+/* الكروت الجديدة جوه الشبكة: من غير هوامش زيادة */
+#chHome #cshNeeds,#chHome #cshBoard{margin:0}
+
+/* قائمة "المزيد": النظام والإشعارات */
+.ch-sys-wrap{display:grid;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--ch-line)}
+.ch-sys-wrap h4{margin:0;font-size:14px;font-weight:800;color:var(--ch-mute)}
+.ch-sys-wrap>section,.ch-sys-wrap>article{margin:0!important}
+
+/* مفيش لازمة لشريط "كله تمام" لأن كارت الانتباه بيقول كده، وزرار التثبيت بقى في "المزيد" */
+html:root:root body #hmClear,html:root:root body #hmClear:not([hidden]){display:none!important}
+html:root:root body #cshInstallBtn,html:root:root body #cshInstallBtn:not([hidden]){display:none!important}
+
+/* فتح/قفل التقارير */
+#hxBar{display:flex!important;justify-content:flex-start!important;gap:8px!important;margin:0 0 10px!important}
+html:root:root body #hxBar button{border:1px solid var(--ch-line)!important;background:var(--ch-card1)!important;color:var(--ch-ink)!important;border-radius:99px!important;padding:8px 14px!important;min-height:40px;font-size:13px!important;font-weight:700}
+html:root:root body #hmMore{color:var(--ch-or2)!important}
+html:root:root body #hmMore small{color:var(--ch-mute)!important;font-size:12.5px}
+html:not([data-theme=light]) #hmMore{color:#F0B66E!important}
+
+/* وضوح القراءة: نصوص صغيرة كانت باهتة على الكريمي */
+#chHome #chToday .ch-today-copy small,#chHome #chToday .ch-card-h p,#chHome .ch-chart-empty p{font-size:12px}
+#chHome .ch-today-copy b{font-size:14px}
