@@ -478,43 +478,183 @@ function alertsFor(E,all){
  const flat=[].concat(...ids.map(k=>all[k])),cur=C.weekAgg(flat,E.today,0,7),prev=C.weekAgg(flat,E.today,7,14),vc=C.pctChange(cur.vol,prev.vol);
  if(vc!=null&&vc>=30&&cur.sets>=prev.sets+4)out.push({c:'yellow',t:'ارتفاع كبير في الحجم التدريبي هذا الأسبوع (+'+vc+'%)'});
  const w2=C.weekAgg(flat,E.today,0,14);if(w2.rest.n>=6&&w2.rest.ok/w2.rest.n<0.6)out.push({c:'yellow',t:'عدم الالتزام بفترات الراحة المحددة ('+Math.round(w2.rest.ok/w2.rest.n*100)+'%)'});
+ try{muscleAlerts(all,ids,E.today).forEach(x=>out.push(x))}catch(_){}
  return {out,down,cur,prev,flat};
 }
-/* ===== حجم العضلات الأسبوعي من أداء المتدرب الفعلي: مباشر/غير مباشر + توزيع الأيام + مقارنة الأسابيع ===== */
-function muscleCard(all,ids,today,lv){
- const X=window.CSH_ENC&&window.CSH_ENC._internals,rec=X&&X.rec,GR=X&&X.GROUPS,rg=X&&X.rangeOf;
- const lim=C.LEVELS[lv].sets[1],DAYMS=864e5,fx=n=>Number.isInteger(n)?String(n):(Math.round(n*10)/10).toString();
+/* ===== حجم العضلات: الفعلي + المخطط + قفزات الحجم + أيام الراحة (للكابتن) ===== */
+const fxn=n=>Number.isInteger(n)?String(n):(Math.round(n*10)/10).toString();
+function muscleTargets(id){
+ const X=window.CSH_ENC&&window.CSH_ENC._internals,rec=X&&X.rec,GR=X&&X.GROUPS;
+ const r=(rec&&GR)?rec(id):null;let tg=[];
+ if(r){GR.forEach((g,ix)=>{if(r.primary_muscles.some(k=>g.m.includes(k)))tg.push({g,w:1,ix});else if(r.secondary_muscles.some(k=>g.m.includes(k)))tg.push({g,w:.5,ix})})}
+ if(!tg.length){const lib=libOf(id),nm=sectionAr(lib&&lib.section);tg=[{g:{k:'s_'+nm,ar:nm,r:null},w:1,ix:99}]}
+ return tg;
+}
+const newAgg=(t)=>({g:t.g,ix:t.ix,d:[0,0,0,0],i:[0,0,0,0],day:{},dates:{},last:null,plan:0});
+function muscleAgg(all,ids,today){
  const agg={};
- ids.forEach(id=>{
-  const lib=libOf(id),r=(rec&&GR)?rec(id):null;let tg=[];
-  if(r&&GR){GR.forEach((g,ix)=>{if(r.primary_muscles.some(k=>g.m.includes(k)))tg.push({g,w:1,ix});else if(r.secondary_muscles.some(k=>g.m.includes(k)))tg.push({g,w:.5,ix})})}
-  if(!tg.length){const nm=sectionAr(lib&&lib.section);tg=[{g:{k:'s_'+nm,ar:nm,r:null},w:1,ix:99}]}
-  (all[id]||[]).forEach(s=>{const d=C.dayDiff(today,s.date);if(!(d>=0&&d<28))return;const w=Math.floor(d/7),n=(s.sets||[]).length;if(!n)return;
-   tg.forEach(t=>{const a=agg[t.g.k]||(agg[t.g.k]={g:t.g,ix:t.ix,d:[0,0,0,0],i:[0,0,0,0],day:{}});
-    if(t.w===1)a.d[w]+=n;else a.i[w]+=n*.5;
-    if(w===0)a.day[s.date]=(a.day[s.date]||0)+n*t.w})});
+ ids.forEach(id=>{const tg=muscleTargets(id);
+  (all[id]||[]).forEach(s=>{const d=C.dayDiff(today,s.date);if(!(d>=0))return;const n=(s.sets||[]).length;if(!n)return;
+   tg.forEach(t=>{const a=agg[t.g.k]||(agg[t.g.k]=newAgg(t));
+    if(t.w===1&&(a.last===null||d<a.last))a.last=d;
+    if(d>=28)return;
+    const w=Math.floor(d/7);
+    if(t.w===1){a.d[w]+=n;a.dates[s.date]=1}else a.i[w]+=n*.5;
+    if(w===0)a.day[s.date]=(a.day[s.date]||0)+n*t.w})})});
+ return agg;
+}
+/* جولات البرنامج المخطط (أحدث برنامج مربوط بالمتدرب) لكل عضلة، والبرنامج بكل أيامه = أسبوع */
+function addPlanned(agg,cid){
+ const p=jget('coachShshtawyPrograms',[]).filter(x=>x&&x.clientId===cid&&Array.isArray(x.items))[0];
+ if(!p)return null;
+ p.items.forEach(it=>{const id=it.id!==undefined?it.id:it.exerciseId,n=Math.max(0,Number(it.sets)||0);if(!n)return;
+  muscleTargets(id).forEach(t=>{const a=agg[t.g.k]||(agg[t.g.k]=newAgg(t));a.plan+=n*t.w})});
+ return p.name||'البرنامج';
+}
+/* قفزة الحجم: +25% أو أكثر عن الأسبوع السابق وبفارق ٣ جولات على الأقل */
+function jumpOf(a){const t=a.d[0]+a.i[0],pv=a.d[1]+a.i[1];return (pv>0&&t>=pv*1.25&&t-pv>=3)?{t,pv,pct:Math.round((t-pv)/pv*100)}:null}
+/* تدريب نفس العضلة (مباشر) في يومين متتاليين أو أقل خلال آخر ٧ أيام */
+function shortGap(a,today){
+ const ds=Object.keys(a.dates).filter(x=>C.dayDiff(today,x)<7).sort();
+ for(let i=1;i<ds.length;i++)if(C.dayDiff(ds[i],ds[i-1])<=1)return [ds[i-1],ds[i]];
+ return null;
+}
+function muscleAlerts(all,ids,today){
+ const agg=muscleAgg(all,ids,today),out=[];
+ Object.values(agg).sort((x,y)=>x.ix-y.ix).forEach(a=>{
+  const j=jumpOf(a);
+  if(j)out.push({c:'yellow',t:'قفزة في حجم '+a.g.ar+': '+fxn(j.pv)+' ← '+fxn(j.t)+' جولة (زيادة '+j.pct+'%) — راقب التعافي وفكّر في تثبيت الحجم'});
+  const g=shortGap(a,today);
+  if(g)out.push({c:'yellow',t:a.g.ar+' اتدربت مباشرة في يومين متقاربين ('+dstr(g[0])+' و'+dstr(g[1])+') — أقل من ٤٨ ساعة راحة'});
  });
- const rows=Object.values(agg).filter(a=>a.d[0]+a.i[0]>0).sort((x,y)=>x.ix-y.ix||(y.d[0]+y.i[0])-(x.d[0]+x.i[0]));
+ return out;
+}
+function muscleCard(all,ids,today,lv){
+ const X=window.CSH_ENC&&window.CSH_ENC._internals,rg=X&&X.rangeOf;
+ const lim=C.LEVELS[lv].sets[1],DAYMS=864e5,fx=fxn;
+ const agg=muscleAgg(all,ids,today),progName=addPlanned(agg,CS.cid);
+ const rows=Object.values(agg).filter(a=>a.d[0]+a.i[0]>0||a.plan>0).sort((x,y)=>x.ix-y.ix||(y.d[0]+y.i[0])-(x.d[0]+x.i[0]));
  if(!rows.length)return '';
  const days=[];for(let k=6;k>=0;k--){const t=C.ts(today)-k*DAYMS,iso=new Date(t).toISOString().slice(0,10);let nm='';try{nm=new Date(t).toLocaleDateString('ar-EG',{weekday:'short',timeZone:'UTC'})}catch(_){}days.push({iso,nm})}
  const rngOf=a=>{if(a.g.r&&rg){const x=rg(a.g);return [x[0],x[1]]}return null};
- const scale=Math.max(1,...rows.map(a=>{const r=rngOf(a);return Math.max(a.d[0]+a.i[0],r?r[1]:lim)}));
- let D=0,I=0,pT=0;rows.forEach(a=>{D+=a.d[0];I+=a.i[0];pT+=a.d[1]+a.i[1]});
+ const scale=Math.max(1,...rows.map(a=>{const r=rngOf(a);return Math.max(a.d[0]+a.i[0],a.plan,r?r[1]:lim)}));
+ let D=0,I=0,pT=0,PL=0;rows.forEach(a=>{D+=a.d[0];I+=a.i[0];pT+=a.d[1]+a.i[1];PL+=a.plan});
+ const ago=n=>n===0?'النهارده':n===1?'امبارح':'منذ '+n+' أيام';
+ const rest=[],hot=[];
  const body=rows.map(a=>{
-  const t=a.d[0]+a.i[0],pv=a.d[1]+a.i[1],r=rngOf(a);
+  const t=a.d[0]+a.i[0],pv=a.d[1]+a.i[1],r=rngOf(a),j=jumpOf(a),gp=shortGap(a,today);
   let st='ok';if(r){if(t>r[1])st='high';else if(r[0]>0&&t<r[0])st='low'}else{st=t>lim?'high':t>=lim*.6?'ok':'low'}
   const lab={ok:'في النطاق',low:'أقل من المرجعي',high:'أعلى من المرجعي'}[st];
   const col=st==='high'?COLORS.red:st==='low'?COLORS.yellow:COLORS.green;
-  const df=t-pv,chg=pv===0?'جديدة هذا الأسبوع':df===0?'ثابتة عن الأسبوع السابق':(df>0?'▲ +':'▼ −')+fx(Math.abs(df))+' عن الأسبوع السابق';
+  const df=t-pv,chg=pv===0?'جديدة هذا الأسبوع':df===0?'ثابتة عن الأسبوع السابق':(df>0?'▲ زيادة ':'▼ نقص ')+fx(Math.abs(df))+' عن الأسبوع السابق';
   const trend=[3,2,1,0].map(w=>fx(a.d[w]+a.i[w])).join(' ← ');
+  const ready=a.last!==null&&a.last>=2;if(a.last!==null){(ready?rest:hot).push(a.g.ar)}
+  const rcv=a.last===null?'':`<span class="lm-bdg ${ready?'ok':'warn'}">${ready?'✓ مرتاحة':'⏳ بتتعافى'} • آخر تدريب مباشر ${ago(a.last)}</span>`;
+  const pct=a.plan>0?Math.round(t/a.plan*100):null,pcol=pct==null?'':(pct<70?COLORS.yellow:pct>130?COLORS.red:COLORS.green);
+  const pl=a.plan>0?`<div class="lm-mv-m"><span>المخطط في البرنامج: <b>${fx(a.plan)}</b> • المنفذ: <b>${fx(t)}</b></span><span style="color:${pcol};font-weight:700">${pct}% ${pct<70?'تقصير':pct>130?'أعلى من الخطة':'ملتزم'}</span></div>`:'';
+  const flags=(j?`<span class="lm-bdg bad">⚠ قفزة حجم بنسبة ${j.pct}%</span>`:'')+(gp?`<span class="lm-bdg warn">أقل من ٤٨ ساعة بين حصتين</span>`:'')+rcv;
   return `<div class="lm-mv"><div class="lm-mv-h"><span class="lm-mv-n">${esc(a.g.ar)}</span><b style="color:${col}">${fx(t)}<small> جولة</small></b></div>`
-  +`<div class="lm-mv-bar"><i class="d" style="width:${Math.min(100,a.d[0]/scale*100)}%;background:${col}"></i><i class="s" style="width:${Math.min(100,a.i[0]/scale*100)}%;background:${col}"></i></div>`
-  +`<div class="lm-mv-m"><span>${a.i[0]>0?fx(a.d[0])+' مباشرة + '+fx(a.i[0])+' غير مباشرة':'كلها مباشرة'}</span><span style="color:${col};font-weight:700">${lab}${r?' ('+r[0]+'–'+r[1]+')':''}</span></div>`
-  +`<div class="lm-mv-m"><span>${chg}</span><span>آخر ٤ أسابيع: ${L(trend)}</span></div>`
+  +`<div class="lm-mv-bar">${a.plan>0?`<u style="inset-inline-start:${Math.min(100,a.plan/scale*100)}%"></u>`:''}<i class="d" style="width:${Math.min(100,a.d[0]/scale*100)}%;background:${col}"></i><i class="s" style="width:${Math.min(100,a.i[0]/scale*100)}%;background:${col}"></i></div>`
+  +`<div class="lm-mv-m"><span>${a.i[0]>0?fx(a.d[0])+' مباشرة + '+fx(a.i[0])+' غير مباشرة':(t>0?'كلها مباشرة':'لم تُنفَّذ هذا الأسبوع')}</span><span style="color:${col};font-weight:700">${lab}${r?' ('+r[0]+'–'+r[1]+')':''}</span></div>`
+  +pl+`<div class="lm-mv-m"><span>${chg}</span><span>آخر ٤ أسابيع: ${L(trend)}</span></div>`
+  +(flags?`<div class="lm-mv-f">${flags}</div>`:'')
   +`<div class="lm-mv-d">${days.map(d=>{const c=a.day[d.iso]||0;return `<span class="${c?'on':''}" title="${esc(d.iso)}"><b>${c?fx(c):'·'}</b><small>${esc(d.nm)}</small></span>`}).join('')}</div></div>`}).join('');
  const wd=pT?C.pctChange(D+I,pT):null;
- return `<div class="lm-card"><h3>الحجم الأسبوعي لكل عضلة</h3><div class="lm-grid"><div><b>${fx(D+I)}</b><small>إجمالي جولات آخر ٧ أيام${wd!=null?' ('+(wd>=0?'+':'')+wd+'%)':''}</small></div><div><b>${fx(D)}</b><small>مباشرة</small></div><div><b>${fx(I)}</b><small>غير مباشرة (نصف جولة)</small></div></div>`
-  +`<div class="lm-mvs">${body}</div><small class="lm-n">العضلة الأساسية = جولة والمساعدة = نصف جولة. المربعات السبعة توزيع الجولات على آخر ٧ أيام. النطاقات مرجعية، والقرار للكابتن ولا يتغير شيء تلقائيًا.</small></div>`;
+ return `<div class="lm-card"><h3>الحجم الأسبوعي لكل عضلة</h3><div class="lm-grid"><div><b>${fx(D+I)}</b><small>إجمالي جولات آخر ٧ أيام${wd!=null?' '+L('('+(wd>=0?'+':'')+wd+'%)'):''}</small></div><div><b>${fx(D)}</b><small>مباشرة</small></div><div><b>${fx(I)}</b><small>غير مباشرة (نصف جولة)</small></div>${PL>0?`<div><b>${PL>0?Math.round((D+I)/PL*100):0}%</b><small>الالتزام بالبرنامج (${fx(D+I)} من ${fx(PL)})</small></div>`:''}</div>`
+  +((rest.length||hot.length)?`<div class="lm-rcv">${hot.length?`<p>⏳ بتتعافى (أقل من ٤٨ ساعة): <b>${hot.map(esc).join('، ')}</b></p>`:''}${rest.length?`<p>✓ مرتاحة وجاهزة: <b>${rest.map(esc).join('، ')}</b></p>`:''}</div>`:'')
+  +`<div class="lm-mvs">${body}</div><small class="lm-n">العضلة الأساسية = جولة والمساعدة = نصف جولة. الخط الرأسي على الشريط = جولات البرنامج المخطط${progName?' ('+esc(progName)+')':''}. المربعات السبعة توزيع آخر ٧ أيام. كلها مؤشرات للكابتن ولا يتغير شيء تلقائيًا.</small></div>`;
+}
+
+/* ===== صندوق اقتراحات النظام: اعتمد / تجاهل ===== */
+function inboxItems(E,all,ids,plan,fa){
+ const out=[],ign=plan.ign||{};
+ const ignored=(key,lastDate)=>{const g=ign[key];if(!g||!g.d)return false;return lastDate?String(g.d)>=String(lastDate):C.dayDiff(E.today,g.d)<7};
+ ids.forEach(id=>{
+  const ss=all[id],c=build(E,id,ss);
+  if(c.decActive||(c.a.kind!=='up'&&c.a.kind!=='down')||!c.last||ignored('ex:'+id,c.last.date))return;
+  const w=(typeof c.a.w==='number'&&c.a.w>0)?c.a.w:null;
+  out.push({key:'ex:'+id,id,kind:c.a.kind,ord:c.a.kind==='down'?0:2,
+   t:c.name,act:c.a.kind==='up'?'زيادة الحمل'+(w!=null?' → '+C.fmtW(w,c.unit):''):'مراجعة / تخفيض الحمل'+(w!=null?' → '+C.fmtW(w,c.unit):''),why:(c.a.why||[]).slice(0,2).join(' + ')});
+ });
+ const dl=fa.find(x=>x.k==='deload');
+ if(dl&&!(plan.deload&&plan.deload.on)&&!ignored('deload'))out.push({key:'deload',kind:'deload',ord:1,t:'أسبوع تخفيف (Deload)',act:'تفعيل Deload للمتدرب',why:dl.t});
+ return out.sort((x,y)=>x.ord-y.ord);
+}
+function inboxCard(E,all,ids,plan,fa){
+ const it=inboxItems(E,all,ids,plan,fa),COL={down:COLORS.red,deload:COLORS.red,up:COLORS.green};
+ const rows=it.slice(0,10).map(x=>`<div class="lm-inb" style="border-color:${COL[x.kind]}66"><div class="lm-inb-t"><b>${x.kind==='up'?DOT.green:DOT.red} ${esc(x.t)}</b><span style="color:${COL[x.kind]}">${esc(x.act)}</span>${x.why?`<small>${esc(x.why)}</small>`:''}</div><div class="lm-inb-a"><button type="button" class="lm-btn on" data-lm-act="inb" data-op="ok" data-key="${esc(x.key)}">اعتمد</button><button type="button" class="lm-btn" data-lm-act="inb" data-op="ign" data-key="${esc(x.key)}">تجاهل</button>${x.id?`<button type="button" class="lm-btn" data-lm-open="${esc(x.id)}">تفاصيل</button>`:''}</div></div>`).join('');
+ return `<div class="lm-card"><h3>اقتراحات النظام${it.length?` <span class="lm-cnt">${it.length}</span>`:''}</h3><p class="lm-l">لا يتغير أي شيء إلا بعد اعتمادك. «اعتمد» يسجّل قرارك ويرسله للمتدرب، و«تجاهل» يخفي الاقتراح لحد ما يظهر أداء جديد.</p>${rows||'<p class="lm-l">لا اقتراحات معلّقة الآن ✅</p>'}${it.length>10?`<small class="lm-n">و${it.length-10} اقتراحات أخرى — افتح التمرين من جدول التمارين.</small>`:''}`
+  +`<div class="lm-rep"><button type="button" class="lm-btn on" data-lm-act="report">📤 تقرير أسبوعي للمتدرب (صورة للواتساب)</button></div></div>`;
+}
+async function inboxAct(op,key){
+ const E=env(),all=sessionsAll(E),today=E.today;
+ const plan=JSON.parse(JSON.stringify(CE.plan(CS.cid)));plan.dec=plan.dec||{};plan.hist=plan.hist||[];plan.ign=plan.ign||{};
+ let msg='تم';
+ if(op==='ign'){plan.ign[key]={d:today,at:Date.now()};msg='تم تجاهل الاقتراح'}
+ else if(key==='deload'){plan.deload={on:true,note:'اقتراح النظام — اعتمده الكابتن',at:Date.now()};plan.hist.push({at:Date.now(),id:'deload',n:'أسبوع Deload',kind:'down',from:null,to:null,note:'تفعيل Deload بعد اعتماد الاقتراح',sug:'down'});delete plan.ign.deload;msg='تم تفعيل الـ Deload'}
+ else if(key.indexOf('ex:')===0){
+  const id=key.slice(3),ss=all[id];if(!ss)return;const c=build(E,id,ss);if(c.a.kind!=='up'&&c.a.kind!=='down')return;
+  const w=(typeof c.a.w==='number'&&c.a.w>0)?c.a.w:null,from=c.a.W!=null?c.a.W:null;
+  plan.dec[id]={kind:c.a.kind,w,note:'اعتمد الكابتن اقتراح النظام',at:Date.now(),by:'coach'};
+  plan.hist.push({at:Date.now(),id:String(id),n:c.name,kind:c.a.kind,from,to:w,note:'اعتماد اقتراح النظام',sug:c.a.kind});
+  delete plan.ign[key];msg='تم اعتماد القرار';
+ }else return;
+ try{const r=await savePlan(plan);toast(r==='cloud'?msg+' وإرساله للمتدرب ✓':msg+' على الجهاز — اربط المتدرب لإرساله')}catch(e){console.error(e);toast(msg+' محليًا فقط')}
+ coachRender(true);
+}
+
+/* ===== تقرير أسبوعي كصورة (Canvas) ===== */
+async function weeklyReport(){
+ try{
+  const E=env(),all=sessionsAll(E),ids=Object.keys(all);
+  if(!ids.length){toast('لا توجد سجلات لعمل تقرير');return}
+  const cl=CE.clients().find(c=>c.id===CS.cid)||{},plan=E.plan,u=plan.unit==='lb'?'lb':'kg';
+  const A=alertsFor(E,all),cur=A.cur,prev=A.prev,vc=C.pctChange(cur.vol,prev.vol);
+  const agg=muscleAgg(all,ids,E.today),rows=Object.values(agg).filter(a=>a.d[0]+a.i[0]>0).sort((x,y)=>x.ix-y.ix||(y.d[0]+y.i[0])-(x.d[0]+x.i[0])).slice(0,9);
+  const prs=[],imp=[];
+  ids.forEach(id=>{const ss=all[id],c=build(E,id,ss);
+   if(c.newp.length&&c.last&&C.dayDiff(E.today,c.last.date)<=7)prs.push(c.name+' — '+c.newp[0].txt);
+   const wk=ss.filter(s=>C.dayDiff(E.today,s.date)<7).map(C.sessE1).filter(Boolean),old=ss.filter(s=>C.dayDiff(E.today,s.date)>=7).map(C.sessE1).filter(Boolean);
+   if(wk.length&&old.length){const a=Math.max(...wk),b=Math.max(...old);if(a>b*1.005)imp.push({n:c.name,p:Math.round((a-b)/b*100)})}});
+  imp.sort((x,y)=>y.p-x.p);
+  const decs=(plan.hist||[]).filter(x=>Date.now()-Number(x.at)<7*864e5).slice(-4).reverse();
+  const W=1080,M=56,R=W-M,F='Cairo, Tahoma, Arial, sans-serif';
+  try{await Promise.all([document.fonts.load('700 30px Cairo'),document.fonts.load('500 26px Cairo')])}catch(_){}
+  const sec=(n,h)=>n?h+n*(h===70?54:50)+34:0;
+  const H=300+190+(rows.length?80+rows.length*62:0)+(prs.length?80+Math.min(4,prs.length)*50:0)+(imp.length?80+Math.min(3,imp.length)*50:0)+(decs.length?80+decs.length*50:0)+110;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#101a2e');g.addColorStop(1,'#080d17');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.direction='rtl';x.textBaseline='alphabetic';
+  const T=(t,px,py,o)=>{o=o||{};x.font=(o.w||500)+' '+(o.s||26)+'px '+F;x.fillStyle=o.c||'#eef2f8';x.textAlign=o.a||'right';x.fillText(t,px,py)};
+  const fit=(t,mw,s,w)=>{x.font=(w||500)+' '+s+'px '+F;t=String(t);if(x.measureText(t).width<=mw)return t;while(t.length>2&&x.measureText(t+'…').width>mw)t=t.slice(0,-1);return t+'…'};
+  const rr=(px,py,w,h,r,fill,stroke)=>{x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath();if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.strokeStyle=stroke;x.lineWidth=2;x.stroke()}};
+  const iso=t=>new Date(t).toISOString().slice(0,10),end=C.ts(E.today),start=end-6*864e5;
+  let y=0;
+  rr(0,0,W,12,0,'#e2b04e');
+  T('تقرير الأسبوع',R,110,{w:800,s:58,c:'#f0c97a'});
+  T(fit(cl.name||'المتدرب',W-2*M,40,700),R,176,{w:700,s:40});
+  T(dstr(iso(start))+' ← '+dstr(iso(end)),R,226,{s:26,c:'#93a1b8'});
+  y=270;
+  const bw=(W-2*M-3*18)/4,rd=cur.rest.n?Math.round(cur.rest.ok/cur.rest.n*100):null;
+  const boxes=[[String(cur.sets),'جولة هذا الأسبوع',cur.sets>=prev.sets?'#7fe0a8':'#f0c97a'],[Math.round(C.toU(cur.vol,u)).toLocaleString('en')+(vc!=null?'  '+(vc>=0?'▲ ':'▼ ')+Math.abs(vc)+'%':''),'حجم التدريب ('+(u==='lb'?'lb':'كجم')+')','#f0c97a'],[cur.rir!=null?String(cur.rir):'—','متوسط RIR','#eef2f8'],[rd!=null?rd+'%':'—','الالتزام بالراحة',rd!=null&&rd<60?'#ff8a8a':'#7fe0a8']];
+  boxes.forEach((b,i)=>{const bx=R-(i+1)*bw-i*18;rr(bx,y,bw,150,22,'#13203a','#22304a');T(fit(b[0],bw-16,b[0].length>8?24:40,800),bx+bw/2,y+70,{a:'center',w:800,s:b[0].length>8?24:40,c:b[2]});T(fit(b[1],bw-16,20),bx+bw/2,y+115,{a:'center',s:20,c:'#93a1b8'})});
+  y+=150+50;
+  const head=t=>{T(t,R,y+34,{w:800,s:34,c:'#f0c97a'});x.fillStyle='#22304a';x.fillRect(M,y+52,W-2*M,2);y+=84};
+  if(rows.length){head('الجولات الأسبوعية لكل عضلة');
+   const sc=Math.max(1,...rows.map(a=>a.d[0]+a.i[0]));
+   rows.forEach(a=>{const t=a.d[0]+a.i[0];T(fit(a.g.ar,330,28,700),R,y+30,{w:700,s:28});
+    const bx=M+110,bwid=R-330-12-bx;rr(bx,y+10,bwid,22,11,'#21314b');rr(bx,y+10,Math.max(22,bwid*t/sc),22,11,'#e2b04e');
+    T(fxn(t),M+90,y+32,{a:'right',w:800,s:30,c:'#f0c97a'});y+=62});y+=20}
+  if(prs.length){head('🏆 أرقام قياسية');prs.slice(0,4).forEach(t=>{T(fit('• '+t,W-2*M,26),R,y+28,{s:26});y+=50});y+=20}
+  if(imp.length){head('📈 أفضل تحسن في القوة (1RM تقديري)');imp.slice(0,3).forEach(t=>{T(fit('• '+t.n,W-2*M-150,26),R,y+28,{s:26});T('▲ '+t.p+'%',M+10,y+28,{a:'left',w:800,s:28,c:'#7fe0a8'});y+=50});y+=20}
+  if(decs.length){head('قرارات الكابتن هذا الأسبوع');decs.forEach(d=>{const t=(d.n||'')+': '+(KIND_AR[d.kind]||d.kind)+(d.to>0?' → '+C.fmtW(d.to,u):'');T(fit('• '+t,W-2*M,26),R,y+28,{s:26});y+=50});y+=20}
+  T('Coach Shshtawy • مبني على الأداء المسجل',W/2,H-44,{a:'center',s:22,c:'#6d7b91'});
+  const blob=await new Promise(res=>cv.toBlob(res,'image/png'));if(!blob)throw new Error('canvas');
+  const fn='weekly-report-'+E.today+'.png',file=new File([blob],fn,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'تقرير أسبوعي'});return}catch(e){if(e&&e.name==='AbortError')return}}
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+  toast('اتحفظت صورة التقرير — ابعتها للمتدرب على واتساب');
+ }catch(e){console.error(e);toast('تعذر إنشاء التقرير')}
 }
 function coachPage(){
  const cl=CE.clients();
@@ -533,6 +673,7 @@ function coachPage(){
  h+=`<div class="lm-card"><h3>ملخص الأسبوع</h3><div class="lm-grid"><div><b>${A.cur.sets}</b><small>مجموعة (السابق ${A.prev.sets})</small></div><div><b>${Math.round(C.toU(A.cur.vol,u)).toLocaleString('en')}</b><small>حجم التدريب${vc!=null?' '+(vc>=0?'+':'')+vc+'%':''}</small></div><div><b>${A.cur.rir!=null?A.cur.rir:'—'}</b><small>متوسط RIR${A.cur.rir!=null?' • RPE '+C.r1(10-A.cur.rir):''}</small></div><div><b>${ra!=null?ra+'%':'—'}</b><small>الالتزام بالراحة</small></div></div>`
  +`<h4>التعب والاستشفاء</h4>${rdyAll.length?`<p class="lm-l">آخر إجابات الجاهزية: ${rdyAll.slice(0,3).map(r=>esc(dstr(r.date))+' — '+(r.low?'ضعيفة':'جيدة')).join(' • ')}</p>`:'<p class="lm-l">لم يسجّل المتدرب جاهزيته بعد.</p>'}`
  +fa.map(x=>`<div class="lm-adv" style="border-color:${COLORS[x.c]}66;color:${COLORS[x.c]}">${DOT[x.c]} ${esc(x.t)}</div>`).join('')+`</div>`;
+ try{h+=inboxCard(E,all,ids,plan,fa)}catch(e){console.error('lm inbox',e)}
  /* العضلات */
  let mc='';try{mc=muscleCard(all,ids,E.today,lv)}catch(_){mc=''}
  h+=mc;
@@ -586,6 +727,8 @@ document.addEventListener('click',e=>{
  if(a==='decide')decide(t.dataset.id);
  else if(a==='exset')exSet(t.dataset.id);
  else if(a==='plan')savePlanSettings();
+ else if(a==='inb')inboxAct(t.dataset.op,t.dataset.key);
+ else if(a==='report')weeklyReport();
 });
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='lmClient'){CS.cid=e.target.value;coachRender();pullPlan(CS.cid)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openId)closeSheet()});
@@ -614,6 +757,12 @@ const css=`.lm-lock{overflow:hidden}
 .lm-mv-bar{display:flex;height:9px;background:rgba(147,161,184,.2);border-radius:9px;overflow:hidden;margin:7px 0 6px}.lm-mv-bar i{display:block;height:100%}.lm-mv-bar i.s{opacity:.45}
 .lm-mv-m{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--mut,var(--muted,#93a1b8));margin-top:2px}
 .lm-mv-d{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}.lm-mv-d span{display:flex;flex-direction:column;align-items:center;border-radius:8px;padding:3px 0;background:rgba(147,161,184,.1);color:var(--mut,var(--muted,#93a1b8))}.lm-mv-d span.on{background:rgba(215,173,98,.22);color:inherit}.lm-mv-d b{font-size:13px}.lm-mv-d small{font-size:9.5px}
+.lm-mv-bar{position:relative}.lm-mv-bar u{position:absolute;inset-block:-2px;width:3px;background:#fff;opacity:.85;border-radius:2px;z-index:2;text-decoration:none}
+.lm-mv-f{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.lm-bdg{font-size:11px;padding:2px 9px;border-radius:999px;border:1px solid rgba(147,161,184,.4);color:var(--mut,var(--muted,#93a1b8))}.lm-bdg.ok{color:#7fe0a8;border-color:#7fe0a866}.lm-bdg.warn{color:#f0c97a;border-color:#f0c97a66}.lm-bdg.bad{color:#ff8a8a;border-color:#ff8a8a66;font-weight:700}
+.lm-rcv{margin:10px 0 2px;font-size:12.5px}.lm-rcv p{margin:3px 0;line-height:1.8}.lm-rcv b{color:var(--gold2,#f0c97a)}
+.lm-cnt{display:inline-block;min-width:22px;text-align:center;background:var(--gold,#e2b04e);color:#1a1405;border-radius:999px;font-size:12px;padding:0 7px;margin-inline-start:6px}
+.lm-inb{border:1px solid;border-radius:14px;padding:10px 12px;margin:8px 0;display:grid;gap:8px}.lm-inb-t{display:grid;gap:2px;font-size:13.5px}.lm-inb-t small{color:var(--mut,var(--muted,#93a1b8));line-height:1.6}.lm-inb-a{display:flex;flex-wrap:wrap;gap:8px}.lm-inb-a .lm-btn{min-height:38px;padding:6px 14px}
+.lm-rep{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line,#22304a)}
 .lm-empty{padding:14px;text-align:center;color:var(--mut,var(--muted,#93a1b8));font-size:13px}
 .lm-bg{position:fixed;inset:0;z-index:99990;background:rgba(3,6,12,.72);display:flex;align-items:flex-end;justify-content:center}
 .lm-sheet{width:min(720px,100%);max-height:92vh;overflow:auto;background:var(--bg,#070d18);border:1px solid var(--line,#22304a);border-radius:22px 22px 0 0;padding:14px 14px calc(22px + env(safe-area-inset-bottom,0px));color:var(--txt,#eef2f8);direction:rtl;-webkit-overflow-scrolling:touch}
