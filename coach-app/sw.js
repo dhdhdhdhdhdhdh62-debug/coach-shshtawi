@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-v99';
+const CACHE_NAME = 'csh-coach-v100';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -41,7 +41,7 @@ try {
 const APP_SHELL = [
   './js/csh-needs-me.js?v=1',
   './coach-home-v3.js?v=2',
-  './coach-home-v3.css?v=2',
+  './coach-home-v3.css?v=3',
   './coach-hero.jpg',
   './js/csh-packages-board.js?v=1',
   './js/app-main.js?v=2',
