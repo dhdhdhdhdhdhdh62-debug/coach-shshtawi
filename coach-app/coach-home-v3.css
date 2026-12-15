@@ -155,3 +155,20 @@ html:root:root body #moreSheet .more-grid button.active{background:linear-gradie
   .ch-q{min-height:104px}
 }
 @media(prefers-reduced-motion:reduce){.ch-kpi,.ch-q{transition:none}}
+
+
+/* ===== Hero polish: deep brown + balanced large layout ===== */
+#chHome .ch-hero{
+  min-height:clamp(156px,40vw,210px)!important;
+  background:linear-gradient(105deg,#2B190D 0%,#4A2B15 52%,#38200F 100%)!important;
+  border-color:#8A592C!important;
+  box-shadow:0 10px 26px rgba(65,35,12,.24)!important;
+}
+#chHome .ch-hero-txt{padding:16px 20px 16px 8px!important}
+#chHome .ch-hi,#chHome .ch-brand,#chHome .ch-date{color:#FFF0D8!important}
+#chHome .ch-brand{-webkit-text-fill-color:#FFF0D8!important;text-shadow:0 2px 8px rgba(0,0,0,.28)!important}
+#chHome .ch-date svg{color:#F4C27D!important}
+#chHome .ch-swoosh{background:linear-gradient(90deg,transparent,#E49A45)!important}
+#chHome .ch-hero::after{background:linear-gradient(180deg,#E9A34F,#B96B24)!important;opacity:.72}
+@media(max-width:760px){#chHome .ch-hero{min-height:clamp(156px,40vw,190px)!important}}
+@media(min-width:761px){#chHome .ch-hero{min-height:210px!important}}
