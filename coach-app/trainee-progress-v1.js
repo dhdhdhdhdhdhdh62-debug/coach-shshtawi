@@ -1,0 +1,112 @@
+/* صفحة تطور المتدرب */
+(function(){
+const $=id=>document.getElementById(id),main=document.querySelector('main'),nav=document.querySelector('.nav');
+if(!main||!nav)return;
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}};
+const E=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const S={c:'',w:0,a:0,b:0,p:null,q:null};
+const sec=document.createElement('section');sec.id='page-trprog';sec.className='hidden';
+sec.innerHTML='<div class="sectionhead"><div><h2>تطور المتدرب</h2><div class="muted">الأوزان أسبوع بأسبوع، الصور، ووزن الجسم</div></div></div><div class="field"><label>المتدرب</label><select id="tpClient"></select></div><div id="tpBody"></div>';
+main.appendChild(sec);
+const btn=document.createElement('button');btn.dataset.page='trprog';btn.textContent='تطور المتدرب';
+btn.onclick=()=>window.go('trprog');
+nav.insertBefore(btn,nav.querySelector('[data-page="progress"]'));
+
+const day=d=>Math.round(Date.parse(d+'T00:00:00Z')/864e5);
+const muscle=l=>{let s=l.section;if(!s&&typeof EXERCISES!=='undefined'){const x=EXERCISES.find(e=>e.id===Number(l.exerciseId)||e.ar===l.exercise);s=x&&x.section}return String(s||'').split('/')[0].trim()};
+const sets=l=>l.perSet&&l.perSet.length?l.perSet.map(s=>s.weight+'×'+s.reps).join('، '):(l.sets||0)+' جولات • '+(l.weight||0)+'×'+(l.reps||0);
+const panel=(t,h)=>'<div class="panel" style="margin:12px 0"><h3>'+t+'</h3>'+h+'</div>';
+const opts=(list,v,f)=>list.map(x=>'<option value="'+x+'"'+(x==v?' selected':'')+'>'+E(f(x))+'</option>').join('');
+const sel=(k,list,f)=>'<select data-k="'+k+'" style="flex:1;min-width:0">'+opts(list,S[k],f)+'</select>';
+const row=h=>'<div style="display:flex;gap:8px;margin-bottom:8px">'+h+'</div>';
+const diff=(a,b)=>{const d=Math.round((b-a)*10)/10;return d>0?'<b style="color:#3ecf8e">▲ '+d+'</b>':d<0?'<b style="color:#ff6b6b">▼ '+(-d)+'</b>':'<b>= ثابت</b>'};
+
+function weights(){
+ const logs=get('csh_logs_v1').filter(l=>l.clientId===S.c&&l.exercise&&/^\d{4}-\d\d-\d\d$/.test(l.date)).sort((a,b)=>a.date.localeCompare(b.date));
+ if(!logs.length)return panel('الأوزان','<div class="empty">لسه مفيش أوزان متسجلة للمتدرب ده.</div>');
+ const first=day(logs[0].date),W={};
+ logs.forEach(l=>{const n=Math.floor((day(l.date)-first)/7)+1;(W[n]=W[n]||[]).push(l)});
+ const ws=Object.keys(W).map(Number),name=n=>'أسبوع '+n;
+ if(!W[S.w])S.w=ws[ws.length-1];
+ if(!W[S.b])S.b=ws[ws.length-1];
+ if(!W[S.a])S.a=ws[ws.length-2]||ws[0];
+ const D={};W[S.w].forEach(l=>(D[l.date]=D[l.date]||[]).push(l));
+ const days=Object.keys(D).map((d,i)=>{const m=[...new Set(D[d].map(muscle).filter(Boolean))].join(' + ');
+  return '<details style="margin:8px 0"'+(i?'':' open')+'><summary><b>اليوم '+(i+1)+(m?' — '+E(m):'')+'</b> <span class="muted">'+d+'</span></summary>'+D[d].map(l=>'<div style="padding:6px 0;border-bottom:1px solid #8883">'+E(l.exercise)+'<div class="muted" dir="auto">'+E(sets(l))+'</div></div>').join('')+'</details>'}).join('');
+ const top=n=>{const o={};W[n].forEach(l=>{const w=Number(l.weight)||0,r=Number(l.reps)||0,p=o[l.exercise];if(!p||w>p.w||(w===p.w&&r>p.r))o[l.exercise]={w,r}});return o};
+ const A=top(S.a),B=top(S.b),both=Object.keys(B).filter(k=>A[k]);
+ const cmp=both.map(k=>'<div style="padding:7px 0;border-bottom:1px solid #8883">'+E(k)+'<div>'+A[k].w+'×'+A[k].r+' ← '+B[k].w+'×'+B[k].r+' • وزن: '+diff(A[k].w,B[k].w)+' • عدّات: '+diff(A[k].r,B[k].r)+'</div></div>').join('')||'<div class="empty">مفيش تمارين مشتركة بين الأسبوعين.</div>';
+ return panel('الأوزان',row(sel('w',ws,name))+days)+panel('مقارنة أسبوعين (أعلى وزن)',row(sel('a',ws,name)+sel('b',ws,name))+cmp);
+}
+function photos(){
+ const ps=get('csh_progress_photos_v1').filter(p=>p.clientId===S.c&&p.data).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ if(!ps.length)return panel('صور قبل وبعد','<div class="empty">مفيش صور لسه.</div>');
+ const ids=ps.map((p,i)=>i),name=i=>ps[i].date+' • '+(ps[i].label||'صورة');
+ if(S.p===null||!ps[S.p])S.p=0;
+ if(S.q===null||!ps[S.q]){S.q=ps.length-1;for(let i=ps.length-1;i>0;i--)if(ps[i].label===ps[0].label){S.q=i;break}}
+ const fig=(i,t)=>'<figure style="flex:1;margin:0;min-width:0"><img src="'+E(ps[i].data)+'" alt="'+t+'" style="width:100%;border-radius:10px"><figcaption>'+t+' • '+E(ps[i].date)+'</figcaption></figure>';
+ return panel('صور قبل وبعد',row(sel('p',ids,name)+sel('q',ids,name))+row(fig(S.p,'قبل')+fig(S.q,'بعد'))+'<button class="btn" id="tpCard">اعمل كارت قبل وبعد</button>');
+}
+function body(){
+ const ms=get('csh_measurements_v1').filter(m=>m.clientId===S.c&&m.date).sort((a,b)=>a.date.localeCompare(b.date));
+ const h=[['weight','الوزن (كجم)'],['waist','الوسط'],['chest','الصدر'],['arm','الدراع'],['thigh','الفخذ']].map(([k,t])=>{
+  const v=ms.filter(m=>Number(m[k])>0).map(m=>Number(m[k]));if(!v.length)return'';
+  let g='';if(v.length>1){const lo=Math.min(...v),r=Math.max(...v)-lo||1;g='<svg viewBox="0 0 300 60" style="width:100%" fill="none" stroke="#d4a443" stroke-width="2"><polyline points="'+v.map((x,i)=>(i*296/(v.length-1)+2)+','+(55-(x-lo)*50/r)).join(' ')+'"/></svg>'}
+  return '<div style="margin:8px 0">'+t+': '+v[0]+' ← '+v[v.length-1]+' • '+diff(v[0],v[v.length-1])+(k==='weight'?g:'')+'</div>'}).join('');
+ return panel('وزن الجسم والمقاسات',h||'<div class="empty">مفيش قياسات لسه.</div>');
+}
+function overview(){
+ const all=get('csh_logs_v1'),now=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+ const rows=get('csh_clients_v1').map(c=>{
+  const l=all.filter(x=>x.clientId===c.id&&x.exercise&&x.date);
+  if(!l.length)return{c,r:1,t:'⚪ لسه ما سجلش'};
+  const age=now-Math.max(...l.map(x=>day(x.date)));
+  if(age>=7)return{c,r:0,t:'🔴 بطّل يسجل من '+age+' يوم'};
+  const top=(a,b)=>{const o={};l.forEach(x=>{const d=now-day(x.date);if(d>=a&&d<b)o[x.exercise]=Math.max(o[x.exercise]||0,Number(x.weight)||0)});return o};
+  const n=top(0,7),p=top(7,14),k=Object.keys(n).filter(e=>e in p),up=k.filter(e=>n[e]>p[e]).length,dn=k.filter(e=>n[e]<p[e]).length;
+  if(!k.length)return{c,r:4,t:'⚪ مفيش مقارنة لسه'};
+  return up>dn?{c,r:5,t:'🟢 بيزيد ('+up+' تمرين)'}:dn>up?{c,r:2,t:'🟠 أوزانه نازلة ('+dn+' تمرين)'}:{c,r:3,t:'🟡 ثابت'};
+ }).sort((a,b)=>a.r-b.r);
+ return rows.map(x=>'<button type="button" class="btn" data-go="'+E(x.c.id)+'" style="display:flex;justify-content:space-between;gap:8px;width:100%;margin:4px 0"><span>'+E(x.c.name)+'</span><span>'+x.t+'</span></button>').join('');
+}
+const img=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+async function card(){
+ const ps=get('csh_progress_photos_v1').filter(p=>p.clientId===S.c&&p.data).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ const a=ps[S.p],b=ps[S.q];if(!a||!b||a===b)return alert('اختار صورتين مختلفتين');
+ if(!confirm('المتدرب موافق إن صوره تتنشر؟'))return;
+ const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const g=cv.getContext('2d');
+ g.fillStyle='#0d1526';g.fillRect(0,0,1080,1350);g.textAlign='center';g.direction='rtl';
+ const txt=(t,y,size,col,x)=>{g.fillStyle=col||'#fff';g.font='bold '+size+'px sans-serif';g.fillText(t,x||540,y)};
+ txt('COACH SHSHTAWI',90,54,'#d4a443');
+ for(const [p,x,t] of [[a,30,'قبل'],[b,550,'بعد']]){
+  const i=await img(p.data),k=Math.min(500/i.width,800/i.height),w=i.width*k,h=i.height*k;
+  g.drawImage(i,x+(500-w)/2,140+(800-h)/2,w,h);txt(t+' • '+p.date,990,34,'#d4a443',x+250);
+ }
+ const inRange=x=>x.clientId===S.c&&x.date>=a.date&&x.date<=b.date;
+ const w=get('csh_measurements_v1').filter(m=>inRange(m)&&Number(m.weight)>0).sort((x,y)=>x.date.localeCompare(y.date));
+ if(w.length>1)txt('وزن الجسم: من '+w[0].weight+' إلى '+w[w.length-1].weight+' كجم',1070,40);
+ const ex={};get('csh_logs_v1').filter(l=>inRange(l)&&Number(l.weight)>0).sort((x,y)=>x.date.localeCompare(y.date)).forEach(l=>{const o=ex[l.exercise]||(ex[l.exercise]={f:+l.weight,l:+l.weight});o.l=+l.weight});
+ Object.entries(ex).filter(e=>e[1].l>e[1].f).sort((x,y)=>(y[1].l-y[1].f)-(x[1].l-x[1].f)).slice(0,3).forEach(([n,o],i)=>txt(n+': من '+o.f+' إلى '+o.l+' كجم',1140+i*60,34));
+ cv.toBlob(async blob=>{
+  const f=new File([blob],'progress.png',{type:'image/png'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]}))return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}
+  const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=f.name;l.click();
+ },'image/png');
+}
+function render(){
+ const cl=get('csh_clients_v1');
+ if(!cl.some(c=>c.id===S.c))S.c=cl.length?cl[0].id:'';
+ $('tpClient').innerHTML=cl.map(c=>'<option value="'+E(c.id)+'"'+(c.id===S.c?' selected':'')+'>'+E(c.name)+'</option>').join('');
+ $('tpBody').innerHTML=S.c?panel('كل المتدربين',overview())+weights()+photos()+body()+panel('الحمل والاقتراحات','<p class="muted">المخطط مقابل المنفذ، قفزة الحجم، الراحة، اقتراحات النظام، وتقرير الصورة.</p><button class="btn" id="tpLoad">افتحهم للمتدرب ده</button>'):'<div class="empty">ضيف متدرب الأول.</div>';
+}
+sec.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='tpClient'){Object.assign(S,{c:t.value,w:0,a:0,b:0,p:null,q:null});render()}
+ else if(t.dataset.k){S[t.dataset.k]=Number(t.value);render()}});
+sec.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){Object.assign(S,{c:g.dataset.go,w:0,a:0,b:0,p:null,q:null});render();return}
+ if(e.target.id==='tpCard'){card().catch(()=>alert('تعذر عمل الكارت'));return}
+ if(e.target.id!=='tpLoad')return;window.go('loadmgmt');
+ setTimeout(()=>{const s=$('lmClient');if(s){s.value=S.c;s.dispatchEvent(new Event('change',{bubbles:true}))}},150)});
+/* ارسم كل ما الصفحة تظهر، مهما كان الزرار اللي فتحها (زي قايمة المزيد) */
+new MutationObserver(()=>{const open=!sec.classList.contains('hidden');if(open&&!S.open)render();S.open=open}).observe(sec,{attributes:true,attributeFilter:['class']});
+})();
