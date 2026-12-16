@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-v109';
+const CACHE_NAME = 'csh-coach-v110';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -55,6 +55,7 @@ const APP_SHELL = [
   './js/methods-v1.js?v=1',
   './js/data-safety-v7.js?v=1',
   './js/coach-ops-v2.js?v=1',
+  './js/trainee-progress-v1.js?v=1',
   './js/coach-insights-v1.js?v=1',
   './js/coach-insights-v2.js?v=1',
   './js/coach-v50.js?v=1',
