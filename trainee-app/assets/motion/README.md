@@ -34,3 +34,8 @@ Each mapped source animation declares `CC0-1.0`. These drawings are illustrative
 | 134 | 0070 | barbell preacher curl | CC0-1.0 |
 | 149 | 0092 | barbell seated overhead triceps extension | CC0-1.0 |
 | 173 | 0126 | barbell wrist curl | CC0-1.0 |
+
+| 82 | 0032 | barbell deadlift | CC0-1.0 |
+| 222 | 0043 | barbell full squat | CC0-1.0 |
+| 252 | 1757 | dumbbell single leg deadlift | CC0-1.0 |
+| 275 | 0598 | lever seated hip adduction | CC0-1.0 |
