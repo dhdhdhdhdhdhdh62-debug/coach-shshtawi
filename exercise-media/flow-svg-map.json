@@ -547,6 +547,346 @@
         1
       ],
       "frameDurationMs": 180
+    },
+    {
+      "id": 220,
+      "name": "mountain climbers",
+      "sourceId": "0630",
+      "frames": [
+        "./assets/exercise-svg/220/frame-0.svg",
+        "./assets/exercise-svg/220/frame-1.svg",
+        "./assets/exercise-svg/220/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 35,
+      "name": "chest dips",
+      "sourceId": "0251",
+      "frames": [
+        "./assets/exercise-svg/35/frame-0.svg",
+        "./assets/exercise-svg/35/frame-1.svg",
+        "./assets/exercise-svg/35/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 161,
+      "name": "bench dips",
+      "sourceId": "0129",
+      "frames": [
+        "./assets/exercise-svg/161/frame-0.svg",
+        "./assets/exercise-svg/161/frame-1.svg",
+        "./assets/exercise-svg/161/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 87,
+      "name": "reverse hyperextension",
+      "sourceId": "0593",
+      "frames": [
+        "./assets/exercise-svg/87/frame-0.svg",
+        "./assets/exercise-svg/87/frame-1.svg",
+        "./assets/exercise-svg/87/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 137,
+      "name": "spider curl",
+      "sourceId": "0454",
+      "frames": [
+        "./assets/exercise-svg/137/frame-0.svg",
+        "./assets/exercise-svg/137/frame-1.svg",
+        "./assets/exercise-svg/137/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 421,
+      "name": "stationary bike",
+      "sourceId": "2138",
+      "frames": [
+        "./assets/exercise-svg/421/frame-0.svg",
+        "./assets/exercise-svg/421/frame-1.svg",
+        "./assets/exercise-svg/421/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 282,
+      "name": "hip abduction machine",
+      "sourceId": "0597",
+      "frames": [
+        "./assets/exercise-svg/282/frame-0.svg",
+        "./assets/exercise-svg/282/frame-1.svg",
+        "./assets/exercise-svg/282/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 85,
+      "name": "weighted back extension",
+      "sourceId": "0573",
+      "frames": [
+        "./assets/exercise-svg/85/frame-0.svg",
+        "./assets/exercise-svg/85/frame-1.svg",
+        "./assets/exercise-svg/85/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 233,
+      "name": "leg extension",
+      "sourceId": "0585",
+      "frames": [
+        "./assets/exercise-svg/233/frame-0.svg",
+        "./assets/exercise-svg/233/frame-1.svg",
+        "./assets/exercise-svg/233/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 144,
+      "name": "rope hammer curl",
+      "sourceId": "0165",
+      "frames": [
+        "./assets/exercise-svg/144/frame-0.svg",
+        "./assets/exercise-svg/144/frame-1.svg",
+        "./assets/exercise-svg/144/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 76,
+      "name": "farmer's walk",
+      "sourceId": "2133",
+      "frames": [
+        "./assets/exercise-svg/76/frame-0.svg",
+        "./assets/exercise-svg/76/frame-1.svg",
+        "./assets/exercise-svg/76/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 427,
+      "name": "squat jump",
+      "sourceId": "3222",
+      "frames": [
+        "./assets/exercise-svg/427/frame-0.svg",
+        "./assets/exercise-svg/427/frame-1.svg",
+        "./assets/exercise-svg/427/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 318,
+      "name": "medicine ball slam",
+      "sourceId": "1354",
+      "frames": [
+        "./assets/exercise-svg/318/frame-0.svg",
+        "./assets/exercise-svg/318/frame-1.svg",
+        "./assets/exercise-svg/318/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 195,
+      "name": "captain's chair leg raise",
+      "sourceId": "2963",
+      "frames": [
+        "./assets/exercise-svg/195/frame-0.svg",
+        "./assets/exercise-svg/195/frame-1.svg",
+        "./assets/exercise-svg/195/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 56,
+      "name": "t-bar row",
+      "sourceId": "0606",
+      "frames": [
+        "./assets/exercise-svg/56/frame-0.svg",
+        "./assets/exercise-svg/56/frame-1.svg",
+        "./assets/exercise-svg/56/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 418,
+      "name": "cable external rotation",
+      "sourceId": "0235",
+      "frames": [
+        "./assets/exercise-svg/418/frame-0.svg",
+        "./assets/exercise-svg/418/frame-1.svg",
+        "./assets/exercise-svg/418/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 154,
+      "name": "skull crusher",
+      "sourceId": "0060",
+      "frames": [
+        "./assets/exercise-svg/154/frame-0.svg",
+        "./assets/exercise-svg/154/frame-1.svg",
+        "./assets/exercise-svg/154/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 428,
+      "name": "skater jumps",
+      "sourceId": "3361",
+      "frames": [
+        "./assets/exercise-svg/428/frame-0.svg",
+        "./assets/exercise-svg/428/frame-1.svg",
+        "./assets/exercise-svg/428/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 82,
+      "name": "conventional deadlift",
+      "sourceId": "0032",
+      "frames": [
+        "./assets/exercise-svg/82/frame-0.svg",
+        "./assets/exercise-svg/82/frame-1.svg",
+        "./assets/exercise-svg/82/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 425,
+      "name": "jumping jacks",
+      "sourceId": "3224",
+      "frames": [
+        "./assets/exercise-svg/425/frame-0.svg",
+        "./assets/exercise-svg/425/frame-1.svg",
+        "./assets/exercise-svg/425/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
     }
   ]
 }
