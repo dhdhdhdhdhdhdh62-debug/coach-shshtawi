@@ -29,13 +29,15 @@ function src(id,which){
   id=Number(id);if(!LOCAL.has(id))return '';
   return BASE+id+(which==='end'?'b':'')+'.jpg';
 }
-function has(id){return !!(LOCAL.has(Number(id))||ytId(item(id))||vUrl(item(id)))}
+const gif=id=>{if((w.CSH_GIF_APPROX||[]).includes(String(id)))return '';const u=(w.CSH_GIFD||{})[id]||'';return /assets\/\d+\.webp$/.test(u)&&!/github\.io/.test(u)?u:''};
+function has(id){return !!(gif(id)||LOCAL.has(Number(id))||ytId(item(id))||vUrl(item(id)))}
 /* أفضل صورة ثابتة للتمرين كـ HTML (أو '' لو مفيش) */
 function html(id,o){
   o=o||{};id=String(id);
   const alt=esc(o.alt||'صورة التمرين'),cls='csh-still'+(o.cls?' '+o.cls:'');
   if(LOCAL.has(Number(id)))
     return `<img class="${cls}" loading="lazy" decoding="async" width="300" height="200" src="${src(id,'start')}" alt="${alt}" onerror="CSH_STILL.fail(this)">`;
+  if(gif(id))return `<img class="${cls}" loading="lazy" decoding="async" src="${gif(id)}" alt="${alt}" onerror="CSH_STILL.fail(this)">`;
   const it=item(id),yt=ytId(it);
   if(yt)
     return `<img class="${cls}" loading="lazy" decoding="async" src="https://i.ytimg.com/vi/${yt}/hq2.jpg" data-alt-src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" alt="${alt}" onerror="CSH_STILL.fail(this)">`;
