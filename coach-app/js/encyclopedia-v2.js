@@ -15,7 +15,9 @@ if(!window.__CSH_MOTION_PACER__){
     const src=img&&img.getAttribute('src')||''; if(!img||img.dataset.cshPaced||!src.includes('/assets/motion/')||!src.endsWith('.svg'))return;
     img.dataset.cshPaced='loading';
     const source=img.src;
-    fetch(source).then(r=>{if(!r.ok)throw new Error('motion-unavailable');return r.text();})
+    const cachedMotion=('caches' in window?caches.match(source):Promise.resolve(null));
+    cachedMotion.then(cached=>cached||fetch(source))
+      .then(r=>{if(!r||!r.ok)throw new Error('motion-unavailable');return r.text();})
       .then(svg=>{const blob=new Blob([svg.replace(/\.72s/g,'3.2s')],{type:'image/svg+xml'});img.src=URL.createObjectURL(blob);img.dataset.cshPaced='yes';})
       .catch(()=>{img.dataset.cshPaced='fallback';});
   };
