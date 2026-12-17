@@ -359,7 +359,7 @@ html[data-theme=light] #food .tick.on{color:#fff}
 <style id="hide-sync-status">#sync,#cshNetStatus{display:none!important}</style>
 <script defer src="./real-exercise-videos.js?v=19"></script>
 <script defer src="./exercise-stills.js?v=2"></script>
-<script defer src="./offline-exercise-videos.js?v=6"></script><style id="nosway-fix">
+<script defer src="./offline-exercise-videos.js?v=7"></script><style id="nosway-fix">
 /* ===== منع الحركة الجانبية العشوائية (يمين/شمال) في كل الصفحات ===== */
 html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
 @supports (overflow:clip){html,body{overflow-x:clip}}
@@ -713,7 +713,11 @@ addEventListener('offline',()=>{netCached=true;$('sync').textContent='غير م�
 
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;showTab()});
 let _lt='prog';
-function showTab(){if(_lt!==tab){_lt=tab}if(document.body){if(tab==='photos'){const h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight,window.innerHeight);document.body.style.setProperty('--csh-photo-layout-height',h+'px');document.documentElement.classList.add('csh-photos-static');document.body.classList.add('csh-photos-static')}else{document.documentElement.classList.remove('csh-photos-static');document.body.classList.remove('csh-photos-static');document.body.style.removeProperty('--csh-photo-layout-height')}}['prog','food','habits','hist','body','photos'].forEach(i=>$(i).classList.toggle('hidden',i!==tab));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));updBadges();if(tab==='prog')wakeReq();else wakeRel()}
+function showTab(){if(_lt!==tab){_lt=tab}if(document.body){if(tab==='photos'){const h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight,window.innerHeight);document.body.style.setProperty('--csh-photo-layout-height',h+'px');document.documentElement.classList.add('csh-photos-static');document.body.classList.add('csh-photos-static')}else{document.documentElement.classList.remove('csh-photos-static');document.body.classList.remove('csh-photos-static');document.body.style.removeProperty('--csh-photo-layout-height')}}['prog','food','habits','hist','body','photos'].forEach(i=>$(i).classList.toggle('hidden',i!==tab));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));updBadges();if(tab==='prog')wakeReq();else wakeRel();try{localStorage.setItem('csh_tab_'+tid,tab)}catch(e){}exitBar();if(tab!=='prog'&&!(history.state&&history.state.csh)){try{history.pushState({csh:1},'')}catch(e){}}}
+window.addEventListener('popstate',()=>{if(tab!=='prog'&&T){tab='prog';showTab();window.scrollTo(0,0)}});
+const TABN={prog:'برنامجي',food:'نظامي',habits:'عاداتي',hist:'سجلّي',body:'قياساتي',photos:'صوري'};
+function exitBar(){let b=$('tabExit');if(!b){b=document.createElement('div');b.id='tabExit';const n=$('tabs');n.insertAdjacentElement('afterend',b);b.addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;if(x.dataset.x==='back'){tab='prog';showTab();window.scrollTo(0,0)}else{draftSave();toast('سجلّك محفوظ ✓ — تقدر تقفل التطبيق');try{window.close()}catch(_){}}})}
+ b.innerHTML=tab==='prog'?'<span></span><button type="button" class="mini" data-x="exit">🚪 خروج</button>':'<b>'+(TABN[tab]||'')+'</b><button type="button" class="mini" data-x="back">✕ خروج</button>'}
 /* ===== دفعة 4: تقييم الأسبوع + اشتراكي/تجديد + قايمة المشتريات + اختصارات الشاشة الرئيسية ===== */
 {const st=document.createElement('style');st.id='csh-b4-css';st.textContent=`
 .b4box{margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
@@ -834,14 +838,14 @@ function b4Go(){if(window.__cshGo)return;window.__cshGo=1;
   setTimeout(()=>{try{if(g==='start'){const d=document.querySelector('#prog details[data-ex]');if(d){d.open=true;d.scrollIntoView({block:'start',behavior:'smooth'})}}else if(g==='weekly'){const w=document.querySelector('.wkc');if(w)w.scrollIntoView({block:'center',behavior:'smooth'})}}catch(e){}},450)}catch(e){}}
 
 function renderAll(){window.__cshRendered=true;
- $('msg').classList.add('hidden');$('tabs').classList.remove('hidden');b4Go();showTab();
+ $('msg').classList.add('hidden');$('tabs').classList.remove('hidden');try{const _t=localStorage.getItem('csh_tab_'+tid);if(_t&&TABN[_t])tab=_t}catch(e){}b4Go();showTab();
  $('hello').textContent='أهلًا '+(T.name||'');
  const p=T.program;$('progName').textContent=p?p.name+(p.goal?' • '+p.goal:''):'';
  {const k=JSON.stringify([T.program,T.feedback,T.goal,T.challenge,T.sub]);if(k!==progKey){progKey=k;renderProg()}}renderHist();renderBody();renderPhotos();renderFood();renderHabits();updBadges();
 }
 let SETOPEN=false;
 function renderProg(){
- const p=T&&T.program,el=$('prog');
+ const p=T&&T.program,el=$('prog');draftLoad();
  window.CSH_PROGRAM_IDS=((p&&p.items)||[]).map(it=>String(it.id));window.dispatchEvent(new Event('csh:program'));
  if(!p||!Array.isArray(p.items)||!p.items.length){el.innerHTML='<div class="empty">لسه الكابتن مأضفلكش برنامج. هيظهر هنا أول ما يتبعت.</div>';return}
  const days=Array.isArray(p.days)&&p.days.length?p.days:['البرنامج'];
@@ -854,13 +858,13 @@ function renderProg(){
  el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{day=Number(b.dataset.d);renderProg();updateLast()});
  el.querySelectorAll('form').forEach(f=>{f.onsubmit=e=>{e.preventDefault();saveWorkout(f)};f.onclick=e=>{const b=e.target.closest('[data-a]');if(b)setsAct(f,b.dataset.a,b)};markRows(f);f.addEventListener('input',()=>{grab(f);markRows(f)});f.addEventListener('change',()=>grab(f))});
   el.querySelectorAll('details[data-xd]').forEach(dt=>dt.addEventListener('toggle',()=>{XD[dt.dataset.xd]=dt.open;if(dt.open&&!dt.querySelector('.exgif')&&window.CSH_STILL&&CSH_STILL.local(dt.dataset.xd)){const sm=dt.querySelector('summary');if(sm)sm.insertAdjacentHTML('afterend','<figure class="exgif">'+CSH_STILL.pair(dt.dataset.xd,{alt:exName(dt.dataset.xd,'')})+'<figcaption>صورتين ثابتتين للحركة — الجهاز أو القبضة ممكن تختلف شوية</figcaption></figure>')}}));
-  el.querySelectorAll('details[data-ex]').forEach(dt=>dt.addEventListener('toggle',()=>{const id=dt.dataset.ex;DRAFT[id]=Object.assign(DRAFT[id]||{},{open:dt.open})}));
+  el.querySelectorAll('details[data-ex]').forEach(dt=>dt.addEventListener('toggle',()=>{const id=dt.dataset.ex;DRAFT[id]=Object.assign(DRAFT[id]||{},{open:dt.open});draftSave()}));
   {const si=$('shImg');if(si)si.onclick=()=>shareProgramImage(si)}
   {const sb=$('setBtn');if(sb)sb.onclick=()=>{SETOPEN=!SETOPEN;$('setPanel').classList.toggle('on',SETOPEN);sb.setAttribute('aria-expanded',SETOPEN?'true':'false')}}
   {const wc=$('wakeCb');if(wc)wc.onchange=()=>{try{localStorage.setItem('csh_wake',wc.checked?'1':'0')}catch(e){}wc.checked?wakeReq():wakeRel()}}
   {const fc=$('fxCb');if(fc)fc.onchange=()=>{try{localStorage.setItem('csh_fx',fc.checked?'1':'0')}catch(e){}if(fc.checked)fx('set')}}
   {const ar=$('autoRest');if(ar)ar.onchange=()=>{try{localStorage.setItem('csh_autorest',ar.checked?'1':'0')}catch(e){}}}
-  updateLast();updCommit();
+  updateLast();updCommit();applyLock(el);
 }
 
 // ===== لغة التمارين (عربي مصري / English) =====
@@ -909,7 +913,35 @@ function markRows(f){const m=savedSets(f.dataset.ex);
   r.classList.toggle('saved',!!s&&w!==''&&rp!==''&&num(w)===s.weight&&Math.round(num(rp))===s.reps)})}
 
 // ===== تسجيل كل جولة + تعليقات الكابتن =====
-const DRAFT={};let progKey='';
+const DRAFT={};let progKey='';let _dl=0;
+/* حفظ اللي بتكتبه (الأوزان والتكرارات) أول بأول، عشان لو خرجت من التطبيق أو اتقفل ميضيعش */
+const draftKey=()=>'csh_draft_'+tid;
+function draftSave(){try{localStorage.setItem(draftKey(),JSON.stringify({date:today(),d:DRAFT}))}catch(e){}}
+function draftLoad(){if(_dl||!tid)return;_dl=1;try{const o=JSON.parse(localStorage.getItem(draftKey())||'null');if(o&&o.date===today()&&o.d)Object.keys(o.d).forEach(k=>{DRAFT[k]=Object.assign({},o.d[k],DRAFT[k]||{})})}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')draftSave()});
+window.addEventListener('pagehide',draftSave);
+/* قفل اليوم بعد ما المتدرب يخلّص: السجل يفضل ظاهر لكن مفيش تعديل */
+const lockK=()=>'csh_lock_'+tid+'_'+today()+'_'+day;
+function isLocked(){try{return localStorage.getItem(lockK())==='1'}catch(e){return false}}
+function lockDay(){try{localStorage.setItem(lockK(),'1')}catch(e){}renderProg()}
+{const st=document.createElement('style');st.textContent='.daylock{margin:10px 0;padding:12px 14px;border:1px solid var(--gold,#e2bd58);border-radius:14px;background:var(--panel);font-size:14px;line-height:1.7;text-align:center}.islocked .srow input{opacity:.85}#finDay{width:100%;margin:12px 0}#tabExit{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}#tabExit button{padding:8px 14px}';document.head.appendChild(st)}
+function anyLogged(){try{if(Object.values(sess().ex).some(x=>x.parts&&x.parts.length))return true}catch(e){}return LOGS.some(l=>l.kind==='workout'&&l.date===today())}
+function applyLock(el){
+ const old=el.querySelector('.daylock');if(old)old.remove();
+ const fin=el.querySelector('#finDay');if(fin)fin.remove();
+ if(isLocked()){
+  el.classList.add('islocked');
+  el.querySelectorAll('form').forEach(f=>{f.querySelectorAll('input,select,textarea,button').forEach(x=>{x.disabled=true});f.querySelectorAll('.sbtns,.more,button[type=submit]').forEach(x=>{x.style.display='none'})});
+  el.querySelectorAll('details[data-ex] > summary').forEach(sm=>{sm.textContent='🔒 سجلّك (للقراءة فقط)'});
+  const t=el.querySelector('.tbar');const h='<div class="daylock">🔒 اليوم ده اتقفل — سجلّ تمرينك محفوظ ومتقدرش تعدّل فيه. هتلاقيه كله في «سجلّي».</div>';
+  if(t)t.insertAdjacentHTML('afterend',h);else el.insertAdjacentHTML('afterbegin',h);
+ }else{
+  el.classList.remove('islocked');
+  const si=el.querySelector('#shImg');
+  if(si&&anyLogged()){si.insertAdjacentHTML('beforebegin','<button type="button" class="btn" id="finDay">🏁 خلّصت تمرين النهارده — اقفل اليوم</button>');
+   const b=el.querySelector('#finDay');b.onclick=()=>{if(confirm('هتقفل تمرين النهارده ومش هتقدر تعدّل فيه تاني، والسجل هيفضل محفوظ. متأكد؟'))lockDay()}}
+ }
+}
 const fbOf=()=>(T&&T.feedback)||{};
 function genFb(){const g=fbOf().general;return g&&g.t?`<div class="coachbox gen">💬 <b>ملاحظة الكابتن على البرنامج:</b>${nw('prog',g.at)} ${esc(g.t)}${repBox('general','general')}</div>`:''}
 function exFb(it){const f=(fbOf().ex||{})['e'+it.id];return f&&f.t?`<div class="coachbox">💬 <b>الكابتن:</b>${nw('prog',f.at)} ${esc(f.t)}${repBox('ex','e'+it.id)}</div>`:''}
@@ -928,7 +960,7 @@ function setsForm(it){
  <textarea name="notes" placeholder="ملاحظة (اختياري)" maxlength="400">${esc(d.notes||'')}</textarea></details>
  <button class="btn" type="submit">حفظ كل الجولات</button></form></details>`}
 function grab(f){const id=f.dataset.ex,rows=[...f.querySelectorAll('.srow')],g=(r,n)=>r.querySelector('[name='+n+']').value;
- DRAFT[id]=Object.assign(DRAFT[id]||{},{w:rows.map(r=>g(r,'w')),r:rows.map(r=>g(r,'r')),rir:f.elements.rir.value,notes:f.elements.notes.value})}
+ DRAFT[id]=Object.assign(DRAFT[id]||{},{w:rows.map(r=>g(r,'w')),r:rows.map(r=>g(r,'r')),rir:f.elements.rir.value,notes:f.elements.notes.value});draftSave()}
 function setsAct(f,a,btn){
  const box=f.querySelector('.sets'),rows=()=>[...box.querySelectorAll('.srow')];
  if(a==='one'){saveWorkout(f,rows().indexOf(btn.closest('.srow')));return}
@@ -1136,6 +1168,7 @@ function bodyChart(b){
  return `<section class="cp"><h3>تطور القياسات</h3><div class="chips">${Object.keys(BM).map(k=>`<button type="button" class="chip${k===m?' on':''}" data-bm="${k}">${BM[k][0]}</button>`).join('')}</div>${lineChart(pts,BM[m][1])}</section>`;
 }
 function saveWorkout(f,only){
+ if(isLocked()){toast('اليوم اتقفل — السجل محفوظ');return}
  const rows=[...f.querySelectorAll('.srow')],list=[];
  for(let i=0;i<rows.length;i++){
   if(only!==undefined&&i!==only)continue;
@@ -1244,6 +1277,7 @@ function markDone(){
  let wkFired=false;
  {const t0=cairoDay0();t0.setDate(t0.getDate()-(t0.getDay()+1)%7);const wd=new Set(LOGS.filter(l=>l.kind==='workout'&&l.date>=ymd(t0)).map(l=>l.date)).size;const ring=(id,a,b)=>{const e=$(id);if(!e)return;e.style.setProperty('--p',b?Math.min(100,Math.round(a/b*100)):0);e.firstChild.textContent=a+'/'+b};const pl=(T&&T.program&&T.program.days&&T.program.days.length)||0;ring('r1',done,tot);ring('r2',wd,pl);{const r2=$('r2');if(r2)r2.classList.toggle('full',pl>0&&wd>=pl)}wkFired=wkCelebrate(wd,pl,ymd(t0))}
  if(tot&&done===tot){const k='csh_party_'+cairoToday()+'_'+day;let seen=1;try{seen=localStorage.getItem(k);if(!seen)localStorage.setItem(k,'1')}catch(e){}if(!seen&&!wkFired){fx('day');if(window.cshParty)window.cshParty()}}
+ if(tot&&done===tot&&!isLocked()){const lk=lockK();setTimeout(()=>{try{if(lockK()===lk&&!isLocked()&&tab==='prog')lockDay();else if(lockK()===lk&&!isLocked()){localStorage.setItem(lk,'1')}}catch(e){}},6000)}
  try{if(!wkFired)chalCheck()}catch(e){console.error(e)}
  const bar=$('dayProg');if(!bar)return;
  bar.innerHTML=tot?`<bdi dir="ltr">${done}/${tot}</bdi>${done===tot?' ✓':''}`:'';
