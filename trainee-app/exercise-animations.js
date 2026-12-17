@@ -54,7 +54,7 @@ function mount(id,host,exercise){
   const showLocalMotion=()=>{
     media.textContent='';
     const img=d.createElement('img');
-    const prefix=/\\/coach-app\\//.test(location.pathname)?'../trainee-app/':'';
+    const prefix=location.pathname.indexOf('/coach-app/')>=0?'../trainee-app/':'';
     img.src=new URL(prefix+'assets/motion/'+id+'.svg',location.href).href;
     img.alt='الحركة التوضيحية للتمرين '+id;
     img.loading='lazy';img.decoding='async';
