@@ -2332,6 +2332,91 @@
         1
       ],
       "frameDurationMs": 180
+    },
+    {
+      "id": 8,
+      "name": "Reverse-Grip Bench Press",
+      "sourceId": "1258",
+      "frames": [
+        "./assets/exercise-svg/8/frame-0.svg",
+        "./assets/exercise-svg/8/frame-1.svg",
+        "./assets/exercise-svg/8/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 99,
+      "name": "Push Press",
+      "sourceId": "1700",
+      "frames": [
+        "./assets/exercise-svg/99/frame-0.svg",
+        "./assets/exercise-svg/99/frame-1.svg",
+        "./assets/exercise-svg/99/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 180,
+      "name": "Reverse Barbell Wrist Curl",
+      "sourceId": "0082",
+      "frames": [
+        "./assets/exercise-svg/180/frame-0.svg",
+        "./assets/exercise-svg/180/frame-1.svg",
+        "./assets/exercise-svg/180/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 236,
+      "name": "Reverse Lunge",
+      "sourceId": "0078",
+      "frames": [
+        "./assets/exercise-svg/236/frame-0.svg",
+        "./assets/exercise-svg/236/frame-1.svg",
+        "./assets/exercise-svg/236/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 62,
+      "name": "Seated Cable Row Close Grip",
+      "sourceId": "0180",
+      "frames": [
+        "./assets/exercise-svg/62/frame-0.svg",
+        "./assets/exercise-svg/62/frame-1.svg",
+        "./assets/exercise-svg/62/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
     }
   ]
 }
