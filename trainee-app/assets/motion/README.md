@@ -10,3 +10,19 @@ These SVG motion files are bundled locally so the Coach Shshtawy trainee and coa
 - The source dataset is a work in progress. Its motion drawings are illustrative references, not a professional form assessment or medical instruction. Exercise names were matched to the closest corresponding source movement; users should follow the app's written setup, execution, and safety notes.
 
 The source dataset's provenance and license notices should be retained when redistributing these files. No external media is required at runtime for these bundled SVGs.
+
+
+## Additional verified mappings
+
+| App exercise ID | Dataset exercise ID | Dataset movement |
+|---:|---:|---|
+| 86 | 0573 | lever back extension |
+| 96 | 0603 | lever shoulder press |
+| 130 | 0031 | barbell curl |
+| 165 | 0241 | cable triceps pushdown (v-bar) |
+| 228 | 0739 | sled 45-degree leg press |
+| 229 | 0743 | sled hack squat |
+| 282 | 0597 | lever seated hip abduction |
+| 314 | 3305 | barbell thruster |
+
+Each mapped source animation declares `CC0-1.0`. These drawings are illustrative references; the app's written setup, execution, and safety notes remain authoritative for each exercise.
