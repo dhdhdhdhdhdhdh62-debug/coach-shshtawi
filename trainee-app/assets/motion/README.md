@@ -63,3 +63,12 @@ Each mapped source animation declares `CC0-1.0`. These drawings are illustrative
 | 235 | 3470 | forward lunge (male) | CC0-1.0 |
 | 284 | 0628 | monster walk | CC0-1.0 |
 | 416 | 0472 | hanging leg raise | CC0-1.0 |
+
+| 85 | 0573 | lever back extension | CC0-1.0 |
+| 91 | 0091 | barbell seated overhead press | CC0-1.0 |
+| 98 | 0426 | dumbbell standing overhead press | CC0-1.0 |
+| 155 | 0607 | lever triceps extension | CC0-1.0 |
+| 261 | 1409 | barbell glute bridge | CC0-1.0 |
+| 283 | 0597 | lever seated hip abduction | CC0-1.0 |
+| 410 | 3013 | low glute bridge on floor | CC0-1.0 |
+| 425 | 3224 | jack jump (male) | CC0-1.0 |
