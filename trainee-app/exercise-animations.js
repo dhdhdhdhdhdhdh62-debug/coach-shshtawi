@@ -61,7 +61,8 @@ function mount(id,host,exercise){
     img.style.cssText='display:block;width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff';
     media.appendChild(img);
   };
-  if(localMotionIds.has(Number(id))) showLocalMotion();\n  else loadReal().then(map=>{
+  if(localMotionIds.has(Number(id))) showLocalMotion();
+  else loadReal().then(map=>{
     const item=map&&map[String(id)];
     if(!item||!item.url)return showGif();
     media.textContent='';
