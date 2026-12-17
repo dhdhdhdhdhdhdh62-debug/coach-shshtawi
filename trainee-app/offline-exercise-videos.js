@@ -66,7 +66,7 @@ async function run(){
   }catch(e){console.warn('offline videos',e)}
   finally{running=false;if(again){again=false;schedule()}}
 }
-function schedule(){clearTimeout(timer);timer=setTimeout(run,4000)}
+function schedule(){clearTimeout(timer)}
 /* فيديوهات YouTube وVimeo وDVIDS محتاجة مشغّل الموقع نفسه، ومش بتتحفظ أوفلاين */
 const EMBEDS=[
   [/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/,m=>'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0'],
@@ -82,45 +82,31 @@ function gifFor(src){
   const hit=Object.entries(window.CSH_REAL_VIDEOS||{}).find(([,v])=>v&&v.url===src);
   return hit&&(window.CSH_GIFD||{})[hit[0]]||'';
 }
+function localAnimationFor(src){
+  const hit=Object.entries(window.CSH_REAL_VIDEOS||{}).find(([,v])=>v&&v.url===src);
+  const id=hit&&hit[0];
+  if(id && Object.prototype.hasOwnProperty.call(window.CSH_GIFD||{},id)){
+    const u=window.CSH_GIFD[id];
+    if(u){ try { const resolved=new URL(u,location.href); if(resolved.origin===location.origin) return resolved.href; } catch(e){} }
+  }
+  return '';
+}
 function paint(box){
-  const src=box.dataset.video,online=navigator.onLine,gif=gifFor(src);
-  const state=online&&(box.dataset.full||!gif)?'online':gif?(online?'gif-online':'gif'):'none';
+  const src=box.dataset.video||'', local=localAnimationFor(src);
+  const state=local?'local':'missing';
   if(box.dataset.state===state)return;
-  box.dataset.state=state;
-  box.textContent='';
-  if(state==='online'){
-    const f=document.createElement('iframe');
-    f.src=embedUrl(src);
-    f.title='فيديو التمرين';
-    f.loading='lazy';
-    f.allow='accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share';
-    f.allowFullscreen=true;
-    f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';
-    box.appendChild(f);
-  }else if(gif){
-    const i=document.createElement('img');
-    i.src=gif;
-    i.alt='صورة متحركة للتمرين';
+  box.dataset.state=state; box.textContent='';
+  if(local){
+    const i=document.createElement('img'); i.src=local; i.alt='الحركة الصحيحة للتمرين';
+    i.loading='lazy'; i.decoding='async';
     i.style.cssText='width:100%;height:100%;object-fit:contain';
     box.appendChild(i);
-    if(online){
-      const b=document.createElement('button');
-      b.type='button';
-      b.textContent='▶ الشرح الكامل';
-      b.style.cssText='position:absolute;top:6px;left:6px;border:0;border-radius:20px;padding:6px 12px;font-size:12px;background:rgba(0,0,0,.75);color:#ffe0a0';
-      b.onclick=()=>{box.dataset.full='1';paint(box)};
-      box.appendChild(b);
-    }
-    i.onerror=()=>{if(navigator.onLine){box.dataset.full='1';paint(box)}else box.textContent='الفيديو ده محتاج إنترنت'};
-    if(gif.startsWith(OED)){
-      const c=document.createElement('small');
-      const hit=Object.entries(window.CSH_REAL_VIDEOS||{}).find(([,v])=>v&&v.url===src);
-      c.textContent=(hit&&(window.CSH_GIF_APPROX||[]).includes(hit[0])?'صورة تقريبية · ':'')+'Open Exercises Dataset · Laurent Wu · CC BY 4.0';
-      c.style.cssText='position:absolute;bottom:2px;left:6px;right:6px;direction:ltr;font-size:10px;color:#fff;background:rgba(0,0,0,.6);border-radius:6px';
-      box.appendChild(c);
-    }
-  }else box.textContent='الفيديو ده محتاج إنترنت';
+    i.onerror=()=>{box.textContent='الوسيط المحلي غير متاح لهذا التمرين بعد'};
+  }else{
+    box.textContent='الوسيط المحلي غير متاح لهذا التمرين بعد';
+  }
 }
+
 const repaint=()=>document.querySelectorAll('.csh-embed').forEach(paint);
 /* أوفلاين: لو فيديو الملف مش محفوظ، اعرض الصورة المتحركة بدل مشغّل فاضي */
 async function swapOffline(v){
@@ -172,7 +158,7 @@ function addButton(){
 }
 function embed(v){
   const src=v.getAttribute('src')||'';
-  if(!embedUrl(src))return false;
+  if(!src)return false;
   const box=document.createElement('div');
   box.className='csh-embed';
   box.dataset.video=src;

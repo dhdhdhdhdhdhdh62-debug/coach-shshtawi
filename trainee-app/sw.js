@@ -268,6 +268,10 @@ const APP_SHELL = [
   './icon-maskable-512.png'
 ];
 
+
+// Animated exercise media shipped with the app; available without network.
+APP_SHELL.push('./assets/1.webp', './assets/2.webp', './assets/11.webp', './assets/12.webp', './assets/17.webp', './assets/18.webp', './assets/24.webp', './assets/40.webp', './assets/46.webp', './assets/53.webp', './assets/56.webp', './assets/57.webp', './assets/62.webp', './assets/82.webp', './assets/91.webp', './assets/92.webp', './assets/95.webp', './assets/107.webp', './assets/110.webp', './assets/118.webp', './assets/121.webp', './assets/125.webp', './assets/130.webp', './assets/133.webp', './assets/134.webp', './assets/136.webp', './assets/138.webp', './assets/142.webp', './assets/149.webp', './assets/151.webp', './assets/154.webp', './assets/156.webp', './assets/162.webp', './assets/165.webp', './assets/166.webp', './assets/184.webp', './assets/187.webp', './assets/192.webp', './assets/202.webp', './assets/207.webp', './assets/214.webp', './assets/218.webp', './assets/222.webp', './assets/225.webp', './assets/228.webp', './assets/229.webp', './assets/233.webp', './assets/235.webp', './assets/237.webp', './assets/248.webp', './assets/250.webp', './assets/252.webp', './assets/253.webp', './assets/254.webp', './assets/259.webp', './assets/261.webp', './assets/264.webp', './assets/266.webp', './assets/267.webp', './assets/268.webp', './assets/288.webp', './assets/292.webp', './assets/293.webp', './assets/296.webp', './assets/320.webp');
+
 const FIREBASE_ENTRY = [
   'firebase-app.js',
   'firebase-auth.js',
