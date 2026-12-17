@@ -52,3 +52,9 @@ Each mapped source animation declares `CC0-1.0`. These drawings are illustrative
 | 62 | 0861 | cable seated row | CC0-1.0 |
 | 118 | 0602 | lever seated reverse fly | CC0-1.0 |
 | 320 | 0577 | lever chest press | CC0-1.0 |
+
+| 46 | 2330 | cable lat pulldown full range of motion | CC0-1.0 |
+| 47 | 2330 | cable lat pulldown full range of motion | CC0-1.0 |
+| 117 | 0359 | dumbbell one-arm reverse fly with support | CC0-1.0 |
+| 188 | 1452 | lever seated crunch | CC0-1.0 |
+| 236 | 0381 | dumbbell rear lunge | CC0-1.0 |
