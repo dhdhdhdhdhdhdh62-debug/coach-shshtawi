@@ -59,3 +59,7 @@ Each mapped source animation declares `CC0-1.0`. These drawings are illustrative
 | 188 | 1452 | lever seated crunch | CC0-1.0 |
 | 236 | 0381 | dumbbell rear lunge | CC0-1.0 |
 | 417 | 1775 | side plank hip adduction | CC0-1.0 |
+
+| 235 | 3470 | forward lunge (male) | CC0-1.0 |
+| 284 | 0628 | monster walk | CC0-1.0 |
+| 416 | 0472 | hanging leg raise | CC0-1.0 |
