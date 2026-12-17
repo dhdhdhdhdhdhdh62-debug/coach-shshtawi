@@ -533,7 +533,7 @@ function installFilterPanel(){
 }
 function filterState(){
  const v=id=>$(id)?.value||'';
- return {q:Core.norm(v('search')),section:v('filterSection'),school:v('filterSchool'),group:v('filterEquipment'),fav:v('filterFavorites')==='fav',
+ return {fit:!!window.CSH_FIT,q:Core.norm(v('search')),section:v('filterSection'),school:v('filterSchool'),group:v('filterEquipment'),fav:v('filterFavorites')==='fav',
   muscle:v('fMuscle'),inclSec:!!$('fInclSec')?.checked,equip:v('fEquip'),diff:v('fDiff'),type:v('fType'),pat:v('fPat'),loc:v('fLoc')};
 }
 const normSchool=s=>String(s||'').replace(/\s*\/\s*/g,' ').replace(/\s+/g,' ').trim();
@@ -541,6 +541,7 @@ function applyFilters(st,list=allRecords()){
  const favs=typeof getExerciseFavorites==='function'?getExerciseFavorites():[];
  const toks=st.q?st.q.split(' '):[];
  return list.filter(r=>{
+  if(window.CSH_FIT&&!window.CSH_isFit(r.legacy))return false;
   if(toks.length&&!toks.every(t=>r._search.includes(t)))return false;
   if(st.section&&r.legacy.section!==st.section)return false;
   if(st.school&&normSchool(r.legacy.school)!==normSchool(st.school))return false;

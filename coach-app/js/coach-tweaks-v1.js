@@ -30,8 +30,8 @@ window.renderBuilderChoices=function(){
   PB.ensure();
   const q=clean($('builderSearch').value).toLowerCase();
   const narrowed=new Set(EXERCISES.filter(e=>regions.has(e.region)).map(e=>e.section));
-  const list=EXERCISES.filter(e=>(chosenMuscles.size===0||chosenMuscles.has(e.section))
-    &&(!narrowed.has(e.section)||regions.has(e.region))
+  const list=EXERCISES.filter(e=>(window.CSH_FIT?window.CSH_isFit(e):(chosenMuscles.size===0||chosenMuscles.has(e.section))
+    &&(!narrowed.has(e.section)||regions.has(e.region)))
     &&(!q||[e.ar,e.en,e.alias||'',e.primary,e.equipment].join(' ').toLowerCase().includes(q)));
   const top=host.scrollTop;
   host.innerHTML=list.map(e=>{
