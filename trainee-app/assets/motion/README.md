@@ -30,3 +30,7 @@ Each mapped source animation declares `CC0-1.0`. These drawings are illustrative
 | 111 | 0584 | lever lateral raise | CC0-1.0 |
 | 136 | 0297 | dumbbell concentration curl | CC0-1.0 |
 | 292 | 1391 | sled calf press on leg press | CC0-1.0 |
+
+| 134 | 0070 | barbell preacher curl | CC0-1.0 |
+| 149 | 0092 | barbell seated overhead triceps extension | CC0-1.0 |
+| 173 | 0126 | barbell wrist curl | CC0-1.0 |
