@@ -1686,6 +1686,346 @@
         1
       ],
       "frameDurationMs": 180
+    },
+    {
+      "id": 1,
+      "name": "Incline Barbell Bench Press",
+      "sourceId": "0047",
+      "frames": [
+        "./assets/exercise-svg/1/frame-0.svg",
+        "./assets/exercise-svg/1/frame-1.svg",
+        "./assets/exercise-svg/1/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 5,
+      "name": "Incline Chest Press Machine",
+      "sourceId": "1299",
+      "frames": [
+        "./assets/exercise-svg/5/frame-0.svg",
+        "./assets/exercise-svg/5/frame-1.svg",
+        "./assets/exercise-svg/5/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 6,
+      "name": "Incline Dumbbell Fly",
+      "sourceId": "0319",
+      "frames": [
+        "./assets/exercise-svg/6/frame-0.svg",
+        "./assets/exercise-svg/6/frame-1.svg",
+        "./assets/exercise-svg/6/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 42,
+      "name": "Neutral-Grip Pull-Up",
+      "sourceId": "0651",
+      "frames": [
+        "./assets/exercise-svg/42/frame-0.svg",
+        "./assets/exercise-svg/42/frame-1.svg",
+        "./assets/exercise-svg/42/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 63,
+      "name": "Seated Cable Row Wide Grip",
+      "sourceId": "0218",
+      "frames": [
+        "./assets/exercise-svg/63/frame-0.svg",
+        "./assets/exercise-svg/63/frame-1.svg",
+        "./assets/exercise-svg/63/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 97,
+      "name": "Smith Machine Shoulder Press",
+      "sourceId": "0766",
+      "frames": [
+        "./assets/exercise-svg/97/frame-0.svg",
+        "./assets/exercise-svg/97/frame-1.svg",
+        "./assets/exercise-svg/97/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 136,
+      "name": "Concentration Curl",
+      "sourceId": "0297",
+      "frames": [
+        "./assets/exercise-svg/136/frame-0.svg",
+        "./assets/exercise-svg/136/frame-1.svg",
+        "./assets/exercise-svg/136/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 193,
+      "name": "Hanging Knee Raise",
+      "sourceId": "0011",
+      "frames": [
+        "./assets/exercise-svg/193/frame-0.svg",
+        "./assets/exercise-svg/193/frame-1.svg",
+        "./assets/exercise-svg/193/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 314,
+      "name": "Thruster",
+      "sourceId": "3305",
+      "frames": [
+        "./assets/exercise-svg/314/frame-0.svg",
+        "./assets/exercise-svg/314/frame-1.svg",
+        "./assets/exercise-svg/314/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 2,
+      "name": "Incline Dumbbell Press",
+      "sourceId": "0314",
+      "frames": [
+        "./assets/exercise-svg/2/frame-0.svg",
+        "./assets/exercise-svg/2/frame-1.svg",
+        "./assets/exercise-svg/2/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 4,
+      "name": "Incline Smith Machine Press",
+      "sourceId": "0757",
+      "frames": [
+        "./assets/exercise-svg/4/frame-0.svg",
+        "./assets/exercise-svg/4/frame-1.svg",
+        "./assets/exercise-svg/4/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 29,
+      "name": "Decline Dumbbell Press",
+      "sourceId": "0301",
+      "frames": [
+        "./assets/exercise-svg/29/frame-0.svg",
+        "./assets/exercise-svg/29/frame-1.svg",
+        "./assets/exercise-svg/29/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 84,
+      "name": "45 Degree Back Extension",
+      "sourceId": "0573",
+      "frames": [
+        "./assets/exercise-svg/84/frame-0.svg",
+        "./assets/exercise-svg/84/frame-1.svg",
+        "./assets/exercise-svg/84/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 132,
+      "name": "EZ-Bar Curl",
+      "sourceId": "0447",
+      "frames": [
+        "./assets/exercise-svg/132/frame-0.svg",
+        "./assets/exercise-svg/132/frame-1.svg",
+        "./assets/exercise-svg/132/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 191,
+      "name": "V-Up",
+      "sourceId": "1014",
+      "frames": [
+        "./assets/exercise-svg/191/frame-0.svg",
+        "./assets/exercise-svg/191/frame-1.svg",
+        "./assets/exercise-svg/191/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 207,
+      "name": "Bicycle Crunch",
+      "sourceId": "0972",
+      "frames": [
+        "./assets/exercise-svg/207/frame-0.svg",
+        "./assets/exercise-svg/207/frame-1.svg",
+        "./assets/exercise-svg/207/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 212,
+      "name": "Side Plank",
+      "sourceId": "3544",
+      "frames": [
+        "./assets/exercise-svg/212/frame-0.svg",
+        "./assets/exercise-svg/212/frame-1.svg",
+        "./assets/exercise-svg/212/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 413,
+      "name": "JM Press",
+      "sourceId": "0052",
+      "frames": [
+        "./assets/exercise-svg/413/frame-0.svg",
+        "./assets/exercise-svg/413/frame-1.svg",
+        "./assets/exercise-svg/413/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 10,
+      "name": "Feet-Elevated Decline Push-Up",
+      "sourceId": "0279",
+      "frames": [
+        "./assets/exercise-svg/10/frame-0.svg",
+        "./assets/exercise-svg/10/frame-1.svg",
+        "./assets/exercise-svg/10/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 151,
+      "name": "Overhead Cable Triceps Extension",
+      "sourceId": "0194",
+      "frames": [
+        "./assets/exercise-svg/151/frame-0.svg",
+        "./assets/exercise-svg/151/frame-1.svg",
+        "./assets/exercise-svg/151/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
     }
   ]
 }
