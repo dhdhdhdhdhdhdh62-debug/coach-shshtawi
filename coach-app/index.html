@@ -1966,7 +1966,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
    else{changed.forEach(function(n){if(n.nodeValue===n.__eg)n.nodeValue=n.__en});changed.clear()}}});
 })();
 </script>
-<script src="js/app-main.js?v=3"></script><script>document.addEventListener("DOMContentLoaded",()=>{try{renderGoalGuide()}catch(e){}});</script>
+<script src="js/app-main.js?v=4"></script><script>document.addEventListener("DOMContentLoaded",()=>{try{renderGoalGuide()}catch(e){}});</script>
 
 
 <style id="wv-css">
@@ -3579,4 +3579,37 @@ html:root body #cshTopActions>#cshToolsBtn{order:99;width:auto!important;min-wid
 <script id="coach-home-tidy-v1" src="./js/coach-home-tidy-v1.js?v=1"></script>
 <script src="./js/coach-client-workbench-v1.js?v=2"></script>
 <script src="js/trainee-progress-v1.js?v=4"></script>
+<script>window.CSH_isFit=e=>String(e.section).includes('Fitness')||[76,220,246,247,267,295,314,315,316,318,319].includes(e.id);
+/* قسم الفيتنس: برنامج جاهز (أوفلاين) */
+(function(){
+  const by=new Map(EXERCISES.map(e=>[e.id,e]));
+  const el=(t,x,c)=>{const n=document.createElement(t);if(x)n.textContent=x;if(c)n.style.cssText=c;return n};
+  const P=[
+   ['مبتدئ','٣ أيام · جولتين · ٤٠ ثانية شغل و٢٠ راحة',[[421,239,39,68,216,425],[422,264,24,89,214,434],[420,406,39,124,212,425]]],
+   ['متوسط','٣ أيام · ٣ جولات · ٤٠ شغل و٢٠ راحة',[[423,225,24,57,220,425],[424,236,92,248,207,426],[421,267,430,68,209,428]]],
+   ['متقدم','٤ أيام · ٤ جولات · ٤٥ شغل و١٥ راحة',[[423,314,315,40,416,319],[424,427,105,267,218,426],[420,432,24,431,429,428],[421,411,99,318,220,433]]]];
+  const box=el('div','','position:fixed;inset:0;z-index:9999;background:var(--bg);color:var(--txt);overflow:auto;padding:48px 16px 90px;display:none;direction:rtl');
+  const close=el('button','✕ إغلاق','padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--txt)');close.onclick=()=>box.style.display='none';box.appendChild(close);
+  box.appendChild(el('h2','🔥 برنامج الفيتنس'));
+  box.appendChild(el('p','ابدأ كل يوم بإحماء ٥ دقايق (مشي أو عجلة) وخلّص بإطالة. سيب يوم راحة بين أيام المبتدئ والمتوسط. انقل للمستوى اللي بعده لما تخلص الجولات بأداء سليم لمدة ٣-٤ أسابيع. لو عندك مرض مزمن أو إصابة استشير دكتور الأول.'));
+  P.forEach(([name,how,days])=>{
+    const lv=el('details');lv.appendChild(el('summary',name+' — '+how,'padding:12px;margin:8px 0;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--gold);font-weight:bold'));
+    days.forEach((ids,i)=>{lv.appendChild(el('h4','اليوم '+(i+1)));ids.forEach(id=>{const e=by.get(id);if(!e)return;
+      const d=el('details','','padding:8px 4px;border-bottom:1px solid var(--line);color:var(--txt)');d.appendChild(el('summary',e.eg+' — '+e.en));
+      d.appendChild(el('p',e.setup));d.appendChild(el('p',e.execution));d.appendChild(el('p','تجنب: '+e.mistakes));lv.appendChild(d)})});
+    box.appendChild(lv)});
+  const open=el('button','📋 برنامج الفيتنس الجاهز','margin:6px;padding:10px 14px;border-radius:24px;border:0;background:var(--gold);color:var(--bg);font-weight:bold');
+  open.onclick=()=>box.style.display='block';
+  document.body.appendChild(box);
+  const style='margin:6px;padding:10px 14px;border-radius:24px;border:1px solid var(--gold);font-weight:bold;';
+  const toggles=[];
+  const paint=()=>toggles.forEach(b=>{b.style.cssText=style+(window.CSH_FIT?'background:var(--gold);color:var(--bg)':'background:transparent;color:var(--gold)');b.textContent=window.CSH_FIT?'🔥 فيتنس فقط ✓':'🔥 فيتنس'});
+  [['search',renderExercises],['builderSearch',renderBuilderChoices]].forEach(([id,render])=>{
+    const input=document.getElementById(id);if(!input)return;const field=input.closest('.field');
+    const b=el('button');b.type='button';toggles.push(b);
+    b.onclick=()=>{window.CSH_FIT=!window.CSH_FIT;paint();renderExercises();renderBuilderChoices()};
+    field.parentNode.insertBefore(b,field);if(id==='search')field.parentNode.insertBefore(open,field)});
+  paint();
+})();
+</script>
 </body></html>
