@@ -887,6 +887,805 @@
         1
       ],
       "frameDurationMs": 180
+    },
+    {
+      "id": 11,
+      "name": "Flat Barbell Bench Press",
+      "sourceId": "0025",
+      "frames": [
+        "./assets/exercise-svg/11/frame-0.svg",
+        "./assets/exercise-svg/11/frame-1.svg",
+        "./assets/exercise-svg/11/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 15,
+      "name": "Seated Machine Chest Press",
+      "sourceId": "0577",
+      "frames": [
+        "./assets/exercise-svg/15/frame-0.svg",
+        "./assets/exercise-svg/15/frame-1.svg",
+        "./assets/exercise-svg/15/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 20,
+      "name": "Smith Machine Flat Bench Press",
+      "sourceId": "0748",
+      "frames": [
+        "./assets/exercise-svg/20/frame-0.svg",
+        "./assets/exercise-svg/20/frame-1.svg",
+        "./assets/exercise-svg/20/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 28,
+      "name": "Decline Barbell Bench Press",
+      "sourceId": "0033",
+      "frames": [
+        "./assets/exercise-svg/28/frame-0.svg",
+        "./assets/exercise-svg/28/frame-1.svg",
+        "./assets/exercise-svg/28/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 39,
+      "name": "Incline Hands-Elevated Push-Up",
+      "sourceId": "0493",
+      "frames": [
+        "./assets/exercise-svg/39/frame-0.svg",
+        "./assets/exercise-svg/39/frame-1.svg",
+        "./assets/exercise-svg/39/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 44,
+      "name": "Assisted Pull-Up Machine",
+      "sourceId": "0017",
+      "frames": [
+        "./assets/exercise-svg/44/frame-0.svg",
+        "./assets/exercise-svg/44/frame-1.svg",
+        "./assets/exercise-svg/44/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 48,
+      "name": "Reverse-Grip Lat Pulldown",
+      "sourceId": "0673",
+      "frames": [
+        "./assets/exercise-svg/48/frame-0.svg",
+        "./assets/exercise-svg/48/frame-1.svg",
+        "./assets/exercise-svg/48/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 50,
+      "name": "Straight-Arm Pulldown",
+      "sourceId": "0238",
+      "frames": [
+        "./assets/exercise-svg/50/frame-0.svg",
+        "./assets/exercise-svg/50/frame-1.svg",
+        "./assets/exercise-svg/50/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 51,
+      "name": "Machine Pullover",
+      "sourceId": "2285",
+      "frames": [
+        "./assets/exercise-svg/51/frame-0.svg",
+        "./assets/exercise-svg/51/frame-1.svg",
+        "./assets/exercise-svg/51/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 54,
+      "name": "Pendlay Row",
+      "sourceId": "3017",
+      "frames": [
+        "./assets/exercise-svg/54/frame-0.svg",
+        "./assets/exercise-svg/54/frame-1.svg",
+        "./assets/exercise-svg/54/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 73,
+      "name": "Machine Shrug",
+      "sourceId": "0604",
+      "frames": [
+        "./assets/exercise-svg/73/frame-0.svg",
+        "./assets/exercise-svg/73/frame-1.svg",
+        "./assets/exercise-svg/73/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 86,
+      "name": "Seated Back Extension Machine",
+      "sourceId": "0573",
+      "frames": [
+        "./assets/exercise-svg/86/frame-0.svg",
+        "./assets/exercise-svg/86/frame-1.svg",
+        "./assets/exercise-svg/86/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 92,
+      "name": "Seated Dumbbell Shoulder Press",
+      "sourceId": "0405",
+      "frames": [
+        "./assets/exercise-svg/92/frame-0.svg",
+        "./assets/exercise-svg/92/frame-1.svg",
+        "./assets/exercise-svg/92/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 95,
+      "name": "Arnold Press",
+      "sourceId": "2137",
+      "frames": [
+        "./assets/exercise-svg/95/frame-0.svg",
+        "./assets/exercise-svg/95/frame-1.svg",
+        "./assets/exercise-svg/95/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 96,
+      "name": "Machine Shoulder Press",
+      "sourceId": "0603",
+      "frames": [
+        "./assets/exercise-svg/96/frame-0.svg",
+        "./assets/exercise-svg/96/frame-1.svg",
+        "./assets/exercise-svg/96/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 111,
+      "name": "Machine Lateral Raise",
+      "sourceId": "0584",
+      "frames": [
+        "./assets/exercise-svg/111/frame-0.svg",
+        "./assets/exercise-svg/111/frame-1.svg",
+        "./assets/exercise-svg/111/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 125,
+      "name": "Incline Dumbbell Curl",
+      "sourceId": "0318",
+      "frames": [
+        "./assets/exercise-svg/125/frame-0.svg",
+        "./assets/exercise-svg/125/frame-1.svg",
+        "./assets/exercise-svg/125/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 127,
+      "name": "Drag Curl",
+      "sourceId": "0038",
+      "frames": [
+        "./assets/exercise-svg/127/frame-0.svg",
+        "./assets/exercise-svg/127/frame-1.svg",
+        "./assets/exercise-svg/127/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 130,
+      "name": "Standing Barbell Curl",
+      "sourceId": "0031",
+      "frames": [
+        "./assets/exercise-svg/130/frame-0.svg",
+        "./assets/exercise-svg/130/frame-1.svg",
+        "./assets/exercise-svg/130/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 135,
+      "name": "Machine Preacher Curl",
+      "sourceId": "0592",
+      "frames": [
+        "./assets/exercise-svg/135/frame-0.svg",
+        "./assets/exercise-svg/135/frame-1.svg",
+        "./assets/exercise-svg/135/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 138,
+      "name": "Cable Curl Straight Bar",
+      "sourceId": "0868",
+      "frames": [
+        "./assets/exercise-svg/138/frame-0.svg",
+        "./assets/exercise-svg/138/frame-1.svg",
+        "./assets/exercise-svg/138/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 142,
+      "name": "Hammer Curl",
+      "sourceId": "0313",
+      "frames": [
+        "./assets/exercise-svg/142/frame-0.svg",
+        "./assets/exercise-svg/142/frame-1.svg",
+        "./assets/exercise-svg/142/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 145,
+      "name": "Reverse Barbell Curl",
+      "sourceId": "0080",
+      "frames": [
+        "./assets/exercise-svg/145/frame-0.svg",
+        "./assets/exercise-svg/145/frame-1.svg",
+        "./assets/exercise-svg/145/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 155,
+      "name": "Overhead Triceps Extension Machine",
+      "sourceId": "0607",
+      "frames": [
+        "./assets/exercise-svg/155/frame-0.svg",
+        "./assets/exercise-svg/155/frame-1.svg",
+        "./assets/exercise-svg/155/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 156,
+      "name": "Close-Grip Bench Press",
+      "sourceId": "0030",
+      "frames": [
+        "./assets/exercise-svg/156/frame-0.svg",
+        "./assets/exercise-svg/156/frame-1.svg",
+        "./assets/exercise-svg/156/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 173,
+      "name": "Dumbbell Wrist Curl",
+      "sourceId": "0397",
+      "frames": [
+        "./assets/exercise-svg/173/frame-0.svg",
+        "./assets/exercise-svg/173/frame-1.svg",
+        "./assets/exercise-svg/173/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 188,
+      "name": "Machine Crunch",
+      "sourceId": "1452",
+      "frames": [
+        "./assets/exercise-svg/188/frame-0.svg",
+        "./assets/exercise-svg/188/frame-1.svg",
+        "./assets/exercise-svg/188/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 194,
+      "name": "Lying Leg Raise",
+      "sourceId": "0620",
+      "frames": [
+        "./assets/exercise-svg/194/frame-0.svg",
+        "./assets/exercise-svg/194/frame-1.svg",
+        "./assets/exercise-svg/194/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 225,
+      "name": "Goblet Squat",
+      "sourceId": "1760",
+      "frames": [
+        "./assets/exercise-svg/225/frame-0.svg",
+        "./assets/exercise-svg/225/frame-1.svg",
+        "./assets/exercise-svg/225/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 227,
+      "name": "Smith Machine Squat",
+      "sourceId": "0770",
+      "frames": [
+        "./assets/exercise-svg/227/frame-0.svg",
+        "./assets/exercise-svg/227/frame-1.svg",
+        "./assets/exercise-svg/227/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 228,
+      "name": "Leg Press",
+      "sourceId": "0739",
+      "frames": [
+        "./assets/exercise-svg/228/frame-0.svg",
+        "./assets/exercise-svg/228/frame-1.svg",
+        "./assets/exercise-svg/228/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 229,
+      "name": "Hack Squat Machine",
+      "sourceId": "0743",
+      "frames": [
+        "./assets/exercise-svg/229/frame-0.svg",
+        "./assets/exercise-svg/229/frame-1.svg",
+        "./assets/exercise-svg/229/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 248,
+      "name": "Romanian Deadlift",
+      "sourceId": "0085",
+      "frames": [
+        "./assets/exercise-svg/248/frame-0.svg",
+        "./assets/exercise-svg/248/frame-1.svg",
+        "./assets/exercise-svg/248/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 253,
+      "name": "Lying Leg Curl",
+      "sourceId": "0586",
+      "frames": [
+        "./assets/exercise-svg/253/frame-0.svg",
+        "./assets/exercise-svg/253/frame-1.svg",
+        "./assets/exercise-svg/253/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 254,
+      "name": "Seated Leg Curl",
+      "sourceId": "0599",
+      "frames": [
+        "./assets/exercise-svg/254/frame-0.svg",
+        "./assets/exercise-svg/254/frame-1.svg",
+        "./assets/exercise-svg/254/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 266,
+      "name": "Sumo Deadlift",
+      "sourceId": "0117",
+      "frames": [
+        "./assets/exercise-svg/266/frame-0.svg",
+        "./assets/exercise-svg/266/frame-1.svg",
+        "./assets/exercise-svg/266/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 275,
+      "name": "Hip Adduction Machine",
+      "sourceId": "0598",
+      "frames": [
+        "./assets/exercise-svg/275/frame-0.svg",
+        "./assets/exercise-svg/275/frame-1.svg",
+        "./assets/exercise-svg/275/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 277,
+      "name": "Sumo Squat",
+      "sourceId": "3142",
+      "frames": [
+        "./assets/exercise-svg/277/frame-0.svg",
+        "./assets/exercise-svg/277/frame-1.svg",
+        "./assets/exercise-svg/277/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 278,
+      "name": "Lateral Lunge",
+      "sourceId": "1410",
+      "frames": [
+        "./assets/exercise-svg/278/frame-0.svg",
+        "./assets/exercise-svg/278/frame-1.svg",
+        "./assets/exercise-svg/278/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 288,
+      "name": "Standing Calf Raise Machine",
+      "sourceId": "0605",
+      "frames": [
+        "./assets/exercise-svg/288/frame-0.svg",
+        "./assets/exercise-svg/288/frame-1.svg",
+        "./assets/exercise-svg/288/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 293,
+      "name": "Single-Leg Dumbbell Calf Raise",
+      "sourceId": "0409",
+      "frames": [
+        "./assets/exercise-svg/293/frame-0.svg",
+        "./assets/exercise-svg/293/frame-1.svg",
+        "./assets/exercise-svg/293/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 294,
+      "name": "Bodyweight Calf Raise",
+      "sourceId": "1373",
+      "frames": [
+        "./assets/exercise-svg/294/frame-0.svg",
+        "./assets/exercise-svg/294/frame-1.svg",
+        "./assets/exercise-svg/294/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 296,
+      "name": "Seated Calf Raise Machine",
+      "sourceId": "0594",
+      "frames": [
+        "./assets/exercise-svg/296/frame-0.svg",
+        "./assets/exercise-svg/296/frame-1.svg",
+        "./assets/exercise-svg/296/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 297,
+      "name": "Seated Dumbbell Calf Raise",
+      "sourceId": "1379",
+      "frames": [
+        "./assets/exercise-svg/297/frame-0.svg",
+        "./assets/exercise-svg/297/frame-1.svg",
+        "./assets/exercise-svg/297/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 405,
+      "name": "Zercher Squat",
+      "sourceId": "0127",
+      "frames": [
+        "./assets/exercise-svg/405/frame-0.svg",
+        "./assets/exercise-svg/405/frame-1.svg",
+        "./assets/exercise-svg/405/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 412,
+      "name": "Zottman Curl",
+      "sourceId": "0439",
+      "frames": [
+        "./assets/exercise-svg/412/frame-0.svg",
+        "./assets/exercise-svg/412/frame-1.svg",
+        "./assets/exercise-svg/412/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 415,
+      "name": "Sit-Up",
+      "sourceId": "0282",
+      "frames": [
+        "./assets/exercise-svg/415/frame-0.svg",
+        "./assets/exercise-svg/415/frame-1.svg",
+        "./assets/exercise-svg/415/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
     }
   ]
 }
