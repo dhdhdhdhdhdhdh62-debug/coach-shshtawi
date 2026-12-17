@@ -55,11 +55,15 @@ function mount(id,host,exercise){
     media.textContent='';
     const img=d.createElement('img');
     const prefix=location.pathname.indexOf('/coach-app/')>=0?'../trainee-app/':'';
-    img.src=new URL(prefix+'assets/motion/'+id+'.svg',location.href).href;
+    const motionUrl=new URL(prefix+'assets/motion/'+id+'.svg',location.href).href;
     img.alt='الحركة التوضيحية للتمرين '+id;
     img.loading='lazy';img.decoding='async';
     img.style.cssText='display:block;width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff';
     media.appendChild(img);
+    // Slow the 3-pose loop to a readable, natural pace (~3.2 seconds per cycle).
+    fetch(motionUrl).then(r=>{if(!r.ok)throw new Error('motion-unavailable');return r.text();})
+      .then(svg=>{const paced=svg.replace(/\.72s/g,'3.2s');const blob=new Blob([paced],{type:'image/svg+xml'});const objectUrl=URL.createObjectURL(blob);img.src=objectUrl;})
+      .catch(()=>{img.src=motionUrl;});
   };
   if(localMotionIds.has(Number(id))) showLocalMotion();
   else loadReal().then(map=>{
