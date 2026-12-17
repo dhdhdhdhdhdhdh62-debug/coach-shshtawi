@@ -50,7 +50,7 @@ function mount(id,host,exercise){
     img.style.cssText='display:block;width:100%;aspect-ratio:3/2;object-fit:contain';
     media.appendChild(img);
   }).catch(()=>message('تعذر تحميل الحركة التوضيحية حاليًا. حاول مرة أخرى مع اتصال بالإنترنت.'));
-  const localMotionIds=new Set([1,6,11,24,28,41,42,53,63]);
+  const localMotionIds=new Set([1,6,11,24,28,41,42,53,63,70,71,92,95,102,104,107,110,113,125,127,130,132,133,142,145,156,159,168,172,180,181,192,196,199,202,204,216,223,238,250,253,254,259,267,293,294,295,297,309,315,318,403,411,427,429,430]);
   const showLocalMotion=()=>{
     media.textContent='';
     const img=d.createElement('img');
