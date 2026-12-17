@@ -112,19 +112,67 @@ function localAnimationFor(src){
   }
   return '';
 }
+function exIdOf(box){
+  if(box.dataset.id)return box.dataset.id;
+  const src=box.dataset.video||'';
+  const hit=Object.entries(window.CSH_REAL_VIDEOS||{}).find(([,v])=>v&&v.url===src);
+  return hit?hit[0]:'';
+}
+/* سلسلة بدائل: صورة محلية ← صورة متحركة أونلاين ← الفيديو نفسه ← صور ثابتة ← زر يوتيوب. مفيش طريق مسدود. */
+function pickState(box){
+  const id=exIdOf(box),src=box.dataset.video||'',skip=(box.dataset.skip||'').split(',');
+  const g=id&&(window.CSH_GIFD||{})[id]||'';
+  let local='';
+  try{if(g){const r=new URL(g,location.href);if(r.origin===location.origin)local=r.href}}catch(e){}
+  const st=[];
+  if(local)st.push(['local',local]);
+  if(g&&!local&&/^https?:/.test(g)&&navigator.onLine)st.push(['ext',g]);
+  const eu=src&&embedUrl(src);
+  if(eu&&navigator.onLine)st.push(['iframe',eu]);
+  else if(src&&navigator.onLine)st.push(['video',src]);
+  if(id)st.push(['still',id]);
+  st.push(['none','']);
+  return st.find(x=>!skip.includes(x[0]))||['none',''];
+}
+function failed_(box,kind){box.dataset.skip=((box.dataset.skip||'')+','+kind).replace(/^,/,'');box.dataset.state='';paint(box)}
 function paint(box){
-  const src=box.dataset.video||'', local=localAnimationFor(src);
-  const state=local?'local':'missing';
+  const [state,val]=pickState(box);
   if(box.dataset.state===state)return;
-  box.dataset.state=state; box.textContent='';
-  if(local){
-    const i=document.createElement('img'); i.src=local; i.alt='الحركة الصحيحة للتمرين';
-    i.loading='lazy'; i.decoding='async';
-    i.style.cssText='width:100%;height:100%;object-fit:contain';
-    box.appendChild(i);
-    i.onerror=()=>{box.textContent='الوسيط المحلي غير متاح لهذا التمرين بعد'};
+  box.dataset.state=state;box.textContent='';
+  if(state==='local'||state==='ext'){
+    const i=document.createElement('img');i.src=val;i.alt='الحركة الصحيحة للتمرين';
+    i.loading='lazy';i.decoding='async';i.style.cssText='width:100%;height:100%;object-fit:contain';
+    i.onerror=()=>failed_(box,state);box.appendChild(i);
+  }else if(state==='iframe'){
+    const f=document.createElement('iframe');f.src=val;f.loading='lazy';f.allowFullscreen=true;
+    f.allow='accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.referrerPolicy='strict-origin-when-cross-origin';f.style.cssText='width:100%;height:100%;border:0';box.appendChild(f);
+  }else if(state==='video'){
+    const v=document.createElement('video');
+    v.controls=true;v.playsInline=true;v.loop=true;v.preload='metadata';v.src=val;
+    v.style.cssText='width:100%;height:100%;object-fit:contain;background:#000';
+    v.onerror=()=>failed_(box,'video');box.appendChild(v);
+  }else if(state==='still'){
+    const base=(/\/(coach-app|trainee-app)\//.test(location.pathname)?'../trainee-app/':'trainee-app/')+'assets/still/';
+    const ok=window.CSH_STILL&&CSH_STILL.local&&CSH_STILL.local(val);
+    if(!ok){failed_(box,'still');return}
+    const w=document.createElement('div');w.style.cssText='display:flex;gap:6px;width:100%;height:100%';
+    for(const suf of ['','b']){
+      const i=document.createElement('img');i.src=base+val+suf+'.jpg';i.alt='صورة ثابتة للحركة';
+      i.style.cssText='flex:1;min-width:0;height:100%;object-fit:contain';
+      if(suf==='b')i.onerror=()=>i.remove();else i.onerror=()=>failed_(box,'still');
+      w.appendChild(i);
+    }
+    box.appendChild(w);
   }else{
-    box.textContent='الوسيط المحلي غير متاح لهذا التمرين بعد';
+    const art=box.closest&&box.closest('article');
+    const nm=(art&&art.querySelector('h3')&&art.querySelector('h3').textContent.trim())||'';
+    const p=document.createElement('div');
+    p.style.cssText='padding:14px;display:grid;gap:10px;justify-items:center';
+    p.innerHTML='<span>مفيش فيديو محفوظ للتمرين ده لسه</span>';
+    const b=document.createElement('button');b.type='button';b.className='mini vidbtn';
+    b.textContent='🎥 دوّر على فيديو في YouTube';b.dataset.vq=nm+' exercise proper form technique';
+    p.appendChild(b);box.appendChild(p);
   }
 }
 
@@ -135,6 +183,7 @@ function embed(v){
   const box=document.createElement('div');
   box.className='csh-embed';
   box.dataset.video=src;
+  {const a=v.closest&&v.closest('article[data-id]');if(a&&a.dataset.id)box.dataset.id=a.dataset.id}
   box.style.cssText='position:relative;width:100%;max-width:560px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font-size:13px;text-align:center';
   paint(box);
   v.replaceWith(box);
@@ -160,6 +209,7 @@ function start(){
   document.addEventListener('play',e=>{const u=e.target.tagName==='VIDEO'&&e.target.src;if(u&&/^https?:/.test(u))caches.open(CACHE).then(c=>save(c,u)).catch(()=>{})},true);
   window.addEventListener('online',()=>{failed.clear();repaint();schedule()});
   window.addEventListener('offline',repaint);
+  setTimeout(repaint,1500);setTimeout(repaint,4500);
   window.addEventListener('csh:gifd',()=>{repaint();schedule()});
   window.addEventListener('csh:program',schedule);
   if(conn().addEventListener)conn().addEventListener('change',schedule);
