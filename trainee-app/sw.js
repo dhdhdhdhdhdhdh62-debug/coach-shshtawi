@@ -265,7 +265,7 @@ const APP_SHELL = [
   './icon-512.png',
   './logo-mark.png',
   './icon-maskable-192.png',
-  './icon-maskable-512.png'
+  './icon-maskable-512.png',
   './assets/exercise-svg/24/frame-0.svg',
   './assets/exercise-svg/24/frame-1.svg',
   './assets/exercise-svg/24/frame-2.svg',
