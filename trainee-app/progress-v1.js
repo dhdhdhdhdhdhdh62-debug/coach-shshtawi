@@ -34,4 +34,19 @@ async function remind(){
 }
 const h=$('hist');if(h){new MutationObserver(compare).observe(h,{childList:true});compare()}
 setTimeout(remind,4000);setInterval(remind,30000);
+/* قفل التجربة المجانية: بعد المدة أو بعد ٣ أيام تمرين */
+function trial(){
+ const T=window.__CSH&&window.__CSH.T;if(!T)return;
+ let over=false;
+ if(T.trialEnds){const today=window.__CSH.today(),from=new Date(T.trialStart-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  const days=new Set(logs().filter(x=>x.kind==='workout'&&x.date>=from&&x.date<today).map(x=>x.date));
+  over=Date.now()>T.trialEnds||days.size>=(T.trialSessions||3)}
+ let o=$('pvLock');
+ if(!over){if(o)o.remove();return}
+ if(o)return;
+ o=document.createElement('div');o.id='pvLock';o.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#0d1526;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center';
+ o.innerHTML='<h2>التجربة المجانية خلصت</h2><p>عجبك التمرين؟ اشترك وكمّل، وسجلاتك زي ما هي.</p><a href="https://wa.me/201066382935?text='+encodeURIComponent('خلصت التجربة وعايز أشترك يا كابتن')+'" style="background:#d4a443;color:#111;padding:14px 28px;border-radius:12px;font-weight:700;text-decoration:none">اشترك على واتساب</a>';
+ document.body.append(o);
+}
+setInterval(trial,2000);
 })();
