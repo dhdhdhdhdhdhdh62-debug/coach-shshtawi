@@ -50,7 +50,18 @@ function mount(id,host,exercise){
     img.style.cssText='display:block;width:100%;aspect-ratio:3/2;object-fit:contain';
     media.appendChild(img);
   }).catch(()=>message('تعذر تحميل الحركة التوضيحية حاليًا. حاول مرة أخرى مع اتصال بالإنترنت.'));
-  loadReal().then(map=>{
+  const localMotionIds=new Set([1,6,11,24,28,41,42,53,63]);
+  const showLocalMotion=()=>{
+    media.textContent='';
+    const img=d.createElement('img');
+    const prefix=/\\/coach-app\\//.test(location.pathname)?'../trainee-app/':'';
+    img.src=new URL(prefix+'assets/motion/'+id+'.svg',location.href).href;
+    img.alt='الحركة التوضيحية للتمرين '+id;
+    img.loading='lazy';img.decoding='async';
+    img.style.cssText='display:block;width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff';
+    media.appendChild(img);
+  };
+  if(localMotionIds.has(Number(id))) showLocalMotion();\n  else loadReal().then(map=>{
     const item=map&&map[String(id)];
     if(!item||!item.url)return showGif();
     media.textContent='';
