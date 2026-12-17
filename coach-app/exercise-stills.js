@@ -7,7 +7,7 @@
 (function(w,d){
 'use strict';
 if(w.CSH_STILL)return;
-const LOCAL=new Set([1, 2, 11, 12, 17, 18, 24, 40, 46, 53, 56, 57, 62, 82, 91, 92, 95, 107, 110, 118, 121, 125, 130, 133, 134, 136, 138, 142, 149, 151, 154, 156, 162, 165, 166, 184, 187, 192, 202, 207, 214, 218, 222, 225, 228, 229, 233, 235, 237, 248, 250, 252, 253, 254, 259, 261, 264, 266, 267, 268, 288, 292, 293, 296, 320]);
+const SVG_ANIM=new Set([24,41,53,68,70,71,102,104,107,110,113,159,172,181,192,196,199,202,204,216,223,238,250,259,267,295,309,315,403,411,429,430]);\nconst LOCAL=new Set([1, 2, 11, 12, 17, 18, 24, 40, 46, 53, 56, 57, 62, 82, 91, 92, 95, 107, 110, 118, 121, 125, 130, 133, 134, 136, 138, 142, 149, 151, 154, 156, 162, 165, 166, 184, 187, 192, 202, 207, 214, 218, 222, 225, 228, 229, 233, 235, 237, 248, 250, 252, 253, 254, 259, 261, 264, 266, 267, 268, 288, 292, 293, 296, 320]);
 const BASE=(/\/(coach-app|trainee-app)\//.test(location.pathname)?'../trainee-app/':'trainee-app/')+'assets/still/';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const item=id=>(w.CSH_REAL_VIDEOS&&w.CSH_REAL_VIDEOS[String(id)])||null;
@@ -34,6 +34,10 @@ function has(id){return !!(LOCAL.has(Number(id))||ytId(item(id))||vUrl(item(id))
 function html(id,o){
   o=o||{};id=String(id);
   const alt=esc(o.alt||'صورة التمرين'),cls='csh-still'+(o.cls?' '+o.cls:'');
+  if(SVG_ANIM.has(Number(id))){
+    const base='./assets/exercise-svg/'+Number(id)+'/';
+    return `<img class="${cls} csh-svg-anim" loading="lazy" decoding="async" width="300" height="200" src="${base}frame-0.svg" data-frames="${base}frame-0.svg|${base}frame-1.svg|${base}frame-2.svg" data-seq="0,1,2,1" data-frame-ms="180" alt="${alt}">`;
+  }
   if(LOCAL.has(Number(id)))
     return `<img class="${cls}" loading="lazy" decoding="async" width="300" height="200" src="${src(id,'start')}" alt="${alt}" onerror="CSH_STILL.fail(this)">`;
   const it=item(id),yt=ytId(it);
@@ -79,6 +83,17 @@ function upgrade(el){
   el.appendChild(v);
 }
 function hydrate(root){
+  const svgList=(root||d).querySelectorAll('.csh-svg-anim:not([data-svg-ready])');
+  svgList.forEach(el=>{
+    el.dataset.svgReady='1';
+    const frames=(el.dataset.frames||'').split('|'),seq=(el.dataset.seq||'0,1,2,1').split(',').map(Number);
+    if(frames.length<3||w.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    let n=0,timer=null,observer=null;
+    const stop=()=>{if(timer){clearInterval(timer);timer=null}};
+    const start=()=>{if(timer||d.hidden)return;timer=setInterval(()=>{n=(n+1)%seq.length;el.src=frames[seq[n]]},Math.max(120,Number(el.dataset.frameMs)||180))};
+    if('IntersectionObserver' in w){observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)start();else stop()}),{rootMargin:'80px'});observer.observe(el)}else start();
+    d.addEventListener('visibilitychange',()=>{if(d.hidden)stop();else if(!observer)start()});
+  });
   const list=(root||d).querySelectorAll('.csh-still-v:not([data-h])');
   if(!list.length)return;
   if(!('IntersectionObserver' in w)){list.forEach(upgrade);return}
