@@ -6,10 +6,10 @@ const get=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return
 const E=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const S={c:'',w:0,a:0,b:0,p:null,q:null};
 const sec=document.createElement('section');sec.id='page-trprog';sec.className='hidden';
-sec.innerHTML='<div class="sectionhead"><div><h2>تطور المتدرب</h2><div class="muted">الأوزان أسبوع بأسبوع، الصور، ووزن الجسم</div></div></div><div class="field"><label>المتدرب</label><select id="tpClient"></select></div><div id="tpBody"></div>';
+sec.innerHTML='<div class="sectionhead"><div><h2>تطور المتدرب</h2><div class="muted">الأوزان أسبوع بأسبوع، الصور، ووزن الجسم (نسخة ٤)</div></div></div><div class="field"><label>المتدرب</label><select id="tpClient"></select></div><div id="tpBody"></div>';
 main.appendChild(sec);
 const btn=document.createElement('button');btn.dataset.page='trprog';btn.textContent='تطور المتدرب';
-btn.onclick=()=>{window.go('trprog');render()};
+btn.onclick=()=>window.go('trprog');
 nav.insertBefore(btn,nav.querySelector('[data-page="progress"]'));
 
 const day=d=>Math.round(Date.parse(d+'T00:00:00Z')/864e5);
@@ -93,18 +93,43 @@ async function card(){
   const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=f.name;l.click();
  },'image/png');
 }
+const FB='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+const linkOf=()=>{try{return JSON.parse(localStorage.getItem('csh_online_links_v1'))[S.c].tid}catch(e){return''}};
+async function fire(){const a=await import(FB+'app.js'),f=await import(FB+'firestore.js'),app=a.getApps()[0];if(!app)throw new Error('الاتصال لسه ما فتحش');return{f,ref:f.doc(f.getFirestore(app),'trainees',linkOf())}}
+function trialPanel(){
+ if(!linkOf())return panel('التجربة المجانية','<div class="empty">اعمل لينك للمتدرب وابعته الأول.</div>');
+ return panel('التجربة المجانية','<p class="muted">٣ حصص تمرين خلال أسبوع، وبعدها اللينك يقفل.</p><div id="tpTrial" class="muted">بحمّل الحالة…</div><button class="btn" data-trial="start">ابدأ تجربة</button> <button class="btn" data-trial="stop">اشترك (فك القفل)</button>');
+}
+async function trialState(){
+ const el=()=>$('tpTrial');if(!el())return;
+ try{const {f,ref}=await fire(),d=(await f.getDoc(ref)).data()||{};el().textContent=d.trialEnds?'تجربة لحد '+new Date(d.trialEnds).toLocaleDateString('ar-EG'):'مفيش تجربة شغالة'}
+ catch(e){el().textContent='تعذر قراءة الحالة، تأكد من النت'}
+}
+async function setTrial(on){
+ if(!confirm(on?'تبدأ تجربة للمتدرب ده؟':'تفك قفل التجربة؟'))return;
+ try{const {f,ref}=await fire(),now=Date.now();
+  await f.updateDoc(ref,on?{trialStart:now,trialEnds:now+7*864e5,trialSessions:3}:{trialStart:f.deleteField(),trialEnds:f.deleteField(),trialSessions:f.deleteField()});trialState()}
+ catch(e){alert('ما اتحفظش: '+e.message)}
+}
 function render(){
  const cl=get('csh_clients_v1');
  if(!cl.some(c=>c.id===S.c))S.c=cl.length?cl[0].id:'';
  $('tpClient').innerHTML=cl.map(c=>'<option value="'+E(c.id)+'"'+(c.id===S.c?' selected':'')+'>'+E(c.name)+'</option>').join('');
- $('tpBody').innerHTML=S.c?panel('كل المتدربين',overview())+weights()+photos()+body()+panel('الحمل والاقتراحات','<p class="muted">المخطط مقابل المنفذ، قفزة الحجم، الراحة، اقتراحات النظام، وتقرير الصورة.</p><button class="btn" id="tpLoad">افتحهم للمتدرب ده</button>'):'<div class="empty">ضيف متدرب الأول.</div>';
+ $('tpBody').innerHTML=S.c?panel('كل المتدربين',overview())+trialPanel()+weights()+photos()+body()+panel('الحمل والاقتراحات','<p class="muted">المخطط مقابل المنفذ، قفزة الحجم، الراحة، اقتراحات النظام، وتقرير الصورة.</p><button class="btn" id="tpLoad">افتحهم للمتدرب ده</button>'):'<div class="empty">ضيف متدرب الأول.</div>';
+ trialState();
 }
 sec.addEventListener('change',e=>{const t=e.target;
  if(t.id==='tpClient'){Object.assign(S,{c:t.value,w:0,a:0,b:0,p:null,q:null});render()}
  else if(t.dataset.k){S[t.dataset.k]=Number(t.value);render()}});
 sec.addEventListener('click',e=>{
+ const tr=e.target.dataset.trial;if(tr){setTrial(tr==='start');return}
  const g=e.target.closest('[data-go]');if(g){Object.assign(S,{c:g.dataset.go,w:0,a:0,b:0,p:null,q:null});render();return}
  if(e.target.id==='tpCard'){card().catch(()=>alert('تعذر عمل الكارت'));return}
  if(e.target.id!=='tpLoad')return;window.go('loadmgmt');
  setTimeout(()=>{const s=$('lmClient');if(s){s.value=S.c;s.dispatchEvent(new Event('change',{bubbles:true}))}},150)});
+/* ارسم كل ما الصفحة تظهر، مهما كان الزرار اللي فتحها (زي قايمة المزيد) */
+new MutationObserver(()=>{const open=!sec.classList.contains('hidden');if(open&&!S.open)render();S.open=open}).observe(sec,{attributes:true,attributeFilter:['class']});
+/* ارسم من أول التحميل، ولو حصل غلط اظهره على الشاشة */
+const draw=render;render=()=>{try{draw()}catch(e){$('tpBody').innerHTML='<div class="empty">خطأ: '+E(e.message)+'</div>'}};
+render();
 })();
