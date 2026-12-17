@@ -668,53 +668,7 @@ const Card={current:null,opts:{},tab:'anat',
   const slot=(k,label,src)=>{const localSrc=window.CSH_STILL&&CSH_STILL.local(r.id)?CSH_STILL.src(r.id,k):'',actual=src||localSrc;return `<div class="med"><div class="med-box">${actual?`<img loading="lazy" decoding="async" src="${actual}" alt="${label} — ${esc(r.name_ar)}">`:`<div class="med-empty">${coach?'لم تتم إضافة صورة':'—'}</div>`}</div><div class="med-cap">${label}</div>${coach?`<div class="med-act"><button class="btn" onclick="CSH_ENC.media.pick(${r.id},'${k}')">${src?'استبدال':'رفع صورة'}</button>${src?`<button class="btn danger" onclick="CSH_ENC.media.clear(${r.id},'${k}')">حذف</button>`:''}</div>`:''}</div>`};
   const real=(window.CSH_REAL_VIDEOS&&window.CSH_REAL_VIDEOS[String(r.id)])||null;
   const gif=(window.CSH_GIFD&&window.CSH_GIFD[String(r.id)])||null;
-  const localMotion=[1,2,4,5,6,7,10,11,15,20,24,28,29,39,41,42,44,48,50,52,53,54,56,63,68,70,71,75,76,77,83,84,87,92,95,97,99,102,104,107,110,113,116,119,125,127,132,133,135,137,138,142,144,145,151,156,159,166,168,169,170,172,180,181,187,191,192,193,194,195,196,199,202,204,207,216,218,220,223,225,227,233,238,248,250,253,254,259,264,266,267,268,277,278,288,293,294,295,296,297,309,310,315,318,319,403,405,409,411,412,414,415,418,421,427,429,430].includes(Number(r.id))?'../trainee-app/assets/motion/'+r.id+'.svg':'';
-  const mediaView=localMotion?`<figure class="exgif"><img loading="lazy" decoding="async" width="300" height="300" src="${esc(localMotion)}" alt="الحركة التوضيحية للتمرين"><figcaption>حركة توضيحية محفوظة داخل التطبيق — متاحة أوفلاين</figcaption></figure>`:real&&real.url?(real.type==='youtube'?`<figure class="exgif"><video src="${esc(real.url)}" preload="none"></video><figcaption>🎥 ${esc(real.name||r.name_en||r.name_ar)} — <a href="${esc(real.url)}" target="_blank" rel="noopener">فتح على YouTube</a></figcaption></figure>`:`<figure class="exgif"><video controls playsinline preload="none" loop style="display:block;width:100%;max-width:560px;border-radius:12px;background:#000" src="${esc(real.url)}"></video><figcaption>🎥 ${esc(real.name||r.name_en||r.name_ar)} — فيديو أداء مصوّر${real.credit?` · <a href="${esc(real.creditUrl||"https://ymove.app/exercise-api")}" target="_blank" rel="noopener">${esc(real.creditText||"مصدر الفيديو")}</a>`:''}</figcaption></figure>`):gif?`<figure class="exgif"><img loading="lazy" decoding="async" width="300" height="200" src="${gif}" alt="عرض حركة التمرين"><figcaption>عرض حركي متاح لهذا التمرين</figcaption></figure>`:`<p class="med-empty" style="padding:10px 12px;margin:8px 0">لا يوجد فيديو مطابق متاح لهذا التمرين في المكتبة حاليًا. استخدم زر «شوف فيديو» لمشاهدة نتائج التمرين نفسه.</p>`;
-  const q=(r.name_en||r.name_ar||'exercise')+' exercise proper form technique';
-  return `<section class="card-sec"><h3>صور الحركة والفيديو</h3>
-  <div class="exercise-video-link" style="margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px"><b>🎥 فيديو الأداء على YouTube</b><p style="margin:6px 0 10px">افتح نتائج الفيديو الخاصة بهذا التمرين لمشاهدة الأداء الحقيقي.</p><button type="button" class="btn primary" onclick="window.open('https://www.youtube.com/results?search_query='+encodeURIComponent('${esc(q)}'),'_blank','noopener')">🎥 شوف فيديو</button></div>
-  <div class="csh-library-video" style="margin:12px 0">${mediaView}</div>
-  <div class="med-grid">${slot('start','بداية الحركة',r.media.start_image)}${slot('end','نهاية الحركة',r.media.end_image)}</div>
-  </section>`;
- },
- editorHtml(r){
-  const opts=(obj,sel)=>Object.entries(obj).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${v}</option>`).join('');
-  const roles=roleMap(r);
-  return `<details class="card-sec ed"><summary>تعديل التصنيف (للكابتن)</summary>
-  <p class="muted">التصنيف الحالي مشتق آليًا من بيانات المكتبة ونمط الحركة. عدّله ليطابق خبرتك؛ ينعكس فورًا على الفلاتر والبدائل والتحليل.</p>
-  <div class="enc-filter-grid"><div class="field"><label>الصعوبة</label><select id="encDiff">${opts(L.diff,r.difficulty)}</select></div><div class="field"><label>النوع</label><select id="encType">${opts(L.type,r.exercise_type)}</select></div>
-  <div class="field"><label>نمط الحركة</label><select id="encPat">${Object.entries(L.pat).map(([k,v])=>`<option value="${k}" ${k===r.movement_pattern?'selected':''}>${k} — ${v}</option>`).join('')}</select></div></div>
-  <div class="field"><label>مكان التدريب</label><div class="row">${['gym','home'].map(l=>`<label class="inline"><input class="enc-locchk" type="checkbox" value="${l}" ${r.training_location.includes(l)?'checked':''}> ${L.loc[l]}</label>`).join('')}</div></div>
-  <div class="field"><label>المعدات</label><div class="chk-grid">${Object.keys(EQUIP).map(k=>`<label class="inline"><input class="enc-eqchk" type="checkbox" value="${k}" ${r.equipment.includes(k)?'checked':''}> ${esc(eAr(k))}</label>`).join('')}</div></div>
-  <div class="field"><label>دور كل عضلة في هذا التمرين</label><div class="role-grid">${Object.keys(MUSCLES).map(k=>`<div class="role-row"><span>${esc(mAr(k))}</span><select id="rl_${k}"><option value="">—</option><option value="p" ${roles[k]==='p'?'selected':''}>أساسية</option><option value="s" ${roles[k]==='s'?'selected':''}>مساعدة</option><option value="st" ${roles[k]==='st'?'selected':''}>مثبتة</option></select></div>`).join('')}</div></div>
-  <div class="row"><button class="btn primary" onclick="CSH_ENC.edit.saveClass(${r.id})">حفظ التصنيف</button><button class="btn danger" onclick="CSH_ENC.edit.resetClass(${r.id})">استرجاع الأصل</button></div></details>`;
- },
- addHtml(r){
-  const inProg=Prog.has(r.id),t=Prog.defaults();
-  return `<section class="card-sec" id="encAddForm"><h3>إضافة إلى البرنامج الحالي في المنشئ</h3>
-  ${inProg?'<p class="muted">هذا التمرين موجود بالفعل في البرنامج الحالي.</p>':''}
-  <div class="add-grid">
-   <div class="field"><label for="addSets">الجولات</label><input id="addSets" type="number" min="1" max="20" value="${t.sets}"></div>
-   <div class="field"><label for="addReps">التكرارات</label><input id="addReps" value="${esc(t.reps)}"></div>
-   <div class="field"><label for="addLoad">الوزن / الحمل</label><input id="addLoad" value="${esc(t.load)}"></div>
-   <div class="field"><label for="addRest">الراحة</label><input id="addRest" value="${esc(t.rest)}"></div>
-   <div class="field"><label for="addRir">RIR</label><input id="addRir" type="number" min="0" max="10" value="${t.rir}"></div>
-   <div class="field"><label for="addRpe">RPE</label><input id="addRpe" type="number" min="1" max="10" step="0.5" placeholder="اختياري"></div>
-   <div class="field"><label for="addTempo">Tempo</label><input id="addTempo" value="${esc(t.tempo)}" placeholder="2-0-2"></div>
-   <div class="field wide"><label for="addNotes">ملاحظة</label><input id="addNotes" placeholder="اختياري"></div></div>
-  <div class="row"><button class="btn primary" onclick="CSH_ENC.addFromCard(${r.id})" ${inProg?'disabled':''}>＋ أضف للبرنامج</button><button class="btn" onclick="CSH_ENC.closeModal();go('builder')">فتح منشئ البرامج</button></div></section>`;
- },
- html(r,o={}){
-  const coach=!isTrainee()&&!o.trainee,fav=(typeof getExerciseFavorites==='function'?getExerciseFavorites():[]).includes(r.id);
-  const tab=Card.tab||'anat';
-  const hid=['front','back'].map(v=>{const h=Anatomy.hiddenInView(v,roleMap(r));return h.length?`<small class="muted">غير ظاهرة في المنظر ${v==='front'?'الأمامي':'الخلفي'}: ${h.map(mAr).join('، ')}</small>`:''}).join('');
-  const ul=(a,cls='')=>a&&a.length?`<ul class="${cls}">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
-  const names=a=>a.map(k=>`${esc(mAr(k))} <span class="xc-en" dir="ltr">(${esc(mEn(k))})</span>`).join('، ')||'—';
-  const school=String(r.legacy.school||'').split('/')[0].trim()||'—';
-  const typeLbl=L.type[r.exercise_type]||'',diffLbl=L.diff[r.difficulty]||'';
-  const chip=(ic,lab,val)=>`<div class="xc-chip"><span class="xc-ic">${ic}</span><div><small>${lab}</small><b>${esc(val)}</b></div></div>`;
-  const IC={t:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>',e:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 9v6M5 6v12M19 6v12M22 9v6M5 12h14"/></svg>',s:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4 2 9l10 5 10-5-10-5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/></svg>'};
-  const tabs=[['anat','التشريح'],['alts','البدائل'],['notes','ملاحظات الكابتن']].concat(coach?[['edit','تعديل التصنيف']]:[]);
+  const localMotion=[1,2,4,5,6,7,10,11,15,20,24,28,29,39,41,42,44,48,50,52,53,54,56,63,68,70,71,75,76,77,83,84,87,92,95,97,99,102,104,107,110,113,116,119,125,127,130,132,133,135,137,138,142,144,145,151,156,159,166,168,169,170,172,180,181,187,191,192,193,194,195,196,199,202,204,207,216,218,220,223,225,227,233,238,248,250,253,254,259,264,266,267,268,277,278,288,293,294,295,296,297,309,310,314,315,318,319,403,405,409,411,412,414,415,418,421,427,429]);
   let alts=[];try{alts=Alt.find(r.id,{limit:3})||[]}catch(e){}
   const mech=[r.start_position&&`<li><b>وضع البداية:</b> ${esc(r.start_position)}</li>`,r.end_position&&`<li><b>وضع النهاية:</b> ${esc(r.end_position)}</li>`,r.range_of_motion&&`<li><b>مدى الحركة:</b> ${esc(r.range_of_motion)}</li>`].filter(Boolean).join('');
   const steps=r.instructions&&r.instructions.length?`<ol class="steps">${r.instructions.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:'';
