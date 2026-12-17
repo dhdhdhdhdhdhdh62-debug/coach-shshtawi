@@ -72,3 +72,4 @@ Each mapped source animation declares `CC0-1.0`. These drawings are illustrative
 | 283 | 0597 | lever seated hip abduction | CC0-1.0 |
 | 410 | 3013 | low glute bridge on floor | CC0-1.0 |
 | 425 | 3224 | jack jump (male) | CC0-1.0 |
+| 402 | 0049 | barbell incline row | CC0-1.0 |
