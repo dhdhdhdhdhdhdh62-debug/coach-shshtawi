@@ -2026,6 +2026,312 @@
         1
       ],
       "frameDurationMs": 180
+    },
+    {
+      "id": 264,
+      "name": "Glute Bridge",
+      "sourceId": "1409",
+      "frames": [
+        "./assets/exercise-svg/264/frame-0.svg",
+        "./assets/exercise-svg/264/frame-1.svg",
+        "./assets/exercise-svg/264/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 77,
+      "name": "Incline Prone Y-Raise",
+      "sourceId": "3541",
+      "frames": [
+        "./assets/exercise-svg/77/frame-0.svg",
+        "./assets/exercise-svg/77/frame-1.svg",
+        "./assets/exercise-svg/77/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 119,
+      "name": "Cable Reverse Fly",
+      "sourceId": "0240",
+      "frames": [
+        "./assets/exercise-svg/119/frame-0.svg",
+        "./assets/exercise-svg/119/frame-1.svg",
+        "./assets/exercise-svg/119/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 7,
+      "name": "Low-to-High Cable Fly",
+      "sourceId": "0179",
+      "frames": [
+        "./assets/exercise-svg/7/frame-0.svg",
+        "./assets/exercise-svg/7/frame-1.svg",
+        "./assets/exercise-svg/7/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 13,
+      "name": "Flat Dumbbell Fly",
+      "sourceId": "0308",
+      "frames": [
+        "./assets/exercise-svg/13/frame-0.svg",
+        "./assets/exercise-svg/13/frame-1.svg",
+        "./assets/exercise-svg/13/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 16,
+      "name": "Plate-Loaded Chest Press",
+      "sourceId": "0577",
+      "frames": [
+        "./assets/exercise-svg/16/frame-0.svg",
+        "./assets/exercise-svg/16/frame-1.svg",
+        "./assets/exercise-svg/16/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 47,
+      "name": "Close Neutral-Grip Lat Pulldown",
+      "sourceId": "0974",
+      "frames": [
+        "./assets/exercise-svg/47/frame-0.svg",
+        "./assets/exercise-svg/47/frame-1.svg",
+        "./assets/exercise-svg/47/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 98,
+      "name": "Kettlebell Overhead Press",
+      "sourceId": "0520",
+      "frames": [
+        "./assets/exercise-svg/98/frame-0.svg",
+        "./assets/exercise-svg/98/frame-1.svg",
+        "./assets/exercise-svg/98/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 109,
+      "name": "Lean-Away Lateral Raise",
+      "sourceId": "0178",
+      "frames": [
+        "./assets/exercise-svg/109/frame-0.svg",
+        "./assets/exercise-svg/109/frame-1.svg",
+        "./assets/exercise-svg/109/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 116,
+      "name": "Bent-Over Dumbbell Reverse Fly",
+      "sourceId": "0383",
+      "frames": [
+        "./assets/exercise-svg/116/frame-0.svg",
+        "./assets/exercise-svg/116/frame-1.svg",
+        "./assets/exercise-svg/116/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 117,
+      "name": "Chest-Supported Reverse Fly",
+      "sourceId": "0602",
+      "frames": [
+        "./assets/exercise-svg/117/frame-0.svg",
+        "./assets/exercise-svg/117/frame-1.svg",
+        "./assets/exercise-svg/117/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 134,
+      "name": "EZ-Bar Preacher Curl",
+      "sourceId": "0070",
+      "frames": [
+        "./assets/exercise-svg/134/frame-0.svg",
+        "./assets/exercise-svg/134/frame-1.svg",
+        "./assets/exercise-svg/134/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 187,
+      "name": "Cable Crunch",
+      "sourceId": "0175",
+      "frames": [
+        "./assets/exercise-svg/187/frame-0.svg",
+        "./assets/exercise-svg/187/frame-1.svg",
+        "./assets/exercise-svg/187/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 209,
+      "name": "Pallof Press",
+      "sourceId": "0979",
+      "frames": [
+        "./assets/exercise-svg/209/frame-0.svg",
+        "./assets/exercise-svg/209/frame-1.svg",
+        "./assets/exercise-svg/209/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 222,
+      "name": "Barbell Back Squat",
+      "sourceId": "1461",
+      "frames": [
+        "./assets/exercise-svg/222/frame-0.svg",
+        "./assets/exercise-svg/222/frame-1.svg",
+        "./assets/exercise-svg/222/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 252,
+      "name": "Single-Leg RDL",
+      "sourceId": "1756",
+      "frames": [
+        "./assets/exercise-svg/252/frame-0.svg",
+        "./assets/exercise-svg/252/frame-1.svg",
+        "./assets/exercise-svg/252/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 316,
+      "name": "Turkish Get-Up",
+      "sourceId": "0551",
+      "frames": [
+        "./assets/exercise-svg/316/frame-0.svg",
+        "./assets/exercise-svg/316/frame-1.svg",
+        "./assets/exercise-svg/316/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 409,
+      "name": "Cable Pull-Through",
+      "sourceId": "0196",
+      "frames": [
+        "./assets/exercise-svg/409/frame-0.svg",
+        "./assets/exercise-svg/409/frame-1.svg",
+        "./assets/exercise-svg/409/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
     }
   ]
 }
