@@ -45,3 +45,9 @@ Each mapped source animation declares `CC0-1.0`. These drawings are illustrative
 | 154 | 0060 | barbell lying triceps extension skull crusher | CC0-1.0 |
 | 161 | 0129 | bench dip (knees bent) | CC0-1.0 |
 | 162 | 0251 | chest dip | CC0-1.0 |
+
+| 12 | 0289 | dumbbell bench press | CC0-1.0 |
+| 16 | 0577 | lever chest press | CC0-1.0 |
+| 57 | 1330 | dumbbell reverse-grip incline bench one-arm row | CC0-1.0 |
+| 62 | 0861 | cable seated row | CC0-1.0 |
+| 118 | 0602 | lever seated reverse fly | CC0-1.0 |
