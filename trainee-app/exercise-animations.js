@@ -61,7 +61,9 @@ function mount(id,host,exercise){
     img.style.cssText='display:block;width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff';
     media.appendChild(img);
     // Slow the 3-pose loop to a readable, natural pace (~3.2 seconds per cycle).
-    fetch(motionUrl).then(r=>{if(!r.ok)throw new Error('motion-unavailable');return r.text();})
+    const cachedMotion=('caches' in w?caches.match(motionUrl):Promise.resolve(null));
+    cachedMotion.then(cached=>cached||fetch(motionUrl))
+      .then(r=>{if(!r||!r.ok)throw new Error('motion-unavailable');return r.text();})
       .then(svg=>{const paced=svg.replace(/\.72s/g,'3.2s');const blob=new Blob([paced],{type:'image/svg+xml'});const objectUrl=URL.createObjectURL(blob);img.src=objectUrl;})
       .catch(()=>{img.src=motionUrl;});
   };
