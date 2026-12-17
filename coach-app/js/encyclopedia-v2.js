@@ -12,11 +12,11 @@
 if(!window.__CSH_MOTION_PACER__){
   window.__CSH_MOTION_PACER__=true;
   const paceMotionImage=img=>{
-    if(!img||img.dataset.cshPaced||!/(^|\\/)assets\\/motion\\/\\d+\\.svg(?:[?#]|$)/.test(img.getAttribute('src')||''))return;
+    const src=img&&img.getAttribute('src')||''; if(!img||img.dataset.cshPaced||!src.includes('/assets/motion/')||!src.endsWith('.svg'))return;
     img.dataset.cshPaced='loading';
     const source=img.src;
     fetch(source).then(r=>{if(!r.ok)throw new Error('motion-unavailable');return r.text();})
-      .then(svg=>{const blob=new Blob([svg.replace(/\\.72s/g,'3.2s')],{type:'image/svg+xml'});img.src=URL.createObjectURL(blob);img.dataset.cshPaced='yes';})
+      .then(svg=>{const blob=new Blob([svg.replace(/\.72s/g,'3.2s')],{type:'image/svg+xml'});img.src=URL.createObjectURL(blob);img.dataset.cshPaced='yes';})
       .catch(()=>{img.dataset.cshPaced='fallback';});
   };
   const scanMotionImages=root=>{
