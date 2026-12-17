@@ -1,0 +1,552 @@
+{
+  "source": "Flow Exercise Dataset",
+  "sourceUrl": "https://github.com/ozansozuozgit/flow-exercise-dataset",
+  "license": "MIT data/code; CC0-1.0 custom artwork to extent of rights held",
+  "notice": "Illustrative motion only; not professionally verified exercise coaching.",
+  "matches": [
+    {
+      "id": 24,
+      "name": "Push-Up",
+      "sourceId": "0662",
+      "frames": [
+        "./assets/exercise-svg/24/frame-0.svg",
+        "./assets/exercise-svg/24/frame-1.svg",
+        "./assets/exercise-svg/24/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 41,
+      "name": "Chin-Up",
+      "sourceId": "1326",
+      "frames": [
+        "./assets/exercise-svg/41/frame-0.svg",
+        "./assets/exercise-svg/41/frame-1.svg",
+        "./assets/exercise-svg/41/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 53,
+      "name": "Barbell Bent-Over Row",
+      "sourceId": "0027",
+      "frames": [
+        "./assets/exercise-svg/53/frame-0.svg",
+        "./assets/exercise-svg/53/frame-1.svg",
+        "./assets/exercise-svg/53/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 68,
+      "name": "Inverted Row",
+      "sourceId": "0499",
+      "frames": [
+        "./assets/exercise-svg/68/frame-0.svg",
+        "./assets/exercise-svg/68/frame-1.svg",
+        "./assets/exercise-svg/68/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 70,
+      "name": "Barbell Shrug",
+      "sourceId": "0095",
+      "frames": [
+        "./assets/exercise-svg/70/frame-0.svg",
+        "./assets/exercise-svg/70/frame-1.svg",
+        "./assets/exercise-svg/70/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 71,
+      "name": "Dumbbell Shrug",
+      "sourceId": "0406",
+      "frames": [
+        "./assets/exercise-svg/71/frame-0.svg",
+        "./assets/exercise-svg/71/frame-1.svg",
+        "./assets/exercise-svg/71/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 102,
+      "name": "Dumbbell Front Raise",
+      "sourceId": "0310",
+      "frames": [
+        "./assets/exercise-svg/102/frame-0.svg",
+        "./assets/exercise-svg/102/frame-1.svg",
+        "./assets/exercise-svg/102/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 104,
+      "name": "Cable Front Raise",
+      "sourceId": "0162",
+      "frames": [
+        "./assets/exercise-svg/104/frame-0.svg",
+        "./assets/exercise-svg/104/frame-1.svg",
+        "./assets/exercise-svg/104/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 107,
+      "name": "Dumbbell Lateral Raise",
+      "sourceId": "0334",
+      "frames": [
+        "./assets/exercise-svg/107/frame-0.svg",
+        "./assets/exercise-svg/107/frame-1.svg",
+        "./assets/exercise-svg/107/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 110,
+      "name": "Cable Lateral Raise",
+      "sourceId": "0178",
+      "frames": [
+        "./assets/exercise-svg/110/frame-0.svg",
+        "./assets/exercise-svg/110/frame-1.svg",
+        "./assets/exercise-svg/110/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 113,
+      "name": "Barbell Upright Row",
+      "sourceId": "0120",
+      "frames": [
+        "./assets/exercise-svg/113/frame-0.svg",
+        "./assets/exercise-svg/113/frame-1.svg",
+        "./assets/exercise-svg/113/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 159,
+      "name": "Diamond Push-Up",
+      "sourceId": "0283",
+      "frames": [
+        "./assets/exercise-svg/159/frame-0.svg",
+        "./assets/exercise-svg/159/frame-1.svg",
+        "./assets/exercise-svg/159/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 172,
+      "name": "Barbell Wrist Curl",
+      "sourceId": "0126",
+      "frames": [
+        "./assets/exercise-svg/172/frame-0.svg",
+        "./assets/exercise-svg/172/frame-1.svg",
+        "./assets/exercise-svg/172/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 181,
+      "name": "Dumbbell Reverse Wrist Curl",
+      "sourceId": "0385",
+      "frames": [
+        "./assets/exercise-svg/181/frame-0.svg",
+        "./assets/exercise-svg/181/frame-1.svg",
+        "./assets/exercise-svg/181/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 192,
+      "name": "Hanging Leg Raise",
+      "sourceId": "0472",
+      "frames": [
+        "./assets/exercise-svg/192/frame-0.svg",
+        "./assets/exercise-svg/192/frame-1.svg",
+        "./assets/exercise-svg/192/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 196,
+      "name": "Reverse Crunch",
+      "sourceId": "0872",
+      "frames": [
+        "./assets/exercise-svg/196/frame-0.svg",
+        "./assets/exercise-svg/196/frame-1.svg",
+        "./assets/exercise-svg/196/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 199,
+      "name": "Flutter Kicks",
+      "sourceId": "0459",
+      "frames": [
+        "./assets/exercise-svg/199/frame-0.svg",
+        "./assets/exercise-svg/199/frame-1.svg",
+        "./assets/exercise-svg/199/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 202,
+      "name": "Russian Twist",
+      "sourceId": "0687",
+      "frames": [
+        "./assets/exercise-svg/202/frame-0.svg",
+        "./assets/exercise-svg/202/frame-1.svg",
+        "./assets/exercise-svg/202/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 204,
+      "name": "Dumbbell Side Bend",
+      "sourceId": "0407",
+      "frames": [
+        "./assets/exercise-svg/204/frame-0.svg",
+        "./assets/exercise-svg/204/frame-1.svg",
+        "./assets/exercise-svg/204/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 216,
+      "name": "Dead Bug",
+      "sourceId": "0276",
+      "frames": [
+        "./assets/exercise-svg/216/frame-0.svg",
+        "./assets/exercise-svg/216/frame-1.svg",
+        "./assets/exercise-svg/216/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 223,
+      "name": "Barbell Front Squat",
+      "sourceId": "0042",
+      "frames": [
+        "./assets/exercise-svg/223/frame-0.svg",
+        "./assets/exercise-svg/223/frame-1.svg",
+        "./assets/exercise-svg/223/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 238,
+      "name": "Dumbbell Step-Up",
+      "sourceId": "0431",
+      "frames": [
+        "./assets/exercise-svg/238/frame-0.svg",
+        "./assets/exercise-svg/238/frame-1.svg",
+        "./assets/exercise-svg/238/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 250,
+      "name": "Dumbbell Romanian Deadlift",
+      "sourceId": "1459",
+      "frames": [
+        "./assets/exercise-svg/250/frame-0.svg",
+        "./assets/exercise-svg/250/frame-1.svg",
+        "./assets/exercise-svg/250/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 259,
+      "name": "Glute-Ham Raise",
+      "sourceId": "3193",
+      "frames": [
+        "./assets/exercise-svg/259/frame-0.svg",
+        "./assets/exercise-svg/259/frame-1.svg",
+        "./assets/exercise-svg/259/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 267,
+      "name": "Kettlebell Swing",
+      "sourceId": "0549",
+      "frames": [
+        "./assets/exercise-svg/267/frame-0.svg",
+        "./assets/exercise-svg/267/frame-1.svg",
+        "./assets/exercise-svg/267/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 295,
+      "name": "Jump Rope",
+      "sourceId": "2612",
+      "frames": [
+        "./assets/exercise-svg/295/frame-0.svg",
+        "./assets/exercise-svg/295/frame-1.svg",
+        "./assets/exercise-svg/295/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 309,
+      "name": "Power Clean",
+      "sourceId": "0648",
+      "frames": [
+        "./assets/exercise-svg/309/frame-0.svg",
+        "./assets/exercise-svg/309/frame-1.svg",
+        "./assets/exercise-svg/309/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 315,
+      "name": "Burpee",
+      "sourceId": "1160",
+      "frames": [
+        "./assets/exercise-svg/315/frame-0.svg",
+        "./assets/exercise-svg/315/frame-1.svg",
+        "./assets/exercise-svg/315/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 403,
+      "name": "Sissy Squat",
+      "sourceId": "1489",
+      "frames": [
+        "./assets/exercise-svg/403/frame-0.svg",
+        "./assets/exercise-svg/403/frame-1.svg",
+        "./assets/exercise-svg/403/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 411,
+      "name": "Trap Bar Deadlift",
+      "sourceId": "0811",
+      "frames": [
+        "./assets/exercise-svg/411/frame-0.svg",
+        "./assets/exercise-svg/411/frame-1.svg",
+        "./assets/exercise-svg/411/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 429,
+      "name": "Bear Crawl",
+      "sourceId": "3360",
+      "frames": [
+        "./assets/exercise-svg/429/frame-0.svg",
+        "./assets/exercise-svg/429/frame-1.svg",
+        "./assets/exercise-svg/429/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    },
+    {
+      "id": 430,
+      "name": "Inchworm",
+      "sourceId": "1471",
+      "frames": [
+        "./assets/exercise-svg/430/frame-0.svg",
+        "./assets/exercise-svg/430/frame-1.svg",
+        "./assets/exercise-svg/430/frame-2.svg"
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "frameDurationMs": 180
+    }
+  ]
+}
