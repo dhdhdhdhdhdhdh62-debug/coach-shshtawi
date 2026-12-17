@@ -26,3 +26,7 @@ The source dataset's provenance and license notices should be retained when redi
 | 314 | 3305 | barbell thruster |
 
 Each mapped source animation declares `CC0-1.0`. These drawings are illustrative references; the app's written setup, execution, and safety notes remain authoritative for each exercise.
+
+| 111 | 0584 | lever lateral raise | CC0-1.0 |
+| 136 | 0297 | dumbbell concentration curl | CC0-1.0 |
+| 292 | 1391 | sled calf press on leg press | CC0-1.0 |
