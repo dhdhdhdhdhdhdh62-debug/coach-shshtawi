@@ -58,3 +58,4 @@ Each mapped source animation declares `CC0-1.0`. These drawings are illustrative
 | 117 | 0359 | dumbbell one-arm reverse fly with support | CC0-1.0 |
 | 188 | 1452 | lever seated crunch | CC0-1.0 |
 | 236 | 0381 | dumbbell rear lunge | CC0-1.0 |
+| 417 | 1775 | side plank hip adduction | CC0-1.0 |
