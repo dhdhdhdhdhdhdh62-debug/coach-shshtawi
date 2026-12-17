@@ -39,3 +39,9 @@ Each mapped source animation declares `CC0-1.0`. These drawings are illustrative
 | 222 | 0043 | barbell full squat | CC0-1.0 |
 | 252 | 1757 | dumbbell single leg deadlift | CC0-1.0 |
 | 275 | 0598 | lever seated hip adduction | CC0-1.0 |
+
+| 36 | 0251 | chest dip | CC0-1.0 |
+| 37 | 1451 | lever seated dip | CC0-1.0 |
+| 154 | 0060 | barbell lying triceps extension skull crusher | CC0-1.0 |
+| 161 | 0129 | bench dip (knees bent) | CC0-1.0 |
+| 162 | 0251 | chest dip | CC0-1.0 |
