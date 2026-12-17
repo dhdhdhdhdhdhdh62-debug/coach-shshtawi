@@ -51,3 +51,4 @@ Each mapped source animation declares `CC0-1.0`. These drawings are illustrative
 | 57 | 1330 | dumbbell reverse-grip incline bench one-arm row | CC0-1.0 |
 | 62 | 0861 | cable seated row | CC0-1.0 |
 | 118 | 0602 | lever seated reverse fly | CC0-1.0 |
+| 320 | 0577 | lever chest press | CC0-1.0 |
