@@ -109,8 +109,9 @@ function loadMap(p){
   const cal=DN.map((n,k)=>{const i=at.indexOf(k),c=i<0?null:lv(daySets[i]);return '<div style="border:2px solid '+(c?c[1]:'#8886')+';border-radius:8px;padding:6px 0;text-align:center;font-size:10.5px"><b>'+n+'</b><br>'+(c?daySets[i]+' ج<br>'+c[0]:'راحة')+'</div>'}).join('');
   const bars=GROUPS.map(([g])=>{const v=tot[g]||0,c=v<lo?['#3b82c4','قليل']:v>hi?['#e0801e','عالي']:['#2e9d63','مناسب'];
     return '<div style="display:grid;grid-template-columns:64px 1fr 120px;gap:6px;align-items:center;font-size:12px;margin:3px 0"><b>'+g+'</b><div style="background:#8883;border-radius:4px;height:9px"><div style="width:'+Math.min(100,v/26*100)+'%;height:9px;border-radius:4px;background:'+c[0]+'"></div></div><span>'+v+' ج • '+((freq[g]||{}).size||0)+'× • '+c[1]+'</span></div>'}).join('');
+  loadMap.last={tot,freq,daySets,lo,hi};
   return '<h4 style="margin:10px 0 6px">🗺️ خريطة الحمل والراحة</h4><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px">'+cal+'</div><div style="margin-top:8px">'+bars+'</div>'
-   +'<details style="font-size:12px;margin-top:6px"><summary>محسوبة إزاي؟</summary>العضلة الأساسية في التمرين بتاخد الجولة كاملة، والمساعدة نص جولة. المدى الأسبوعي لمستوى '+p.level+': '+lo+'–'+hi+' جولة للعضلة (دليل تقريبي، مش قاعدة ثابتة). «×» عدد الأيام اللي العضلة فيها أساسية. حمل اليوم: لحد ١٦ جولة خفيف، ١٧–٢٢ متوسط، ٢٣+ عالي. توزيع أيام الراحة مقترح.</details>';
+   +'<details style="font-size:12px;margin-top:6px"><summary>محسوبة إزاي؟</summary>العضلة الأساسية في التمرين بتاخد الجولة كاملة، والمساعدة نص جولة. المدى الأسبوعي لمستوى '+p.level+': '+lo+'–'+hi+' جولة للعضلة (دليل تقريبي، مش قاعدة ثابتة). «×» عدد الأيام اللي العضلة فيها أساسية. حمل اليوم: لحد ١٦ جولة خفيف، ١٧–٢٢ متوسط، ٢٣+ عالي. توزيع أيام الراحة مقترح.</details><button type="button" class="btn" id="cshBal" style="width:100%;margin-top:8px">⚖️ وازن البرنامج</button><div id="cshBalOut"></div>';
 }
 function build(p){
   const items=[];
@@ -141,6 +142,47 @@ function openInBuilder(p){
     say('اتفتح «'+p.name+'» في المصمم — عدّل زي ما تحب وبعدين احفظه');
   }catch(e){console.error(e);say('حصلت مشكلة في فتح البرنامج — جرّب «حفظ مباشرة»')}
 }
+function liveMap(){
+  const t=$('programItems');if(!t||typeof currentItems==='undefined')return;
+  let box=$('cshLiveMap');if(!box){box=document.createElement('div');box.id='cshLiveMap';box.className='panel';box.style.margin='12px 0';t.insertAdjacentElement('afterend',box)}
+  const lv=($('programLevel')||{}).value||'',level=Object.keys(RANGE).find(k=>lv.includes(k))||'متوسط';
+  const sig=level+JSON.stringify(currentItems.map(x=>[x.id,x.sets,x.day]));
+  if(box.dataset.sig===sig)return;box.dataset.sig=sig;
+  const days={};currentItems.forEach(x=>(days[Number(x.day)||0]=days[Number(x.day)||0]||[]).push({id:Number(x.id),sets:parseInt(x.sets)||0}));
+  const list=Object.keys(days).sort((a,b)=>a-b).slice(0,7).map(k=>({list:days[k]}));
+  window.__cshDayKeys=Object.keys(days).sort((a,b)=>a-b).slice(0,7).map(Number);cycUI();box.style.display=list.length?'':'none';box.innerHTML=list.length?loadMap({level,days:list}):'';
+}
+
+/* ===== وازن البرنامج ===== */
+function balPlan(){
+  const L=loadMap.last;if(!L||typeof currentItems==='undefined')return [];
+  const have=new Set(currentItems.map(x=>Number(x.id))),bad=/Deadlift|Clean|Swing|Snatch|Nordic|Jump|Glute-Ham|Jerk|Muscle-Up/i,rank=e=>/Machines/.test(e.equipment)?0:/Free/.test(e.equipment)?1:2;
+  const used=L.daySets.slice(),keys=window.__cshDayKeys||[],out=[];
+  GROUPS.forEach(([g])=>{const v=L.tot[g]||0;if(v>=L.lo)return;
+    const c=EXERCISES.filter(e=>grp(String(e.primary||''))===g&&!have.has(Number(e.id))&&!bad.test(e.en)).sort((a,b)=>rank(a)-rank(b))[0];if(!c||!used.length)return;
+    const sets=Math.min(4,Math.max(2,Math.ceil((L.lo-v)/1.5))),di=used.indexOf(Math.min(...used));used[di]+=sets;have.add(Number(c.id));
+    out.push({g,id:Number(c.id),name:c.en,sets,day:keys[di],need:Math.round((L.lo-v)*2)/2})});
+  return out}
+function balAdd(it){const d0=PB.day;try{PB.day=it.day;PB.add(it.id,{sets:it.sets})}finally{PB.day=d0}if(PB.render)PB.render()}
+document.addEventListener('click',e=>{const t=e.target;
+  if(t.id==='cshBal'){const plan=window.__cshBalPlan=balPlan(),o=$('cshBalOut');
+    o.innerHTML=plan.length?'<div style="margin-top:8px;font-size:13px">'+plan.map((p,i)=>'<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:5px 0"><span><b>'+p.g+'</b> ناقصة ~'+p.need+' جولة ← '+p.name+' × '+p.sets+' في «'+((PB.days[p.day]||{}).name||'اليوم')+'»</span><button type="button" class="btn" data-bal="'+i+'">أضف</button></div>').join('')+'<button type="button" class="btn primary" data-bal="all" style="width:100%;margin-top:6px">أضف الكل</button></div>':'<div style="margin-top:8px;font-size:13px">✅ كل العضلات جوه المدى — مفيش حاجة ناقصة.</div>';return}
+  if(t.dataset&&t.dataset.bal!==undefined){const pl=window.__cshBalPlan||[];(t.dataset.bal==='all'?pl:[pl[Number(t.dataset.bal)]]).forEach(p=>p&&balAdd(p));$('cshBalOut').innerHTML='<div style="margin-top:8px;font-size:13px">✓ اتضاف. راجع الجولات والحمل.</div>'}
+});
+/* ===== دورة التدريب والديلود ===== */
+function cycUI(){const m=$('cshLiveMap');if(!m||$('cshCycle'))return;
+  const c=document.createElement('div');c.id='cshCycle';c.className='panel';c.style.margin='12px 0';
+  c.innerHTML='<b>📆 دورة التدريب (ديلود تلقائي)</b><div style="display:flex;gap:8px;align-items:center;margin:8px 0"><label for="cshCycWeeks">مدة الدورة</label><select id="cshCycWeeks"><option value="0">بدون دورة</option>'+[4,5,6,7,8].map(n=>'<option value="'+n+'">'+n+' أسابيع</option>').join('')+'</select></div><div id="cshCycPills" style="display:flex;flex-wrap:wrap;gap:4px"></div><small class="muted">آخر أسبوع في الدورة تخفيف: الجولات 60٪ والأوزان أخف ~10٪. العدّ بيبدأ من أول أسبوع (سبت) بعد الحفظ، والمتدرب بيشوف رقم الأسبوع وهدف الـRIR.</small>';
+  m.insertAdjacentElement('afterend',c);$('cshCycWeeks').onchange=cycPills}
+function cycPills(){const s=$('cshCycWeeks'),b=$('cshCycPills');if(!s||!b)return;const n=Number(s.value)||0;
+  b.innerHTML=n?Array.from({length:n},(_,i)=>{const w=i+1,dl=w===n,rir=Math.max(1,3-Math.floor((w-1)*2/Math.max(1,n-2)));return '<span style="padding:4px 8px;border-radius:999px;border:1px solid '+(dl?'#2e9d63':'#b8862f')+';font-size:12px">'+(dl?'🌿 أ'+w+' ديلود':'أ'+w+' • RIR '+rir)+'</span>'}).join(''):''}
+const PK='coachShshtawyPrograms',satISO=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+1)%7);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const _sp=window.saveProgram;
+if(typeof _sp==='function')window.saveProgram=function(){const r=_sp.apply(this,arguments);try{const n=Number(($('cshCycWeeks')||{}).value)||0,all=JSON.parse(localStorage.getItem(PK)||'[]'),p=all.find(x=>String(x.id)===String(editingProgramId));
+  if(p){if(!n)delete p.cycle;else if(!(p.cycle&&p.cycle.weeks===n&&p.cycle.start))p.cycle={weeks:n,start:satISO()};localStorage.setItem(PK,JSON.stringify(all))}}catch(e){}return r};
+const _lp=window.loadProgram;
+if(typeof _lp==='function')window.loadProgram=function(id){const r=_lp.apply(this,arguments);try{const p=JSON.parse(localStorage.getItem(PK)||'[]').find(x=>String(x.id)===String(id));liveMap();const s=$('cshCycWeeks');if(s){s.value=String(p&&p.cycle?p.cycle.weeks:0);cycPills()}}catch(e){}return r};
+setInterval(liveMap,1000);
 function mount(){
   const host=document.querySelector('#page-builder .builder');
   if(!host||$('readyProgs'))return;

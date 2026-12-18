@@ -21,6 +21,30 @@ const sel=(k,list,f)=>'<select data-k="'+k+'" style="flex:1;min-width:0">'+opts(
 const row=h=>'<div style="display:flex;gap:8px;margin-bottom:8px">'+h+'</div>';
 const diff=(a,b)=>{const d=Math.round((b-a)*10)/10;return d>0?'<b style="color:#3ecf8e">▲ '+d+'</b>':d<0?'<b style="color:#ff6b6b">▼ '+(-d)+'</b>':'<b>= ثابت</b>'};
 
+
+const iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+const satOf=d=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()-(x.getDay()+1)%7);return iso(x)};
+const endOf=ws=>{const x=new Date(ws+'T12:00:00');x.setDate(x.getDate()+6);return iso(x)};
+const wts=l=>l.perSet&&l.perSet.length?l.perSet.map(q=>Number(q.weight)||0):[Number(l.weight)||0];
+function weekStats(logs,ws){const e=endOf(ws),W=logs.filter(l=>l.date>=ws&&l.date<=e),mus={},ex={};let sets=0,vol=0;
+ W.forEach(l=>{const n=l.perSet&&l.perSet.length?l.perSet.length:(Number(l.sets)||0);sets+=n;vol+=Number(l.volume)||0;const m=String(l.primary||l.section||'أخرى').split(' / ')[0].split('/')[0].trim();mus[m]=(mus[m]||0)+n;const t=Math.max(0,...wts(l)),o=ex[l.exercise]||(ex[l.exercise]={n:l.exercise,id:l.exerciseId,top:0});if(t>o.top)o.top=t});
+ const rows=Object.values(ex).map(o=>{const prior=Math.max(0,...logs.filter(l=>l.date<ws&&(l.exerciseId&&o.id?l.exerciseId===o.id:l.exercise===o.n)).flatMap(wts));return {...o,prior,pr:prior>0&&o.top>prior}});
+ return {days:new Set(W.map(l=>l.date)).size,sets,vol:Math.round(vol),top:Object.entries(mus).sort((a,b)=>b[1]-a[1])[0],rows,heavy:rows.slice().sort((a,b)=>b.top-a.top)[0]}}
+function weekSum(){
+ const logs=get('csh_logs_v1').filter(l=>l.clientId===S.c&&l.exercise&&/^\d{4}-\d\d-\d\d$/.test(l.date));
+ if(!logs.length)return '';
+ const weeks=[...new Set(logs.map(l=>satOf(l.date)))].sort().reverse().slice(0,8);
+ if(!weeks.includes(S.ws))S.ws=weeks[0];
+ const a=weekStats(logs,S.ws),pv=weeks[weeks.indexOf(S.ws)+1],b=pv?weekStats(logs,pv):null,prs=a.rows.filter(r=>r.pr);
+ const cmp=b&&b.vol?(a.vol>=b.vol?'▲ ':'▼ ')+Math.abs(Math.round((a.vol-b.vol)/b.vol*100))+'٪ في الحجم عن الأسبوع اللي قبله':'';
+ const c=get('csh_clients_v1').find(x=>x.id===S.c)||{};
+ S.wmsg='ملخص أسبوعك يا '+(c.name||'بطل')+' 💪\n✅ '+a.days+' أيام تمرين • '+a.sets+' جولة\n'+(a.heavy&&a.heavy.top?'🏆 أعلى وزن: '+a.heavy.top+' كجم — '+a.heavy.n+'\n':'')+(prs.length?'⭐ أرقام قياسية: '+prs.map(r=>r.n+' '+r.top+' كجم (كان '+r.prior+')').join('، ')+'\n':'')+(a.top?'🔥 أكتر عضلة اشتغلت: '+a.top[0]+' ('+a.top[1]+' جولة)\n':'')+(cmp?cmp+'\n':'')+'كمّل كده! \n— الكابتن ششتاوي';
+ const stat=(t,v)=>'<div style="flex:1;min-width:90px;text-align:center;padding:8px;border-radius:10px;background:#8881"><b style="font-size:18px">'+v+'</b><br><small>'+t+'</small></div>';
+ return panel('ملخص الأسبوع','<select data-ws="1" style="width:100%;margin-bottom:8px">'+weeks.map(w=>'<option value="'+w+'"'+(w===S.ws?' selected':'')+'>'+w+' ← '+endOf(w)+'</option>').join('')+'</select>'
+  +'<div style="display:flex;gap:6px;flex-wrap:wrap">'+stat('أيام تمرين',a.days)+stat('جولات',a.sets)+stat('حجم كجم',a.vol)+'</div>'
+  +'<p>🔥 أكتر عضلة: <b>'+E(a.top?a.top[0]+' ('+a.top[1]+' جولة)':'—')+'</b> — حسب عدد الجولات<br>🏆 أعلى وزن: <b>'+E(a.heavy&&a.heavy.top?a.heavy.top+' كجم — '+a.heavy.n:'—')+'</b>'+(cmp?'<br>'+cmp:'')+'</p>'
+  +(prs.length?'<p>⭐ أرقام قياسية: '+E(prs.map(r=>r.n+' '+r.top+' كجم (كان '+r.prior+')').join(' • '))+'</p>':'')
+  +'<button type="button" class="btn primary" data-wsend="1" style="width:100%">📲 ابعته واتساب</button>')}
 function weights(){
  const logs=get('csh_logs_v1').filter(l=>l.clientId===S.c&&l.exercise&&/^\d{4}-\d\d-\d\d$/.test(l.date)).sort((a,b)=>a.date.localeCompare(b.date));
  if(!logs.length)return panel('الأوزان','<div class="empty">لسه مفيش أوزان متسجلة للمتدرب ده.</div>');
@@ -115,13 +139,18 @@ function render(){
  const cl=get('csh_clients_v1');
  if(!cl.some(c=>c.id===S.c))S.c=cl.length?cl[0].id:'';
  $('tpClient').innerHTML=cl.map(c=>'<option value="'+E(c.id)+'"'+(c.id===S.c?' selected':'')+'>'+E(c.name)+'</option>').join('');
- $('tpBody').innerHTML=S.c?panel('كل المتدربين',overview())+trialPanel()+weights()+photos()+body()+panel('الحمل والاقتراحات','<p class="muted">المخطط مقابل المنفذ، قفزة الحجم، الراحة، اقتراحات النظام، وتقرير الصورة.</p><button class="btn" id="tpLoad">افتحهم للمتدرب ده</button>'):'<div class="empty">ضيف متدرب الأول.</div>';
- trialState();
+ $('tpBody').innerHTML=S.c?panel('كل المتدربين',overview())+trialPanel()+weekSum()+weights()+photos()+body()+panel('الحمل والاقتراحات','<p class="muted">المخطط مقابل المنفذ، قفزة الحجم، الراحة، اقتراحات النظام، وتقرير الصورة.</p><button class="btn" id="tpLoad">افتحهم للمتدرب ده</button>'):'<div class="empty">ضيف متدرب الأول.</div>';
+ trialState();syncNow();
 }
+const lastPull={};
+function syncNow(){const c=S.c;if(!c||!window.cshPullClient||Date.now()-(lastPull[c]||0)<30000)return;lastPull[c]=Date.now();
+ Promise.resolve(window.cshPullClient(c)).then(n=>{if(n>0&&S.c===c&&!sec.classList.contains('hidden'))render()}).catch(()=>{})}
 sec.addEventListener('change',e=>{const t=e.target;
  if(t.id==='tpClient'){Object.assign(S,{c:t.value,w:0,a:0,b:0,p:null,q:null});render()}
+ else if(t.dataset.ws!==undefined){S.ws=t.value;render()}
  else if(t.dataset.k){S[t.dataset.k]=Number(t.value);render()}});
 sec.addEventListener('click',e=>{
+ if(e.target.dataset.wsend){let pm={};try{pm=JSON.parse(localStorage.getItem('csh_phones_v1')||'{}')||{}}catch(x){}const c=get('csh_clients_v1').find(x=>x.id===S.c)||{},p=String(c.phone||pm[S.c]||'').replace(/[^\d]/g,'');if(!p){alert('مفيش رقم واتساب — ضيفه من تعديل ملف المتدرب');return}window.open('https://wa.me/'+p+'?text='+encodeURIComponent(S.wmsg||''),'_blank','noopener');return}
  const tr=e.target.dataset.trial;if(tr){setTrial(tr==='start');return}
  const g=e.target.closest('[data-go]');if(g){Object.assign(S,{c:g.dataset.go,w:0,a:0,b:0,p:null,q:null});render();return}
  if(e.target.id==='tpCard'){card().catch(()=>alert('تعذر عمل الكارت'));return}
