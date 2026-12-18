@@ -60,6 +60,58 @@ const READY={
 ]};
 window.CSH_READY_PROGRAMS=READY;
 function uid(){return 'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+/* برامج إضافية: كل يوم "id.sets.تكرارات.راحة" */
+const X=(level,name,goal,note,days)=>READY[level].push(P(name,level,goal,note,days.map((d,i)=>D('يوم '+(i+1),d[0],d[1].split(' ').map(t=>{const [id,n,r,rs]=t.split('.');return R(+id,+n,r.replace('-','–'),rs+' ث')})))));
+X('مبتدئ','فل بادي يومين — مبتدئ','عام','يومين بينهم يومين راحة على الأقل. RIR ٣.',[
+['فل بادي A','228.3.10-12.90 15.3.10-12.90 46.3.10-12.90 254.3.10-12.75 107.2.12-15.60 184.2.12-15.45'],
+['فل بادي B','225.3.10-12.90 12.3.10-12.90 61.3.10-12.90 264.3.12-15.60 96.2.10-12.75 216.3.10-12.45']]);
+X('مبتدئ','أجهزة ٣ أيام — مبتدئ','عام','للي لسه بيتعود على الجيم. يوم راحة بين كل يومين. RIR ٣.',[
+['فل بادي أجهزة','228.3.12-15.75 15.3.12-15.75 46.3.10-12.75 253.3.12-15.60 165.2.12-15.60'],
+['فل بادي دمبل','225.3.10-12.75 2.3.10-12.75 57.3.10-12.75 250.3.10-12.75 107.2.12-15.60 133.2.10-12.60'],
+['فل بادي مختلط','228.3.12-15.75 96.3.10-12.75 61.3.10-12.75 262.3.12-15.60 288.3.12-15.45 214.3.30-45.45']]);
+X('متوسط','قوة + تضخم ٤ أيام — متوسط','تضخم','يومين أوزان تقيلة ويومين حجم. RIR ٢.',[
+['علوي قوة','11.4.5-6.150 53.4.5-6.150 91.3.6-8.120 40.3.6-8.120 156.2.8-10.90 130.2.8-10.90'],
+['سفلي قوة','222.4.5-6.180 248.3.6-8.150 228.3.8-10.120 253.3.8-10.90 288.4.8-10.60'],
+['علوي حجم','2.4.10-12.90 61.4.10-12.90 107.4.12-15.60 17.3.12-15.60 125.3.10-12.60 151.3.10-12.60'],
+['سفلي حجم','225.3.12-15.90 261.4.10-12.90 254.4.12-15.60 296.4.15-20.45 187.3.12-15.45']]);
+X('متوسط','تركيز أرداف ورجل ٤ أيام — متوسط','تضخم','يومين سفلي ويومين علوي بالتبادل. RIR ٢.',[
+['أرداف وخلفية','261.4.8-10.120 248.4.8-10.120 254.3.12-15.60 264.3.12-15.60 296.3.15-20.45'],
+['علوي','12.3.8-10.90 46.3.10-12.90 92.3.8-10.90 61.3.10-12.75 107.3.12-15.60'],
+['رجل وأمامية','222.4.8-10.150 228.3.12-15.90 262.3.10-12.90 253.3.10-12.60 288.3.12-15.45'],
+['علوي','2.3.10-12.90 57.3.10-12.75 96.3.10-12.75 121.3.15-20.45 132.2.10-12.60 151.2.10-12.60']]);
+X('متقدم','Power + Hypertrophy ٥ أيام — متقدم','تضخم','يومين قوة وبعدهم راحة و٣ أيام حجم. RIR ١-٢، وديلود كل ٦ أسابيع.',[
+['علوي قوة','11.5.3-5.180 53.5.3-5.180 91.4.5-6.150 40.4.6-8.120 156.3.6-8.90'],
+['سفلي قوة','222.5.3-5.180 82.3.3-5.180 228.3.8-10.120 253.3.8-10.90 288.4.6-10.60'],
+['ظهر وكتف','46.4.10-12.75 61.4.10-12.75 57.3.10-12.75 92.3.10-12.75 107.4.12-15.45 118.3.15-20.45'],
+['رجل','225.4.12-15.90 250.4.10-12.90 254.4.12-15.60 261.3.10-12.90 296.4.15-20.45'],
+['صدر وذراع','2.4.10-12.90 5.3.12-15.60 18.3.12-15.60 132.3.10-12.60 125.3.10-12.60 151.3.10-12.60 149.3.12-15.60']]);
+X('متقدم','Arnold Split ٦ أيام — متقدم','تضخم','صدر وظهر، كتف وذراع، رجل — مرتين، والسابع راحة. RIR ١-٢.',[
+['صدر وظهر','11.4.6-8.120 40.4.6-10.120 2.3.10-12.90 53.3.8-10.90'],
+['كتف وذراع','91.4.6-8.120 107.4.12-15.45 130.3.8-10.75 156.3.8-10.90'],
+['رجل','222.4.6-8.180 248.3.8-10.150 253.3.10-12.75 288.4.10-12.45'],
+['صدر وظهر','12.3.8-12.90 46.3.10-12.90 17.3.12-15.60 61.3.10-12.75'],
+['كتف وذراع','92.3.10-12.90 110.3.12-15.45 118.3.15-20.45 125.3.10-12.60 151.3.10-12.60'],
+['رجل','228.4.10-15.90 261.4.8-12.90 254.3.12-15.60 296.4.15-20.45 187.3.12-15.45']]);
+
+/* ===== خريطة الحمل والراحة ===== */
+const GROUPS=[['الصدر',/الصدر/],['الظهر',/الجناحين|الظهر|الترابيز/],['الكتف',/الكتف/],['الباي',/الباي/],['التراي',/التراي/],['الأمامية',/الأمامي|الرباعية/],['الخلفية',/الخلفي/],['الأرداف',/الأرداف|الجلوتس/],['السمانة',/السمانة/],['البطن',/البطن|الكور/]];
+const grp=m=>{m=m.split(' / ')[0];if(/الفخذ الأمامي/.test(m))return 'الأمامية';if(/الفخذ الخلفي/.test(m))return 'الخلفية';const g=GROUPS.find(x=>x[1].test(m));return g&&g[0]};
+const RANGE={'مبتدئ':[8,14],'متوسط':[10,18],'متقدم':[12,22]};
+const WEEK={2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,3,4,5],6:[0,1,2,3,4,5]};
+const DN=['سبت','أحد','اتنين','تلات','أربع','خميس','جمعة'];
+function loadMap(p){
+  const lib=new Map(EXERCISES.map(e=>[+e.id,e])),tot={},freq={},at=WEEK[p.days.length]||[...p.days.keys()];
+  const daySets=p.days.map((d,i)=>d.list.reduce((n,x)=>{const e=lib.get(x.id);if(e){
+    const add=(m,w)=>{const g=grp(m);if(g){tot[g]=(tot[g]||0)+x.sets*w;if(w===1)(freq[g]=freq[g]||new Set()).add(i)}};
+    add(e.primary,1);String(e.secondary||'').split(' + ').forEach(m=>add(m,.5))}return n+x.sets},0));
+  const lv=n=>n<=16?['خفيف','#2e9d63']:n<=22?['متوسط','#d99a1e']:['عالي','#d0533f'];
+  const [lo,hi]=RANGE[p.level]||RANGE['متوسط'];
+  const cal=DN.map((n,k)=>{const i=at.indexOf(k),c=i<0?null:lv(daySets[i]);return '<div style="border:2px solid '+(c?c[1]:'#8886')+';border-radius:8px;padding:6px 0;text-align:center;font-size:10.5px"><b>'+n+'</b><br>'+(c?daySets[i]+' ج<br>'+c[0]:'راحة')+'</div>'}).join('');
+  const bars=GROUPS.map(([g])=>{const v=tot[g]||0,c=v<lo?['#3b82c4','قليل']:v>hi?['#e0801e','عالي']:['#2e9d63','مناسب'];
+    return '<div style="display:grid;grid-template-columns:64px 1fr 120px;gap:6px;align-items:center;font-size:12px;margin:3px 0"><b>'+g+'</b><div style="background:#8883;border-radius:4px;height:9px"><div style="width:'+Math.min(100,v/26*100)+'%;height:9px;border-radius:4px;background:'+c[0]+'"></div></div><span>'+v+' ج • '+((freq[g]||{}).size||0)+'× • '+c[1]+'</span></div>'}).join('');
+  return '<h4 style="margin:10px 0 6px">🗺️ خريطة الحمل والراحة</h4><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px">'+cal+'</div><div style="margin-top:8px">'+bars+'</div>'
+   +'<details style="font-size:12px;margin-top:6px"><summary>محسوبة إزاي؟</summary>العضلة الأساسية في التمرين بتاخد الجولة كاملة، والمساعدة نص جولة. المدى الأسبوعي لمستوى '+p.level+': '+lo+'–'+hi+' جولة للعضلة (دليل تقريبي، مش قاعدة ثابتة). «×» عدد الأيام اللي العضلة فيها أساسية. حمل اليوم: لحد ١٦ جولة خفيف، ١٧–٢٢ متوسط، ٢٣+ عالي. توزيع أيام الراحة مقترح.</details>';
+}
 function build(p){
   const items=[];
   p.days.forEach((d,di)=>d.list.forEach(x=>items.push({uid:uid(),id:x.id,day:di,sets:x.sets,reps:x.reps,rest:x.rest,load:'حسب القدرة',tempo:'',notes:''})));
@@ -95,12 +147,12 @@ function mount(){
   const box=document.createElement('div');box.id='readyProgs';box.className='panel';box.style.cssText='margin-bottom:14px';
   box.innerHTML='<h3>📦 برامج جاهزة</h3><div class="muted" style="font-size:12.5px;margin-bottom:8px">اختار المستوى وبعدين البرنامج. «فتح في المصمم» بيحمّله وتقدر تعدّل عليه، و«حفظ مباشرة» بيحطه في البرامج المحفوظة.</div>'
    +'<div class="controls" style="grid-template-columns:1fr 1fr"><div class="field"><label>المستوى</label><select id="rpLevel"><option>مبتدئ</option><option>متوسط</option><option>متقدم</option></select></div><div class="field"><label>البرنامج</label><select id="rpProg"></select></div></div>'
-   +'<p class="muted" id="rpInfo" style="font-size:12.5px;margin:8px 0"></p><div class="actions"><button type="button" class="btn primary" id="rpOpen">فتح في المصمم</button><button type="button" class="btn" id="rpSave">حفظ مباشرة</button></div>';
+   +'<p class="muted" id="rpInfo" style="font-size:12.5px;margin:8px 0"></p><div id="rpMap"></div><div class="actions"><button type="button" class="btn primary" id="rpOpen">فتح في المصمم</button><button type="button" class="btn" id="rpSave">حفظ مباشرة</button></div>';
   host.insertAdjacentElement('beforebegin',box);
   const lv=$('rpLevel'),pg=$('rpProg'),info=$('rpInfo');
   const cur=()=>READY[lv.value][Number(pg.value)||0];
   const fill=()=>{pg.innerHTML=READY[lv.value].map((p,i)=>'<option value="'+i+'">'+p.name+'</option>').join('');show()};
-  const show=()=>{const p=cur();if(!p)return;info.textContent=p.days.length+' أيام • '+p.days.reduce((n,d)=>n+d.list.length,0)+' تمرين — '+p.note};
+  const show=()=>{const p=cur();if(!p)return;box.querySelector('#rpMap').innerHTML=loadMap(p);info.textContent=p.days.length+' أيام • '+p.days.reduce((n,d)=>n+d.list.length,0)+' تمرين — '+p.note};
   lv.onchange=fill;pg.onchange=show;fill();
   $('rpOpen').onclick=()=>{const p=cur(),m=missing(p);if(m.length)say('تمارين مش في المكتبة: '+m.join(', '));openInBuilder(p)};
   $('rpSave').onclick=()=>{const p=cur(),m=missing(p);if(m.length)say('تمارين مش في المكتبة: '+m.join(', '));saveDirect(p)};
