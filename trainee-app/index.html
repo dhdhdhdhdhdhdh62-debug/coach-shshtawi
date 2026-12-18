@@ -708,7 +708,7 @@ addEventListener('offline',()=>{netCached=true;$('sync').textContent='غير م�
  addEventListener('online',()=>{$('sync').textContent='رجع النت — جاري المزامنة…';$('sync').className='status pend';sweepExpiredChatMessages()});
  window.__savePhoto=(o)=>addDoc(collection(db,'trainees',tid,'photos'),{...o,createdAt:Date.now()}).catch(e=>{console.error(e);toast('تعذر رفع الصورة — حاول تاني')});
   window.__reply=(o)=>addDoc(collection(db,'trainees',tid,'replies'),{...o,createdAt:Date.now()}).catch(e=>{console.error(e);toast('تعذر إرسال الرد — حاول تاني')});
-   window.__save=(data,onFail)=>{const ref=doc(collection(db,'trainees',tid,'logs'));setDoc(ref,{...data,createdAt:Date.now()}).catch(e=>{console.error(e);try{localStorage.setItem('csh_lasterr',JSON.stringify({c:(e&&e.code)||String(e&&e.message||e).slice(0,60),k:data&&data.kind,t:Date.now()}))}catch(x){}toast('تعذر الحفظ — حاول تاني'+(e&&e.code?' ['+e.code+']':''));if(onFail){try{onFail(e)}catch(x){}}});return Promise.resolve(ref)};
+   window.__save=(data,onFail)=>{const ref=doc(collection(db,'trainees',tid,'logs'));setDoc(ref,{...data,createdAt:Date.now()}).catch(e=>{console.error(e);try{localStorage.setItem('csh_lasterr',JSON.stringify({c:(e&&e.code)||String(e&&e.message||e).slice(0,60),k:data&&data.kind,t:Date.now()}))}catch(x){}if(!(data&&data.kind==='dayclose'))toast('تعذر الحفظ — حاول تاني'+(e&&e.code?' ['+e.code+']':''));if(onFail){try{onFail(e)}catch(x){}}});return Promise.resolve(ref)};
    window.__upd=(lid,data)=>updateDoc(doc(db,'trainees',tid,'logs',lid),data).catch(e=>{console.error(e);toast('تعذر التعديل — ممكن وقت التعديل خلص')});
 }
 
@@ -933,8 +933,11 @@ const dayItems=d=>((T&&T.program&&T.program.items)||[]).filter(it=>(Number(it.da
 function weekLogs(d,id,ws){const to=wkTo(ws);return LOGS.filter(l=>l.kind==='workout'&&l.date>=ws&&l.date<=to&&String(l.exerciseId)===String(id)&&(l.pday==null||Number(l.pday)===d))}
 const closeK=()=>'csh_wkclose_'+tid;
 function closeAll(){try{return JSON.parse(localStorage.getItem(closeK())||'{}')||{}}catch(e){return {}}}
-function marked(d,ws){const ids=(closeAll()[ws]||{})[d],its=dayItems(d);return !!ids&&its.filter(it=>ids.includes(String(it.id))).length*2>=its.length&&its.length>0}
-function markClosed(d){const a=closeAll(),ws=wkFrom();(a[ws]=a[ws]||{})[d]=dayItems(d).map(it=>String(it.id));Object.keys(a).sort().slice(0,-4).forEach(k=>delete a[k]);try{localStorage.setItem(closeK(),JSON.stringify(a))}catch(e){}}
+function cloudIds(d,ws){let ids=null;LOGS.forEach(l=>{if(l.kind==='dayclose'&&!l.skip&&l.ws===ws&&Number(l.day)===d&&l.on!==false&&Array.isArray(l.ids))ids=l.ids});return ids}
+function cloudSkip(d,ws){let on=null,t=-1;LOGS.forEach(l=>{if(l.kind==='dayclose'&&l.skip&&l.ws===ws&&Number(l.day)===d&&(Number(l.createdAt)||0)>=t){t=Number(l.createdAt)||0;on=l.on!==false}});return on}
+function cloudMark(o){try{if(window.__save)window.__save({kind:'dayclose',date:today(),...o},()=>{})}catch(e){}}
+function marked(d,ws){const its=dayItems(d);if(!its.length)return false;return [(closeAll()[ws]||{})[d],cloudIds(d,ws)].some(ids=>ids&&its.filter(it=>ids.includes(String(it.id))).length*2>=its.length)}
+function markClosed(d){const a=closeAll(),ws=wkFrom();(a[ws]=a[ws]||{})[d]=dayItems(d).map(it=>String(it.id));Object.keys(a).sort().slice(0,-4).forEach(k=>delete a[k]);try{localStorage.setItem(closeK(),JSON.stringify(a))}catch(e){}if(cloudIds(d,ws)===null)cloudMark({ws,day:d,ids:a[ws][d],on:true})}
 /* مقفول: المتدرب قفله، أو كل تمارينه متسجلة (بكل جولاتها، أو من يوم فات) — فبيتقفل على أي موبايل */
 function dayClosed(d,ws=wkFrom()){
  if(marked(d,ws))return true;
@@ -944,8 +947,8 @@ const closedCount=(ws=wkFrom())=>progDays().filter((_,i)=>dayClosed(i,ws)).lengt
 /* ===== تخطّي يوم / أرقام قياسية / دورة الديلود ===== */
 const skipK=()=>'csh_wkskip_'+tid;
 function skipAll(){try{return JSON.parse(localStorage.getItem(skipK())||'{}')||{}}catch(e){return {}}}
-const isSkipped=(d,ws=wkFrom())=>((skipAll()[ws])||[]).includes(d)&&!dayClosed(d,ws);
-function setSkip(d,on){const a=skipAll(),ws=wkFrom(),l=(a[ws]||[]).filter(x=>x!==d);if(on)l.push(d);a[ws]=l;Object.keys(a).sort().slice(0,-4).forEach(k=>delete a[k]);try{localStorage.setItem(skipK(),JSON.stringify(a))}catch(e){}}
+const isSkipped=(d,ws=wkFrom())=>{const c=cloudSkip(d,ws);return (c!==null?c:((skipAll()[ws])||[]).includes(d))&&!dayClosed(d,ws)};
+function setSkip(d,on){const a=skipAll(),ws=wkFrom(),l=(a[ws]||[]).filter(x=>x!==d);if(on)l.push(d);a[ws]=l;Object.keys(a).sort().slice(0,-4).forEach(k=>delete a[k]);try{localStorage.setItem(skipK(),JSON.stringify(a))}catch(e){}if(cloudSkip(d,ws)!==on)cloudMark({ws,day:d,skip:true,on})}
 const skipCount=(ws=wkFrom())=>progDays().filter((_,i)=>isSkipped(i,ws)).length;
 const weekFinished=(ws=wkFrom())=>{const n=progDays().length;return n>0&&closedCount(ws)>0&&closedCount(ws)+skipCount(ws)===n};
 const wOf=l=>l.perSet&&l.perSet.length?l.perSet.map(q=>Number(q.weight)||0):[Number(l.weight)||0];
