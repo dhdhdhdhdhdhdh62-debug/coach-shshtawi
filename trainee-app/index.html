@@ -846,6 +846,7 @@ function renderAll(){window.__cshRendered=true;
 }
 let SETOPEN=false;
 function renderProg(){
+ try{applyCycle()}catch(e){}
  const p=T&&T.program,el=$('prog');draftLoad();
  window.CSH_PROGRAM_IDS=((p&&p.items)||[]).map(it=>String(it.id));window.dispatchEvent(new Event('csh:program'));
  if(!p||!Array.isArray(p.items)||!p.items.length){el.innerHTML='<div class="empty">لسه الكابتن مأضفلكش برنامج. هيظهر هنا أول ما يتبعت.</div>';return}
@@ -853,7 +854,7 @@ function renderProg(){
  if(day>=days.length)day=0;
  const items=p.items.filter(it=>(Number(it.day)||0)===day);
  FIRSTEX=items.length?String(items[0].id):'';
- el.innerHTML='<div class="tbar"><div id="cmLine" class="cmline"></div><span id="dayProg" class="dprog"></span><button type="button" class="mini" id="setBtn" aria-label="إعدادات التمرين" aria-expanded="'+(SETOPEN?'true':'false')+'">⚙️</button></div><div class="setp'+(SETOPEN?' on':'')+'" id="setPanel"><label class="autor"><input type="checkbox" id="autoRest"'+(autoRest()?' checked':'')+'> ⏱ تايمر الراحة تلقائي</label>'+wakeLbl()+fxLbl()+'</div><div id="dayBar" class="dbar"></div><div id="tgtTop" class="tt"></div><div id="chalBox"></div>'+subBanner()+ciPill()+genFb()+(days.length>1?'<div class="days">'+days.map((d,i)=>`<button class="chip ${i===day?'on':''}" data-d="${i}">${dayClosed(i)?'🔒 ':''}${esc(d)}</button>`).join('')+'</div>':'')
+ el.innerHTML='<div class="tbar"><div id="cmLine" class="cmline"></div><span id="dayProg" class="dprog"></span><button type="button" class="mini" id="setBtn" aria-label="إعدادات التمرين" aria-expanded="'+(SETOPEN?'true':'false')+'">⚙️</button></div><div class="setp'+(SETOPEN?' on':'')+'" id="setPanel"><label class="autor"><input type="checkbox" id="autoRest"'+(autoRest()?' checked':'')+'> ⏱ تايمر الراحة تلقائي</label>'+wakeLbl()+fxLbl()+'</div><div id="dayBar" class="dbar"></div><div id="tgtTop" class="tt"></div><div id="chalBox"></div>'+subBanner()+ciPill()+genFb()+(days.length>1?'<div class="days">'+days.map((d,i)=>`<button class="chip ${i===day?'on':''}" data-d="${i}">${dayClosed(i)?'🔒 ':isSkipped(i)?'⏭️ ':''}${esc(d)}</button>`).join('')+'</div>':'')
  +(p.notes?`<p class="note">📝 ${esc(p.notes)}</p>`:'')
  +(items.length?renderItems(items):'<div class="empty">مفيش تمارين في اليوم ده.</div>')+'<button type="button" class="btn shr" id="shImg">📤 ابعت البرنامج صورة (واتساب)</button>';
  el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{day=Number(b.dataset.d);renderProg();updateLast()});
@@ -940,6 +941,28 @@ function dayClosed(d,ws=wkFrom()){
  const its=dayItems(d),td=today();
  return its.length>0&&its.every(it=>{const l=weekLogs(d,it.id,ws);return l.length>0&&(l.every(x=>x.date<td)||l.reduce((n,x)=>n+(Number(x.sets)||0),0)>=Math.max(1,parseInt(it.sets)||1))})}
 const closedCount=(ws=wkFrom())=>progDays().filter((_,i)=>dayClosed(i,ws)).length;
+/* ===== تخطّي يوم / أرقام قياسية / دورة الديلود ===== */
+const skipK=()=>'csh_wkskip_'+tid;
+function skipAll(){try{return JSON.parse(localStorage.getItem(skipK())||'{}')||{}}catch(e){return {}}}
+const isSkipped=(d,ws=wkFrom())=>((skipAll()[ws])||[]).includes(d)&&!dayClosed(d,ws);
+function setSkip(d,on){const a=skipAll(),ws=wkFrom(),l=(a[ws]||[]).filter(x=>x!==d);if(on)l.push(d);a[ws]=l;Object.keys(a).sort().slice(0,-4).forEach(k=>delete a[k]);try{localStorage.setItem(skipK(),JSON.stringify(a))}catch(e){}}
+const skipCount=(ws=wkFrom())=>progDays().filter((_,i)=>isSkipped(i,ws)).length;
+const weekFinished=(ws=wkFrom())=>{const n=progDays().length;return n>0&&closedCount(ws)>0&&closedCount(ws)+skipCount(ws)===n};
+const wOf=l=>l.perSet&&l.perSet.length?l.perSet.map(q=>Number(q.weight)||0):[Number(l.weight)||0];
+function prCheck(){try{
+ const td=today(),sk='csh_prseen_'+tid;let seen={};try{seen=JSON.parse(localStorage.getItem(sk)||'{}')||{}}catch(e){}
+ const by={};LOGS.forEach(l=>{if(l.kind==='workout'&&l.exerciseId!=null)(by[l.exerciseId]=by[l.exerciseId]||[]).push(l)});
+ let hit=null;
+ Object.keys(by).forEach(id=>{const L=by[id],now=L.filter(l=>l.date===td);if(!now.length)return;
+  const before=Math.max(0,...L.filter(l=>l.date<td).flatMap(wOf)),top=Math.max(0,...now.flatMap(wOf)),key=id+'_'+td+'_'+top;
+  if(before>0&&top>before&&!seen[key]){seen[key]=1;hit={id,top,before}}});
+ if(hit){try{localStorage.setItem(sk,JSON.stringify(seen))}catch(e){}
+  const m='🏆 رقم قياسي جديد! '+exName(hit.id,'')+' — '+hit.top+' كجم (كان '+hit.before+')';toast(m);try{if(window.cshParty)window.cshParty(m)}catch(e){}}
+}catch(e){}}
+function cycleInfo(){const c=T&&T.program&&T.program.cycle;if(!c||!(Number(c.weeks)>=3)||!c.start)return null;
+ const w0=Math.floor((Date.parse(wkFrom()+'T12:00:00')-Date.parse(c.start+'T12:00:00'))/6048e5);if(w0<0)return null;
+ const n=Number(c.weeks),w=w0%n+1,deload=w===n,rir=deload?null:Math.max(1,3-Math.floor((w-1)*2/Math.max(1,n-2)));return {w,n,deload,rir}}
+function applyCycle(){const ci=cycleInfo();((T&&T.program&&T.program.items)||[]).forEach(it=>{if(it._s0==null)it._s0=it.sets;const s0=parseInt(it._s0)||0;it.sets=ci&&ci.deload&&s0?Math.max(1,Math.round(s0*.6)):it._s0});return ci}
 const lockK=()=>'csh_lock_'+tid+'_'+wkFrom()+'_'+day;
 function isLocked(){return dayClosed(day)}
 function lockDay(){markClosed(day);renderProg();markDone()}
@@ -952,7 +975,7 @@ function weekData(ws){
   const g=setsByDate(weekLogs(d,it.id,ws));if(!g.length)return;
   const all=g.flatMap(x=>x.s);g.forEach(x=>dates.add(x.d));
   const e=LIB.get(String(it.id)),m=String((e&&e.primary)||it.primary||'أخرى').split(' + ')[0].split(' / ')[0];
-  const r={day:name,d,name:exName(it.id,it.en||it.ar),muscle:m,sets:all.length,top:Math.max(0,...all.map(q=>Number(q.weight)||0)),vol:all.reduce((a,q)=>a+(Number(q.weight)||0)*(Number(q.reps)||0),0),txt:g.map(x=>x.s.map(q=>q.weight+'×'+q.reps).join(' ، ')).join(' | ')};
+  const r={day:name,d,name:exName(it.id,it.en||it.ar),muscle:m,sets:all.length,top:Math.max(0,...all.map(q=>Number(q.weight)||0)),vol:all.reduce((a,q)=>a+(Number(q.weight)||0)*(Number(q.reps)||0),0),txt:g.map(x=>x.s.map(q=>q.weight+'×'+q.reps).join(' ، ')).join(' | ')};r.prior=Math.max(0,...LOGS.filter(l=>l.kind==='workout'&&String(l.exerciseId)===String(it.id)&&l.date<ws).flatMap(wOf));r.pr=r.prior>0&&r.top>r.prior;
   rows.push(r);const o=mus[m]||(mus[m]={m,sets:0,vol:0,top:0,ex:''});o.sets+=r.sets;o.vol+=r.vol;if(r.top>o.top){o.top=r.top;o.ex=r.name}}));
  return {ws,rows,dates:dates.size,muscles:Object.values(mus).sort((a,b)=>b.sets-a.sets||b.vol-a.vol),sets:rows.reduce((a,r)=>a+r.sets,0),vol:Math.round(rows.reduce((a,r)=>a+r.vol,0))}}
 function weekPdf(ws){
@@ -960,33 +983,39 @@ function weekPdf(ws){
  const top=w.muscles[0],heavy=w.rows.reduce((a,r)=>r.top>a.top?r:a,w.rows[0]),n=progDays().length;
  const tbl=(h,r)=>'<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+r.map(c=>'<tr>'+c.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</table>';
  const html='<h1>COACH SHSHTAWI — تقرير أسبوعك</h1><p>'+esc((T&&T.name)||'')+' • من '+ws+' إلى '+wkTo(ws)+'</p>'
-  +'<p class="big">قفلت '+closedCount(ws)+' من '+n+' أيام • '+w.sets+' جولة • إجمالي '+w.vol+' كجم</p>'
+  +'<p class="big">قفلت '+closedCount(ws)+' من '+(n-skipCount(ws))+' أيام • '+w.sets+' جولة • إجمالي '+w.vol+' كجم</p>'
   +'<p class="big">💪 أكتر عضلة اشتغلت: '+esc(top.m)+' ('+top.sets+' جولة)<br>🏆 أعلى وزن: '+heavy.top+' كجم — '+esc(heavy.name)+'</p>'
-  +'<h2>العضلات</h2>'+tbl(['العضلة','الجولات','أعلى وزن','في تمرين'],w.muscles.map(m=>[m.m,m.sets,m.top?m.top+' كجم':'وزن الجسم',m.ex||'—']))
-  +'<h2>التمارين</h2>'+tbl(['اليوم','التمرين','وزن×تكرار','أعلى وزن'],w.rows.map(r=>[r.day,r.name,r.txt,r.top?r.top+' كجم':'—']));
+  +(w.rows.some(r=>r.pr)?'<p class="big">🏆 أرقام قياسية: '+esc(w.rows.filter(r=>r.pr).map(r=>r.name+' '+r.top+' كجم (كان '+r.prior+')').join(' • '))+'</p>':'')+(skipCount(ws)?'<p>⏭️ أيام اتخطّيتها: '+esc(progDays().filter((_,i)=>isSkipped(i,ws)).join('، '))+'</p>':'')+'<h2>العضلات</h2>'+tbl(['العضلة','الجولات','أعلى وزن','في تمرين'],w.muscles.map(m=>[m.m,m.sets,m.top?m.top+' كجم':'وزن الجسم',m.ex||'—']))
+  +'<h2>التمارين</h2>'+tbl(['اليوم','التمرين','وزن×تكرار','أعلى وزن'],w.rows.map(r=>[r.day,r.name,r.txt,(r.pr?'⭐ ':'')+(r.top?r.top+' كجم':'—')]));
  ['cshExportCss2','cshExportDoc'].forEach(i=>{const x=$(i);if(x)x.remove()});
  if(!$('cshWeekCss')){const st=document.createElement('style');st.id='cshWeekCss';st.textContent='#cshWeekDoc{display:none}@media print{@page{size:A4;margin:12mm}html,body{background:#fff!important}body>*:not(#cshWeekDoc){display:none!important}#cshWeekDoc{display:block!important;direction:rtl;color:#3b2411;font:12px Cairo,Tahoma,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}#cshWeekDoc h1{font-size:18px;background:#593e23;color:#f3e6d0;padding:10px 14px;border-radius:10px}#cshWeekDoc h2{font-size:14px;border-right:5px solid #f2a45c;padding-right:8px}#cshWeekDoc .big{font-size:14px;font-weight:700}#cshWeekDoc table{width:100%;border-collapse:collapse}#cshWeekDoc th,#cshWeekDoc td{border:1px solid #cbb294;padding:4px 6px;text-align:right}#cshWeekDoc th{background:#ead9c1}}';document.head.appendChild(st)}
  let box=$('cshWeekDoc');if(!box){box=document.createElement('div');box.id='cshWeekDoc';document.body.appendChild(box)}
  box.innerHTML=html;
  if(typeof window.print!=='function'){toast('افتح الصفحة من المتصفح عشان تقدر تحفظ PDF');return}
  setTimeout(()=>window.print(),150)}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-wkpdf]');if(b)weekPdf(b.dataset.wkpdf)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-wkpdf]');if(b)weekPdf(b.dataset.wkpdf);
+ const k=e.target.closest&&e.target.closest('[data-skip]');if(k){const d=Number(k.dataset.skip),on=!isSkipped(d);if(on&&!confirm('تتخطّى اليوم ده الأسبوع ده؟ مش هيتحسب عليك، ولسه تقدر تتمرّنه لو حبّيت.'))return;setSkip(d,on);renderProg()}});
 function reportCard(){
  const n=progDays().length;if(!n)return '';
- const done=closedCount()===n,ws=done?wkFrom():wkFrom(1);
+ const done=weekFinished(),ws=done?wkFrom():wkFrom(1);
  if(!done&&!weekData(ws).rows.length)return '';
  return '<div class="wkrec" id="wkRep" style="text-align:center">'+(done?'🎉 <b>خلصت كل أيام الأسبوع!</b>':'📄 <b>الأسبوع اللي فات</b>')+'<button type="button" class="btn" data-wkpdf="'+ws+'" style="width:100%;margin-top:8px">📄 تقرير '+(done?'أسبوعي':'الأسبوع اللي فات')+' PDF</button></div>'}
 let lockSig='',dayPicked=false;
-const sigNow=()=>progDays().map((_,i)=>dayClosed(i)?1:0).join('')+(progDays().length&&weekData(wkFrom(1)).rows.length?'p':'');
+const sigNow=()=>(applyCycle(),'')+progDays().map((_,i)=>dayClosed(i)?1:isSkipped(i)?2:0).join('')+(progDays().length&&weekData(wkFrom(1)).rows.length?'p':'');
 function syncLock(){
  if(!T||!T.program)return;
+ prCheck();
  if(!dayPicked&&LOGS.length){dayPicked=true;if(dayClosed(day)){const i=progDays().findIndex((_,k)=>!dayClosed(k));if(i>=0){day=i;renderProg();return}}}
  if(sigNow()!==lockSig)renderProg()}
 {const st=document.createElement('style');st.textContent='.wkrec{margin:8px 0;padding:8px 12px;border:1px dashed var(--gold,#e2bd58);border-radius:12px;font-size:14px;line-height:1.8}.daylock{margin:10px 0;padding:12px 14px;border:1px solid var(--gold,#e2bd58);border-radius:14px;background:var(--panel);font-size:14px;line-height:1.7;text-align:center}.islocked .srow input{opacity:.85}#finDay{width:100%;margin:12px 0}#tabExit{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}#tabExit button{padding:8px 14px}';document.head.appendChild(st)}
 function anyLogged(){return dayItems(day).some(it=>weekLogs(day,it.id,wkFrom()).length||((sess().ex[String(it.id)]||{}).parts||[]).length)}
 function applyLock(el){
  lockSig=sigNow();
- {const o=el.querySelector('#wkRep');if(o)o.remove();const h=reportCard(),t=el.querySelector('.tbar');if(h&&t)t.insertAdjacentHTML('afterend',h)}
+ {['#wkRep','#wkCyc','#wkSkip'].forEach(q=>{const o=el.querySelector(q);if(o)o.remove()});const t=el.querySelector('.tbar');
+  if(t){let h=reportCard();const ci=cycleInfo();
+   if(ci)h+='<div class="wkrec" id="wkCyc">📆 <b>أسبوع '+ci.w+' من '+ci.n+'</b> — '+(ci.deload?'🌿 أسبوع تخفيف: الجولات اتقلّلت 40٪، خفّف الأوزان حوالي 10٪ وسيب 3–4 تكرارات في الخزان.':'اشتغل لحد ما يفضل عندك '+ci.rir+' تكرار في الخزان (RIR '+ci.rir+').')+'</div>';
+   if(progDays().length>1&&!isLocked()&&!anyLogged())h+='<div id="wkSkip" style="margin:6px 0"><button type="button" class="btn" data-skip="'+day+'" style="width:100%">'+(isSkipped(day)?'↩️ ألغي تخطّي اليوم ده':'⏭️ فاتني اليوم ده (تخطّى)')+'</button></div>';
+   if(h)t.insertAdjacentHTML('afterend',h)}}
  const old=el.querySelector('.daylock');if(old)old.remove();
  const fin=el.querySelector('#finDay');if(fin)fin.remove();
  if(isLocked()){
@@ -1335,7 +1364,7 @@ function markDone(){
  const el=$('prog');if(!el)return;const td=today();let done=0,tot=0;
  el.querySelectorAll('article.ex[data-id]').forEach(a=>{tot++;const ok=exDone(a.dataset.id);a.classList.toggle('done',ok);if(ok)done++});
  let wkFired=false;
- {const t0=cairoDay0();t0.setDate(t0.getDate()-(t0.getDay()+1)%7);const wd=closedCount();const ring=(id,a,b)=>{const e=$(id);if(!e)return;e.style.setProperty('--p',b?Math.min(100,Math.round(a/b*100)):0);e.firstChild.textContent=a+'/'+b};const pl=(T&&T.program&&T.program.days&&T.program.days.length)||0;ring('r1',done,tot);ring('r2',wd,pl);{const r2=$('r2');if(r2)r2.classList.toggle('full',pl>0&&wd>=pl)}wkFired=wkCelebrate(wd,pl,ymd(t0))}
+ {const t0=cairoDay0();t0.setDate(t0.getDate()-(t0.getDay()+1)%7);const wd=closedCount();const ring=(id,a,b)=>{const e=$(id);if(!e)return;e.style.setProperty('--p',b?Math.min(100,Math.round(a/b*100)):0);e.firstChild.textContent=a+'/'+b};const pl=(T&&T.program&&T.program.days&&T.program.days.length)||0;ring('r1',done,tot);const pl2=Math.max(0,pl-skipCount());ring('r2',wd,pl2);{const r2=$('r2');if(r2)r2.classList.toggle('full',pl2>0&&wd>=pl2)}wkFired=wkCelebrate(wd,pl2,ymd(t0))}
  if(tot&&done===tot){const k='csh_party_'+cairoToday()+'_'+day;let seen=1;try{seen=localStorage.getItem(k);if(!seen)localStorage.setItem(k,'1')}catch(e){}if(!seen&&!wkFired){fx('day');if(window.cshParty)window.cshParty()}}
  if(tot&&done===tot&&!marked(day,wkFrom())){const lk=lockK(),d=day;setTimeout(()=>{try{if(marked(d,wkFrom()))return;if(lockK()===lk&&tab==='prog')lockDay();else markClosed(d)}catch(e){console.error(e)}},6000)}
  try{if(!wkFired)chalCheck()}catch(e){console.error(e)}
