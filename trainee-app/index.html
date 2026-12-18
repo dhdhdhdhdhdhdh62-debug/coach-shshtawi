@@ -527,6 +527,7 @@ let T=null,LOGS=[],day=0,tab='prog';window.__CSH={get T(){return T},get LOGS(){r
 /* تقليل التعليق: كل تسجيل بيطلّع لقطتين من Firestore — ما نعيدش رسم السجل والقياسات (تقيلين) إلا لو بياناتهم اتغيرت فعلًا. تسجيل عادة/أكل بس بيحدّث كارت العادات وكارت الالتزام. */
 let _sH='',_sHb='';
 function logsChanged(){
+ setTimeout(syncLock,0);
  const sh=JSON.stringify(LOGS.filter(l=>l.kind!=='habit')),hb=JSON.stringify(LOGS.filter(l=>l.kind==='habit'));
  const hc=sh!==_sH,bc=hb!==_sHb;_sH=sh;_sHb=hb;
  if(hc){renderHist();renderBody();renderHabits()}else if(bc){habRender();renderFood()}}
@@ -586,13 +587,13 @@ function logsChanged(){
    netState(s.metadata.fromCache);
    if(!s.exists()){if(!s.metadata.fromCache)msg('<div class="empty">الرابط ده غير صالح أو اتلغى. كلّم الكابتن.</div>');return}
    {const d=s.data(),k=JSON.stringify(d);if(T&&k===lastTKey)return;lastTKey=k;T=d}try{coachPing()}catch(e){}renderAll()},err=>{if(err&&err.code==='permission-denied'&&!T){if(auth.currentUser&&navigator.onLine){try{localStorage.removeItem('csh_ok_'+tid)}catch(_){}msg('<div class="empty"><b>الرابط محتاج تفعيل من الكابتن</b><br>السيرفر رفض صلاحية الحساب الحالي. اطلب إعادة تفعيل الرابط.</div>')}else{console.warn('Trainee listener waiting for auth/network',err&&err.code);netShow('في انتظار استعادة جلسة الدخول…',true)}}else console.warn('trainee listener',err&&err.code)});
-  onSnapshot(query(collection(db,'trainees',tid,'logs'),orderBy('createdAt','desc'),limit(50)),{includeMetadataChanges:true},s=>{
+  onSnapshot(query(collection(db,'trainees',tid,'logs'),orderBy('createdAt','desc'),limit(300)),{includeMetadataChanges:true},s=>{
    const current=s.docs.map(d=>({id:d.id,...d.data(),pending:d.metadata.hasPendingWrites})).filter(l=>!l.deleted);
    const ids=new Set(current.map(l=>l.id));
    const older=LOGS.filter(l=>!ids.has(l.id));
    LOGS=current.concat(older);
    logsCursor=s.docs.length?s.docs[s.docs.length-1]:null;
-   logsHasMore=s.size===50;window.__CSH_LOGS_MORE=logsHasMore;
+   logsHasMore=s.size===300;window.__CSH_LOGS_MORE=logsHasMore;
    const p=LOGS.some(l=>l.pending);if(p){$('sync').textContent='في سجلات مستنية المزامنة…';$('sync').className='status pend';try{netNow()}catch(_){}}else{try{if($('sync').textContent.indexOf('مستنية')>-1){if(netCached)netNow();else netShow('متصل ✓',false)}}catch(_){}}
    logsChanged();updateLast();updBadges();updCommit()},e=>console.error(e));
    onSnapshot(query(collection(db,'trainees',tid,'replies'),orderBy('createdAt','desc'),limit(100)),{includeMetadataChanges:true},s=>{
@@ -852,7 +853,7 @@ function renderProg(){
  if(day>=days.length)day=0;
  const items=p.items.filter(it=>(Number(it.day)||0)===day);
  FIRSTEX=items.length?String(items[0].id):'';
- el.innerHTML='<div class="tbar"><div id="cmLine" class="cmline"></div><span id="dayProg" class="dprog"></span><button type="button" class="mini" id="setBtn" aria-label="إعدادات التمرين" aria-expanded="'+(SETOPEN?'true':'false')+'">⚙️</button></div><div class="setp'+(SETOPEN?' on':'')+'" id="setPanel"><label class="autor"><input type="checkbox" id="autoRest"'+(autoRest()?' checked':'')+'> ⏱ تايمر الراحة تلقائي</label>'+wakeLbl()+fxLbl()+'</div><div id="dayBar" class="dbar"></div><div id="tgtTop" class="tt"></div><div id="chalBox"></div>'+subBanner()+ciPill()+genFb()+(days.length>1?'<div class="days">'+days.map((d,i)=>`<button class="chip ${i===day?'on':''}" data-d="${i}">${esc(d)}</button>`).join('')+'</div>':'')
+ el.innerHTML='<div class="tbar"><div id="cmLine" class="cmline"></div><span id="dayProg" class="dprog"></span><button type="button" class="mini" id="setBtn" aria-label="إعدادات التمرين" aria-expanded="'+(SETOPEN?'true':'false')+'">⚙️</button></div><div class="setp'+(SETOPEN?' on':'')+'" id="setPanel"><label class="autor"><input type="checkbox" id="autoRest"'+(autoRest()?' checked':'')+'> ⏱ تايمر الراحة تلقائي</label>'+wakeLbl()+fxLbl()+'</div><div id="dayBar" class="dbar"></div><div id="tgtTop" class="tt"></div><div id="chalBox"></div>'+subBanner()+ciPill()+genFb()+(days.length>1?'<div class="days">'+days.map((d,i)=>`<button class="chip ${i===day?'on':''}" data-d="${i}">${dayClosed(i)?'🔒 ':''}${esc(d)}</button>`).join('')+'</div>':'')
  +(p.notes?`<p class="note">📝 ${esc(p.notes)}</p>`:'')
  +(items.length?renderItems(items):'<div class="empty">مفيش تمارين في اليوم ده.</div>')+'<button type="button" class="btn shr" id="shImg">📤 ابعت البرنامج صورة (واتساب)</button>';
  el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{day=Number(b.dataset.d);renderProg();updateLast()});
@@ -894,6 +895,8 @@ const topOf=a=>a.reduce((x,y)=>(y.weight>x.weight||(y.weight===x.weight&&y.reps>
 function plannedOf(id){const its=(T&&T.program&&T.program.items)||[],it=its.find(x=>String(x.id)===String(id)&&(Number(x.day)||0)===day)||its.find(x=>String(x.id)===String(id));return Math.max(1,parseInt(it&&it.sets)||1)}
 function exDone(id){
  const x=sess().ex[String(id)],logs=LOGS.filter(l=>l.kind==='workout'&&l.date===today()&&String(l.exerciseId)===String(id));
+ if(dayClosed(day)&&dayItems(day).some(it=>String(it.id)===String(id)))return weekLogs(day,id,wkFrom()).length>0;
+ if(weekLogs(day,id,wkFrom()).some(l=>l.date<today()))return true;
  if(x&&x.parts.length)return x.full||Object.keys(savedSets(id)).length>=plannedOf(id);
  return logs.length>0}
 function putSets(id,name,sets,rir,notes){
@@ -906,7 +909,7 @@ function putSets(id,name,sets,rir,notes){
  if(open){p.sets=perSet;window.__upd(p.id,{...data,editedAt:Date.now()});lastLogId=p.id}
  else{const part={id:'',createdAt:Date.now(),sets:perSet};x.parts.push(part);
   // __save بيرجّع المرجع على طول والمزامنة بتكمل في الخلفية
-  window.__save({kind:'workout',date:today(),exerciseId:Number(id)||0,exercise:name,...data},()=>{x.parts=x.parts.filter(q=>q!==part);sessSave();try{document.querySelectorAll('form[data-ex]').forEach(markRows)}catch(e){}}).then(r=>{part.id=r.id;lastLogId=r.id;sessSave()});}
+  window.__save({kind:'workout',date:today(),pday:day,exerciseId:Number(id)||0,exercise:name,...data},()=>{x.parts=x.parts.filter(q=>q!==part);sessSave();try{document.querySelectorAll('form[data-ex]').forEach(markRows)}catch(e){}}).then(r=>{part.id=r.id;lastLogId=r.id;sessSave()});}
  sessSave()}
 function markRows(f){const m=savedSets(f.dataset.ex);
  f.querySelectorAll('.srow').forEach((r,i)=>{const s=m[i+1],w=r.querySelector('[name=w]').value,rp=r.querySelector('[name=r]').value;
@@ -921,25 +924,82 @@ function draftLoad(){if(_dl||!tid)return;_dl=1;try{const o=JSON.parse(localStora
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')draftSave()});
 window.addEventListener('pagehide',draftSave);
 /* قفل اليوم بعد ما المتدرب يخلّص: السجل يفضل ظاهر لكن مفيش تعديل */
-const lockK=()=>'csh_lock_'+tid+'_'+today()+'_'+day;
-function isLocked(){try{return localStorage.getItem(lockK())==='1'}catch(e){return false}}
-function lockDay(){try{localStorage.setItem(lockK(),'1')}catch(e){}renderProg()}
-{const st=document.createElement('style');st.textContent='.daylock{margin:10px 0;padding:12px 14px;border:1px solid var(--gold,#e2bd58);border-radius:14px;background:var(--panel);font-size:14px;line-height:1.7;text-align:center}.islocked .srow input{opacity:.85}#finDay{width:100%;margin:12px 0}#tabExit{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}#tabExit button{padding:8px 14px}';document.head.appendChild(st)}
-function anyLogged(){try{if(Object.values(sess().ex).some(x=>x.parts&&x.parts.length))return true}catch(e){}return LOGS.some(l=>l.kind==='workout'&&l.date===today())}
+/* ===== قفل اليوم لآخر الأسبوع (السبت → الجمعة) ===== */
+const wkFrom=(back=0)=>{const d=cairoDay0();d.setDate(d.getDate()-(d.getDay()+1)%7-7*back);return ymd(d)};
+const wkTo=ws=>{const d=new Date(ws+'T12:00:00');d.setDate(d.getDate()+6);return ymd(d)};
+const progDays=()=>{const p=T&&T.program;return p&&Array.isArray(p.items)?(Array.isArray(p.days)&&p.days.length?p.days:['البرنامج']):[]};
+const dayItems=d=>((T&&T.program&&T.program.items)||[]).filter(it=>(Number(it.day)||0)===d);
+function weekLogs(d,id,ws){const to=wkTo(ws);return LOGS.filter(l=>l.kind==='workout'&&l.date>=ws&&l.date<=to&&String(l.exerciseId)===String(id)&&(l.pday==null||Number(l.pday)===d))}
+const closeK=()=>'csh_wkclose_'+tid;
+function closeAll(){try{return JSON.parse(localStorage.getItem(closeK())||'{}')||{}}catch(e){return {}}}
+function marked(d,ws){const ids=(closeAll()[ws]||{})[d],its=dayItems(d);return !!ids&&its.filter(it=>ids.includes(String(it.id))).length*2>=its.length&&its.length>0}
+function markClosed(d){const a=closeAll(),ws=wkFrom();(a[ws]=a[ws]||{})[d]=dayItems(d).map(it=>String(it.id));Object.keys(a).sort().slice(0,-4).forEach(k=>delete a[k]);try{localStorage.setItem(closeK(),JSON.stringify(a))}catch(e){}}
+/* مقفول: المتدرب قفله، أو كل تمارينه متسجلة (بكل جولاتها، أو من يوم فات) — فبيتقفل على أي موبايل */
+function dayClosed(d,ws=wkFrom()){
+ if(marked(d,ws))return true;
+ const its=dayItems(d),td=today();
+ return its.length>0&&its.every(it=>{const l=weekLogs(d,it.id,ws);return l.length>0&&(l.every(x=>x.date<td)||l.reduce((n,x)=>n+(Number(x.sets)||0),0)>=Math.max(1,parseInt(it.sets)||1))})}
+const closedCount=(ws=wkFrom())=>progDays().filter((_,i)=>dayClosed(i,ws)).length;
+const lockK=()=>'csh_lock_'+tid+'_'+wkFrom()+'_'+day;
+function isLocked(){return dayClosed(day)}
+function lockDay(){markClosed(day);renderProg();markDone()}
+/* مجموعات كل تاريخ مدمجة (لو اتسجلت على مرتين) */
+function setsByDate(logs){const m={};logs.slice().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).forEach(l=>{const x=m[l.date]||(m[l.date]={});if(Array.isArray(l.perSet)&&l.perSet.length)l.perSet.forEach(q=>{x[q.n]=q});else for(let i=1;i<=(Number(l.sets)||1);i++)x[i]={n:i,weight:Number(l.weight)||0,reps:Number(l.reps)||0}});
+ return Object.keys(m).sort().map(d=>({d,s:Object.values(m[d]).sort((a,b)=>a.n-b.n)}))}
+function weekData(ws){
+ const rows=[],mus={},dates=new Set();
+ progDays().forEach((name,d)=>dayItems(d).forEach(it=>{
+  const g=setsByDate(weekLogs(d,it.id,ws));if(!g.length)return;
+  const all=g.flatMap(x=>x.s);g.forEach(x=>dates.add(x.d));
+  const e=LIB.get(String(it.id)),m=String((e&&e.primary)||it.primary||'أخرى').split(' + ')[0].split(' / ')[0];
+  const r={day:name,d,name:exName(it.id,it.en||it.ar),muscle:m,sets:all.length,top:Math.max(0,...all.map(q=>Number(q.weight)||0)),vol:all.reduce((a,q)=>a+(Number(q.weight)||0)*(Number(q.reps)||0),0),txt:g.map(x=>x.s.map(q=>q.weight+'×'+q.reps).join(' ، ')).join(' | ')};
+  rows.push(r);const o=mus[m]||(mus[m]={m,sets:0,vol:0,top:0,ex:''});o.sets+=r.sets;o.vol+=r.vol;if(r.top>o.top){o.top=r.top;o.ex=r.name}}));
+ return {ws,rows,dates:dates.size,muscles:Object.values(mus).sort((a,b)=>b.sets-a.sets||b.vol-a.vol),sets:rows.reduce((a,r)=>a+r.sets,0),vol:Math.round(rows.reduce((a,r)=>a+r.vol,0))}}
+function weekPdf(ws){
+ const w=weekData(ws);if(!w.rows.length){toast('مفيش تمارين متسجلة في الأسبوع ده');return}
+ const top=w.muscles[0],heavy=w.rows.reduce((a,r)=>r.top>a.top?r:a,w.rows[0]),n=progDays().length;
+ const tbl=(h,r)=>'<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+r.map(c=>'<tr>'+c.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</table>';
+ const html='<h1>COACH SHSHTAWI — تقرير أسبوعك</h1><p>'+esc((T&&T.name)||'')+' • من '+ws+' إلى '+wkTo(ws)+'</p>'
+  +'<p class="big">قفلت '+closedCount(ws)+' من '+n+' أيام • '+w.sets+' جولة • إجمالي '+w.vol+' كجم</p>'
+  +'<p class="big">💪 أكتر عضلة اشتغلت: '+esc(top.m)+' ('+top.sets+' جولة)<br>🏆 أعلى وزن: '+heavy.top+' كجم — '+esc(heavy.name)+'</p>'
+  +'<h2>العضلات</h2>'+tbl(['العضلة','الجولات','أعلى وزن','في تمرين'],w.muscles.map(m=>[m.m,m.sets,m.top?m.top+' كجم':'وزن الجسم',m.ex||'—']))
+  +'<h2>التمارين</h2>'+tbl(['اليوم','التمرين','وزن×تكرار','أعلى وزن'],w.rows.map(r=>[r.day,r.name,r.txt,r.top?r.top+' كجم':'—']));
+ ['cshExportCss2','cshExportDoc'].forEach(i=>{const x=$(i);if(x)x.remove()});
+ if(!$('cshWeekCss')){const st=document.createElement('style');st.id='cshWeekCss';st.textContent='#cshWeekDoc{display:none}@media print{@page{size:A4;margin:12mm}html,body{background:#fff!important}body>*:not(#cshWeekDoc){display:none!important}#cshWeekDoc{display:block!important;direction:rtl;color:#3b2411;font:12px Cairo,Tahoma,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}#cshWeekDoc h1{font-size:18px;background:#593e23;color:#f3e6d0;padding:10px 14px;border-radius:10px}#cshWeekDoc h2{font-size:14px;border-right:5px solid #f2a45c;padding-right:8px}#cshWeekDoc .big{font-size:14px;font-weight:700}#cshWeekDoc table{width:100%;border-collapse:collapse}#cshWeekDoc th,#cshWeekDoc td{border:1px solid #cbb294;padding:4px 6px;text-align:right}#cshWeekDoc th{background:#ead9c1}}';document.head.appendChild(st)}
+ let box=$('cshWeekDoc');if(!box){box=document.createElement('div');box.id='cshWeekDoc';document.body.appendChild(box)}
+ box.innerHTML=html;
+ if(typeof window.print!=='function'){toast('افتح الصفحة من المتصفح عشان تقدر تحفظ PDF');return}
+ setTimeout(()=>window.print(),150)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-wkpdf]');if(b)weekPdf(b.dataset.wkpdf)});
+function reportCard(){
+ const n=progDays().length;if(!n)return '';
+ const done=closedCount()===n,ws=done?wkFrom():wkFrom(1);
+ if(!done&&!weekData(ws).rows.length)return '';
+ return '<div class="wkrec" id="wkRep" style="text-align:center">'+(done?'🎉 <b>خلصت كل أيام الأسبوع!</b>':'📄 <b>الأسبوع اللي فات</b>')+'<button type="button" class="btn" data-wkpdf="'+ws+'" style="width:100%;margin-top:8px">📄 تقرير '+(done?'أسبوعي':'الأسبوع اللي فات')+' PDF</button></div>'}
+let lockSig='',dayPicked=false;
+const sigNow=()=>progDays().map((_,i)=>dayClosed(i)?1:0).join('')+(progDays().length&&weekData(wkFrom(1)).rows.length?'p':'');
+function syncLock(){
+ if(!T||!T.program)return;
+ if(!dayPicked&&LOGS.length){dayPicked=true;if(dayClosed(day)){const i=progDays().findIndex((_,k)=>!dayClosed(k));if(i>=0){day=i;renderProg();return}}}
+ if(sigNow()!==lockSig)renderProg()}
+{const st=document.createElement('style');st.textContent='.wkrec{margin:8px 0;padding:8px 12px;border:1px dashed var(--gold,#e2bd58);border-radius:12px;font-size:14px;line-height:1.8}.daylock{margin:10px 0;padding:12px 14px;border:1px solid var(--gold,#e2bd58);border-radius:14px;background:var(--panel);font-size:14px;line-height:1.7;text-align:center}.islocked .srow input{opacity:.85}#finDay{width:100%;margin:12px 0}#tabExit{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}#tabExit button{padding:8px 14px}';document.head.appendChild(st)}
+function anyLogged(){return dayItems(day).some(it=>weekLogs(day,it.id,wkFrom()).length||((sess().ex[String(it.id)]||{}).parts||[]).length)}
 function applyLock(el){
+ lockSig=sigNow();
+ {const o=el.querySelector('#wkRep');if(o)o.remove();const h=reportCard(),t=el.querySelector('.tbar');if(h&&t)t.insertAdjacentHTML('afterend',h)}
  const old=el.querySelector('.daylock');if(old)old.remove();
  const fin=el.querySelector('#finDay');if(fin)fin.remove();
  if(isLocked()){
   el.classList.add('islocked');
   el.querySelectorAll('form').forEach(f=>{f.querySelectorAll('input,select,textarea,button').forEach(x=>{x.disabled=true});f.querySelectorAll('.sbtns,.more,button[type=submit]').forEach(x=>{x.style.display='none'})});
-  el.querySelectorAll('details[data-ex] > summary').forEach(sm=>{sm.textContent='🔒 سجلّك (للقراءة فقط)'});
-  const t=el.querySelector('.tbar');const h='<div class="daylock">🔒 اليوم ده اتقفل — سجلّ تمرينك محفوظ ومتقدرش تعدّل فيه. هتلاقيه كله في «سجلّي».</div>';
+  el.querySelectorAll('details[data-ex]').forEach(dt=>{const g=setsByDate(weekLogs(day,dt.dataset.ex,wkFrom()));dt.outerHTML='<div class="wkrec">🔒 '+(g.length?g.map(x=>'<div><small>'+x.d+'</small> <bdi dir="ltr">'+x.s.map(q=>q.weight+'×'+q.reps).join(' • ')+'</bdi> كجم</div>').join(''):'<div>ما اتسجلش</div>')+'</div>'});
+  const t=el.querySelector('.tbar');const h='<div class="daylock">🔒 اليوم ده اتقفل لحد السبت الجاي — أوزانك تحت كل تمرين.</div>';
   if(t)t.insertAdjacentHTML('afterend',h);else el.insertAdjacentHTML('afterbegin',h);
  }else{
   el.classList.remove('islocked');
   const si=el.querySelector('#shImg');
   if(si&&anyLogged()){si.insertAdjacentHTML('beforebegin','<button type="button" class="btn" id="finDay">🏁 خلّصت تمرين النهارده — اقفل اليوم</button>');
-   const b=el.querySelector('#finDay');b.onclick=()=>{if(confirm('هتقفل تمرين النهارده ومش هتقدر تعدّل فيه تاني، والسجل هيفضل محفوظ. متأكد؟'))lockDay()}}
+   const b=el.querySelector('#finDay');b.onclick=()=>{if(confirm('هتقفل اليوم ده لحد السبت الجاي ومش هتقدر تعدّل فيه، وأوزانك هتفضل ظاهرة. متأكد؟'))lockDay()}}
  }
 }
 const fbOf=()=>(T&&T.feedback)||{};
@@ -1275,9 +1335,9 @@ function markDone(){
  const el=$('prog');if(!el)return;const td=today();let done=0,tot=0;
  el.querySelectorAll('article.ex[data-id]').forEach(a=>{tot++;const ok=exDone(a.dataset.id);a.classList.toggle('done',ok);if(ok)done++});
  let wkFired=false;
- {const t0=cairoDay0();t0.setDate(t0.getDate()-(t0.getDay()+1)%7);const wd=new Set(LOGS.filter(l=>l.kind==='workout'&&l.date>=ymd(t0)).map(l=>l.date)).size;const ring=(id,a,b)=>{const e=$(id);if(!e)return;e.style.setProperty('--p',b?Math.min(100,Math.round(a/b*100)):0);e.firstChild.textContent=a+'/'+b};const pl=(T&&T.program&&T.program.days&&T.program.days.length)||0;ring('r1',done,tot);ring('r2',wd,pl);{const r2=$('r2');if(r2)r2.classList.toggle('full',pl>0&&wd>=pl)}wkFired=wkCelebrate(wd,pl,ymd(t0))}
+ {const t0=cairoDay0();t0.setDate(t0.getDate()-(t0.getDay()+1)%7);const wd=closedCount();const ring=(id,a,b)=>{const e=$(id);if(!e)return;e.style.setProperty('--p',b?Math.min(100,Math.round(a/b*100)):0);e.firstChild.textContent=a+'/'+b};const pl=(T&&T.program&&T.program.days&&T.program.days.length)||0;ring('r1',done,tot);ring('r2',wd,pl);{const r2=$('r2');if(r2)r2.classList.toggle('full',pl>0&&wd>=pl)}wkFired=wkCelebrate(wd,pl,ymd(t0))}
  if(tot&&done===tot){const k='csh_party_'+cairoToday()+'_'+day;let seen=1;try{seen=localStorage.getItem(k);if(!seen)localStorage.setItem(k,'1')}catch(e){}if(!seen&&!wkFired){fx('day');if(window.cshParty)window.cshParty()}}
- if(tot&&done===tot&&!isLocked()){const lk=lockK();setTimeout(()=>{try{if(lockK()===lk&&!isLocked()&&tab==='prog')lockDay();else if(lockK()===lk&&!isLocked()){localStorage.setItem(lk,'1')}}catch(e){}},6000)}
+ if(tot&&done===tot&&!marked(day,wkFrom())){const lk=lockK(),d=day;setTimeout(()=>{try{if(marked(d,wkFrom()))return;if(lockK()===lk&&tab==='prog')lockDay();else markClosed(d)}catch(e){console.error(e)}},6000)}
  try{if(!wkFired)chalCheck()}catch(e){console.error(e)}
  const bar=$('dayProg');if(!bar)return;
  bar.innerHTML=tot?`<bdi dir="ltr">${done}/${tot}</bdi>${done===tot?' ✓':''}`:'';
@@ -1500,6 +1560,7 @@ function mrCard(){return '<section class="rdy"><div class="rh">📄 تقرير �
 /* ===== تصدير بياناتي (PDF) — من بيانات الصفحة نفسها، من غير أي رفع ===== */
 function exportMyData(){
  try{
+ ['cshWeekCss','cshWeekDoc'].forEach(i=>{const x=document.getElementById(i);if(x)x.remove()});
   const by=(a,b)=>String(a.date).localeCompare(String(b.date));
   const W=LOGS.filter(l=>l.kind==='workout').slice().sort(by),B=LOGS.filter(l=>l.kind==='body').slice().sort(by),H=LOGS.filter(l=>l.kind==='habit').slice().sort(by);
   if(!W.length&&!B.length&&!H.length){toast('لسه مفيش بيانات تتصدّر');return}
