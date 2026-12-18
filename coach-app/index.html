@@ -670,7 +670,7 @@ export function buildSnapshot(p,exById){
     return {id:e.id,ar:e.ar,en:e.en,primary:String(e.primary||'').split('/')[0].trim(),tip:firstSentence(e.execution),
       sets:it.sets??'',reps:it.reps??'',rest:it.rest??'',load:it.load??'',notes:it.notes??'',day:Number(it.day)||0,method:it.method||'',methodName:((window.TRAINING_METHODS_BY||{})[it.method]||{}).an||((window.TRAINING_METHODS_BY||{})[it.method]||{}).en||'',methodNote:it.methodNote||'',methodAr:((window.TRAINING_METHODS_BY||{})[it.method]||{}).ar||'',group:it.superset||''}}).filter(Boolean);
   const days=Array.isArray(p.days)&&p.days.length?p.days.map(d=>typeof d==='string'?d:(d&&d.name)||'يوم'):[];
-  return {name:p.name||'برنامج',goal:p.goal||'',notes:p.notes||'',days,items,pid:p.id==null?null:p.id};
+  return {name:p.name||'برنامج',goal:p.goal||'',notes:p.notes||'',days,items,pid:p.id==null?null:p.id,cycle:(p.cycle&&p.cycle.weeks&&p.cycle.start)?{weeks:Number(p.cycle.weeks),start:p.cycle.start}:null};
 }
 
 let S={app:null,auth:null,db:null,user:null,api:null,busy:false,msg:'',netFail:false,links:jget(LINK_KEY,{}),newCounts:jget(NEW_KEY,{}),pb:new Set(),bkMeta:null,bkErr:'',bkConflict:null,bkBusy:false,bkForce:false,autoDone:false,lastAuto:0,authReady:false,authSlow:false};
@@ -679,7 +679,7 @@ const isOff=()=>navigator.onLine===false||S.netFail;
 function cfg(){return (window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey&&window.FIREBASE_CONFIG.apiKey!=='PASTE_HERE')?window.FIREBASE_CONFIG:jget(CFG_KEY,null)}
 let FBP=null;
 function fb(){if(S.api)return Promise.resolve(S.api);if(!FBP)FBP=fb0().catch(e=>{FBP=null;throw e});return FBP}
-window.__cshS=S;window.__cshFb=fb;
+window.__cshS=S;window.__cshFb=fb;window.cshPullClient=async cid=>{if(!S.api||!S.user||!S.links[cid]||isOff())return 0;return await pull(cid,{})};
 async function fb0(){
   const c=cfg();if(!c)throw new Error('no-config');
   const [A,Au,Fs]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
@@ -3464,7 +3464,7 @@ html[data-theme=light] #cshPkgSheet input[type=text],html[data-theme=light] #csh
 html[data-theme=light] #cshPkgSheet label{color:#5c3a18}
 </style>
 <style id="csh-lite">*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.flame,.flame *,.bdg .sh,.status.pend::before,.ui-ring.full{animation:none!important;filter:none!important}article.ex,.exercise-card{content-visibility:auto;contain-intrinsic-size:auto 240px}</style>
-<script src="load-mgmt.js?v=3"></script><script src="js/coach-tweaks-v1.js?v=2"></script><script src="js/coach-extras-v1.js?v=1"></script><script src="js/ready-programs.js?v=3"></script><style>
+<script src="load-mgmt.js?v=3"></script><script src="js/coach-tweaks-v1.js?v=2"></script><script src="js/coach-extras-v1.js?v=1"></script><script src="js/ready-programs.js?v=4"></script><style>
 #cshHeroes{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--txt)}
 #cshHeroes h3{margin:0 0 6px;font-size:16px}
 #cshHeroes div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
@@ -3578,7 +3578,7 @@ html:root body #cshTopActions>#cshToolsBtn{order:99;width:auto!important;min-wid
 <script src="./coach-home-v3.js?v=5"></script>
 <script id="coach-home-tidy-v1" src="./js/coach-home-tidy-v1.js?v=1"></script>
 <script src="./js/coach-client-workbench-v1.js?v=2"></script>
-<script src="js/trainee-progress-v1.js?v=4"></script>
+<script src="js/trainee-progress-v1.js?v=6"></script>
 <script>window.CSH_isFit=e=>String(e.section).includes('Fitness')||[76,220,246,247,267,295,314,315,316,318,319].includes(e.id);
 /* قسم الفيتنس: برنامج جاهز (أوفلاين) */
 (function(){
