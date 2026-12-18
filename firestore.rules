@@ -130,7 +130,7 @@ service cloud.firestore {
       match /logs/{lid} {
         allow read: if canAccess(tid);
         allow create: if canAccess(tid)
-          && request.resource.data.kind in ['workout', 'body', 'habit', 'pain', 'ready']
+          && request.resource.data.kind in ['workout', 'body', 'habit', 'pain', 'ready', 'dayclose']
           && request.resource.data.createdAt is number
           && request.resource.data.createdAt < request.time.toMillis() + 86400000
           && !request.resource.data.keys().hasAny(['coachNote']);
