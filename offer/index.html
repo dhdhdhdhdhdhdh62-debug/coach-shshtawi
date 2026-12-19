@@ -131,6 +131,7 @@ p{margin:0 0 14px}
 .sh-box dt::before{content:"✓";position:absolute;inset-inline-start:0;top:0;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#fff;font:800 13px/22px sans-serif;text-align:center}
 .sh-box dd{margin:2px 0 0;padding-inline-start:30px;color:var(--mute);font-size:16px;line-height:1.75}
 .sh-how{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;font-weight:600}
+.sh-disc{margin:14px 0 4px}.sh-disc label{font-weight:600;font-size:14px}.sh-disc small{opacity:.7;font-weight:400}.sh-dr{display:flex;gap:8px;margin-top:6px}.sh-dr input{flex:1;min-width:0;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surf);color:inherit;font:inherit;letter-spacing:.06em;text-transform:uppercase}.sh-dr button{padding:0 18px;border:0;border-radius:12px;background:var(--gold);color:#1a1405;font:inherit;font-weight:700;cursor:pointer}.sh-dm{min-height:1.4em;margin-top:6px;font-size:13px}.sh-dm.ok{color:#2f7a48;font-weight:600}.sh-dm.bad{color:#b5382b}.sh-old{font-size:.5em;opacity:.55;font-weight:600}
 .sh-cta{display:block;text-align:center;margin-top:20px}
 .sh-fine{font-size:13.5px;color:var(--mute);text-align:center;margin:10px 0 0}
 body.lock{overflow:hidden}
@@ -506,17 +507,53 @@ PK.forEach(function(p,i){
    +'<p class="pc-per">'+E(p.per)+(p.save?'. '+E(p.save):'')+'</p><ul class="chips">'+p.hi.map(function(h){return '<li>'+E(h)+'</li>'}).join('')+'</ul><span class="pc-more">اعرف كل التفاصيل ‹</span>';
   b.onclick=function(){open(i,b)};L.appendChild(b);
 });
+/* ============ كود الخصم: بيتحقق (CS30 جوه الصفحة + أكواد الكابتن من Firestore) ويظهر السعر بعد الخصم ============ */
+var CODE_BASE={CS30:30},codeMemo={},curCode='';
+function toNum(t){return Number(String(t).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[^\d]/g,''))||0}
+function cleanCode(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12)}
+function lookupCode(c){
+  if(!c)return Promise.resolve(0);if(CODE_BASE[c])return Promise.resolve(CODE_BASE[c]);if(c in codeMemo)return Promise.resolve(codeMemo[c]);
+  var cfg=window.firebaseConfig;if(!cfg||!cfg.apiKey)return Promise.resolve(0);
+  return fetch('https://firestore.googleapis.com/v1/projects/'+cfg.projectId+'/databases/(default)/documents/discountCodes/'+encodeURIComponent(c)+'?key='+encodeURIComponent(cfg.apiKey))
+   .then(function(r){return r.ok?r.json():null}).then(function(d){
+     var f=d&&d.fields,pct=f&&f.pct?Number(f.pct.integerValue||f.pct.doubleValue)||0:0,act=!(f&&f.active&&f.active.booleanValue===false);
+     return codeMemo[c]=(act&&pct>=1&&pct<=90)?Math.round(pct):0}).catch(function(){return -1})}
+function wireCode(p){
+  var inp=document.getElementById('shCode'),btn=document.getElementById('shApply'),msg=document.getElementById('shMsg'),pr=document.getElementById('shPrice');
+  if(!inp)return;var base=toNum(p.price),joinA=box.querySelector('a[data-track$=":join"]'),waA=box.querySelector('a[data-track$=":wa"]'),seq=0;
+  var joinBase=p.join,waText='عايز أشترك في باقة '+p.name+' ('+p.len+' - '+p.price+' جنيه) يا كابتن';
+  function paint(pct,code){
+    if(pct>0){var after=Math.round(base*(100-pct)/100);
+      pr.innerHTML='<s class="sh-old">'+E(p.price)+'</s> '+E(fmt(after))+' جنيه';
+      msg.className='sh-dm ok';msg.textContent='✅ اتفعّل خصم '+pct+'% — بعد الخصم '+fmt(after)+' جنيه بدل '+fmt(base);
+      if(joinA)joinA.href=joinBase+(joinBase.indexOf('?')>-1?'&':'?')+'code='+encodeURIComponent(code);
+      if(waA)waA.href=waLink(waText.replace(')',' بعد خصم '+pct+'%: '+fmt(after)+' جنيه) — كود '+code));
+    }else{pr.textContent=p.price+' جنيه';if(joinA)joinA.href=joinBase;if(waA)waA.href=waLink(waText)}}
+  function apply(){
+    var c=cleanCode(inp.value),n=++seq;inp.value=c;
+    if(!c){curCode='';paint(0);msg.className='sh-dm';msg.textContent='';return}
+    msg.className='sh-dm';msg.textContent='بنتأكد من الكود…';
+    lookupCode(c).then(function(pct){if(n!==seq)return;
+      if(pct<0){msg.className='sh-dm bad';msg.textContent='مقدرناش نتأكد من الكود دلوقتي. جرّب تاني أو اكتبه في صفحة التسجيل.';paint(0);return}
+      if(!pct){curCode='';paint(0);msg.className='sh-dm bad';msg.textContent='الكود مش صحيح';return}
+      curCode=c;paint(pct,c)})}
+  btn.addEventListener('click',apply);
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();apply()}});
+  if(curCode){inp.value=curCode;apply()}
+}
 function open(i,from){
   var p=PK[i],sid=STAT_IDS[p.id];last=from;track(sid,'open');
   box.innerHTML='<button type="button" class="sh-x" data-close aria-label="إغلاق">✕</button>'
    +'<div class="sh-head"><h3 id="shT">'+E(p.name)+' <span class="pc-len">'+E(p.len)+'</span></h3></div>'
-   +'<div class="sh-price">'+E(p.price)+' جنيه</div><div class="pc-per">'+E(p.per)+'</div>'+(p.save?'<span class="sh-save">'+E(p.save)+'</span>':'')
+   +'<div class="sh-price" id="shPrice">'+E(p.price)+' جنيه</div><div class="pc-per">'+E(p.per)+'</div>'+(p.save?'<span class="sh-save">'+E(p.save)+'</span>':'')
+   +'<div class="sh-disc"><label for="shCode">عندك كود خصم؟ <small>(اختياري)</small></label><div class="sh-dr"><input id="shCode" maxlength="12" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="اكتب الكود"><button type="button" id="shApply">طبّق</button></div><div class="sh-dm" id="shMsg" aria-live="polite"></div></div>'
    +'<div class="sh-for"><b>مناسبة لمين؟</b>'+E(p.for)+'</div><dl>'+p.feat.map(function(f){return '<dt>'+E(f[0])+'</dt><dd>'+E(f[1])+'</dd>'}).join('')+'</dl>'
    +'<div class="sh-how">'+E(p.how)+'</div>'
    +'<a class="btn sh-cta" href="'+p.join+'" data-track="'+sid+':join">اشترك في '+E(p.name)+' (سجّل بياناتك)</a>'
    +'<a class="btn alt sh-cta" target="_blank" rel="noopener" href="'+E(waLink('عايز أشترك في باقة '+p.name+' ('+p.len+' - '+p.price+' جنيه) يا كابتن'))+'" data-track="'+sid+':wa">أو كلّم الكابتن على واتساب</a>'
    +'<p class="sh-fine">التسجيل دقيقتين، وبيوصل للكابتن على طول.</p>';
   sh.hidden=false;document.body.classList.add('lock');box.scrollTop=0;box.querySelector('.sh-x').focus();
+  wireCode(p);
 }
 var AL=document.getElementById('addList');
 ADD.forEach(function(a,i){
