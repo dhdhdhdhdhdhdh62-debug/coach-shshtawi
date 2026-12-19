@@ -82,15 +82,16 @@ function render(){
 }
 function usageRows(){
   const rows=[],cl=LS('csh_clients_v1',[]),nm=id=>(cl.find(c=>c.id===id)||{}).name||'متدرب';
-  items.forEach(r=>{const d=discOf(r);if(d)rows.push({code:d.code,pct:d.pct,name:r.name,src:'انضمام'+(r.plan?' — '+r.plan:''),at:Number(r.createdAt)||0})});
-  LS('csh_renew_req_v1',[]).forEach(q=>{const d=discOf({notes:q.note});if(d)rows.push({code:d.code,pct:d.pct,name:nm(q.clientId),src:'تجديد'+(q.pkg?' — '+q.pkg:'')+(q.price?' — '+q.price+' ج':''),at:Number(q.at)||0})});
+  items.forEach(r=>{const d=discOf(r);if(d){const g=PRICE[r.plan]||0,n=g?afterOff(r.plan,d.pct):0;rows.push({code:d.code,pct:d.pct,name:r.name,src:'انضمام'+(r.plan?' — '+r.plan:''),at:Number(r.createdAt)||0,gross:g,net:n})}});
+  LS('csh_renew_req_v1',[]).forEach(q=>{const d=discOf({notes:q.note});if(d){const n=Number(q.price)||0,g=n?Math.round(n*100/(100-d.pct)):0;rows.push({code:d.code,pct:d.pct,name:nm(q.clientId),src:'تجديد'+(q.pkg?' — '+q.pkg:'')+(q.price?' — '+q.price+' ج':''),at:Number(q.at)||0,gross:g,net:n})}});
   return rows.sort((a,b)=>b.at-a.at)}
 function codesPanel(){
-  const use=usageRows(),cnt=c=>use.filter(u=>u.code===c).length;
+  const use=usageRows(),cnt=c=>use.filter(u=>u.code===c).length,fm=n=>Number(n||0).toLocaleString('ar-EG'),agg=a=>({n:a.length,off:a.reduce((t,u)=>t+(u.gross&&u.net?u.gross-u.net:0),0),net:a.reduce((t,u)=>t+(u.net||0),0)}),tot=agg(use);
   const all=[{id:'CS30',pct:30,active:true,builtin:true}].concat(codes.filter(x=>x.id!=='CS30'));
   let h='<details id="jnCodes" style="margin-top:12px"'+(codesOpen?' open':'')+'><summary style="cursor:pointer;font-weight:800">🏷️ أكواد الخصم'+(use.length?' <span class="jb">'+use.length+'</span>':'')+'</summary>'
-   +'<div class="muted" style="margin:6px 0">كل مرة متدرب يستخدم كود (في التسجيل أو التجديد) بيظهر هنا باسمه وبتاخد تنبيه.</div>';
-  all.forEach(c=>{h+='<div class="jr"><div><b>'+E(c.id)+' — '+E(c.pct)+'%'+(c.active===false?' (موقوف)':'')+'</b><small>'+cnt(c.id)+' استخدام'+(c.builtin?' • أساسي':'')+'</small></div>'
+   +'<div class="muted" style="margin:6px 0">كل مرة متدرب يستخدم كود (في التسجيل أو التجديد) بيظهر هنا باسمه وبتاخد تنبيه.</div>'
+   +(use.length?'<div class="jr" style="background:rgba(226,176,78,.12);border-radius:10px;padding:10px"><div><b>📊 تقرير الكوبونات</b><small>'+fm(tot.n)+' استخدام • إجمالي الخصومات '+fm(tot.off)+' ج • الإيراد بعد الخصم '+fm(tot.net)+' ج</small></div></div>':'');
+  all.forEach(c=>{h+='<div class="jr"><div><b>'+E(c.id)+' — '+E(c.pct)+'%'+(c.active===false?' (موقوف)':'')+'</b><small>'+(()=>{const g=agg(use.filter(u=>u.code===c.id));return g.n+' استخدام'+(g.n?' • خصم '+fm(g.off)+' ج • إيراد '+fm(g.net)+' ج':'')})()+(c.builtin?' • أساسي':'')+'</small></div>'
     +(c.builtin?'':'<div><button class="btn" type="button" data-dct="'+E(c.id)+'">'+(c.active===false?'تفعيل':'إيقاف')+'</button> <button class="btn" type="button" data-dcd="'+E(c.id)+'">حذف</button></div>')+'</div>'});
   h+='<div class="jr"><div style="display:flex;gap:6px;flex-wrap:wrap;width:100%"><input id="dcCode" maxlength="12" dir="ltr" placeholder="الكود (حروف وأرقام)" style="flex:2;min-width:120px"><input id="dcPct" type="number" min="1" max="90" inputmode="numeric" placeholder="الخصم %" style="flex:1;min-width:80px"><button class="btn primary" type="button" id="dcAdd">➕ إضافة كود</button></div></div>';
   if(!signed)h+='<div class="muted">سجّل دخول الكابتن عشان تضيف أكواد جديدة.</div>';
