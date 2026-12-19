@@ -464,6 +464,8 @@
    clearWeek();st.meals=built[0];if(built.length>1){st.days=built;st.vi=0}
    closeMine();closePick();render();save();dayUI();adjBak=bak;undoUI();
    var t=sum(allItems()),adv=mineAdvice(t,tg),n=$('mineNote');
+   if(adv.length){var nbn=banned().length,left=POOL.filter(okFood).length;
+    if(nbn>0&&left<POOL.length*0.6)adv.push('⚠️ عندك '+nbn+' صنف ممنوع، فاختيارات الاقتراح التلقائي قلّت ('+left+' من '+POOL.length+') ومش قادر يغطي الهدف كله. فكّ منع صنف أو اتنين، أو ضيف أصناف بإيدك من القايمة.')}
    if(wantWeek&&built.length<2)adv.push('اختياراتك مش كفاية لأيام مختلفة — علّم صنفين على الأقل من البروتين والنشويات.');
    var au=af.added.length?'<b>🤖 اتضاف تلقائيًا (كانوا ناقصين):</b> '+af.added.map(function(i){return esc(FM[i].name)}).join('، ')+'<br>':'';
    n.innerHTML=(au||adv.length)?au+(adv.length?'<b>ملاحظات على اختياراتك:</b><br>'+adv.map(esc).join('<br>'):''):'';n.style.display=n.innerHTML?'':'none';
