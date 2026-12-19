@@ -64,9 +64,14 @@ async function run(){
       if(ready&&!told){toast('فيديوهات التمارين بقت متاحة أوفلاين ✓');try{localStorage.setItem(DONE,'1')}catch(e){}}
     }
   }catch(e){console.warn('offline videos',e)}
-  finally{running=false;if(again){again=false;schedule()}}
+  finally{running=false;await refreshHave();repaint();if(again){again=false;schedule()}}
 }
-function schedule(){clearTimeout(timer)}
+function schedule(){clearTimeout(timer);timer=setTimeout(run,2500)}
+/* اللي اتحفظ فعلًا على الجهاز: بنعتمد عليه أوفلاين عشان الفيديو/الصورة المحفوظة تشتغل من غير نت */
+const have=new Set();
+async function refreshHave(){
+  try{if(!('caches' in window))return;const c=await caches.open(CACHE);(await c.keys()).forEach(r=>have.add(r.url));}catch(e){}
+}
 /* فيديوهات YouTube وVimeo وDVIDS محتاجة مشغّل الموقع نفسه، ومش بتتحفظ أوفلاين */
 const EMBEDS=[
   [/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/,m=>'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0'],
@@ -105,10 +110,10 @@ function pickState(box){
   try{if(g){const r=new URL(g,location.href);if(r.origin===location.origin)local=r.href}}catch(e){}
   const st=[];
   if(local)st.push(['local',local]);
-  if(g&&!local&&/^https?:/.test(g)&&navigator.onLine)st.push(['ext',g]);
+  if(g&&!local&&/^https?:/.test(g)&&(navigator.onLine||have.has(g)))st.push(['ext',g]);
   const eu=src&&embedUrl(src);
   if(eu&&navigator.onLine)st.push(['iframe',eu]);
-  else if(src&&navigator.onLine)st.push(['video',src]);
+  else if(src&&(navigator.onLine||have.has(src)))st.push(['video',src]);
   if(id)st.push(['still',id]);
   st.push(['none','']);
   return st.find(x=>!skip.includes(x[0]))||['none',''];
@@ -237,6 +242,7 @@ function start(){
   document.addEventListener('play',e=>{const u=e.target.tagName==='VIDEO'&&e.target.src;if(u&&/^https?:/.test(u))caches.open(CACHE).then(c=>save(c,u)).catch(()=>{})},true);
   window.addEventListener('online',()=>{failed.clear();document.querySelectorAll('.csh-embed').forEach(b=>{b.dataset.skip='';b.dataset.state=''});repaint();schedule()});
   window.addEventListener('offline',()=>{repaint();swapAll()});
+  refreshHave().then(repaint);
   setTimeout(repaint,1500);setTimeout(repaint,4500);
   window.addEventListener('csh:gifd',()=>{repaint();schedule()});
   window.addEventListener('csh:program',schedule);
