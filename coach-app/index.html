@@ -1531,10 +1531,10 @@ html[data-theme=light] #dietRemain{background:#f7ead6;border-color:#ceb699}
 #mineSel.has{margin-top:8px;border:1px solid var(--gold);border-radius:12px;background:rgba(240,185,11,.06);padding:6px 10px}
 #mineSel .msh{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--gold2);padding:2px 0 4px}
 #mineSel .msh button{font-size:12px;color:var(--red);padding:2px 6px}
-#mineSel .msb{max-height:26vh;overflow-y:auto;overscroll-behavior:contain}
+#mineSel .msb{max-height:19vh;overflow-y:auto;overscroll-behavior:contain}
 #mineSel .ms.new{animation:mineFlash 1.4s ease-out}
 @keyframes mineFlash{0%{background:rgba(240,185,11,.45)}100%{background:transparent}}
-#minePick .fl{min-height:120px}
+#minePick .fl{min-height:150px}#mineSel .ms{padding:2px 0}#mineSel select{padding:3px 5px}
 #mineSel .ms{display:flex;align-items:center;gap:8px;font-size:13px;padding:4px 0;border-top:1px solid var(--line)}
 #mineSel .ms span{flex:1}
 #mineSel select{background:#0b111a;border:1px solid #2b3f61;color:var(--txt);border-radius:8px;padding:5px;font:inherit;font-size:12px}
@@ -3439,7 +3439,7 @@ html[data-theme=light] body .csh-sheet .saveditem small{color:#6b4a2b}
 #cshPkgSheet .pk-r .btn{flex:1}
 .b4-wk{margin:6px 0;line-height:1.9}
 </style>
-<script id="csh-b4" src="js/csh-b4.js?v=1"></script>
+<script id="csh-b4" src="js/csh-b4.js?v=2"></script>
 <script id="coach-go-v1">/* اختصارات الشاشة الرئيسية للكابتن: ?go=followup|clients|nutrition|library|home */
 (function(){try{var q=new URLSearchParams(location.search),g=q.get('go');if(!g)return;
 var ok={followup:1,clients:1,nutrition:1,library:1,home:1,schedule:1};if(!ok[g])return;
