@@ -155,7 +155,13 @@ function liveMap(){
 
 /* ===== وازن البرنامج ===== */
 function balPlan(){
-  const L=loadMap.last;if(!L||typeof currentItems==='undefined')return [];
+  if(typeof currentItems==='undefined'||!currentItems.length)return [];
+  /* نحسب خريطة الحمل من برنامج المصمم الحالي هنا — loadMap.last مشتركة مع معاينة «برامج جاهزة» وكانت بتتلخبط */
+  {const lv=($('programLevel')||{}).value||'',level=Object.keys(RANGE).find(k=>lv.includes(k))||'متوسط',days={};
+   currentItems.forEach(x=>(days[Number(x.day)||0]=days[Number(x.day)||0]||[]).push({id:Number(x.id),sets:parseInt(x.sets)||0}));
+   const ks=Object.keys(days).sort((a,b)=>a-b).slice(0,7);window.__cshDayKeys=ks.map(Number);
+   loadMap({level,days:ks.map(k=>({list:days[k]}))})}
+  const L=loadMap.last;if(!L)return [];
   const have=new Set(currentItems.map(x=>Number(x.id))),bad=/Deadlift|Clean|Swing|Snatch|Nordic|Jump|Glute-Ham|Jerk|Muscle-Up/i,rank=e=>/Machines/.test(e.equipment)?0:/Free/.test(e.equipment)?1:2;
   const used=L.daySets.slice(),keys=window.__cshDayKeys||[],out=[];
   GROUPS.forEach(([g])=>{const v=L.tot[g]||0;if(v>=L.lo)return;

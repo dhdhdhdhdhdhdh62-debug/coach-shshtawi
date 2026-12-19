@@ -446,6 +446,26 @@
    if(wantWeek&&built.length<2)adv.push('اختياراتك مش كفاية لأيام مختلفة — علّم صنفين على الأقل من البروتين والنشويات.');
    n.innerHTML=adv.length?'<b>ملاحظات على اختياراتك:</b><br>'+adv.map(esc).join('<br>'):'';n.style.display=adv.length?'':'none';
    toast((built.length>1?'اتعملت '+built.length+' أيام — ':'اتعمل النظام: ')+r0(t.kcal)+' من '+r0(tg.kcal)+' سعر • ب '+r0(t.p)+' من '+r0(tg.protein))}
+  /* لوحة «اختياراتك»: كل صنف اخترناه واتحط فين وكام، أو إنه ما اتحطش */
+  function mineUsedUI(){
+   var el=$('mineUsed'),n=$('mineNote');if(!n)return;
+   if(!el){el=document.createElement('div');el.id='mineUsed';el.className='dstat';el.style.cssText='font-size:13px;line-height:1.9;margin-top:8px';n.insertAdjacentElement('afterend',el)}
+   var saved=mineRead()[cid()||'_'];
+   if(!Array.isArray(saved)||!saved.length||!allItems().length){el.style.display='none';return}
+   var days=st.days?st.days.map(function(d,i){return i===st.vi?st.meals:d}).filter(Boolean):[st.meals],D=days.length,use=0,rows=[];
+   saved.forEach(function(p){var f=FM[p.fid];if(!f)return;
+    var hit=[],alt=0,inDays=0;
+    days.forEach(function(ms,di){var found=false;ms.forEach(function(m){m.items.forEach(function(it){
+     if(it.fid===p.fid){found=true;if(di===0)hit.push(m.name+': '+r0(it.qty)+' '+unitTxt(f))}
+     else if((it.alts||[]).some(function(a){return a.fid===p.fid})){found=true;if(di===0)alt++}})});if(found)inDays++});
+    if(inDays)use++;
+    var line=hit.length?'✅ '+esc(f.name)+' — '+esc(hit.join('، '))+(D>1?' <small>('+inDays+' من '+D+' أيام)</small>':''):
+     inDays?'🔁 '+esc(f.name)+' — ظاهر كبديل'+(D>1?' <small>('+inDays+' من '+D+' أيام)</small>':''):
+     '⚠️ '+esc(f.name)+' — ما اتحطش في النظام (الهدف اتغطى بأصناف تانية) — ضيفه بزرار + في الوجبة لو عاوزه';
+    rows.push(line)});
+   el.innerHTML='<details open><summary style="cursor:pointer;font-weight:800">📋 اختياراتك ('+rows.length+' صنف) — مستخدم '+use+' • غير مستخدم '+(rows.length-use)+'</summary>'+rows.join('<br>')+'</details>';
+   el.style.display=''}
+  var _render0=render;render=function(){var x=_render0.apply(this,arguments);try{mineUsedUI()}catch(e){}return x};
   function mineInit(){
    $('mineQ').addEventListener('input',mineList);
    $('mineCats').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;mc=b.dataset.c||'';[].forEach.call($('mineCats').children,function(x){x.classList.toggle('on',x===b)});mineList()});
