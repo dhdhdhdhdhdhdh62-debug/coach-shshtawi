@@ -396,14 +396,34 @@
     var key=res.map(function(it){return it.map(function(x){return x.fid}).sort().join(',')}).join('|');
     if(!seen[key]){seen[key]=1;days.push(res)}}
    return days}
+  /* يضيف تلقائيًا الأصناف الناقصة: لو بعد الحل لسه بروتين/نشويات/دهون/سعرات ناقصين، بنضيف صنف مناسب من القايمة الجاهزة (غير الممنوع) ونحل تاني */
+  function mineAutoFill(picks,meals,tg){
+   var P=picks.slice(),added=[],pool=POOL.filter(okFood).filter(function(id){return FM[id]});
+   function tot(ps){return sum([].concat.apply([],mineSolve(ps,meals,tg)))}
+   function lack(t){var r=[{k:'p',g:tg.protein,v:t.p,role:['prot']},{k:'c',g:tg.carbs,v:t.c,role:['carb','mix']},{k:'f',g:tg.fat,v:t.f,role:['fat']},{k:'kcal',g:tg.kcal,v:t.kcal,role:['carb','mix','fat']}]
+    .filter(function(x){return x.g&&(x.g-x.v)/x.g>(x.k==='kcal'?0.07:0.12)}).sort(function(a,b){return (b.g-b.v)/b.g-(a.g-a.v)/a.g});return r[0]}
+   function score(t){return ['kcal','protein','carbs','fat'].reduce(function(s,k){var v=k==='kcal'?t.kcal:k==='protein'?t.p:k==='carbs'?t.c:t.f;return s+(tg[k]?Math.abs(v-tg[k])/tg[k]:0)},0)}
+   var cur=tot(P);
+   for(var i=0;i<4;i++){var L=lack(cur);if(!L)break;
+    var have=P.map(function(p){return p.fid}),best=null,bs=score(cur);
+    pool.filter(function(id){return have.indexOf(id)<0&&L.role.indexOf(mineRole(FM[id]))>-1}).forEach(function(id){
+     var t=tot(P.concat([{fid:id,meal:null,auto:true}])),sc=score(t);if(sc<bs-0.02){bs=sc;best=id}});
+    if(best==null)break;P.push({fid:best,meal:null,auto:true});added.push(best);cur=tot(P)}
+   return {picks:P,added:added}}
   /*MINE-END*/
   var MKEY='csh_mine_v1',mine=[],mc='';
   function mineRead(){try{return JSON.parse(localStorage.getItem(MKEY)||'{}')||{}}catch(e){return {}}}
   function mineKeep(){var o=mineRead();o[cid()||'_']=mine;try{localStorage.setItem(MKEY,JSON.stringify(o))}catch(e){}}
-  function mineSel(){
+  function mineSel(lastFid){
+   var box=$('mineSel');if(!mine.length){box.innerHTML='';box.classList.remove('has');$('mineGo').textContent='علّم الأكل الأول';return}
    var h=mine.map(function(p,i){var f=FM[p.fid];
-    return '<div class="ms"><span>'+esc(f.name)+'</span><select data-mm="'+i+'" aria-label="الوجبة"><option value="">تلقائي</option>'+st.meals.map(function(m,mi){return '<option value="'+mi+'"'+(p.meal===mi?' selected':'')+'>'+esc(m.name)+'</option>'}).join('')+'</select><button type="button" data-mx="'+i+'" aria-label="حذف">✕</button></div>'}).join('');
-   $('mineSel').innerHTML=h;$('mineGo').textContent=mine.length?'⚡ اعمل النظام ('+mine.length+' صنف)':'علّم الأكل الأول'}
+    return '<div class="ms'+(lastFid!=null&&p.fid===lastFid?' new':'')+'" data-fid="'+p.fid+'"><span>'+esc(f.name)+'</span><select data-mm="'+i+'" aria-label="الوجبة"><option value="">تلقائي</option>'+st.meals.map(function(m,mi){return '<option value="'+mi+'"'+(p.meal===mi?' selected':'')+'>'+esc(m.name)+'</option>'}).join('')+'</select><button type="button" data-mx="'+i+'" aria-label="حذف">✕</button></div>'}).join('');
+   var keep=box.querySelector('.msb'),top=keep?keep.scrollTop:0;
+   box.innerHTML='<div class="msh"><b>✅ الأصناف اللي اخترتها ('+mine.length+')</b><button type="button" data-mclear="1">مسح الكل</button></div><div class="msb">'+h+'</div>';
+   box.classList.add('has');
+   var body=box.querySelector('.msb');body.scrollTop=top;
+   if(lastFid!=null){var n=body.querySelector('.ms.new');if(n)body.scrollTop=n.offsetTop-body.offsetTop-4}
+   $('mineGo').textContent='⚡ اعمل النظام ('+mine.length+' صنف)'}
   function mineList(){
    var q=norm($('mineQ').value.trim()),r=FOODS.filter(function(f){return(!mc||f.cat===mc)&&(!q||norm(f.name).indexOf(q)>-1)});
    $('mineList').innerHTML=r.length?r.map(function(f){var on=mine.some(function(p){return p.fid===f.id});
@@ -438,14 +458,16 @@
    if(!mine.length){toast('علّم الأكل الأول');return}
    if(allItems().length&&!confirm('النظام الجديد هيستبدل الأصناف الحالية. تكمل؟'))return;
    var bak={dt:st.dt,json:JSON.stringify(st.meals),days:st.days?JSON.stringify(st.days):null,vi:st.vi},wantWeek=st.dt==='train'&&$('mineWk').checked;
-   var list=wantWeek?mineWeek(mine,st.meals,tg):[mineSolve(mine,st.meals,tg)],alts=$('mineAlt').checked;
-   var built=list.map(function(res){var ms=clone(st.meals);ms.forEach(function(m,i){m.items=res[i]});if(alts)addAlts(ms,mine);return ms});
+   var af=$('mineAuto')&&$('mineAuto').checked?mineAutoFill(mine,st.meals,tg):{picks:mine,added:[]},pk=af.picks;
+   var list=wantWeek?mineWeek(pk,st.meals,tg):[mineSolve(pk,st.meals,tg)],alts=$('mineAlt').checked;
+   var built=list.map(function(res){var ms=clone(st.meals);ms.forEach(function(m,i){m.items=res[i]});if(alts)addAlts(ms,pk);return ms});
    clearWeek();st.meals=built[0];if(built.length>1){st.days=built;st.vi=0}
    closeMine();closePick();render();save();dayUI();adjBak=bak;undoUI();
    var t=sum(allItems()),adv=mineAdvice(t,tg),n=$('mineNote');
    if(wantWeek&&built.length<2)adv.push('اختياراتك مش كفاية لأيام مختلفة — علّم صنفين على الأقل من البروتين والنشويات.');
-   n.innerHTML=adv.length?'<b>ملاحظات على اختياراتك:</b><br>'+adv.map(esc).join('<br>'):'';n.style.display=adv.length?'':'none';
-   toast((built.length>1?'اتعملت '+built.length+' أيام — ':'اتعمل النظام: ')+r0(t.kcal)+' من '+r0(tg.kcal)+' سعر • ب '+r0(t.p)+' من '+r0(tg.protein))}
+   var au=af.added.length?'<b>🤖 اتضاف تلقائيًا (كانوا ناقصين):</b> '+af.added.map(function(i){return esc(FM[i].name)}).join('، ')+'<br>':'';
+   n.innerHTML=(au||adv.length)?au+(adv.length?'<b>ملاحظات على اختياراتك:</b><br>'+adv.map(esc).join('<br>'):''):'';n.style.display=n.innerHTML?'':'none';
+   toast((af.added.length?'ضفت '+af.added.length+' صنف ناقص تلقائي • ':'')+(built.length>1?'اتعملت '+built.length+' أيام — ':'اتعمل النظام: ')+r0(t.kcal)+' من '+r0(tg.kcal)+' سعر • ب '+r0(t.p)+' من '+r0(tg.protein))}
   /* لوحة «اختياراتك»: كل صنف اخترناه واتحط فين وكام، أو إنه ما اتحطش */
   function mineUsedUI(){
    var el=$('mineUsed'),n=$('mineNote');if(!n)return;
@@ -472,8 +494,8 @@
    $('mineBanCat').addEventListener('click',function(){var ids=catIds();banIds(ids,!ids.every(function(i){return !okFood(i)}));mineSel();mineList()});
    $('minePull').addEventListener('click',minePull);
    $('mineList').addEventListener('click',function(e){var x=e.target.closest('[data-mb]');if(x){var bid=+x.dataset.mb;banIds([bid],okFood(bid));mineSel();mineList();return}var r=e.target.closest('[data-mf]');if(r&&!okFood(+r.dataset.mf)){toast('الصنف ممنوع — اضغط ↩︎ لو عاوز ترجّعه');return}if(!r)return;var id=+r.dataset.mf,i=mine.findIndex(function(p){return p.fid===id});
-    if(i<0)mine.push({fid:id,meal:null});else mine.splice(i,1);mineKeep();mineSel();mineList()});
-   $('mineSel').addEventListener('click',function(e){var b=e.target.closest('[data-mx]');if(!b)return;mine.splice(+b.dataset.mx,1);mineKeep();mineSel();mineList()});
+    if(i<0)mine.push({fid:id,meal:null});else mine.splice(i,1);mineKeep();mineSel(i<0?id:null);mineList()});
+   $('mineSel').addEventListener('click',function(e){if(e.target.closest('[data-mclear]')){if(mine.length&&confirm('تمسح كل الأصناف المختارة؟')){mine=[];mineKeep();mineSel();mineList()}return}var b=e.target.closest('[data-mx]');if(!b)return;mine.splice(+b.dataset.mx,1);mineKeep();mineSel();mineList()});
    $('mineSel').addEventListener('change',function(e){var i=e.target.dataset.mm;if(i==null)return;mine[+i].meal=e.target.value===''?null:+e.target.value;mineKeep()});
    $('minePick').addEventListener('click',function(e){if(e.target===$('minePick'))closeMine()});
    $('dietVar').addEventListener('click',function(e){var b=e.target.closest('[data-var]');if(!b)return;if(b.dataset.var==='x')dropWeek();else setVar(+b.dataset.var)});
