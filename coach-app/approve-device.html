@@ -80,7 +80,7 @@ html,body{touch-action:pan-y}
 <script type="module">
 import {initializeApp,getApps} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {getFirestore,collection,doc,getDocs,writeBatch,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {getFirestore,collection,doc,getDoc,getDocs,writeBatch,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const cfg=window.FIREBASE_CONFIG;
 const app=getApps().find(a=>a.name==='[DEFAULT]')||(cfg&&initializeApp(cfg));
@@ -113,35 +113,47 @@ window.addEventListener('online',()=>{updateNetwork();if(isCoach(auth&&auth.curr
 
 function showStatus(text,kind=''){status.textContent=text;status.className='status '+kind}
 function isCoach(user){return !!user&&!user.isAnonymous&&String(user.email||'').toLowerCase()==='taiso0n21o@gmail.com'}
-function showRequests(snapshot){
+let renderSeq=0;
+async function showRequests(snapshot){
+  const seq=++renderSeq;
+  if(snapshot.empty){requests.replaceChildren();showStatus('لا توجد طلبات معلقة حاليًا. يفتح المتدرب رابطه ويضغط «إرسال طلب موافقة للكابتن» ليظهر هنا.','ok');return}
+  /* الموافقة مرة واحدة لكل رابط: نجمّع الطلبات حسب المتدرب (كل جهاز بيعمل طلب لوحده) */
+  const groups=new Map();
+  snapshot.docs.forEach(item=>{const r=item.data();if(!r.tid||!r.uid)return;const g=groups.get(r.tid)||{tid:r.tid,reqs:[]};g.reqs.push({id:item.id,r});groups.set(r.tid,g)});
+  showStatus('جارٍ تجهيز الطلبات…');
+  const list=[];
+  for(const g of groups.values()){
+    let enabled=false,name='';
+    try{const s=await getDoc(doc(db,'trainees',g.tid,'linkAccess','status'));enabled=s.exists()&&s.data().enabled===true}catch(e){}
+    try{const s=await getDoc(doc(db,'trainees',g.tid));if(s.exists())name=String(s.data().name||'')}catch(e){}
+    if(enabled){ /* الرابط متفعّل قبل كده — الطلب ده قديم، نمسحه تلقائيًا */
+      try{const b=writeBatch(db);g.reqs.forEach(q=>b.delete(doc(db,'accessRequests',q.id)));await b.commit()}catch(e){}
+      continue}
+    g.name=name;g.reqs.sort((a,b)=>Number(b.r.requestedAt||0)-Number(a.r.requestedAt||0));list.push(g)}
+  if(seq!==renderSeq)return;
   requests.replaceChildren();
-  if(snapshot.empty){showStatus('لا توجد طلبات معلقة حاليًا. يفتح المتدرب رابطه ويضغط «إرسال طلب موافقة للكابتن» ليظهر هنا.','ok');return}
-  showStatus('طلبات بانتظار مراجعتك: '+snapshot.size);
-  const docs=snapshot.docs.slice().sort((a,b)=>Number(b.data().requestedAt||0)-Number(a.data().requestedAt||0));
-  for(const item of docs){
-    const r=item.data(),card=document.createElement('article');card.className='request';
-    const title=document.createElement('strong');title.textContent='طلب تفعيل رابط المتدرب';
-    const info=document.createElement('div');
-    const tid=document.createElement('div');tid.textContent='معرّف المتدرب: '+String(r.tid||'غير متاح');
-    const platform=document.createElement('div');platform.textContent='الجهاز الذي أرسل الطلب: '+String(r.platform||'غير محدد');
-    const when=document.createElement('div');when.className='muted';when.textContent='وقت الطلب: '+(r.requestedAt?new Date(r.requestedAt).toLocaleString('ar-EG'):'غير معروف');
-    const more=document.createElement('details');const summary=document.createElement('summary');summary.textContent='عرض معرّف الجهاز';
-    const uid=document.createElement('code');uid.textContent=String(r.uid||'غير متاح');more.append(summary,uid);
-    const button=document.createElement('button');button.type='button';button.disabled=navigator.onLine===false;button.textContent='تفعيل الرابط لكل الأجهزة';
-    button.addEventListener('click',()=>approve(item.id,r,button));
-    card.append(title,tid,platform,when,more,button);requests.append(card);
+  if(!list.length){showStatus('لا توجد طلبات معلقة — كل الروابط اللي اتطلبت متفعّلة بالفعل.','ok');return}
+  showStatus('متدربين بانتظار تفعيل رابطهم: '+list.length+' (التفعيل مرة واحدة للرابط كله)');
+  list.sort((a,b)=>Number(b.reqs[0].r.requestedAt||0)-Number(a.reqs[0].r.requestedAt||0));
+  for(const g of list){
+    const card=document.createElement('article');card.className='request';
+    const title=document.createElement('strong');title.textContent=g.name?('طلب تفعيل رابط: '+g.name):'طلب تفعيل رابط متدرب';
+    const tid=document.createElement('div');tid.className='muted';tid.textContent='معرّف المتدرب: '+g.tid;
+    const dev=document.createElement('div');dev.textContent='عدد الأجهزة اللي طلبت: '+g.reqs.length;
+    const last=g.reqs[0].r,when=document.createElement('div');when.className='muted';when.textContent='آخر طلب: '+(last.requestedAt?new Date(last.requestedAt).toLocaleString('ar-EG'):'غير معروف')+' — '+String(last.platform||'جهاز غير محدد').slice(0,70);
+    const button=document.createElement('button');button.type='button';button.disabled=navigator.onLine===false;button.textContent='تفعيل الرابط (مرة واحدة لكل الأجهزة)';
+    button.addEventListener('click',()=>approve(g,button));
+    card.append(title,tid,dev,when,button);requests.append(card);
   }
 }
-async function approve(requestId,r,button){
+async function approve(g,button){
   if(navigator.onLine===false){showStatus('أنت غير متصل بالإنترنت؛ لن تتم الموافقة حتى يعود الاتصال.','err');return}
-  if(!r.tid||!r.uid){showStatus('بيانات الطلب ناقصة؛ لم تتم الموافقة.','err');return}
-  if(!confirm('هل تعرف صاحب هذا الجهاز وتريد ربطه بهذا المتدرب؟'))return;
+  if(!confirm('تفعيل رابط '+(g.name||'هذا المتدرب')+' مرة واحدة؟ بعدها الرابط يفتح على أي جهاز من غير طلب جديد.'))return;
   button.disabled=true;
   try{
     const batch=writeBatch(db);
-    batch.set(doc(db,'trainees',r.tid,'members',r.uid),{uid:r.uid,addedAt:Date.now(),addedBy:auth.currentUser.uid});
-    batch.set(doc(db,'trainees',r.tid,'linkAccess','status'),{enabled:true,approvedAt:Date.now(),approvedBy:auth.currentUser.uid},{merge:true});
-    batch.delete(doc(db,'accessRequests',requestId));
+    g.reqs.forEach(q=>{batch.set(doc(db,'trainees',g.tid,'members',q.r.uid),{uid:q.r.uid,addedAt:Date.now(),addedBy:auth.currentUser.uid});batch.delete(doc(db,'accessRequests',q.id))});
+    batch.set(doc(db,'trainees',g.tid,'linkAccess','status'),{enabled:true,approvedAt:Date.now(),approvedBy:auth.currentUser.uid},{merge:true});
     await batch.commit();
     showStatus('تم تفعيل الرابط. المتدرب وأي جهاز يفتح الرابط نفسه سيدخل دون طلب موافقة جديدة.','ok');
   }catch(err){button.disabled=false;showStatus('لم تتم الموافقة: '+(err.code||err.message)+' — تأكد من نشر قواعد Firestore.','err')}

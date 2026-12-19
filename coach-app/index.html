@@ -852,12 +852,12 @@ async function pull0(cid,opt){
     else if(x.kind==='habit'){const id='fbh_'+d.id;if(!haveH.has(id)){haveH.add(id);habs.unshift({id,clientId:cid,date:x.date,water:Number(x.water)||0,sleep:Number(x.sleep)||0,food:String(x.food||''),prot:x.prot?1:0,ml:x.ml&&Array.isArray(x.ml.n)?{n:x.ml.n.slice(0,10).map(s=>String(s).slice(0,40)),a:(x.ml.a||[]).slice(0,10).map(v=>v?1:0)}:null,at:Number(x.createdAt)||0});hn++}}
     else if(x.kind==='ready'){const id='fbr_'+d.id,R=jget('csh_ready_v1',[]);if(!R.some(q=>q.id===id)){R.unshift({id,clientId:cid,date:x.date,s:Number(x.s),t:Number(x.t),p:Number(x.p),st:x.st!=null?Number(x.st):null,fa:x.fa!=null?Number(x.fa):null,low:!!x.low});jset('csh_ready_v1',R.slice(0,200));if(x.low&&Date.now()-Number(x.createdAt)<864e5)try{cshChime('ready')}catch(_){}}}
     else if(x.kind==='weekly'){const id='fbw_'+d.id,W=jget('csh_weekly_v1',[]);if(!W.some(q=>q.id===id)){W.unshift({id,clientId:cid,date:x.date,week:x.week,s:Number(x.s),t:Number(x.t),h:Number(x.h),e:Number(x.e),low:!!x.low,note:String(x.note||'').slice(0,200),at:Number(x.createdAt)||0});jset('csh_weekly_v1',W.slice(0,300));wn++;if(x.low&&Date.now()-Number(x.createdAt)<864e5)try{cshChime('ready')}catch(_){}}}
-    else if(x.kind==='renew'){const id='fbn_'+d.id,Rn=jget('csh_renew_req_v1',[]);if(!Rn.some(q=>q.id===id)){Rn.unshift({id,clientId:cid,date:x.date,months:Number(x.months)||0,pkg:String(x.pkg||'').slice(0,40),price:Number(x.price)||0,note:String(x.note||'').slice(0,160),at:Number(x.createdAt)||0,done:false});jset('csh_renew_req_v1',Rn.slice(0,200));rn++}}
+    else if(x.kind==='renew'){const id='fbn_'+d.id,Rn=jget('csh_renew_req_v1',[]);if(!Rn.some(q=>q.id===id)){Rn.unshift({id,clientId:cid,date:x.date,months:Number(x.months)||0,pkg:String(x.pkg||'').slice(0,40),price:Number(x.price)||0,note:String(x.note||'').slice(0,160),at:Number(x.createdAt)||0,done:false});jset('csh_renew_req_v1',Rn.slice(0,200));rn++;{const dm=String(x.note||'').match(/كود خصم [A-Z0-9]+ \(\d+%\)/);if(dm)window.__rnDisc=dm[0]}}}
     else if(x.kind==='pain'){const id='fbq_'+d.id;if(!havePn.has(id)){havePn.add(id);pains.unshift({id,clientId:cid,date:x.date,exercise:String(x.exercise||'').slice(0,120),note:String(x.note||'').slice(0,200),at:Number(x.createdAt)||0,done:false});pn++}}});
   if(n||ch){if(!(jset('csh_logs_v1',logs)&&jset('csh_measurements_v1',ms)))throw new Error('مساحة تخزين الجهاز ممتلئة — خد نسخة احتياطية وامسح صور قديمة')}
   if(hn){jset('csh_habits_v1',habs.slice(0,400));try{window.renderHomeDashboard&&window.renderHomeDashboard()}catch(e){}}
   if(pn){jset('csh_pain_v1',pains.slice(0,200));try{cshChime('pain')}catch(_){}say('⚠️ '+((clients().find(c=>c.id===cid)||{}).name||'متدرب')+' بلّغ عن ألم — شوف "محتاج متابعة" في الرئيسية');try{window.renderHomeDashboard&&window.renderHomeDashboard()}catch(e){}}
-  if(rn){try{cshChime('pain')}catch(_){}say('🔄 '+((clients().find(c=>c.id===cid)||{}).name||'متدرب')+' طلب تجديد اشتراك — شوف \"محتاج متابعة\" في الرئيسية')}
+  if(rn){try{cshChime('pain')}catch(_){}say('🔄 '+((clients().find(c=>c.id===cid)||{}).name||'متدرب')+' طلب تجديد اشتراك'+(window.__rnDisc?' 🏷️ ('+window.__rnDisc+')':'')+' — شوف \"محتاج متابعة\" في الرئيسية');window.__rnDisc=''}
   if(wn||rn){try{window.renderHomeDashboard&&window.renderHomeDashboard()}catch(e){}}
   if(mxL>lastL){try{LS.setItem(lk,String(mxL))}catch(e){}}
   let np=0;
@@ -3182,7 +3182,7 @@ section[id^="page-"]:not(.hidden):not(#page-home){animation:cx-page .32s ease}
  walk(document.body);
 })();
 </script><script id="csh-nutrition" src="js/csh-nutrition.js?v=2"></script>
-<script id="csh-diet" src="js/csh-diet.js?v=6"></script>
+<script id="csh-diet" src="js/csh-diet.js?v=7"></script>
 <script id="coach-load-nutrition" src="js/coach-load-nutrition.js?v=1"></script>
 <script id="coach-stall-v1" src="js/coach-stall-v1.js?v=1"></script>
 <script id="csh-embedded-sfx" src="js/csh-embedded-sfx.js?v=1"></script><script id="csh-sfx-v1" src="js/csh-sfx-v1.js?v=1"></script>
@@ -3464,7 +3464,7 @@ html[data-theme=light] #cshPkgSheet input[type=text],html[data-theme=light] #csh
 html[data-theme=light] #cshPkgSheet label{color:#5c3a18}
 </style>
 <style id="csh-lite">*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.flame,.flame *,.bdg .sh,.status.pend::before,.ui-ring.full{animation:none!important;filter:none!important}article.ex,.exercise-card{content-visibility:auto;contain-intrinsic-size:auto 240px}</style>
-<script src="load-mgmt.js?v=3"></script><script src="js/coach-tweaks-v1.js?v=2"></script><script src="js/coach-extras-v1.js?v=1"></script><script src="js/ready-programs.js?v=4"></script><style>
+<script src="load-mgmt.js?v=3"></script><script src="js/coach-tweaks-v1.js?v=2"></script><script src="js/coach-extras-v1.js?v=1"></script><script src="js/ready-programs.js?v=5"></script><style>
 #cshHeroes{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--txt)}
 #cshHeroes h3{margin:0 0 6px;font-size:16px}
 #cshHeroes div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
