@@ -155,7 +155,7 @@ let wizStep=1;
 function reviewRows(){
  const rows=[
  ['الاسم',val('name')],['واتساب',val('phone')],['السن',val('age')],['الطول',val('height')?val('height')+' سم':''],['الوزن',val('weight')?val('weight')+' كجم':''],
- ['الهدف',val('goal')],['الاشتراك',val('plan')],['أيام التمرين',((document.querySelector('input[name=dpw]:checked')||{}).value||'')],['المستوى',val('level')],['مكان التمرين',val('place')],
+ ['الهدف',val('goal')],['الاشتراك',val('plan')],['كود الخصم',codeV()],['أيام التمرين',((document.querySelector('input[name=dpw]:checked')||{}).value||'')],['المستوى',val('level')],['مكان التمرين',val('place')],
  ['الأكل المتاح',checked('#avail').join('، ')],['الأطعمة المفضلة',val('foodLikes')],['أطعمة لا تفضلها',val('foodDislikes')],['الحساسية',val('allergies')],['ملاحظات',val('notes')]
  ].filter(x=>x[1]);
  $('reviewBox').innerHTML=rows.map(x=>'<div class="rv"><span>'+x[0]+'</span><b>'+String(x[1]).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))+'</b></div>').join('')||'مفيش بيانات للمراجعة';
@@ -186,11 +186,27 @@ showWizard(1);
 
 const ref=(new URLSearchParams(location.search).get('ref')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,20);
 if(ref)$('refc').value=ref.toUpperCase();
-const CODES={CS30:30},codeV=()=>String($('disc').value||'').trim().toUpperCase();
+const CODES={CS30:30},codeV=()=>String($('disc').value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+/* أكواد الخصم: الأساسي CS30 جوه الصفحة + أي كود الكابتن يضيفه من لوحته (discountCodes/{CODE}) */
+const codeCache={};
+async function lookupCode(c){
+ if(!c)return 0;if(CODES[c])return CODES[c];if(c in codeCache)return codeCache[c];
+ if(!db||!Fs)return 0;
+ try{const s=await Fs.getDoc(Fs.doc(db,'discountCodes',c)),d=s.exists()?s.data():null,p=d&&d.active!==false?Number(d.pct)||0:0;codeCache[c]=p>0&&p<=90?Math.round(p):0}catch(e){return 0}
+ return codeCache[c]}
+function planPrice(){const o=$('plan').selectedOptions[0],m=o&&String(o.textContent).match(/(\d+)\s*جنيه/);return m?Number(m[1]):0}
 /* الكود بيتحفظ في أول سطر من الملاحظات */
 const DISC_RE=/^كود خصم (\w+) \(\d+%\)\n?/;
-function discShow(){const c=codeV(),o=CODES[c];$('discMsg').textContent=!c?'':o?'✅ اتفعّل خصم '+o+'% على الباقة':'الكود مش صحيح';$('discMsg').style.color=o?'var(--ok)':'var(--bad)'}
-$('disc').addEventListener('input',discShow);
+let discSeq=0;
+async function discShow(){const c=codeV(),n=++discSeq,m=$('discMsg');
+ if(!c){m.textContent='';return}
+ m.textContent='بنتأكد من الكود…';m.style.color='';
+ const o=await lookupCode(c);if(n!==discSeq)return;
+ const pr=planPrice(),after=pr?Math.round(pr*(100-o)/100):0;
+ m.textContent=!o?'الكود مش صحيح':'✅ اتفعّل خصم '+o+'% على الباقة'+(after?' — بعد الخصم '+after+' جنيه بدل '+pr:' — اختار الباقة عشان تشوف السعر بعد الخصم');
+ m.style.color=o?'var(--ok)':'var(--bad)'}
+$('disc').addEventListener('input',discShow);$('plan').addEventListener('change',()=>{if(codeV())discShow()});
+{const qc=(new URLSearchParams(location.search).get('code')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);if(qc)$('disc').value=qc}
 const AR='٠١٢٣٤٥٦٧٨٩';const dig=s=>String(s||'').replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[^\d+]/g,'');
 const val=id=>String($(id).value||'').trim();
 const checked=sel=>[...document.querySelectorAll(sel+' input:checked')].map(i=>i.value);
@@ -232,11 +248,11 @@ $('f').addEventListener('submit',async e=>{
   if(name.length<2){say('اكتب اسمك بالكامل');$('name').focus();return}
   if(phone.replace(/\D/g,'').length<10){say('رقم الواتساب مش صحيح — اكتبه كامل');$('phone').focus();return}
   if(!db){say('لسه بنجهّز الاتصال، جرّب بعد ثواني');return}
-  const code=codeV();if(code&&!CODES[code]){say('كود الخصم مش صحيح — صححه أو امسحه');$('disc').focus();return}
+  const code=codeV(),pct=code?await lookupCode(code):0;if(code&&!pct){say('كود الخصم مش صحيح — صححه أو امسحه');$('disc').focus();return}
   const likes=checked('#likes'),lt=val('likesTxt');if(lt)likes.push(lt);
   const dpw=(document.querySelector('input[name=dpw]:checked')||{}).value||'';
   const now=Date.now();
-  const data={name,phone,age:val('age'),height:val('height'),weight:val('weight'),goal:val('goal'),plan:val('plan'),daysPerWeek:dpw,trainDays:checked('#trainDays').join('، '),place:val('place'),level:val('level'),likesTrain:likes.join('، ').slice(0,300),foodLikes:foodText().slice(0,500),foodDislikes:val('foodDislikes'),allergies:val('allergies'),injuries:val('injuries'),mealsPerDay:val('meals'),notes:[code?'كود خصم '+code+' ('+CODES[code]+'%)':'',val('notes')].filter(Boolean).join('\n').slice(0,800),status:'new',createdAt:(old&&old.createdAt)||now,updatedAt:now};
+  const data={name,phone,age:val('age'),height:val('height'),weight:val('weight'),goal:val('goal'),plan:val('plan'),daysPerWeek:dpw,trainDays:checked('#trainDays').join('، '),place:val('place'),level:val('level'),likesTrain:likes.join('، ').slice(0,300),foodLikes:foodText().slice(0,500),foodDislikes:val('foodDislikes'),allergies:val('allergies'),injuries:val('injuries'),mealsPerDay:val('meals'),notes:[code?'كود خصم '+code+' ('+pct+'%)':'',val('notes')].filter(Boolean).join('\n').slice(0,800),status:'new',createdAt:(old&&old.createdAt)||now,updatedAt:now};
   const refv=val('refc').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);
   if(refv)data.ref=refv;
   const b=$('go');b.disabled=true;b.textContent='جاري الإرسال…';
@@ -244,7 +260,7 @@ $('f').addEventListener('submit',async e=>{
   catch(err){console.error(err);say(/permission/i.test(String(err&&err.code)+String(err&&err.message))?'مقدرناش نستلم البيانات. اتأكد إن الكابتن فعّل الصفحة وجرّب تاني.':'حصلت مشكلة في الاتصال. اتأكد من النت وجرّب تاني.')}
   finally{b.disabled=false;b.textContent='ابعت بياناتي للكابتن'}
 });
-boot().catch(()=>say('مقدرناش نتصل دلوقتي. اتأكد من النت وافتح الرابط تاني.'));
+boot().catch(()=>say('مقدرناش نتصل دلوقتي. اتأكد من النت وافتح الرابط تاني.')).finally(()=>{if(codeV())discShow()});
 </script>
 <script>/* preselect-plan */(function(){try{var p=new URLSearchParams(location.search).get("plan"),s=document.getElementById("plan");if(p&&s&&[].some.call(s.options,function(o){return o.value===p}))s.value=p}catch(e){}})()</script>
 </body>
