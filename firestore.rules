@@ -242,6 +242,15 @@ service cloud.firestore {
         || (isTrainee() && resource.data.owner == request.auth.uid);
     }
 
+    // أكواد الخصم: أي زائر يتحقق من كود واحد بالاسم (get) بدون ما يقدر يعدّد الأكواد؛ الكابتن وحده يعدّد ويضيف ويعدّل.
+    match /discountCodes/{code} {
+      allow get: if true;
+      allow list, delete: if isCoach();
+      allow create: if isCoach()
+        && request.resource.data.pct is int && request.resource.data.pct >= 1 && request.resource.data.pct <= 90;
+      allow update: if isCoach();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
