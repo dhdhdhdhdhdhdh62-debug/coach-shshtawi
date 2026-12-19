@@ -1527,6 +1527,17 @@ html[data-theme=light] #dietRemain{background:#f7ead6;border-color:#ceb699}
 #minePick .bn{background:transparent;border:0;font-size:16px;cursor:pointer;color:inherit;padding:0 4px}
 #minePick .mo{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;padding-top:8px}
 #minePick .mo input{width:auto;margin:0;padding:0}
+/* مصمم البرامج على الموبايل: تمارين في عمودين، أزرار مرتبة، مسافات */
+@media (max-width:640px){
+#page-builder #rpMap>.btn{display:block;width:100%;margin:12px 0 10px}
+#page-builder .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#page-builder .actions .btn{width:100%;margin:0;padding-inline:8px;font-size:14px}
+#builderChoices.exercise-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#builderChoices .builder-choice{padding:8px;margin:0;min-width:0}
+#builderChoices .builder-choice img.csh-still{height:104px;width:100%;object-fit:cover;border-radius:10px}
+#builderChoices .builder-choice h4,#builderChoices .builder-choice strong{font-size:14px;line-height:1.35}
+#builderChoices .builder-choice .btn{padding:8px 4px;font-size:13px;min-height:0}
+}
 #mineSel{flex:0 0 auto}
 #mineSel.has{margin-top:8px;border:1px solid var(--gold);border-radius:12px;background:rgba(240,185,11,.06);padding:6px 10px}
 #mineSel .msh{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--gold2);padding:2px 0 4px}
