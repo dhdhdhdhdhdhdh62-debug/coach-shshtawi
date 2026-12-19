@@ -1537,6 +1537,14 @@ html[data-theme=light] #dietRemain{background:#f7ead6;border-color:#ceb699}
 #builderChoices .builder-choice img.csh-still{height:104px;width:100%;object-fit:cover;border-radius:10px}
 #builderChoices .builder-choice h4,#builderChoices .builder-choice strong{font-size:14px;line-height:1.35}
 #builderChoices .builder-choice .btn{padding:8px 4px;font-size:13px;min-height:0}
+#programItems .pb-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#programItems .pb-fields .field label{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#programItems .pb-fields .field input,#programItems .pb-fields .field select{padding:8px 6px;font-size:14px;text-align:center}
+#programItems .pb-dayact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#programItems .pb-dayact .btn{width:100%;margin:0;padding:9px 4px;font-size:13px}
+#programItems .pb-goal{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#programItems .pb-goal select{grid-column:1/-1;width:100%}
+#programItems .pb-goal .btn{width:100%;margin:0;padding:9px 4px;font-size:13px}
 }
 #mineSel{flex:0 0 auto}
 #mineSel.has{margin-top:8px;border:1px solid var(--gold);border-radius:12px;background:rgba(240,185,11,.06);padding:6px 10px}
@@ -3200,7 +3208,7 @@ section[id^="page-"]:not(.hidden):not(#page-home){animation:cx-page .32s ease}
  walk(document.body);
 })();
 </script><script id="csh-nutrition" src="js/csh-nutrition.js?v=2"></script>
-<script id="csh-diet" src="js/csh-diet.js?v=9"></script>
+<script id="csh-diet" src="js/csh-diet.js?v=10"></script>
 <script id="coach-load-nutrition" src="js/coach-load-nutrition.js?v=1"></script>
 <script id="coach-stall-v1" src="js/coach-stall-v1.js?v=1"></script>
 <script id="csh-embedded-sfx" src="js/csh-embedded-sfx.js?v=1"></script><script id="csh-sfx-v1" src="js/csh-sfx-v1.js?v=1"></script>

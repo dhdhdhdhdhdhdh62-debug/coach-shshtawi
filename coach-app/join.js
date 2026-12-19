@@ -8,7 +8,9 @@ const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'')||d}catch(e){
 function joinLink(){return new URL(location.pathname.indexOf('/coach-app/')>=0?'../trainee-app/join.html':'./trainee-app/join.html',location.href).href}
 function waLink(){return 'https://wa.me/?text='+encodeURIComponent('أهلًا بيك مع الكابتن ششتاوي 💪\nسجّل بياناتك من اللينك ده (دقيقتين) وهتوصل للكابتن على طول:\n'+joinLink())}
 const GIFT={'شهري':1,'ربع سنوي':2,'نصف سنوي':3,'سنوي':6};
-const PRICE={'شهري':250,'ربع سنوي':500,'نصف سنوي':700,'سنوي':1000};
+const PRICE_DEF={'شهري':250,'ربع سنوي':500,'نصف سنوي':700,'سنوي':1000};
+/* الأسعار من شاشة «الباقات والعروض» (لو الكابتن عدّلها)، وإلا الافتراضي */
+const PRICE=new Proxy(PRICE_DEF,{get(t,k){try{const nm={1:'شهري',3:'ربع سنوي',6:'نصف سنوي',12:'سنوي'};if(typeof window.cshPkgs==='function'){const hit=window.cshPkgs(true).find(x=>nm[Number(x.m)]===k&&Number(x.p)>0);if(hit)return Number(hit.p)}}catch(e){}return t[k]}});
 const DISC_RE=/كود خصم ([A-Z0-9]{2,12}) \((\d{1,2})%\)/;
 function discOf(r){const m=String((r&&r.notes)||'').match(DISC_RE);return m?{code:m[1],pct:Number(m[2])}:null}
 function afterOff(plan,pct){const p=PRICE[plan];return p?Math.round(p*(100-pct)/100):0}
