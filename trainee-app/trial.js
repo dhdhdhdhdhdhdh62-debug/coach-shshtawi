@@ -1,0 +1,185 @@
+/* وضع التجربة داخل تطبيق المتدرب.
+   مش بيعمل أي حاجة للمتدرب المشترك العادي (الحقل trial مش موجود عنده).
+   للتجريبي: شريط الأيام المتبقية، قفل «نظامي» والشات والمدرب الذكي، وبناء تمارينه بنفسه.
+   للتجريبي المنتهي أو أي حساب الكابتن جمّده: عرض فقط (الكتابة مقفولة من قواعد Firestore كمان). */
+(function(){
+'use strict';
+const FB='https://www.gstatic.com/firebasejs/10.12.2/';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=86400000;
+let fsMod=null,dbRef=null,lastKey='';
+
+function tidNow(){
+  const h=(location.hash||'').slice(1).trim();
+  if(/^[a-z0-9]{16,40}$/.test(h))return h;
+  try{return localStorage.getItem('csh_tid')||''}catch(e){return ''}
+}
+function startMs(T){
+  const v=T&&T.trialStartedAt;
+  if(v&&typeof v.toMillis==='function')return v.toMillis();
+  if(typeof v==='number')return v;
+  return Date.now(); /* لسه مستني وقت السيرفر */
+}
+function state(T){
+  if(!T)return null;
+  const trial=T.trial===true,frozen=T.frozen===true;
+  if(!trial&&!frozen)return null;
+  const days=Number(T.trialDays)||15,end=startMs(T)+days*DAY;
+  const left=Math.max(0,Math.ceil((end-Date.now())/DAY));
+  const expired=trial&&Date.now()>=end;
+  return {trial,frozen,left,expired,readOnly:frozen||expired};
+}
+function waUrl(msg){
+  const n=String(window.CSH_WA||'').replace(/\D/g,'');
+  return n?'https://wa.me/'+n+'?text='+encodeURIComponent(msg):'';
+}
+function subscribeBtn(label){
+  const u=waUrl('أهلًا كابتن، عايز أشترك في التطبيق بعد التجربة 💪');
+  return u?'<a class="cshTrBtn" href="'+u+'" target="_blank" rel="noopener">'+esc(label||'اشترك الآن')+'</a>':'';
+}
+
+function css(){
+  if($('cshTrialCss'))return;
+  const s=document.createElement('style');s.id='cshTrialCss';
+  s.textContent=
+  '#cshTrialBar{margin:8px 12px;padding:10px 12px;border-radius:14px;background:#fff1d6;color:#5a2d08;border:1px solid #e3b774;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700;font-size:14px}'
+  +'#cshTrialBar.stop{background:#fde4e1;border-color:#e5a29b;color:#7a1c14}'
+  +'.cshTrBtn{display:inline-block;padding:8px 14px;border-radius:10px;background:#d9731a;color:#fff!important;text-decoration:none;font-weight:800;font-size:14px;border:0;cursor:pointer;font-family:inherit}'
+  +'body.csh-trial #cshFeaturesBtn,body.csh-trial #cshAiFab{display:none!important}'
+  +'body.csh-trial #tabs button[data-t=food] span::after{content:" 🔒"}'
+  +'body.csh-trial #food>:not(#cshTrialLock){display:none!important}'
+  +'#cshTrialLock{margin:16px 12px;padding:22px 16px;border-radius:18px;background:#fff7ea;border:1px dashed #d9bf9c;text-align:center;color:#3b2108}'
+  +'#cshTrialLock b{display:block;font-size:17px;margin-bottom:6px}#cshTrialLock p{margin:6px 0 14px;font-size:14px;opacity:.85}'
+  +'body.csh-ro #prog form,body.csh-ro #habits,body.csh-ro #body,body.csh-ro #photos{pointer-events:none;opacity:.6}'
+  +'#cshAddEx{display:block;width:calc(100% - 24px);margin:12px;padding:13px;border-radius:14px;border:2px dashed #d9731a;background:transparent;color:#7d420e;font-weight:800;font-size:16px;font-family:inherit;cursor:pointer}'
+  +'.cshTrEmpty{margin:16px 12px;padding:20px 14px;border-radius:16px;background:#fff7ea;text-align:center;color:#3b2108;line-height:1.8}'
+  +'#cshExMod{position:fixed;inset:0;z-index:99990;background:#000b;display:flex;align-items:flex-end;justify-content:center}'
+  +'#cshExMod .sh{width:100%;max-width:560px;max-height:88vh;display:flex;flex-direction:column;background:#fff7ea;color:#3b2108;border-radius:20px 20px 0 0;padding:14px 14px calc(env(safe-area-inset-bottom,0px) + 14px);direction:rtl}'
+  +'#cshExMod h3{margin:0 0 8px}#cshExMod input[type=search]{width:100%;padding:12px;border-radius:12px;border:2px solid #d9bf9c;font:inherit;background:#fff;color:#3b2108}'
+  +'#cshExMod .lst{overflow:auto;margin-top:8px;flex:1;min-height:120px}'
+  +'#cshExMod .row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 4px;border-bottom:1px solid #e8d6bb}'
+  +'#cshExMod .row small{display:block;opacity:.7}#cshExMod .row button{border:0;border-radius:10px;padding:8px 12px;font-weight:800;font-size:14px;font-family:inherit;cursor:pointer;background:#d9731a;color:#fff}'
+  +'#cshExMod .row button.rm{background:#b3261e}#cshExMod .mine{margin:8px 0;padding:8px;border-radius:12px;background:#fff;max-height:30vh;overflow:auto}'
+  +'#cshExMod .close{margin-top:10px;width:100%;padding:12px;border:0;border-radius:12px;background:#3b2108;color:#fff;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer}';
+  document.head.appendChild(s);
+}
+
+/* ===== الشريط العلوي ===== */
+function bar(st){
+  let b=$('cshTrialBar');
+  const tabs=$('tabs');
+  if(!tabs||!tabs.parentNode)return;
+  if(!b){b=document.createElement('div');b.id='cshTrialBar';tabs.parentNode.insertBefore(b,tabs)}
+  let html,cls='';
+  if(st.frozen){cls='stop';html='<span>⏸️ الحساب موقوف مؤقتًا — تقدر تشوف بياناتك بس. كلّم الكابتن.</span>'}
+  else if(st.expired){cls='stop';html='<span>⌛ انتهت فترة التجربة. بياناتك محفوظة وهتفضل معاك لما تشترك.</span>'+subscribeBtn('اشترك')}
+  else{html='<span>🎁 تجربة مجانية — باقي '+(st.left===1?'يوم واحد':st.left===2?'يومين':st.left+' يوم')+'</span>'+subscribeBtn('اشترك')}
+  const key=cls+html;if(b.dataset.k!==key){b.dataset.k=key;b.className=cls;b.innerHTML=html}
+}
+
+/* ===== قفل «نظامي» ===== */
+function lockFood(){
+  const p=$('food');if(!p)return;
+  if($('cshTrialLock'))return;
+  const d=document.createElement('div');d.id='cshTrialLock';
+  d.innerHTML='<b>🔒 النظام الغذائي للمشتركين</b><p>برنامج الكابتن، التغذية، الشات والمدرب الذكي بتتفتح مع الاشتراك.</p>'+subscribeBtn('اشترك الآن');
+  p.prepend(d);
+}
+
+/* ===== بناء التمارين الحرة ===== */
+function myProgram(){
+  const T=window.__CSH&&window.__CSH.T,p=T&&T.program;
+  return {name:'تمريني',days:['تمريني'],items:(p&&Array.isArray(p.items)?p.items:[]).map(it=>({id:Number(it.id),day:0,sets:it.sets||3,reps:it.reps||'10',rest:it.rest||'90 ث'}))};
+}
+async function save(prog){
+  const tid=tidNow();if(!tid)return;
+  if(!fsMod){
+    const [A,F]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-firestore.js')]);
+    const app=A.getApps().find(a=>a.name==='[DEFAULT]');if(!app)throw new Error('no-app');
+    fsMod=F;dbRef=F.getFirestore(app);
+  }
+  /* بدون await: أوفلاين الكتابة بتتحط في الطابور وتتزامن لما النت يرجع */
+  fsMod.updateDoc(fsMod.doc(dbRef,'trainees',tid),{program:prog,updatedAt:Date.now()}).catch(e=>{
+    console.error('trial program save',e);
+    try{typeof toast==='function'&&toast('تعذر حفظ التمرين — حاول تاني')}catch(_){}
+  });
+}
+function exLib(){return Array.isArray(window.CSH_EX)?window.CSH_EX:[]}
+function exLabel(e){return e.eg||e.en||('تمرين '+e.id)}
+function muscle(e){return e&&e.primary?String(e.primary).split(' + ').map(x=>x.split(' / ')[0]).join(' + '):''}
+
+function openModal(){
+  if($('cshExMod'))return;
+  const m=document.createElement('div');m.id='cshExMod';
+  m.innerHTML='<div class="sh"><h3>تمريني</h3><div class="mine" id="cshMine"></div><input type="search" id="cshExQ" placeholder="دوّر على تمرين (مثال: بنش، سكوات، Biceps)"><div class="lst" id="cshExL"></div><button type="button" class="close" id="cshExX">تمام</button></div>';
+  document.body.appendChild(m);
+  const q=$('cshExQ'),L=$('cshExL'),mine=$('cshMine');
+  const lib=exLib(),byId=new Map(lib.map(e=>[Number(e.id),e]));
+  function drawMine(){
+    const items=myProgram().items;
+    mine.style.display=items.length?'':'none';
+    mine.innerHTML=items.map(it=>{const e=byId.get(it.id);return '<div class="row"><span>'+esc(e?exLabel(e):('تمرين '+it.id))+'</span><button type="button" class="rm" data-rm="'+it.id+'">حذف</button></div>'}).join('');
+  }
+  function drawList(){
+    const t=q.value.trim().toLowerCase(),have=new Set(myProgram().items.map(i=>i.id));
+    let r=lib.filter(e=>!have.has(Number(e.id)));
+    if(t)r=r.filter(e=>(String(e.eg||'')+' '+String(e.en||'')+' '+String(e.primary||'')).toLowerCase().indexOf(t)>-1);
+    r=r.slice(0,60);
+    L.innerHTML=r.length?r.map(e=>'<div class="row"><span>'+esc(exLabel(e))+(muscle(e)?'<small>'+esc(muscle(e))+'</small>':'')+'</span><button type="button" data-add="'+e.id+'">+ أضف</button></div>').join(''):'<p style="opacity:.7;text-align:center">مفيش نتائج</p>';
+  }
+  m.addEventListener('click',ev=>{
+    const a=ev.target.closest('[data-add]'),r=ev.target.closest('[data-rm]');
+    if(a){const p=myProgram();p.items.push({id:Number(a.dataset.add),day:0,sets:3,reps:'10',rest:'90 ث'});save(p);setTimeout(()=>{drawMine();drawList()},250)}
+    else if(r){const p=myProgram();p.items=p.items.filter(i=>i.id!==Number(r.dataset.rm));save(p);setTimeout(()=>{drawMine();drawList()},250)}
+    else if(ev.target.id==='cshExX'||ev.target===m)m.remove();
+  });
+  q.addEventListener('input',drawList);
+  drawMine();drawList();
+}
+
+function ensureProgUi(st){
+  const p=$('prog');if(!p)return;
+  const items=(window.__CSH&&window.__CSH.T&&window.__CSH.T.program&&window.__CSH.T.program.items)||[];
+  const empty=p.querySelector('.empty');
+  if(!items.length&&empty&&!p.querySelector('.cshTrEmpty')){
+    if(st.readOnly){empty.outerHTML='<div class="cshTrEmpty">مفيش تمارين متسجلة.</div>'}
+    else empty.outerHTML='<div class="cshTrEmpty"><b>ابدأ تمرينك 💪</b><br>اختار التمارين من المكتبة وسجّل عدّاتك وأوزانك.</div>';
+  }
+  const btn=$('cshAddEx');
+  if(st.readOnly){if(btn)btn.remove();return}
+  if(!btn){
+    const b=document.createElement('button');b.type='button';b.id='cshAddEx';b.textContent='＋ أضف تمرين من المكتبة';
+    b.onclick=openModal;p.appendChild(b);
+  }else if(btn.parentNode===p&&p.lastElementChild!==btn){p.appendChild(btn)}
+}
+
+/* ===== الحلقة الرئيسية ===== */
+let obs=null;
+function apply(){
+  const T=window.__CSH&&window.__CSH.T,st=state(T);
+  const tabs=$('tabs');
+  if(!st){
+    document.body.classList.remove('csh-trial','csh-ro');
+    const b=$('cshTrialBar');if(b)b.remove();
+    const l=$('cshTrialLock');if(l)l.remove();
+    return;
+  }
+  if(!tabs||tabs.classList.contains('hidden'))return;
+  css();
+  document.body.classList.toggle('csh-trial',st.trial);
+  document.body.classList.toggle('csh-ro',st.readOnly);
+  bar(st);
+  if(st.trial)lockFood();
+  if(st.trial)ensureProgUi(st);
+  if(!obs&&$('prog')){
+    let busy=false;
+    obs=new MutationObserver(()=>{if(busy)return;busy=true;setTimeout(()=>{busy=false;try{const s=state(window.__CSH&&window.__CSH.T);if(s&&s.trial)ensureProgUi(s);const f=$('food');if(s&&s.trial&&f&&!$('cshTrialLock'))lockFood()}catch(e){}},60)});
+    obs.observe($('prog'),{childList:true});
+    if($('food'))obs.observe($('food'),{childList:true});
+  }
+}
+setInterval(apply,1500);
+window.addEventListener('csh:program',()=>setTimeout(apply,80));
+document.addEventListener('DOMContentLoaded',()=>setTimeout(apply,500));
+})();

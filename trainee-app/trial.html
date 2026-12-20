@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#e4cdb1">
+<title>جرّب تطبيق الكابتن ششتاوي مجانًا</title>
+<style>
+:root{--bg:#e4cdb1;--card:#fff7ea;--ink:#3b2108;--brown:#7d420e;--orange:#d9731a;--ok:#1f7a3d;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.7 Cairo,system-ui,sans-serif;display:grid;place-items:center;padding:20px 16px calc(env(safe-area-inset-bottom,0px) + 20px)}
+.card{width:100%;max-width:440px;background:var(--card);border-radius:22px;padding:24px 20px;box-shadow:0 10px 30px #3b210822}
+h1{margin:0 0 6px;font-size:22px;color:var(--brown)}
+p{margin:6px 0}
+.sub{opacity:.8;font-size:14px}
+ul{margin:12px 0;padding:0 18px;font-size:14.5px}
+label{display:block;font-weight:700;margin:14px 0 4px}
+input{width:100%;padding:13px 14px;border-radius:12px;border:2px solid #d9bf9c;background:#fff;font:inherit;color:var(--ink)}
+input:focus{outline:none;border-color:var(--orange)}
+button{width:100%;margin-top:18px;padding:14px;border:0;border-radius:14px;background:var(--orange);color:#fff;font:800 17px Cairo,system-ui,sans-serif;cursor:pointer}
+button:disabled{opacity:.6}
+button.ghost{background:transparent;color:var(--brown);border:2px solid var(--brown);margin-top:10px}
+.msg{margin-top:12px;font-size:14.5px;min-height:20px}
+.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+.link{direction:ltr;text-align:left;font-size:12.5px;word-break:break-all;background:#fff;border-radius:10px;padding:10px;margin-top:8px;border:1px dashed #d9bf9c}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="card">
+  <section id="formBox">
+    <h1>🏋️ جرّب التطبيق مجانًا</h1>
+    <p class="sub">سجّل بياناتك وادخل على طول — من غير فيزا ولا التزام.</p>
+    <ul>
+      <li>سجّل تمارينك بالاسم والعدّات والأوزان (بيشتغل أوفلاين)</li>
+      <li>مكتبة التمارين بالصور والفيديوهات</li>
+      <li>مؤقّت الراحة</li>
+    </ul>
+    <p class="sub" id="daysLine"></p>
+    <label for="name">اسمك</label>
+    <input id="name" autocomplete="name" maxlength="60" placeholder="مثال: أحمد محمد">
+    <label for="contact">إيميلك أو رقم الواتساب</label>
+    <input id="contact" inputmode="email" autocomplete="email" maxlength="80" dir="ltr" placeholder="name@mail.com أو 01012345678">
+    <button id="go" type="button">ابدأ التجربة</button>
+    <div class="msg" id="msg" role="status"></div>
+  </section>
+
+  <section id="doneBox" hidden>
+    <h1>✅ تمام، التجربة بدأت</h1>
+    <p>احفظ رابطك ده — لو مسحت بيانات المتصفح أو غيّرت الموبايل افتحه تاني.</p>
+    <div class="link" id="myLink"></div>
+    <button id="open" type="button">افتح تطبيقي</button>
+    <button id="copy" type="button" class="ghost">انسخ الرابط</button>
+  </section>
+</main>
+
+<script src="firebase-config.js"></script>
+<script type="module">
+const FB='https://www.gstatic.com/firebasejs/10.12.2/',$=id=>document.getElementById(id);
+const say=(t,k)=>{const m=$('msg');m.textContent=t||'';m.className='msg '+(k||'bad')};
+const AR='٠١٢٣٤٥٦٧٨٩';
+const digits=s=>String(s||'').replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[^\d+]/g,'');
+const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/* لو الجهاز ده سجّل تجربة قبل كده، افتح التطبيق على طول */
+try{
+  const old=localStorage.getItem('csh_trial_tid');
+  if(/^[a-f0-9]{24}$/.test(old||'')){location.replace('./#'+old)}
+}catch(e){}
+
+function normContact(raw){
+  const t=String(raw||'').trim();
+  if(EMAIL.test(t))return {ok:true,key:'e:'+t.toLowerCase(),value:t.toLowerCase()};
+  let p=digits(t).replace(/^\+/,'');
+  if(p.indexOf('00')===0)p=p.slice(2);
+  if(p.length===11&&p[0]==='0')p='20'+p.slice(1);
+  if(p.length>=10&&p.length<=15)return {ok:true,key:'p:'+p,value:p};
+  return {ok:false};
+}
+async function sha256Hex(s){
+  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+function newTid(){
+  const a=new Uint8Array(12);crypto.getRandomValues(a);
+  return [...a].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+
+let db,Fs,auth,Au;
+async function boot(){
+  const c=window.FIREBASE_CONFIG;if(!c||!c.apiKey)throw new Error('config');
+  const [App,A,F]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
+  const app=App.getApps().find(a=>a.name==='[DEFAULT]')||App.initializeApp(c);
+  Au=A;Fs=F;auth=A.getAuth(app);db=(window.cshDb?window.cshDb(F,app):F.getFirestore(app));
+  if(!auth.currentUser)await A.signInAnonymously(auth);
+}
+async function trialDays(){
+  try{const s=await Fs.getDoc(Fs.doc(db,'appConfig','trial'));if(s.exists()){const d=Number(s.data().days);if(d>=1&&d<=365)return Math.round(d)}}catch(e){}
+  return 15;
+}
+const ready=boot().then(async()=>{const d=await trialDays();$('daysLine').textContent='مدة التجربة: '+d+' يوم.'}).catch(e=>{console.error(e);say('تعذر الاتصال. تأكد من الإنترنت وحدّث الصفحة.')});
+
+$('go').addEventListener('click',async()=>{
+  const btn=$('go'),name=$('name').value.trim(),c=normContact($('contact').value);
+  if(name.length<2){say('اكتب اسمك');$('name').focus();return}
+  if(!c.ok){say('اكتب إيميل صحيح أو رقم واتساب صحيح');$('contact').focus();return}
+  if(!navigator.onLine){say('بدء التجربة محتاج إنترنت (مرة واحدة بس). بعدها التطبيق بيشتغل أوفلاين.');return}
+  btn.disabled=true;say('جاري تجهيز حسابك…','ok');
+  try{
+    await ready;
+    if(!db)throw new Error('no-db');
+    if(!auth.currentUser)await Au.signInAnonymously(auth);
+    const uid=auth.currentUser.uid,tid=newTid(),days=await trialDays(),h=await sha256Hex(c.key),now=Date.now();
+    const b=Fs.writeBatch(db);
+    b.set(Fs.doc(db,'trainees',tid),{name,contact:c.value,trial:true,trialDays:days,trialStartedAt:Fs.serverTimestamp(),ownerUid:uid,program:null,createdAt:now,updatedAt:now,source:'trial'});
+    b.set(Fs.doc(db,'trainees',tid,'members',uid),{role:'trial',createdAt:now});
+    b.set(Fs.doc(db,'trialContacts',h),{tid,uid,at:now});
+    await b.commit();
+    try{localStorage.setItem('csh_trial_tid',tid);localStorage.setItem('csh_tid',tid);localStorage.setItem('csh_trainee_app_tid',tid);localStorage.setItem('csh_ok_'+tid,'1')}catch(e){}
+    const link=new URL('./',location.href).href+'#'+tid;
+    $('myLink').textContent=link;
+    $('formBox').hidden=true;$('doneBox').hidden=false;
+    $('open').onclick=()=>{location.href='./#'+tid};
+    $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('copy').textContent='اتنسخ ✓'}catch(e){$('copy').textContent='انسخه يدويًا من فوق'}};
+  }catch(e){
+    console.error(e);
+    const code=String(e&&e.code||'');
+    if(code==='permission-denied')say('الإيميل أو الرقم ده سجّل تجربة قبل كده. لو محتاج مساعدة كلّم الكابتن على واتساب.');
+    else say('ماقدرناش نبدأ التجربة. حاول تاني بعد شوية.');
+    btn.disabled=false;
+  }
+});
+</script>
+</body>
+</html>
