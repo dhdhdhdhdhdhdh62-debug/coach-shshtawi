@@ -130,6 +130,8 @@ function pickState(box){
   let local='';
   try{if(g){const r=new URL(g,location.href);if(r.origin===location.origin)local=r.href}}catch(e){}
   const st=[];
+  /* فيديو الكابتن المحلي (نفس الموقع) له الأولوية دايمًا، أونلاين وأوفلاين */
+  try{if(src&&!embedUrl(src)&&new URL(src,location.href).origin===location.origin)st.push(['video',src])}catch(e){}
   if(local)st.push(['local',local]);
   if(g&&!local&&/^https?:/.test(g)&&(navigator.onLine||have.has(g)))st.push(['ext',g]);
   const eu=src&&embedUrl(src);
@@ -190,6 +192,7 @@ function embed(v){
   box.dataset.video=src;
   {const a=v.closest&&v.closest('article[data-id]');if(a&&a.dataset.id)box.dataset.id=a.dataset.id}
   box.style.cssText='position:relative;width:100%;max-width:560px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font-size:13px;text-align:center';
+  try{if(!embedUrl(src)&&new URL(src,location.href).origin===location.origin){box.style.aspectRatio='3/4';box.style.maxWidth='340px';box.style.margin='0 auto'}}catch(e){}
   paint(box);
   v.replaceWith(box);
   return true;
@@ -205,7 +208,7 @@ function start(){
   const scan=()=>{
     queued=false;
     let fresh=false;
-    document.querySelectorAll('video[src]').forEach(v=>{if(!embed(v)&&!seen.has(v)){seen.add(v);fresh=true;if(io)io.observe(v)}});
+    document.querySelectorAll('video[src]').forEach(v=>{if(v.closest('.csh-embed'))return;if(!embed(v)&&!seen.has(v)){seen.add(v);fresh=true;if(io)io.observe(v)}});
     if(fresh)schedule();
   };
   new MutationObserver(()=>{if(!queued){queued=true;requestAnimationFrame(scan)}}).observe(document.body,{childList:true,subtree:true});
