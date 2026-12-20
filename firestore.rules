@@ -21,6 +21,50 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/trainees/$(tid)/linkAccess/status).data.enabled == true;
     }
     function canAccess(tid) { return isCoach() || isMember(tid) || hasApprovedLink(tid); }
+
+    // ===== وضع التجربة والتجميد =====
+    // trial=true: حساب تجريبي. trialStartedAt (وقت السيرفر) + trialDays = تاريخ الانتهاء.
+    // frozen=true: الكابتن موقف الحساب (تجريبي أو مشترك). المتدربين العاديين مالهمش حقل trial فمفيش أي تغيير عليهم.
+    function tdoc(tid) { return get(/databases/$(database)/documents/trainees/$(tid)).data; }
+    function trialOpen(tid) {
+      let t = tdoc(tid);
+      return t.get('frozen', false) != true
+        && (t.get('trial', false) != true
+            || request.time < t.trialStartedAt + duration.value(t.get('trialDays', 15), 'd'));
+    }
+    function notTrial(tid) { return tdoc(tid).get('trial', false) != true; }
+    function canWrite(tid) {
+      return isCoach() || ((isMember(tid) || hasApprovedLink(tid)) && trialOpen(tid));
+    }
+    function trialDaysDefault() {
+      return exists(/databases/$(database)/documents/appConfig/trial)
+        ? get(/databases/$(database)/documents/appConfig/trial).data.get('days', 15)
+        : 15;
+    }
+    function validTrialCreate(tid) {
+      let d = request.resource.data;
+      return isTrainee()
+        && tid.matches('^[a-f0-9]{24}$')
+        && d.keys().hasOnly(['name', 'contact', 'trial', 'trialDays', 'trialStartedAt', 'ownerUid', 'program', 'createdAt', 'updatedAt', 'source'])
+        && d.keys().hasAll(['name', 'contact', 'trial', 'trialDays', 'trialStartedAt', 'ownerUid', 'createdAt'])
+        && d.name is string && d.name.size() >= 2 && d.name.size() <= 60
+        && d.contact is string && d.contact.size() >= 5 && d.contact.size() <= 80
+        && d.trial == true
+        && d.trialDays is number && d.trialDays == trialDaysDefault()
+        && d.trialStartedAt == request.time
+        && d.ownerUid == request.auth.uid
+        && d.createdAt is number
+        && d.get('program', null) == null
+        && d.get('source', 'trial') == 'trial';
+    }
+    // البرنامج الحر اللي المتدرب التجريبي يبنيه بنفسه: يوم واحد وتمارين محدودة.
+    function validTrialProgram(p) {
+      return p is map
+        && p.keys().hasOnly(['name', 'days', 'items'])
+        && p.name is string && p.name.size() <= 40
+        && p.days is list && p.days.size() == 1
+        && p.items is list && p.items.size() <= 40;
+    }
     function validText(field, max) {
       return request.resource.data.keys().hasAny([field])
         && request.resource.data[field] is string
@@ -44,6 +88,25 @@ service cloud.firestore {
         && jstr(d, 'likesTrain', 300) && jstr(d, 'foodLikes', 500) && jstr(d, 'foodDislikes', 500)
         && jstr(d, 'allergies', 300) && jstr(d, 'injuries', 500) && jstr(d, 'mealsPerDay', 4)
         && jstr(d, 'notes', 800) && jstr(d, 'ref', 20);
+    }
+
+    // مدة التجربة الافتراضية: الكابتن يكتبها، والتسجيل بيقراها.
+    match /appConfig/{id} {
+      allow get: if id == 'trial' && signedIn();
+      allow list: if false;
+      allow write: if isCoach();
+    }
+
+    // تجربة واحدة لكل إيميل/رقم: المفتاح هاش الإيميل أو الرقم، والإنشاء فقط (مفيش قراءة ولا تعديل للمتدرب).
+    match /trialContacts/{h} {
+      allow create: if isTrainee()
+        && h.matches('^[a-f0-9]{64}$')
+        && request.resource.data.keys().hasOnly(['tid', 'uid', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.tid is string
+        && request.resource.data.at is number
+        && getAfter(/databases/$(database)/documents/trainees/$(request.resource.data.tid)).data.get('ownerUid', '') == request.auth.uid;
+      allow get, list, update, delete: if isCoach();
     }
 
     // طلب تفعيل الرابط: الحساب المجهول يرسل طلبًا للرابط، والكابتن وحده يراجعه.
@@ -107,12 +170,18 @@ service cloud.firestore {
 
     match /trainees/{tid} {
       allow get: if canAccess(tid);
-      allow list, create, delete: if isCoach();
-      // الرابط المعتمد يستطيع تحديث المكملات فقط؛ باقي ملفه للكابتن.
+      allow list, delete: if isCoach();
+      // الكابتن ينشئ أي متدرب؛ والزائر المجهول ينشئ حساب تجريبي واحد بشروط صارمة (validTrialCreate).
+      allow create: if isCoach() || validTrialCreate(tid);
+      // الرابط المعتمد يحدّث المكملات فقط؛ والتجريبي يبني برنامجه الحر فقط؛ باقي ملفه للكابتن.
       allow update: if isCoach()
-        || ((isMember(tid) || hasApprovedLink(tid))
-          && request.resource.data.diff(resource.data).affectedKeys()
-            .hasOnly(['supplements', 'supplementsUpdatedAt']));
+        || ((isMember(tid) || hasApprovedLink(tid)) && trialOpen(tid)
+          && (request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['supplements', 'supplementsUpdatedAt'])
+            || (resource.data.get('trial', false) == true
+                && request.resource.data.diff(resource.data).affectedKeys()
+                  .hasOnly(['program', 'updatedAt'])
+                && validTrialProgram(request.resource.data.program))));
 
       // يُسمح للمتدرب المسجّل مجهولًا بفحص حالة الرابط فقط؛ الموافقة تفعّل الرابط على كل الأجهزة.
       match /linkAccess/{accessId} {
@@ -124,18 +193,23 @@ service cloud.firestore {
       match /members/{uid} {
         allow get: if isCoach() || (isTrainee() && request.auth.uid == uid);
         allow list: if isCoach();
-        allow create, update, delete: if isCoach();
+        // التجريبي يسجّل نفسه عضو في حسابه هو بس (ownerUid = uid بتاعه) وفي نفس الباتش بتاع الإنشاء.
+        allow create: if isCoach()
+          || (isTrainee() && request.auth.uid == uid
+            && getAfter(/databases/$(database)/documents/trainees/$(tid)).data.get('ownerUid', '') == uid
+            && getAfter(/databases/$(database)/documents/trainees/$(tid)).data.get('trial', false) == true);
+        allow update, delete: if isCoach();
       }
 
       match /logs/{lid} {
         allow read: if canAccess(tid);
-        allow create: if canAccess(tid)
+        allow create: if canWrite(tid)
           && request.resource.data.kind in ['workout', 'body', 'habit', 'pain', 'ready', 'dayclose']
           && request.resource.data.createdAt is number
           && request.resource.data.createdAt < request.time.toMillis() + 86400000
           && !request.resource.data.keys().hasAny(['coachNote']);
         allow update: if isCoach()
-          || ((isMember(tid) || hasApprovedLink(tid))
+          || ((isMember(tid) || hasApprovedLink(tid)) && trialOpen(tid)
             && resource.data.kind == 'workout'
             && request.time.toMillis() - resource.data.createdAt < 3600000
             && request.resource.data.diff(resource.data).affectedKeys()
@@ -144,21 +218,21 @@ service cloud.firestore {
       }
 
       match /photos/{pid} {
-        allow create: if canAccess(tid)
+        allow create: if canWrite(tid)
           && request.resource.data.data is string
           && request.resource.data.data.size() < 700000;
         allow read, update, delete: if isCoach();
       }
 
       match /replies/{rid} {
-        allow create: if canAccess(tid) && validText('text', 400);
+        allow create: if canWrite(tid) && notTrial(tid) && validText('text', 400);
         allow read: if canAccess(tid);
         allow update, delete: if isCoach();
       }
 
       // المتدرب يرسل مسودة للمراجعة فقط؛ لا يستطيع اعتمادها أو تعديلها.
       match /aiRequests/{rid} {
-        allow create: if (isMember(tid) || hasApprovedLink(tid))
+        allow create: if (isMember(tid) || hasApprovedLink(tid)) && trialOpen(tid) && notTrial(tid)
           && request.resource.data.status == 'pending_review'
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.createdAt is number
@@ -184,7 +258,7 @@ service cloud.firestore {
       // الرسايل: كل طرف يعدّل ويمسح رسايله هو بس. الكابتن يقدر يمسح أي رسالة (إدارة المحادثة).
       match /messages/{mid} {
         allow read: if canAccess(tid);
-        allow create: if canAccess(tid)
+        allow create: if canAccess(tid) && (isCoach() || (trialOpen(tid) && notTrial(tid)))
           && request.resource.data.keys().hasOnly(['type', 'from', 'createdAt', 'id', 'duration', 'audioData', 'text'])
           && request.resource.data.from in ['coach', 'trainee']
           && ((isCoach() && request.resource.data.from == 'coach')
@@ -214,7 +288,8 @@ service cloud.firestore {
       // الواجهة الحالية تحفظ المكملات كحقل في مستند المتدرب؛
       // هذا المسار الفرعي محدود أيضًا للمستخدم المرتبط والكابتن.
       match /supplements/{sid} {
-        allow read, write: if canAccess(tid);
+        allow read: if canAccess(tid);
+        allow write: if canWrite(tid) && (isCoach() || notTrial(tid));
       }
     }
 
