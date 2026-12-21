@@ -872,8 +872,8 @@ function renderProg(){
 
 // ===== لغة التمارين (عربي مصري / English) =====
 const LIB=new Map((window.CSH_EX||[]).map(e=>[String(e.id),e]));
-let LANG='ar';try{if(localStorage.getItem('csh_lang')==='en')LANG='en'}catch(e){}
-function exName(id,fallback){const e=LIB.get(String(id));return (e&&e.en)||fallback||''}
+let LANG='en';try{if(localStorage.getItem('csh_lang')==='ar')LANG='ar'}catch(e){}
+function exName(id,fallback){const e=LIB.get(String(id));return (e&&(LANG==='en'?e.en:e.eg))||fallback||''}
 const logName=l=>exName(l.exerciseId,l.exercise);
 function exMuscle(it){const e=LIB.get(String(it.id));if(!e||!e.primary)return it.primary||'';return e.primary.split(' + ').map(p=>{const x=p.split(' / ');return LANG==='en'?(x[1]||x[0]):x[0]}).join(' + ')}
 function exTip(it){const e=LIB.get(String(it.id));return (e&&(LANG==='en'?e.enTip:e.egTip))||it.tip||''}
@@ -3062,4 +3062,4 @@ html:root body header #cshTopActions{min-width:0;max-width:100%}
   document.body.append(open,box);
 })();
 </script>
-<script src="csh-back.js?v=1"></script><script src="trial.js?v=4"></script></body></html>
+<script src="csh-back.js?v=1"></script><script src="trial.js?v=7"></script></body></html>

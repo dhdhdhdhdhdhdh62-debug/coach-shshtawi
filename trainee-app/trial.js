@@ -34,7 +34,7 @@ function waUrl(msg){
   const n=String(window.CSH_WA||'').replace(/\D/g,'');
   return n?'https://wa.me/'+n+'?text='+encodeURIComponent(msg):'';
 }
-const OFFER='../offer/';
+const OFFER='../offer/#plans';
 function subscribeBtn(label){return '<a class="cshTrBtn" href="'+OFFER+'">'+esc(label||'اشترك الآن')+'</a>'}
 /* الشات والمساعد والترتيب مقفولين للتجريبي: الضغط يفتح صفحة الباقات */
 window.addEventListener('click',ev=>{
@@ -52,10 +52,9 @@ function css(){
   +'.cshTrBtn{display:inline-block;padding:8px 14px;border-radius:10px;background:#d9731a;color:#fff!important;text-decoration:none;font-weight:800;font-size:14px;border:0;cursor:pointer;font-family:inherit}'
   +'body.csh-trial #cshFeaturesBtn,body.csh-trial #cshAiFab,body.csh-trial #cshSocialBtn{opacity:.6}'
   +'#cshExMod .row input{width:54px;padding:6px;border-radius:8px;border:1px solid #d9bf9c;font:inherit;text-align:center}'
-  +'body.csh-trial #tabs button[data-t=food] span::after{content:" 🔒"}'
-  +'body.csh-trial #food>:not(#cshTrialLock){display:none!important}'
-  +'#cshTrialLock{margin:16px 12px;padding:22px 16px;border-radius:18px;background:#fff7ea;border:1px dashed #d9bf9c;text-align:center;color:#3b2108}'
-  +'#cshTrialLock b{display:block;font-size:17px;margin-bottom:6px}#cshTrialLock p{margin:6px 0 14px;font-size:14px;opacity:.85}'
+  +'body.csh-trial #tabs button[data-t=food] span::after,body.csh-trial #tabs button[data-t=habits] span::after,body.csh-trial #tabs button[data-t=hist] span::after,body.csh-trial #tabs button[data-t=body] span::after,body.csh-trial #tabs button[data-t=photos] span::after{content:" 🔒"}'
+  +'body.csh-trial #food>:not(.cshTrLock),body.csh-trial #habits>:not(.cshTrLock),body.csh-trial #hist>:not(.cshTrLock),body.csh-trial #body>:not(.cshTrLock),body.csh-trial #photos>:not(.cshTrLock){pointer-events:none;opacity:.55}'
+  +'.cshTrLock{margin:12px;padding:14px;border-radius:16px;background:#fff7ea;border:1px dashed #d9bf9c;text-align:center;color:#3b2108;font-weight:800}.cshTrLock p{margin:0 0 8px}'
   +'body.csh-ro #prog form,body.csh-ro #habits,body.csh-ro #body,body.csh-ro #photos{pointer-events:none;opacity:.6}'
   +'#cshAddEx{display:block;width:calc(100% - 24px);margin:12px;padding:13px;border-radius:14px;border:2px dashed #d9731a;background:transparent;color:#7d420e;font-weight:800;font-size:16px;font-family:inherit;cursor:pointer}'
   +'.cshTrEmpty{margin:16px 12px;padding:20px 14px;border-radius:16px;background:#fff7ea;text-align:center;color:#3b2108;line-height:1.8}'
@@ -103,19 +102,22 @@ async function invite(){
 }
 window.addEventListener('click',ev=>{if(ev.target.closest('#cshRep'))report();else if(ev.target.closest('#cshInv'))invite()});
 
-/* ===== قفل «نظامي» ===== */
-function lockFood(){
-  const p=$('food');if(!p)return;
-  if($('cshTrialLock'))return;
-  const d=document.createElement('div');d.id='cshTrialLock';
-  d.innerHTML='<b>🔒 النظام الغذائي للمشتركين</b><p>برنامج الكابتن، التغذية، الشات والمدرب الذكي بتتفتح مع الاشتراك.</p>'+subscribeBtn('اشترك الآن');
-  p.prepend(d);
+/* ===== قفل كل التبويبات ما عدا «برنامجي»: معاينة بس ===== */
+const LOCKED=['food','habits','hist','body','photos'];
+function lockTabs(on){
+  LOCKED.forEach(id=>{
+    const p=$(id);if(!p)return;
+    let d=p.querySelector(':scope>.cshTrLock');
+    if(on&&!d){d=document.createElement('div');d.className='cshTrLock';d.innerHTML='<p>🔒 معاينة بس — بتتفتح مع الاشتراك</p>'+subscribeBtn('اشترك الآن');p.prepend(d)}
+    if(!on&&d)d.remove();
+    Array.from(p.children).forEach(c=>{if(c!==d)c.inert=on});
+  });
 }
 
 /* ===== بناء التمارين الحرة ===== */
 function myProgram(){
   const T=window.__CSH&&window.__CSH.T,p=T&&T.program;
-  return {name:'تمريني',days:['تمريني'],items:(p&&Array.isArray(p.items)?p.items:[]).map(it=>({id:Number(it.id),day:0,sets:it.sets||3,reps:it.reps||'10',rest:it.rest||'90 ث'}))};
+  return {name:'تمريني',days:['تمريني'],items:(p&&Array.isArray(p.items)?p.items:[]).map(it=>({...(it.custom?{custom:true,en:it.en}:{}),id:Number(it.id),day:0,sets:it.sets||3,reps:it.reps||'10',rest:it.rest||'90 ث'}))};
 }
 async function save(prog){
   const tid=tidNow();if(!tid)return;
@@ -131,7 +133,7 @@ async function save(prog){
   });
 }
 function exLib(){return Array.isArray(window.CSH_EX)?window.CSH_EX:[]}
-function exLabel(e){return e.en||e.eg||('تمرين '+e.id)}
+function exLabel(e){let ar=false;try{ar=localStorage.getItem('csh_lang')==='ar'}catch(_){}return (ar?e.eg||e.en:e.en||e.eg)||('تمرين '+e.id)}
 function muscle(e){return e&&e.primary?String(e.primary).split(' + ').map(x=>x.split(' / ')[0]).join(' + '):''}
 
 function openModal(){
@@ -144,7 +146,7 @@ function openModal(){
   function drawMine(){
     const items=myProgram().items;
     mine.style.display=items.length?'':'none';
-    mine.innerHTML=items.map(it=>{const e=byId.get(it.id);return '<div class="row"><span>'+esc(e?exLabel(e):('تمرين '+it.id))+'</span><span><input type="number" min="1" max="10" aria-label="جولات" data-id="'+it.id+'" data-k="sets" value="'+esc(it.sets)+'"> × <input maxlength="7" aria-label="عدّات" data-id="'+it.id+'" data-k="reps" value="'+esc(it.reps)+'"></span><button type="button" class="rm" data-rm="'+it.id+'">حذف</button></div>'}).join('');
+    mine.innerHTML=items.map(it=>{const e=byId.get(it.id);return '<div class="row"><span>'+esc(e?exLabel(e):(it.en||('تمرين '+it.id)))+'</span><span><input type="number" min="1" max="10" aria-label="جولات" data-id="'+it.id+'" data-k="sets" value="'+esc(it.sets)+'"> × <input maxlength="7" aria-label="عدّات" data-id="'+it.id+'" data-k="reps" value="'+esc(it.reps)+'"></span><button type="button" class="rm" data-rm="'+it.id+'">حذف</button></div>'}).join('');
   }
   function drawList(){
     const t=q.value.trim().toLowerCase(),have=new Set(myProgram().items.map(i=>i.id));
@@ -152,10 +154,16 @@ function openModal(){
     if(t)r=r.filter(e=>(String(e.eg||'')+' '+String(e.en||'')+' '+String(e.primary||'')).toLowerCase().indexOf(t)>-1);
     r=r.slice(0,60);
     L.innerHTML=r.length?r.map(e=>'<div class="row"><span>'+esc(exLabel(e))+(muscle(e)?'<small>'+esc(muscle(e))+'</small>':'')+'</span><button type="button" data-add="'+e.id+'">+ أضف</button></div>').join(''):'<p style="opacity:.7;text-align:center">مفيش نتائج</p>';
+    if(t)L.innerHTML+='<div class="row"><span>مش لاقي تمرينك؟<small>'+esc(q.value.trim())+'</small></span><button type="button" data-custom="1">+ أضفه بإيدك</button></div>';
   }
   m.addEventListener('click',ev=>{
     const a=ev.target.closest('[data-add]'),r=ev.target.closest('[data-rm]');
-    if(a){const p=myProgram();p.items.push({id:Number(a.dataset.add),day:0,sets:3,reps:'10',rest:'90 ث'});save(p);setTimeout(()=>{drawMine();drawList()},250)}
+    if(ev.target.closest('[data-custom]')){
+      const name=q.value.trim().slice(0,50),p=myProgram();if(!name)return;
+      if(p.items.length>=40){alert('وصلت لأقصى عدد تمارين (40)');return}
+      p.items.push({id:Date.now(),en:name,custom:true,day:0,sets:3,reps:'10',rest:'90 ث'});save(p);q.value='';setTimeout(()=>{drawMine();drawList()},250);
+    }
+    else if(a){const p=myProgram();p.items.push({id:Number(a.dataset.add),day:0,sets:3,reps:'10',rest:'90 ث'});save(p);setTimeout(()=>{drawMine();drawList()},250)}
     else if(r){const p=myProgram();p.items=p.items.filter(i=>i.id!==Number(r.dataset.rm));save(p);setTimeout(()=>{drawMine();drawList()},250)}
     else if(ev.target.id==='cshExX'||ev.target===m)m.remove();
   });
@@ -193,7 +201,7 @@ function apply(){
   if(!st){
     document.body.classList.remove('csh-trial','csh-ro');
     const b=$('cshTrialBar');if(b)b.remove();
-    const l=$('cshTrialLock');if(l)l.remove();
+    lockTabs(false);
     return;
   }
   if(!tabs||tabs.classList.contains('hidden'))return;
@@ -201,13 +209,13 @@ function apply(){
   document.body.classList.toggle('csh-trial',st.trial);
   document.body.classList.toggle('csh-ro',st.readOnly);
   bar(st);
-  if(st.trial)lockFood();
+  lockTabs(st.trial);
   if(st.trial)ensureProgUi(st);
   if(!obs&&$('prog')){
     let busy=false;
-    obs=new MutationObserver(()=>{if(busy)return;busy=true;setTimeout(()=>{busy=false;try{const s=state(window.__CSH&&window.__CSH.T);if(s&&s.trial)ensureProgUi(s);const f=$('food');if(s&&s.trial&&f&&!$('cshTrialLock'))lockFood()}catch(e){}},60)});
+    obs=new MutationObserver(()=>{if(busy)return;busy=true;setTimeout(()=>{busy=false;try{const s=state(window.__CSH&&window.__CSH.T);if(s&&s.trial)ensureProgUi(s);if(s&&s.trial)lockTabs(true)}catch(e){}},60)});
     obs.observe($('prog'),{childList:true});
-    if($('food'))obs.observe($('food'),{childList:true});
+    LOCKED.forEach(id=>{if($(id))obs.observe($(id),{childList:true})});
   }
 }
 setInterval(apply,1500);
