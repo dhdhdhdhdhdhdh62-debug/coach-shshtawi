@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-v136';
+const CACHE_NAME = 'csh-trainee-v138';
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
 const FONT_CACHE = 'csh-trainee-fonts-v1';
@@ -56,8 +56,6 @@ const APP_SHELL = [
   './assets/still/40b.jpg',
   './assets/still/46.jpg',
   './assets/still/46b.jpg',
-  './assets/still/53.jpg',
-  './assets/still/53b.jpg',
   './assets/still/56.jpg',
   './assets/still/56b.jpg',
   './assets/still/57.jpg',
