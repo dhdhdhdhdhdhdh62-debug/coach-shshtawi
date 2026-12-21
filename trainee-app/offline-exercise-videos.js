@@ -16,7 +16,7 @@ function wanted(){
   const map=window.CSH_REAL_VIDEOS||{};
   const list=(window.CSH_PROGRAM_IDS||[]).map(id=>map[id]&&map[id].url).filter(Boolean);
   if(!window.CSH_PROGRAM_IDS&&!metered())for(const v of Object.values(window.CSH_REAL_VIDEOS||{}))if(v&&v.url)list.push(v.url);
-  const vids=list.filter(u=>!embedUrl(u));
+  const vids=window.CSH_VIDEOS_ON?list.filter(u=>!embedUrl(u)):[];
   const gifs=(window.CSH_PROGRAM_IDS||[]).map(id=>(window.CSH_GIFD||{})[id]).filter(u=>u&&u.startsWith(OED));
   return [...new Set([...gifs,...vids])];
 }

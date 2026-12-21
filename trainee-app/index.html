@@ -387,6 +387,7 @@ header .clock{display:none!important}
 #cshDailyContent{display:none!important}
 </style>
 <link rel="stylesheet" href="csh-look.css?v=1">
+<style>*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}#exerciseList .exc{content-visibility:auto;contain-intrinsic-size:auto 240px}</style>
 </head>
 <body>
 <style id="csh-splash-zap">
@@ -1198,7 +1199,7 @@ function xdInner(it){
  const how=M&&M.how?`<p class="tip">📖 إزاي أنفّذ ${esc(mAn(it.method,M.en))}</p><ol class="mh">${M.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${M.warn?`<p class="note">⚠️ ${esc(M.warn)}</p>`:''}`:'';
  return ''
   +(src?`<img class="exv" src="${src}" alt="العضلة المستهدفة" loading="lazy">`:'')
-  +(q?`<div class="mqg"><figure>${q.start}<figcaption>البداية</figcaption></figure><figure>${q.end}<figcaption>النهاية</figcaption></figure></div>`:'')
+  +(q?`<div class="mqg"><figure>${q.start}</figure><figure>${q.end}</figure></div>`:'')
   +(it.primary?`<div class="sub" dir="auto">${LANG==='en'?'Muscle':'العضلة'}: ${esc(exMuscle(it))}</div>`:'')
   +(exTip(it)?`<p class="tip" dir="auto">💡 ${esc(exTip(it))}</p>`:'')+(it.notes?`<p class="note">📝 ${esc(it.notes)}</p>`:'');
 }

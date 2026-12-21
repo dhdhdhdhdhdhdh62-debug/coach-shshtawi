@@ -22,7 +22,7 @@ function addX(){
     box.prepend(x);
   });
 }
-setInterval(addX,300);
+setInterval(()=>{if(!document.hidden)addX()},1500);
 /* الرجوع */
 const coach=()=>typeof window.go==='function'&&!!document.getElementById('page-home');
 const arm=()=>{if(!(history.state&&history.state.cshBack))try{history.pushState({csh:1,cshBack:1},'')}catch(e){}};

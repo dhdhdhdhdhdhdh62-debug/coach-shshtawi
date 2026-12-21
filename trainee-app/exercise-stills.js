@@ -50,7 +50,7 @@ function pair(id,o){
   o=o||{};id=String(id);
   if(LOCAL.has(Number(id))){
     const alt=esc(o.alt||'التمرين');
-    return `<div class="csh-st-pair"><figure><img class="csh-still" loading="lazy" decoding="async" width="300" height="200" src="${src(id,'start')}" alt="بداية الحركة — ${alt}" onerror="CSH_STILL.fail(this)"><figcaption>بداية الحركة</figcaption></figure><figure><img class="csh-still" loading="lazy" decoding="async" width="300" height="200" src="${src(id,'end')}" alt="نهاية الحركة — ${alt}" onerror="CSH_STILL.fail(this)"><figcaption>نهاية الحركة</figcaption></figure></div>`;
+    return `<div class="csh-st-pair"><figure><img class="csh-still" loading="lazy" decoding="async" width="300" height="200" src="${src(id,'start')}" alt="بداية الحركة — ${alt}" onerror="CSH_STILL.fail(this)"></figure><figure><img class="csh-still" loading="lazy" decoding="async" width="300" height="200" src="${src(id,'end')}" alt="نهاية الحركة — ${alt}" onerror="CSH_STILL.fail(this)"></figure></div>`;
   }
   const h=html(id,o);
   return h?`<div class="csh-st-pair one"><figure>${h}</figure></div>`:'';
@@ -95,7 +95,7 @@ function open(id,name){
   const local=LOCAL.has(Number(id));
   const box=d.createElement('div');box.className='csh-lb';box.id='cshLb';
   const big=html(id,{alt:name||'',cls:'csh-lb-img'});
-  box.innerHTML=`<button type="button" class="csh-lb-x" aria-label="إغلاق">✕</button>${name?`<div class="csh-lb-t" dir="auto">${esc(name)}</div>`:''}<div class="csh-lb-m">${big}</div>${local?'<div class="csh-lb-tabs"><button type="button" class="on" data-w="start">بداية الحركة</button><button type="button" data-w="end">نهاية الحركة</button></div>':''}`;
+  box.innerHTML=`<button type="button" class="csh-lb-x" aria-label="إغلاق">✕</button>${name?`<div class="csh-lb-t" dir="auto">${esc(name)}</div>`:''}<div class="csh-lb-m">${big}</div>${local?'<div class="csh-lb-tabs"><button type="button" class="on" data-w="start">١</button><button type="button" data-w="end">٢</button></div>':''}`;
   box.addEventListener('click',e=>{
     if(e.target.closest('.csh-lb-x')||e.target===box){close();return}
     const t=e.target.closest('.csh-lb-tabs button');
