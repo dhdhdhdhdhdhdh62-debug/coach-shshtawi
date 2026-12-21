@@ -54,7 +54,7 @@ hr{border:0;border-top:1px dashed #d9bf9c;margin:20px 0}
     <select id="lvl" style="width:100%;padding:12px;border-radius:12px;font:inherit"><option value="b">مبتدئ</option><option value="i">متوسط</option></select>
     <label for="ndays">هتتمرن كام يوم في الأسبوع؟</label>
     <select id="ndays" style="width:100%;padding:12px;border-radius:12px;font:inherit"><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
-    <p class="sub">هنجهزلك نظام جاهز متاح للجميع. لو عندك إصابة أو مرض اسأل دكتور الأول. ولو عايز نظام على هدفك اشترك مع الكابتن.</p>
+    <p class="sub">هتختار تمارينك بنفسك، ولو حبيت فيه تمارين جاهزة للجميع. لو عندك إصابة أو مرض اسأل دكتور الأول. ولو عايز نظام على هدفك اشترك مع الكابتن.</p>
     <label for="contact">إيميلك أو رقم الواتساب</label>
     <input id="contact" inputmode="email" autocomplete="email" maxlength="80" dir="ltr" placeholder="name@mail.com أو 01012345678">
     <button id="go" type="button">ابدأ التجربة</button>
@@ -79,7 +79,7 @@ const REF=new URLSearchParams(location.search).get('ref')||'';
 /* English version of the signup form */
 {const b=document.createElement('button');b.type='button';b.className='ghost';b.textContent='English';
 b.onclick=()=>{document.documentElement.dir='ltr';document.documentElement.lang='en';const box=$('formBox'),set=(sel,a)=>box.querySelectorAll(sel).forEach((e,i)=>{if(a[i])e.textContent=a[i]});
-set('h1',['🏋️ Try the app for free']);set('.sub',['Sign up and start right away. No card, no commitment.','','You get a ready-made plan. If you have an injury or condition, ask a doctor first. For a plan built for your goal, subscribe with the coach.']);set('li',['Log exercises, reps and weights (works offline)','Exercise library with photos and videos','Rest timer']);
+set('h1',['🏋️ Try the app for free']);set('.sub',['Sign up and start right away. No card, no commitment.','','Pick your own exercises, or use the ready-made plan. If you have an injury or condition, ask a doctor first. For a plan built for your goal, subscribe with the coach.']);set('li',['Log exercises, reps and weights (works offline)','Exercise library with photos and videos','Rest timer']);
 set('label',['Your name','How did you hear about us? (optional)','Your level','Training days per week','Email or WhatsApp number']);set('#from option',['Choose','Instagram','TikTok','Facebook','WhatsApp','A friend','The gym']);set('#lvl option',['Beginner','Intermediate']);
 $('name').placeholder='e.g. Ahmed Mohamed';$('go').textContent='Start free trial';b.remove()};
 const box=$('formBox');box.prepend(b);
@@ -210,10 +210,10 @@ $('go').addEventListener('click',async()=>{
     b.set(Fs.doc(db,'trainees',tid,'members',uid),{role:'trial',createdAt:now});
     b.set(Fs.doc(db,'trialContacts',h),{tid,uid,at:now});
     await b.commit();
-    /* النظام الجاهز: لو فشل، التسجيل نفسه يفضل ناجح */
-    try{const all=(await import('./trial-programs.js')).default,lv=all[$('lvl').value],p=lv[$('ndays').value]||lv['4'];
-      await Promise.race([Fs.updateDoc(Fs.doc(db,'trainees',tid),{program:{name:p.name,days:p.days,items:p.items},updatedAt:Date.now()}),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),8000))]);
-    }catch(e){console.error('ready program',e)}
+    /* صفحة فاضية بعدد أيامه؛ النظام الجاهز بزرار جوه التطبيق */
+    try{const n=Number($('ndays').value)||3,level=$('lvl').value==='i'?'متوسط':'مبتدئ';
+      await Promise.race([Fs.updateDoc(Fs.doc(db,'trainees',tid),{program:{name:'تمريني — '+level+' '+n+' أيام',days:Array.from({length:n},(_,i)=>'يوم '+(i+1)),items:[]},updatedAt:Date.now()}),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),8000))]);
+    }catch(e){console.error('trial days',e)}
     try{localStorage.setItem('csh_trial_tid',tid);localStorage.setItem('csh_tid',tid);localStorage.setItem('csh_trainee_app_tid',tid);localStorage.setItem('csh_ok_'+tid,'1')}catch(e){}
     const link=new URL('./',location.href).href+'#'+tid;
     $('myLink').textContent=link;

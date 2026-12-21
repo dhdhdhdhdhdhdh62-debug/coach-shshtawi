@@ -190,11 +190,23 @@ function ensureProgUi(st){
     const n=document.createElement('div');n.className='cshTrEmpty';n.innerHTML='ده نظام جاهز ومتاح للجميع. عايز نظام على هدفك؟ اشترك مع الكابتن.<br>'+subscribeBtn('اشترك');p.prepend(n);
   }
   const btn=$('cshAddEx');
-  if(st.readOnly){if(btn)btn.remove();return}
+  let rb=$('cshReady');
+  if(st.readOnly){if(btn)btn.remove();if(rb)rb.remove();return}
+  if(!rb){rb=document.createElement('button');rb.type='button';rb.id='cshReady';rb.className='cshTrBtn';rb.style.cssText='display:block;width:calc(100% - 24px);margin:12px';rb.textContent='📋 تمارين جاهزة للجميع';rb.onclick=useReady;p.appendChild(rb)}
   if(!btn){
     const b=document.createElement('button');b.type='button';b.id='cshAddEx';b.textContent='＋ أضف تمرين من المكتبة';
     b.onclick=openModal;p.appendChild(b);
   }else if(btn.parentNode===p&&p.lastElementChild!==btn){p.appendChild(btn)}
+}
+
+async function useReady(){
+  const cur=myProgram();
+  if(cur.items.length&&!confirm('التمارين الجاهزة هتحل محل التمارين اللي اخترتها. نكمل؟'))return;
+  try{
+    const all=(await import('./trial-programs.js')).default,lv=all[cur.name.indexOf('متوسط')>-1?'i':'b'];
+    const n=(cur.name.match(/\d/)||['3'])[0],p=lv[n]||lv['4'];
+    await save({name:p.name,days:p.days,items:p.items});
+  }catch(e){console.error(e);alert('تعذر تحميل التمارين الجاهزة، جرّب تاني')}
 }
 
 /* ===== الحلقة الرئيسية ===== */
