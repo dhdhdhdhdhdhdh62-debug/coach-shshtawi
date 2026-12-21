@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-v135';
+const CACHE_NAME = 'csh-trainee-v136';
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
 const FONT_CACHE = 'csh-trainee-fonts-v1';
@@ -317,7 +317,8 @@ async function cacheFirebase(cache, url, seen = new Set()) {
 
 async function precache() {
   const cache = await caches.open(CACHE_NAME);
-  await Promise.all(APP_SHELL.map(async path => {
+  const LIGHT = APP_SHELL.filter(p => !/assets\/(still|motion)\/|assets\/\d+\.webp/.test(p));
+  await Promise.all(LIGHT.map(async path => {
     try {
       const request = new Request(path, { cache: 'reload' });
       const response = await fetch(request);
@@ -565,6 +566,17 @@ self.addEventListener('fetch', event => {
 
   if (request.mode === 'navigate' || request.destination === 'document') {
     event.respondWith(fastNavigation(request, event));
+    return;
+  }
+
+  // الصور: الكاش أولًا من غير فحص تحديث في الخلفية (أخف بكتير)، وبتتجدد مع رقم نسخة الكاش.
+  if (url.origin === self.location.origin && /\.(jpe?g|webp|png|svg|gif)$/i.test(url.pathname)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const hit = await cache.match(request);
+      if (hit) return hit;
+      try { const r = await fetch(request); return putIfValid(cache, request, r); } catch (_) { return Response.error(); }
+    })());
     return;
   }
 

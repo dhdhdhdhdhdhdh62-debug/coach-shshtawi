@@ -752,7 +752,8 @@ function b4AddM(iso,n){const p=iso.split('-').map(Number),t=new Date(Date.UTC(p[
 const WKQ=[['s','😴 النوم',['ضعيف','عادي','تمام']],['t','🧠 التوتر',['عالي','متوسط','هادي']],['h','🍽 الجوع',['جعان دايمًا','عادي','مرتاح']],['e','🔋 الطاقة',['ضعيفة','عادية','عالية']]];
 function wkStart(){const d=cairoDay0();d.setDate(d.getDate()-((d.getDay()+1)%7));return ymd(d)}
 const WKK=()=>'csh_wk_'+tid+'_'+wkStart();
-const wkDraft=()=>b4Json(WKK(),{});
+let WKMEM={};const wkSet=d=>{WKMEM[WKK()]=d;b4Set(WKK(),d)};const wkDraft=()=>WKMEM[WKK()]||b4Json(WKK(),{});
+function wkRedraw(){renderProg();try{if(typeof ciEl!=='undefined'&&ciEl&&ciEl.classList.contains('on')){const s=ciEl.querySelector('.sh'),y=s?s.scrollTop:0;ciDraw();if(s)s.scrollTop=y}}catch(e){}}
 function wkLow(r){const v=[r.s,r.t,r.h,r.e];return v.filter(x=>x===0).length>=2||v.reduce((a,b)=>a+(Number(b)||0),0)<=3}
 function wkDone(){const l=LOGS.find(x=>x.kind==='weekly'&&x.week===wkStart());if(l)return l;const d=wkDraft();return d.sent?d:null}
 let WKOPEN=null;
@@ -760,20 +761,20 @@ function wkCard(){
  const dn=wkDone();
  if(dn){const low=wkLow(dn);return `<section class="rdy wkc"><div class="b4row"><b>📋 تقييم الأسبوع</b><span>${low?'⚠️ أسبوع تقيل — الكابتن هيراجع الحمل':'✅ اتسجل — تسلم'}</span></div></section>`}
  const d=wkDraft(),ok=WKQ.every(q=>d[q[0]]!=null),n=WKQ.filter(q=>d[q[0]]!=null).length,op=WKOPEN===null?true:WKOPEN;
- return `<section class="rdy wkc"><div class="b4row" data-wktg="1" role="button" tabindex="0" aria-expanded="${op}" style="cursor:pointer"><b>📋 تقييم الأسبوع</b><span>${n}/4 ${op?'▴':'▾'}</span></div>`+(op?`<div class="b4m">٣٠ ثانية في الأسبوع — بيساعد الكابتن يظبط حمل التمرين.</div>`+WKQ.map(q=>`<div class="rq"><span>${q[1]}</span>${q[2].map((t,v)=>`<button type="button" class="rb${d[q[0]]===v?' on':''}" data-wk="${q[0]}" data-v="${v}">${t}</button>`).join('')}</div>`).join('')+`<input class="b4in" id="wkNote" maxlength="200" placeholder="ملاحظة للكابتن (اختياري)" value="${esc(d.note||'')}"><button type="button" class="btn" data-wksend="1"${ok?'':' style="opacity:.5"'}>ابعت التقييم</button>`:'')+`</section>`}
+ return `<section class="rdy wkc"><div class="b4row" data-wktg="1" role="button" tabindex="0" aria-expanded="${op}" style="cursor:pointer"><b>📋 تقييم الأسبوع</b><span>${n}/4 ${op?'▴':'▾'}</span></div>`+(op?`<div class="b4m">٣٠ ثانية في الأسبوع — بيساعد الكابتن يظبط حمل التمرين.</div>`+WKQ.map(q=>`<div class="rq"><span>${q[1]}</span>${q[2].map((t,v)=>`<button type="button" class="rb${d[q[0]]===v?' on':''}" data-wkq="${q[0]}" data-v="${v}">${t}</button>`).join('')}</div>`).join('')+`<input class="b4in" id="wkNote" maxlength="200" placeholder="ملاحظة للكابتن (اختياري)" value="${esc(d.note||'')}"><button type="button" class="btn" data-wksend="1"${ok?'':' style="opacity:.5"'}>ابعت التقييم</button>`:'')+`</section>`}
 document.addEventListener('click',e=>{
- const t=e.target.closest&&e.target.closest('[data-wk],[data-wktg],[data-wksend]');if(!t)return;
- if(t.dataset.wktg!==undefined){WKOPEN=!(WKOPEN===null?true:WKOPEN);renderProg();return}
+ const t=e.target.closest&&e.target.closest('[data-wkq],[data-wktg],[data-wksend]');if(!t)return;
+ if(t.dataset.wktg!==undefined){WKOPEN=!(WKOPEN===null?true:WKOPEN);wkRedraw();return}
  const d=wkDraft(),nt=$('wkNote');if(nt)d.note=nt.value;
- if(t.dataset.wk){d[t.dataset.wk]=Number(t.dataset.v);b4Set(WKK(),d);renderProg();return}
+ if(t.dataset.wkq){d[t.dataset.wkq]=Number(t.dataset.v);wkSet(d);wkRedraw();return}
  if(t.dataset.wksend!==undefined){
   if(!WKQ.every(q=>d[q[0]]!=null)){toast('كمّل الأربع أسئلة الأول');return}
   if(typeof window.__save!=='function'){toast('مش متصل دلوقتي — جرّب تاني');return}
   const rec={kind:'weekly',date:today(),week:wkStart(),s:d.s,t:d.t,h:d.h,e:d.e,low:wkLow(d)};const note=String(d.note||'').trim().slice(0,200);if(note)rec.note=note;
-  window.__save(rec,()=>{const x=wkDraft();x.sent=false;b4Set(WKK(),x);renderProg()});
-  d.sent=true;b4Set(WKK(),d);toast('اتبعت التقييم ✓');renderProg()}
+  window.__save(rec,()=>{const x=wkDraft();x.sent=false;wkSet(x);wkRedraw()});
+  d.sent=true;wkSet(d);toast('اتبعت التقييم ✓');wkRedraw()}
 });
-document.addEventListener('input',e=>{if(e.target&&e.target.id==='wkNote'){const d=wkDraft();d.note=e.target.value;b4Set(WKK(),d)}});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='wkNote'){const d=wkDraft();d.note=e.target.value;wkSet(d)}});
 
 /* --- اشتراكي + طلب تجديد --- */
 function subInfo(){const s=T&&T.sub;if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(s.end||''))return null;const left=Math.round((Date.parse(s.end)-Date.parse(today()))/864e5);return {s,left}}
@@ -1141,6 +1142,11 @@ function ciSync(){
  /* لو الجاهزية خلصت والأسبوع لسه، نفضل نعرض الاتنين لحد ما يخلص */
  ciDraw()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ci="open"]');if(!b)return;ciWant=true;ciSync()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-deload]');if(!b)return;
+ const bs=[...document.querySelectorAll('form[data-ex] .lastbtn')];
+ if(!bs.length){toast('افتح تبويب التمرين وبعدين اضغط الزرار');return}
+ let n=0;bs.forEach(x=>{const f=x.closest('form');if(f&&lastLogOf(f.dataset.ex)){x.click();n++}});
+ toast(n?'اتخفّفت أوزان '+n+' تمرين ١٠٪ ✓':'مفيش أداء سابق أخفّف منه')});
 let rdyJust=false;
 function rdyOpen(){if(window.__ciOpen)return true;let v=null;try{v=localStorage.getItem('csh_rdy_open')}catch(e){}if(v==='1')return true;if(v==='0')return false;const r=rdyGet()||{};return rdyJust||!(r.s!=null&&r.t!=null&&r.p!=null)}
 function rdyCard(){
@@ -1148,7 +1154,7 @@ function rdyCard(){
  const row=(k,n)=>`<div class="rq"><span>${n}</span>${[0,1,2].map(v=>`<button type="button" class="rb${r[k]===v?' on':''}" data-rdy="${k}" data-v="${v}">${k==='p'?P[v]:L[v]}</button>`).join('')}</div>`;
  const done=r.s!=null&&r.t!=null&&r.p!=null;
  const op=rdyOpen(),sum=done?(rdyLow()?'⚠️ ضعيفة':'✅ كويسة'):(['s','t','p'].filter(k=>r[k]!=null).length+'/3');
- return `<section class="rdy rdyc${op?' open':''}"><div class="rh" data-rdytg="1" role="button" tabindex="0" aria-expanded="${op}" aria-label="فتح أو قفل جاهزيتك النهارده"><span>🩺 جاهزيتك النهارده</span><span class="rsum">${sum}</span><button type="button" class="mini rtg" tabindex="-1" aria-hidden="true">${op?'▴':'▾'}</button></div><div class="rbody"${op?'':' hidden'}>${Q.map(q=>row(q[0],q[1])).join('')}${done?(rdyLow()?'<p class="rlow">⚠️ جاهزيتك ضعيفة — خفّف الأوزان حوالي ١٠٪ والتزم بالتكنيك. زرار «زي المرة اللي فاتت» هينزّل الوزن ١٠٪ تلقائيًا. لو في وجع حاد وقّف وبلّغ الكابتن.</p>':'<p class="rok">✅ جاهزيتك كويسة — كمّل بالخطة زي ما هي.</p>'):''}</div></section>`}
+ return `<section class="rdy rdyc${op?' open':''}"><div class="rh" data-rdytg="1" role="button" tabindex="0" aria-expanded="${op}" aria-label="فتح أو قفل جاهزيتك النهارده"><span>🩺 جاهزيتك النهارده</span><span class="rsum">${sum}</span><button type="button" class="mini rtg" tabindex="-1" aria-hidden="true">${op?'▴':'▾'}</button></div><div class="rbody"${op?'':' hidden'}>${Q.map(q=>row(q[0],q[1])).join('')}${done?(rdyLow()?'<p class="rlow">⚠️ جاهزيتك ضعيفة — خفّف الأوزان حوالي ١٠٪ والتزم بالتكنيك. لو في وجع حاد وقّف وبلّغ الكابتن.</p><button type="button" class="btn" data-deload="1" style="width:100%;margin-top:8px">⬇️ خفّف أوزان النهارده ١٠٪</button>':'<p class="rok">✅ جاهزيتك كويسة — كمّل بالخطة زي ما هي.</p>'):''}</div></section>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rdy]');if(!b)return;rdyJust=true;const r=rdyGet()||{};r[b.dataset.rdy]=Number(b.dataset.v);if(r.s!=null&&r.t!=null&&r.p!=null){const sg=''+r.s+r.t+r.p;if(r.sent!==sg&&window.__save){r.sent=sg;window.__save({kind:'ready',date:today(),s:r.s,t:r.t,p:r.p,low:(r.s+r.t+r.p)<=3})}}try{localStorage.setItem(RDYK(),JSON.stringify(r))}catch(_){}renderProg()});
 document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('[data-rdytg]');if(!h)return;const s=h.closest('.rdy');if(!s)return;const open=!s.classList.contains('open');s.classList.toggle('open',open);const bd=s.querySelector('.rbody');if(bd)bd.hidden=!open;h.setAttribute('aria-expanded',open);const g=h.querySelector('.rtg');if(g)g.textContent=open?'▴':'▾';try{localStorage.setItem('csh_rdy_open',open?'1':'0')}catch(_){}});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-rdytg]')){e.preventDefault();e.target.click()}});
