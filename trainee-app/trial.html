@@ -145,6 +145,9 @@ function readProf(){
 }
 function showRes(r){
   document.getElementById('pres').innerHTML='<div class="res">سعراتك اليومية للهدف: <b>'+r.kcal+'</b> سعر<div class="macros"><div><strong>'+r.protein+'</strong>بروتين (جم)</div><div><strong>'+r.carbs+'</strong>كارب (جم)</div><div><strong>'+r.fat+'</strong>دهون (جم)</div></div><p class="sub" style="margin-top:8px">حرقك اليومي التقريبي: '+r.tdee+' سعر. الأرقام تقديرية والكابتن يظبطها معاك.</p></div><button id="psave" type="button">احفظ بياناتي عند الكابتن</button>';
+  /* عدّاد متحرك للأرقام */
+  document.querySelectorAll('#pres .res>b,#pres .macros strong').forEach(el=>{const end=Number(el.textContent),t0=performance.now();if(!end)return;
+    const step=t=>{const k=Math.min(1,(t-t0)/900);el.textContent=Math.round(end*(1-Math.pow(1-k,3)));if(k<1&&el.isConnected)requestAnimationFrame(step)};requestAnimationFrame(step)});
   document.getElementById('psave').onclick=saveProf;
 }
 function pmsg(t,k){const m=document.getElementById('pmsg');if(m){m.textContent=t||'';m.className='msg '+(k||'bad')}}
