@@ -45,7 +45,7 @@ service cloud.firestore {
       let d = request.resource.data;
       return isTrainee()
         && tid.matches('^[a-f0-9]{24}$')
-        && d.keys().hasOnly(['name', 'contact', 'trial', 'trialDays', 'trialStartedAt', 'ownerUid', 'program', 'createdAt', 'updatedAt', 'source'])
+        && d.keys().hasOnly(['name', 'contact', 'trial', 'trialDays', 'trialStartedAt', 'ownerUid', 'program', 'createdAt', 'updatedAt', 'source', 'from'])
         && d.keys().hasAll(['name', 'contact', 'trial', 'trialDays', 'trialStartedAt', 'ownerUid', 'createdAt'])
         && d.name is string && d.name.size() >= 2 && d.name.size() <= 60
         && d.contact is string && d.contact.size() >= 5 && d.contact.size() <= 80
@@ -55,7 +55,8 @@ service cloud.firestore {
         && d.ownerUid == request.auth.uid
         && d.createdAt is number
         && d.get('program', null) == null
-        && d.get('source', 'trial') == 'trial';
+        && d.get('source', 'trial') == 'trial'
+        && d.get('from', '') is string && d.get('from', '').size() <= 20;
     }
     // بيانات المتدرب التجريبي الاختيارية وحاسبة السعرات (gender: m/f، goal: cut/keep/gain).
     function validTrialProfile(p) {
