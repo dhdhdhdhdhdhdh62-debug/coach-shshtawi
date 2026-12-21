@@ -4,6 +4,8 @@
 const CACHE='csh-exercise-videos-v1';
 const DONE='csh-videos-ready';
 const failed=new Set();
+/* تمارين ليها صورة متحركة خاصة بالكابتن */
+const ANIM=new Set([18,40,42,44,46,50,52,56,57,58,60,61,62,64,65,68,70,71,76,77,78,82,83,84,85,87,89,118,121,439]);
 const OED='https://laurentwu.github.io/open-exercises-dataset/';
 let running=false,again=false,timer=0;
 const conn=()=>navigator.connection||{};
@@ -130,6 +132,7 @@ function pickState(box){
   let local='';
   try{if(g){const r=new URL(g,location.href);if(r.origin===location.origin)local=r.href}}catch(e){}
   const st=[];
+  if(ANIM.has(Number(id)))st.push(['anim',(/\/(coach-app|trainee-app)\//.test(location.pathname)?'../trainee-app/':'trainee-app/')+'assets/anim/'+id+'.webp']);
   /* فيديو الكابتن المحلي (نفس الموقع) له الأولوية دايمًا، أونلاين وأوفلاين */
   try{if(src&&!embedUrl(src)&&new URL(src,location.href).origin===location.origin)st.push(['video',src])}catch(e){}
   if(local)st.push(['local',local]);
@@ -146,7 +149,7 @@ function paint(box){
   const [state,val]=pickState(box);
   if(box.dataset.state===state)return;
   box.dataset.state=state;box.textContent='';
-  if(state==='local'||state==='ext'){
+  if(state==='anim'||state==='local'||state==='ext'){
     const i=document.createElement('img');i.src=val;i.alt='الحركة الصحيحة للتمرين';
     i.loading='lazy';i.decoding='async';i.style.cssText='width:100%;height:100%;object-fit:contain';
     i.onerror=()=>failed_(box,state);box.appendChild(i);
