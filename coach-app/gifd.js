@@ -13,3 +13,5 @@ if(window.CSH_GIFD)Object.assign(window.CSH_GIFD,{"15":"./assets/15.webp","16":"
 window.CSH_OWN={"39":1,"1":1,"2":1,"3":1,"4":1,"5":1,"6":1,"7":1,"8":1,"10":1,"11":1,"12":1,"13":1,"15":1,"16":1,"17":1,"18":1,"20":1,"21":1,"24":1,"25":1,"28":1,"29":1,"33":1,"35":1,"36":1,"37":1,"38":1};
 
 ;(function(){var s=document.currentScript&&document.currentScript.src||location.href;var B=new URL('../trainee-app/anim/',s).href;[40, 42, 44, 46, 50, 52, 56, 57, 58, 60, 61, 62, 64, 65, 68, 70, 71, 76, 77, 78, 82, 83, 84, 85, 87, 89, 118, 121, 439].forEach(function(i){window.CSH_GIFD[i]=B+i+'.webp'})})();
+
+;[35,37,47,48,51,52,53,54,86,402,411,439].forEach(function(i){window.CSH_GIFD[i]="./assets/"+i+".webp";(window.CSH_OWN=window.CSH_OWN||{})[i]=1});
