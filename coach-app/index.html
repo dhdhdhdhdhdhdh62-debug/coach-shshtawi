@@ -694,7 +694,7 @@ const linkFor=cid=>{const l=S.links[cid];return l&&baseUrl()?baseUrl()+'#'+l.tid
 
 async function syncLinks(){
   const {collection,getDocs}=S.api;const snap=await getDocs(collection(S.db,'trainees'));const m={};
-  snap.forEach(d=>{const x=d.data();if(x.clientId)m[x.clientId]={tid:d.id,program:x.program?x.program.name:'',days:x.program&&Array.isArray(x.program.days)?x.program.days.length:0,fb:x.feedback||{},exs:exList(x.program&&x.program.items),pid:x.program&&x.program.pid!=null?x.program.pid:null,snapSig:x.program?canon(x.program):''}});
+  snap.forEach(d=>{const x=d.data();if(x.clientId)m[x.clientId]={tid:d.id,program:x.program?x.program.name:'',days:x.program&&Array.isArray(x.program.days)?x.program.days.length:0,vid:x.videosOn===true,fb:x.feedback||{},exs:exList(x.program&&x.program.items),pid:x.program&&x.program.pid!=null?x.program.pid:null,snapSig:x.program?canon(x.program):''}});
   S.links=m;jset(LINK_KEY,m);
 }
 async function createLink(cid){
@@ -1291,7 +1291,7 @@ function render(){
     else if(!Object.keys(S.links).length)h+='<p>مفيش روابط محفوظة على الجهاز. سجّل دخول مرة واحدة وإنت أونلاين عشان الروابط تتحفظ وتفتح أوفلاين بعد كده.</p>';
     cl.forEach(x=>{const l=S.links[x.id];h+=`<div class=\"ol-c\"><b>${esc(x.name)}</b>`;
       if(!l)h+='<div class=\"ol-s\">مفيش رابط لسه — محتاج نت لإنشائه.</div>';
-      else h+=`<div class=\"ol-s\">البرنامج الحالي عند المتدرب: ${esc(l.program||'لا يوجد')}</div><div class=\"ol-r\"><button class=\"ol-b\" data-a=\"wa\" data-c=\"${esc(x.id)}\">إرسال الرابط واتساب</button><button class=\"ol-b ol-g\" data-a=\"copy\" data-c=\"${esc(x.id)}\">نسخ الرابط</button><button class=\"ol-b\" data-a=\"chat\" data-c=\"${esc(x.id)}\">💬 شات واتساب</button></div>`;
+      else h+=`<div class=\"ol-s\">البرنامج الحالي عند المتدرب: ${esc(l.program||'لا يوجد')}</div><div class=\"ol-r\"><button class=\"ol-b\" data-a=\"wa\" data-c=\"${esc(x.id)}\">إرسال الرابط واتساب</button><button class=\"ol-b ol-g\" data-a=\"copy\" data-c=\"${esc(x.id)}\">نسخ الرابط</button><button class=\"ol-b\" data-a=\"chat\" data-c=\"${esc(x.id)}\">💬 شات واتساب</button><button class=\"ol-b\" data-a=\"vid\" data-c=\"${esc(x.id)}\">${l.vid?'🔒 اقفل الفيديوهات':'🎥 افتح الفيديوهات'}</button></div>`;
       h+='</div>'});
   }
   else if(!S.user&&!S.authReady&&!S.authSlow&&!S.busy){h+=`<p class="ol-s">⏳ جاري التحقق من الحساب…</p>`}
@@ -1305,7 +1305,7 @@ function render(){
       if(!l)h+=`<button class="ol-b" data-a="create" data-c="${esc(x.id)}" ${S.busy?'disabled':''}>إنشاء رابط للمتدرب</button>`;
       else{h+=`<div class="ol-s">البرنامج الحالي عند المتدرب: ${esc(l.program||'لا يوجد')}</div>${liveLine(x.id)}
         ${progPicker(x.id,pr)}
-        <div class="ol-r"><button class="ol-b" data-a="wa" data-c="${esc(x.id)}">إرسال الرابط واتساب</button><button class="ol-b ol-g" data-a="copy" data-c="${esc(x.id)}">نسخ الرابط</button><button class="ol-b" data-a="chat" data-c="${esc(x.id)}">💬 شات واتساب</button><button class="ol-b ol-g" data-a="pull" data-c="${esc(x.id)}" ${S.busy?'disabled':''}>سحب سجلاته</button><button class="ol-b ol-g" data-a="rotate" data-c="${esc(x.id)}" ${S.busy?'disabled':''}>رابط جديد</button></div>`+cmPanel(x.id)}
+        <div class="ol-r"><button class="ol-b" data-a="wa" data-c="${esc(x.id)}">إرسال الرابط واتساب</button><button class="ol-b ol-g" data-a="copy" data-c="${esc(x.id)}">نسخ الرابط</button><button class="ol-b" data-a="chat" data-c="${esc(x.id)}">💬 شات واتساب</button><button class="ol-b" data-a="vid" data-c="${esc(x.id)}">${l.vid?'🔒 اقفل الفيديوهات':'🎥 افتح الفيديوهات'}</button><button class="ol-b ol-g" data-a="pull" data-c="${esc(x.id)}" ${S.busy?'disabled':''}>سحب سجلاته</button><button class="ol-b ol-g" data-a="rotate" data-c="${esc(x.id)}" ${S.busy?'disabled':''}>رابط جديد</button></div>`+cmPanel(x.id)}
       h+='</div>'});
   }
   if(S.busy)h+='<p class="ol-s">لحظة…</p>';
@@ -1319,6 +1319,7 @@ document.addEventListener('click',async e=>{
   if(a==='savecfg'){const c=parseConfig($('olCfg').value);if(!c){S.msg='الإعدادات غير مفهومة';return render()}jset(CFG_KEY,c);S.msg='تم الحفظ';return open()}
   if(a==='login'){const em=$('olEm').value.trim(),pw=$('olPw').value;if(!em||!pw)return;return act(()=>Promise.race([(async()=>{await fb();await S.api.signInWithEmailAndPassword(S.auth,em,pw)})(),new Promise((_,j)=>setTimeout(()=>j(new Error('slow')),20000))]),()=>'')}
   if(a==='logout')return act(async()=>{await S.api.signOut(S.auth);S.user=null},()=>'');
+  if(a==='vid')return act(async()=>{const l=S.links[cid],v=!l.vid,{doc,updateDoc}=S.api;await updateDoc(doc(S.db,'trainees',l.tid),{videosOn:v,updatedAt:Date.now()});l.vid=v;jset(LINK_KEY,S.links);return v},v=>v?'الفيديوهات اتفتحت للمتدرب ✓':'الفيديوهات اتقفلت ✓');
   if(a==='create')return act(()=>createLink(cid),()=>'تم إنشاء الرابط');
   if(a==='send'){const _sel=$('olp_'+cid),_pid=_sel?_sel.value:'';return act(()=>sendProgram(cid,_pid),ok=>{if(ok){waBar(cid,'البرنامج');return 'تم إرسال البرنامج — هيظهر عند المتدرب فورًا'}return S.msg})}
   if(a==='live')return act(()=>syncContent(cid,true),r=>(r.prog||r.diet)?('اتحدّث عند المتدرب ✓ '+[r.prog?'البرنامج':'',r.diet?'النظام الغذائي':''].filter(Boolean).join(' + ')):'مفيش حاجة محتاجة تتحدّث');
@@ -1956,7 +1957,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
 </script>
 <script src="exercises.js"></script>
 <script src="./real-exercise-videos.js?v=33"></script>
-<script src="./exercise-stills.js?v=2"></script>
+<script src="./exercise-stills.js?v=3"></script>
 <script defer src="./gifd.js?v=12"></script>
 <script defer src="./offline-exercise-videos.js?v=11"></script>
 <!-- Removed coach-side local exercise video downloader; use the same real exercise videos as trainee app. -->
