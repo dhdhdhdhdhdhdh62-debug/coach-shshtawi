@@ -79,6 +79,7 @@ function render(){
     h+='<div class="tr"><b>'+E(t.name||'بدون اسم')+' '+chip+'</b>'
       +'<small dir="ltr" style="text-align:right">'+contactHtml+'</small>'+(t.from?'<small>📍 جاي من: '+E(t.from)+'</small>':'')+(referrer(t)?'<small>👥 دعوة من: '+E(referrer(t).name)+'</small>':'')
       +(t.profile?'<small>📋 '+(t.profile.gender==='f'?'أنثى':'ذكر')+' • '+E(t.profile.age)+' سنة • '+E(t.profile.height)+' سم • '+E(t.profile.weight)+' كجم • هدف: '+({cut:'تنزيل',keep:'ثبات',gain:'زيادة'}[t.profile.goal]||'')+' • 🔥 '+E(t.profile.kcal)+' سعر (ب '+E(t.profile.protein)+' / ك '+E(t.profile.carbs)+' / د '+E(t.profile.fat)+')'+(t.profile.injuries?' • إصابات: '+E(t.profile.injuries):'')+(t.profile.notes?' • ملاحظة: '+E(t.profile.notes):'')+'</small>':'<small>لسه ما كمّلش بياناته</small>')
+      +((t.program&&t.program.items||[]).some(x=>x.custom)?'<small style="color:#c0392b;font-weight:700">⚠️ تمارين مش في المكتبة، ضيفها: '+E(t.program.items.filter(x=>x.custom).map(x=>x.en).join('، '))+'</small>':'')
       +'<small>بدأ: '+new Date(startMs(t)).toLocaleDateString('ar-EG')+' — المدة: '+i.days+' يوم — تمارين مسجلة: '+(n==null?'…':n)+'</small>'
       +'<div class="ac">'
       +'<button type="button" data-a="convert" data-id="'+E(t.id)+'">✅ حوّله لمشترك</button>'
