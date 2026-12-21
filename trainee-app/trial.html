@@ -33,7 +33,11 @@ textarea{min-height:70px;resize:vertical}
 hr{border:0;border-top:1px dashed #d9bf9c;margin:20px 0}
 .link{direction:ltr;text-align:left;font-size:12.5px;word-break:break-all;background:#fff;border-radius:10px;padding:10px;margin-top:8px;border:1px dashed #d9bf9c}
 [hidden]{display:none!important}
+/* نفس ألوان المدرب والمتدرب */
+body{background:radial-gradient(ellipse at 88% -10%,#fff3df 0,transparent 43%),linear-gradient(180deg,#E4CDB1,#EBD8BF 48%,#E4CDB1) fixed;color:#3B2108}.card{background:#F7E7D0;border:1px solid #D4B48A}h1{color:#3B2108}input,select,textarea{background:#FFF7EA;border-color:#D4B48A}button{background:#FFA451;color:#1f1503;border:1px solid #E3B774}button.ghost{background:transparent;color:#8A4A12;border:2px solid #8A4A12}.res{background:#F1DCC0;border-color:#D4B48A}.res b{color:#8A4A12}.macros div,.link{background:#FFF7EA}
+.res{background:#F7E7D0;border:3px solid #FFA451;border-radius:20px;color:#5f3d22}.res>b{font-size:46px;color:#7D420E}.macros div{background:#F1DAB8;border-radius:14px;padding:12px 4px}.macros strong{font-size:24px;color:#7D420E}.macros strong::after{content:' جم'}
 </style>
+<link rel="stylesheet" href="csh-look.css?v=1">
 </head>
 <body>
 <main class="card">
@@ -144,7 +148,7 @@ function readProf(){
   return p;
 }
 function showRes(r){
-  document.getElementById('pres').innerHTML='<div class="res">سعراتك اليومية للهدف: <b>'+r.kcal+'</b> سعر<div class="macros"><div><strong>'+r.protein+'</strong>بروتين (جم)</div><div><strong>'+r.carbs+'</strong>كارب (جم)</div><div><strong>'+r.fat+'</strong>دهون (جم)</div></div><p class="sub" style="margin-top:8px">حرقك اليومي التقريبي: '+r.tdee+' سعر. الأرقام تقديرية والكابتن يظبطها معاك.</p></div><button id="psave" type="button">احفظ بياناتي عند الكابتن</button>';
+  document.getElementById('pres').innerHTML='<div class="res"><b>'+r.kcal+'</b> سعرة في اليوم<div class="macros"><div><strong>'+r.protein+'</strong>بروتين</div><div><strong>'+r.carbs+'</strong>كارب</div><div><strong>'+r.fat+'</strong>دهون</div></div><p class="sub" style="margin-top:8px">حرقك اليومي التقريبي: '+r.tdee+' سعر. الأرقام تقديرية والكابتن يظبطها معاك.</p></div><button id="psave" type="button">احفظ بياناتي عند الكابتن</button>';
   /* عدّاد متحرك للأرقام */
   document.querySelectorAll('#pres .res>b,#pres .macros strong').forEach(el=>{const end=Number(el.textContent),t0=performance.now();if(!end)return;
     const step=t=>{const k=Math.min(1,(t-t0)/900);el.textContent=Math.round(end*(1-Math.pow(1-k,3)));if(k<1&&el.isConnected)requestAnimationFrame(step)};requestAnimationFrame(step)});
