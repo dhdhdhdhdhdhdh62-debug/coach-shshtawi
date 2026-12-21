@@ -52,6 +52,13 @@ function exportCsv(){
   const rows=[['الاسم','التواصل','جاي منين','تاريخ البدء','المدة','الباقي']].concat(items.map(t=>{const i=info(t);return [t.name,t.contact,t.from||'',new Date(startMs(t)).toLocaleDateString('en-GB'),i.days,Math.max(0,i.left)]}));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download='trials.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
+const codes={}; /* tid -> كود الدعوة */
+async function makeCodes(){
+  let added=false;
+  for(const t of items){if(codes[t.id])continue;const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t.id));codes[t.id]=Array.from(new Uint8Array(h).slice(0,4),b=>b.toString(16).padStart(2,'0')).join('');added=true}
+  if(added)render();
+}
+const referrer=t=>t.ref?items.find(x=>x.id!==t.id&&codes[x.id]===t.ref):null;
 function render(){
   const c=card();if(!c)return;
   const list=items.filter(t=>!soonOnly||isSoon(t)).sort((a,b)=>startMs(b)-startMs(a));
@@ -70,7 +77,7 @@ function render(){
     const ct=String(t.contact||''),n=counts[t.id]?counts[t.id].n:null;
     const contactHtml=isEmail(ct)?'<a href="mailto:'+E(ct)+'">'+E(ct)+'</a>':E(ct);
     h+='<div class="tr"><b>'+E(t.name||'بدون اسم')+' '+chip+'</b>'
-      +'<small dir="ltr" style="text-align:right">'+contactHtml+'</small>'+(t.from?'<small>📍 جاي من: '+E(t.from)+'</small>':'')
+      +'<small dir="ltr" style="text-align:right">'+contactHtml+'</small>'+(t.from?'<small>📍 جاي من: '+E(t.from)+'</small>':'')+(referrer(t)?'<small>👥 دعوة من: '+E(referrer(t).name)+'</small>':'')
       +(t.profile?'<small>📋 '+(t.profile.gender==='f'?'أنثى':'ذكر')+' • '+E(t.profile.age)+' سنة • '+E(t.profile.height)+' سم • '+E(t.profile.weight)+' كجم • هدف: '+({cut:'تنزيل',keep:'ثبات',gain:'زيادة'}[t.profile.goal]||'')+' • 🔥 '+E(t.profile.kcal)+' سعر (ب '+E(t.profile.protein)+' / ك '+E(t.profile.carbs)+' / د '+E(t.profile.fat)+')'+(t.profile.injuries?' • إصابات: '+E(t.profile.injuries):'')+(t.profile.notes?' • ملاحظة: '+E(t.profile.notes):'')+'</small>':'<small>لسه ما كمّلش بياناته</small>')
       +'<small>بدأ: '+new Date(startMs(t)).toLocaleDateString('ar-EG')+' — المدة: '+i.days+' يوم — تمارين مسجلة: '+(n==null?'…':n)+'</small>'
       +'<div class="ac">'
@@ -79,6 +86,7 @@ function render(){
       +'<button type="button" data-a="extend" data-id="'+E(t.id)+'">➕ 7 أيام</button>'
       +'<button type="button" data-a="reduce" data-id="'+E(t.id)+'">➖ 7 أيام</button>'
       +(isEmail(ct)||!normPhone(ct)?'':'<a href="https://wa.me/'+normPhone(ct)+'?text='+encodeURIComponent('أهلًا '+String(t.name||'').split(' ')[0]+(isSoon(t)?'، تجربتك قربت تخلص، تحب تشترك؟ 💪':'، معاك الكابتن ششتاوي 💪 عامل إيه مع التجربة؟'))+'" target="_blank" rel="noopener">💬 واتساب</a>')
+      +(referrer(t)&&!t.refRewarded?'<button type="button" data-a="reward" data-id="'+E(t.id)+'">🎁 +3 أيام للي دعاه</button>':'')
       +'<button type="button" data-a="applink" data-id="'+E(t.id)+'">🔗 رابطه</button>'
       +'</div></div>';
   }
@@ -109,6 +117,11 @@ async function onClick(ev){
       await withTimeout(F.setDoc(F.doc(db,'appConfig','trial'),{days:d,updatedAt:Date.now()}),9000);defDays=d;say('المدة الافتراضية بقت '+d+' يوم');
     }
     else if(a==='subs'){await loadSubs();render()}
+    else if(a==='reward'&&t&&referrer(t)){
+      const r=referrer(t),w=F.writeBatch(db);
+      w.update(F.doc(db,'trainees',r.id),{trialDays:info(r).days+3,updatedAt:Date.now()});w.update(F.doc(db,'trainees',t.id),{refRewarded:true});
+      await withTimeout(w.commit(),9000);say(r.name+' خد 3 أيام ✅');
+    }
     else if(a==='applink'&&t){try{await navigator.clipboard.writeText(appLink(t.id));say('اتنسخ رابط '+t.name)}catch(e){prompt('انسخ الرابط:',appLink(t.id))}}
     else if(a==='freeze'&&t){
       const to=t.frozen!==true;
@@ -165,7 +178,7 @@ function stop(){subs=null;if(unsub){unsub();unsub=null}if(unsubCfg){unsubCfg();u
 function listen(){
   if(unsub)return;
   unsub=F.onSnapshot(F.query(F.collection(db,'trainees'),F.where('trial','==',true)),snap=>{
-    items=snap.docs.map(d=>({id:d.id,...d.data()}));if(!snap.metadata.fromCache)alertNew();render();
+    items=snap.docs.map(d=>({id:d.id,...d.data()}));if(!snap.metadata.fromCache)alertNew();render();makeCodes();
   },e=>console.error('trial list',e));
   F.getCountFromServer(F.query(F.collection(db,'trainees'),F.where('convertedAt','>',0))).then(r=>{converted=r.data().count;render()}).catch(()=>{});
   unsubCfg=F.onSnapshot(F.doc(db,'appConfig','trial'),s=>{if(s.exists()){const d=Number(s.data().days);if(d>=1)defDays=d;render()}},()=>{});
