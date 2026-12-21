@@ -1,5 +1,5 @@
-/* قائمة «التجريبيين» عند الكابتن: الأيام المتبقية، النشاط، وأزرار: حوّله لمشترك / جمّد / مدّد.
-   بتظهر في صفحة المتدربين تحت كارت طلبات الانضمام. */
+/* صفحة «التجريبيين» عند الكابتن (من «المزيد»): الأيام المتبقية، النشاط، وأزرار: حوّله لمشترك / جمّد / مدّد.
+   بالإضافة لكل لينكات المنصات وبيانات المتدرب وحاسبة السعرات اللي سجّلها. */
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';
 const $=id=>document.getElementById(id);
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -9,6 +9,8 @@ const counts={}; /* tid -> {n, at} */
 const say=m=>{try{if(typeof window.toast==='function')return window.toast(m)}catch(e){}alert(m)};
 const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'')||d}catch(e){return d}};
 
+function root(){return new URL(location.pathname.indexOf('/coach-app/')>=0?'../':'./',location.href).href}
+const LINKS=()=>[['📱 تطبيق المتدرب','trainee-app/'],['👨‍🏫 تطبيق الكابتن','coach-app/'],['🛒 صفحة العرض والاشتراك','offer/'],['🎁 التسجيل التجريبي','trainee-app/trial.html'],['📝 التسجيل العادي (بيانات المتدرب)','trainee-app/join.html']].map(x=>[x[0],root()+x[1]]);
 function trialLink(){return new URL(location.pathname.indexOf('/coach-app/')>=0?'../trainee-app/trial.html':'./trainee-app/trial.html',location.href).href}
 function appLink(tid){return new URL(location.pathname.indexOf('/coach-app/')>=0?'../trainee-app/':'./trainee-app/',location.href).href+'#'+tid}
 function startMs(t){const v=t.trialStartedAt;if(v&&typeof v.toMillis==='function')return v.toMillis();return typeof v==='number'?v:Date.now()}
@@ -29,12 +31,11 @@ function css(){
   document.head.appendChild(s);
 }
 function card(){
-  const sec=$('page-clients');if(!sec)return null;
+  const sec=$('page-trials');if(!sec)return null;
   let c=$('cshTrialAdm');
   if(!c){
-    css();c=document.createElement('div');c.id='cshTrialAdm';c.className='panel';
-    const j=$('cshJoinCard'),h=sec.querySelector('.sectionhead');
-    if(j)j.insertAdjacentElement('afterend',c);else if(h)h.insertAdjacentElement('afterend',c);else sec.prepend(c);
+    css();c=document.createElement('div');c.id='cshTrialAdm';
+    sec.appendChild(c);
     c.addEventListener('click',onClick);
   }
   return c;
@@ -48,11 +49,12 @@ async function countOf(id){
 function render(){
   const c=card();if(!c)return;
   const list=items.slice().sort((a,b)=>startMs(b)-startMs(a));
-  let h='<h3>🎁 المتدربين التجريبيين '+(list.length?'<span class="chip">'+list.length+'</span>':'')+'</h3>'
-   +'<div class="muted" style="margin:4px 0 8px">لينك التسجيل التجريبي (ابعته لأي حد يجرب):</div>'
-   +'<div class="ac"><button type="button" data-a="copylink">📋 انسخ اللينك</button><button type="button" data-a="walink">📤 ابعته واتساب</button></div>'
+  let h='<div class="panel"><h3>🔗 لينكات المنصات</h3>'
+   +LINKS().map((l,i)=>'<div class="tr"><b>'+l[0]+'</b><small dir="ltr" style="text-align:right;word-break:break-all">'+E(l[1])+'</small><div class="ac"><button type="button" data-a="lcopy" data-i="'+i+'">📋 نسخ</button><button type="button" data-a="lwa" data-i="'+i+'">📤 واتساب</button><a href="'+E(l[1])+'" target="_blank" rel="noopener">↗ فتح</a></div></div>').join('')
+   +'<div class="muted" style="margin-top:8px">رابط كل متدرب بيبقى ليه كود خاص (زرار 🔗 رابطه تحت).</div></div>'
+   +'<div class="panel"><h3>🎁 المتدربين التجريبيين '+(list.length?'<span class="chip">'+list.length+'</span>':'')+'</h3>'
    +'<div class="cfg"><label>مدة التجربة الافتراضية (يوم):</label><input type="number" id="cshTrDays" min="1" max="365" value="'+defDays+'"><button type="button" data-a="savedays">حفظ</button><span class="muted">بتأثر على التسجيلات الجديدة بس</span></div>';
-  if(!signed)h+='<div class="muted">سجّل دخول الكابتن عشان تشوف القائمة.</div>';
+  if(!signed)h+='<div class="muted" style="color:#c0392b;font-weight:700">⚠️ سجّل دخول الكابتن (Google) من قايمة الكابتن فوق عشان تظهر القائمة وتشتغل الأزرار.</div>';
   else if(!list.length)h+='<div class="muted">لسه محدش سجّل تجربة.</div>';
   for(const t of list){
     const i=info(t),frozen=t.frozen===true;
@@ -61,6 +63,7 @@ function render(){
     const contactHtml=isEmail(ct)?'<a href="mailto:'+E(ct)+'">'+E(ct)+'</a>':E(ct);
     h+='<div class="tr"><b>'+E(t.name||'بدون اسم')+' '+chip+'</b>'
       +'<small dir="ltr" style="text-align:right">'+contactHtml+'</small>'
+      +(t.profile?'<small>📋 '+(t.profile.gender==='f'?'أنثى':'ذكر')+' • '+E(t.profile.age)+' سنة • '+E(t.profile.height)+' سم • '+E(t.profile.weight)+' كجم • هدف: '+({cut:'تنزيل',keep:'ثبات',gain:'زيادة'}[t.profile.goal]||'')+' • 🔥 '+E(t.profile.kcal)+' سعر (ب '+E(t.profile.protein)+' / ك '+E(t.profile.carbs)+' / د '+E(t.profile.fat)+')'+(t.profile.injuries?' • إصابات: '+E(t.profile.injuries):'')+(t.profile.notes?' • ملاحظة: '+E(t.profile.notes):'')+'</small>':'<small>لسه ما كمّلش بياناته</small>')
       +'<small>بدأ: '+new Date(startMs(t)).toLocaleDateString('ar-EG')+' — المدة: '+i.days+' يوم — تمارين مسجلة: '+(n==null?'…':n)+'</small>'
       +'<div class="ac">'
       +'<button type="button" data-a="convert" data-id="'+E(t.id)+'">✅ حوّله لمشترك</button>'
@@ -70,31 +73,42 @@ function render(){
       +'<button type="button" data-a="applink" data-id="'+E(t.id)+'">🔗 رابطه</button>'
       +'</div></div>';
   }
+  h+='</div>';
   c.innerHTML=h;
   list.forEach(t=>{if(counts[t.id]&&Date.now()-counts[t.id].at<60000)return;countOf(t.id).then(n=>{if(n!=null&&$('cshTrialAdm'))render()})});
 }
 
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Object.assign(new Error('timeout'),{code:'timeout'})),ms))]);
 async function onClick(ev){
-  const b=ev.target.closest('button[data-a]');if(!b||!db)return;
+  const b=ev.target.closest('button[data-a]');if(!b)return;
   const a=b.dataset.a,t=items.find(x=>x.id===b.dataset.id);
+  if(a==='lcopy'||a==='lwa'){const l=LINKS()[Number(b.dataset.i)];if(!l)return;
+    if(a==='lwa'){window.open('https://wa.me/?text='+encodeURIComponent(l[0].replace(/^\S+\s/,'')+'\n'+l[1]),'_blank','noopener');return}
+    try{await navigator.clipboard.writeText(l[1]);say('اتنسخ')}catch(e){prompt('انسخ اللينك:',l[1])}return}
+  if(!db||!F){say('لسه بيتحمّل… جرّب بعد ثانية');return}
+  if(!signed&&a!=='copylink'&&a!=='walink'){say('سجّل دخول الكابتن (Google) الأول');return}
+  const wasDis=b.disabled;b.disabled=true;
   try{
     if(a==='copylink'){try{await navigator.clipboard.writeText(trialLink());say('اتنسخ لينك التجربة')}catch(e){prompt('انسخ اللينك:',trialLink())}}
     else if(a==='walink'){window.open('https://wa.me/?text='+encodeURIComponent('جرّب تطبيق الكابتن ششتاوي مجانًا 💪\n'+trialLink()),'_blank','noopener')}
     else if(a==='savedays'){
       const d=Math.round(Number($('cshTrDays').value));if(!(d>=1&&d<=365)){say('اكتب عدد أيام من 1 لـ 365');return}
-      await F.setDoc(F.doc(db,'appConfig','trial'),{days:d,updatedAt:Date.now()});defDays=d;say('المدة الافتراضية بقت '+d+' يوم');
+      await withTimeout(F.setDoc(F.doc(db,'appConfig','trial'),{days:d,updatedAt:Date.now()}),9000);defDays=d;say('المدة الافتراضية بقت '+d+' يوم');
     }
     else if(a==='applink'&&t){try{await navigator.clipboard.writeText(appLink(t.id));say('اتنسخ رابط '+t.name)}catch(e){prompt('انسخ الرابط:',appLink(t.id))}}
     else if(a==='freeze'&&t){
       const to=t.frozen!==true;
       if(to&&!confirm('تجمّد حساب '+t.name+'؟ هيقدر يشوف بياناته بس ومش هيقدر يسجّل.'))return;
-      await F.updateDoc(F.doc(db,'trainees',t.id),{frozen:to,updatedAt:Date.now()});say(to?'اتجمّد '+t.name:'اتفعّل '+t.name);
+      await withTimeout(F.updateDoc(F.doc(db,'trainees',t.id),{frozen:to,updatedAt:Date.now()}),9000);say(to?'اتجمّد '+t.name:'اتفعّل '+t.name);
     }
     else if(a==='extend'&&t){
-      const i=info(t);await F.updateDoc(F.doc(db,'trainees',t.id),{trialDays:i.days+7,updatedAt:Date.now()});say('اتمدّدت تجربة '+t.name+' 7 أيام');
+      const i=info(t);await withTimeout(F.updateDoc(F.doc(db,'trainees',t.id),{trialDays:i.days+7,updatedAt:Date.now()}),9000);say('اتمدّدت تجربة '+t.name+' 7 أيام');
     }
     else if(a==='convert'&&t){await convert(t)}
-  }catch(e){console.error(e);say('تعذر التنفيذ — تأكد من الإنترنت ومن نشر قواعد Firestore الجديدة')}
+  }catch(e){
+    console.error(e);const c=String(e&&e.code||'');
+    say(c==='timeout'?'النت ضعيف — الطلب هيتنفّذ أول ما الاتصال يرجع (متكررش الضغط)':c==='permission-denied'?'مرفوض: اتأكد إنك داخل بإيميل الكابتن وإن قواعد Firestore الجديدة منشورة':'تعذر التنفيذ — تأكد من الإنترنت')
+  }finally{b.disabled=wasDis}
 }
 
 /* حوّله لمشترك: يفتح كل شاشاته، يحتفظ ببياناته، ويتضاف لقايمة المتدربين بحالة «معلق» لحد ما تسجّل اشتراكه */
@@ -114,7 +128,7 @@ async function convert(t){
       if(ph){const pm=LS('csh_phones_v1',{});pm[cid]=ph;localStorage.setItem('csh_phones_v1',JSON.stringify(pm))}
     }
   }
-  await F.updateDoc(F.doc(db,'trainees',t.id),{trial:false,frozen:false,clientId:cid,convertedAt:Date.now(),updatedAt:Date.now()});
+  await withTimeout(F.updateDoc(F.doc(db,'trainees',t.id),{trial:false,frozen:false,clientId:cid,convertedAt:Date.now(),updatedAt:Date.now()}),9000);
   try{if(typeof window.renderClients==='function')window.renderClients();if(typeof window.refreshClientSelectors==='function')window.refreshClientSelectors()}catch(e){}
   say('اتحوّل '+t.name+' لمشترك ✅ — حدّث اشتراكه من بطاقته (الحالة «معلق» لحد ما تجدده)');
 }
@@ -129,7 +143,7 @@ function listen(){
 }
 async function boot(){
   render();
-  try{const _g=window.go;if(typeof _g==='function'&&!_g.__tr){const w=function(pg){const r=_g.apply(this,arguments);if(pg==='clients')setTimeout(render,0);return r};w.__tr=1;window.go=w}}catch(e){}
+  try{const _g=window.go;if(typeof _g==='function'&&!_g.__tr){const w=function(pg){const r=_g.apply(this,arguments);if(pg==='trials')setTimeout(render,0);return r};w.__tr=1;window.go=w}}catch(e){}
   const c=window.FIREBASE_CONFIG;if(!c||!c.apiKey)return;
   const [A,Au,Fs]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
   const app=A.getApps().find(a=>a.name==='[DEFAULT]')||A.initializeApp(c);
