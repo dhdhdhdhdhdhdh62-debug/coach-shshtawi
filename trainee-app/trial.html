@@ -23,6 +23,14 @@ button:disabled{opacity:.6}
 button.ghost{background:transparent;color:var(--brown);border:2px solid var(--brown);margin-top:10px}
 .msg{margin-top:12px;font-size:14.5px;min-height:20px}
 .msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+select,textarea{width:100%;padding:13px 14px;border-radius:12px;border:2px solid #d9bf9c;background:#fff;font:inherit;color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+.res{margin-top:14px;padding:14px;border-radius:14px;background:#fff1d6;border:1px solid #e3b774}
+.res b{font-size:22px;color:var(--brown)}
+.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;text-align:center;font-size:13.5px}
+.macros div{background:#fff;border-radius:10px;padding:8px 4px}.macros strong{display:block;font-size:17px}
+hr{border:0;border-top:1px dashed #d9bf9c;margin:20px 0}
 .link{direction:ltr;text-align:left;font-size:12.5px;word-break:break-all;background:#fff;border-radius:10px;padding:10px;margin-top:8px;border:1px dashed #d9bf9c}
 [hidden]{display:none!important}
 </style>
@@ -52,6 +60,8 @@ button.ghost{background:transparent;color:var(--brown);border:2px solid var(--br
     <div class="link" id="myLink"></div>
     <button id="open" type="button">افتح تطبيقي</button>
     <button id="copy" type="button" class="ghost">انسخ الرابط</button>
+    <hr>
+    <div id="profBox"></div>
   </section>
 </main>
 
@@ -64,9 +74,13 @@ const digits=s=>String(s||'').replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[^\d
 const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /* لو الجهاز ده سجّل تجربة قبل كده، افتح التطبيق على طول */
+let REG='';
 try{
   const old=localStorage.getItem('csh_trial_tid');
-  if(/^[a-f0-9]{24}$/.test(old||'')){location.replace('./#'+old)}
+  if(/^[a-f0-9]{24}$/.test(old||'')){
+    REG=old;
+    if(!/[?&]profile=1/.test(location.search))location.replace('./#'+old);
+  }
 }catch(e){}
 
 function normContact(raw){
@@ -87,6 +101,60 @@ function newTid(){
   return [...a].map(x=>x.toString(16).padStart(2,'0')).join('');
 }
 
+const ACT=[['1','قليل الحركة (مكتب، من غير تمرين)',1.2],['2','تمرين خفيف 1-3 أيام',1.375],['3','تمرين متوسط 3-5 أيام',1.55],['4','تمرين قوي 6-7 أيام',1.725],['5','مجهود عالي جدًا (تمرين + شغل بدني)',1.9]];
+function calc(p){
+  const bmr=10*p.weight+6.25*p.height-5*p.age+(p.gender==='m'?5:-161);
+  const tdee=bmr*ACT[p.activity-1][2];
+  const kcal=Math.round((p.goal==='cut'?tdee-500:p.goal==='gain'?tdee+300:tdee)/10)*10;
+  const protein=Math.round(p.weight*(p.goal==='cut'?2.2:1.8));
+  const fat=Math.round(kcal*0.25/9);
+  const carbs=Math.max(0,Math.round((kcal-protein*4-fat*9)/4));
+  return {kcal:Math.max(1200,kcal),protein,carbs,fat,tdee:Math.round(tdee)};
+}
+function profHtml(){
+  return '<h1 style="font-size:19px">🧮 احسب سعراتك (اختياري)</h1><p class="sub">املا اللي تحب، ولو سبت حاجة فاضية عادي. بياناتك بتروح للكابتن عشان يساعدك.</p>'
+  +'<div class="row2"><div><label>النوع</label><select id="pg"><option value="m">ذكر</option><option value="f">أنثى</option></select></div><div><label>السن</label><input id="pa" type="number" inputmode="numeric" min="10" max="90"></div></div>'
+  +'<div class="row2"><div><label>الطول (سم)</label><input id="ph" type="number" inputmode="numeric" min="100" max="250"></div><div><label>الوزن (كجم)</label><input id="pw" type="number" inputmode="decimal" min="25" max="300"></div></div>'
+  +'<label>مستوى نشاطك</label><select id="pact">'+ACT.map(a=>'<option value="'+a[0]+'"'+(a[0]==='3'?' selected':'')+'>'+a[1]+'</option>').join('')+'</select>'
+  +'<label>هدفك</label><select id="pgoal"><option value="cut">تنزيل دهون</option><option value="keep" selected>ثبات الوزن</option><option value="gain">زيادة عضل</option></select>'
+  +'<label>إصابات أو ظروف صحية (لو فيه)</label><textarea id="pinj" maxlength="300"></textarea>'
+  +'<label>ملاحظات للكابتن</label><textarea id="pnote" maxlength="500"></textarea>'
+  +'<button id="pcalc" type="button">احسب سعراتي</button><div id="pres"></div><div class="msg" id="pmsg" role="status"></div>';
+}
+let lastCalc=null;
+function readProf(){
+  const g=id=>document.getElementById(id);
+  const p={gender:g('pg').value,age:Number(g('pa').value),height:Number(g('ph').value),weight:Number(g('pw').value),activity:Number(g('pact').value),goal:g('pgoal').value};
+  return p;
+}
+function showRes(r){
+  document.getElementById('pres').innerHTML='<div class="res">سعراتك اليومية للهدف: <b>'+r.kcal+'</b> سعر<div class="macros"><div><strong>'+r.protein+'</strong>بروتين (جم)</div><div><strong>'+r.carbs+'</strong>كارب (جم)</div><div><strong>'+r.fat+'</strong>دهون (جم)</div></div><p class="sub" style="margin-top:8px">حرقك اليومي التقريبي: '+r.tdee+' سعر. الأرقام تقديرية والكابتن يظبطها معاك.</p></div><button id="psave" type="button">احفظ بياناتي عند الكابتن</button>';
+  document.getElementById('psave').onclick=saveProf;
+}
+function pmsg(t,k){const m=document.getElementById('pmsg');if(m){m.textContent=t||'';m.className='msg '+(k||'bad')}}
+function bindProf(tid,old){
+  const box=document.getElementById('profBox');box.innerHTML=profHtml();
+  const g=id=>document.getElementById(id);
+  if(old){['gender:pg','age:pa','height:ph','weight:pw','activity:pact','goal:pgoal','injuries:pinj','notes:pnote'].forEach(x=>{const [k,id]=x.split(':');if(old[k]!=null)g(id).value=old[k]});}
+  g('pcalc').onclick=()=>{
+    const p=readProf();
+    if(!(p.age>=10&&p.age<=90&&p.height>=100&&p.height<=250&&p.weight>=25&&p.weight<=300)){pmsg('اكتب السن والطول والوزن صح');return}
+    pmsg('');lastCalc={p,r:calc(p)};showRes(lastCalc.r);
+  };
+  window.__tid=tid;
+}
+async function saveProf(){
+  if(!lastCalc)return;
+  const {p,r}=lastCalc,g=id=>document.getElementById(id);
+  const prof={gender:p.gender,age:p.age,height:p.height,weight:p.weight,activity:p.activity,goal:p.goal,kcal:r.kcal,protein:r.protein,carbs:r.carbs,fat:r.fat,injuries:g('pinj').value.trim().slice(0,300),notes:g('pnote').value.trim().slice(0,500),updatedAt:Date.now()};
+  const b=g('psave');b.disabled=true;pmsg('جاري الحفظ…','ok');
+  try{
+    await Promise.race([Fs.updateDoc(Fs.doc(db,'trainees',window.__tid),{profile:prof,updatedAt:Date.now()}),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),10000))]);
+    pmsg('اتحفظت بياناتك ✓','ok');
+  }catch(e){console.error(e);pmsg(String(e&&e.message)==='timeout'?'النت ضعيف — هتتحفظ أول ما الاتصال يرجع.':'ماقدرناش نحفظ. حاول تاني.');}
+  b.disabled=false;
+}
+
 let db,Fs,auth,Au;
 async function boot(){
   const c=window.FIREBASE_CONFIG;if(!c||!c.apiKey)throw new Error('config');
@@ -100,6 +168,15 @@ async function trialDays(){
   return 15;
 }
 const ready=boot().then(async()=>{const d=await trialDays();$('daysLine').textContent='مدة التجربة: '+d+' يوم.'}).catch(e=>{console.error(e);say('تعذر الاتصال. تأكد من الإنترنت وحدّث الصفحة.')});
+
+if(REG&&/[?&]profile=1/.test(location.search)){
+  $('formBox').hidden=true;$('doneBox').hidden=false;
+  $('doneBox').querySelector('h1').textContent='🧮 حاسبة السعرات وبياناتك';
+  [...$('doneBox').querySelectorAll('p,.link,#open,#copy,hr')].forEach(e=>e.remove());
+  const back=document.createElement('button');back.type='button';back.className='ghost';back.textContent='رجوع للتطبيق';back.onclick=()=>{location.href='./#'+REG};
+  $('doneBox').appendChild(back);
+  ready.then(async()=>{let old=null;try{const s=await Fs.getDoc(Fs.doc(db,'trainees',REG));if(s.exists())old=s.data().profile||null}catch(e){}bindProf(REG,old)});
+}
 
 $('go').addEventListener('click',async()=>{
   const btn=$('go'),name=$('name').value.trim(),c=normContact($('contact').value);
@@ -122,6 +199,7 @@ $('go').addEventListener('click',async()=>{
     $('myLink').textContent=link;
     $('formBox').hidden=true;$('doneBox').hidden=false;
     $('open').onclick=()=>{location.href='./#'+tid};
+    bindProf(tid,null);
     $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('copy').textContent='اتنسخ ✓'}catch(e){$('copy').textContent='انسخه يدويًا من فوق'}};
   }catch(e){
     console.error(e);

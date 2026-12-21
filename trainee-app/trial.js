@@ -74,7 +74,7 @@ function bar(st){
   let html,cls='';
   if(st.frozen){cls='stop';html='<span>⏸️ الحساب موقوف مؤقتًا — تقدر تشوف بياناتك بس. كلّم الكابتن.</span>'}
   else if(st.expired){cls='stop';html='<span>⌛ انتهت فترة التجربة. بياناتك محفوظة وهتفضل معاك لما تشترك.</span>'+subscribeBtn('اشترك')}
-  else{html='<span>🎁 تجربة مجانية — باقي '+(st.left===1?'يوم واحد':st.left===2?'يومين':st.left+' يوم')+'</span>'+subscribeBtn('اشترك')}
+  else{html='<span>🎁 تجربة مجانية — باقي '+(st.left===1?'يوم واحد':st.left===2?'يومين':st.left+' يوم')+'</span><span><a class="cshTrBtn" style="background:#7d420e;margin-inline-end:6px" href="trial.html?profile=1">🧮 سعراتي</a>'+subscribeBtn('اشترك')+'</span>'}
   const key=cls+html;if(b.dataset.k!==key){b.dataset.k=key;b.className=cls;b.innerHTML=html}
 }
 
