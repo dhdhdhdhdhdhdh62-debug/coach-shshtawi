@@ -57,6 +57,24 @@ service cloud.firestore {
         && d.get('program', null) == null
         && d.get('source', 'trial') == 'trial';
     }
+    // بيانات المتدرب التجريبي الاختيارية وحاسبة السعرات (gender: m/f، goal: cut/keep/gain).
+    function validTrialProfile(p) {
+      return p is map
+        && p.keys().hasOnly(['gender', 'age', 'height', 'weight', 'activity', 'goal', 'kcal', 'protein', 'carbs', 'fat', 'injuries', 'notes', 'updatedAt'])
+        && p.get('gender', 'm') in ['m', 'f']
+        && p.get('goal', 'keep') in ['cut', 'keep', 'gain']
+        && p.get('age', 30) is number && p.get('age', 30) >= 10 && p.get('age', 30) <= 90
+        && p.get('height', 170) is number && p.get('height', 170) >= 100 && p.get('height', 170) <= 250
+        && p.get('weight', 70) is number && p.get('weight', 70) >= 25 && p.get('weight', 70) <= 300
+        && p.get('activity', 3) is number && p.get('activity', 3) >= 1 && p.get('activity', 3) <= 5
+        && p.get('kcal', 2000) is number && p.get('kcal', 2000) >= 800 && p.get('kcal', 2000) <= 8000
+        && p.get('protein', 100) is number && p.get('protein', 100) >= 0 && p.get('protein', 100) <= 500
+        && p.get('carbs', 100) is number && p.get('carbs', 100) >= 0 && p.get('carbs', 100) <= 1000
+        && p.get('fat', 60) is number && p.get('fat', 60) >= 0 && p.get('fat', 60) <= 400
+        && p.get('injuries', '') is string && p.get('injuries', '').size() <= 300
+        && p.get('notes', '') is string && p.get('notes', '').size() <= 500
+        && p.get('updatedAt', 0) is number;
+    }
     // البرنامج الحر اللي المتدرب التجريبي يبنيه بنفسه: يوم واحد وتمارين محدودة.
     function validTrialProgram(p) {
       return p is map
@@ -179,9 +197,12 @@ service cloud.firestore {
           && (request.resource.data.diff(resource.data).affectedKeys()
                 .hasOnly(['supplements', 'supplementsUpdatedAt'])
             || (resource.data.get('trial', false) == true
-                && request.resource.data.diff(resource.data).affectedKeys()
-                  .hasOnly(['program', 'updatedAt'])
-                && validTrialProgram(request.resource.data.program))));
+                && ((request.resource.data.diff(resource.data).affectedKeys()
+                      .hasOnly(['program', 'updatedAt'])
+                    && validTrialProgram(request.resource.data.program))
+                  || (request.resource.data.diff(resource.data).affectedKeys()
+                      .hasOnly(['profile', 'updatedAt'])
+                    && validTrialProfile(request.resource.data.profile))))));
 
       // يُسمح للمتدرب المسجّل مجهولًا بفحص حالة الرابط فقط؛ الموافقة تفعّل الرابط على كل الأجهزة.
       match /linkAccess/{accessId} {
