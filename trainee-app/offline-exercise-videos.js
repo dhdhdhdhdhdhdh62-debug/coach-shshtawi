@@ -128,6 +128,7 @@ function paint(box){
   const [state,val]=pickState(box);
   if(box.dataset.state===state)return;
   box.dataset.state=state;box.textContent='';
+  if(!window.CSH_VIDEOS_ON&&(state==='iframe'||state==='video'||!['anim','local','ext','still'].includes(state))){box.textContent='🔒 الفيديو مقفول، الكابتن هو اللي بيفعّله';return}
   if(state==='anim'||state==='local'||state==='ext'){
     const i=document.createElement('img');i.src=val;i.alt='الحركة الصحيحة للتمرين';
     i.loading='lazy';i.decoding='async';i.style.cssText='width:100%;height:100%;object-fit:contain';

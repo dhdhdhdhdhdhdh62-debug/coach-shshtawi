@@ -71,7 +71,7 @@ function mount(id,host,exercise){
   if(localMotionIds.has(Number(id))) showLocalMotion();
   else loadReal().then(map=>{
     const item=map&&map[String(id)];
-    if(!item||!item.url)return showGif();
+    if(!w.CSH_VIDEOS_ON||!item||!item.url)return showGif();
     media.textContent='';
     const video=d.createElement('video');
     video.controls=true;
