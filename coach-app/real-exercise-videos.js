@@ -1096,3 +1096,8 @@ window.CSH_REAL_VIDEOS=
 (function(){var B=/\/coach-app\//.test(location.pathname)?'../trainee-app/assets/':'./assets/';
 var M={"166": "Rope Triceps Pushdown", "82": "Conventional Deadlift", "119": "Cable Reverse Fly", "46": "Wide-Grip Lat Pulldown", "56": "T-Bar Row", "20": "Smith Machine Flat Bench Press", "96": "Machine Shoulder Press", "438": "Lower Chest Fly Machine (Standing)", "47": "Close Neutral-Grip Lat Pulldown", "17": "Pec Deck Fly", "151": "Overhead Cable Triceps Extension", "102": "Dumbbell Front Raise", "437": "Clean and Jerk", "5": "Incline Chest Press Machine", "64": "Single-Arm Cable Row", "61": "Chest-Supported Machine Row", "439": "Single-Arm Lat Pulldown"};window.CSH_REAL_VIDEOS=window.CSH_REAL_VIDEOS||{};
 Object.keys(M).forEach(function(id){window.CSH_REAL_VIDEOS[id]={name:M[id],url:B+id+'.mp4',mine:true}})})();
+
+;/* الفيديوهات القديمة للصدر والظهر اتلغت (ليهم صور متحركة جديدة) */
+/* عشان تظهر الفيديوهات القديمة تاني: غيّر false لـ true */
+window.CSH_SHOW_OLD_VIDEOS=false;
+if(!window.CSH_SHOW_OLD_VIDEOS)[1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 15, 16, 17, 18, 20, 21, 24, 25, 28, 29, 33, 35, 36, 37, 38, 40, 42, 44, 46, 50, 52, 56, 57, 58, 60, 61, 62, 64, 65, 68, 70, 71, 76, 77, 78, 82, 83, 84, 85, 87, 89, 118, 121, 439].forEach(function(i){delete window.CSH_REAL_VIDEOS[i]});
