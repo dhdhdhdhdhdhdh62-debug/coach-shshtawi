@@ -82,7 +82,7 @@ service cloud.firestore {
       return p is map
         && p.keys().hasOnly(['name', 'days', 'items'])
         && p.name is string && p.name.size() <= 40
-        && p.days is list && p.days.size() == 1
+        && p.days is list && p.days.size() >= 1 && p.days.size() <= 6
         && p.items is list && p.items.size() <= 40;
     }
     function validText(field, max) {
