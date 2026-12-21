@@ -48,6 +48,8 @@ hr{border:0;border-top:1px dashed #d9bf9c;margin:20px 0}
     <p class="sub" id="daysLine"></p>
     <label for="name">اسمك</label>
     <input id="name" autocomplete="name" maxlength="60" placeholder="مثال: أحمد محمد">
+    <label for="from">عرفتنا منين؟ (اختياري)</label>
+    <select id="from" style="width:100%;padding:12px;border-radius:12px;font:inherit"><option value="">اختار</option><option>إنستجرام</option><option>تيك توك</option><option>فيسبوك</option><option>واتساب</option><option>صاحب</option><option>الجيم</option></select>
     <label for="contact">إيميلك أو رقم الواتساب</label>
     <input id="contact" inputmode="email" autocomplete="email" maxlength="80" dir="ltr" placeholder="name@mail.com أو 01012345678">
     <button id="go" type="button">ابدأ التجربة</button>
@@ -190,7 +192,7 @@ $('go').addEventListener('click',async()=>{
     if(!auth.currentUser)await Au.signInAnonymously(auth);
     const uid=auth.currentUser.uid,tid=newTid(),days=await trialDays(),h=await sha256Hex(c.key),now=Date.now();
     const b=Fs.writeBatch(db);
-    b.set(Fs.doc(db,'trainees',tid),{name,contact:c.value,trial:true,trialDays:days,trialStartedAt:Fs.serverTimestamp(),ownerUid:uid,program:null,createdAt:now,updatedAt:now,source:'trial'});
+    b.set(Fs.doc(db,'trainees',tid),{name,contact:c.value,trial:true,trialDays:days,trialStartedAt:Fs.serverTimestamp(),ownerUid:uid,program:null,createdAt:now,updatedAt:now,source:'trial',...($('from').value?{from:$('from').value}:{})});
     b.set(Fs.doc(db,'trainees',tid,'members',uid),{role:'trial',createdAt:now});
     b.set(Fs.doc(db,'trialContacts',h),{tid,uid,at:now});
     await b.commit();
