@@ -34,10 +34,14 @@ function waUrl(msg){
   const n=String(window.CSH_WA||'').replace(/\D/g,'');
   return n?'https://wa.me/'+n+'?text='+encodeURIComponent(msg):'';
 }
-function subscribeBtn(label){
-  const u=waUrl('أهلًا كابتن، عايز أشترك في التطبيق بعد التجربة 💪');
-  return u?'<a class="cshTrBtn" href="'+u+'" target="_blank" rel="noopener">'+esc(label||'اشترك الآن')+'</a>':'';
-}
+const OFFER='../offer/';
+function subscribeBtn(label){return '<a class="cshTrBtn" href="'+OFFER+'">'+esc(label||'اشترك الآن')+'</a>'}
+/* الشات والمساعد والترتيب مقفولين للتجريبي: الضغط يفتح صفحة الباقات */
+window.addEventListener('click',ev=>{
+  if(!document.body.classList.contains('csh-trial'))return;
+  if(!ev.target.closest('#cshFeaturesBtn,#cshAiFab,#cshSocialBtn'))return;
+  ev.preventDefault();ev.stopImmediatePropagation();location.href=OFFER;
+},true);
 
 function css(){
   if($('cshTrialCss'))return;
@@ -46,7 +50,8 @@ function css(){
   '#cshTrialBar{margin:8px 12px;padding:10px 12px;border-radius:14px;background:#fff1d6;color:#5a2d08;border:1px solid #e3b774;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700;font-size:14px}'
   +'#cshTrialBar.stop{background:#fde4e1;border-color:#e5a29b;color:#7a1c14}'
   +'.cshTrBtn{display:inline-block;padding:8px 14px;border-radius:10px;background:#d9731a;color:#fff!important;text-decoration:none;font-weight:800;font-size:14px;border:0;cursor:pointer;font-family:inherit}'
-  +'body.csh-trial #cshFeaturesBtn,body.csh-trial #cshAiFab{display:none!important}'
+  +'body.csh-trial #cshFeaturesBtn,body.csh-trial #cshAiFab,body.csh-trial #cshSocialBtn{opacity:.6}'
+  +'#cshExMod .row input{width:54px;padding:6px;border-radius:8px;border:1px solid #d9bf9c;font:inherit;text-align:center}'
   +'body.csh-trial #tabs button[data-t=food] span::after{content:" 🔒"}'
   +'body.csh-trial #food>:not(#cshTrialLock){display:none!important}'
   +'#cshTrialLock{margin:16px 12px;padding:22px 16px;border-radius:18px;background:#fff7ea;border:1px dashed #d9bf9c;text-align:center;color:#3b2108}'
@@ -74,7 +79,7 @@ function bar(st){
   let html,cls='';
   if(st.frozen){cls='stop';html='<span>⏸️ الحساب موقوف مؤقتًا — تقدر تشوف بياناتك بس. كلّم الكابتن.</span>'}
   else if(st.expired){cls='stop';html='<span>⌛ انتهت فترة التجربة. بياناتك محفوظة وهتفضل معاك لما تشترك.</span>'+subscribeBtn('اشترك')}
-  else{html='<span>🎁 تجربة مجانية — باقي '+(st.left===1?'يوم واحد':st.left===2?'يومين':st.left+' يوم')+'</span><span><a class="cshTrBtn" style="background:#7d420e;margin-inline-end:6px" href="trial.html?profile=1">🧮 سعراتي</a>'+subscribeBtn('اشترك')+'</span>'}
+  else{html='<span>🎁 تجربة مجانية — باقي '+(st.left===1?'يوم واحد':st.left===2?'يومين':st.left+' يوم')+(st.left<=3?' · 🔥 خصم 30% بكود CS30':'')+'</span><span><a class="cshTrBtn" style="background:#7d420e;margin-inline-end:6px" href="trial.html?profile=1">🧮 سعراتي</a>'+subscribeBtn('اشترك')+'</span>'}
   const key=cls+html;if(b.dataset.k!==key){b.dataset.k=key;b.className=cls;b.innerHTML=html}
 }
 
@@ -119,7 +124,7 @@ function openModal(){
   function drawMine(){
     const items=myProgram().items;
     mine.style.display=items.length?'':'none';
-    mine.innerHTML=items.map(it=>{const e=byId.get(it.id);return '<div class="row"><span>'+esc(e?exLabel(e):('تمرين '+it.id))+'</span><button type="button" class="rm" data-rm="'+it.id+'">حذف</button></div>'}).join('');
+    mine.innerHTML=items.map(it=>{const e=byId.get(it.id);return '<div class="row"><span>'+esc(e?exLabel(e):('تمرين '+it.id))+'</span><span><input type="number" min="1" max="10" aria-label="جولات" data-id="'+it.id+'" data-k="sets" value="'+esc(it.sets)+'"> × <input maxlength="7" aria-label="عدّات" data-id="'+it.id+'" data-k="reps" value="'+esc(it.reps)+'"></span><button type="button" class="rm" data-rm="'+it.id+'">حذف</button></div>'}).join('');
   }
   function drawList(){
     const t=q.value.trim().toLowerCase(),have=new Set(myProgram().items.map(i=>i.id));
@@ -135,6 +140,12 @@ function openModal(){
     else if(ev.target.id==='cshExX'||ev.target===m)m.remove();
   });
   q.addEventListener('input',drawList);
+  mine.addEventListener('change',ev=>{
+    const i=ev.target,p=myProgram(),it=p.items.find(x=>x.id===Number(i.dataset.id));if(!it)return;
+    if(i.dataset.k==='sets'){it.sets=Math.min(10,Math.max(1,Math.round(Number(i.value))||3));i.value=it.sets}
+    else{it.reps=i.value.trim()||'10';i.value=it.reps}
+    save(p);
+  });
   drawMine();drawList();
 }
 
@@ -144,7 +155,7 @@ function ensureProgUi(st){
   const empty=p.querySelector('.empty');
   if(!items.length&&empty&&!p.querySelector('.cshTrEmpty')){
     if(st.readOnly){empty.outerHTML='<div class="cshTrEmpty">مفيش تمارين متسجلة.</div>'}
-    else empty.outerHTML='<div class="cshTrEmpty"><b>ابدأ تمرينك 💪</b><br>اختار التمارين من المكتبة وسجّل عدّاتك وأوزانك.</div>';
+    else empty.outerHTML='<div class="cshTrEmpty"><b>ابدأ تمرينك 💪</b><br>أهلًا بيك! ١) اضغط «أضف تمرين» ٢) ظبّط الجولات والعدّات ٣) سجّل أوزانك كل تمرينة.</div>';
   }
   const btn=$('cshAddEx');
   if(st.readOnly){if(btn)btn.remove();return}

@@ -276,7 +276,7 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
     function fix(){
       var d=document.getElementById('cshTopActions'); if(!d) return;
       ['lng','thm','inst'].forEach(function(id){var b=document.getElementById(id);if(b&&b.parentNode!==d)d.appendChild(b)});
-      Object.keys(LB).forEach(function(id){var b=document.getElementById(id);if(b&&b.getAttribute('data-lbl')!==LB[id])b.setAttribute('data-lbl',LB[id])});
+      Object.keys(LB).forEach(function(id){var b=document.getElementById(id);var t=LB[id]+(document.body.classList.contains('csh-trial')&&/^csh(AiFab|SocialBtn|FeaturesBtn)$/.test(id)?' 🔒':'');if(b&&b.getAttribute('data-lbl')!==t)b.setAttribute('data-lbl',t)});
     }
     function lang(){var b=document.getElementById('lng');if(!b)return;var t=b.textContent.indexOf('عربي')>-1?'عربي':'English';if(b.getAttribute('data-lbl')!==t)b.setAttribute('data-lbl',t)}
     var f0=fix;fix=function(){f0();lang()};
