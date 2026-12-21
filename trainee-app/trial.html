@@ -70,6 +70,15 @@ hr{border:0;border-top:1px dashed #d9bf9c;margin:20px 0}
 <script src="firebase-config.js"></script>
 <script type="module">
 const FB='https://www.gstatic.com/firebasejs/10.12.2/',$=id=>document.getElementById(id);
+const REF=new URLSearchParams(location.search).get('ref')||'';
+/* English version of the signup form */
+{const b=document.createElement('button');b.type='button';b.className='ghost';b.textContent='English';
+b.onclick=()=>{document.documentElement.dir='ltr';document.documentElement.lang='en';const box=$('formBox'),set=(sel,a)=>box.querySelectorAll(sel).forEach((e,i)=>{if(a[i])e.textContent=a[i]});
+set('h1',['🏋️ Try the app for free']);set('.sub',['Sign up and start right away. No card, no commitment.']);set('li',['Log exercises, reps and weights (works offline)','Exercise library with photos and videos','Rest timer']);
+set('label',['Your name','How did you hear about us? (optional)','Email or WhatsApp number']);set('option',['Choose','Instagram','TikTok','Facebook','WhatsApp','A friend','The gym']);
+$('name').placeholder='e.g. Ahmed Mohamed';$('go').textContent='Start free trial';b.remove()};
+const box=$('formBox');box.prepend(b);
+box.querySelectorAll('option').forEach(o=>{if(o.getAttribute('value')===null)o.value=o.textContent})}
 const say=(t,k)=>{const m=$('msg');m.textContent=t||'';m.className='msg '+(k||'bad')};
 const AR='٠١٢٣٤٥٦٧٨٩';
 const digits=s=>String(s||'').replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[^\d+]/g,'');
@@ -192,7 +201,7 @@ $('go').addEventListener('click',async()=>{
     if(!auth.currentUser)await Au.signInAnonymously(auth);
     const uid=auth.currentUser.uid,tid=newTid(),days=await trialDays(),h=await sha256Hex(c.key),now=Date.now();
     const b=Fs.writeBatch(db);
-    b.set(Fs.doc(db,'trainees',tid),{name,contact:c.value,trial:true,trialDays:days,trialStartedAt:Fs.serverTimestamp(),ownerUid:uid,program:null,createdAt:now,updatedAt:now,source:'trial',...($('from').value?{from:$('from').value}:{})});
+    b.set(Fs.doc(db,'trainees',tid),{name,contact:c.value,trial:true,trialDays:days,trialStartedAt:Fs.serverTimestamp(),ownerUid:uid,program:null,createdAt:now,updatedAt:now,source:'trial',...(/^[a-f0-9]{8}$/.test(REF)?{ref:REF}:{}),...($('from').value?{from:$('from').value}:{})});
     b.set(Fs.doc(db,'trainees',tid,'members',uid),{role:'trial',createdAt:now});
     b.set(Fs.doc(db,'trialContacts',h),{tid,uid,at:now});
     await b.commit();

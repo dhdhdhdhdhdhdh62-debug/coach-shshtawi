@@ -873,7 +873,7 @@ function renderProg(){
 // ===== لغة التمارين (عربي مصري / English) =====
 const LIB=new Map((window.CSH_EX||[]).map(e=>[String(e.id),e]));
 let LANG='ar';try{if(localStorage.getItem('csh_lang')==='en')LANG='en'}catch(e){}
-function exName(id,fallback){const e=LIB.get(String(id));return (e&&(LANG==='en'?e.en:e.eg))||fallback||''}
+function exName(id,fallback){const e=LIB.get(String(id));return (e&&e.en)||fallback||''}
 const logName=l=>exName(l.exerciseId,l.exercise);
 function exMuscle(it){const e=LIB.get(String(it.id));if(!e||!e.primary)return it.primary||'';return e.primary.split(' + ').map(p=>{const x=p.split(' / ');return LANG==='en'?(x[1]||x[0]):x[0]}).join(' + ')}
 function exTip(it){const e=LIB.get(String(it.id));return (e&&(LANG==='en'?e.enTip:e.egTip))||it.tip||''}
@@ -3030,7 +3030,7 @@ html:root body header #cshTopActions{min-width:0;max-width:100%}
     [['العضلة الأساسية',e.primary],['المساعدة',e.secondary],['وضع البداية',e.setup],['الأداء',e.execution],['أخطاء شائعة',e.mistakes],['الأمان',e.safety]].forEach(([k,v])=>{
       const p=el('p');p.appendChild(el('b',k+': '));p.appendChild(document.createTextNode(v||''));d.appendChild(p)});
     const alt=list.filter(a=>a.region===e.region&&a.id!==e.id).sort((a,b)=>(a.equipment===e.equipment)-(b.equipment===e.equipment)).slice(0,3);
-    if(alt.length){d.appendChild(el('b','الجهاز مشغول؟ بدائل لنفس العضلة:'));const u=el('ul');alt.forEach(a=>u.appendChild(el('li',a.eg+' — '+a.en)));d.appendChild(u)}
+    if(alt.length){d.appendChild(el('b','الجهاز مشغول؟ بدائل لنفس العضلة:'));const u=el('ul');alt.forEach(a=>u.appendChild(el('li',a.en)));d.appendChild(u)}
     return d;
   }
   function add(){document.querySelectorAll('.last[data-ex]').forEach(n=>{
@@ -3054,7 +3054,7 @@ html:root body header #cshTopActions{min-width:0;max-width:100%}
   P.forEach(([name,how,days])=>{
     const lv=el('details');lv.appendChild(el('summary',name+' — '+how,'padding:12px;margin:8px 0;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--gold);font-weight:bold'));
     days.forEach((ids,i)=>{lv.appendChild(el('h4','اليوم '+(i+1)));ids.forEach(id=>{const e=by.get(id);if(!e)return;
-      const d=el('details','','padding:8px 4px;border-bottom:1px solid var(--line);color:var(--txt)');d.appendChild(el('summary',e.eg+' — '+e.en));
+      const d=el('details','','padding:8px 4px;border-bottom:1px solid var(--line);color:var(--txt)');d.appendChild(el('summary',e.en));
       d.appendChild(el('p',e.setup));d.appendChild(el('p',e.execution));d.appendChild(el('p','تجنب: '+e.mistakes));lv.appendChild(d)})});
     box.appendChild(lv)});
   const open=el('button','🔥 فيتنس','position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9998;padding:10px 14px;border-radius:24px;border:0;background:var(--gold);color:var(--bg);font-weight:bold');
@@ -3062,4 +3062,4 @@ html:root body header #cshTopActions{min-width:0;max-width:100%}
   document.body.append(open,box);
 })();
 </script>
-<script src="csh-back.js?v=1"></script><script src="trial.js?v=2"></script></body></html>
+<script src="csh-back.js?v=1"></script><script src="trial.js?v=4"></script></body></html>

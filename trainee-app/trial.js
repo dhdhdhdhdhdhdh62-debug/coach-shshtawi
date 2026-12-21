@@ -79,9 +79,29 @@ function bar(st){
   let html,cls='';
   if(st.frozen){cls='stop';html='<span>⏸️ الحساب موقوف مؤقتًا — تقدر تشوف بياناتك بس. كلّم الكابتن.</span>'}
   else if(st.expired){cls='stop';html='<span>⌛ انتهت فترة التجربة. بياناتك محفوظة وهتفضل معاك لما تشترك.</span>'+subscribeBtn('اشترك')}
-  else{html='<span>🎁 تجربة مجانية — باقي '+(st.left===1?'يوم واحد':st.left===2?'يومين':st.left+' يوم')+(st.left<=3?' · 🔥 خصم 30% بكود CS30':'')+'</span><span><a class="cshTrBtn" style="background:#7d420e;margin-inline-end:6px" href="trial.html?profile=1">🧮 سعراتي</a>'+subscribeBtn('اشترك')+'</span>'}
+  else{html='<span>🎁 تجربة مجانية — باقي '+(st.left===1?'يوم واحد':st.left===2?'يومين':st.left+' يوم')+(st.left<=3?' · 🔥 خصم 30% بكود CS30':'')+'</span><span><a class="cshTrBtn" style="background:#7d420e;margin-inline-end:6px" href="trial.html?profile=1">🧮 سعراتي</a>'+subscribeBtn('اشترك')+'</span><span><button type="button" class="cshTrBtn" id="cshRep">📊 تقريري</button> <button type="button" class="cshTrBtn" id="cshInv">👥 ادعُ صاحبك</button></span>'}
   const key=cls+html;if(b.dataset.k!==key){b.dataset.k=key;b.className=cls;b.innerHTML=html}
 }
+
+/* ===== التقرير الأسبوعي ودعوة صاحب ===== */
+function report(){
+  const logs=((window.__CSH&&window.__CSH.LOGS)||[]).filter(l=>l.kind==='workout'&&l.date);
+  const from=new Date(Date.now()-6*DAY).toLocaleDateString('en-CA');
+  const week=logs.filter(l=>l.date>=from),best={},old={};
+  logs.forEach(l=>{const m=l.date>=from?best:old,w=Number(l.weight)||0;m[l.exercise]=Math.max(m[l.exercise]||0,w)});
+  const up=Object.keys(best).filter(k=>old[k]&&best[k]>old[k]).map(k=>'<div class="row"><span>'+esc(k)+'</span><b>+'+Math.round((best[k]-old[k])*100)/100+' كجم</b></div>').join('');
+  const m=document.createElement('div');m.id='cshExMod';
+  m.innerHTML='<div class="sh"><h3>📊 آخر ٧ أيام</h3><p>أيام التمرين: <b>'+new Set(week.map(l=>l.date)).size+'</b> · التمارين المسجلة: <b>'+week.length+'</b></p><div class="lst">'+(up||'<p>سجّل أوزانك كل مرة عشان تشوف تقدمك هنا.</p>')+'</div><button type="button" class="close">تمام</button></div>';
+  m.onclick=e=>{if(e.target===m||e.target.closest('.close'))m.remove()};
+  document.body.appendChild(m);
+}
+async function invite(){
+  const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(tidNow()));
+  const code=Array.from(new Uint8Array(h).slice(0,4),b=>b.toString(16).padStart(2,'0')).join('');
+  const url=new URL('trial.html?ref='+code,location.href).href;
+  try{if(navigator.share)await navigator.share({text:'جرّب التطبيق ده معايا 💪',url});else{await navigator.clipboard.writeText(url);alert('اتنسخ لينك الدعوة')}}catch(e){}
+}
+window.addEventListener('click',ev=>{if(ev.target.closest('#cshRep'))report();else if(ev.target.closest('#cshInv'))invite()});
 
 /* ===== قفل «نظامي» ===== */
 function lockFood(){
@@ -111,7 +131,7 @@ async function save(prog){
   });
 }
 function exLib(){return Array.isArray(window.CSH_EX)?window.CSH_EX:[]}
-function exLabel(e){return e.eg||e.en||('تمرين '+e.id)}
+function exLabel(e){return e.en||e.eg||('تمرين '+e.id)}
 function muscle(e){return e&&e.primary?String(e.primary).split(' + ').map(x=>x.split(' / ')[0]).join(' + '):''}
 
 function openModal(){
