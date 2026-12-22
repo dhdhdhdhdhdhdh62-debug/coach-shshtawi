@@ -1101,3 +1101,5 @@ Object.keys(M).forEach(function(id){window.CSH_REAL_VIDEOS[id]={name:M[id],url:B
 /* عشان تظهر الفيديوهات القديمة تاني: غيّر false لـ true */
 window.CSH_SHOW_OLD_VIDEOS=false;
 if(!window.CSH_SHOW_OLD_VIDEOS)[1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 15, 16, 17, 18, 20, 21, 24, 25, 28, 29, 33, 35, 36, 37, 38, 40, 42, 44, 46, 50, 52, 56, 57, 58, 60, 61, 62, 64, 65, 68, 70, 71, 76, 77, 78, 82, 83, 84, 85, 87, 89, 118, 121, 439].forEach(function(i){delete window.CSH_REAL_VIDEOS[i]});
+
+if(!window.CSH_SHOW_OLD_VIDEOS)[38, 96, 97, 98, 99, 101, 102, 104, 105, 109, 111, 113, 116, 117, 119, 124, 401, 418, 419, 438, 440, 441, 442, 443, 444, 47, 48, 51, 53, 54, 86, 402, 411].forEach(function(i){delete window.CSH_REAL_VIDEOS[i]});
