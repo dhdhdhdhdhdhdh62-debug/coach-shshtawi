@@ -358,7 +358,7 @@ html[data-theme=light] #food .tick.on{color:#fff}
 </style>
 <style id="hide-sync-status">#sync,#cshNetStatus{display:none!important}</style>
 <script defer src="./real-exercise-videos.js?v=25"></script>
-<script defer src="./exercise-stills.js?v=4"></script>
+<script defer src="./exercise-stills.js?v=5"></script>
 <script defer src="./offline-exercise-videos.js?v=11"></script><style id="nosway-fix">
 /* ===== منع الحركة الجانبية العشوائية (يمين/شمال) في كل الصفحات ===== */
 html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
@@ -855,13 +855,14 @@ function renderProg(){
  window.CSH_PROGRAM_IDS=((p&&p.items)||[]).map(it=>String(it.id));window.dispatchEvent(new Event('csh:program'));
  if(!p||!Array.isArray(p.items)||(!p.items.length&&!(T.trial&&p.days&&p.days.length>1))){el.innerHTML='<div class="empty">لسه الكابتن مأضفلكش برنامج. هيظهر هنا أول ما يتبعت.</div>';return}
  const days=Array.isArray(p.days)&&p.days.length?p.days:['البرنامج'];
+ if(!dayPicked){try{const s=JSON.parse(localStorage.getItem('csh_day_'+tid));if(s&&s.d===today()){day=s.i;dayPicked=true}}catch(e){}}
  if(day>=days.length)day=0;
  const items=p.items.filter(it=>(Number(it.day)||0)===day);
  FIRSTEX=items.length?String(items[0].id):'';
  el.innerHTML='<div class="tbar"><div id="cmLine" class="cmline"></div><span id="dayProg" class="dprog"></span><button type="button" class="mini" id="setBtn" aria-label="إعدادات التمرين" aria-expanded="'+(SETOPEN?'true':'false')+'">⚙️</button></div><div class="setp'+(SETOPEN?' on':'')+'" id="setPanel"><label class="autor"><input type="checkbox" id="autoRest"'+(autoRest()?' checked':'')+'> ⏱ تايمر الراحة تلقائي</label>'+wakeLbl()+fxLbl()+'</div><div id="dayBar" class="dbar"></div><div id="tgtTop" class="tt"></div><div id="chalBox"></div>'+subBanner()+ciPill()+genFb()+(days.length>1?'<div class="days">'+days.map((d,i)=>`<button class="chip ${i===day?'on':''}" data-d="${i}">${dayClosed(i)?'🔒 ':isSkipped(i)?'⏭️ ':''}${esc(d)}</button>`).join('')+'</div>':'')
  +(p.notes?`<p class="note">📝 ${esc(p.notes)}</p>`:'')
  +(items.length?renderItems(items):'<div class="empty">مفيش تمارين في اليوم ده.</div>')+'<button type="button" class="btn shr" id="shImg">📤 ابعت البرنامج صورة (واتساب)</button>';
- el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{day=Number(b.dataset.d);renderProg();updateLast()});
+ el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{day=Number(b.dataset.d);dayPicked=true;try{localStorage.setItem('csh_day_'+tid,JSON.stringify({d:today(),i:day}))}catch(e){}renderProg();updateLast()});
  el.querySelectorAll('form').forEach(f=>{f.onsubmit=e=>{e.preventDefault();saveWorkout(f)};f.onclick=e=>{const b=e.target.closest('[data-a]');if(b)setsAct(f,b.dataset.a,b)};markRows(f);f.addEventListener('input',()=>{grab(f);markRows(f)});f.addEventListener('change',()=>grab(f))});
   el.querySelectorAll('details[data-xd]').forEach(dt=>dt.addEventListener('toggle',()=>{XD[dt.dataset.xd]=dt.open;if(dt.open&&!dt.querySelector('.exgif')&&window.CSH_STILL&&CSH_STILL.local(dt.dataset.xd)){const sm=dt.querySelector('summary');if(sm)sm.insertAdjacentHTML('afterend','<figure class="exgif">'+CSH_STILL.pair(dt.dataset.xd,{alt:exName(dt.dataset.xd,'')})+'<figcaption>بداية ونهاية الحركة — الجهاز أو القبضة ممكن تختلف شوية</figcaption></figure>')}}));
   el.querySelectorAll('details[data-ex]').forEach(dt=>dt.addEventListener('toggle',()=>{const id=dt.dataset.ex;DRAFT[id]=Object.assign(DRAFT[id]||{},{open:dt.open});draftSave()}));
@@ -2447,10 +2448,10 @@ function renderPhotos(){
   if(document.getElementById('updBar'))return;
   const b=document.createElement('button');b.id='updBar';b.type='button';b.textContent='فيه نسخة جديدة — اضغط للتحديث';
   b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:99999;background:#e2b04e;color:#1a1405;border:0;border-radius:99px;padding:10px 18px;font:700 14px system-ui,Tahoma,Arial;box-shadow:0 6px 20px #0008';
-  b.onclick=()=>{b.textContent='جاري التحديث…';b.disabled=true;try{w.postMessage({type:'SKIP_WAITING'})}catch(e){location.reload()}};
+  b.onclick=()=>{window.__cshUpd=true;b.textContent='جاري التحديث…';b.disabled=true;try{w.postMessage({type:'SKIP_WAITING'})}catch(e){location.reload()}};
   document.body.appendChild(b)}
  function activate(w){if(!w)return;try{w.postMessage({type:'SKIP_WAITING'})}catch(e){}}
- navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||reloading)return;reloading=true;location.reload()});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||reloading||!window.__cshUpd)return;reloading=true;location.reload()});
  navigator.serviceWorker.addEventListener('message',e=>{
   if(!e.data||e.data.type!=='CONTENT_UPDATED'||document.getElementById('updBar'))return;
   bar({postMessage:()=>location.reload()})});
