@@ -762,7 +762,7 @@ function wkCard(){
  if(dn){const low=wkLow(dn);return `<section class="rdy wkc"><div class="b4row"><b>📋 تقييم الأسبوع</b><span>${low?'⚠️ أسبوع تقيل — الكابتن هيراجع الحمل':'✅ اتسجل — تسلم'}</span></div></section>`}
  const d=wkDraft(),ok=WKQ.every(q=>d[q[0]]!=null),n=WKQ.filter(q=>d[q[0]]!=null).length,op=WKOPEN===null?true:WKOPEN;
  return `<section class="rdy wkc"><div class="b4row" data-wktg="1" role="button" tabindex="0" aria-expanded="${op}" style="cursor:pointer"><b>📋 تقييم الأسبوع</b><span>${n}/4 ${op?'▴':'▾'}</span></div>`+(op?`<div class="b4m">٣٠ ثانية في الأسبوع — بيساعد الكابتن يظبط حمل التمرين.</div>`+WKQ.map(q=>`<div class="rq"><span>${q[1]}</span>${q[2].map((t,v)=>`<button type="button" class="rb${d[q[0]]===v?' on':''}" data-wkq="${q[0]}" data-v="${v}">${t}</button>`).join('')}</div>`).join('')+`<input class="b4in" id="wkNote" maxlength="200" placeholder="ملاحظة للكابتن (اختياري)" value="${esc(d.note||'')}"><button type="button" class="btn" data-wksend="1"${ok?'':' style="opacity:.5"'}>ابعت التقييم</button>`:'')+`</section>`}
-document.addEventListener('click',e=>{
+function wkClick(e){try{
  const t=e.target.closest&&e.target.closest('[data-wkq],[data-wktg],[data-wksend]');if(!t)return;
  if(t.dataset.wktg!==undefined){WKOPEN=!(WKOPEN===null?true:WKOPEN);wkRedraw();return}
  const d=wkDraft(),nt=$('wkNote');if(nt)d.note=nt.value;
@@ -777,7 +777,8 @@ document.addEventListener('click',e=>{
   const rec={kind:'weekly',date:today(),week:wkStart(),s:d.s,t:d.t,h:d.h,e:d.e,low:wkLow(d)};const note=String(d.note||'').trim().slice(0,200);if(note)rec.note=note;
   window.__save(rec,()=>{const x=wkDraft();x.sent=false;wkSet(x);wkRedraw()});
   d.sent=true;wkSet(d);toast('اتبعت التقييم ✓');wkRedraw()}
-});
+}catch(x){try{toast('خطأ في التقييم: '+(x&&x.message||x))}catch(_){}}}
+document.addEventListener('click',wkClick);
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='wkNote'){const d=wkDraft();d.note=e.target.value;wkSet(d)}});
 
 /* --- اشتراكي + طلب تجديد --- */
@@ -1139,7 +1140,7 @@ function ciFab(on){let f=document.getElementById('ciFab');if(!f){f=document.crea
 function ciSync(){
  if(!T||!T.program)return;ciCss();const p=ciPend();
  if(!ciEl){ciEl=document.createElement('div');ciEl.id='cshCi';ciEl.innerHTML='<div class="sh"></div>';document.body.appendChild(ciEl);
-  ciEl.addEventListener('click',e=>{if(e.target===ciEl){ciClose(true);return}const b=e.target.closest&&e.target.closest('[data-ci="later"]');if(b)ciClose(true)})}
+  ciEl.addEventListener('click',e=>{if(e.target===ciEl){ciClose(true);return}if(e.target.closest&&e.target.closest('[data-wkq],[data-wktg],[data-wksend]')){e.stopPropagation();wkClick(e);return}const b=e.target.closest&&e.target.closest('[data-ci="later"]');if(b)ciClose(true)})}
  const open=ciEl.classList.contains('on');
  ciFab(p.r||p.w);
  if(!open){if((p.r||p.w)&&ciWant){ciWant=false;window.__ciOpen=true;ciUser=true;ciR=p.r;ciW=p.w;ciEl.classList.add('on');ciDraw()}return}
