@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-v148';
+const CACHE_NAME = 'csh-trainee-v141';
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
 const FONT_CACHE = 'csh-trainee-fonts-v1';
@@ -51,7 +51,7 @@ const APP_SHELL = [
   './assets/mm.js?v=1',
   './assets/mqt.js?v=1',
   './assets/sfx.js?v=1',
-  './exercise-stills.js?v=5',
+  './exercise-stills.js?v=3',
   './assets/still/1.jpg','./assets/still/1b.jpg','./assets/still/2.jpg','./assets/still/2b.jpg','./assets/still/11.jpg','./assets/still/11b.jpg','./assets/still/12.jpg','./assets/still/12b.jpg','./assets/still/17.jpg','./assets/still/17b.jpg','./assets/still/18.jpg','./assets/still/18b.jpg','./assets/still/24.jpg','./assets/still/24b.jpg','./assets/still/41.jpg','./assets/still/41b.jpg','./assets/still/50.jpg','./assets/still/50b.jpg','./assets/still/63.jpg','./assets/still/63b.jpg','./assets/still/73.jpg','./assets/still/73b.jpg','./assets/still/75.jpg','./assets/still/75b.jpg','./assets/still/84.jpg','./assets/still/84b.jpg','./assets/still/40.jpg',
   './assets/still/40b.jpg',
   './assets/still/46.jpg',
