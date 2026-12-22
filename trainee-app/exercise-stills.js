@@ -117,6 +117,10 @@ const css=`
 .csh-st-pair figure{margin:0;min-width:0}
 .csh-st-pair figcaption{text-align:center;font-size:12px;opacity:.8;margin-top:4px}
 .csh-st-pair figure.csh-still-failed{display:none}
+.csh-st-pair:not(.one){grid-template-columns:minmax(0,420px);justify-content:center}
+.csh-st-pair:not(.one) figure{grid-area:1/1}
+.csh-st-pair:not(.one) figure+figure{animation:cshFlip 2s infinite}
+@keyframes cshFlip{0%,40%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}
 .exst{display:block;width:100%;max-width:440px;margin:8px auto 4px;padding:0;border:1px solid var(--line,#33465f);border-radius:12px;overflow:hidden;background:#0a1018;cursor:zoom-in;position:relative}
 .exst::after{content:'تكبير ⤢';position:absolute;bottom:6px;inset-inline-start:6px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:2px 8px;border-radius:20px;pointer-events:none}
 .exst .csh-still{border-radius:0}

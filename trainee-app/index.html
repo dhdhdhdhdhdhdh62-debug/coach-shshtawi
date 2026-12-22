@@ -358,7 +358,7 @@ html[data-theme=light] #food .tick.on{color:#fff}
 </style>
 <style id="hide-sync-status">#sync,#cshNetStatus{display:none!important}</style>
 <script defer src="./real-exercise-videos.js?v=25"></script>
-<script defer src="./exercise-stills.js?v=3"></script>
+<script defer src="./exercise-stills.js?v=4"></script>
 <script defer src="./offline-exercise-videos.js?v=11"></script><style id="nosway-fix">
 /* ===== منع الحركة الجانبية العشوائية (يمين/شمال) في كل الصفحات ===== */
 html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
@@ -863,7 +863,7 @@ function renderProg(){
  +(items.length?renderItems(items):'<div class="empty">مفيش تمارين في اليوم ده.</div>')+'<button type="button" class="btn shr" id="shImg">📤 ابعت البرنامج صورة (واتساب)</button>';
  el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{day=Number(b.dataset.d);renderProg();updateLast()});
  el.querySelectorAll('form').forEach(f=>{f.onsubmit=e=>{e.preventDefault();saveWorkout(f)};f.onclick=e=>{const b=e.target.closest('[data-a]');if(b)setsAct(f,b.dataset.a,b)};markRows(f);f.addEventListener('input',()=>{grab(f);markRows(f)});f.addEventListener('change',()=>grab(f))});
-  el.querySelectorAll('details[data-xd]').forEach(dt=>dt.addEventListener('toggle',()=>{XD[dt.dataset.xd]=dt.open;if(dt.open&&!dt.querySelector('.exgif')&&window.CSH_STILL&&CSH_STILL.local(dt.dataset.xd)){const sm=dt.querySelector('summary');if(sm)sm.insertAdjacentHTML('afterend','<figure class="exgif">'+CSH_STILL.pair(dt.dataset.xd,{alt:exName(dt.dataset.xd,'')})+'<figcaption>صورتين ثابتتين للحركة — الجهاز أو القبضة ممكن تختلف شوية</figcaption></figure>')}}));
+  el.querySelectorAll('details[data-xd]').forEach(dt=>dt.addEventListener('toggle',()=>{XD[dt.dataset.xd]=dt.open;if(dt.open&&!dt.querySelector('.exgif')&&window.CSH_STILL&&CSH_STILL.local(dt.dataset.xd)){const sm=dt.querySelector('summary');if(sm)sm.insertAdjacentHTML('afterend','<figure class="exgif">'+CSH_STILL.pair(dt.dataset.xd,{alt:exName(dt.dataset.xd,'')})+'<figcaption>بداية ونهاية الحركة — الجهاز أو القبضة ممكن تختلف شوية</figcaption></figure>')}}));
   el.querySelectorAll('details[data-ex]').forEach(dt=>dt.addEventListener('toggle',()=>{const id=dt.dataset.ex;DRAFT[id]=Object.assign(DRAFT[id]||{},{open:dt.open});draftSave()}));
   {const si=$('shImg');if(si)si.onclick=()=>shareProgramImage(si)}
   {const sb=$('setBtn');if(sb)sb.onclick=()=>{SETOPEN=!SETOPEN;$('setPanel').classList.toggle('on',SETOPEN);sb.setAttribute('aria-expanded',SETOPEN?'true':'false')}}
