@@ -145,7 +145,10 @@ const css=`
 #exerciseList .exc.has-still .exercise-actions{grid-column:1/-1;grid-row:5}
 html[data-theme=light] .csh-still,html[data-theme=light] .exst{background:#e7d2b7}
 `;
-const st=d.createElement('style');st.id='csh-still-css';st.textContent=css+'.csh-move{position:relative}.csh-move .csh-move-end{position:absolute;top:0;left:0;width:100%;height:100%;animation:cshMove 1.8s infinite}@keyframes cshMove{0%,49%{opacity:0}50%,100%{opacity:1}}';(d.head||d.documentElement).appendChild(st);
+const st=d.createElement('style');st.id='csh-still-css';st.textContent=css+'.csh-move{position:relative}.csh-move .csh-move-end{position:absolute;top:0;left:0;width:100%;height:100%;visibility:hidden}';
+/* التطبيق بيوقف حركات CSS، فبنبدّل الصورتين بالجافاسكربت */
+let mv=false;setInterval(()=>{mv=!mv;d.querySelectorAll('.csh-move-end').forEach(e=>{e.style.visibility=mv&&e.complete&&e.naturalWidth?'visible':'hidden'})},900);
+(d.head||d.documentElement).appendChild(st);
 w.CSH_STILL={src,has,html,pair,card,fail,hydrate,open,close,local:id=>LOCAL.has(Number(id))};
 const start=()=>{try{new MutationObserver(schedule).observe(d.body,{childList:true,subtree:true})}catch(e){}schedule()};
 if(d.body)start();else d.addEventListener('DOMContentLoaded',start);
