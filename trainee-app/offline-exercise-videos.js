@@ -5,7 +5,7 @@ const CACHE='csh-exercise-videos-v1';
 const DONE='csh-videos-ready';
 const failed=new Set();
 /* تمارين ليها صورة متحركة خاصة بالكابتن */
-const ANIM=new Set([18,40,42,44,46,50,52,56,57,58,60,61,62,64,65,68,70,71,76,77,78,82,83,84,85,87,89,118,121,439]);
+const ANIM=new Set([]);
 const OED='https://laurentwu.github.io/open-exercises-dataset/';
 let running=false,again=false,timer=0;
 const conn=()=>navigator.connection||{};
