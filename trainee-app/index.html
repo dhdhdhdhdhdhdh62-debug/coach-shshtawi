@@ -472,7 +472,7 @@ window.__cshT0=Date.now();
 <script type="module">
 import {initializeApp,getApps} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInAnonymously,setPersistence,browserLocalPersistence} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
- import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,onSnapshot,addDoc,setDoc,updateDoc,deleteDoc,getDoc,getDocFromCache,getDocFromServer,getDocs,query,where,orderBy,limit,startAfter} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+ import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,onSnapshot,addDoc,setDoc,updateDoc,deleteDoc,getDoc,getDocFromCache,getDocFromServer,getDocs,query,where,orderBy,limit,startAfter,waitForPendingWrites} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const waitFor=(promise,ms,label)=>Promise.race([Promise.resolve(promise),new Promise((_,reject)=>setTimeout(()=>reject(new Error(label)),ms))]);
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -711,7 +711,13 @@ addEventListener('offline',()=>{netCached=true;$('sync').textContent='غير م�
  window.__savePhoto=(o)=>addDoc(collection(db,'trainees',tid,'photos'),{...o,createdAt:Date.now()}).catch(e=>{console.error(e);toast('تعذر رفع الصورة — حاول تاني')});
   window.__codePct=async(c)=>{try{const s=await getDoc(doc(db,'discountCodes',String(c))),d=s.exists()?s.data():null,p=d&&d.active!==false?Math.round(Number(d.pct)||0):0;return p>0&&p<=90?p:0}catch(e){return 0}};
   window.__reply=(o)=>addDoc(collection(db,'trainees',tid,'replies'),{...o,createdAt:Date.now()}).catch(e=>{console.error(e);toast('تعذر إرسال الرد — حاول تاني')});
-   window.__save=(data,onFail)=>{const ref=doc(collection(db,'trainees',tid,'logs'));setDoc(ref,{...data,createdAt:Date.now()}).catch(e=>{console.error(e);try{localStorage.setItem('csh_lasterr',JSON.stringify({c:(e&&e.code)||String(e&&e.message||e).slice(0,60),k:data&&data.kind,t:Date.now()}))}catch(x){}if(!(data&&data.kind==='dayclose'))toast('تعذر الحفظ — حاول تاني'+(e&&e.code?' ['+e.code+']':''));if(onFail){try{onFail(e)}catch(x){}}});return Promise.resolve(ref)};
+   /* شريط «لسه متبعتش»: يفضل ظاهر لحد ما السيرفر يستلم كل التسجيلات */
+    const pendingBar=()=>{let el=document.getElementById('cshPend');if(!el){el=document.createElement('div');el.id='cshPend';el.setAttribute('role','status');el.style.cssText='position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:10002;background:#7a4a00;color:#fff;border-radius:12px;padding:8px 12px;font-size:13px;text-align:center;pointer-events:none';el.textContent='⏳ فيه تسجيلات لسه متبعتتش للكابتن — افتح النت وسيب التطبيق مفتوح شوية';el.hidden=true;document.body.appendChild(el)}return el};
+    let pendT=0,pendRun=0;
+    const watchPending=()=>{const run=++pendRun;clearTimeout(pendT);pendT=setTimeout(()=>{if(run===pendRun)pendingBar().hidden=false},2500);
+      waitForPendingWrites(db).then(()=>{if(run!==pendRun)return;clearTimeout(pendT);pendingBar().hidden=true}).catch(()=>{})};
+    watchPending();
+    window.__save=(data,onFail)=>{const ref=doc(collection(db,'trainees',tid,'logs'));const w=setDoc(ref,{...data,createdAt:Date.now()});watchPending();w.catch(e=>{console.error(e);try{localStorage.setItem('csh_lasterr',JSON.stringify({c:(e&&e.code)||String(e&&e.message||e).slice(0,60),k:data&&data.kind,t:Date.now()}))}catch(x){}if(!(data&&data.kind==='dayclose'))toast('تعذر الحفظ — حاول تاني'+(e&&e.code?' ['+e.code+']':''));if(onFail){try{onFail(e)}catch(x){}}});return Promise.resolve(ref)};
    window.__upd=(lid,data)=>updateDoc(doc(db,'trainees',tid,'logs',lid),data).catch(e=>{console.error(e);toast('تعذر التعديل — ممكن وقت التعديل خلص')});
 }
 
