@@ -785,6 +785,14 @@ function wkClick(e){try{
   d.sent=true;wkSet(d);toast('اتبعت التقييم ✓');wkRedraw()}
 }catch(x){try{toast('خطأ في التقييم: '+(x&&x.message||x))}catch(_){}}}
 document.addEventListener('click',wkClick);
+/* على بعض الموبايلات حدث click مبيوصلش، فبنستقبل لمسة الصباع نفسها */
+let wkDown=null;
+window.addEventListener('pointerdown',e=>{wkDown={x:e.clientX,y:e.clientY};
+ const sh=e.target.closest&&e.target.closest('#cshCi .sh');if(!sh)return;
+ let n=document.getElementById('cshDbg');if(!n){n=document.createElement('div');n.id='cshDbg';n.style.cssText='position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 56px);z-index:10003;background:#000;color:#fff;font-size:12px;padding:6px;border-radius:8px;direction:ltr;text-align:center;pointer-events:none';document.body.appendChild(n)}
+ const t=e.target;n.textContent='v147 | '+t.tagName+' '+String(t.className||'')+' '+((t.dataset&&t.dataset.wkq)||'-');clearTimeout(n._t);n._t=setTimeout(()=>n.remove(),6000)},true);
+window.addEventListener('pointerup',e=>{if(!wkDown||Math.hypot(e.clientX-wkDown.x,e.clientY-wkDown.y)>18)return;
+ const b=e.target.closest&&e.target.closest('[data-wkq]');if(b)wkClick({target:b})},true);
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='wkNote'){const d=wkDraft();d.note=e.target.value;wkSet(d)}});
 
 /* --- اشتراكي + طلب تجديد --- */
