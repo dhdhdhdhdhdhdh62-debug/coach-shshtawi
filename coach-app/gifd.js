@@ -21,3 +21,5 @@ window.CSH_OWN={"39":1,"1":1,"2":1,"3":1,"4":1,"5":1,"6":1,"7":1,"8":1,"10":1,"1
 ;[91,92,95,107,110,125,127,128,130,132,133,134,135,136,137,138,139,142,144,145,149,151,154,155,156,159,161,162,165,166,168,169,170,320,412,413,414].forEach(function(i){window.CSH_GIFD[i]="./assets/"+i+".webp";(window.CSH_OWN=window.CSH_OWN||{})[i]=1});
 
 ;(function(n){n.forEach(function(i){window.CSH_GIFD[i]="../trainee-app/assets/"+i+".webp"});window.CSH_GIF_APPROX=(window.CSH_GIF_APPROX||[]).filter(function(x){return n.indexOf(+x)<0})})([222,223,225,227,228,229,231,233,235,238,239,246,247,248,258,262,309,310,314,316,318,319,403,404,405,408,409,410,437,445,446,447,448]);
+
+;(function(n){n.forEach(function(i){window.CSH_GIFD[i]="../trainee-app/assets/"+i+".webp";});window.CSH_GIF_APPROX=(window.CSH_GIF_APPROX||[]).filter(function(x){return n.indexOf(+x)<0})})([222,223,225,227,228,229,231,233,235,236,237,238,239,246,247,248,250,252,253,254,258,259,261,262,264,266,267,268,288,292,293,296,309,310,314,315,316,318,319,403,404,405,406,408,409,410,437,445,446,447,448,449]);
