@@ -7,7 +7,7 @@
 (function(w,d){
 'use strict';
 if(w.CSH_STILL)return;
-const LOCAL=new Set([1,2,11,12,17,18,24,40,41,46,50,56,57,62,63,73,75,82,84,118,121,172,173,176,177,178,179,180,181,184,187,188,191,192,193,194,195,196,199,202,204,207,208,209,212,213,214,216,217,218,220,222,225,228,229,233,235,237,248,250,252,253,254,259,261,264,266,267,268,275,277,278,282,283,284,288,292,293,294,295,296,297,299,300,302,303,304,306,407,415,416,417,420,421,422,423,424,425,426,427,428,429,430,431,432,433,434,450]);
+const LOCAL=new Set([1,2,11,12,17,18,24,40,41,46,50,56,57,62,63,73,75,82,84,118,121,172,173,176,177,178,179,180,181,184,187,188,191,192,193,194,195,196,199,202,204,207,208,209,212,213,214,216,217,218,220,222,225,228,229,233,235,237,248,250,252,253,254,259,261,264,266,267,268,275,277,278,282,283,284,288,292,293,294,295,296,297,299,300,302,303,304,306,407,415,416,417,420,421,422,423,424,425,426,427,428,429,430,431,432,433,434,450,223,227,231,238,239,246,247,258,262,309,310,314,316,318,319,403,404,405,408,409,410,437,445,446,447,448]);
 const BASE=(/\/(coach-app|trainee-app)\//.test(location.pathname)?'../trainee-app/':'trainee-app/')+'assets/still/';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const item=id=>(w.CSH_REAL_VIDEOS&&w.CSH_REAL_VIDEOS[String(id)])||null;
@@ -29,13 +29,15 @@ function src(id,which){
   id=Number(id);if(!LOCAL.has(id))return '';
   return BASE+id+(which==='end'?'b':'')+'.jpg';
 }
-function has(id){return !!(LOCAL.has(Number(id))||ytId(item(id))||vUrl(item(id)))}
+const gif=id=>{if((w.CSH_GIF_APPROX||[]).includes(String(id)))return '';const u=(w.CSH_GIFD||{})[id]||'';return /assets\/\d+\.webp$/.test(u)&&!/github\.io/.test(u)?u:''};
+function has(id){return !!(gif(id)||LOCAL.has(Number(id))||ytId(item(id))||vUrl(item(id)))}
 /* أفضل صورة ثابتة للتمرين كـ HTML (أو '' لو مفيش) */
 function html(id,o){
   o=o||{};id=String(id);
   const alt=esc(o.alt||'صورة التمرين'),cls='csh-still'+(o.cls?' '+o.cls:'');
   if(LOCAL.has(Number(id)))
     return `<img class="${cls}" loading="lazy" decoding="async" width="300" height="200" src="${src(id,'start')}" alt="${alt}" onerror="CSH_STILL.fail(this)">`;
+  if(gif(id))return `<img class="${cls}" loading="lazy" decoding="async" src="${gif(id)}" alt="${alt}" onerror="CSH_STILL.fail(this)">`;
   const it=item(id),yt=ytId(it);
   if(yt)
     return `<img class="${cls}" loading="lazy" decoding="async" src="https://i.ytimg.com/vi/${yt}/hq2.jpg" data-alt-src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" alt="${alt}" onerror="CSH_STILL.fail(this)">`;
@@ -48,6 +50,10 @@ function pair(id,o){
   o=o||{};id=String(id);
   if(LOCAL.has(Number(id))){
     const alt=esc(o.alt||'التمرين');
+    if(!(w.CSH_OWN&&w.CSH_OWN[id])){
+      if(gif(id))return `<div class="csh-st-pair one"><figure><img class="csh-still" loading="lazy" decoding="async" src="${gif(id)}" alt="حركة التمرين — ${alt}" onerror="CSH_STILL.fail(this)"></figure></div>`;
+      return `<div class="csh-st-pair one"><figure class="csh-move"><img class="csh-still" loading="lazy" decoding="async" width="300" height="200" src="${src(id,'start')}" alt="حركة التمرين — ${alt}" onerror="CSH_STILL.fail(this)"><img class="csh-still csh-move-end" decoding="async" width="300" height="200" src="${src(id,'end')}" alt="" onerror="this.remove()"></figure></div>`;
+    }
     return `<div class="csh-st-pair"><figure><img class="csh-still" loading="lazy" decoding="async" width="300" height="200" src="${src(id,'start')}" alt="بداية الحركة — ${alt}" onerror="CSH_STILL.fail(this)"></figure><figure><img class="csh-still" loading="lazy" decoding="async" width="300" height="200" src="${src(id,'end')}" alt="نهاية الحركة — ${alt}" onerror="CSH_STILL.fail(this)"></figure></div>`;
   }
   const h=html(id,o);
@@ -139,7 +145,10 @@ const css=`
 #exerciseList .exc.has-still .exercise-actions{grid-column:1/-1;grid-row:5}
 html[data-theme=light] .csh-still,html[data-theme=light] .exst{background:#e7d2b7}
 `;
-const st=d.createElement('style');st.id='csh-still-css';st.textContent=css;(d.head||d.documentElement).appendChild(st);
+const st=d.createElement('style');st.id='csh-still-css';st.textContent=css+'.csh-move{position:relative}.csh-move .csh-move-end{position:absolute;top:0;left:0;width:100%;height:100%;visibility:hidden}';
+/* التطبيق بيوقف حركات CSS، فبنبدّل الصورتين بالجافاسكربت */
+let mv=false;setInterval(()=>{mv=!mv;d.querySelectorAll('.csh-move-end').forEach(e=>{e.style.visibility=mv&&e.complete&&e.naturalWidth?'visible':'hidden'})},900);
+(d.head||d.documentElement).appendChild(st);
 w.CSH_STILL={src,has,html,pair,card,fail,hydrate,open,close,local:id=>LOCAL.has(Number(id))};
 const start=()=>{try{new MutationObserver(schedule).observe(d.body,{childList:true,subtree:true})}catch(e){}schedule()};
 if(d.body)start();else d.addEventListener('DOMContentLoaded',start);
