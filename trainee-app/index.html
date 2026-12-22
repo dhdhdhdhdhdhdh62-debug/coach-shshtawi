@@ -766,7 +766,11 @@ document.addEventListener('click',e=>{
  const t=e.target.closest&&e.target.closest('[data-wkq],[data-wktg],[data-wksend]');if(!t)return;
  if(t.dataset.wktg!==undefined){WKOPEN=!(WKOPEN===null?true:WKOPEN);wkRedraw();return}
  const d=wkDraft(),nt=$('wkNote');if(nt)d.note=nt.value;
- if(t.dataset.wkq){d[t.dataset.wkq]=Number(t.dataset.v);wkSet(d);wkRedraw();return}
+ if(t.dataset.wkq){d[t.dataset.wkq]=Number(t.dataset.v);wkSet(d);
+   /* نلوّن الاختيار فورًا من غير ما نستنى إعادة رسم الصفحة */
+   const box=t.closest('.wkc');t.parentElement.querySelectorAll('[data-wkq]').forEach(x=>x.classList.toggle('on',x===t));
+   if(box){const n=WKQ.filter(q=>d[q[0]]!=null).length,c=box.querySelector('[data-wktg] span'),s=box.querySelector('[data-wksend]');if(c)c.textContent=n+'/4 ▴';if(s&&n===WKQ.length)s.style.opacity='1'}
+   return}
  if(t.dataset.wksend!==undefined){
   if(!WKQ.every(q=>d[q[0]]!=null)){toast('كمّل الأربع أسئلة الأول');return}
   if(typeof window.__save!=='function'){toast('مش متصل دلوقتي — جرّب تاني');return}
