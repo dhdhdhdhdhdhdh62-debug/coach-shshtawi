@@ -17,3 +17,5 @@ window.CSH_OWN={"39":1,"1":1,"2":1,"3":1,"4":1,"5":1,"6":1,"7":1,"8":1,"10":1,"1
 ;[35,37,47,48,51,52,53,54,86,402,411,439].forEach(function(i){window.CSH_GIFD[i]="./assets/"+i+".webp";(window.CSH_OWN=window.CSH_OWN||{})[i]=1});
 
 ;[38,96,97,98,99,101,102,104,105,109,111,113,116,117,119,124,401,418,419,438,440,441,442,443,444].forEach(function(i){window.CSH_GIFD[i]="./assets/"+i+".webp";(window.CSH_OWN=window.CSH_OWN||{})[i]=1});
+
+;[91,92,95,107,110,125,127,128,130,132,133,134,135,136,137,138,139,142,144,145,149,151,154,155,156,159,161,162,165,166,168,169,170,320,412,413,414].forEach(function(i){window.CSH_GIFD[i]="./assets/"+i+".webp";(window.CSH_OWN=window.CSH_OWN||{})[i]=1});
