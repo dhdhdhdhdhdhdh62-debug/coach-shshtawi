@@ -3071,4 +3071,19 @@ html:root body header #cshTopActions{min-width:0;max-width:100%}
   document.body.append(open,box);
 })();
 </script>
-<script src="csh-back.js?v=1"></script><script src="trial.js?v=12"></script></body></html>
+<script src="csh-back.js?v=1"></script><script src="trial.js?v=12"></script><script id="csh-resume">/* يرجّعك لنفس المكان بعد ما تخرج للتطبيق التاني */
+(function(){const K='csh_pos'+location.search;let ready=false;
+function save(){if(!ready)return;try{localStorage.setItem(K,JSON.stringify({t:Date.now(),y:scrollY,o:[...document.querySelectorAll('#prog details[data-ex][open],#prog details[data-xd][open]')].map(d=>d.dataset.ex!==undefined?'ex:'+d.dataset.ex:'xd:'+d.dataset.xd)}))}catch(e){}}
+let tm;addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(save,250)},{passive:true});
+document.addEventListener('click',()=>setTimeout(save,300),true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
+let s=null;try{s=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!s||Date.now()-s.t>6*3600e3){ready=true;return}
+let n=0,touched=false;['touchstart','wheel','pointerdown'].forEach(v=>addEventListener(v,()=>{touched=true},{once:true,passive:true}));
+const iv=setInterval(()=>{n++;const ok=window.__cshRendered&&document.querySelector('#prog article');
+if(touched||n>60){clearInterval(iv);ready=true;return}
+if(!ok)return;clearInterval(iv);
+(s.o||[]).forEach(k=>{const i=k.indexOf(':'),d=document.querySelector('#prog details[data-'+k.slice(0,i)+'="'+CSS.escape(k.slice(i+1))+'"]');if(d)d.open=true});
+setTimeout(()=>{if(!touched)scrollTo(0,s.y);ready=true},600)},250)})();
+</script>
+</body></html>
