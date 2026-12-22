@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-v142';
+const CACHE_NAME = 'csh-trainee-v143';
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
 const FONT_CACHE = 'csh-trainee-fonts-v1';
@@ -64,48 +64,10 @@ const APP_SHELL = [
   './assets/still/62b.jpg',
   './assets/still/82.jpg',
   './assets/still/82b.jpg',
-  './assets/still/91.jpg',
-  './assets/still/91b.jpg',
-  './assets/still/92.jpg',
-  './assets/still/92b.jpg',
-  './assets/still/95.jpg',
-  './assets/still/95b.jpg',
-  './assets/still/107.jpg',
-  './assets/still/107b.jpg',
-  './assets/still/110.jpg',
-  './assets/still/110b.jpg',
   './assets/still/118.jpg',
   './assets/still/118b.jpg',
   './assets/still/121.jpg',
   './assets/still/121b.jpg',
-  './assets/still/125.jpg',
-  './assets/still/125b.jpg',
-  './assets/still/130.jpg',
-  './assets/still/130b.jpg',
-  './assets/still/133.jpg',
-  './assets/still/133b.jpg',
-  './assets/still/134.jpg',
-  './assets/still/134b.jpg',
-  './assets/still/136.jpg',
-  './assets/still/136b.jpg',
-  './assets/still/138.jpg',
-  './assets/still/138b.jpg',
-  './assets/still/142.jpg',
-  './assets/still/142b.jpg',
-  './assets/still/149.jpg',
-  './assets/still/149b.jpg',
-  './assets/still/151.jpg',
-  './assets/still/151b.jpg',
-  './assets/still/154.jpg',
-  './assets/still/154b.jpg',
-  './assets/still/156.jpg',
-  './assets/still/156b.jpg',
-  './assets/still/162.jpg',
-  './assets/still/162b.jpg',
-  './assets/still/165.jpg',
-  './assets/still/165b.jpg',
-  './assets/still/166.jpg',
-  './assets/still/166b.jpg',
   './assets/still/184.jpg',
   './assets/still/184b.jpg',
   './assets/still/187.jpg',
@@ -253,7 +215,7 @@ const APP_SHELL = [
 // Animated exercise media shipped with the app; available without network.
 APP_SHELL.push('./assets/1.webp', './assets/2.webp', './assets/11.webp', './assets/12.webp', './assets/17.webp', './assets/18.webp', './assets/24.webp', './assets/40.webp', './assets/46.webp', './assets/53.webp', './assets/56.webp', './assets/57.webp', './assets/62.webp', './assets/82.webp', './assets/91.webp', './assets/92.webp', './assets/95.webp', './assets/107.webp', './assets/110.webp', './assets/118.webp', './assets/121.webp', './assets/125.webp', './assets/130.webp', './assets/133.webp', './assets/134.webp', './assets/136.webp', './assets/138.webp', './assets/142.webp', './assets/149.webp', './assets/151.webp', './assets/154.webp', './assets/156.webp', './assets/162.webp', './assets/165.webp', './assets/166.webp', './assets/184.webp', './assets/187.webp', './assets/192.webp', './assets/202.webp', './assets/207.webp', './assets/214.webp', './assets/218.webp', './assets/222.webp', './assets/225.webp', './assets/228.webp', './assets/229.webp', './assets/233.webp', './assets/235.webp', './assets/237.webp', './assets/248.webp', './assets/250.webp', './assets/252.webp', './assets/253.webp', './assets/254.webp', './assets/259.webp', './assets/261.webp', './assets/264.webp', './assets/266.webp', './assets/267.webp', './assets/268.webp', './assets/288.webp', './assets/292.webp', './assets/293.webp', './assets/296.webp');
 
-APP_SHELL.push(...[91,92,95,107,110,125,127,128,130,132,133,134,135,136,137,138,139,142,144,145,149,151,154,155,156,159,161,162,165,166,168,169,170,172,173,176,177,178,179,180,181,184,187,188,191,192,193,194,195,196,199,202,204,207,208,209,212,213,216,218,220,222,223,225,227,228,229,233,235,236,237,238,239,246,247,248,250,252,253,254,258,259,261,262,264,266,267,268,275,277,278,282,283,284,288,292,293,294,295,296,297,299,302,303,304,306,309,310,314,315,316,318,319,320,403,405,407,408,409,410,412,413,414,415,416,417,420,421,424,425,427,428,429,430,431,432,434].map(id => './assets/motion-v2/' + id + '.svg'));
+APP_SHELL.push(...[172,173,176,177,178,179,180,181,184,187,188,191,192,193,194,195,196,199,202,204,207,208,209,212,213,216,218,220,222,223,225,227,228,229,233,235,236,237,238,239,246,247,248,250,252,253,254,258,259,261,262,264,266,267,268,275,277,278,282,283,284,288,292,293,294,295,296,297,299,302,303,304,306,309,310,314,315,316,318,319,403,405,407,408,409,410,415,416,417,420,421,424,425,427,428,429,430,431,432,434].map(id => './assets/motion-v2/' + id + '.svg'));
 
 const FIREBASE_ENTRY = [
   'firebase-app.js',
@@ -585,4 +547,4 @@ self.addEventListener('fetch', event => {
 });
 APP_SHELL.push('./assets/3.webp', './assets/4.webp', './assets/5.webp', './assets/6.webp', './assets/7.webp', './assets/8.webp', './assets/10.webp', './assets/13.webp', './assets/15.webp', './assets/16.webp', './assets/20.webp', './assets/21.webp', './assets/25.webp', './assets/28.webp', './assets/29.webp', './assets/33.webp', './assets/35.webp', './assets/36.webp', './assets/37.webp', './assets/38.webp');
 APP_SHELL.push('./assets/39.webp');
-APP_SHELL.push('./assets/still/320.jpg', './assets/still/320b.jpg', './assets/motion-v2/320.svg', './assets/320.webp',);
+APP_SHELL.push( './assets/320.webp',);

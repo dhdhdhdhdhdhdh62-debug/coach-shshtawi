@@ -7,7 +7,7 @@
 (function(w,d){
 'use strict';
 if(w.CSH_STILL)return;
-const LOCAL=new Set([1,2,11,12,17,18,24,41,50,63,73,75,84,40,46,56,57,62,82,91,92,95,107,110,118,121,125,130,133,134,136,138,142,149,151,154,156,162,165,166,184,187,192,202,207,214,218,222,225,228,229,233,235,237,248,250,252,253,254,259,261,264,266,267,268,288,292,293,296,320]);
+const LOCAL=new Set([1,2,11,12,17,18,24,41,50,63,73,75,84,40,46,56,57,62,82,118,121,184,187,192,202,207,214,218,222,225,228,229,233,235,237,248,250,252,253,254,259,261,264,266,267,268,288,292,293,296]);
 const BASE=(/\/(coach-app|trainee-app)\//.test(location.pathname)?'../trainee-app/':'trainee-app/')+'assets/still/';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const item=id=>(w.CSH_REAL_VIDEOS&&w.CSH_REAL_VIDEOS[String(id)])||null;
@@ -88,9 +88,6 @@ function hydrate(root){
   list.forEach(el=>io.observe(el));
 }
 let tm=0;
-/* تبديل البداية والنهاية بالجافاسكريبت، لأن الصفحة بتوقف حركات CSS */
-let flip=false;
-setInterval(()=>{flip=!flip;d.querySelectorAll('.csh-st-pair:not(.one) figure+figure').forEach(f=>{f.style.opacity=flip?'1':'0'})},900);
 function schedule(){clearTimeout(tm);tm=setTimeout(()=>hydrate(d),60)}
 /* ---------- تكبير الصورة ---------- */
 function open(id,name){
@@ -120,8 +117,6 @@ const css=`
 .csh-st-pair figure{margin:0;min-width:0}
 .csh-st-pair figcaption{text-align:center;font-size:12px;opacity:.8;margin-top:4px}
 .csh-st-pair figure.csh-still-failed{display:none}
-.csh-st-pair:not(.one){grid-template-columns:minmax(0,420px);justify-content:center}
-.csh-st-pair:not(.one) figure{grid-area:1/1}
 .exst{display:block;width:100%;max-width:440px;margin:8px auto 4px;padding:0;border:1px solid var(--line,#33465f);border-radius:12px;overflow:hidden;background:#0a1018;cursor:zoom-in;position:relative}
 .exst::after{content:'تكبير ⤢';position:absolute;bottom:6px;inset-inline-start:6px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:2px 8px;border-radius:20px;pointer-events:none}
 .exst .csh-still{border-radius:0}
