@@ -11,6 +11,17 @@ let running=false,again=false,timer=0;
 const conn=()=>navigator.connection||{};
 const metered=()=>conn().saveData||conn().type==='cellular'||/2g/.test(conn().effectiveType||'');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+/* صور التمارين المحلية (البداية والنهاية وصورة الحركة) */
+function images(ids){
+  const out=[],gifs=window.CSH_GIFD||{},st=window.CSH_STILL;
+  for(const id of ids){
+    if(st&&st.local(id))for(const w of ['start','end'])out.push(new URL(st.src(id,w),location.href).href);
+    const g=gifs[id];
+    if(g&&/\/assets\/\d+\.webp$/.test(g)&&!/github\.io\/open-exercises/.test(g))out.push(new URL(g,location.href).href);
+  }
+  return out;
+}
+const ALL=()=>Array.from({length:500},(_,i)=>String(i+1));
 /* تمارين برنامج المتدرب الأول، وبعدها باقي المكتبة (على الواي فاي بس) */
 function wanted(){
   const map=window.CSH_REAL_VIDEOS||{};
@@ -18,7 +29,9 @@ function wanted(){
   if(!window.CSH_PROGRAM_IDS&&!metered())for(const v of Object.values(window.CSH_REAL_VIDEOS||{}))if(v&&v.url)list.push(v.url);
   const vids=window.CSH_VIDEOS_ON?list.filter(u=>!embedUrl(u)):[];
   const gifs=(window.CSH_PROGRAM_IDS||[]).map(id=>(window.CSH_GIFD||{})[id]).filter(u=>u&&u.startsWith(OED));
-  return [...new Set([...gifs,...vids])];
+  const pics=images(window.CSH_PROGRAM_IDS||[]);
+  if(!metered())pics.push(...images(ALL()));
+  return [...new Set([...pics,...gifs,...vids])];
 }
 /* تجديد الفيديوهات المحفوظة: أي فيديو عدّى عليه أكتر من 7 أيام بيتحمّل تاني لما النت يكون واي فاي، والنسخة القديمة تفضل لحد ما الجديدة تنزل كاملة. */
 const STAMP='csh-videos-stamp',MAXAGE=7*864e5;
@@ -57,7 +70,7 @@ async function run(){
     let added=0;
     for(const url of wanted()){
       if(!navigator.onLine)break;
-      if(await save(cache,url)){added++;await wait(400)}
+      if(await save(cache,url)){added++;await wait(/\.(jpg|webp)$/.test(url)?40:400)}
     }
     if(added&&!metered()){
       let ready=true;
@@ -182,6 +195,7 @@ const swapAll=()=>document.querySelectorAll('video[src]').forEach(swapOffline);
 /* كل تمارين المكتبة: الصورة المتحركة (أو الفيديو لو مفيش صورة) + فيديوهات برنامجك */
 function library(){
   const gifs=window.CSH_GIFD||{},vids=window.CSH_REAL_VIDEOS||{},list=wanted();
+  list.push(...images(ALL()));
   for(const u of Object.values(gifs))if(u.startsWith(OED))list.push(u);
   for(const [id,v] of Object.entries(vids))if(!gifs[id]&&v&&v.url&&!embedUrl(v.url))list.push(v.url);
   return [...new Set(list)];
