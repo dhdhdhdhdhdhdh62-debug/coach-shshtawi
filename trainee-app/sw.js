@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-v146';
+const CACHE_NAME = 'csh-trainee-v148';
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
 const FONT_CACHE = 'csh-trainee-fonts-v1';
@@ -51,7 +51,7 @@ const APP_SHELL = [
   './assets/mm.js?v=1',
   './assets/mqt.js?v=1',
   './assets/sfx.js?v=1',
-  './exercise-stills.js?v=7',
+  './exercise-stills.js?v=10',
   './assets/still/1.jpg','./assets/still/1b.jpg','./assets/still/2.jpg','./assets/still/2b.jpg','./assets/still/11.jpg','./assets/still/11b.jpg','./assets/still/12.jpg','./assets/still/12b.jpg','./assets/still/17.jpg','./assets/still/17b.jpg','./assets/still/18.jpg','./assets/still/18b.jpg','./assets/still/24.jpg','./assets/still/24b.jpg','./assets/still/41.jpg','./assets/still/41b.jpg','./assets/still/50.jpg','./assets/still/50b.jpg','./assets/still/63.jpg','./assets/still/63b.jpg','./assets/still/73.jpg','./assets/still/73b.jpg','./assets/still/75.jpg','./assets/still/75b.jpg','./assets/still/84.jpg','./assets/still/84b.jpg','./assets/still/40.jpg',
   './assets/still/40b.jpg',
   './assets/still/46.jpg',
@@ -348,6 +348,10 @@ self.addEventListener('activate', event => {
     await Promise.all(keys
       .filter(key => key.startsWith('csh-trainee-') && key !== CACHE_NAME && key !== FONT_CACHE && key !== META_CACHE)
       .map(key => caches.delete(key)));
+    // صور اتبدلت: امسح النسخ القديمة المحفوظة للأوفلاين
+    const saved = await caches.open('csh-exercise-videos-v1');
+    const changed = /\/assets\/(still\/)?(222|223|225|227|228|229|231|233|235|236|237|238|239|246|247|248|250|252|253|254|258|259|261|262|264|266|267|268|288|292|293|296|309|310|314|315|316|318|319|403|404|405|406|408|409|410|437|445|446|447|448|449)b?\.(jpg|webp)$/;
+    for (const r of await saved.keys()) if (changed.test(r.url)) await saved.delete(r);
     await self.clients.claim();
   })());
 });
