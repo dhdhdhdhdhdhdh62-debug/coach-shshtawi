@@ -670,7 +670,7 @@ export function buildSnapshot(p,exById){
     return {id:e.id,ar:e.ar,en:e.en,primary:String(e.primary||'').split('/')[0].trim(),tip:firstSentence(e.execution),
       sets:it.sets??'',reps:it.reps??'',rest:it.rest??'',load:it.load??'',notes:it.notes??'',day:Number(it.day)||0,method:it.method||'',methodName:((window.TRAINING_METHODS_BY||{})[it.method]||{}).an||((window.TRAINING_METHODS_BY||{})[it.method]||{}).en||'',methodNote:it.methodNote||'',methodAr:((window.TRAINING_METHODS_BY||{})[it.method]||{}).ar||'',group:it.superset||''}}).filter(Boolean);
   const days=Array.isArray(p.days)&&p.days.length?p.days.map(d=>typeof d==='string'?d:(d&&d.name)||'يوم'):[];
-  return {name:p.name||'برنامج',goal:p.goal||'',notes:p.notes||'',days,items,pid:p.id==null?null:p.id,cycle:(p.cycle&&p.cycle.weeks&&p.cycle.start)?{weeks:Number(p.cycle.weeks),start:p.cycle.start}:null};
+  return {name:p.name||'برنامج',goal:p.goal||'',level:p.level||'',notes:p.notes||'',days,items,pid:p.id==null?null:p.id,cycle:(p.cycle&&p.cycle.weeks&&p.cycle.start)?{weeks:Number(p.cycle.weeks),start:p.cycle.start}:null};
 }
 
 let S={app:null,auth:null,db:null,user:null,api:null,busy:false,msg:'',netFail:false,links:jget(LINK_KEY,{}),newCounts:jget(NEW_KEY,{}),pb:new Set(),bkMeta:null,bkErr:'',bkConflict:null,bkBusy:false,bkForce:false,autoDone:false,lastAuto:0,authReady:false,authSlow:false};
@@ -1250,7 +1250,7 @@ async function setLogNote(cid,lid,t){
   if(it){if(t)it.coachNote=t;else delete it.coachNote;jset('csh_logs_v1',logs)}
 }
 async function ext(fn){try{if(!S.api)await fb();await fn();window.toast&&window.toast('اتبعت للمتدرب ✓');return true}catch(e){console.error(e);window.toast&&window.toast(e&&e.message==='مفيش رابط للمتدرب'?'المتدرب ده مالوش رابط أونلاين لسه':'تعذر الإرسال — افتح «المتدربين أونلاين» وسجّل دخول الأول');return false}}
-window.cshOnline={fb:(cid,key,t)=>ext(()=>setFb(cid,key,t)),note:(cid,lid,t)=>ext(()=>setLogNote(cid,lid,t))};
+window.cshOnline=Object.assign(window.cshOnline||{},{fb:(cid,key,t)=>ext(()=>setFb(cid,key,t)),note:(cid,lid,t)=>ext(()=>setLogNote(cid,lid,t))});
 function cmPanel(cid){
   const l=S.links[cid];if(!l)return '';const c=esc(cid);
   const fb=l.fb||{},g=(fb.general&&fb.general.t)||'',exs=l.exs||[],exc=fb.ex||{};
@@ -1387,7 +1387,7 @@ const fab=document.createElement('button');fab.id='onlineFab';fab.type='button';
   wr('openClientProfile',id=>markSeen(id));
   wr('openDashboard',id=>markSeen(id));
   updateFab();
-  window.cshOnline={
+  window.cshOnline=Object.assign(window.cshOnline||{},{
     open(msg){S.msg=msg||'';open()},
     async sendTo(cid,pid){
       if(!cfg()||!baseUrl())return {ok:false,reason:'config'};
@@ -1427,7 +1427,7 @@ const fab=document.createElement('button');fab.id='onlineFab';fab.type='button';
         return {ok:true,created,reason:''};
       }catch(e){console.error(e);return {ok:false,reason:isNet(e)?'offline':(e&&e.code==='permission-denied'?'perm':'error')}}
     }
-  };
+  });
   if(cfg()&&baseUrl()&&navigator.onLine!==false)fb().catch(()=>{});
 })();
 
@@ -3212,7 +3212,7 @@ section[id^="page-"]:not(.hidden):not(#page-home){animation:cx-page .32s ease}
 </script><script id="csh-nutrition" src="js/csh-nutrition.js?v=2"></script>
 <script id="csh-diet" src="js/csh-diet.js?v=10"></script>
 <script id="coach-load-nutrition" src="js/coach-load-nutrition.js?v=1"></script>
-<script id="coach-stall-v1" src="js/coach-stall-v1.js?v=1"></script>
+<script id="coach-stall-v1" src="js/coach-stall-v1.js?v=2"></script>
 <script id="csh-embedded-sfx" src="js/csh-embedded-sfx.js?v=1"></script><script id="csh-sfx-v1" src="js/csh-sfx-v1.js?v=1"></script>
 <script id="csh-quick-search">
 (function(){
@@ -3492,7 +3492,7 @@ html[data-theme=light] #cshPkgSheet input[type=text],html[data-theme=light] #csh
 html[data-theme=light] #cshPkgSheet label{color:#5c3a18}
 </style>
 <style id="csh-lite">*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.flame,.flame *,.bdg .sh,.status.pend::before,.ui-ring.full{animation:none!important;filter:none!important}article.ex,.exercise-card{content-visibility:auto;contain-intrinsic-size:auto 240px}</style>
-<script src="load-mgmt.js?v=3"></script><script src="js/coach-tweaks-v1.js?v=2"></script><script src="js/coach-extras-v1.js?v=1"></script><script src="js/ready-programs.js?v=5"></script><style>
+<script src="load-mgmt.js?v=3"></script><script src="js/coach-tweaks-v1.js?v=2"></script><script src="js/coach-extras-v1.js?v=1"></script><script src="js/ready-programs.js?v=6"></script><style>
 #cshHeroes{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--txt)}
 #cshHeroes h3{margin:0 0 6px;font-size:16px}
 #cshHeroes div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
@@ -3620,14 +3620,29 @@ html:root body #cshTopActions>#cshToolsBtn{order:99;width:auto!important;min-wid
   const close=el('button','✕ إغلاق','padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--txt)');close.onclick=()=>box.style.display='none';box.appendChild(close);
   box.appendChild(el('h2','🔥 برنامج الفيتنس'));
   box.appendChild(el('p','ابدأ كل يوم بإحماء ٥ دقايق (مشي أو عجلة) وخلّص بإطالة. سيب يوم راحة بين أيام المبتدئ والمتوسط. انقل للمستوى اللي بعده لما تخلص الجولات بأداء سليم لمدة ٣-٤ أسابيع. لو عندك مرض مزمن أو إصابة استشير دكتور الأول.'));
+  const pick=el('select','','width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font:inherit');
+  const who=el('p','','font-weight:bold');box.append(el('label','اختار المتدرب'),pick,who);
+  const levels={};
+  const clientsNow=()=>{try{return JSON.parse(localStorage.getItem('csh_clients_v1')||'[]')}catch(e){return []}};
+  const forClient=()=>{const c=clientsNow().find(x=>x.id===pick.value),i=(c&&c.intake)||{};
+    Object.entries(levels).forEach(([k,n])=>{n.open=!!i.level&&i.level.includes(k)});
+    const bits=[];if(c){bits.push(i.level?'المستوى: '+i.level+' ✓':'المستوى مش متسجّل في بياناته — اختار بنفسك');
+      if(i.daysPerWeek)bits.push('بيتمرن '+i.daysPerWeek+' أيام في الأسبوع');if(i.goal)bits.push('الهدف: '+i.goal);if(i.injuries)bits.push('⚠️ '+i.injuries)}
+    who.textContent=bits.join(' • ')};
+  pick.onchange=forClient;
+  const fillPick=()=>{const cur=(document.getElementById('builderClient')||{}).value||pick.value;pick.replaceChildren(new Option('— من غير متدرب —',''),...clientsNow().map(c=>new Option(c.name,c.id)));pick.value=cur;forClient()};
   P.forEach(([name,how,days])=>{
-    const lv=el('details');lv.appendChild(el('summary',name+' — '+how,'padding:12px;margin:8px 0;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--gold);font-weight:bold'));
+    const lv=el('details');levels[name]=lv;lv.appendChild(el('summary',name+' — '+how,'padding:12px;margin:8px 0;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--gold);font-weight:bold'));
     days.forEach((ids,i)=>{lv.appendChild(el('h4','اليوم '+(i+1)));ids.forEach(id=>{const e=by.get(id);if(!e)return;
-      const d=el('details','','padding:8px 4px;border-bottom:1px solid var(--line);color:var(--txt)');d.appendChild(el('summary',e.eg+' — '+e.en));
+      const d=el('details','','padding:8px 4px;border-bottom:1px solid var(--line);color:var(--txt)'),sm=el('summary','','display:flex;align-items:center;gap:10px');
+      const pic=el('span','','flex:none;width:96px;height:64px;overflow:hidden;border-radius:10px;display:block');
+      pic.innerHTML=(window.CSH_STILL&&CSH_STILL.html(e.id,{alt:e.eg}))||'';if(!pic.firstChild){const im=el('img');im.loading='lazy';im.src=muscleMap(e);im.alt='';pic.appendChild(im)}
+      if(pic.firstElementChild)pic.firstElementChild.style.cssText='width:100%;height:100%;object-fit:cover';
+      sm.append(pic,el('span',e.eg+' — '+e.en));d.appendChild(sm);
       d.appendChild(el('p',e.setup));d.appendChild(el('p',e.execution));d.appendChild(el('p','تجنب: '+e.mistakes));lv.appendChild(d)})});
     box.appendChild(lv)});
   const open=el('button','📋 برنامج الفيتنس الجاهز','margin:6px;padding:10px 14px;border-radius:24px;border:0;background:var(--gold);color:var(--bg);font-weight:bold');
-  open.onclick=()=>box.style.display='block';
+  open.onclick=()=>{fillPick();box.style.display='block'};
   document.body.appendChild(box);
   const style='margin:6px;padding:10px 14px;border-radius:24px;border:1px solid var(--gold);font-weight:bold;';
   const toggles=[];
@@ -3640,4 +3655,10 @@ html:root body #cshTopActions>#cshToolsBtn{order:99;width:auto!important;min-wid
   paint();
 })();
 </script>
+<style id="csh-choice-fix">
+/* زرار «تفاصيل» ما يغطيش اسم التمرين */
+html body #builderChoices .builder-choice{grid-template-columns:minmax(0,1fr)!important}
+html body #builderChoices .builder-choice>img{width:100%!important;height:104px;object-fit:cover}
+html body #builderChoices .builder-choice>.btn{position:static!important}
+</style>
 <script src="csh-back.js?v=1"></script></body></html>
