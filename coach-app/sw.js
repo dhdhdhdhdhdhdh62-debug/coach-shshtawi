@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-v174';
+const CACHE_NAME = 'csh-coach-v177';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -385,3 +385,6 @@ APP_SHELL.push('./assets/320.webp');
 
 APP_SHELL.push('./assets/405.webp');
 APP_SHELL.push('./assets/3.webp','./assets/181.webp','./assets/410.webp','./assets/303.webp','./assets/41.webp','./assets/39.webp','./assets/8.webp','./assets/125.webp','./assets/84.webp','./assets/56.webp','./assets/258.webp','./assets/196.webp','./assets/4.webp','./assets/445.webp');
+APP_SHELL.push('./assets/282.webp','./assets/180.webp','./assets/173.webp','./assets/409.webp','./assets/408.webp','./assets/403.webp');
+APP_SHELL.push('./assets/172.webp');
+APP_SHELL.push('./assets/42.webp','./assets/44.webp','./assets/47.webp','./assets/48.webp','./assets/51.webp','./assets/52.webp','./assets/54.webp','./assets/58.webp','./assets/60.webp','./assets/61.webp','./assets/64.webp','./assets/65.webp','./assets/68.webp','./assets/70.webp','./assets/71.webp','./assets/76.webp','./assets/77.webp','./assets/78.webp','./assets/83.webp','./assets/85.webp','./assets/86.webp','./assets/87.webp','./assets/89.webp','./assets/96.webp','./assets/97.webp','./assets/98.webp','./assets/99.webp','./assets/101.webp','./assets/102.webp','./assets/104.webp','./assets/105.webp','./assets/109.webp','./assets/111.webp','./assets/113.webp','./assets/116.webp','./assets/117.webp','./assets/119.webp','./assets/124.webp','./assets/127.webp','./assets/128.webp','./assets/132.webp','./assets/135.webp','./assets/137.webp','./assets/139.webp','./assets/144.webp','./assets/145.webp','./assets/155.webp','./assets/159.webp','./assets/161.webp','./assets/168.webp','./assets/169.webp','./assets/170.webp','./assets/401.webp','./assets/402.webp','./assets/411.webp','./assets/412.webp','./assets/413.webp','./assets/414.webp','./assets/418.webp','./assets/419.webp','./assets/438.webp','./assets/439.webp','./assets/440.webp','./assets/441.webp','./assets/442.webp','./assets/443.webp','./assets/444.webp');
