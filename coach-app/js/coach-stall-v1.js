@@ -25,8 +25,8 @@ window.cshPrCheck=function(cid,logs,l,did){if(!l||!l.exerciseId||!(Number(l.weig
  var P=[];try{P=JSON.parse(localStorage.getItem('csh_prnew_v1')||'[]')}catch(e){}var id='pr_'+did;if(P.some(function(x){return x.id===id}))return;
  P.unshift({id:id,lid:did,clientId:cid,exercise:l.exercise,w:l.weight,prev:prev,date:l.date});try{localStorage.setItem('csh_prnew_v1',JSON.stringify(P.slice(0,50)))}catch(e){}try{window.cshChime&&window.cshChime('pr')}catch(e){}};
 window.cshPrItems=function(clients){var P=[];try{P=JSON.parse(localStorage.getItem('csh_prnew_v1')||'[]')}catch(e){}
- return P.filter(function(p){return !p.done}).map(function(p){var c=(clients||[]).filter(function(x){return x.id===p.clientId})[0];return c?Object.assign({c:c},p):null}).filter(Boolean)};
-window.cshPrDone=function(id){try{var P=JSON.parse(localStorage.getItem('csh_prnew_v1')||'[]');P.forEach(function(p){if(p.id===id)p.done=true});localStorage.setItem('csh_prnew_v1',JSON.stringify(P))}catch(e){}try{window.renderHomeDashboard&&window.renderHomeDashboard()}catch(e){}};
+ var seen={};return P.filter(function(p){var k=p.clientId+'|'+p.exercise+'|'+p.w;if(p.done||seen[k])return false;seen[k]=1;return true}).map(function(p){var c=(clients||[]).filter(function(x){return x.id===p.clientId})[0];return c?Object.assign({c:c},p):null}).filter(Boolean)};
+window.cshPrDone=function(id){try{var P=JSON.parse(localStorage.getItem('csh_prnew_v1')||'[]');var t=P.filter(function(p){return p.id===id})[0];P.forEach(function(p){if(t&&p.clientId===t.clientId&&p.exercise===t.exercise&&p.w===t.w)p.done=true});localStorage.setItem('csh_prnew_v1',JSON.stringify(P))}catch(e){}try{window.renderHomeDashboard&&window.renderHomeDashboard()}catch(e){}};
 window.cshPrCheer=function(id){if(!cshNeed())return;var P=[];try{P=JSON.parse(localStorage.getItem('csh_prnew_v1')||'[]')}catch(e){}var p=P.filter(function(x){return x.id===id})[0];if(!p)return;
  Promise.resolve(window.cshOnline.note(p.clientId,p.lid,'🔥 برافو على الرقم الجديد!')).then(function(ok){if(ok)window.cshPrDone(id)})};
 window.cshReadyLow=function(clients){var R=[];try{R=JSON.parse(localStorage.getItem('csh_ready_v1')||'[]')}catch(e){}
