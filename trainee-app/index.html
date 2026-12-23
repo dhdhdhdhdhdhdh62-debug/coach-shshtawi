@@ -3071,14 +3071,23 @@ html:root body header #cshTopActions{min-width:0;max-width:100%}
   const close=el('button','✕ إغلاق','padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--txt)');close.onclick=()=>box.style.display='none';box.appendChild(close);
   box.appendChild(el('h2','🔥 برنامج الفيتنس'));
   box.appendChild(el('p','ابدأ كل يوم بإحماء ٥ دقايق (مشي أو عجلة) وخلّص بإطالة. سيب يوم راحة بين أيام المبتدئ والمتوسط. انقل للمستوى اللي بعده لما تخلص الجولات بأداء سليم لمدة ٣-٤ أسابيع. لو عندك مرض مزمن أو إصابة استشير دكتور الأول.'));
+  const who=el('p','','font-weight:bold');box.appendChild(who);
+  const levels={},KEY='csh_fit_level',pics=[];
+  /* الصور بتتحط وقت الفتح: ملف الصور بيتحمّل بعد بناء الصفحة */
+  const paintPics=()=>pics.forEach(([pic,e])=>{if(pic.firstChild||!window.CSH_STILL)return;pic.innerHTML=CSH_STILL.html(e.id,{alt:e.eg||e.en})||'';if(pic.firstElementChild)pic.firstElementChild.style.cssText='width:100%;height:100%;object-fit:cover'});
+  const myLevel=()=>{const T=window.__CSH&&window.__CSH.T,l=String((T&&T.program&&T.program.level)||'');const found=['مبتدئ','متوسط','متقدم'].find(k=>l.includes(k));
+    if(found)return found;try{return localStorage.getItem(KEY)||''}catch(e){return ''}};
+  const showMine=()=>{const m=myLevel();Object.entries(levels).forEach(([k,n])=>{n.open=k===m});who.textContent=m?'مستواك: '+m+' ✓':'اختار مستواك من تحت'};
   P.forEach(([name,how,days])=>{
-    const lv=el('details');lv.appendChild(el('summary',name+' — '+how,'padding:12px;margin:8px 0;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--gold);font-weight:bold'));
+    const lv=el('details');levels[name]=lv;lv.addEventListener('toggle',()=>{if(lv.open)try{localStorage.setItem(KEY,name)}catch(e){}});lv.appendChild(el('summary',name+' — '+how,'padding:12px;margin:8px 0;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--gold);font-weight:bold'));
     days.forEach((ids,i)=>{lv.appendChild(el('h4','اليوم '+(i+1)));ids.forEach(id=>{const e=by.get(id);if(!e)return;
-      const d=el('details','','padding:8px 4px;border-bottom:1px solid var(--line);color:var(--txt)');d.appendChild(el('summary',e.en));
+      const d=el('details','','padding:8px 4px;border-bottom:1px solid var(--line);color:var(--txt)');const sm=el('summary','','display:flex;align-items:center;gap:10px'),pic=el('span','','flex:none;width:96px;height:64px;overflow:hidden;border-radius:10px;display:block');
+      pics.push([pic,e]);
+      sm.append(pic,el('span',(e.eg?e.eg+' — ':'')+e.en));d.appendChild(sm);
       d.appendChild(el('p',e.setup));d.appendChild(el('p',e.execution));d.appendChild(el('p','تجنب: '+e.mistakes));lv.appendChild(d)})});
     box.appendChild(lv)});
   const open=el('button','🔥 فيتنس','position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9998;padding:10px 14px;border-radius:24px;border:0;background:var(--gold);color:var(--bg);font-weight:bold');
-  open.onclick=()=>box.style.display='block';
+  open.onclick=()=>{paintPics();showMine();box.style.display='block'};
   document.body.append(open,box);
 })();
 </script>
