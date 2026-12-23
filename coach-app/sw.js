@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-v173';
+const CACHE_NAME = 'csh-coach-v174';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -84,7 +84,7 @@ const APP_SHELL = [
   './load-mgmt.js',
   './social.js',
   './gifd.js',
-  './exercise-stills.js?v=10',
+  './exercise-stills.js?v=11',
   './ai-coach.js',
   './manifest.webmanifest',
   './icon-192.png',
@@ -382,3 +382,6 @@ self.addEventListener('fetch', event => {
 APP_SHELL.push('./assets/3.webp', './assets/4.webp', './assets/5.webp', './assets/6.webp', './assets/7.webp', './assets/8.webp', './assets/10.webp', './assets/13.webp', './assets/15.webp', './assets/16.webp', './assets/20.webp', './assets/21.webp', './assets/25.webp', './assets/28.webp', './assets/29.webp', './assets/33.webp', './assets/35.webp', './assets/36.webp', './assets/37.webp', './assets/38.webp');
 APP_SHELL.push('./assets/39.webp');
 APP_SHELL.push('./assets/320.webp');
+
+APP_SHELL.push('./assets/405.webp');
+APP_SHELL.push('./assets/3.webp','./assets/181.webp','./assets/410.webp','./assets/303.webp','./assets/41.webp','./assets/39.webp','./assets/8.webp','./assets/125.webp','./assets/84.webp','./assets/56.webp','./assets/258.webp','./assets/196.webp','./assets/4.webp','./assets/445.webp');
