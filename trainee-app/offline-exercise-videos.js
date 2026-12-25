@@ -126,14 +126,13 @@ function pickState(box){
   let local='';
   try{if(g){const r=new URL(g,location.href);if(r.origin===location.origin)local=r.href}}catch(e){}
   const st=[];
+  const eu=src&&embedUrl(src);
+  /* الفيديو الجديد المرتبط بالتمرين له الأولوية قبل أي صورة قديمة */
+  if(src&&eu&&navigator.onLine)st.push(['iframe',eu]);
+  else if(src&&!eu&&(navigator.onLine||have.has(src)))st.push(['video',src]);
   if(ANIM.has(Number(id)))st.push(['anim','assets/anim/'+id+'.webp']);
-  /* فيديو الكابتن المحلي (نفس الموقع) له الأولوية دايمًا، أونلاين وأوفلاين */
-  try{if(src&&!embedUrl(src)&&new URL(src,location.href).origin===location.origin)st.push(['video',src])}catch(e){}
   if(local)st.push(['local',local]);
   if(g&&!local&&/^https?:/.test(g)&&(navigator.onLine||have.has(g)))st.push(['ext',g]);
-  const eu=src&&embedUrl(src);
-  if(eu&&navigator.onLine)st.push(['iframe',eu]);
-  else if(src&&(navigator.onLine||have.has(src)))st.push(['video',src]);
   if(id&&!NO_STILL.has(Number(id)))st.push(['still',id]);
   st.push(['none','']);
   return st.find(x=>!skip.includes(x[0]))||['none',''];
