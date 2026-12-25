@@ -6,6 +6,8 @@ const DONE='csh-videos-ready';
 const failed=new Set();
 /* تمارين ليها صورة متحركة خاصة بالكابتن */
 const ANIM=new Set([]);
+/* تمارين الصدر: ممنوع الرجوع للصور الثابتة عند فشل الفيديو */
+const NO_STILL=new Set([1,2,3,4,5,6,7,8,10,11,12,13,15,16,17,18,20,21,24,25,28,29,33,35,36,37,38,39]);
 const OED='https://laurentwu.github.io/open-exercises-dataset/';
 let running=false,again=false,timer=0;
 const conn=()=>navigator.connection||{};
@@ -132,7 +134,7 @@ function pickState(box){
   const eu=src&&embedUrl(src);
   if(eu&&navigator.onLine)st.push(['iframe',eu]);
   else if(src&&(navigator.onLine||have.has(src)))st.push(['video',src]);
-  if(id)st.push(['still',id]);
+  if(id&&!NO_STILL.has(Number(id)))st.push(['still',id]);
   st.push(['none','']);
   return st.find(x=>!skip.includes(x[0]))||['none',''];
 }
