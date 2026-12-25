@@ -3,14 +3,11 @@ window.CSH_REAL_VIDEOS=
 {
   "1": {
     "name": "Incline Barbell Bench Press",
-    "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/incline-bench-press.mp4"
+    "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/incline-bench-press.mp4"
   },
   "2": {
-    "name": "Dumbbell Incline Press (combined tutorial with flat dumbbell press)",
-    "url": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Video_showing_how_to_perform_the_dumbbell_bench_press_and_the_dumbbell_incline_bench_press.webm",
-    "credit": "Wikimedia",
-    "creditText": "Gantner626 · CC BY-SA 4.0",
-    "creditUrl": "https://commons.wikimedia.org/wiki/File:Video_showing_how_to_perform_the_dumbbell_bench_press_and_the_dumbbell_incline_bench_press.webm"
+    "name": "Incline Dumbbell Press",
+    "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/incline-dumbbell-bench-press.mp4"
   },
   "3": {
     "name": "Incline Neutral-Grip Dumbbell Press",
@@ -63,19 +60,15 @@ window.CSH_REAL_VIDEOS=
   },
   "11": {
     "name": "Flat Barbell Bench Press",
-    "url": "https://ymove.app/api/free/dd7e706c-2086-4f4b-867f-d7fece2f720d?type=video",
-    "credit": "Your Move"
+    "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/barbell-bench-press.mp4"
   },
   "12": {
     "name": "Flat Dumbbell Press",
-    "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/dumbbell-bench-press.mp4"
+    "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/dumbbell-bench-press.mp4"
   },
   "13": {
-    "name": "How to Do the Flat Dumbbell Fly | Perfect Form in 30 Seconds",
-    "type": "youtube",
-    "videoId": "UijZ5WY3U0E",
-    "url": "https://www.youtube.com/watch?v=UijZ5WY3U0E",
-    "credit": "All Strength Training"
+    "name": "Flat Dumbbell Fly",
+    "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/dumbbell-flys.mp4"
   },
   "15": {
     "name": "Seated Machine Chest Press",
@@ -87,11 +80,8 @@ window.CSH_REAL_VIDEOS=
     "url": "https://fitness-exercise-videos.b-cdn.net/leverage-chest-press.mp4"
   },
   "17": {
-    "name": "How To Do A Pec Deck Fly | Exercise Demonstration",
-    "type": "youtube",
-    "videoId": "YG5RHe7xdmw",
-    "url": "https://www.youtube.com/watch?v=YG5RHe7xdmw",
-    "credit": "Live Lean TV Daily Exercises"
+    "name": "Pec Deck Fly",
+    "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/pec-dec.mp4"
   },
   "18": {
     "name": "Cable Crossover (Mid)",
@@ -111,6 +101,10 @@ window.CSH_REAL_VIDEOS=
     "videoId": "aHZuTZBrRAs",
     "url": "https://www.youtube.com/watch?v=aHZuTZBrRAs",
     "credit": "Sergio Tejeda"
+  },
+  "24": {
+    "name": "Push-Up",
+    "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/push-up.mp4"
   },
   "25": {
     "name": "How to Do a Wide Grip Push-Up | Chest Workout",
@@ -142,7 +136,7 @@ window.CSH_REAL_VIDEOS=
   },
   "35": {
     "name": "Chest Dips",
-    "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.0.0/media/video/chest-dip.mp4"
+    "url": "https://cdn.jsdelivr.net/gh/namnq/workout-free-videos@v2.2.0/media/video/chest-dip.mp4"
   },
   "36": {
     "name": "Weighted Dips",
