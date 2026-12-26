@@ -51,8 +51,9 @@ body{background:radial-gradient(ellipse at 88% -10%,#fff3df 0,transparent 43%),l
     <h1>🏋️ جرّب التطبيق مجانًا</h1>
     <p class="sub">سجّل بياناتك وادخل على طول — من غير فيزا ولا التزام.</p>
     <ul>
+      <li>برنامج جاهز على أيامك ومستواك — وتقدر تبدّل أي تمرين</li>
+      <li>كل تمرين بفيديو من مكتبة الكابتن</li>
       <li>سجّل تمارينك بالاسم والعدّات والأوزان (بيشتغل أوفلاين)</li>
-      <li>مكتبة التمارين بالصور والفيديوهات</li>
       <li>مؤقّت الراحة</li>
     </ul>
     <p class="sub" id="daysLine"></p>
@@ -92,7 +93,7 @@ const REF=new URLSearchParams(location.search).get('ref')||'';
 /* English version of the signup form */
 {const b=document.createElement('button');b.type='button';b.className='ghost';b.textContent='English';
 b.onclick=()=>{document.documentElement.dir='ltr';document.documentElement.lang='en';const box=$('formBox'),set=(sel,a)=>box.querySelectorAll(sel).forEach((e,i)=>{if(a[i])e.textContent=a[i]});
-set('h1',['🏋️ Try the app for free']);set('.sub',['Sign up and start right away. No card, no commitment.','','Pick your own exercises, or use the ready-made plan. If you have an injury or condition, ask a doctor first. For a plan built for your goal, subscribe with the coach.']);set('li',['Log exercises, reps and weights (works offline)','Exercise library with photos and videos','Rest timer']);
+set('h1',['🏋️ Try the app for free']);set('.sub',['Sign up and start right away. No card, no commitment.','','Pick your own exercises, or use the ready-made plan. If you have an injury or condition, ask a doctor first. For a plan built for your goal, subscribe with the coach.']);set('li',['A ready program for your days and level - swap any exercise','Every exercise with a video from the coach library','Log exercises, reps and weights (works offline)','Rest timer']);
 set('label',['Your name','How did you hear about us? (optional)','Your level','Training days per week','Your WhatsApp number']);set('#from option',['Choose','Instagram','TikTok','Facebook','WhatsApp','A friend','The gym']);set('#lvl option',['Beginner','Intermediate']);
 $('name').placeholder='e.g. Ahmed Mohamed';$('go').textContent='Start free trial';b.remove()};
 const box=$('formBox');box.prepend(b);
