@@ -92,7 +92,7 @@ function refRender(rows){
  html+='<div class="muted" style="margin:6px 0 8px;font-size:13px">'+AR(lastRef.length)+' متدرب جابوا إحالات — إجمالي '+AR(tot)+' شهر مستحق. ده سجل للقراءة بس.</div>';
  lastRef.forEach(function(r){
   html+='<div style="padding:8px 0;border-top:1px solid rgba(226,176,78,.22)"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+E(r.name)+'</b><small>'+AR(r.count)+' إحالة • '+AR(r.months)+' شهر</small></div>'
-   +'<small style="opacity:.75">'+r.list.map(function(x){return E(x.name||'')+(x.plan?' ('+E(x.plan)+')':'')+(x.at?' — '+new Date(x.at).toLocaleDateString('ar-EG'):'')}).join(' · ')+'</small></div>';
+   +'<small style="opacity:.75">'+r.list.map(function(x){return E(x.name||'')+(x.plan?' — '+E(x.plan):'')+(GIFT[x.plan]?' ('+AR(GIFT[x.plan])+' شهر)':'')+(x.at?' — '+new Date(x.at).toLocaleDateString('ar-EG'):'')}).join(' · ')+'</small></div>';
  });
  h.innerHTML=html+'</details>';
 }
