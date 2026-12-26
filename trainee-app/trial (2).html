@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#e4cdb1">
+<title>جرّب تطبيق الكابتن ششتاوي مجانًا</title>
+<style>
+:root{--bg:#e4cdb1;--card:#fff7ea;--ink:#3b2108;--brown:#7d420e;--orange:#d9731a;--ok:#1f7a3d;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.7 Cairo,system-ui,sans-serif;display:grid;place-items:center;padding:20px 16px calc(env(safe-area-inset-bottom,0px) + 20px)}
+.card{width:100%;max-width:440px;background:var(--card);border-radius:22px;padding:24px 20px;box-shadow:0 10px 30px #3b210822}
+h1{margin:0 0 6px;font-size:22px;color:var(--brown)}
+p{margin:6px 0}
+.sub{opacity:.8;font-size:14px}
+ul{margin:12px 0;padding:0 18px;font-size:14.5px}
+label{display:block;font-weight:700;margin:14px 0 4px}
+input{width:100%;padding:13px 14px;border-radius:12px;border:2px solid #d9bf9c;background:#fff;font:inherit;color:var(--ink)}
+input:focus{outline:none;border-color:var(--orange)}
+button{width:100%;margin-top:18px;padding:14px;border:0;border-radius:14px;background:var(--orange);color:#fff;font:800 17px Cairo,system-ui,sans-serif;cursor:pointer}
+button:disabled{opacity:.6}
+button.ghost{background:transparent;color:var(--brown);border:2px solid var(--brown);margin-top:10px}
+.msg{margin-top:12px;font-size:14.5px;min-height:20px}
+.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+select,textarea{width:100%;padding:13px 14px;border-radius:12px;border:2px solid #d9bf9c;background:#fff;font:inherit;color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+.res{margin-top:14px;padding:14px;border-radius:14px;background:#fff1d6;border:1px solid #e3b774}
+.res b{font-size:22px;color:var(--brown)}
+.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;text-align:center;font-size:13.5px}
+.macros div{background:#fff;border-radius:10px;padding:8px 4px}.macros strong{display:block;font-size:17px}
+hr{border:0;border-top:1px dashed #d9bf9c;margin:20px 0}
+.day{border-top:1px dashed #d9bf9c;padding-top:12px;margin-top:12px}
+.day:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.day h3{margin:0 0 6px;font-size:17px;color:#7D420E}
+.day ul{margin:0;padding:0 18px;font-size:15px}
+.day li{margin:2px 0}
+.pre{background:#fff1d6;border:1px dashed #d4b48a;border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
+.link{direction:ltr;text-align:left;font-size:12.5px;word-break:break-all;background:#fff;border-radius:10px;padding:10px;margin-top:8px;border:1px dashed #d9bf9c}
+[hidden]{display:none!important}
+/* نفس ألوان المدرب والمتدرب */
+body{background:radial-gradient(ellipse at 88% -10%,#fff3df 0,transparent 43%),linear-gradient(180deg,#E4CDB1,#EBD8BF 48%,#E4CDB1) fixed;color:#3B2108}.card{background:#F7E7D0;border:1px solid #D4B48A}h1{color:#3B2108}input,select,textarea{background:#FFF7EA;border-color:#D4B48A}button{background:#FFA451;color:#1f1503;border:1px solid #E3B774}button.ghost{background:transparent;color:#8A4A12;border:2px solid #8A4A12}.res{background:#F1DCC0;border-color:#D4B48A}.res b{color:#8A4A12}.macros div,.link{background:#FFF7EA}
+.res{background:#F7E7D0;border:3px solid #FFA451;border-radius:20px;color:#5f3d22}.res>b{font-size:46px;color:#7D420E}.macros div{background:#F1DAB8;border-radius:14px;padding:12px 4px}.macros strong{font-size:24px;color:#7D420E}.macros strong::after{content:' جم'}
+</style>
+<link rel="stylesheet" href="csh-look.css?v=1">
+</head>
+<body>
+<main class="card">
+  <section id="formBox">
+    <h1>🏋️ جرّب التطبيق مجانًا</h1>
+    <p class="sub">سجّل بياناتك وادخل على طول — من غير فيزا ولا التزام.</p>
+    <ul>
+      <li>برنامج جاهز على أيامك ومستواك — وتقدر تبدّل أي تمرين</li>
+      <li>كل تمرين بفيديو من مكتبة الكابتن</li>
+      <li>سجّل تمارينك بالاسم والعدّات والأوزان (بيشتغل أوفلاين)</li>
+      <li>مؤقّت الراحة</li>
+    </ul>
+    <p class="sub" id="daysLine"></p>
+    <label for="name">اسمك</label>
+    <input id="name" autocomplete="name" maxlength="60" placeholder="مثال: أحمد محمد">
+    <label for="from">عرفتنا منين؟ (اختياري)</label>
+    <select id="from" style="width:100%;padding:12px;border-radius:12px;font:inherit"><option value="">اختار</option><option>إنستجرام</option><option>تيك توك</option><option>فيسبوك</option><option>واتساب</option><option>صاحب</option><option>الجيم</option></select>
+    <label for="lvl">مستواك</label>
+    <select id="lvl" style="width:100%;padding:12px;border-radius:12px;font:inherit"><option value="b">مبتدئ</option><option value="i">متوسط</option></select>
+    <label for="ndays">هتتمرن كام يوم في الأسبوع؟</label>
+    <select id="ndays" style="width:100%;padding:12px;border-radius:12px;font:inherit"><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
+    <p class="sub" id="planHint"></p>
+    <p class="sub">البرنامج بيتبني على أيامك ومستواك من مكتبة الكابتن، وتقدر تبدّل أي تمرين بعد كده. لو عندك إصابة أو مرض اسأل دكتور الأول. ولو عايز نظام على هدفك اشترك مع الكابتن.</p>
+    <label for="contact">رقم واتسابك</label>
+    <input id="contact" inputmode="tel" autocomplete="tel" maxlength="20" dir="ltr" placeholder="01xxxxxxxxx">
+    <p class="sub">رقمك بيوصل للكابتن في طلبات الانضمام — عشان يتابعك، ومش بيتبعت لحد تاني.</p>
+    <button id="go" type="button">ابدأ التجربة</button>
+    <div class="msg" id="msg" role="status"></div>
+  </section>
+
+  <section id="doneBox" hidden>
+    <h1>✅ تمام، التجربة بدأت</h1>
+    <p>احفظ رابطك ده — لو مسحت بيانات المتصفح أو غيّرت الموبايل افتحه تاني.</p>
+    <div class="link" id="myLink"></div>
+    <button id="open" type="button">افتح تطبيقي</button>
+    <button id="copy" type="button" class="ghost">انسخ الرابط</button>
+    <div id="progBox"></div>
+    <hr>
+    <div id="profBox"></div>
+  </section>
+</main>
+
+<script src="firebase-config.js"></script>
+<script type="module">
+const FB='https://www.gstatic.com/firebasejs/10.12.2/',$=id=>document.getElementById(id);
+const REF=new URLSearchParams(location.search).get('ref')||'';
+/* English version of the signup form */
+{const b=document.createElement('button');b.type='button';b.className='ghost';b.textContent='English';
+b.onclick=()=>{document.documentElement.dir='ltr';document.documentElement.lang='en';const box=$('formBox'),set=(sel,a)=>box.querySelectorAll(sel).forEach((e,i)=>{if(a[i])e.textContent=a[i]});
+set('h1',['🏋️ Try the app for free']);set('.sub',['Sign up and start right away. No card, no commitment.','','Pick your own exercises, or use the ready-made plan. If you have an injury or condition, ask a doctor first. For a plan built for your goal, subscribe with the coach.']);set('li',['A ready program for your days and level - swap any exercise','Every exercise with a video from the coach library','Log exercises, reps and weights (works offline)','Rest timer']);
+set('label',['Your name','How did you hear about us? (optional)','Your level','Training days per week','Your WhatsApp number']);set('#from option',['Choose','Instagram','TikTok','Facebook','WhatsApp','A friend','The gym']);set('#lvl option',['Beginner','Intermediate']);
+$('name').placeholder='e.g. Ahmed Mohamed';$('go').textContent='Start free trial';b.remove()};
+const box=$('formBox');box.prepend(b);
+box.querySelectorAll('option').forEach(o=>{if(o.getAttribute('value')===null)o.value=o.textContent})}
+const say=(t,k)=>{const m=$('msg');m.textContent=t||'';m.className='msg '+(k||'bad')};
+const AR='٠١٢٣٤٥٦٧٨٩';
+const digits=s=>String(s||'').replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[^\d+]/g,'');
+const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const Q=new URLSearchParams(location.search);
+const PREVIEW=Q.has('preview');
+/* مولّد البرنامج: تمارين حقيقية من مكتبة الكابتن حسب الأيام والمستوى */
+const GENMOD=import('./trial-gen.js').catch(e=>{console.error('gen',e);return null});
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function progHtml(p,N){
+  if(!p||!p.items||!p.items.length)return '';
+  return '<h1 style="font-size:19px">📋 برنامجك جاهز</h1><p class="sub">'+esc(p.name)+' — تقدر تبدّل أي تمرين من جوه التطبيق.</p>'
+    +p.days.map((d,i)=>{const its=p.items.filter(x=>x.day===i);return '<div class="day"><h3>'+esc(d)+'</h3><ul>'+its.map(x=>'<li>'+esc(N&&N[x.id]?N[x.id]:('تمرين '+x.id))+' — '+x.sets+' × '+x.reps+'</li>').join('')+'</ul></div>'}).join('');
+}
+/* طلب الانضمام: اللي بيسجل تجربة لازم يظهر للكابتن في طلبات الانضمام زي صفحة البرنامج المجاني */
+const LEADKEY='csh_trial_lead_v1';
+function leadState(){try{return JSON.parse(localStorage.getItem(LEADKEY)||'{}')||{}}catch(e){return {}}}
+async function saveLead(name,phone,n,levelName){
+  try{
+    if(!db||!auth.currentUser)return;
+    const uid=auth.currentUser.uid,prev=leadState();
+    const createdAt=(prev.uid===uid&&Number(prev.createdAt))?Number(prev.createdAt):Date.now();
+    const payload={name:name,phone:phone,status:'new',createdAt:createdAt,goal:'برنامج مجاني — تجربة التطبيق',daysPerWeek:String(n),level:levelName,plan:'تجريبي',notes:'🎁 تجربة من صفحة التجربة — برنامج '+n+' أيام ('+levelName+').'};
+    const ref=Fs.doc(db,'joinRequests',uid);
+    try{await Fs.setDoc(ref,payload)}
+    catch(e){
+      if(String((e&&e.code)||'').indexOf('permission')<0)throw e;
+      await new Promise(r=>setTimeout(r,1500));
+      await Fs.setDoc(ref,payload);
+    }
+    try{localStorage.setItem(LEADKEY,JSON.stringify({uid:uid,createdAt:createdAt}))}catch(e){}
+  }catch(e){console.error('lead',e)}
+}
+
+/* لو الجهاز ده سجّل تجربة قبل كده، افتح التطبيق على طول */
+let REG='';
+try{
+  const old=localStorage.getItem('csh_trial_tid');
+  if(/^[a-f0-9]{24}$/.test(old||'')){
+    REG=old;
+    if(!PREVIEW&&!/[?&]profile=1/.test(location.search))location.replace('./#'+old);
+  }
+}catch(e){}
+
+function normContact(raw){
+  const t=String(raw||'').trim();
+  if(EMAIL.test(t))return {ok:true,key:'e:'+t.toLowerCase(),value:t.toLowerCase()};
+  let p=digits(t).replace(/^\+/,'');
+  if(p.indexOf('00')===0)p=p.slice(2);
+  if(p.length===11&&p[0]==='0')p='20'+p.slice(1);
+  if(p.length>=10&&p.length<=15)return {ok:true,key:'p:'+p,value:p};
+  return {ok:false};
+}
+async function sha256Hex(s){
+  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+function newTid(){
+  const a=new Uint8Array(12);crypto.getRandomValues(a);
+  return [...a].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+
+const ACT=[['1','قليل الحركة (مكتب، من غير تمرين)',1.2],['2','تمرين خفيف 1-3 أيام',1.375],['3','تمرين متوسط 3-5 أيام',1.55],['4','تمرين قوي 6-7 أيام',1.725],['5','مجهود عالي جدًا (تمرين + شغل بدني)',1.9]];
+function calc(p){
+  const bmr=10*p.weight+6.25*p.height-5*p.age+(p.gender==='m'?5:-161);
+  const tdee=bmr*ACT[p.activity-1][2];
+  const kcal=Math.round((p.goal==='cut'?tdee-500:p.goal==='gain'?tdee+300:tdee)/10)*10;
+  const protein=Math.round(p.weight*(p.goal==='cut'?2.2:1.8));
+  const fat=Math.round(kcal*0.25/9);
+  const carbs=Math.max(0,Math.round((kcal-protein*4-fat*9)/4));
+  return {kcal:Math.max(1200,kcal),protein,carbs,fat,tdee:Math.round(tdee)};
+}
+function profHtml(){
+  return '<h1 style="font-size:19px">🧮 احسب سعراتك (اختياري)</h1><p class="sub">املا اللي تحب، ولو سبت حاجة فاضية عادي. بياناتك بتروح للكابتن عشان يساعدك.</p>'
+  +'<div class="row2"><div><label>النوع</label><select id="pg"><option value="m">ذكر</option><option value="f">أنثى</option></select></div><div><label>السن</label><input id="pa" type="number" inputmode="numeric" min="10" max="90"></div></div>'
+  +'<div class="row2"><div><label>الطول (سم)</label><input id="ph" type="number" inputmode="numeric" min="100" max="250"></div><div><label>الوزن (كجم)</label><input id="pw" type="number" inputmode="decimal" min="25" max="300"></div></div>'
+  +'<label>مستوى نشاطك</label><select id="pact">'+ACT.map(a=>'<option value="'+a[0]+'"'+(a[0]==='3'?' selected':'')+'>'+a[1]+'</option>').join('')+'</select>'
+  +'<label>هدفك</label><select id="pgoal"><option value="cut">تنزيل دهون</option><option value="keep" selected>ثبات الوزن</option><option value="gain">زيادة عضل</option></select>'
+  +'<label>إصابات أو ظروف صحية (لو فيه)</label><textarea id="pinj" maxlength="300"></textarea>'
+  +'<label>ملاحظات للكابتن</label><textarea id="pnote" maxlength="500"></textarea>'
+  +'<button id="pcalc" type="button">احسب سعراتي</button><div id="pres"></div><div class="msg" id="pmsg" role="status"></div>';
+}
+let lastCalc=null;
+function readProf(){
+  const g=id=>document.getElementById(id);
+  const p={gender:g('pg').value,age:Number(g('pa').value),height:Number(g('ph').value),weight:Number(g('pw').value),activity:Number(g('pact').value),goal:g('pgoal').value};
+  return p;
+}
+function showRes(r){
+  document.getElementById('pres').innerHTML='<div class="res"><b>'+r.kcal+'</b> سعرة في اليوم<div class="macros"><div><strong>'+r.protein+'</strong>بروتين</div><div><strong>'+r.carbs+'</strong>كارب</div><div><strong>'+r.fat+'</strong>دهون</div></div><p class="sub" style="margin-top:8px">حرقك اليومي التقريبي: '+r.tdee+' سعر. الأرقام تقديرية والكابتن يظبطها معاك.</p></div><button id="psave" type="button">احفظ بياناتي عند الكابتن</button>';
+  /* عدّاد متحرك للأرقام */
+  document.querySelectorAll('#pres .res>b,#pres .macros strong').forEach(el=>{const end=Number(el.textContent),t0=performance.now();if(!end)return;
+    const step=t=>{const k=Math.min(1,(t-t0)/900);el.textContent=Math.round(end*(1-Math.pow(1-k,3)));if(k<1&&el.isConnected)requestAnimationFrame(step)};requestAnimationFrame(step)});
+  document.getElementById('psave').onclick=saveProf;
+}
+function pmsg(t,k){const m=document.getElementById('pmsg');if(m){m.textContent=t||'';m.className='msg '+(k||'bad')}}
+function bindProf(tid,old){
+  const box=document.getElementById('profBox');box.innerHTML=profHtml();
+  const g=id=>document.getElementById(id);
+  if(old){['gender:pg','age:pa','height:ph','weight:pw','activity:pact','goal:pgoal','injuries:pinj','notes:pnote'].forEach(x=>{const [k,id]=x.split(':');if(old[k]!=null)g(id).value=old[k]});}
+  g('pcalc').onclick=()=>{
+    const p=readProf();
+    if(!(p.age>=10&&p.age<=90&&p.height>=100&&p.height<=250&&p.weight>=25&&p.weight<=300)){pmsg('اكتب السن والطول والوزن صح');return}
+    pmsg('');lastCalc={p,r:calc(p)};showRes(lastCalc.r);
+  };
+  window.__tid=tid;
+}
+async function saveProf(){
+  if(!lastCalc)return;
+  const {p,r}=lastCalc,g=id=>document.getElementById(id);
+  const prof={gender:p.gender,age:p.age,height:p.height,weight:p.weight,activity:p.activity,goal:p.goal,kcal:r.kcal,protein:r.protein,carbs:r.carbs,fat:r.fat,injuries:g('pinj').value.trim().slice(0,300),notes:g('pnote').value.trim().slice(0,500),updatedAt:Date.now()};
+  const b=g('psave');b.disabled=true;pmsg('جاري الحفظ…','ok');
+  try{
+    await Promise.race([Fs.updateDoc(Fs.doc(db,'trainees',window.__tid),{profile:prof,updatedAt:Date.now()}),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),10000))]);
+    pmsg('اتحفظت بياناتك ✓','ok');
+  }catch(e){console.error(e);pmsg(String(e&&e.message)==='timeout'?'النت ضعيف — هتتحفظ أول ما الاتصال يرجع.':'ماقدرناش نحفظ. حاول تاني.');}
+  b.disabled=false;
+}
+
+let db,Fs,auth,Au;
+async function boot(){
+  const c=window.FIREBASE_CONFIG;if(!c||!c.apiKey)throw new Error('config');
+  const [App,A,F]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
+  const app=App.getApps().find(a=>a.name==='[DEFAULT]')||App.initializeApp(c);
+  Au=A;Fs=F;auth=A.getAuth(app);db=(window.cshDb?window.cshDb(F,app):F.getFirestore(app));
+  if(!auth.currentUser)await A.signInAnonymously(auth);
+}
+async function trialDays(){
+  try{const s=await Fs.getDoc(Fs.doc(db,'appConfig','trial'));if(s.exists()){const d=Number(s.data().days);if(d>=1&&d<=365)return Math.round(d)}}catch(e){}
+  return 15;
+}
+const ready=boot().then(async()=>{const d=await trialDays();$('daysLine').textContent='مدة التجربة: '+d+' يوم.'}).catch(e=>{console.error(e);say('تعذر الاتصال. تأكد من الإنترنت وحدّث الصفحة.')});
+
+if(REG&&/[?&]profile=1/.test(location.search)){
+  $('formBox').hidden=true;$('doneBox').hidden=false;
+  $('doneBox').querySelector('h1').textContent='🧮 حاسبة السعرات وبياناتك';
+  [...$('doneBox').querySelectorAll('p,.link,#open,#copy,hr')].forEach(e=>e.remove());
+  const back=document.createElement('button');back.type='button';back.className='ghost';back.textContent='رجوع للتطبيق';back.onclick=()=>{location.href='./#'+REG};
+  $('doneBox').appendChild(back);
+  ready.then(async()=>{let old=null;try{const s=await Fs.getDoc(Fs.doc(db,'trainees',REG));if(s.exists())old=s.data().profile||null}catch(e){}bindProf(REG,old)});
+}
+
+$('go').addEventListener('click',async()=>{
+  const btn=$('go'),name=$('name').value.trim(),raw=String($('contact').value||'').trim(),c=normContact(raw);
+  if(name.length<2){say('اكتب اسمك');$('name').focus();return}
+  if(EMAIL.test(raw)){say('اكتب رقم واتسابك — الكابتن بيتابع على واتساب.');$('contact').focus();return}
+  if(!c.ok||c.key.charAt(0)!=='p'){say('اكتب رقم واتساب صحيح');$('contact').focus();return}
+  if(!navigator.onLine){say('بدء التجربة محتاج إنترنت (مرة واحدة بس). بعدها التطبيق بيشتغل أوفلاين.');return}
+  const n=Number($('ndays').value)||3,lvlKey=$('lvl').value==='i'?'i':'b',lvlName=lvlKey==='i'?'متوسط':'مبتدئ';
+  btn.disabled=true;say('جاري تجهيز حسابك وبرنامجك…','ok');
+  let prog=null,NAMES=null;
+  try{const m=await GENMOD;if(m){prog=m.generate(n,lvlKey);NAMES=m.NAMES}}catch(e){console.error('gen',e)}
+  try{
+    await ready;
+    if(!db)throw new Error('no-db');
+    if(!auth.currentUser)await Au.signInAnonymously(auth);
+    const uid=auth.currentUser.uid,tid=newTid(),days=await trialDays(),h=await sha256Hex(c.key),now=Date.now();
+    const b=Fs.writeBatch(db);
+    b.set(Fs.doc(db,'trainees',tid),{name,contact:c.value,trial:true,trialDays:days,trialStartedAt:Fs.serverTimestamp(),ownerUid:uid,program:null,createdAt:now,updatedAt:now,source:'trial',...(/^[a-f0-9]{8}$/.test(REF)?{ref:REF}:{}),...($('from').value?{from:$('from').value}:{})});
+    b.set(Fs.doc(db,'trainees',tid,'members',uid),{role:'trial',createdAt:now});
+    b.set(Fs.doc(db,'trialContacts',h),{tid,uid,at:now});
+    await b.commit();
+    /* البرنامج بيتولّد بالتمارين الحقيقية — ولو المولّد وقع، بيفضل برنامج فاضي بأيامه */
+    const p2=prog||{name:'تمريني — '+lvlName+' '+n+' أيام',days:Array.from({length:n},(_,i)=>'يوم '+(i+1)),items:[]};
+    try{await Promise.race([Fs.updateDoc(Fs.doc(db,'trainees',tid),{program:p2,updatedAt:Date.now()}),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),8000))])}
+    catch(e){console.error('trial program',e)}
+    saveLead(name,c.value,n,lvlName);
+    try{localStorage.setItem('csh_trial_tid',tid);localStorage.setItem('csh_tid',tid);localStorage.setItem('csh_trainee_app_tid',tid);localStorage.setItem('csh_ok_'+tid,'1')}catch(e){}
+    const link=new URL('./',location.href).href+'#'+tid;
+    $('myLink').textContent=link;
+    $('progBox').innerHTML=progHtml(p2,NAMES);
+    $('formBox').hidden=true;$('doneBox').hidden=false;
+    $('open').onclick=()=>{location.href='./#'+tid};
+    bindProf(tid,null);
+    $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('copy').textContent='اتنسخ ✓'}catch(e){$('copy').textContent='انسخه يدويًا من فوق'}};
+  }catch(e){
+    console.error(e);
+    const code=String(e&&e.code||'');
+    if(code==='permission-denied')say('الإيميل أو الرقم ده سجّل تجربة قبل كده. لو محتاج مساعدة كلّم الكابتن على واتساب.');
+    else say('ماقدرناش نبدأ التجربة. حاول تاني بعد شوية.');
+    btn.disabled=false;
+  }
+});
+
+/* معاينة البرنامج المتولّد من غير ما نسجل أي حاجة: trial.html?preview=1&d=4&l=i */
+if(PREVIEW){
+  (async()=>{
+    const m=await GENMOD;
+    const d=Number(Q.get('d'))||4,lv=Q.get('l')==='i'?'i':'b';
+    $('formBox').hidden=true;$('doneBox').hidden=false;
+    $('doneBox').querySelector('h1').textContent='👀 معاينة البرنامج';
+    [...$('doneBox').querySelectorAll('.link,#open,#copy,hr,p')].forEach(e=>e.remove());
+    const p=document.createElement('p');p.className='pre';p.textContent='دي معاينة بس — مفيش بيانات اتسجلت ولا حساب اتفتح.';
+    $('doneBox').insertBefore(p,$('progBox'));
+    if(m)$('progBox').innerHTML=progHtml(m.generate(d,lv),m.NAMES);
+  })();
+}
+
+/* تلميح عدد أيام البرنامج */
+function hint(){
+  const n=Number($('ndays').value)||3,lv=$('lvl').value==='i'?'متوسط':'مبتدئ';
+  $('planHint').textContent='هيطلعلك برنامج '+n+' أيام ('+lv+') — تمارين من المكتبة بفيديوهاتها، وتقدر تبدّل أي تمرين.';
+}
+['ndays','lvl'].forEach(id=>$(id).addEventListener('change',hint));hint();
+</script>
+</body>
+</html>
