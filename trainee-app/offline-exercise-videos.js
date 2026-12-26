@@ -29,7 +29,7 @@ function wanted(){
   const map=window.CSH_REAL_VIDEOS||{};
   const list=(window.CSH_PROGRAM_IDS||[]).map(id=>map[id]&&map[id].url).filter(Boolean);
   if(!window.CSH_PROGRAM_IDS&&!metered())for(const v of Object.values(window.CSH_REAL_VIDEOS||{}))if(v&&v.url)list.push(v.url);
-  const vids=window.CSH_VIDEOS_ON?list.filter(u=>!embedUrl(u)):[];
+  const vids=list.filter(u=>!embedUrl(u));
   const gifs=(window.CSH_PROGRAM_IDS||[]).map(id=>(window.CSH_GIFD||{})[id]).filter(u=>u&&u.startsWith(OED));
   const pics=images(window.CSH_PROGRAM_IDS||[]);
   if(!metered())pics.push(...images(ALL()));
@@ -142,7 +142,6 @@ function paint(box){
   const [state,val]=pickState(box);
   if(box.dataset.state===state)return;
   box.dataset.state=state;box.textContent='';
-  if(!window.CSH_VIDEOS_ON&&(state==='iframe'||state==='video'||!['anim','local','ext','still'].includes(state))){box.textContent='🔒 الفيديو مقفول، الكابتن هو اللي بيفعّله';return}
   if(state==='anim'||state==='local'||state==='ext'){
     const i=document.createElement('img');i.src=val;i.alt='الحركة الصحيحة للتمرين';
     i.loading='lazy';i.decoding='async';i.style.cssText='width:100%;height:100%;object-fit:contain';
@@ -153,7 +152,7 @@ function paint(box){
     f.referrerPolicy='strict-origin-when-cross-origin';f.style.cssText='width:100%;height:100%;border:0';box.appendChild(f);
   }else if(state==='video'){
     const v=document.createElement('video');
-    v.controls=true;v.playsInline=true;v.loop=true;v.preload='metadata';v.src=val;
+    v.poster=val.replace(/\.mp4$/,'.jpg');v.controls=true;v.playsInline=true;v.loop=true;v.preload='metadata';v.src=val;
     v.style.cssText='width:100%;height:100%;object-fit:contain;background:#000';
     v.onerror=()=>failed_(box,'video');box.appendChild(v);
   }else if(state==='still'){

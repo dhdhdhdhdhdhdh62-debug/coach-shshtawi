@@ -357,10 +357,10 @@ html[data-theme=light] #food .tick.on{color:#fff}
 .ui-ring.full b{color:var(--gold2)}.ui-ring.full{animation:rgPulse 2.4s ease-in-out infinite}@keyframes rgPulse{50%{filter:drop-shadow(0 0 10px #e2b04eaa)}}
 </style>
 <style id="hide-sync-status">#sync,#cshNetStatus{display:none!important}</style>
-<script defer src="./real-exercise-videos.js?v=27"></script>
+<script defer src="./real-exercise-videos.js?v=28"></script>
 <script defer src="./local-video-bindings.js?v=2"></script>
 <script defer src="./exercise-stills.js?v=999"></script>
-<script defer src="./offline-exercise-videos.js?v=14"></script><style id="nosway-fix">
+<script defer src="./offline-exercise-videos.js?v=15"></script><style id="nosway-fix">
 /* ===== منع الحركة الجانبية العشوائية (يمين/شمال) في كل الصفحات ===== */
 html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
 @supports (overflow:clip){html,body{overflow-x:clip}}
@@ -589,7 +589,7 @@ function logsChanged(){
   onSnapshot(doc(db,'trainees',tid),{includeMetadataChanges:true},s=>{
    netState(s.metadata.fromCache);
    if(!s.exists()){if(!s.metadata.fromCache)msg('<div class="empty">الرابط ده غير صالح أو اتلغى. كلّم الكابتن.</div>');return}
-   {const d=s.data(),k=JSON.stringify(d);if(T&&k===lastTKey)return;lastTKey=k;T=d;window.CSH_VIDEOS_ON=true;document.querySelectorAll('.csh-embed').forEach(b=>b.dataset.state='')}try{coachPing()}catch(e){}renderAll()},err=>{if(err&&err.code==='permission-denied'&&!T){if(auth.currentUser&&navigator.onLine){try{localStorage.removeItem('csh_ok_'+tid)}catch(_){}msg('<div class="empty"><b>الرابط محتاج تفعيل من الكابتن</b><br>السيرفر رفض صلاحية الحساب الحالي. اطلب إعادة تفعيل الرابط.</div>')}else{console.warn('Trainee listener waiting for auth/network',err&&err.code);netShow('في انتظار استعادة جلسة الدخول…',true)}}else console.warn('trainee listener',err&&err.code)});
+   {const d=s.data(),k=JSON.stringify(d);if(T&&k===lastTKey)return;lastTKey=k;T=d;document.querySelectorAll('.csh-embed').forEach(b=>b.dataset.state='')}try{coachPing()}catch(e){}renderAll()},err=>{if(err&&err.code==='permission-denied'&&!T){if(auth.currentUser&&navigator.onLine){try{localStorage.removeItem('csh_ok_'+tid)}catch(_){}msg('<div class="empty"><b>الرابط محتاج تفعيل من الكابتن</b><br>السيرفر رفض صلاحية الحساب الحالي. اطلب إعادة تفعيل الرابط.</div>')}else{console.warn('Trainee listener waiting for auth/network',err&&err.code);netShow('في انتظار استعادة جلسة الدخول…',true)}}else console.warn('trainee listener',err&&err.code)});
   onSnapshot(query(collection(db,'trainees',tid,'logs'),orderBy('createdAt','desc'),limit(300)),{includeMetadataChanges:true},s=>{
    const current=s.docs.map(d=>({id:d.id,...d.data(),pending:d.metadata.hasPendingWrites})).filter(l=>!l.deleted);
    const ids=new Set(current.map(l=>l.id));
@@ -1231,7 +1231,7 @@ function exCard(it,tag,gi0){
  const rb=restBtn(it,gi),isNote=rb.startsWith('<div'),inner=xdInner(it),id=esc(it.id);
  const body=(isNote?'':rb)+inner;
  const mtb=tag?(it.methodNote?`<div class="mtb">${esc(it.methodNote)}</div>`:''):((it.methodName||it.group)?`<div class="mtb">⚡ ${esc(mAn(it.method,it.methodName))}${it.methodNote?' — '+esc(it.methodNote):''}${it.group?' ['+esc(it.group)+']':''}</div>`:'');
- return `<article class="ex" data-id="${id}"><h3 dir="auto">${tag?`<bdi class="gt" dir="ltr">${esc(tag)}</bdi> `:''}${esc(exName(it.id,it.en||it.ar))}</h3>${window.CSH_REAL_VIDEOS&&window.CSH_REAL_VIDEOS[String(it.id)]?(()=>{const v=window.CSH_REAL_VIDEOS[String(it.id)];const m=(String(v.videoId||"").match(/^[\w-]{11}$/)||String(v.url||"").match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([\w-]{11})/)||[])[1];return '<figure class="exgif exercise-video-direct">'+(m?'<iframe title="فيديو أداء التمرين" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen style="display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000" src="https://www.youtube-nocookie.com/embed/'+m+'?rel=0"></iframe>':'<video controls playsinline preload="metadata" loop style="display:block;width:100%;max-width:560px;border-radius:12px;background:#000" src="'+esc(v.url)+'"></video>')+'<figcaption>🎥 '+esc(v.name||'فيديو أداء التمرين')+'</figcaption></figure>'})():((([1,2,3,4,5,6,7,8,10,11,12,13,15,16,17,18,20,21,24,25,28,29,33,35,36,37,38,39].includes(Number(it.id)))?'<div class="video-pending">🎥 فيديو التمرين غير متاح حاليًا</div>':((window.CSH_STILL&&CSH_STILL.card(it.id,exName(it.id,it.en||it.ar)))||'')))}${mtb}${tag?'':mxBlock(it)}
+ return `<article class="ex" data-id="${id}"><h3 dir="auto">${tag?`<bdi class="gt" dir="ltr">${esc(tag)}</bdi> `:''}${esc(exName(it.id,it.en||it.ar))}</h3>${window.CSH_REAL_VIDEOS&&window.CSH_REAL_VIDEOS[String(it.id)]?(()=>{const v=window.CSH_REAL_VIDEOS[String(it.id)];const m=(String(v.videoId||"").match(/^[\w-]{11}$/)||String(v.url||"").match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([\w-]{11})/)||[])[1];return '<figure class="exgif exercise-video-direct">'+(m?'<iframe title="فيديو أداء التمرين" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen style="display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000" src="https://www.youtube-nocookie.com/embed/'+m+'?rel=0"></iframe>':'<video controls playsinline preload="metadata" loop style="display:block;width:100%;max-width:560px;border-radius:12px;background:#000" poster="'+esc(v.poster||'')+'" src="'+esc(v.url)+'"></video>')+'<figcaption>🎥 '+esc(v.name||'فيديو أداء التمرين')+'</figcaption></figure>'})():((([1,2,3,4,5,6,7,8,10,11,12,13,15,16,17,18,20,21,24,25,28,29,33,35,36,37,38,39].includes(Number(it.id)))?'<div class="video-pending">🎥 فيديو التمرين غير متاح حاليًا</div>':((window.CSH_STILL&&CSH_STILL.card(it.id,exName(it.id,it.en||it.ar)))||'')))}${mtb}${tag?'':mxBlock(it)}
  <div class="meta">${m}</div><button type="button" class="mini painbtn" data-pain="${id}" data-pn="${esc(exName(it.id,it.en||it.ar)||'')}">⚠️ حسيت بألم</button>${isNote?rb:''}${body?`<details class="how xd" data-xd="${id}"${XD[it.id]?' open':''}><summary>ℹ️ تفاصيل التمرين${it.notes?' 📝':''}</summary>${body}</details>`:''}
  ${exFb(it)}<div class="last" data-ex="${id}"></div><div class="sug" data-ex="${id}"></div>${String(it.id)===FIRSTEX?wuBlock(it):''}
  ${setsForm(it)}</article>`;
@@ -1692,7 +1692,7 @@ function renderHist(){
 document.addEventListener('click',e=>{
  const b=e.target.closest&&e.target.closest('[data-vq]');if(!b)return;
  const q=String(b.dataset.vq||'').trim();if(!q)return;
- if(window.CSH_VIDEOS_ON)window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q),'_blank','noopener');
+ window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q),'_blank','noopener');
 });
 // ===== زرار "حسيت بألم" =====
 document.addEventListener('click',e=>{
@@ -3107,5 +3107,4 @@ if(!ok)return;clearInterval(iv);
 (s.o||[]).forEach(k=>{const i=k.indexOf(':'),d=document.querySelector('#prog details[data-'+k.slice(0,i)+'="'+CSS.escape(k.slice(i+1))+'"]');if(d)d.open=true});
 setTimeout(()=>{if(!touched)scrollTo(0,s.y);ready=true},600)},250)})();
 </script>
-<script defer src="./exercise-video-library.js?v=1"></script>
 </body></html>

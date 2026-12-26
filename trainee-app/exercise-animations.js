@@ -71,14 +71,14 @@ function mount(id,host,exercise){
   if(localMotionIds.has(Number(id))) showLocalMotion();
   else loadReal().then(map=>{
     const item=map&&map[String(id)];
-    if(!w.CSH_VIDEOS_ON||!item||!item.url)return showGif();
+    if(!item||!item.url)return showGif();
     media.textContent='';
     const video=d.createElement('video');
     video.controls=true;
     video.loop=true;
     video.muted=true;
     video.playsInline=true;
-    video.preload='metadata';
+    video.preload='metadata';video.poster=item.poster||'';
     video.style.cssText='display:block;width:100%;aspect-ratio:16/9;object-fit:contain';
     video.src=item.url;
     video.addEventListener('error',()=>{video.remove();showGif()},{once:true});
