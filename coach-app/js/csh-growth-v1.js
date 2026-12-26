@@ -25,6 +25,7 @@ function shell(title,sub,badge){
   +'<button class="btn" type="button" id="cshNJGo">المتدربين ↗</button></div>';
 }
 function render(list,msg){
+ last={list:list,msg:msg};
  var h=mount();if(!h)return;
  if(msg){h.innerHTML=shell('📝 طلبات جديدة','متدربين سجّلوا من رابط التسجيل',0)+'<div class="muted" style="margin-top:8px">'+E(msg)+'</div>';bind(h);return}
  list=list||[];
@@ -49,7 +50,9 @@ function bind(h){
  var g=$('cshNJGo');if(g)g.onclick=function(){try{window.go('clients')}catch(e){}};
  h.querySelectorAll('[data-nj]').forEach(function(b){b.onclick=function(){try{window.go('clients')}catch(e){}}});
 }
-var sub=null,tries=0;
+var sub=null,tries=0,last=null;
+function ensure(){if(!$('page-home'))return;if(!$('cshNewJoins')){var h=mount();if(h&&last)render(last.list,last.msg)}}
+setInterval(ensure,1500);
 function subscribe(S){
  if(sub)return;
  try{
