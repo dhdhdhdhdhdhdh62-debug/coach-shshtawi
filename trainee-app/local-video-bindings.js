@@ -163,7 +163,6 @@ var items=[[20, "Smith Machine Flat Bench Press", "assets/videos/chest/smith-ben
 [607, "Split Squat", "assets/videos/quads/split-squat"],
 [237, "Bulgarian Split Squat", "assets/videos/quads/bulgarian-split-squat"],
 [608, "High Knee Taps", "assets/videos/cardio/high-knee-taps"],
-[262, "Machine Hip Thrust", "assets/videos/glutes/hip-thrust"],
 [315, "Burpee", "assets/videos/cardio/burpee"],
 [609, "Running in Place", "assets/videos/cardio/running-in-place"],
 [35, "Chest Dips", "assets/videos/chest/chest-dip"],
