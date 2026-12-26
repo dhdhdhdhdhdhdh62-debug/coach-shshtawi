@@ -1748,7 +1748,7 @@ const habCard=()=>`<section class="ex hab" id="habc">${habInner()}</section>`;
 function habNutriInner(){
  const N=nutView();
  if(!N||!Array.isArray(N.meals)||!N.meals.length)return '<h3>تغذيتي النهارده</h3><div class="hmut">لسه مفيش نظام غذائي — أول ما الكابتن يبعته هيظهر في تبويب «نظامي».</div><button type="button" class="btn" data-gofood="1">افتح نظامي</button>';
- const tk=foodTicks(),itk=itemTicks(),n=N.meals.length;let done=0,ek=0;const full={};N.meals.forEach((m,i)=>{const st=mealState(i,m,tk,itk);if(st.all){full[i]=1;done++;ek+=Number(m.total&&m.total.k)||0}else ek+=st.kcal});ek+=Math.round(xTotals().kcal);
+ const tk=foodTicks(),itk=itemTicks(),n=N.meals.length;let done=0,ek=0;const full={};N.meals.forEach((m,i)=>{const st=mealState(i,m,tk,itk);if(st.all){full[i]=1;done++}ek+=st.kcal});ek+=Math.round(xTotals().kcal);
  const tg=N.target;
  return `<h3>تغذيتي النهارده</h3><div class="hl"><b>أكلت ${done} من ${n} وجبات</b><span class="hmut">${fN(ek)} سعر${tg&&tg.kcal?' من '+fN(tg.kcal):''}</span></div><div class="nbar"><i style="width:${Math.round(done/n*100)}%"></i></div>${macroBars(N,tk)}<button type="button" class="btn" data-gofood="1">افتح نظامي</button>`}
 function renderHabits(){const el=$('habits');if(!el)return;el.innerHTML=subCard()+habCard()+`<div id="hada">${adhCard()}</div>`}
@@ -1801,7 +1801,7 @@ function dayVarCard(){const n=weekList(T&&T.nutrition).length;if(n<2||dayType()=
 function dtCard(){const R=T&&T.nutrition&&T.nutrition.rest;if(!R||!Array.isArray(R.meals)||!R.meals.length)return '';const d=dayType();return `<section class="ex"><div class="dtg"><button type="button" class="tick${d==='train'?' on':''}" data-xdt="train">🏋️ يوم تمرين</button><button type="button" class="tick${d==='rest'?' on':''}" data-xdt="rest">😴 يوم راحة</button></div></section>`}
 const FK=()=>'csh_meals_'+tid+'_'+today()+(dayType()==='rest'?'_r':(weekIdx()?'_v'+weekIdx():''));
 function foodTicks(){try{return JSON.parse(localStorage.getItem(FK())||'{}')||{}}catch(e){return {}}}
-const IK=()=>FK().replace('csh_meals_','csh_mitems_');function itemTicks(){try{return JSON.parse(localStorage.getItem(IK())||'{}')||{}}catch(e){return {}}}function mealState(i,m,tk,itk){const items=(m&&m.items)||[],tot=items.length;if(tk[i])return {all:true,count:tot,total:tot,kcal:Number(m.total&&m.total.k)||0};let n=0,k=0;items.forEach((it,j)=>{if(!itk[i+'-'+j])return;n++;k+=Number(it.k)||0});return {all:tot>0&&n===tot,count:n,total:tot,kcal:k}} const fN=v=>Number(v||0).toLocaleString('en-US');
+const IK=()=>FK().replace('csh_meals_','csh_mitems_');function itemTicks(){try{return JSON.parse(localStorage.getItem(IK())||'{}')||{}}catch(e){return {}}}function mealState(i,m,tk,itk){const items=(m&&m.items)||[],tot=items.length,hasIt=items.some((_,j)=>itk[i+'-'+j]);if(tk[i]&&!hasIt)return {all:true,count:tot,total:tot,kcal:Number(m.total&&m.total.k)||0};let n=0,k=0;items.forEach((it,j)=>{if(!itk[i+'-'+j])return;n++;k+=Number(it.k)||0});return {all:tot>0&&n===tot,count:n,total:tot,kcal:k}} const fN=v=>Number(v||0).toLocaleString('en-US');
 const fq=it=>esc(it.q)+' '+esc(it.u)+(it.u!=='جم'&&it.g?' (≈'+fN(it.g)+' جم)':'');
 const CELE_KEY=()=>'csh_fcele_'+tid+'_'+today();
 function foodDayMap(){const m={};LOGS.forEach(l=>{if(l.kind==='habit'&&l.food&&!m[l.date])m[l.date]=l.food});const h=habLoad();if(h.f)m[today()]=h.f;return m}
@@ -1814,8 +1814,8 @@ function adhCard(){
  return `<section class="ex adh"><h3>التزامي بالأكل</h3><div class="hl"><b>${s?'🔥 '+s+' '+(s<11?'أيام':'يوم')+' التزام ورا بعض':'🔥 ابدأ سلسلة التزامك النهارده'}</b><span class="hmut">ملتزم ${good} من ٧ أيام</span></div><div class="adr">${dots}</div></section>`}
 function checkFoodDone(){
  const N=nutView();if(!N||!Array.isArray(N.meals)||!N.meals.length)return;
- const tk=foodTicks(),n=N.meals.length;let done=0,ek=0;
- N.meals.forEach((m,i)=>{if(tk[i]){done++;ek+=Number(m.total&&m.total.k)||0}});
+ const tk=foodTicks(),itk0=itemTicks(),n=N.meals.length;let done=0,ek=0;
+ N.meals.forEach((m,i)=>{const st0=mealState(i,m,tk,itk0);if(st0.all)done++;ek+=st0.kcal});
  const tg=N.target,all=done===n||(tg&&tg.kcal&&done>0&&ek>=tg.kcal*0.98);
  if(!all)return;
  let seen=false;try{seen=!!localStorage.getItem(CELE_KEY())}catch(e){}
@@ -2080,7 +2080,7 @@ function renderFood(){
  const open=[...el.querySelectorAll('details[open]')].map(d=>d.dataset.d);
  if(!N||!Array.isArray(N.meals)||!N.meals.length){el.innerHTML=(typeof CSH_PLANS!=='undefined'?planPicker():'<div class="empty">الكابتن لسه ماحطش لك نظام غذائي.<br>أول ما يبعته هيظهر هنا.</div>')+pickCard()+xCard();window.CSH_X&&window.CSH_X.paint(el,N);habRender();return}
  const tk=foodTicks(),itk=itemTicks(),n=N.meals.length;let done=0,ek=0;const full={};
- N.meals.forEach((m,i)=>{const st=mealState(i,m,tk,itk);if(st.all){full[i]=1;done++;ek+=Number(m.total&&m.total.k)||0}else ek+=st.kcal});
+ N.meals.forEach((m,i)=>{const st=mealState(i,m,tk,itk);if(st.all){full[i]=1;done++}ek+=st.kcal});
  const tg=N.target;ek+=Math.round(xTotals().kcal);let h=selfBar(N)+dtCard()+dayVarCard();
  if(tg&&tg.kcal)h+=`<section class="ex"><h3>هدفي اليومي</h3><div class="nk"><b>${fN(tg.kcal)}</b><span>سعر</span></div><div class="nm3"><div><b>${fN(tg.protein)}</b><small>بروتين (جم)</small></div><div><b>${fN(tg.carbs)}</b><small>كارب (جم)</small></div><div><b>${fN(tg.fat)}</b><small>دهون (جم)</small></div></div></section>`;
  h+=`<section class="ex"><h3>النهارده</h3><div class="hl"><b>أكلت ${done} من ${n} وجبات</b><span class="hmut">${fN(ek)} سعر${tg&&tg.kcal?' من '+fN(tg.kcal):''}</span></div><div class="nbar"><i style="width:${Math.round(done/n*100)}%"></i></div>${macroBars(N,full,true)}</section>`;
@@ -2092,7 +2092,7 @@ function renderFood(){
 document.addEventListener('click',e=>{
  const b=e.target.closest&&e.target.closest('[data-meal],[data-fsave],[data-item]');if(!b)return;
  const N=nutView();if(!N||!N.meals)return;
- if(b.dataset.item!=null){const itk2=itemTicks(),k=b.dataset.item;if(itk2[k])delete itk2[k];else itk2[k]=1;try{localStorage.setItem(IK(),JSON.stringify(itk2))}catch(x){}const tk2=foodTicks(),mi=Number(String(k).split('-')[0]),mm=(nutView().meals||[])[mi]||{},st=mealState(mi,mm,tk2,itk2);if(st.all)tk2[mi]=1;else delete tk2[mi];try{localStorage.setItem(FK(),JSON.stringify(tk2))}catch(x){}renderFood();if(st.all){fx('eat');checkFoodDone()}return}if(b.dataset.meal!=null){const tk=foodTicks(),i=b.dataset.meal;if(tk[i])delete tk[i];else tk[i]=1;try{localStorage.setItem(FK(),JSON.stringify(tk))}catch(x){}renderFood();if(tk[i]){fx('eat');checkFoodDone()}return}
+ if(b.dataset.item!=null){const itk2=itemTicks(),k=b.dataset.item,p=String(k).split('-'),mi=Number(p[0]),ji=Number(p[1]),tk2=foodTicks(),mm=(nutView().meals||[])[mi]||{},items=mm.items||[];if(tk2[mi]){delete tk2[mi];items.forEach((_,j)=>{if(j!==ji)itk2[mi+'-'+j]=1});delete itk2[k];try{localStorage.setItem(FK(),JSON.stringify(tk2))}catch(x){}}else{if(itk2[k])delete itk2[k];else itk2[k]=1}try{localStorage.setItem(IK(),JSON.stringify(itk2))}catch(x){}const allItems=items.length>0&&items.every((_,j)=>itk2[mi+'-'+j]);if(allItems)tk2[mi]=1;else delete tk2[mi];try{localStorage.setItem(FK(),JSON.stringify(tk2))}catch(x){}const st=mealState(mi,mm,tk2,itk2);renderFood();if(st.all){fx('eat');checkFoodDone()}return}if(b.dataset.meal!=null){const tk=foodTicks(),i=b.dataset.meal,itk3=itemTicks();if(tk[i])delete tk[i];else{tk[i]=1;const its=((nutView().meals||[])[i]||{}).items||[];its.forEach((_,j)=>{delete itk3[i+'-'+j]});try{localStorage.setItem(IK(),JSON.stringify(itk3))}catch(x){}}try{localStorage.setItem(FK(),JSON.stringify(tk))}catch(x){}renderFood();if(tk[i]){fx('eat');checkFoodDone()}return}
  const tk=foodTicks(),n=N.meals.length,done=Object.keys(tk).filter(k=>tk[k]&&+k<n).length;
  if(!done){toast('علّم الوجبات اللي أكلتها الأول');return}
  const f=done===n?'good':(done*2>=n?'mid':'bad'),h=habLoad();h.f=f;habStore();
