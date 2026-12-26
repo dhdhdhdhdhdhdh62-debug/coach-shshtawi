@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-v178';
+const CACHE_NAME = 'csh-coach-v178-clean1';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -95,12 +95,9 @@ const APP_SHELL = [
   './icon-maskable-512.png'
 ];
 // Cache shared exercise photos for offline coach use.
-const EXERCISE_STILL_IDS = [1, 2, 11, 12, 17, 18, 24, 40, 46, 53, 56, 57, 62, 82, 91, 92, 95, 107, 110, 118, 121, 125, 130, 133, 134, 136, 138, 142, 149, 151, 154, 156, 162, 165, 166, 184, 187, 192, 202, 207, 214, 218, 222, 225, 228, 229, 233, 235, 237, 248, 250, 252, 253, 254, 259, 261, 264, 266, 267, 268, 288, 292, 293, 296, 320];
-APP_SHELL.push(...EXERCISE_STILL_IDS.flatMap(id => [`../trainee-app/assets/still/${id}.jpg`, `../trainee-app/assets/still/${id}b.jpg`]));
-
 
 // Animated exercise media shipped with the app; available without network.
-APP_SHELL.push('./assets/1.webp', './assets/2.webp', './assets/11.webp', './assets/12.webp', './assets/17.webp', './assets/18.webp', './assets/24.webp', './assets/40.webp', './assets/46.webp', './assets/53.webp', './assets/56.webp', './assets/57.webp', './assets/62.webp', './assets/82.webp', './assets/91.webp', './assets/92.webp', './assets/95.webp', './assets/107.webp', './assets/110.webp', './assets/118.webp', './assets/121.webp', './assets/125.webp', './assets/130.webp', './assets/133.webp', './assets/134.webp', './assets/136.webp', './assets/138.webp', './assets/142.webp', './assets/149.webp', './assets/151.webp', './assets/154.webp', './assets/156.webp', './assets/162.webp', './assets/165.webp', './assets/166.webp', './assets/184.webp', './assets/187.webp', './assets/192.webp', './assets/202.webp', './assets/207.webp', './assets/214.webp', './assets/218.webp', './assets/222.webp', './assets/225.webp', './assets/228.webp', './assets/229.webp', './assets/233.webp', './assets/235.webp', './assets/237.webp', './assets/248.webp', './assets/250.webp', './assets/252.webp', './assets/253.webp', './assets/254.webp', './assets/259.webp', './assets/261.webp', './assets/264.webp', './assets/266.webp', './assets/267.webp', './assets/268.webp', './assets/288.webp', './assets/292.webp', './assets/293.webp', './assets/296.webp');
+APP_SHELL.push(                                                               );
 
 APP_SHELL.push(...[172,173,176,177,178,179,180,181,184,187,188,191,192,193,194,195,196,199,202,204,207,208,209,212,213,216,218,220,222,223,225,227,228,229,233,235,236,237,238,239,246,247,248,250,252,253,254,258,259,261,262,264,266,267,268,275,277,278,282,283,284,288,292,293,294,295,296,297,299,302,303,304,306,309,310,314,315,316,318,319,403,405,407,408,409,410,415,416,417,420,421,424,425,427,428,429,430,431,432,434].map(id => '../trainee-app/assets/motion-v2/' + id + '.svg'));
 
@@ -379,12 +376,12 @@ self.addEventListener('fetch', event => {
     event.respondWith(staleWhileRevalidate(request, event));
   }
 });
-APP_SHELL.push('./assets/3.webp', './assets/4.webp', './assets/5.webp', './assets/6.webp', './assets/7.webp', './assets/8.webp', './assets/10.webp', './assets/13.webp', './assets/15.webp', './assets/16.webp', './assets/20.webp', './assets/21.webp', './assets/25.webp', './assets/28.webp', './assets/29.webp', './assets/33.webp', './assets/35.webp', './assets/36.webp', './assets/37.webp', './assets/38.webp');
-APP_SHELL.push('./assets/39.webp');
-APP_SHELL.push('./assets/320.webp');
+APP_SHELL.push(                   );
+APP_SHELL.push();
+APP_SHELL.push();
 
-APP_SHELL.push('./assets/405.webp');
-APP_SHELL.push('./assets/3.webp','./assets/181.webp','./assets/410.webp','./assets/303.webp','./assets/41.webp','./assets/39.webp','./assets/8.webp','./assets/125.webp','./assets/84.webp','./assets/56.webp','./assets/258.webp','./assets/196.webp','./assets/4.webp','./assets/445.webp');
-APP_SHELL.push('./assets/282.webp','./assets/180.webp','./assets/173.webp','./assets/409.webp','./assets/408.webp','./assets/403.webp');
-APP_SHELL.push('./assets/172.webp');
-APP_SHELL.push('./assets/42.webp','./assets/44.webp','./assets/47.webp','./assets/48.webp','./assets/51.webp','./assets/52.webp','./assets/54.webp','./assets/58.webp','./assets/60.webp','./assets/61.webp','./assets/64.webp','./assets/65.webp','./assets/68.webp','./assets/70.webp','./assets/71.webp','./assets/76.webp','./assets/77.webp','./assets/78.webp','./assets/83.webp','./assets/85.webp','./assets/86.webp','./assets/87.webp','./assets/89.webp','./assets/96.webp','./assets/97.webp','./assets/98.webp','./assets/99.webp','./assets/101.webp','./assets/102.webp','./assets/104.webp','./assets/105.webp','./assets/109.webp','./assets/111.webp','./assets/113.webp','./assets/116.webp','./assets/117.webp','./assets/119.webp','./assets/124.webp','./assets/127.webp','./assets/128.webp','./assets/132.webp','./assets/135.webp','./assets/137.webp','./assets/139.webp','./assets/144.webp','./assets/145.webp','./assets/155.webp','./assets/159.webp','./assets/161.webp','./assets/168.webp','./assets/169.webp','./assets/170.webp','./assets/401.webp','./assets/402.webp','./assets/411.webp','./assets/412.webp','./assets/413.webp','./assets/414.webp','./assets/418.webp','./assets/419.webp','./assets/438.webp','./assets/439.webp','./assets/440.webp','./assets/441.webp','./assets/442.webp','./assets/443.webp','./assets/444.webp');
+APP_SHELL.push();
+APP_SHELL.push();
+APP_SHELL.push();
+APP_SHELL.push();
+APP_SHELL.push();
