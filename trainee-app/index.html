@@ -395,13 +395,13 @@ header .clock{display:none!important}
 #cshSplash .cs-wrap{position:relative;width:min(70vw,300px);animation:cx-zap 1.7s ease both}
 #cshSplash .cs-wrap .cs-logo{display:block;width:100%;opacity:0;transform:scale(.5) rotate(-25deg);animation:cx-in .75s cubic-bezier(.2,1.4,.35,1) .05s forwards}
 #cshSplash .cs-wrap:before{content:"";position:absolute;left:50%;top:44%;width:90%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(.2);background:radial-gradient(closest-side,#ffd77acc,#ffb02e55 45%,transparent);opacity:0;animation:cx-flash .8s ease .75s}
-#cshSplash .cs-shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 40%,#fff 50%,transparent 60%) 150% 0/250% 100% no-repeat;-webkit-mask:url(logo-mark.png) center/100% 100% no-repeat;mask:url(logo-mark.png) center/100% 100% no-repeat;animation:cx-shine .8s ease 1s forwards}
+#cshSplash .cs-shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 40%,#fff 50%,transparent 60%) 150% 0/250% 100% no-repeat;-webkit-mask:url(logo-mark.webp) center/100% 100% no-repeat;mask:url(logo-mark.webp) center/100% 100% no-repeat;animation:cx-shine .8s ease 1s forwards}
 @keyframes cx-in{to{opacity:1;transform:none}}
 @keyframes cx-flash{30%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.35)}}
 @keyframes cx-zap{0%,44%,56%,100%{filter:none}48%{filter:brightness(1.9) drop-shadow(0 0 18px #ffc24d)}52%{filter:brightness(1)}54%{filter:brightness(1.6) drop-shadow(0 0 12px #ffc24d)}}
 @keyframes cx-shine{to{background-position:-50% 0}}
 </style><div id="cshSplash" aria-hidden="true">
-<div class="cs-wrap"><img class="cs-logo" src="logo-mark.png" alt=""><span class="cs-shine"></span></div>
+<div class="cs-wrap"><img class="cs-logo" src="logo-mark.webp" alt=""><span class="cs-shine"></span></div>
 <p class="cs-name" id="cshSplashName">Coach Shshtawi</p>
 <p class="cs-sub" id="cshSplashSub">صفحتك مع الكابتن</p>
 </div>
@@ -456,8 +456,6 @@ setTimeout(out,4000);el.addEventListener('click',out);
 <style id="ig-foot">#igFoot{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:14px 16px 0}#igFoot .wa svg{stroke:#25d366}#igFoot .wa b{color:#25d366}#igFoot .ig{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--txt);text-decoration:none;font-size:13px;font-weight:600;-webkit-tap-highlight-color:transparent}#igFoot .ig svg{width:20px;height:20px;fill:none;stroke:var(--gold);stroke-width:1.8;flex:none}#igFoot .ig b{color:var(--gold);font-weight:700;letter-spacing:.02em}html[data-theme=light] #igFoot .ig b{color:#8a4a12}#igFoot .ig:active{transform:scale(.97)}@media print{#igFoot{display:none!important}}</style><footer id="igFoot"><a class="ig" href="https://www.instagram.com/coach_shshtawy" target="_blank" rel="noopener noreferrer" aria-label="تابع الكابتن على انستجرام"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".9" fill="currentColor" stroke="none"/></svg><span>تابع الكابتن على انستجرام</span><b dir="ltr">@coach_shshtawy</b></a><a class="ig wa" id="waBtn" hidden target="_blank" rel="noopener noreferrer" aria-label="كلّم الكابتن على واتساب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6L3 21z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1.5-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2L9 8.5z"/></svg><span>كلّم الكابتن على واتساب</span></a></footer>
 <script>(function(){var n=String(window.CSH_WA||"").replace(/\D/g,""),a=document.getElementById("waBtn");if(!a)return;if(n.length<8){a.remove();return}a.href="https://wa.me/"+n+"?text="+encodeURIComponent("أهلاً كابتن ششتاوي 👋");a.hidden=false})()</script>
 <div id="toast" role="status" aria-live="polite"></div>
-<script defer src="assets/mm.js?v=1"></script>
-<script defer src="assets/mqt.js?v=1"></script>
 <script>(function(){
 /* تحميل بطيء ≠ فشل: مراحل بدل رسالة خطأ فجأة بعد 12 ثانية. أول ما التطبيق يشتغل (window.__cshStarted) كل ده بيبطل لوحده. */
 function sy(t,p){var s=document.getElementById('sync');if(s){s.textContent=t;s.className='status'+(p?' pend':'')}}
@@ -1626,7 +1624,7 @@ function exportMyData(){
   W.forEach(l=>{wk+='<tr><td>'+(l.date!==prev?esc(l.date):'')+'</td><td>'+esc(exName(l.exerciseId,l.exercise))+'</td><td>'+esc(setTxt(l))+'</td><td>'+esc((l.coachNote&&l.coachNote.t)||'')+'</td></tr>';prev=l.date});
   const bd=B.map(l=>'<tr><td>'+esc(l.date)+'</td><td>'+esc(l.weight||'')+'</td><td>'+esc(l.waist||'')+'</td><td>'+esc(l.chest||'')+'</td><td>'+esc(l.arm||'')+'</td><td>'+esc(l.thigh||'')+'</td><td>'+esc(l.notes||'')+'</td></tr>').join('');
   const hb=H.map(l=>'<tr><td>'+esc(l.date)+'</td><td>'+esc(l.water||'')+'</td><td>'+esc(l.sleep||'')+'</td><td>'+esc(l.food==='good'?'ملتزم':l.food||'')+'</td></tr>').join('');
-  let html='<div class="xhead"><img src="logo-mark.png" alt="CS" onerror="this.style.display=\'none\'"><div class="xbt"><b>COACH SHSHTAWI</b><small>Train Smart .. Get Stronger</small></div><div class="xtt">تقرير بياناتي</div></div><p class="xs">'+esc((T&&T.name)||'')+(p.name?' • البرنامج: '+esc(p.name):'')+(p.goal?' • الهدف: '+esc(p.goal):'')+'</p>'
+  let html='<div class="xhead"><img src="logo-mark.webp" alt="CS" onerror="this.style.display=\'none\'"><div class="xbt"><b>COACH SHSHTAWI</b><small>Train Smart .. Get Stronger</small></div><div class="xtt">تقرير بياناتي</div></div><p class="xs">'+esc((T&&T.name)||'')+(p.name?' • البرنامج: '+esc(p.name):'')+(p.goal?' • الهدف: '+esc(p.goal):'')+'</p>'
    +'<p class="xs">تاريخ التصدير: '+esc(new Date().toLocaleDateString('ar-EG'))+(first?' • من '+esc(first):'')+' • أيام التمرين: '+days.size+' • عدد السجلات: '+W.length+'</p>'
    +(W.length?'<h2>التمارين</h2><table><tr><th>التاريخ</th><th>التمرين</th><th>الجولات (وزن×تكرار)</th><th>ملاحظة الكابتن</th></tr>'+wk+'</table>':'')
    +(B.length?'<h2>القياسات</h2><table><tr><th>التاريخ</th><th>الوزن</th><th>الوسط</th><th>الصدر</th><th>الذراع</th><th>الفخذ</th><th>ملاحظة</th></tr>'+bd+'</table>':'')
@@ -1641,7 +1639,7 @@ function exportMyData(){
    document.head.appendChild(st)}
   let box=document.getElementById('cshExportDoc');if(!box){box=document.createElement('div');box.id='cshExportDoc';document.body.appendChild(box)}
   const wn=String(window.CSH_WA||'').replace(/\D/g,''),wd=wn.length>=8?wn.replace(/^20/,'0'):'';
-  html='<div class="xwm"><img src="logo-mark.png" alt="" onerror="this.parentNode.style.display=\'none\'"><b>COACH SHSHTAWI</b></div><table class="xpg"><thead><tr><td><i class="xsp"></i></td></tr></thead><tfoot><tr><td><i class="xsp2"></i></td></tr></tfoot><tbody><tr><td>'+html.replace(/<table>/g,'<table class="xd">')+'</td></tr></tbody></table><div class="xfoot">COACH SHSHTAWI • Train Smart .. Get Stronger • Instagram @coach_shshtawy'+(wd?' • WhatsApp '+wd:'')+'</div>';
+  html='<div class="xwm"><img src="logo-mark.webp" alt="" onerror="this.parentNode.style.display=\'none\'"><b>COACH SHSHTAWI</b></div><table class="xpg"><thead><tr><td><i class="xsp"></i></td></tr></thead><tfoot><tr><td><i class="xsp2"></i></td></tr></tfoot><tbody><tr><td>'+html.replace(/<table>/g,'<table class="xd">')+'</td></tr></tbody></table><div class="xfoot">COACH SHSHTAWI • Train Smart .. Get Stronger • Instagram @coach_shshtawy'+(wd?' • WhatsApp '+wd:'')+'</div>';
   box.innerHTML=html;
   if(typeof window.print!=='function'){toast('افتح الصفحة من المتصفح عشان تقدر تحفظ PDF');return}
   setTimeout(()=>window.print(),150);
@@ -1655,7 +1653,7 @@ async function monthReport(btn){
  const old=btn.textContent;btn.disabled=true;btn.textContent='جاري تجهيز التقرير…';
  try{
   try{await Promise.all([document.fonts.load('800 40px Cairo'),document.fonts.load('600 30px Cairo')])}catch(e){}
-  const logo=await loadImg('logo-mark.png').catch(()=>null),mk=today().slice(0,7);
+  const logo=await loadImg('logo-mark.webp').catch(()=>null),mk=today().slice(0,7);
   const W=LOGS.filter(l=>l.kind==='workout'),M=W.filter(l=>String(l.date).startsWith(mk));
   const days=new Set(M.map(l=>l.date));
   const vol=M.reduce((n,l)=>n+(Array.isArray(l.perSet)&&l.perSet.length?l.perSet.reduce((a,q)=>a+(Number(q.weight)||0)*(Number(q.reps)||0),0):(Number(l.weight)||0)*(Number(l.reps)||0)*(Number(l.sets)||1)),0);
@@ -2371,7 +2369,7 @@ async function shareProgramImage(btn){
  const old=btn.textContent;btn.disabled=true;btn.textContent='جاري تجهيز الصورة…';
  try{
   try{await Promise.all([document.fonts.load('800 40px Cairo'),document.fonts.load('600 30px Cairo')])}catch(e){}
-  const logo=await loadImg('logo-mark.png').catch(()=>null);
+  const logo=await loadImg('logo-mark.webp').catch(()=>null);
   const blobs=await buildProgramImages(p,logo);
   const fs=blobs.map((b,i)=>new File([b],'program-'+(i+1)+'.png',{type:'image/png'}));
   if(navigator.canShare&&navigator.canShare({files:fs})){
@@ -2427,7 +2425,7 @@ renderCompare=async function(){
   if(!first){toast('مفيش صورة بنفس الوضعية من الشهر ده');return}CMP.a=first.id;CMP.b=last.id;renderCompare()};
  $('cShare').onclick=async()=>{const a=src('a'),b=src('b');if(!a||!b){toast('اختار صورتين الأول');return}
   try{try{await document.fonts.load('800 40px Cairo')}catch(e){}
-   const [ia,ib]=await Promise.all([loadImg(a),loadImg(b)]),logo=await loadImg('logo-mark.png').catch(()=>null);
+   const [ia,ib]=await Promise.all([loadImg(a),loadImg(b)]),logo=await loadImg('logo-mark.webp').catch(()=>null);
    const W2=1080,M=56,PW=480,PY=BRAND_HD+30,PH=780,H2=PY+PH+90+BRAND_FT;
    const cv=document.createElement('canvas');cv.width=W2;cv.height=H2;const c=cv.getContext('2d');
    const K=brandPage(c,W2,H2,logo,'قبل وبعد',(T&&T.name)||'');
@@ -2618,7 +2616,7 @@ window.cshRecord=function(r){
   document.body.appendChild(d)}
  var im=new Image();
  var fonts=document.fonts&&document.fonts.load?Promise.race([Promise.all([document.fonts.load('800 80px Cairo','رقم'),document.fonts.load('800 80px Cairo','A1')]),new Promise(function(ok){setTimeout(ok,1500)})]).catch(function(){}):Promise.resolve();
- im.onload=function(){fonts.then(function(){draw(im);show()})};im.onerror=function(){fonts.then(function(){draw(null);show()})};im.src='logo-mark.png';
+ im.onload=function(){fonts.then(function(){draw(im);show()})};im.onerror=function(){fonts.then(function(){draw(null);show()})};im.src='logo-mark.webp';
 };
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.days button, .days .chip');if(!b)return;var p=document.getElementById('prog');p.classList.add('cx-day');clearTimeout(p._t);p._t=setTimeout(function(){p.classList.remove('cx-day')},450)},true);
 </script><style id="csh-habits-nav">html:root body nav#tabs{padding:6px!important}html:root body nav#tabs button{padding:0 10px!important;min-width:44px!important;gap:5px!important}</style>
@@ -2631,7 +2629,7 @@ html[data-theme=light] .exv,html[data-theme=light] .mqg figure,html[data-theme=l
 html[data-theme=light] .exgif img{background:#ead5b5}
 html[data-theme=light] .lx.cn{color:#2f7a48}
 </style>
-<script defer src="assets/sfx.js?v=1"></script><script id="csh-sfx-v1">/* ===== csh-sfx-v1: مؤثرات صوتية (حديد، عصافير، صراصير، تنبيهات) — Web Audio، بدون ملفات ===== */
+<script id="csh-sfx-v1">/* ===== csh-sfx-v1: مؤثرات صوتية (حديد، عصافير، صراصير، تنبيهات) — Web Audio، بدون ملفات ===== */
 (function(){
 if(window.cshSfx)return;
 var ctx=null,nb=null,rvc={},ext={},extAudio={},extTried=false,activeAudio=null;
@@ -3107,5 +3105,14 @@ if(touched||n>60){clearInterval(iv);ready=true;return}
 if(!ok)return;clearInterval(iv);
 (s.o||[]).forEach(k=>{const i=k.indexOf(':'),d=document.querySelector('#prog details[data-'+k.slice(0,i)+'="'+CSS.escape(k.slice(i+1))+'"]');if(d)d.open=true});
 setTimeout(()=>{if(!touched)scrollTo(0,s.y);ready=true},600)},250)})();
+</script>
+<script>
+/* حزم الوسائط (صور الحركة + الأصوات) بتتحمّل بعد ما التطبيق يفتح، مش قبل أول شاشة */
+(function(){
+ var L=['assets/mm.js?v=1','assets/mqt.js?v=1','assets/sfx.js?v=1'],go=false;
+ function load(){if(go)return;go=true;for(var i=0;i<L.length;i++){var s=document.createElement('script');s.src=L[i];s.async=true;document.body.appendChild(s)}}
+ window.addEventListener('load',function(){setTimeout(load,600)});
+ ['pointerdown','keydown','touchstart'].forEach(function(e){window.addEventListener(e,load,{once:true,passive:true})});
+})();
 </script>
 </body></html>
