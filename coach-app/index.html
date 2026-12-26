@@ -3644,6 +3644,7 @@ html:root body #cshTopActions>#cshToolsBtn{order:99;width:auto!important;min-wid
     days.forEach((ids,i)=>{lv.appendChild(el('h4','اليوم '+(i+1)));ids.forEach(id=>{const e=by.get(id);if(!e)return;
       const d=el('details','','padding:8px 4px;border-bottom:1px solid var(--line);color:var(--txt)'),sm=el('summary','','display:flex;align-items:center;gap:10px');
       const pic=el('span','','flex:none;width:96px;height:64px;overflow:hidden;border-radius:10px;display:block;background:#2b2b2b');
+      pic.setAttribute('data-ccx-pid',String(e.id));
       const _pv=(window.CSH_REAL_VIDEOS||{})[String(e.id)]||{};
       const _poster=_pv.poster||(_pv.url?String(_pv.url).replace(/\.mp4(\?.*)?$/,'.jpg'):'');
       if(_poster){const im=el('img');im.loading='lazy';im.alt=e.eg||'';im.src=_poster;im.onerror=function(){this.remove()};pic.appendChild(im);im.style.cssText='width:100%;height:100%;object-fit:cover'}
