@@ -1317,7 +1317,7 @@ function saveWorkout(f,only){
  const nowDone=exDone(exId),dayDone=!wasDone&&nowDone&&allDayDone(exId);
  fx(isPR?'pr':(dayDone?'':((!wasDone&&nowDone)?'iron':'set')));
  if(dayDone)setTimeout(askRating,1400);
-  if(nowDone&&!wasDone){try{const _all=[...document.querySelectorAll('details[data-ex]')],_cur=f.closest('details[data-ex]'),_nx=_cur?_all[_all.indexOf(_cur)+1]:null;if(_nx){_nx.open=true;setTimeout(()=>{try{_nx.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},800)}}}catch(_){}
+  if(nowDone&&!wasDone){try{const _all=[...document.querySelectorAll('details[data-ex]')],_cur=f.closest('details[data-ex]'),_nx=_cur?_all[_all.indexOf(_cur)+1]:null;if(_nx){_nx.open=true;setTimeout(()=>{try{_nx.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},800)}}}catch(_){}}
  let gnote='';
  if(changed.length&&autoRest()){const its=((T&&T.program&&T.program.items)||[]),it=its.find(a=>String(a.id)===String(exId)&&(Number(a.day)||0)===day)||its.find(a=>String(a.id)===String(exId));
   if(it){const gi=grpInfo(it);
