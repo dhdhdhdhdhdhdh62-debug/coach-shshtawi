@@ -1724,6 +1724,9 @@ function habLoad(){
  if(!o){const l=LOGS.find(x=>x.kind==='habit'&&x.date===today());if(l)o={w:Number(l.water)||0,s:Number(l.sleep)||0,f:l.food||''}}
  HAB=Object.assign({date:today(),w:0,s:0,f:''},o||{},{date:today()});return HAB}
 function habStore(){try{localStorage.setItem(habKey(),JSON.stringify(HAB))}catch(e){}}
+let habT=null;
+function habPush(){try{const h=habLoad();if(!h.w&&!h.s&&!h.f)return;const o={water:h.w};if(h.s)o.sleep=h.s;if(h.f)o.food=h.f;const cur=LOGS.find(l=>l.kind==='habit'&&l.date===today());if(cur&&window.__upd){window.__upd(cur.id,o)}else{const nw={kind:'habit',date:today()};Object.assign(nw,o);window.__save(addMl(nw))}}catch(e){}}
+function habSoon(){clearTimeout(habT);habT=setTimeout(habPush,2000)}
 function habWeek(){
  const t0=cairoDay0();t0.setDate(t0.getDate()-6);const from=ymd(t0),seen={};
  LOGS.forEach(l=>{if(l.kind==='habit'&&l.date>=from&&!seen[l.date])seen[l.date]=l});
@@ -1760,7 +1763,7 @@ document.addEventListener('click',e=>{
   if(!h.w&&!h.s&&!h.f){toast('سجّل حاجة واحدة على الأقل');return}
   const o={kind:'habit',date:today(),water:h.w};if(h.s)o.sleep=h.s;if(h.f)o.food=h.f;
   window.__save(addMl(o));toast('اتسجل ✓');habStore();habRender();return}
- habStore();habRender()});
+ habStore();habSoon();habRender()});
 // ===== نظامي الغذائي: بيتبعت من الكابتن في T.nutrition. تعليم الوجبات محلي لكل يوم، وزرار التسجيل بيحوّله لسجل "الأكل" في عاداتي =====
 const DK=()=>'csh_dtype_'+tid+'_'+today();
 function dayType(){try{return localStorage.getItem(DK())==='rest'?'rest':'train'}catch(e){return 'train'}}
