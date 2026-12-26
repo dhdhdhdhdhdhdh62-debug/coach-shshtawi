@@ -1752,13 +1752,15 @@ function habNutriInner(){
  const tg=N.target;
  return `<h3>تغذيتي النهارده</h3><div class="hl"><b>أكلت ${done} من ${n} وجبات</b><span class="hmut">${fN(ek)} سعر${tg&&tg.kcal?' من '+fN(tg.kcal):''}</span></div><div class="nbar"><i style="width:${Math.round(done/n*100)}%"></i></div>${macroBars(N,tk)}<button type="button" class="btn" data-gofood="1">افتح نظامي</button>`}
 function renderHabits(){const el=$('habits');if(!el)return;el.innerHTML=subCard()+habCard()+`<div id="hada">${adhCard()}</div>`}
-function habRender(){const e=$('habc');if(e)e.innerHTML=habInner();const n=$('habn');if(n)n.innerHTML=habNutriInner();const a=$('hada');if(a)a.innerHTML=adhCard()}
+function derivedFood(){try{const N=nutView();if(!N||!Array.isArray(N.meals)||!N.meals.length)return '';const tk=foodTicks(),itk=itemTicks(),n=N.meals.length;let done=0;N.meals.forEach((m,i)=>{if(mealState(i,m,tk,itk).all)done++});if(!done)return '';return done===n?'good':(done*2>=n?'mid':'bad')}catch(e){return ''}}
+function habRender(){try{const h0=habLoad();if(h0.auto!==0){const d=derivedFood();if(d&&h0.f!==d){h0.f=d;h0.auto=1;habStore()}}}catch(e){}
+const e=$('habc');if(e)e.innerHTML=habInner();const n=$('habn');if(n)n.innerHTML=habNutriInner();const a=$('hada');if(a)a.innerHTML=adhCard()}
 document.addEventListener('click',e=>{
  const b=e.target.closest&&e.target.closest('[data-h]');if(!b)return;const a=b.dataset.h,h=habLoad();
  if(a==='w+'){if(h.w<30)fx('drink');h.w=Math.min(30,h.w+1);if(h.w===habGoal())setTimeout(()=>fx('goal'),600)}
  else if(a==='w-')h.w=Math.max(0,h.w-1);
  else if(a[0]==='s'&&a!=='save'){h.s=h.s===Number(a.slice(1))?0:Number(a.slice(1));if(h.s)fx('sleep')}
- else if(a[0]==='f'){h.f=h.f===a.slice(1)?'':a.slice(1);if(h.f==='good'||h.f==='mid')fx('eat')}
+ else if(a[0]==='f'){h.f=h.f===a.slice(1)?'':a.slice(1);h.auto=0;if(h.f==='good'||h.f==='mid')fx('eat')}
  else if(a==='save'){
   if(!h.w&&!h.s&&!h.f){toast('سجّل حاجة واحدة على الأقل');return}
   const o={kind:'habit',date:today(),water:h.w};if(h.s)o.sleep=h.s;if(h.f)o.food=h.f;
