@@ -40,7 +40,23 @@ var items={
 "266":["Smith Sumo Deadlift","Smith Sumo Deadlift.mp4"],
 "288":["Smith Standing Calf Raise","Smith Standing Calf Raise.mp4"],
 "294":["TRX Calf Raise","../TRX Calf Raise.mp4"],
-"449":["Smith Machine Hip Thrust","Smith Hip Thrust.mp4"]
+"449":["Smith Machine Hip Thrust","Smith Hip Thrust.mp4"],
+
+"451":["Cat-Cow Stretch","assets/videos/chest/Cat Cow Stretch.mp4"],
+"452":["Doorway Chest Stretch","assets/videos/chest/Doorway Chest Stretch.mp4"],
+"453":["Overhead Triceps Stretch","assets/videos/chest/Overhead Tricep Stretch.mp4"],
+"454":["Rear Deltoid Stretch","assets/videos/chest/Rear Deltoid Stretch.mp4"],
+"455":["Standing Side Bend Stretch","assets/videos/chest/Side Tilt.mp4"],
+"456":["Bench Kneeling Lat Stretch","Bench Kneeling Lat Stretch.mp4"],
+"457":["Child's Pose Back Stretch","Child's Pose Back Stretch.mp4"],
+"458":["Downward-Facing Dog","Downward Facing Dog.mp4"],
+"459":["Half-Kneeling Hip Flexor Stretch","Hip Flexor Stretch.mp4"],
+"460":["Kneeling Hamstring Stretch","Kneeling Hamstring Stretch.mp4"],
+"461":["Lunging Calf Stretch","Lunging Calf Stretch.mp4"],
+"462":["Lying Figure-Four Glute Stretch","Lying Glute Stretch.mp4"],
+"463":["Standing Forward Bend Stretch","Standing Forward Bending.mp4"],
+"464":["Standing Knee-to-Chest Stretch","Standing Knee to Chest Stretch.mp4"],
+"465":["Upward-Facing Dog","assets/videos/chest/Upward Facing Dog.mp4"]
 };
 Object.keys(items).forEach(function(id){
  var item=items[id],file=item[1],url;
