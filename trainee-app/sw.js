@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-v153';
+const CACHE_NAME = 'csh-trainee-v153-clean1';
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
 const FONT_CACHE = 'csh-trainee-fonts-v1';
@@ -52,146 +52,146 @@ const APP_SHELL = [
   './assets/mqt.js?v=1',
   './assets/sfx.js?v=1',
   './exercise-stills.js?v=11',
-  './assets/still/1.jpg','./assets/still/1b.jpg','./assets/still/2.jpg','./assets/still/2b.jpg','./assets/still/11.jpg','./assets/still/11b.jpg','./assets/still/12.jpg','./assets/still/12b.jpg','./assets/still/17.jpg','./assets/still/17b.jpg','./assets/still/18.jpg','./assets/still/18b.jpg','./assets/still/24.jpg','./assets/still/24b.jpg','./assets/still/41.jpg','./assets/still/41b.jpg','./assets/still/50.jpg','./assets/still/50b.jpg','./assets/still/63.jpg','./assets/still/63b.jpg','./assets/still/73.jpg','./assets/still/73b.jpg','./assets/still/75.jpg','./assets/still/75b.jpg','./assets/still/84.jpg','./assets/still/84b.jpg','./assets/still/40.jpg',
-  './assets/still/40b.jpg',
-  './assets/still/46.jpg',
-  './assets/still/46b.jpg',
-  './assets/still/56.jpg',
-  './assets/still/56b.jpg',
-  './assets/still/57.jpg',
-  './assets/still/57b.jpg',
-  './assets/still/62.jpg',
-  './assets/still/62b.jpg',
-  './assets/still/82.jpg',
-  './assets/still/82b.jpg',
-  './assets/still/118.jpg',
-  './assets/still/118b.jpg',
-  './assets/still/121.jpg',
-  './assets/still/121b.jpg',
-  './assets/still/184.jpg',
-  './assets/still/184b.jpg',
-  './assets/still/187.jpg',
-  './assets/still/187b.jpg',
-  './assets/still/192.jpg',
-  './assets/still/192b.jpg',
-  './assets/still/202.jpg',
-  './assets/still/202b.jpg',
-  './assets/still/207.jpg',
-  './assets/still/207b.jpg',
-  './assets/still/214.jpg',
-  './assets/still/214b.jpg',
-  './assets/still/218.jpg',
-  './assets/still/218b.jpg',
-  './assets/still/222.jpg',
-  './assets/still/222b.jpg',
-  './assets/still/225.jpg',
-  './assets/still/225b.jpg',
-  './assets/still/228.jpg',
-  './assets/still/228b.jpg',
-  './assets/still/229.jpg',
-  './assets/still/229b.jpg',
-  './assets/still/233.jpg',
-  './assets/still/233b.jpg',
-  './assets/still/235.jpg',
-  './assets/still/235b.jpg',
-  './assets/still/237.jpg',
-  './assets/still/237b.jpg',
-  './assets/still/248.jpg',
-  './assets/still/248b.jpg',
-  './assets/still/250.jpg',
-  './assets/still/250b.jpg',
-  './assets/still/252.jpg',
-  './assets/still/252b.jpg',
-  './assets/still/253.jpg',
-  './assets/still/253b.jpg',
-  './assets/still/254.jpg',
-  './assets/still/254b.jpg',
-  './assets/still/259.jpg',
-  './assets/still/259b.jpg',
-  './assets/still/261.jpg',
-  './assets/still/261b.jpg',
-  './assets/still/264.jpg',
-  './assets/still/264b.jpg',
-  './assets/still/266.jpg',
-  './assets/still/266b.jpg',
-  './assets/still/267.jpg',
-  './assets/still/267b.jpg',
-  './assets/still/268.jpg',
-  './assets/still/268b.jpg',
-  './assets/still/288.jpg',
-  './assets/still/288b.jpg',
-  './assets/still/292.jpg',
-  './assets/still/292b.jpg',
-  './assets/still/293.jpg',
-  './assets/still/293b.jpg',
-  './assets/still/296.jpg',
-  './assets/still/296b.jpg',
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   './exercise-animations.js', "./real-exercise-videos.js",
   "./gifd.js",
-  './assets/1.webp',
-  './assets/2.webp',
-  './assets/11.webp',
-  './assets/12.webp',
-  './assets/17.webp',
-  './assets/18.webp',
-  './assets/24.webp',
-  './assets/40.webp',
-  './assets/46.webp',
-  './assets/53.webp',
-  './assets/56.webp',
-  './assets/57.webp',
-  './assets/62.webp',
-  './assets/82.webp',
-  './assets/91.webp',
-  './assets/92.webp',
-  './assets/95.webp',
-  './assets/107.webp',
-  './assets/110.webp',
-  './assets/118.webp',
-  './assets/121.webp',
-  './assets/125.webp',
-  './assets/130.webp',
-  './assets/133.webp',
-  './assets/134.webp',
-  './assets/136.webp',
-  './assets/138.webp',
-  './assets/142.webp',
-  './assets/149.webp',
-  './assets/151.webp',
-  './assets/154.webp',
-  './assets/156.webp',
-  './assets/162.webp',
-  './assets/165.webp',
-  './assets/166.webp',
-  './assets/184.webp',
-  './assets/187.webp',
-  './assets/192.webp',
-  './assets/202.webp',
-  './assets/207.webp',
-  './assets/214.webp',
-  './assets/218.webp',
-  './assets/222.webp',
-  './assets/225.webp',
-  './assets/228.webp',
-  './assets/229.webp',
-  './assets/233.webp',
-  './assets/235.webp',
-  './assets/237.webp',
-  './assets/248.webp',
-  './assets/250.webp',
-  './assets/252.webp',
-  './assets/253.webp',
-  './assets/254.webp',
-  './assets/259.webp',
-  './assets/261.webp',
-  './assets/264.webp',
-  './assets/266.webp',
-  './assets/267.webp',
-  './assets/268.webp',
-  './assets/288.webp',
-  './assets/292.webp',
-  './assets/293.webp',
-  './assets/296.webp',
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   "./offline-exercise-videos.js",
   './foods.js',
   './my-foods.js?v=1',
@@ -211,9 +211,8 @@ const APP_SHELL = [
   './icon-maskable-512.png'
 ];
 
-
 // Animated exercise media shipped with the app; available without network.
-APP_SHELL.push('./assets/1.webp', './assets/2.webp', './assets/11.webp', './assets/12.webp', './assets/17.webp', './assets/18.webp', './assets/24.webp', './assets/40.webp', './assets/46.webp', './assets/53.webp', './assets/56.webp', './assets/57.webp', './assets/62.webp', './assets/82.webp', './assets/91.webp', './assets/92.webp', './assets/95.webp', './assets/107.webp', './assets/110.webp', './assets/118.webp', './assets/121.webp', './assets/125.webp', './assets/130.webp', './assets/133.webp', './assets/134.webp', './assets/136.webp', './assets/138.webp', './assets/142.webp', './assets/149.webp', './assets/151.webp', './assets/154.webp', './assets/156.webp', './assets/162.webp', './assets/165.webp', './assets/166.webp', './assets/184.webp', './assets/187.webp', './assets/192.webp', './assets/202.webp', './assets/207.webp', './assets/214.webp', './assets/218.webp', './assets/222.webp', './assets/225.webp', './assets/228.webp', './assets/229.webp', './assets/233.webp', './assets/235.webp', './assets/237.webp', './assets/248.webp', './assets/250.webp', './assets/252.webp', './assets/253.webp', './assets/254.webp', './assets/259.webp', './assets/261.webp', './assets/264.webp', './assets/266.webp', './assets/267.webp', './assets/268.webp', './assets/288.webp', './assets/292.webp', './assets/293.webp', './assets/296.webp');
+APP_SHELL.push(                                                               );
 
 APP_SHELL.push(...[172,173,176,177,178,179,180,181,184,187,188,191,192,193,194,195,196,199,202,204,207,208,209,212,213,216,218,220,222,223,225,227,228,229,233,235,236,237,238,239,246,247,248,250,252,253,254,258,259,261,262,264,266,267,268,275,277,278,282,283,284,288,292,293,294,295,296,297,299,302,303,304,306,309,310,314,315,316,318,319,403,405,407,408,409,410,415,416,417,420,421,424,425,427,428,429,430,431,432,434].map(id => './assets/motion-v2/' + id + '.svg'));
 
@@ -418,7 +417,6 @@ async function fastNavigation(request, event) {
   }
 }
 
-
 // السبب الجذري للبطء: كل فتح للتطبيق كان يعيد تحميل index.html (426KB) و gifd.js (1.3MB) وكل ملف ثابت من الشبكة
 // حتى لو لم يتغير، فتتزاحم مع تحميل الصفحة على النت الضعيف. الآن: نُظهر النسخة المخزنة فورًا، ونفحص التحديث
 // بطلب شرطي (If-None-Match → 304 بدون جسم) وبحد أقصى مرة كل REVALIDATE_MS لكل ملف.
@@ -553,12 +551,12 @@ self.addEventListener('fetch', event => {
     event.respondWith(staleWhileRevalidate(request, event));
   }
 });
-APP_SHELL.push('./assets/3.webp', './assets/4.webp', './assets/5.webp', './assets/6.webp', './assets/7.webp', './assets/8.webp', './assets/10.webp', './assets/13.webp', './assets/15.webp', './assets/16.webp', './assets/20.webp', './assets/21.webp', './assets/25.webp', './assets/28.webp', './assets/29.webp', './assets/33.webp', './assets/35.webp', './assets/36.webp', './assets/37.webp', './assets/38.webp');
-APP_SHELL.push('./assets/39.webp');
-APP_SHELL.push( './assets/320.webp',);
+APP_SHELL.push(                   );
+APP_SHELL.push();
+APP_SHELL.push( );
 
-APP_SHELL.push('./assets/405.webp');
-APP_SHELL.push('./assets/3.webp','./assets/181.webp','./assets/410.webp','./assets/303.webp','./assets/41.webp','./assets/39.webp','./assets/8.webp','./assets/125.webp','./assets/84.webp','./assets/56.webp','./assets/258.webp','./assets/196.webp','./assets/4.webp','./assets/445.webp');
-APP_SHELL.push('./assets/282.webp','./assets/180.webp','./assets/173.webp','./assets/409.webp','./assets/408.webp','./assets/403.webp');
-APP_SHELL.push('./assets/172.webp');
-APP_SHELL.push('./assets/42.webp','./assets/44.webp','./assets/47.webp','./assets/48.webp','./assets/51.webp','./assets/52.webp','./assets/54.webp','./assets/58.webp','./assets/60.webp','./assets/61.webp','./assets/64.webp','./assets/65.webp','./assets/68.webp','./assets/70.webp','./assets/71.webp','./assets/76.webp','./assets/77.webp','./assets/78.webp','./assets/83.webp','./assets/85.webp','./assets/86.webp','./assets/87.webp','./assets/89.webp','./assets/96.webp','./assets/97.webp','./assets/98.webp','./assets/99.webp','./assets/101.webp','./assets/102.webp','./assets/104.webp','./assets/105.webp','./assets/109.webp','./assets/111.webp','./assets/113.webp','./assets/116.webp','./assets/117.webp','./assets/119.webp','./assets/124.webp','./assets/127.webp','./assets/128.webp','./assets/132.webp','./assets/135.webp','./assets/137.webp','./assets/139.webp','./assets/144.webp','./assets/145.webp','./assets/155.webp','./assets/159.webp','./assets/161.webp','./assets/168.webp','./assets/169.webp','./assets/170.webp','./assets/401.webp','./assets/402.webp','./assets/411.webp','./assets/412.webp','./assets/413.webp','./assets/414.webp','./assets/418.webp','./assets/419.webp','./assets/438.webp','./assets/439.webp','./assets/440.webp','./assets/441.webp','./assets/442.webp','./assets/443.webp','./assets/444.webp');
+APP_SHELL.push();
+APP_SHELL.push();
+APP_SHELL.push();
+APP_SHELL.push();
+APP_SHELL.push();
