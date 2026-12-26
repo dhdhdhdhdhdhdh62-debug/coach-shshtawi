@@ -51,7 +51,7 @@ function bind(h){
  h.querySelectorAll('[data-nj]').forEach(function(b){b.onclick=function(){try{window.go('clients')}catch(e){}}});
 }
 var sub=null,tries=0,last=null;
-function ensure(){if(!$('page-home'))return;if(!$('cshNewJoins')){var h=mount();if(h&&last)render(last.list,last.msg)}}
+function ensure(){if(!$('page-home'))return;if(!$('cshNewJoins')){var h=mount();if(h&&last)render(last.list,last.msg)}if(!$('cshRefs')&&lastRef!==null)refRender(lastRef)}
 setInterval(ensure,1500);
 function subscribe(S){
  if(sub)return;
@@ -63,6 +63,7 @@ function subscribe(S){
    render(list);
   },function(err){console.warn('joinRequests',err&&err.code)});
  }catch(e){console.warn('joinRequests',e)}
+ loadRefs(S);
 }
 function boot(){
  var S=window.__cshS;
@@ -70,6 +71,46 @@ function boot(){
  if(tries===0)render(null,'بنجهّز طلبات المتدربين… لو مظهرتش، سجّل دخول الكابتن من القايمة.');
  if(++tries<50){setTimeout(boot,800);return}
  render(null,'سجّل دخول الكابتن من القايمة عشان تظهر طلبات المتدربين هنا.');
+}
+/* ===== الإحالات ===== */
+var refLoaded=false,lastRef=null;
+function refBlock(){
+ var h=$('cshRefs');if(h)return h;
+ var sec=$('page-home');if(!sec)return null;
+ h=document.createElement('div');h.id='cshRefs';h.className='home-panel';
+ h.style.cssText='margin:0 0 14px;padding:14px';
+ var a=$('cshNewJoins');
+ if(a&&a.parentNode===sec&&a.nextSibling)sec.insertBefore(h,a.nextSibling);else sec.insertBefore(h,sec.firstChild);
+ return h;
+}
+function refRender(rows){
+ lastRef=rows||[];
+ var h=refBlock();if(!h)return;
+ var tot=lastRef.reduce(function(n,r){return n+r.months},0);
+ var html='<details'+(lastRef.length?'':' open')+'><summary style="cursor:pointer;font-weight:800;font-size:15px">🎁 الإحالات'+(lastRef.length?' <span style="display:inline-block;min-width:20px;padding:0 7px;border-radius:99px;background:#e2b04e;color:#1a1405;font-weight:800;font-size:13px;text-align:center">'+AR(tot)+' شهر</span>':'')+'</summary>';
+ if(!lastRef.length){h.innerHTML=html+'<div class="muted" style="margin-top:8px">مفيش إحالات مسجلة لسه. لما متدرب يجي بكود صاحب، الإحالة بتتسجل تلقائي وقت ما تضيفه من صفحة المتدربين.</div></details>';return}
+ html+='<div class="muted" style="margin:6px 0 8px;font-size:13px">'+AR(lastRef.length)+' متدرب جابوا إحالات — إجمالي '+AR(tot)+' شهر مستحق. ده سجل للقراءة بس.</div>';
+ lastRef.forEach(function(r){
+  html+='<div style="padding:8px 0;border-top:1px solid rgba(226,176,78,.22)"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+E(r.name)+'</b><small>'+AR(r.count)+' إحالة • '+AR(r.months)+' شهر</small></div>'
+   +'<small style="opacity:.75">'+r.list.map(function(x){return E(x.name||'')+(x.plan?' ('+E(x.plan)+')':'')+(x.at?' — '+new Date(x.at).toLocaleDateString('ar-EG'):'')}).join(' · ')+'</small></div>';
+ });
+ h.innerHTML=html+'</details>';
+}
+function loadRefs(S){
+ if(refLoaded)return;refLoaded=true;
+ try{
+  S.api.getDocs(S.api.collection(S.db,'trainees')).then(function(snap){
+   var rows=[];
+   snap.docs.forEach(function(d){
+    var o=d.data()||{};var list=Array.isArray(o.referrals)?o.referrals.filter(Boolean):[];
+    if(!list.length)return;
+    var months=list.reduce(function(n,x){return n+(GIFT[x.plan]||0)},0);
+    rows.push({name:o.name||('متدرب '+String(d.id).slice(0,5)),count:list.length,months:months,list:list});
+   });
+   rows.sort(function(a,b){return b.months-a.months});
+   refRender(rows);
+  },function(e){refLoaded=false;console.warn('referrals',e&&e.code)});
+ }catch(e){console.warn('referrals',e)}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
