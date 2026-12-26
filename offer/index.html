@@ -503,7 +503,7 @@ var L=document.getElementById('pkList'),sh=document.getElementById('sheet'),box=
 function E(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML}
 PK.forEach(function(p,i){
   var b=document.createElement('button');b.type='button';b.className='pc t'+p.t;
-  b.innerHTML='<span class="pc-top"><span><span class="pc-name">'+E(p.name)+(p.tag?'<span class="tag">'+E(p.tag)+'</span>':'')+'</span><span class="pc-len">'+E(p.len)+'</span></span><span class="pc-price">'+E(p.price)+' ج<small>جنيه مصري</small></span></span>'
+  b.innerHTML='<span class="pc-top"><span><span class="pc-name">'+E(p.name)+(p.tag?'<span class="tag">'+E(p.tag)+'</span>':'')+'</span><span class="pc-len">'+E(p.len)+'</span></span><span class="pc-price">'+E(p.price)+'<small>جنيه مصري</small></span></span>'
    +'<p class="pc-per">'+E(p.per)+(p.save?'. '+E(p.save):'')+'</p><ul class="chips">'+p.hi.map(function(h){return '<li>'+E(h)+'</li>'}).join('')+'</ul><span class="pc-more">اعرف كل التفاصيل ‹</span>';
   b.onclick=function(){open(i,b)};L.appendChild(b);
 });
@@ -558,7 +558,7 @@ function open(i,from){
 var AL=document.getElementById('addList');
 ADD.forEach(function(a,i){
   var b=document.createElement('button');b.type='button';b.className='pc t1';
-  b.innerHTML='<span class="pc-top"><span><span class="pc-name">'+E(a.name)+'</span><span class="pc-len">'+E(a.len)+'</span></span><span class="pc-price">'+(a.price?E(fmt(a.price))+' ج<small>جنيه مصري</small>':'<small>السعر على واتساب</small>')+'</span></span><span class="pc-more">اعرف التفاصيل ‹</span>';
+  b.innerHTML='<span class="pc-top"><span><span class="pc-name">'+E(a.name)+'</span><span class="pc-len">'+E(a.len)+'</span></span><span class="pc-price">'+(a.price?E(fmt(a.price))+'<small>جنيه مصري</small>':'<small>السعر على واتساب</small>')+'</span></span><span class="pc-more">اعرف التفاصيل ‹</span>';
   b.onclick=function(){openAdd(i,b)};AL.appendChild(b);
 });
 function openAdd(i,from){
