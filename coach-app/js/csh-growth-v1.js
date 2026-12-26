@@ -64,6 +64,7 @@ function subscribe(S){
 function boot(){
  var S=window.__cshS;
  if(S&&S.db&&S.api&&S.user){subscribe(S);return}
+ if(tries===0)render(null,'بنجهّز طلبات المتدربين… لو مظهرتش، سجّل دخول الكابتن من القايمة.');
  if(++tries<50){setTimeout(boot,800);return}
  render(null,'سجّل دخول الكابتن من القايمة عشان تظهر طلبات المتدربين هنا.');
 }
