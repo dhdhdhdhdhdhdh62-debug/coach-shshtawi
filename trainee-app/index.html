@@ -520,7 +520,7 @@ if(!_tidOk(tid)){
 }else{try{localStorage.setItem('csh_tid',tid);if(standalone)localStorage.setItem('csh_trainee_app_tid',tid)}catch(e){}_ckSet(tid)}
 if(_tidOk(tid)){try{localStorage.setItem('csh_tid',tid)}catch(e){}_ckSet(tid)}
 const CFG=window.FIREBASE_CONFIG;
-if(!/^[a-z0-9]{16,40}$/.test(tid)){msg('<div class="empty">الرابط ناقص. افتح الرابط اللي الكابتن بعته لك كامل.</div>')}
+if(!/^[a-z0-9]{16,40}$/.test(tid)){msg('<div class="empty">الرابط ناقص. افتح الرابط اللي الكابتن بعته لك كامل.</div>');try{var _sy=document.getElementById('sync');if(_sy){_sy.textContent='مفيش رابط — افتح لينك الكابتن';_sy.className='status'}window.__cshStarted=1}catch(_e){} }
 else if(!CFG||!CFG.apiKey){msg('<div class="empty">الصفحة لسه غير مُعدّة (ملف firebase-config.js ناقص). كلّم الكابتن.</div>')}
 else start();
 
