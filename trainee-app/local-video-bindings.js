@@ -257,5 +257,27 @@ var items=[[20,"Smith Machine Flat Bench Press","assets/videos/chest/smith-bench
 [667, "Dumbbell Seated Hammer Curl", "assets/videos/biceps/seated-hammer-curl"],
 [137, "Spider Curl", "assets/videos/biceps/spider-bicep-curl"]];
 window.CSH_REAL_VIDEOS=window.CSH_REAL_VIDEOS||{};
-items.forEach(function(x){window.CSH_REAL_VIDEOS[x[0]]={name:x[1],url:base+x[2]+'.mp4',poster:base+x[2]+'.jpg',mine:true,local:true};});
+items.forEach(function(x){window.CSH_REAL_VIDEOS[x[0,
+[44, "Assisted Pull-Up Machine", "assets/videos/back/assisted-parallel-grip-pull-up"],
+[86, "Seated Back Extension Machine", "assets/videos/back/lever-back-extension"],
+[65, "Hammer Strength Iso-Lateral Row", "assets/videos/back/lever-high-row"],
+[61, "Chest-Supported Machine Row", "assets/videos/back/lever-low-row"],
+[46, "Wide-Grip Lat Pulldown", "assets/videos/back/lever-pulldown"],
+[56, "T-Bar Row", "assets/videos/back/lever-t-bar-row"],
+[142, "Hammer Curl", "assets/videos/biceps/band-hammer-curl"],
+[296, "Seated Calf Raise Machine", "assets/videos/calves/lever-seated-calf-raise"],
+[15, "Seated Machine Chest Press", "assets/videos/chest/lever-chest-press"],
+[5, "Incline Chest Press Machine", "assets/videos/chest/lever-incline-chest-press"],
+[17, "Pec Deck Fly", "assets/videos/chest/lever-pec-deck"],
+[220, "Mountain Climbers", "assets/videos/core/band-mountain-climber"],
+[253, "Lying Leg Curl", "assets/videos/hamstrings/lever-lying-leg-curl"],
+[447, "Standing Leg Curl", "assets/videos/hamstrings/band-standing-leg-curl"],
+[228, "Leg Press", "assets/videos/quads/sled-leg-press"],
+[229, "Hack Squat Machine", "assets/videos/quads/sled-full-hack-squat"],
+[233, "Leg Extension", "assets/videos/quads/lever-leg-extension"],
+[37, "Dip Machine", "assets/videos/triceps/lever-dip"],
+[38, "Assisted Dip Machine", "assets/videos/triceps/assisted-dip"],
+[149, "Overhead Dumbbell Triceps Extension", "assets/videos/triceps/dumbbell-seated-tricep-extension"],
+[154, "Skull Crusher", "assets/videos/triceps/dumbbell-bench-lying-tricep-extension"],
+[170, "Dumbbell Triceps Kickback", "assets/videos/triceps/dumbbell-tricep-kickback"]]]={name:x[1],url:base+x[2]+'.mp4',poster:base+x[2]+'.jpg',mine:true,local:true};});
 })();
