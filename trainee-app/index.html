@@ -1055,9 +1055,10 @@ function exFb(it){const f=(fbOf().ex||{})['e'+it.id];return f&&f.t?`<div class="
 function setRow(i,w,r,sv){return `<div class="srow"><span class="sn">${i+1}</span>${sv?`<button type="button" class="st" data-a="wm" aria-label="نقص 2.5 كجم">−</button>`:''}<input name="w" type="number" inputmode="decimal" min="0" max="1500" step="0.5" placeholder="كجم" value="${esc(w)}" aria-label="وزن الجولة ${i+1}">${sv?`<button type="button" class="st" data-a="wp" aria-label="زوّد 2.5 كجم">+</button>`:''}<span class="x">×</span><input name="r" type="number" inputmode="numeric" min="1" max="1000" placeholder="تكرار" value="${esc(r)}" aria-label="تكرارات الجولة ${i+1}">${sv?`<button type="button" class="sv" data-a="one" aria-label="حفظ الجولة ${i+1}">✓</button>`:''}</div>`}
 function setsForm(it){
  const id=String(it.id),d=DRAFT[id]||{},sm=savedSets(id),n=d.w?d.w.length:Math.max(1,Math.min(20,parseInt(it.sets)||3),...Object.keys(sm).map(Number));
+  const _dn=Object.keys(sm).length,_pl=plannedOf(id),_auto=!d.open&&_dn>0&&_dn<_pl;
  let rows='';for(let i=0;i<n;i++){const s=sm[i+1]||{};rows+=setRow(i,d.w?d.w[i]:(s.weight??''),d.r?d.r[i]:(s.reps??''),true)}
  const rirs=['','0','1','2','3','4','5+'];
- return `<details data-ex="${esc(id)}"${d.open?' open':''}><summary>＋ سجّل أدائك</summary>
+ return `<details data-ex="${esc(id)}"${(d.open||_auto)?' open':''}><summary>＋ سجّل أدائك</summary>
  <form data-ex="${esc(id)}" data-name="${esc(it.en||it.ar)}"><div class="sets">${rows}</div>
  <div class="sbtns"><button type="button" class="mini lastbtn" data-a="last">↺ زي المرة اللي فاتت</button><button type="button" class="mini" data-a="add">＋ جولة</button><button type="button" class="mini" data-a="del">− جولة</button></div>
  <details class="more"${(d.rir||d.notes)?' open':''}><summary>⚙️ خيارات إضافية</summary>
