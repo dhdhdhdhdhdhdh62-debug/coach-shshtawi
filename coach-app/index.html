@@ -3669,4 +3669,41 @@ html body #builderChoices .builder-choice{grid-template-columns:minmax(0,1fr)!im
 html body #builderChoices .builder-choice>img{width:100%!important;height:104px;object-fit:cover}
 html body #builderChoices .builder-choice>.btn{position:static!important}
 </style>
-<script src="csh-back.js?v=1"></script><script defer src="../trainee-app/exercise-details.js?v=1"></script></body></html>
+<script src="csh-back.js?v=1"></script><script defer src="../trainee-app/exercise-details.js?v=1"></script><script id="csh-bk-banner-v1">
+(function(){
+  var KEY='cshx_bk_pass';
+  function trainee(){return location.pathname.toLowerCase().indexOf('trainee')!==-1}
+  function hasPass(){try{return !!localStorage.getItem(KEY)}catch(e){return true}}
+  function expand(){
+    var n=0,t=setInterval(function(){
+      var cards=document.querySelectorAll('#onlineSheet .ol-c'),f=null;
+      for(var i=0;i<cards.length;i++){var b=cards[i].querySelector('b');if(b&&b.textContent.indexOf('\u0646\u0633\u062e\u0629 \u0627\u062d\u062a\u064a\u0627\u0637\u064a\u0629')>-1){f=cards[i];break}}
+      if(f){f.classList.add('hm-open');clearInterval(t)}
+      else if(++n>25){clearInterval(t)}
+    },150);
+  }
+  function go(){
+    var fab=document.getElementById('onlineFab');
+    if(fab){fab.click()}
+    expand();
+  }
+  function build(){
+    if(trainee()||hasPass()||document.getElementById('cshBkBanner'))return;
+    var hero=document.getElementById('homeHero');
+    if(!hero||!hero.parentNode)return;
+    var el=document.createElement('article');
+    el.id='cshBkBanner';
+    el.className='home-panel';
+    el.style.cssText='margin:12px 0;border:1px solid #d4a44366';
+    el.innerHTML='<div class="home-panel-head"><div><h3>\u2601\ufe0f \u0646\u0633\u062e\u0629 \u0627\u062d\u062a\u064a\u0627\u0637\u064a\u0629 \u0645\u0634 \u0645\u0641\u0639\u0651\u0644\u0629</h3><p>\u0628\u064a\u0627\u0646\u0627\u062a\u0643 \u0645\u062d\u0641\u0648\u0638\u0629 \u0639\u0644\u0649 \u0627\u0644\u062c\u0647\u0627\u0632 \u0628\u0633. \u0644\u0648 \u062d\u0635\u0644 \u062d\u0627\u062c\u0629 \u0644\u0644\u062c\u0647\u0627\u0632 \u0647\u062a\u0636\u064a\u0639. \u0641\u0639\u0651\u0644 \u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u0644\u0633\u062d\u0627\u0628\u064a\u0629 \u0641\u064a \u062f\u0642\u064a\u0642\u0629.</p></div></div><div style="padding:0 14px 14px"><button type="button" id="cshBkGo" style="border:1px solid #d4a44399;background:#d4a443;color:#191308;border-radius:11px;padding:9px 14px;font:700 13px Cairo,system-ui;cursor:pointer">\u062a\u0641\u0639\u064a\u0644 \u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u0644\u0633\u062d\u0627\u0628\u064a\u0629</button></div>';
+    hero.parentNode.insertBefore(el,hero.nextSibling);
+    var b=document.getElementById('cshBkGo');
+    if(b)b.addEventListener('click',go);
+  }
+  function drop(){var el=document.getElementById('cshBkBanner');if(el&&hasPass())el.remove()}
+  if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',build)}else{build()}
+  window.addEventListener('cshx-backup',function(){var el=document.getElementById('cshBkBanner');if(el)el.remove()});
+  setInterval(drop,4000);
+})();
+</script>
+</body></html>
