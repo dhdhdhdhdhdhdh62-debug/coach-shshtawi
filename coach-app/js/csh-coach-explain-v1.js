@@ -99,8 +99,28 @@ function style(){
     '.ccx-row{margin:6px 0;line-height:1.7}';
   document.head.appendChild(s);
 }
+function fillPosters(){
+  var nodes=document.querySelectorAll('[data-ccx-pid]');
+  for(var i=0;i<nodes.length;i++){
+    var el=nodes[i];
+    if(el.querySelector('img'))continue;
+    var id=el.getAttribute('data-ccx-pid');
+    var V=window.CSH_REAL_VIDEOS||{},v=V[id]||{};
+    var poster=v.poster||(v.url?String(v.url).replace(/\.mp4(\?.*)?$/,'.jpg'):'');
+    if(!poster)continue;
+    el.textContent='';
+    var im=document.createElement('img');
+    im.loading='lazy';im.alt='';im.src=poster;
+    im.style.cssText='width:100%;height:100%;object-fit:cover';
+    im.onerror=function(){this.remove();};
+    el.appendChild(im);
+  }
+}
 function boot(){
   style();
+  fillPosters();
+  setTimeout(fillPosters,1200);
+  setTimeout(fillPosters,3000);
   if(!hook()){
     var n=0,iv=setInterval(function(){if(hook()||++n>60)clearInterval(iv);},250);
   }
