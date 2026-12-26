@@ -1056,8 +1056,7 @@ function setRow(i,w,r,sv){return `<div class="srow"><span class="sn">${i+1}</spa
 function setsForm(it){
  const id=String(it.id),d=DRAFT[id]||{},sm=savedSets(id),n=d.w?d.w.length:Math.max(1,Math.min(20,parseInt(it.sets)||3),...Object.keys(sm).map(Number));
   const _dn=Object.keys(sm).length,_pl=plannedOf(id),_auto=!d.open&&_dn>0&&_dn<_pl;
- const _l=lastLogOf(id),_ps=_l?(Array.isArray(_l.perSet)&&_l.perSet.length?_l.perSet:Array.from({length:Math.max(1,Number(_l.sets)||1)},()=>({weight:_l.weight,reps:_l.reps}))):[];
-  let rows='';for(let i=0;i<n;i++){const s=sm[i+1]||{},_lp=_ps[Math.min(i,_ps.length-1)]||{};rows+=setRow(i,d.w?d.w[i]:(s.weight??(_lp.weight??'')),d.r?d.r[i]:(s.reps??''),true)}
+ let rows='';for(let i=0;i<n;i++){const s=sm[i+1]||{};rows+=setRow(i,d.w?d.w[i]:(s.weight??''),d.r?d.r[i]:(s.reps??''),true)}
  const rirs=['','0','1','2','3','4','5+'];
  return `<details data-ex="${esc(id)}"${(d.open||_auto)?' open':''}><summary>＋ سجّل أدائك</summary>
  <form data-ex="${esc(id)}" data-name="${esc(it.en||it.ar)}"><div class="sets">${rows}</div>
@@ -1308,6 +1307,7 @@ function saveWorkout(f,only){
  const nowDone=exDone(exId),dayDone=!wasDone&&nowDone&&allDayDone(exId);
  fx(isPR?'pr':(dayDone?'':((!wasDone&&nowDone)?'iron':'set')));
  if(dayDone)setTimeout(askRating,1400);
+  if(nowDone&&!wasDone){try{const _all=[...document.querySelectorAll('details[data-ex]')],_cur=f.closest('details[data-ex]'),_nx=_cur?_all[_all.indexOf(_cur)+1]:null;if(_nx){_nx.open=true;setTimeout(()=>{try{_nx.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},800)}}}catch(_){}
  let gnote='';
  if(changed.length&&autoRest()){const its=((T&&T.program&&T.program.items)||[]),it=its.find(a=>String(a.id)===String(exId)&&(Number(a.day)||0)===day)||its.find(a=>String(a.id)===String(exId));
   if(it){const gi=grpInfo(it);
