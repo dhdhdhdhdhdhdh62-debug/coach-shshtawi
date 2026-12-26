@@ -1961,7 +1961,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
   if(!navigator.onLine)offline();
 })();
 </script>
-<script src="exercises.js?v=3"></script><script defer src="../trainee-app/exercise-explain.js?v=1"></script>
+<script src="exercises.js?v=3"></script><script defer src="../trainee-app/exercise-explain.js?v=10"></script>
 <script src="./real-exercise-videos.js?v=34"></script>
 <script defer src="../trainee-app/local-video-bindings.js?v=3"></script>
 <script src="./exercise-stills.js?v=999"></script>
@@ -3643,9 +3643,11 @@ html:root body #cshTopActions>#cshToolsBtn{order:99;width:auto!important;min-wid
     const lv=el('details');levels[name]=lv;lv.appendChild(el('summary',name+' — '+how,'padding:12px;margin:8px 0;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--gold);font-weight:bold'));
     days.forEach((ids,i)=>{lv.appendChild(el('h4','اليوم '+(i+1)));ids.forEach(id=>{const e=by.get(id);if(!e)return;
       const d=el('details','','padding:8px 4px;border-bottom:1px solid var(--line);color:var(--txt)'),sm=el('summary','','display:flex;align-items:center;gap:10px');
-      const pic=el('span','','flex:none;width:96px;height:64px;overflow:hidden;border-radius:10px;display:block');
-      pic.innerHTML=(window.CSH_STILL&&CSH_STILL.html(e.id,{alt:e.eg}))||'';if(!pic.firstChild){const im=el('img');im.loading='lazy';im.src=muscleMap(e);im.alt='';pic.appendChild(im)}
-      if(pic.firstElementChild)pic.firstElementChild.style.cssText='width:100%;height:100%;object-fit:cover';
+      const pic=el('span','','flex:none;width:96px;height:64px;overflow:hidden;border-radius:10px;display:block;background:#2b2b2b');
+      const _pv=(window.CSH_REAL_VIDEOS||{})[String(e.id)]||{};
+      const _poster=_pv.poster||(_pv.url?String(_pv.url).replace(/\.mp4(\?.*)?$/,'.jpg'):'');
+      if(_poster){const im=el('img');im.loading='lazy';im.alt=e.eg||'';im.src=_poster;im.onerror=function(){this.remove()};pic.appendChild(im);im.style.cssText='width:100%;height:100%;object-fit:cover'}
+      else{pic.style.cssText+='display:flex;align-items:center;justify-content:center;color:#8a8a8a;font-size:11px;text-align:center';pic.textContent='مفيش فيديو'}
       sm.append(pic,el('span',e.eg+' — '+e.en));d.appendChild(sm);
       d.appendChild(el('p',e.setup));d.appendChild(el('p',e.execution));d.appendChild(el('p','تجنب: '+e.mistakes));lv.appendChild(d)})});
     box.appendChild(lv)});
@@ -3669,7 +3671,8 @@ html body #builderChoices .builder-choice{grid-template-columns:minmax(0,1fr)!im
 html body #builderChoices .builder-choice>img{width:100%!important;height:104px;object-fit:cover}
 html body #builderChoices .builder-choice>.btn{position:static!important}
 </style>
-<script src="csh-back.js?v=1"></script><script defer src="../trainee-app/exercise-details.js?v=1"></script><script id="csh-bk-banner-v1">
+<script src="csh-back.js?v=1"></script><script defer src="../trainee-app/exercise-details.js?v=1"></script>
+<script defer src="./js/csh-coach-explain-v1.js?v=1"></script><script id="csh-bk-banner-v1">
 (function(){
   var KEY='cshx_bk_pass';
   function trainee(){return location.pathname.toLowerCase().indexOf('trainee')!==-1}
