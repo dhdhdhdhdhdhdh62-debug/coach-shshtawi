@@ -65,9 +65,7 @@
       items.forEach(function(it){
         var ex=typeof EXERCISES!=='undefined'&&EXERCISES.find(function(e){return String(e.id)===String(it.id)});
         var name=String((ex&&ex.primary)||it.primary||'').split('/')[0].trim();if(!name||seen[name])return;seen[name]=1;
-        var idx=(window.EXMM||{})[it.id],src=(window.MM||{})[idx],f=el('figure');
-        if(src){var im=el('img');im.src=src;im.alt='';f.appendChild(im)}
-        f.appendChild(el('figcaption','',name));box.appendChild(f)});
+        box.appendChild(el('span','cm-chip',name))});
       if(box.children.length)host.insertBefore(box,host.firstChild);
     }
     if(!document.getElementById('cmFaq')){
@@ -76,7 +74,7 @@
       host.appendChild(q);
     }
   }
-  var s=el('style');s.textContent='.cm-box,.cm-fin{border:1px solid #c9953555;border-radius:14px;padding:12px;margin:10px 0}.cm-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:8px;text-align:center}.cm-grid span{padding:6px 0;border-radius:8px;background:#8882}.cm-grid span.on{background:#d7ad62;color:#17130c;font-weight:800}.cm-grid span.now{outline:2px solid #d7ad62}.cm-mus{display:flex;gap:8px;overflow-x:auto}.cm-mus figure{margin:0;flex:0 0 76px;text-align:center;font-size:12px}.cm-mus img{width:100%;border-radius:10px}#cmFaq details{margin-top:8px}';
+  var s=el('style');s.textContent='.cm-box,.cm-fin{border:1px solid #c9953555;border-radius:14px;padding:12px;margin:10px 0}.cm-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:8px;text-align:center}.cm-grid span{padding:6px 0;border-radius:8px;background:#8882}.cm-grid span.on{background:#d7ad62;color:#17130c;font-weight:800}.cm-grid span.now{outline:2px solid #d7ad62}.cm-mus{display:flex;flex-wrap:wrap;gap:6px}.cm-mus .cm-chip{font-size:12px;padding:4px 10px;border-radius:999px;background:#d7ad6222;color:var(--gold2);border:1px solid #c9953555;white-space:nowrap}#cmFaq details{margin-top:8px}';
   document.head.appendChild(s);
   setInterval(function(){if(document.hidden)return;try{finish();calendar();program()}catch(e){console.error(e)}},1200);
 })();
