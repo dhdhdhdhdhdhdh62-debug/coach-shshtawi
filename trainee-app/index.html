@@ -1056,7 +1056,8 @@ function setRow(i,w,r,sv){return `<div class="srow"><span class="sn">${i+1}</spa
 function setsForm(it){
  const id=String(it.id),d=DRAFT[id]||{},sm=savedSets(id),n=d.w?d.w.length:Math.max(1,Math.min(20,parseInt(it.sets)||3),...Object.keys(sm).map(Number));
   const _dn=Object.keys(sm).length,_pl=plannedOf(id),_auto=!d.open&&_dn>0&&_dn<_pl;
- let rows='';for(let i=0;i<n;i++){const s=sm[i+1]||{};rows+=setRow(i,d.w?d.w[i]:(s.weight??''),d.r?d.r[i]:(s.reps??''),true)}
+ const _l=lastLogOf(id),_ps=_l?(Array.isArray(_l.perSet)&&_l.perSet.length?_l.perSet:Array.from({length:Math.max(1,Number(_l.sets)||1)},()=>({weight:_l.weight,reps:_l.reps}))):[];
+  let rows='';for(let i=0;i<n;i++){const s=sm[i+1]||{},_lp=_ps[Math.min(i,_ps.length-1)]||{};rows+=setRow(i,d.w?d.w[i]:(s.weight??(_lp.weight??'')),d.r?d.r[i]:(s.reps??''),true)}
  const rirs=['','0','1','2','3','4','5+'];
  return `<details data-ex="${esc(id)}"${(d.open||_auto)?' open':''}><summary>＋ سجّل أدائك</summary>
  <form data-ex="${esc(id)}" data-name="${esc(it.en||it.ar)}"><div class="sets">${rows}</div>
