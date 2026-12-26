@@ -51,7 +51,7 @@ function bind(h){
  h.querySelectorAll('[data-nj]').forEach(function(b){b.onclick=function(){try{window.go('clients')}catch(e){}}});
 }
 var sub=null,tries=0,last=null;
-function ensure(){if(!$('page-home'))return;if(!$('cshNewJoins')){var h=mount();if(h&&last)render(last.list,last.msg)}if(!$('cshRefs')&&lastRef!==null)refRender(lastRef)}
+function ensure(){if(!$('page-home'))return;if(!$('cshNewJoins')){var h=mount();if(h&&last)render(last.list,last.msg)}if(!$('cshRefs')&&lastRef!==null)refRender(lastRef);if(!$('cshRenew')&&lastRen!==null)renRender(lastRen)}
 setInterval(ensure,1500);
 function subscribe(S){
  if(sub)return;
@@ -68,7 +68,7 @@ function subscribe(S){
 function boot(){
  var S=window.__cshS;
  if(S&&S.db&&S.api&&S.user){subscribe(S);return}
- if(tries===0){render(null,'بنجهّز طلبات المتدربين… لو مظهرتش، سجّل دخول الكابتن من القايمة.');if(lastRef===null)refRender([])}
+ if(tries===0){render(null,'بنجهّز طلبات المتدربين… لو مظهرتش، سجّل دخول الكابتن من القايمة.');if(lastRef===null)refRender([]);if(lastRen===null)renRender(renRows())}
  if(++tries<50){setTimeout(boot,800);return}
  render(null,'سجّل دخول الكابتن من القايمة عشان تظهر طلبات المتدربين هنا.');
 }
@@ -111,6 +111,44 @@ function loadRefs(S){
    refRender(rows);
   },function(e){refLoaded=false;console.warn('referrals',e&&e.code)});
  }catch(e){console.warn('referrals',e)}
+}
+/* ===== التجديدات ===== */
+var lastRen=null;
+function renBlock(){
+ var h=$('cshRenew');if(h)return h;
+ var sec=$('page-home');if(!sec)return null;
+ h=document.createElement('div');h.id='cshRenew';h.className='home-panel';
+ h.style.cssText='margin:0 0 14px;padding:14px';
+ var a=$('cshRefs')||$('cshNewJoins');
+ if(a&&a.parentNode===sec&&a.nextSibling)sec.insertBefore(h,a.nextSibling);else sec.insertBefore(h,sec.firstChild);
+ return h;
+}
+function renRows(){
+ var list=[];try{list=JSON.parse(localStorage.getItem('csh_clients_v1')||'[]')||[]}catch(e){list=[]}
+ var out=[],now=new Date();now.setHours(0,0,0,0);
+ list.forEach(function(c){
+  var e=String(c&&c.membershipEnd||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(e))return;
+  if(String(c.membershipStatus||'')==='منتهي')return;
+  var d=new Date(e+'T00:00:00');if(isNaN(d.getTime()))return;
+  var days=Math.round((d.getTime()-now.getTime())/86400000);
+  if(days>7)return;
+  out.push({name:c.name||'متدرب',days:days,end:e,phone:c.phone||c.contact||c.whats||c.mobile||''});
+ });
+ out.sort(function(a,b){return a.days-b.days});
+ return out;
+}
+function renRender(rows){
+ lastRen=rows||[];
+ var h=renBlock();if(!h)return;
+ var html='<details'+(lastRen.length?' open':'')+'><summary style="cursor:pointer;font-weight:800;font-size:15px">⏳ التجديد بعد ٧ أيام'+(lastRen.length?' <span style="display:inline-block;min-width:20px;padding:0 7px;border-radius:99px;background:#e2b04e;color:#1a1405;font-weight:800;font-size:13px;text-align:center">'+AR(lastRen.length)+'</span>':'')+'</summary>';
+ if(!lastRen.length){h.innerHTML=html+'<div class="muted" style="margin-top:8px">مفيش اشتراكات هتخلص خلال ٧ أيام. البيانات من ملفات المتدربين المحفوظة على الجهاز ده.</div></details>';return}
+ html+='<div class="muted" style="margin:6px 0 8px;font-size:13px">من ملفات المتدربين على الجهاز ده — ابعت التذكير بضغطة.</div>';
+ lastRen.forEach(function(r){
+  var when=r.days<0?('متأخر '+AR(-r.days)+' يوم'):(r.days===0?'بينتهي النهارده':('باقي '+AR(r.days)+' يوم'));
+  html+='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid rgba(226,176,78,.22)"><div><b>'+E(r.name)+'</b><small style="display:block;opacity:.75">'+E(when)+' • '+E(r.end)+'</small></div>'
+   +(r.phone?'<a class="btn primary" target="_blank" rel="noopener" href="'+E(waLink(r.phone,'أهلًا '+String(r.name).split(' ')[0]+' 👋 باقي أسبوع على اشتراكك، نجدده؟'))+'">تذكير واتساب</a>':'<small style="opacity:.6">مفيش رقم في الملف</small>')+'</div>';
+ });
+ h.innerHTML=html+'</details>';
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
