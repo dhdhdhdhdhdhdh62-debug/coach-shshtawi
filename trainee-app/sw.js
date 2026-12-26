@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-v167-explain10';
+const CACHE_NAME = 'csh-trainee-v168-explain11';
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
 const FONT_CACHE = 'csh-trainee-fonts-v1';
@@ -196,7 +196,7 @@ const APP_SHELL = [
   './my-foods.js?v=1',
   './extras.js?v=1',
   './diet-plans.js',
-  './exercise-explain.js?v=7',
+  './exercise-explain.js?v=9',
   './firebase-config.js',
   './trainee.webmanifest',
   './push.js',
