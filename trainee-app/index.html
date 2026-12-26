@@ -2079,8 +2079,8 @@ function renderFood(){
  const el=$('food');if(!el)return;const N=nutView();
  const open=[...el.querySelectorAll('details[open]')].map(d=>d.dataset.d);
  if(!N||!Array.isArray(N.meals)||!N.meals.length){el.innerHTML=(typeof CSH_PLANS!=='undefined'?planPicker():'<div class="empty">الكابتن لسه ماحطش لك نظام غذائي.<br>أول ما يبعته هيظهر هنا.</div>')+pickCard()+xCard();window.CSH_X&&window.CSH_X.paint(el,N);habRender();return}
- const tk=foodTicks(),n=N.meals.length;let done=0,ek=0;
- N.meals.forEach((m,i)=>{if(tk[i]){done++;ek+=Number(m.total&&m.total.k)||0}});
+ const tk=foodTicks(),itk=itemTicks(),n=N.meals.length;let done=0,ek=0;const full={};
+ N.meals.forEach((m,i)=>{const st=mealState(i,m,tk,itk);if(st.all){full[i]=1;done++;ek+=Number(m.total&&m.total.k)||0}else ek+=st.kcal});
  const tg=N.target;ek+=Math.round(xTotals().kcal);let h=selfBar(N)+dtCard()+dayVarCard();
  if(tg&&tg.kcal)h+=`<section class="ex"><h3>هدفي اليومي</h3><div class="nk"><b>${fN(tg.kcal)}</b><span>سعر</span></div><div class="nm3"><div><b>${fN(tg.protein)}</b><small>بروتين (جم)</small></div><div><b>${fN(tg.carbs)}</b><small>كارب (جم)</small></div><div><b>${fN(tg.fat)}</b><small>دهون (جم)</small></div></div></section>`;
  h+=`<section class="ex"><h3>النهارده</h3><div class="hl"><b>أكلت ${done} من ${n} وجبات</b><span class="hmut">${fN(ek)} سعر${tg&&tg.kcal?' من '+fN(tg.kcal):''}</span></div><div class="nbar"><i style="width:${Math.round(done/n*100)}%"></i></div>${macroBars(N,full,true)}</section>`;
