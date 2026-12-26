@@ -1,5 +1,5 @@
 {
-  "id": "./index.html",
+  "id": "./coach-app/",
   "name": "Coach Shshtawy | لوحة الكابتن",
   "short_name": "الكابتن",
   "lang": "ar",
@@ -8,8 +8,8 @@
   "orientation": "portrait",
   "background_color": "#070d18",
   "theme_color": "#070d18",
-  "start_url": "./index.html",
-  "scope": "./index.html",
+  "start_url": "./coach-app/",
+  "scope": "./coach-app/",
   "icons": [
     {
       "src": "icon-192.png",
