@@ -127,7 +127,7 @@ function pickState(box){
   try{if(g){const r=new URL(g,location.href);if(r.origin===location.origin)local=r.href}}catch(e){}
   const st=[];
   /* Only locally hosted project MP4 assets are eligible for chest exercises. */
-  if(src&&src.startsWith('assets/videos/')&&(navigator.onLine||have.has(src)))st.push(['video',src]);
+  if(src&&src.toLowerCase().indexOf('.mp4')>=0&&(()=>{try{return new URL(src,location.href).origin===location.origin}catch(e){return false}})()&&(navigator.onLine||have.has(new URL(src,location.href).href)||have.has(src)))st.push(['video',src]);
   if(!NO_STILL.has(Number(id))){
     if(ANIM.has(Number(id)))st.push(['anim','assets/anim/'+id+'.webp']);
     if(local)st.push(['local',local]);
