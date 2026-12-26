@@ -288,7 +288,7 @@ if(PREVIEW){
     const d=Number(Q.get('d'))||4,lv=Q.get('l')==='i'?'i':'b';
     $('formBox').hidden=true;$('doneBox').hidden=false;
     $('doneBox').querySelector('h1').textContent='👀 معاينة البرنامج';
-    [...$('doneBox').querySelectorAll('.link,#open,#copy,hr')].forEach(e=>e.remove());
+    [...$('doneBox').querySelectorAll('.link,#open,#copy,hr,p')].forEach(e=>e.remove());
     const p=document.createElement('p');p.className='pre';p.textContent='دي معاينة بس — مفيش بيانات اتسجلت ولا حساب اتفتح.';
     $('doneBox').insertBefore(p,$('progBox'));
     if(m)$('progBox').innerHTML=progHtml(m.generate(d,lv),m.NAMES);
