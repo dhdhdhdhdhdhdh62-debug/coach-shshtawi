@@ -3121,9 +3121,10 @@ setTimeout(()=>{if(!touched)scrollTo(0,s.y);ready=true},600)},250)})();
 (function(){
  var WA='201066382935';
  function waBtn(){return '<a class="btn" style="display:block;text-align:center;margin:14px auto 0;padding:12px 18px;border-radius:12px;background:#25D366;color:#fff;font-weight:800;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent('كابتن، رابط التطبيق مش شغال معايا')+'">كلّم الكابتن على واتساب</a>'}
- var t=setInterval(function(){var c=window.__CSH;if(c&&c.T){var g=document.getElementById('goFab');if(g)g.hidden=false;clearInterval(t)}},700);
+ var t=setInterval(function(){var c=window.__CSH;if(c&&c.T){var g=document.getElementById('goFab');if(g){g.hidden=false;g.style.removeProperty('display')}clearInterval(t)}},700);
  setTimeout(function(){
   var c=window.__CSH;if(c&&c.T)return;
+  var g=document.getElementById('goFab');if(g)g.style.setProperty('display','none','important');
   var s=document.getElementById('sync');
   if(s&&/جاري الاتصال/.test(s.textContent)){s.textContent='الرابط مش صح أو اتغير';s.className='status pend'}
   var m=document.getElementById('msg');
