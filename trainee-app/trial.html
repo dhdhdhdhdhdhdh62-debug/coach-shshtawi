@@ -31,6 +31,12 @@ textarea{min-height:70px;resize:vertical}
 .macros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;text-align:center;font-size:13.5px}
 .macros div{background:#fff;border-radius:10px;padding:8px 4px}.macros strong{display:block;font-size:17px}
 hr{border:0;border-top:1px dashed #d9bf9c;margin:20px 0}
+.day{border-top:1px dashed #d9bf9c;padding-top:12px;margin-top:12px}
+.day:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.day h3{margin:0 0 6px;font-size:17px;color:#7D420E}
+.day ul{margin:0;padding:0 18px;font-size:15px}
+.day li{margin:2px 0}
+.pre{background:#fff1d6;border:1px dashed #d4b48a;border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
 .link{direction:ltr;text-align:left;font-size:12.5px;word-break:break-all;background:#fff;border-radius:10px;padding:10px;margin-top:8px;border:1px dashed #d9bf9c}
 [hidden]{display:none!important}
 /* نفس ألوان المدرب والمتدرب */
@@ -58,9 +64,11 @@ body{background:radial-gradient(ellipse at 88% -10%,#fff3df 0,transparent 43%),l
     <select id="lvl" style="width:100%;padding:12px;border-radius:12px;font:inherit"><option value="b">مبتدئ</option><option value="i">متوسط</option></select>
     <label for="ndays">هتتمرن كام يوم في الأسبوع؟</label>
     <select id="ndays" style="width:100%;padding:12px;border-radius:12px;font:inherit"><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select>
-    <p class="sub">هتختار تمارينك بنفسك، ولو حبيت فيه تمارين جاهزة للجميع. لو عندك إصابة أو مرض اسأل دكتور الأول. ولو عايز نظام على هدفك اشترك مع الكابتن.</p>
-    <label for="contact">إيميلك أو رقم الواتساب</label>
-    <input id="contact" inputmode="email" autocomplete="email" maxlength="80" dir="ltr" placeholder="name@mail.com أو 01012345678">
+    <p class="sub" id="planHint"></p>
+    <p class="sub">البرنامج بيتبني على أيامك ومستواك من مكتبة الكابتن، وتقدر تبدّل أي تمرين بعد كده. لو عندك إصابة أو مرض اسأل دكتور الأول. ولو عايز نظام على هدفك اشترك مع الكابتن.</p>
+    <label for="contact">رقم واتسابك</label>
+    <input id="contact" inputmode="tel" autocomplete="tel" maxlength="20" dir="ltr" placeholder="01xxxxxxxxx">
+    <p class="sub">رقمك بيوصل للكابتن في طلبات الانضمام — عشان يتابعك، ومش بيتبعت لحد تاني.</p>
     <button id="go" type="button">ابدأ التجربة</button>
     <div class="msg" id="msg" role="status"></div>
   </section>
@@ -71,6 +79,7 @@ body{background:radial-gradient(ellipse at 88% -10%,#fff3df 0,transparent 43%),l
     <div class="link" id="myLink"></div>
     <button id="open" type="button">افتح تطبيقي</button>
     <button id="copy" type="button" class="ghost">انسخ الرابط</button>
+    <div id="progBox"></div>
     <hr>
     <div id="profBox"></div>
   </section>
@@ -84,7 +93,7 @@ const REF=new URLSearchParams(location.search).get('ref')||'';
 {const b=document.createElement('button');b.type='button';b.className='ghost';b.textContent='English';
 b.onclick=()=>{document.documentElement.dir='ltr';document.documentElement.lang='en';const box=$('formBox'),set=(sel,a)=>box.querySelectorAll(sel).forEach((e,i)=>{if(a[i])e.textContent=a[i]});
 set('h1',['🏋️ Try the app for free']);set('.sub',['Sign up and start right away. No card, no commitment.','','Pick your own exercises, or use the ready-made plan. If you have an injury or condition, ask a doctor first. For a plan built for your goal, subscribe with the coach.']);set('li',['Log exercises, reps and weights (works offline)','Exercise library with photos and videos','Rest timer']);
-set('label',['Your name','How did you hear about us? (optional)','Your level','Training days per week','Email or WhatsApp number']);set('#from option',['Choose','Instagram','TikTok','Facebook','WhatsApp','A friend','The gym']);set('#lvl option',['Beginner','Intermediate']);
+set('label',['Your name','How did you hear about us? (optional)','Your level','Training days per week','Your WhatsApp number']);set('#from option',['Choose','Instagram','TikTok','Facebook','WhatsApp','A friend','The gym']);set('#lvl option',['Beginner','Intermediate']);
 $('name').placeholder='e.g. Ahmed Mohamed';$('go').textContent='Start free trial';b.remove()};
 const box=$('formBox');box.prepend(b);
 box.querySelectorAll('option').forEach(o=>{if(o.getAttribute('value')===null)o.value=o.textContent})}
@@ -92,6 +101,35 @@ const say=(t,k)=>{const m=$('msg');m.textContent=t||'';m.className='msg '+(k||'b
 const AR='٠١٢٣٤٥٦٧٨٩';
 const digits=s=>String(s||'').replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[^\d+]/g,'');
 const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const Q=new URLSearchParams(location.search);
+const PREVIEW=Q.has('preview');
+/* مولّد البرنامج: تمارين حقيقية من مكتبة الكابتن حسب الأيام والمستوى */
+const GENMOD=import('./trial-gen.js').catch(e=>{console.error('gen',e);return null});
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function progHtml(p,N){
+  if(!p||!p.items||!p.items.length)return '';
+  return '<h1 style="font-size:19px">📋 برنامجك جاهز</h1><p class="sub">'+esc(p.name)+' — تقدر تبدّل أي تمرين من جوه التطبيق.</p>'
+    +p.days.map((d,i)=>{const its=p.items.filter(x=>x.day===i);return '<div class="day"><h3>'+esc(d)+'</h3><ul>'+its.map(x=>'<li>'+esc(N&&N[x.id]?N[x.id]:('تمرين '+x.id))+' — '+x.sets+' × '+x.reps+'</li>').join('')+'</ul></div>'}).join('');
+}
+/* طلب الانضمام: اللي بيسجل تجربة لازم يظهر للكابتن في طلبات الانضمام زي صفحة البرنامج المجاني */
+const LEADKEY='csh_trial_lead_v1';
+function leadState(){try{return JSON.parse(localStorage.getItem(LEADKEY)||'{}')||{}}catch(e){return {}}}
+async function saveLead(name,phone,n,levelName){
+  try{
+    if(!db||!auth.currentUser)return;
+    const uid=auth.currentUser.uid,prev=leadState();
+    const createdAt=(prev.uid===uid&&Number(prev.createdAt))?Number(prev.createdAt):Date.now();
+    const payload={name:name,phone:phone,status:'new',createdAt:createdAt,goal:'برنامج مجاني — تجربة التطبيق',daysPerWeek:String(n),level:levelName,plan:'تجريبي',notes:'🎁 تجربة من صفحة التجربة — برنامج '+n+' أيام ('+levelName+').'};
+    const ref=Fs.doc(db,'joinRequests',uid);
+    try{await Fs.setDoc(ref,payload)}
+    catch(e){
+      if(String((e&&e.code)||'').indexOf('permission')<0)throw e;
+      await new Promise(r=>setTimeout(r,1500));
+      await Fs.setDoc(ref,payload);
+    }
+    try{localStorage.setItem(LEADKEY,JSON.stringify({uid:uid,createdAt:createdAt}))}catch(e){}
+  }catch(e){console.error('lead',e)}
+}
 
 /* لو الجهاز ده سجّل تجربة قبل كده، افتح التطبيق على طول */
 let REG='';
@@ -99,7 +137,7 @@ try{
   const old=localStorage.getItem('csh_trial_tid');
   if(/^[a-f0-9]{24}$/.test(old||'')){
     REG=old;
-    if(!/[?&]profile=1/.test(location.search))location.replace('./#'+old);
+    if(!PREVIEW&&!/[?&]profile=1/.test(location.search))location.replace('./#'+old);
   }
 }catch(e){}
 
@@ -202,11 +240,15 @@ if(REG&&/[?&]profile=1/.test(location.search)){
 }
 
 $('go').addEventListener('click',async()=>{
-  const btn=$('go'),name=$('name').value.trim(),c=normContact($('contact').value);
+  const btn=$('go'),name=$('name').value.trim(),raw=String($('contact').value||'').trim(),c=normContact(raw);
   if(name.length<2){say('اكتب اسمك');$('name').focus();return}
-  if(!c.ok){say('اكتب إيميل صحيح أو رقم واتساب صحيح');$('contact').focus();return}
+  if(EMAIL.test(raw)){say('اكتب رقم واتسابك — الكابتن بيتابع على واتساب.');$('contact').focus();return}
+  if(!c.ok||c.key.charAt(0)!=='p'){say('اكتب رقم واتساب صحيح');$('contact').focus();return}
   if(!navigator.onLine){say('بدء التجربة محتاج إنترنت (مرة واحدة بس). بعدها التطبيق بيشتغل أوفلاين.');return}
-  btn.disabled=true;say('جاري تجهيز حسابك…','ok');
+  const n=Number($('ndays').value)||3,lvlKey=$('lvl').value==='i'?'i':'b',lvlName=lvlKey==='i'?'متوسط':'مبتدئ';
+  btn.disabled=true;say('جاري تجهيز حسابك وبرنامجك…','ok');
+  let prog=null,NAMES=null;
+  try{const m=await GENMOD;if(m){prog=m.generate(n,lvlKey);NAMES=m.NAMES}}catch(e){console.error('gen',e)}
   try{
     await ready;
     if(!db)throw new Error('no-db');
@@ -217,13 +259,15 @@ $('go').addEventListener('click',async()=>{
     b.set(Fs.doc(db,'trainees',tid,'members',uid),{role:'trial',createdAt:now});
     b.set(Fs.doc(db,'trialContacts',h),{tid,uid,at:now});
     await b.commit();
-    /* صفحة فاضية بعدد أيامه؛ النظام الجاهز بزرار جوه التطبيق */
-    try{const n=Number($('ndays').value)||3,level=$('lvl').value==='i'?'متوسط':'مبتدئ';
-      await Promise.race([Fs.updateDoc(Fs.doc(db,'trainees',tid),{program:{name:'تمريني — '+level+' '+n+' أيام',days:Array.from({length:n},(_,i)=>'يوم '+(i+1)),items:[]},updatedAt:Date.now()}),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),8000))]);
-    }catch(e){console.error('trial days',e)}
+    /* البرنامج بيتولّد بالتمارين الحقيقية — ولو المولّد وقع، بيفضل برنامج فاضي بأيامه */
+    const p2=prog||{name:'تمريني — '+lvlName+' '+n+' أيام',days:Array.from({length:n},(_,i)=>'يوم '+(i+1)),items:[]};
+    try{await Promise.race([Fs.updateDoc(Fs.doc(db,'trainees',tid),{program:p2,updatedAt:Date.now()}),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),8000))])}
+    catch(e){console.error('trial program',e)}
+    saveLead(name,c.value,n,lvlName);
     try{localStorage.setItem('csh_trial_tid',tid);localStorage.setItem('csh_tid',tid);localStorage.setItem('csh_trainee_app_tid',tid);localStorage.setItem('csh_ok_'+tid,'1')}catch(e){}
     const link=new URL('./',location.href).href+'#'+tid;
     $('myLink').textContent=link;
+    $('progBox').innerHTML=progHtml(p2,NAMES);
     $('formBox').hidden=true;$('doneBox').hidden=false;
     $('open').onclick=()=>{location.href='./#'+tid};
     bindProf(tid,null);
@@ -236,6 +280,27 @@ $('go').addEventListener('click',async()=>{
     btn.disabled=false;
   }
 });
+
+/* معاينة البرنامج المتولّد من غير ما نسجل أي حاجة: trial.html?preview=1&d=4&l=i */
+if(PREVIEW){
+  (async()=>{
+    const m=await GENMOD;
+    const d=Number(Q.get('d'))||4,lv=Q.get('l')==='i'?'i':'b';
+    $('formBox').hidden=true;$('doneBox').hidden=false;
+    $('doneBox').querySelector('h1').textContent='👀 معاينة البرنامج';
+    [...$('doneBox').querySelectorAll('.link,#open,#copy,hr')].forEach(e=>e.remove());
+    const p=document.createElement('p');p.className='pre';p.textContent='دي معاينة بس — مفيش بيانات اتسجلت ولا حساب اتفتح.';
+    $('doneBox').insertBefore(p,$('progBox'));
+    if(m)$('progBox').innerHTML=progHtml(m.generate(d,lv),m.NAMES);
+  })();
+}
+
+/* تلميح عدد أيام البرنامج */
+function hint(){
+  const n=Number($('ndays').value)||3,lv=$('lvl').value==='i'?'متوسط':'مبتدئ';
+  $('planHint').textContent='هيطلعلك برنامج '+n+' أيام ('+lv+') — تمارين من المكتبة بفيديوهاتها، وتقدر تبدّل أي تمرين.';
+}
+['ndays','lvl'].forEach(id=>$(id).addEventListener('change',hint));hint();
 </script>
 </body>
 </html>
