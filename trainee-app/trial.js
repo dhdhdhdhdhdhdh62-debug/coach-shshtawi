@@ -65,7 +65,7 @@ function css(){
   +'#cshExMod .lst{margin-top:8px}'
   +'#cshExMod .row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 4px;border-bottom:1px solid #e8d6bb}'
   +'#cshExMod .row small{display:block;opacity:.7}#cshExMod .row button{border:0;border-radius:10px;padding:8px 12px;font-weight:800;font-size:14px;font-family:inherit;cursor:pointer;background:#FFA451;color:#1f1503}'
-  +'#cshExMod .row button.rm{background:#b3261e}#cshExMod .mine{margin:8px 0;padding:8px;border-radius:12px;background:#fff}'
+  +'#cshExMod .row button.rm{background:#b3261e}#cshExMod .row button.sw{background:#7d420e;color:#fff;margin-inline-end:6px}#cshExMod .swh{background:#fff1d6;border-radius:12px;padding:8px;border-bottom:0}#cshExMod .swh button{background:#e4cdb1;color:#3b2108}#cshExMod .mine{margin:8px 0;padding:8px;border-radius:12px;background:#fff}'
   +'#cshExMod .close{margin-top:10px;width:100%;padding:12px;border:0;border-radius:12px;background:#3b2108;color:#fff;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer}';
   document.head.appendChild(s);
 }
@@ -144,22 +144,36 @@ function openModal(){
   document.body.appendChild(m);
   const q=$('cshExQ'),L=$('cshExL'),mine=$('cshMine');
   const lib=exLib(),byId=new Map(lib.map(e=>[Number(e.id),e]));
+  let swapIx=-1;
   function drawMine(){
     const cur=(window.__CSH&&window.__CSH.day)||0,items=myProgram().items.map((it,ix)=>({...it,ix})).filter(it=>it.day===cur);
     mine.style.display=items.length?'':'none';
-    mine.innerHTML=items.map(it=>{const e=byId.get(it.id);return '<div class="row"><span>'+esc(e?exLabel(e):(it.en||('تمرين '+it.id)))+'</span><span><input type="number" min="1" max="10" aria-label="جولات" data-ix="'+it.ix+'" data-k="sets" value="'+esc(it.sets)+'"> × <input maxlength="7" aria-label="عدّات" data-ix="'+it.ix+'" data-k="reps" value="'+esc(it.reps)+'"></span><button type="button" class="rm" data-rm="'+it.ix+'">حذف</button></div>'}).join('');
+    mine.innerHTML=items.map(it=>{const e=byId.get(it.id);return '<div class="row"><span>'+esc(e?exLabel(e):(it.en||('تمرين '+it.id)))+'</span><span><input type="number" min="1" max="10" aria-label="جولات" data-ix="'+it.ix+'" data-k="sets" value="'+esc(it.sets)+'"> × <input maxlength="7" aria-label="عدّات" data-ix="'+it.ix+'" data-k="reps" value="'+esc(it.reps)+'"></span><button type="button" class="sw" data-swap="'+it.ix+'">بدّل</button><button type="button" class="rm" data-rm="'+it.ix+'">حذف</button></div>'}).join('');
   }
   function drawList(){
-    const t=q.value.trim().toLowerCase(),have=new Set(myProgram().items.filter(i=>i.day===((window.__CSH&&window.__CSH.day)||0)).map(i=>i.id));
+    const t=q.value.trim().toLowerCase(),cur=(window.__CSH&&window.__CSH.day)||0,all=myProgram().items;
+    const target=swapIx>=0?all[swapIx]:null,te=target?byId.get(target.id):null;
+    const have=new Set(all.filter(i=>i.day===cur&&i!==target).map(i=>i.id));
     let r=lib.filter(e=>!have.has(Number(e.id)));
+    /* في وضع التبديل: تمارين نفس العضلة الأول، والبحث بيفتح المكتبة كلها */
+    if(target&&!t)r=r.filter(e=>te&&e.section===te.section);
     if(t)r=r.filter(e=>(String(e.eg||'')+' '+String(e.en||'')+' '+String(e.primary||'')).toLowerCase().indexOf(t)>-1);
     r=r.slice(0,60);
-    L.innerHTML=r.length?r.map(e=>'<div class="row"><span>'+esc(exLabel(e))+(muscle(e)?'<small>'+esc(muscle(e))+'</small>':'')+'</span><button type="button" data-add="'+e.id+'">+ أضف</button></div>').join(''):'<p style="opacity:.7;text-align:center">مفيش نتائج</p>';
-    if(t)L.innerHTML+='<div class="row"><span>مش لاقي تمرينك؟<small>'+esc(q.value.trim())+'</small></span><button type="button" data-custom="1">+ أضفه بإيدك</button></div>';
+    const head=target?'<div class="row swh"><span>بدّل «'+esc(te?exLabel(te):'')+'»<small>دي تمارين نفس العضلة — أو دوّر في المكتبة كلها</small></span><button type="button" data-swapx="1">إلغاء</button></div>':'';
+    L.innerHTML=head+(r.length?r.map(e=>'<div class="row"><span>'+esc(exLabel(e))+(muscle(e)?'<small>'+esc(muscle(e))+'</small>':'')+'</span><button type="button" '+(target?'data-swapadd="'+e.id+'"':'data-add="'+e.id+'"')+'>'+(target?'بدّل':'+ أضف')+'</button></div>').join(''):'<p style="opacity:.7;text-align:center">مفيش نتائج</p>');
+    if(t&&!target)L.innerHTML+='<div class="row"><span>مش لاقي تمرينك؟<small>'+esc(q.value.trim())+'</small></span><button type="button" data-custom="1">+ أضفه بإيدك</button></div>';
   }
   m.addEventListener('click',ev=>{
     const a=ev.target.closest('[data-add]'),r=ev.target.closest('[data-rm]');
-    if(ev.target.closest('[data-custom]')){
+    const sw=ev.target.closest('[data-swap]'),sx=ev.target.closest('[data-swapx]'),sa=ev.target.closest('[data-swapadd]');
+    if(sw){swapIx=Number(sw.dataset.swap);q.value='';drawList()}
+    else if(sx){swapIx=-1;drawList()}
+    else if(sa){
+      const p=myProgram(),it=p.items[swapIx];
+      if(it){it.id=Number(sa.dataset.swapadd);delete it.custom;delete it.en;save(p)}
+      swapIx=-1;q.value='';setTimeout(()=>{drawMine();drawList()},250);
+    }
+    else if(ev.target.closest('[data-custom]')){
       const name=q.value.trim().slice(0,50),p=myProgram();if(!name)return;
       if(p.items.length>=40){alert('وصلت لأقصى عدد تمارين (40)');return}
       p.items.push({id:Date.now(),en:name,custom:true,day:(window.__CSH&&window.__CSH.day)||0,sets:3,reps:'10',rest:'90 ث'});save(p);q.value='';setTimeout(()=>{drawMine();drawList()},250);
@@ -193,9 +207,10 @@ function ensureProgUi(st){
   const btn=$('cshAddEx');
   let rb=$('cshReady');
   if(st.readOnly){if(btn)btn.remove();if(rb)rb.remove();return}
-  if(!rb){rb=document.createElement('button');rb.type='button';rb.id='cshReady';rb.className='cshTrBtn';rb.style.cssText='display:block;width:calc(100% - 24px);margin:12px';rb.textContent='📋 تمارين جاهزة للجميع';rb.onclick=useReady;p.appendChild(rb)}
+  if(items.length){if(rb)rb.remove()}
+  else if(!rb){rb=document.createElement('button');rb.type='button';rb.id='cshReady';rb.className='cshTrBtn';rb.style.cssText='display:block;width:calc(100% - 24px);margin:12px';rb.textContent='📋 تمارين جاهزة للجميع';rb.onclick=useReady;p.appendChild(rb)}
   if(!btn){
-    const b=document.createElement('button');b.type='button';b.id='cshAddEx';b.textContent='＋ أضف تمرين من المكتبة';
+    const b=document.createElement('button');b.type='button';b.id='cshAddEx';b.textContent='＋ بدّل أو أضف تمرين';
     b.onclick=openModal;p.appendChild(b);
   }else if(btn.parentNode===p&&p.lastElementChild!==btn){p.appendChild(btn)}
 }
