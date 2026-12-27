@@ -895,40 +895,41 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
 <script src="../coach-app/js/showcase-v1.js?v=7"></script>
 <script src="../coach-app/js/csh-offer-cards-v1.js?v=20"></script>
 <script>(function(){
+  /* البرامج الجاهزة على صفحة العرض مش قسم لوحدها — showcase-v1.js بيشيل القسم ده عن قصد
+     (S.injectSplits) وبيحطها كاختيارات جوه باقة «نظام تمرين بس». اللي كان ناقص إن الاختيارات
+     دي كانت بتتبني من البرامج المدمجة مش من البرامج اللي الكابتن ناشرها. هنا بنجيب نسخة
+     العامل (KV) ونبني بيها الاختيارات، من غير أي قراءة من Firestore. */
   var W="https://csh-push.cshcoach.workers.dev/showcase";
-  function ensure(){
-    var h=document.getElementById("showList");
-    if(h)return h;
-    var sec=document.createElement("section");
-    sec.id="readyShow";
-    sec.style.cssText="max-width:680px;margin:26px auto;padding:0 18px";
-    sec.innerHTML='<h2 style="font-family:Changa,Tahoma,sans-serif;font-size:26px;margin:0 0 6px;color:#3b2108">برامج جاهزة من الكابتن</h2><p style="margin:0 0 10px;color:#5f4226;font-size:16px">برامج كاملة من مكتبة الكابتن — افتح أي برنامج وشوف أيامه وتمارينه.</p><div id="showList"></div>';
-    var anchor=document.querySelector("section.final")||document.querySelector("footer");
-    if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(sec,anchor);else document.body.appendChild(sec);
-    return document.getElementById("showList");
-  }
-  var host=ensure();                 /* القسم بيتعمل فورًا، مش مستني حاجة */
-  if(!host)return;
-  function paint(items){
-    try{CSH_SHOW.render(host,items);var r=document.getElementById("readyShow");if(r)r.style.display="";}
-    catch(e){
-      var r2=document.getElementById("readyShow");
-      if(r2){r2.style.display="";host.innerHTML='<div style="padding:12px 0;color:#7a5a3a">مقدرناش نعرض البرامج دلوقتي — افتح التطبيق أو جرّب تحديث الصفحة.</div>';}
-    }
-  }
-  var tries=0;
-  function boot(){
-    if(!window.CSH_SHOW){
-      if(++tries>40)return;          /* ~6 ثواني وبعدها نسيب رسالة بدل فراغ */
-      return setTimeout(boot,150);
-    }
+  function apply(items){
     try{
-      CSH_SHOW.remote=function(){
-        return fetch(W,{cache:"no-store"}).then(function(r){return r.ok?r.json():null})
-          .then(function(j){return Array.isArray(j)&&j.length?j:null}).catch(function(){return null});
-      };
-      CSH_SHOW.list().then(function(it){paint(it);}).catch(function(){try{paint(CSH_SHOW.base());}catch(e){}});
+      var ADD=window.ADD; if(!ADD||!ADD.length)return;
+      var tr=null; for(var i=0;i<ADD.length;i++){ if(ADD[i]&&ADD[i].id==='train'){tr=ADD[i];break} }
+      if(!tr||!Array.isArray(tr.splits))return;
+      if(!items||!items.length)return;               /* مفيش نسخة من العامل: نسيب المدمج زي ما هو */
+      var keep=null;
+      tr.splits.forEach(function(x){if(x&&/مش عارف/.test(String(x[0]||'')))keep=x});
+      var ORD={'مبتدئ':1,'متوسط':2,'متقدم':3};
+      var list=items.slice().sort(function(a,b){
+        var da=(a.days||[]).length, db=(b.days||[]).length;
+        if(da!==db)return da-db;
+        return (ORD[a.level]||9)-(ORD[b.level]||9);
+      });
+      var built=list.map(function(p){
+        var d=(p.days||[]).length;
+        return [p.name,(p.level||''),d+' أيام',p.desc||'',p.goal||''];
+      });
+      tr.__cshReady=1;
+      tr.splits.length=0;
+      built.forEach(function(x){tr.splits.push(x)});
+      if(keep)tr.splits.push(keep);
     }catch(e){}
   }
-  boot();
+  var tries=0;
+  function go(){
+    if(!window.CSH_SHOW){ if(++tries>40)return; return setTimeout(go,150); }
+    fetch(W,{cache:"no-store"}).then(function(r){return r.ok?r.json():null})
+      .then(function(j){ if(Array.isArray(j)&&j.length) setTimeout(function(){apply(j)},2600); })
+      .catch(function(){});
+  }
+  go();
 })();</script>
