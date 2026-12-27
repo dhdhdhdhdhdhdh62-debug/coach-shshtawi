@@ -2,7 +2,7 @@
    مفيش نقل عناصر: كل مربع بيضغط الزرار الأصلي، والأصلي مخفي في مكانه. */
 (function(){
 'use strict';
-window.CSH_NAV_VER='csh-nav-22';
+window.CSH_NAV_VER='csh-nav-23';
 var $=function(i){return document.getElementById(i)};
 var BAR='cshBar', SHEET='cshToolsSheet';
 function css(){
@@ -78,10 +78,8 @@ function origBtn(page){
   if(page==='followup'){var f=document.querySelector('nav.nav button[data-page="followup"]');if(f)return f}
   return document.querySelector('nav.nav button[data-page="'+page+'"]');
 }
-function setHash(p){try{history.replaceState(null,'','#p='+encodeURIComponent(p))}catch(e){}
-  try{localStorage.setItem('csh_last_page',p)}catch(e){}}
+
 function press(page){
-  setHash(page);
   if(page==='requests'){location.href='requests.html';return}
   var b=origBtn(page);
   if(b){try{b.click();return}catch(e){}}
@@ -169,29 +167,7 @@ function paint(){
   [].forEach.call(bar.children,function(b){b.classList.toggle('on',b.dataset.p===active)});
   var side=$('cshSide');if(side){[].forEach.call(side.querySelectorAll('button[data-p]'),function(b){b.classList.toggle('on',b.dataset.p===active)})}
 }
-function wantPage(){
-  var p=null;
-  try{var m=String(location.hash||'').match(/^#p=([^&]+)/);if(m)p=decodeURIComponent(m[1])}catch(e){}
-  if(!p){try{p=localStorage.getItem('csh_last_page')}catch(e){}}
-  return (p&&p!=='home')?p:null;
-}
-function restore(){
-  /* بيفضل يحاول لحد ما الصفحة المطلوبة تبقى هي الظاهرة، لأن التطبيق بيرسم الرئيسية بعد التحميل */
-  var p=wantPage();if(!p)return;
-  var tries=0;
-  (function attempt(){
-    tries++;
-    try{
-      var act=document.querySelector('nav.nav button.active');
-      var now=act&&act.dataset?act.dataset.page:null;
-      if(now===p)return;
-      if(tries>5)return;
-      press(p);paint();
-    }catch(e){}
-    setTimeout(attempt,700);
-  })();
-}
-function boot(){build();foldHeaderActions();setInterval(function(){build();foldHeaderActions();paint()},1500);setTimeout(restore,900)}
+function boot(){build();foldHeaderActions();setInterval(function(){build();foldHeaderActions();paint()},1500);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.CSHCoachNav={build:build,press:press,paint:paint};
 })();
