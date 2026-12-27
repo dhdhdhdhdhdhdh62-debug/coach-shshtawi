@@ -71,4 +71,12 @@ function boot(){
  setInterval(function(){var n=document.querySelector('nav.nav');if(n&&!n.querySelector('[data-door]'))buildNav();strip()},2500);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+
+/* المرحلة 3: تحميل تابين صفحة المتدرب */
+(function(){try{
+  if(document.getElementById('cshClientTabsJs'))return;
+  var cs=document.currentScript&&document.currentScript.src;
+  var u=cs?cs.replace(/[^\/]*$/,'')+'csh-client-tabs-v1.js?v=1':'js/csh-client-tabs-v1.js?v=1';
+  var s=document.createElement('script');s.id='cshClientTabsJs';s.src=u;document.head.appendChild(s);
+}catch(e){}})();
 })();
