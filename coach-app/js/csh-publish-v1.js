@@ -8,7 +8,7 @@ function progs(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');return Ar
 function write(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
 function nameOf(id){try{var e=(typeof EXERCISES!=='undefined'?EXERCISES:[]).find(function(x){return Number(x.id)===Number(id)});return e?(e.ar||e.name||String(id)):String(id)}catch(e){return String(id)}}
 function snapshot(rec){
- return {id:'mine-'+rec.id,name:rec.name||'برنامج',level:rec.level||'',goal:rec.goal||'',note:rec.notes||'',
+ return {id:'mine-'+rec.id,name:rec.name||'برنامج',level:rec.level||'',goal:rec.goal||'',note:rec.notes||'',desc:rec.desc||'',descBy:rec.descBy||'',
   from:'mine',at:new Date().toISOString(),
   days:(rec.days||[]).map(function(d,di){return {name:d.name||('يوم '+(di+1)),focus:d.focus||'',
    items:(rec.items||[]).filter(function(x){return Number(x.day)===di}).map(function(x){return {id:x.id,name:nameOf(x.id),sets:x.sets,reps:x.reps,rest:x.rest}})}})};
@@ -32,6 +32,8 @@ function mountBox(){
   +'<input type="checkbox" id="cshShowcase" style="width:20px;height:20px;accent-color:#7d420e">'
   +'<span>يظهر في صفحة العرض</span></label>'
   +'<div class="muted" style="font-size:12.5px;margin-top:6px">لو علّمت عليه، البرنامج يظهر في «برامج جاهزة من الكابتن» على صفحة العرض أول ما تحفظه. شيل العلامة ويرجع يختفي.</div>'
+  +'<div class="field" style="margin-top:8px"><label style="font-size:12.5px">وصف البرنامج لصفحة العرض (سطر واحد)</label>'
+  +'<textarea id="cshDesc" rows="2" placeholder="مثال: ثلاثة أيام جسم كامل ويوم راحة بينهم" style="width:100%;padding:8px;border-radius:10px"></textarea></div>'
   +'<div id="cshShowState" style="font-size:12.5px;margin-top:6px;opacity:.85"></div>';
  if(anchor&&anchor.closest('.field'))anchor.closest('.field').insertAdjacentElement('afterend',box);
  else if(anchor)anchor.insertAdjacentElement('afterend',box);
@@ -45,8 +47,9 @@ function wrapSave(){
   var r=sp.apply(this,arguments);
   try{
    var box=$('cshShowcase'),on=!!(box&&box.checked);
+   var dv=($('cshDesc')||{}).value;
    var all=progs(),rec=findRec();
-   if(rec){rec.showcase=on;write(all);
+   if(rec){rec.showcase=on;if(dv!=null&&String(dv).trim()){rec.desc=String(dv).trim();rec.descBy='coach'}write(all);
     var rid=rec.id;
     setTimeout(function(){try{var a2=progs(),r2=a2.find(function(x){return String(x.id)===String(rid)});if(r2&&r2.showcase!==on){r2.showcase=on;write(a2)}}catch(e){}},700);
     if(window.CSH_SHOW){
@@ -73,7 +76,7 @@ function wrapLoad(){
   setTimeout(function(){
    try{var box=$('cshShowcase');if(!box)return;var rec=findRec();
     var isPub=!!(rec&&window.CSH_SHOW&&window.CSH_SHOW.base().some(function(p){return String(p.id)==='mine-'+rec.id}));
-    box.checked=!!(rec&&rec.showcase)||isPub;setState(box.checked,true)}catch(e){}
+    box.checked=!!(rec&&rec.showcase)||isPub;var de=$('cshDesc');if(de&&rec)de.value=rec.desc||'';setState(box.checked,true)}catch(e){}
   },120);
   return r;
  };
