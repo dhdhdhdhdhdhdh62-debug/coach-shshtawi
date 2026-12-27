@@ -1392,7 +1392,7 @@ const fab=document.createElement('button');fab.id='onlineFab';fab.type='button';
  const look=()=>{if(document.visibilityState==='visible'&&navigator.onLine)navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage({type:'CHECK_UPDATES'}))};
  setTimeout(look,8000);setInterval(look,300000);
  document.addEventListener('visibilitychange',look);window.addEventListener('online',look);
- navigator.serviceWorker.register('sw.js?v=277',{updateViaCache:'none'}).then(reg=>{
+ navigator.serviceWorker.register('sw.js?v=281',{updateViaCache:'none'}).then(reg=>{
   if(reg.waiting&&navigator.serviceWorker.controller)activate(reg.waiting);
   reg.addEventListener('updatefound',()=>{const n=reg.installing;if(n)n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller)activate(n)})});
   const chk=()=>{reg.update().catch(()=>{})};
@@ -3821,7 +3821,7 @@ window.go=function(page){
   window.__cshCurPage=page;
   return g.apply(this,arguments);
 };})();</script>
-<script src="coach-nav-v1.js?v=11"></script>
+<script src="coach-nav-v2.js?v=1"></script>
 <script src="push-config.js?v=2"></script>
 <script src="push-web.js?v=3"></script>
 <script src="push-state-v1.js?v=1"></script>
