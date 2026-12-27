@@ -80,6 +80,8 @@
     box.appendChild(el('h3','',N?'محتاج انتباهك ('+N+')':'مفيش حاجة محتاجة انتباهك دلوقتي 👌'));
     var rows=list.map(function(x){return {w:x.why[0].w,x:x}});
     if(lt.n)rows.push({w:lt.max>=7?3.5:2.5,pk:lt});
+    /* الغياب: سطر واحد يوصل لكارته، عشان العنوان ما يبقاش فيه رقم من غير سبب */
+    if(abN>0)rows.push({w:2.2,ab:abN});
     rows.sort(function(a,b){return b.w-a.w});
     (all?rows:rows.slice(0,5)).forEach(function(r){
       var row=el('div','nm-row'+(r.w>=4?' nm-hot':'')),who=el('button','nm-who');who.type='button';
@@ -89,6 +91,13 @@
         who.onclick=function(){try{window.cshPackages.focus()}catch(e){}};
         var go=el('button','nm-ok','افتح');go.type='button';go.onclick=who.onclick;
         row.appendChild(who);row.appendChild(go);box.appendChild(row);return;
+      }
+      if(r.ab){
+        who.appendChild(el('b','',nAr(r.ab)+' متدرب غايب'));
+        who.appendChild(el('small','','بقالهم فترة ما تدربوش — شوف كارته «غايبين» تحت'));
+        who.onclick=function(){var a=document.getElementById('cshAbsent');if(a)a.scrollIntoView({behavior:'smooth',block:'start'})};
+        var gob=el('button','nm-ok','افتح');gob.type='button';gob.onclick=who.onclick;
+        row.appendChild(who);row.appendChild(gob);box.appendChild(row);return;
       }
       var x=r.x;
       who.appendChild(el('b','',x.c.name||'متدرب'));
