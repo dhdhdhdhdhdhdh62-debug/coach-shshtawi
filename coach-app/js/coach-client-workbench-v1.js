@@ -121,6 +121,7 @@
       + '#clientList .csh-p-paused{background:#eef0f3;color:#4a5261;border-color:#c8ced8}'
       + '#clientList .csh-p-nodate{background:#f3f0ea;color:#6b5c46;border-color:#d6cbb8}'
       + '#clientList .csh-la{font:600 12px Cairo,system-ui,sans-serif;color:#7a6a55}'
+      + '#clientList .csh-p-dup{background:#fff8e1;color:#7a5b00;border-color:#e3cf94}'
       + '#clientList .client-card>div:first-child{flex:1 1 auto;min-width:0}'
       /* على اللابتوب/الديسكتوب: كارت واحد في الصف، الكلام يمين، والأزرار في صف أفقي واحد */
       + '@media (min-width:761px){'
@@ -148,7 +149,9 @@
       textCol.appendChild(row);
     }
     var pill = statusPill(client, today);
+    var dup = client && client.dup ? '<span class="csh-pill csh-p-dup" title="نفس الاسم ونفس الرقم في ملفين">ممكن مكرر</span>' : '';
     row.innerHTML = '<span class="csh-pill csh-p-' + pill.k + '">' + pill.t + '</span>'
+      + dup
       + '<span class="csh-la">' + activityLabel(lastActivity(client.id)) + '</span>';
   }
   function ensureToolbar() {
