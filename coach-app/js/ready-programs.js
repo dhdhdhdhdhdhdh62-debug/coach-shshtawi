@@ -195,6 +195,19 @@ function openInBuilder(p){
     say('اتفتح «'+p.name+'» في المصمم — عدّل زي ما تحب وبعدين احفظه');
   }catch(e){console.error(e);say('حصلت مشكلة في فتح البرنامج — جرّب «حفظ مباشرة»')}
 }
+function openEmpty(p){
+  try{
+    if(typeof currentItems!=='undefined'){currentItems.length=0}
+    if(window.PB){PB.days=p.days.map(d=>({name:d.name,focus:d.focus}));PB.day=0}
+    const set=(id,v)=>{const e=$(id);if(e)e.value=v};
+    set('programName',p.name+' — فاضي');set('programNotes','');
+    set('programLevel',p.level);
+    if(window.PB&&PB.render)PB.render();
+    if(typeof renderBuilderChoices==='function')renderBuilderChoices();
+    const t=$('programItems');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});
+    say('اتفتح «'+p.name+'» فاضي — ضيف التمارين من المكتبة');
+  }catch(e){console.error(e);say('حصلت مشكلة — جرّب «فتح في المصمم»')}
+}
 function liveMap(){
   const t=$('programItems');if(!t||typeof currentItems==='undefined')return;
   let box=$('cshLiveMap');if(!box){box=document.createElement('div');box.id='cshLiveMap';box.className='panel';box.style.margin='12px 0';t.insertAdjacentElement('afterend',box)}
@@ -293,7 +306,7 @@ function mount(){
   const box=document.createElement('div');box.id='readyProgs';box.className='panel';box.style.cssText='margin-bottom:14px';
   box.innerHTML='<h3>📦 برامج جاهزة</h3><div class="muted" style="font-size:12.5px;margin-bottom:8px">اختار المستوى وبعدين البرنامج. «فتح في المصمم» بيحمّله وتقدر تعدّل عليه، و«حفظ مباشرة» بيحطه في البرامج المحفوظة.</div>'
    +'<div class="controls" style="grid-template-columns:1fr 1fr"><div class="field"><label>المستوى</label><select id="rpLevel"><option>مبتدئ</option><option>متوسط</option><option>متقدم</option></select></div><div class="field"><label>البرنامج</label><select id="rpProg"></select></div></div>'
-   +'<p class="muted" id="rpInfo" style="font-size:12.5px;margin:8px 0"></p><div id="rpMap"></div><div class="actions"><button type="button" class="btn primary" id="rpOpen">فتح في المصمم</button><button type="button" class="btn" id="rpSave">حفظ مباشرة</button></div>';
+   +'<p class="muted" id="rpInfo" style="font-size:12.5px;margin:8px 0"></p><div id="rpMap"></div><div class="actions"><button type="button" class="btn primary" id="rpOpen">فتح في المصمم</button><button type="button" class="btn" id="rpSave">حفظ مباشرة</button><button type="button" class="btn" id="rpEmpty">افتح فاضي</button></div>';
   host.insertAdjacentElement('beforebegin',box);
   const lv=$('rpLevel'),pg=$('rpProg'),info=$('rpInfo');
   const cur=()=>READY[lv.value][Number(pg.value)||0];
@@ -302,6 +315,7 @@ function mount(){
   lv.onchange=fill;pg.onchange=show;fill();
   $('rpOpen').onclick=()=>{const p=cur(),m=missing(p);if(m.length)say('تمارين مش في المكتبة: '+m.join(', '));openInBuilder(p)};
   $('rpSave').onclick=()=>{const p=cur(),m=missing(p);if(m.length)say('تمارين مش في المكتبة: '+m.join(', '));saveDirect(p)};
+  $('rpEmpty').onclick=()=>openEmpty(cur());
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();
