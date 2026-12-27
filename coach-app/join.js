@@ -79,7 +79,7 @@ function buyOf(r){
 function payState(r){
   if(r.payStatus==='paid')return {k:'paid',t:'مدفوع ✓'};
   if(r.status==='imported')return {k:'done',t:'اتضاف ✓'};
-  return buyOf(r).amt>0?{k:'wait',t:'في انتظار تأكيدك'}:{k:'free',t:'من غير مبلغ'};
+  return {k:'wait',t:'في انتظار تأكيدك'};
 }
 const CHIP={wait:'background:#3a2a10;color:#f0cc87;border:1px solid #8a6a2a',paid:'background:#16342a;color:#bff0d8;border:1px solid #2b6b53',free:'background:#1b2230;color:#9ba8ba;border:1px solid #2b3648',done:'background:#1b2230;color:#9ba8ba;border:1px solid #2b3648'};
 async function confirmPaid(id){
@@ -99,6 +99,7 @@ function waChat(r,txt){return 'https://wa.me/'+normPhone(r.phone)+'?text='+encod
 function rowHtml(r){
   const st=payState(r),b=buyOf(r);
   const money=b.amt?(' — <b style="color:#f0cc87">'+b.amt.toLocaleString('ar-EG')+' جنيه</b>'):'';
+  const pending=r.status!=='imported'&&r.payStatus!=='paid';
   return '<div class="jr" style="display:block">'
    +'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">'
      +'<b style="font-size:15px">'+E(r.name)+'</b>'
@@ -107,7 +108,7 @@ function rowHtml(r){
    +'<div style="margin-top:3px;font-size:13px;line-height:1.7">'+E(b.label)+money+'</div>'
    +'<div style="margin-top:7px"><span style="font:800 11.5px/1.9 Cairo,system-ui;padding:2px 9px;border-radius:99px;'+CHIP[st.k]+'">'+st.t+'</span></div>'
    +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">'
-     +(st.k==='wait'?'<button class="btn primary" type="button" data-cp="'+E(r.id)+'">أكّد الدفع</button>':'')
+     +(pending?'<button class="btn primary" type="button" data-cp="'+E(r.id)+'" style="flex:1 1 150px">أكّد الدفع</button>':'')
      +(st.k==='paid'?'<button class="btn" type="button" data-cu="'+E(r.id)+'">تراجع</button>':'')
      +'<button class="btn" type="button" data-jv="'+E(r.id)+'">عرض وإضافة</button>'
      +'<button class="btn" type="button" data-jw="'+E(r.id)+'">واتساب</button>'
@@ -122,7 +123,7 @@ function render(){
   const c=card();if(!c)return;
   if(!$('reqRoot')){renderMini(c);return}
   const pend=items.filter(r=>r.status!=='imported'),done=items.filter(r=>r.status==='imported');
-  const wait=pend.filter(r=>payState(r).k==='wait'),paid=pend.filter(r=>payState(r).k==='paid'),free=pend.filter(r=>payState(r).k==='free');
+  const wait=pend.filter(r=>payState(r).k==='wait'),paid=pend.filter(r=>payState(r).k==='paid');
   const sec=(t,n,rows)=>rows.length?'<div style="margin-top:12px"><h4 style="margin:0 0 2px;font-size:14px">'+t+(n?' <span class="jb">'+n+'</span>':'')+'</h4>'+rows.map(rowHtml).join('')+'</div>':'';
   let h='<h3 style="margin:0 0 4px">📥 طلبات المتدربين'+(pend.length?' <span class="jb">'+pend.length+'</span>':'')+'</h3>'
    +'<div class="muted" style="margin-bottom:8px">الطلب بيفضل «في انتظار تأكيدك» لحد ما أنت تأكده بنفسك بعد ما تشوف التحويل على واتساب.</div>';
@@ -130,7 +131,6 @@ function render(){
   else if(!pend.length)h+='<div class="muted" style="margin-top:10px">مفيش طلبات جديدة دلوقتي.</div>';
   h+=sec('⏳ في انتظار تأكيدك',wait.length,wait);
   h+=sec('✅ مدفوع',paid.length,paid);
-  h+=sec('📄 من غير مبلغ',free.length,free);
   if(done.length){h+='<div style="margin-top:12px"><button class="btn" type="button" id="jnMore">'+(showAll?'إخفاء اللي اتضافوا':'اللي اتضافوا ('+done.length+')')+'</button></div>';
     if(showAll)done.forEach(r=>{h+=rowHtml(r)})}
   h+='<div class="actions" style="margin-top:12px"><button class="btn primary" type="button" id="jnWa">📤 ابعت رابط التسجيل واتساب</button><button class="btn" type="button" id="jnCp">📋 نسخ الرابط</button></div>';

@@ -18,7 +18,10 @@ body{margin:0;background:radial-gradient(ellipse at 80% -15%,#25334b 0,transpare
 input{width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:#0b111a;color:var(--txt);font:inherit;margin:6px 0}
 button{font:inherit;cursor:pointer;border-radius:11px;border:1px solid var(--line);background:#16243a;color:var(--txt);padding:9px 13px;font-weight:700}
 button.p{background:var(--gold);border-color:var(--gold);color:#191308}
-.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pay-grid>div{min-width:0}
+.pay-grid label{display:block;margin:0 2px 2px}
+.pay-grid input{max-width:100%;margin:0}
 @media(max-width:520px){.pay-grid{grid-template-columns:1fr}}
 html[data-theme=light] body{background:#f3e7d6;color:#3b2108}
 html[data-theme=light] .card{background:#fff7ea;border-color:#d9bf9c}
@@ -39,6 +42,7 @@ html[data-theme=light] .muted{color:#7a5a3a}
     <div id="rqMsg" class="muted" style="margin-top:8px"></div>
   </div>
 
+  <div id="reqRoot"></div>
   <div id="payCard" class="card" hidden>
     <h2>💳 بيانات التحويل</h2>
     <div class="muted">الأرقام دي هي اللي بتظهر للمتدرب في خطوة الدفع. لو غيّرتها بتتحدّث عند كل المتدربين.</div>
@@ -50,9 +54,8 @@ html[data-theme=light] .muted{color:#7a5a3a}
     <span id="payMsg" class="muted" style="margin-inline-start:8px"></span>
   </div>
 
-  <div id="reqRoot"></div>
 </div>
 <script src="firebase-config.js"></script>
-<script type="module" src="requests.js?v=2"></script>
-<script type="module" src="join.js?v=2"></script>
+<script type="module" src="requests.js?v=3"></script>
+<script type="module" src="join.js?v=3"></script>
 </body></html>
