@@ -21,8 +21,10 @@ function css(){
   +'#'+BAR+' button .badge{position:absolute;transform:translate(16px,-10px);background:#c0392b;color:#fff;border-radius:99px;'
   +'font:800 10px/1 Cairo;padding:2px 5px}'
   /* زر أدوات في الهيدر */
-  +'#cshToolsBtn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;border-radius:12px;border:1px solid var(--line);'
-  +'background:var(--panel);color:var(--txt);font:800 13px/1 Cairo,system-ui,sans-serif;cursor:pointer}'
+  +'#cshToolsBtn{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 78px);z-index:9991;'
+  +'display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--gold);'
+  +'background:var(--panel2);color:var(--txt);font:800 13px/1 Cairo,system-ui,sans-serif;cursor:pointer;'
+  +'box-shadow:0 6px 18px #0004}'
   /* لوحة الأدوات */
   +'#'+SHEET+'{position:fixed;inset:0;z-index:9993;display:none;align-items:flex-end;justify-content:center;background:#0008}'
   +'#'+SHEET+'.open{display:flex}'
@@ -68,13 +70,12 @@ function build(){
     bar.appendChild(b);
   });
   document.body.appendChild(bar);
-  /* زر أدوات في صف الأزرار العلوي */
-  var host=$('cshTopActions')||document.querySelector('header')||document.body;
+  /* زر «أدوات» — كبسولة واضحة فوق الشريط، مش أيقونة وسط الأيقونات */
   if(!$('cshToolsBtn')){
     var t=document.createElement('button');t.type='button';t.id='cshToolsBtn';
-    t.innerHTML='<span>☰</span><span>أدوات</span>';
+    t.innerHTML='<span aria-hidden="true">☰</span><span>أدوات</span>';
     t.addEventListener('click',function(e){e.stopPropagation();openSheet()});
-    host.appendChild(t);
+    document.body.appendChild(t);
   }
   /* لوحة الأدوات */
   var sh=document.createElement('div');sh.id=SHEET;
