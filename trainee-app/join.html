@@ -180,7 +180,7 @@ $('wizNext').addEventListener('click',()=>{
  if(wizStep===1){
   const name=val('name'),phone=dig(val('phone'));
   if(name.length<2){say('اكتب اسمك بالكامل');$('name').focus();return}
-  if(phone.replace(/\D/g,'').length<10){say('رقم الواتساب مش صحيح — اكتبه كامل');$('phone').focus();return}
+  if(!/^01[0125]\d{8}$/.test(phone.replace(/\D/g,''))){say('رقم الواتساب لازم ١١ رقم ويبدأ بـ 010 أو 011 أو 012 أو 015');$('phone').focus();return}
  }
  showWizard(wizStep+1);
 });
