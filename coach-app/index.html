@@ -3796,7 +3796,13 @@ html body #builderChoices .builder-choice>.btn{position:static!important}
   window.addEventListener('focus',function(){tryReload();check()});
   document.addEventListener('click',function(){setTimeout(tryReload,1200)},true);
   function check(){
-    try{navigator.serviceWorker.getRegistration().then(function(r){if(r&&navigator.onLine)r.update().catch(function(){})})}catch(e){}
+    try{navigator.serviceWorker.getRegistration().then(function(r){
+      if(!r||!navigator.onLine)return;
+      /* مفيش update() وفيه تثبيت أو انتظار شغّال: update() وقتها بيلغي التثبيت الجاري،
+         والمتصفح بيرجّع للمستخدم AbortError «Operation has been aborted». */
+      if(r.installing||r.waiting)return;
+      r.update().catch(function(){});
+    })}catch(e){}
   }
   setTimeout(check,4000);
   setInterval(check,600000);
