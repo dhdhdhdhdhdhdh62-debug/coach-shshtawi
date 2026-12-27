@@ -2,7 +2,7 @@
    مفيش نقل عناصر: كل مربع بيضغط الزرار الأصلي، والأصلي مخفي في مكانه. */
 (function(){
 'use strict';
-window.CSH_NAV_VER='csh-nav-41';
+window.CSH_NAV_VER='csh-nav-42';
 var $=function(i){return document.getElementById(i)};
 var BAR='cshBar', SHEET='cshToolsSheet';
 function css(){
@@ -470,7 +470,7 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
    متوقف افتراضيًا (ON=false) لحد ما العامل الجديد يتنشر على Cloudflare.
    لما يتفتح: بيبعت نفس أرقام الرئيسية للعامل، والعامل بيبعتها في الميعاد. */
 (function(){
-  var ON=false;                                  /* المفتاح — سايبه مقفول عن قصد */
+  var ON=true;                                   /* المفتاح — اتفتح بعد نشر العامل */
   if(!ON)return;
   var WORKER='https://csh-push.cshcoach.workers.dev', TOKEN='Dbz7ESvfNIYjy3QHVZMBpgyC0i1gV8iC';
   var LAST='csh_digest_last', MIN=30*60000;
