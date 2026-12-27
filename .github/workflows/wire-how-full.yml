@@ -1,0 +1,43 @@
+name: wire trainee full explain text
+on:
+  push:
+    paths:
+      - '.github/workflows/wire-how-full.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  wire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: import + cache bump
+        run: |
+          python3 - <<'PY'
+          import pathlib,sys
+          f=pathlib.Path('trainee-app/features.js')
+          t=f.read_text(encoding='utf-8')
+          if 'csh-how-full-v1.js' not in t:
+              t=t.rstrip()+"\n\ntry{import('./csh-how-full-v1.js')}catch(e){}\n"
+              f.write_text(t,encoding='utf-8')
+              print('features.js imports csh-how-full-v1.js')
+          else:
+              print('import already present')
+          s=pathlib.Path('trainee-app/sw.js')
+          st=s.read_text(encoding='utf-8')
+          if 'csh-trainee-v208-reminders-explanations' in st:
+              st=st.replace('csh-trainee-v208-reminders-explanations','csh-trainee-v209-how-full')
+              s.write_text(st,encoding='utf-8')
+              print('sw cache -> csh-trainee-v209-how-full')
+          else:
+              print('WARN cache name not found')
+          if not pathlib.Path('trainee-app/csh-how-full-v1.js').exists():
+              sys.exit('missing csh-how-full-v1.js in repo')
+          PY
+      - name: commit
+        run: |
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "trainee: full شرح text from CSH_EXPLAIN in the الشرح والعضلات box (sw v209)"
+          git push
