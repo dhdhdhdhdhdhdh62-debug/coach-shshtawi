@@ -1,0 +1,39 @@
+name: wire videos for 440 and 441
+on:
+  push:
+    paths:
+      - '.github/workflows/wire-440-441.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  wire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy bindings + cache bump
+        run: |
+          python3 - <<'PY'
+          import hashlib,pathlib,shutil,sys
+          src=pathlib.Path('.incoming3/bindings-440-441.js')
+          if not src.exists(): sys.exit('missing upload')
+          want='783e3eaa52c1463f36b89571a7a1f7e18df5bb87ebdd79001088df610a544c62'
+          h=hashlib.sha256(src.read_bytes()).hexdigest()
+          if h!=want: sys.exit('sha mismatch '+h)
+          shutil.copyfile(src,'trainee-app/local-video-bindings.js')
+          print('bindings copied',src.stat().st_size)
+          s=pathlib.Path('trainee-app/sw.js')
+          t=s.read_text(encoding='utf-8')
+          if 'csh-trainee-v209-how-full' in t:
+              t=t.replace('csh-trainee-v209-how-full','csh-trainee-v210-video-440-441')
+              s.write_text(t,encoding='utf-8'); print('sw -> v210-video-440-441')
+          else: print('WARN cache name not found')
+          PY
+      - name: commit
+        run: |
+          git rm -r --quiet .incoming3
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "videos: bind 440 (single-arm iliac pulldown) and 441 (iliac cable row) to existing clips (sw v210)"
+          git push
