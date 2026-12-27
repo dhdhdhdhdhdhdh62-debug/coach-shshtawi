@@ -711,7 +711,7 @@ addEventListener('offline',()=>{netCached=true;$('sync').textContent='غير م�
   window.__codePct=async(c)=>{try{const s=await getDoc(doc(db,'discountCodes',String(c))),d=s.exists()?s.data():null,p=d&&d.active!==false?Math.round(Number(d.pct)||0):0;return p>0&&p<=90?p:0}catch(e){return 0}};
   window.__reply=(o)=>addDoc(collection(db,'trainees',tid,'replies'),{...o,createdAt:Date.now()}).catch(e=>{console.error(e);toast('تعذر إرسال الرد — حاول تاني')});
    /* شريط «لسه متبعتش»: يفضل ظاهر لحد ما السيرفر يستلم كل التسجيلات */
-    const pendingBar=()=>{let el=document.getElementById('cshPend');if(!el){el=document.createElement('div');el.id='cshPend';el.setAttribute('role','status');el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 6px);max-width:calc(100% - 20px);z-index:10002;background:#7a4a00;color:#fff;border-radius:999px;padding:3px 12px;font-size:11.5px;line-height:1.6;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.22)';el.textContent='⏳ فيه تسجيلات لسه متبعتتش للكابتن';el.hidden=true;document.body.appendChild(el)}return el};
+    const pendingBar=()=>{let el=document.getElementById('cshPend');if(!el){el=document.createElement('div');el.id='cshPend';el.setAttribute('role','status');el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:96px;max-width:calc(100% - 20px);z-index:10002;background:#7a4a00;color:#fff;border-radius:999px;padding:3px 12px;font-size:11.5px;line-height:1.6;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.22)';el.textContent='⏳ فيه تسجيلات لسه متبعتتش للكابتن';el.hidden=true;document.body.appendChild(el);try{var hd=document.querySelector('header');var place=function(){var b=hd?hd.getBoundingClientRect().bottom:0;el.style.top=Math.round(b+6)+'px'};place();clearInterval(el.__pt);el.__pt=setInterval(place,700)}catch(_){}}return el};
     let pendT=0,pendRun=0;
     const watchPending=()=>{const run=++pendRun;clearTimeout(pendT);pendT=setTimeout(()=>{if(run===pendRun)pendingBar().hidden=false},2500);
       waitForPendingWrites(db).then(()=>{if(run!==pendRun)return;clearTimeout(pendT);pendingBar().hidden=true}).catch(()=>{})};
@@ -3134,7 +3134,7 @@ html:root body header #cshTopActions{min-width:0;max-width:100%}
   document.body.append(open,box);
 })();
 </script>
-<script src="csh-back.js?v=1"></script><script src="trial.js?v=14"></script><script id="csh-resume">/* يرجّعك لنفس المكان بعد ما تخرج للتطبيق التاني */
+<script src="csh-back.js?v=1"></script><script src="trial.js?v=15"></script><script id="csh-resume">/* يرجّعك لنفس المكان بعد ما تخرج للتطبيق التاني */
 (function(){const K='csh_pos'+location.search;let ready=false;
 function save(){if(!ready)return;try{localStorage.setItem(K,JSON.stringify({t:Date.now(),y:scrollY,o:[...document.querySelectorAll('#prog details[data-ex][open],#prog details[data-xd][open]')].map(d=>d.dataset.ex!==undefined?'ex:'+d.dataset.ex:'xd:'+d.dataset.xd)}))}catch(e){}}
 let tm;addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(save,250)},{passive:true});
@@ -3319,5 +3319,63 @@ setTimeout(()=>{if(!touched)scrollTo(0,s.y);ready=true},600)},250)})();
   var n=0;var t=setInterval(function(){tidy();if(++n>20)clearInterval(t)},700);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tidy);else tidy();
   window.addEventListener('load',tidy);
+})();
+<script id="csh-home-mini">
+/* البيت المضغوط: مفيش زرار «ابدأ التمرين»، والشات وتقييم اليوم جوه زرار واحد بيفتح ويقفل */
+(function(){
+ function byId(i){return document.getElementById(i)}
+ function dotOn(){var c=byId('ciFab');if(!c||c.hidden)return false;var i=c.querySelector('i');if(!i)return false;var st=getComputedStyle(i);return st.display!=='none'&&st.visibility!=='hidden'&&Number(st.opacity)!==0}
+ function css(){
+  if(byId('cshMiniCss'))return;
+  var s=document.createElement('style');s.id='cshMiniCss';
+  s.textContent=
+   '#cshMini{position:relative;display:inline-flex;align-items:center}'
+  +'#cshMiniBtn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font:800 13px/1 Cairo,system-ui,sans-serif;position:relative}'
+  +'#cshMiniBtn .cshMiniIco{font-size:15px;line-height:1}'
+  +'#cshMiniDot{position:absolute;top:4px;inset-inline-start:6px;width:9px;height:9px;border-radius:50%;background:var(--bad,#c0392b);border:2px solid var(--panel)}'
+  +'#cshMiniPanel{position:absolute;top:calc(100% + 8px);inset-inline-start:0;z-index:60;display:none;gap:8px;padding:8px;border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 28px rgba(0,0,0,.28)}'
+  +'#cshMini.open #cshMiniPanel{display:flex}'
+  +'#cshMiniPanel #cshFeaturesBtn,#cshMiniPanel #ciFab{position:relative!important;inset:auto!important;width:auto!important;height:40px!important;min-height:40px!important;padding:0 12px!important;border-radius:11px!important;display:inline-flex!important;align-items:center;gap:6px;font-size:16px!important}'
+  +'#cshMiniPanel #cshFeaturesBtn::after,#cshMiniPanel #ciFab::after{content:attr(data-lbl);font:800 12px/1 Cairo,system-ui,sans-serif}'
+  +'#cshTopActions #goFab{display:none!important}'
+  +'#cshTopActions #inst{height:34px!important;min-height:34px!important;padding:0 10px!important;border-radius:11px!important;font-size:12px!important}';
+  document.head.appendChild(s);
+ }
+ function build(){
+  var row=byId('cshTopActions');if(!row||byId('cshMini'))return;
+  var go=byId('goFab');if(go){go.style.display='none';go.setAttribute('aria-hidden','true')}
+  var mini=document.createElement('div');mini.id='cshMini';
+  var tg=document.createElement('button');tg.type='button';tg.id='cshMiniBtn';tg.className='mini';
+  tg.setAttribute('aria-expanded','false');tg.setAttribute('aria-label','أدوات');
+  tg.innerHTML='<span class="cshMiniIco">\u2630</span><span class="cshMiniLbl">أدوات</span><i class="cshMiniDot" hidden></i>';
+  var panel=document.createElement('div');panel.id='cshMiniPanel';
+  mini.appendChild(tg);mini.appendChild(panel);
+  row.insertBefore(mini,row.firstChild);
+  var chat=byId('cshFeaturesBtn'),ci=byId('ciFab');
+  if(chat)panel.appendChild(chat);
+  if(ci)panel.appendChild(ci);
+  tg.addEventListener('click',function(e){e.stopPropagation();var open=mini.classList.toggle('open');tg.setAttribute('aria-expanded',open?'true':'false');syncDot()});
+  document.addEventListener('click',function(e){if(!mini.contains(e.target)){mini.classList.remove('open');tg.setAttribute('aria-expanded','false')}});
+ }
+ function syncDot(){
+  var m=byId('cshMini'),d=m&&m.querySelector('.cshMiniDot');if(!d)return;
+  d.hidden=!(dotOn()&&!m.classList.contains('open'));
+ }
+ function menuRows(){
+  var m=byId('cshMoreMenu');if(!m||m.querySelector('[data-trialrow]'))return;
+  if(!document.body.classList.contains('csh-trial'))return;
+  var add=function(tag,id,ico,lbl,href){
+   var e=document.createElement(tag);if(id)e.id=id;e.className='mini mrow';e.dataset.trialrow='1';
+   if(tag==='a'){e.href=href;e.style.textDecoration='none'}else{e.type='button'}
+   e.innerHTML='<i>'+ico+'</i><span>'+lbl+'</span>';m.appendChild(e);
+  };
+  add('a',null,'\uD83E\uDDEE','سعراتي','trial.html?profile=1');
+  add('button','cshRep','\uD83D\uDCCA','تقريري');
+  add('button','cshInv','\uD83D\uDC65','ادعُ صاحبك');
+ }
+ function tick(){build();css();syncDot();menuRows()}
+ var n=0,t=setInterval(function(){tick();if(++n>25)clearInterval(t)},600);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
+ window.addEventListener('load',tick);
 })();
 </script></body></html>
