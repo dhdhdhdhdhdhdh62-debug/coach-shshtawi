@@ -662,7 +662,7 @@ function fmt(n){return Number(n).toLocaleString('en-US')}
 function lat(t){return String(t==null?'':t).replace(/[٠-٩]/g,function(d){return String(d.charCodeAt(0)-1632)})}
 /* صور كروت الأنظمة - نفس تايلات الكابتن في ../coach-app/cards/ */
 var TILES={'فلبادييومين':'t01','فلبادي٣أيام':'t02','دفع/سحب/رجل٣أيام':'t03','علوي/سفلي/فل٣أيام':'t04','٥×٥للمبتدئين':'t05','وزنالجسم٣أيام':'t06','أمامي/خلفي٤أيام':'t07','علوي/سفلي٤أيام':'t08','أردافورجل٤أيام':'t09','PHUL٤أيام':'t10','بروسبليت٥أيام':'t11','دفع/سحب/رجل٦أيام':'t12','أرنولد٦أيام':'t13'};
-function tileOf(n,i){var k=String(n||'').replace(/\s+/g,'');if(TILES[k])return '../coach-app/cards/'+TILES[k]+'.png';/* أي نظام مش من القايمة الثابتة بياخد صورة من نفس الطقم بالترتيب، عشان الكارت ما يبقاش فاضي */if(typeof i==='number')return '../coach-app/cards/t'+(i<9?'0':'')+(i+1)+'.png';return ''}
+function tileOf(n,i){var k=String(n||'').replace(/\s+/g,'');if(TILES[k])return '../coach-app/cards/'+TILES[k]+'.png';if(typeof i==='number')return '../coach-app/cards/t'+(i<9?'0':'')+(i+1)+'.png';return ''}
 /* ============ عدّاد الضغطات (Firestore REST) ============ */
 var STAT_IDS={'diet':'diet','train':'train','شهري':'p1','ربع سنوي':'p3','نصف سنوي':'p6','سنوي':'p12'};
 function track(docId,field,once){
@@ -897,6 +897,44 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
 </html>
 
 
-
+<script src="../coach-app/js/showcase-v1.js?v=7"></script>
 <script src="../coach-app/js/csh-offer-cards-v1.js?v=20"></script>
-<script>(function(){/* صفحة العرض مالهاش دعوة بالبرامج: الكابتن هو اللي بيختار النظام ويبعته للمتدرب من صفحته */function z(){try{var tr=null;(window.ADD||[]).forEach(function(a){if(a&&a.id==="train")tr=a});if(!tr)return false;tr.splits=[];tr.__cshReady=1;return true}catch(e){return false}}if(!z()){var n=0,t=setInterval(function(){if(z()||++n>80)clearInterval(t)},200)}document.addEventListener("click",function(){setTimeout(z,30)},true);})();</script>
+<script>(function(){
+  /* البرامج الجاهزة على صفحة العرض مش قسم لوحدها — showcase-v1.js بيشيل القسم ده عن قصد
+     (S.injectSplits) وبيحطها كاختيارات جوه باقة «نظام تمرين بس». اللي كان ناقص إن الاختيارات
+     دي كانت بتتبني من البرامج المدمجة مش من البرامج اللي الكابتن ناشرها. هنا بنجيب نسخة
+     العامل (KV) ونبني بيها الاختيارات، من غير أي قراءة من Firestore. */
+  var W="https://csh-push.cshcoach.workers.dev/showcase";
+  function apply(items){
+    try{
+      var ADD=window.ADD; if(!ADD||!ADD.length)return;
+      var tr=null; for(var i=0;i<ADD.length;i++){ if(ADD[i]&&ADD[i].id==='train'){tr=ADD[i];break} }
+      if(!tr||!Array.isArray(tr.splits))return;
+      if(!items||!items.length)return;               /* مفيش نسخة من العامل: نسيب المدمج زي ما هو */
+      var keep=null;
+      tr.splits.forEach(function(x){if(x&&/مش عارف/.test(String(x[0]||'')))keep=x});
+      var ORD={'مبتدئ':1,'متوسط':2,'متقدم':3};
+      var list=items.slice().sort(function(a,b){
+        var da=(a.days||[]).length, db=(b.days||[]).length;
+        if(da!==db)return da-db;
+        return (ORD[a.level]||9)-(ORD[b.level]||9);
+      });
+      var built=list.map(function(p){
+        var d=(p.days||[]).length;
+        return [p.name,(p.level||''),d+' أيام',p.desc||'',p.goal||'',p.id||'',d];
+      });
+      tr.__cshReady=1;
+      tr.splits.length=0;
+      built.forEach(function(x){tr.splits.push(x)});
+      if(keep)tr.splits.push(keep);
+    }catch(e){}
+  }
+  var tries=0;
+  function go(){
+    if(!window.CSH_SHOW){ if(++tries>40)return; return setTimeout(go,150); }
+    fetch(W,{cache:"no-store"}).then(function(r){return r.ok?r.json():null})
+      .then(function(j){ if(Array.isArray(j)&&j.length) setTimeout(function(){apply(j)},2600); })
+      .catch(function(){});
+  }
+  go();
+})();</script>
