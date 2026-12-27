@@ -1,0 +1,72 @@
+/* Coach Shshtawy — تسجيل الإشعارات على الجهاز + حالة صادقة دايمًا.
+   مفيش «تم التفعيل» من غير اشتراك حقيقي، ومفيش نجاح كاذب لو السيرفر مش راد. */
+(function(){
+'use strict';
+var CFG = window.CSH_PUSH_CFG || {worker:'', vapid:''};   /* تتحدد بعد اختيار الاستضافة */
+var KEY = 'csh_push_sub_v1';
+
+function supported(){ return ('Notification' in window) && ('serviceWorker' in navigator) && ('PushManager' in window); }
+function saved(){ try{ return JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ return null; } }
+function save(v){ try{ localStorage.setItem(KEY, JSON.stringify(v||null)); }catch(e){} }
+function b64ToU8(b){
+  var s = String(b||'').replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='=';
+  var raw = atob(s), out = new Uint8Array(raw.length);
+  for(var i=0;i<raw.length;i++) out[i]=raw.charCodeAt(i);
+  return out;
+}
+async function reg(){
+  var sw = await navigator.serviceWorker.register('../coach-app/push-sw.js', {scope:'../coach-app/'});
+  await navigator.serviceWorker.ready;
+  return sw;
+}
+async function currentSub(){
+  if(!supported()) return null;
+  var r = await navigator.serviceWorker.getRegistration('../coach-app/');
+  if(!r || !r.pushManager) return null;
+  return await r.pushManager.getSubscription();
+}
+/* الحالة: بترجع سبب واضح، ومبتقولش «شغالة» غير لما يكون فيه اشتراك وسيرفر بيرد */
+async function state(){
+  if(!supported()) return {k:'unsupported', t:'الإشعارات متوقفة', why:'المتصفح ده مش بيدعم الإشعارات'};
+  if(!CFG.worker) return {k:'unconfigured', t:'الإشعارات متوقفة', why:'الإشعارات لسه مش متنفعة على السيرفر'};
+  if(Notification.permission==='denied') return {k:'denied', t:'الإشعارات متوقفة', why:'الإذن مرفوض — فعّله من إعدادات المتصفح للصفحة دي'};
+  if(Notification.permission!=='granted') return {k:'off', t:'الإشعارات متوقفة', why:'محتاجة إذن منك مرة واحدة'};
+  var sub = await currentSub();
+  if(!sub) return {k:'nosub', t:'الإشعارات متوقفة', why:'الجهاز مش مسجل — اضغط تفعيل'};
+  try{
+    var r = await fetch(CFG.worker.replace(/\/$/,'')+'/health?k='+encodeURIComponent(sub.endpoint.slice(-24)), {cache:'no-store'});
+    if(!r.ok) return {k:'down', t:'الإشعارات متوقفة', why:'السيرفر مش راد دلوقتي — جرّب بعد شوية'};
+    var j = await r.json();
+    if(!j || j.ok!==true || j.known!==true) return {k:'unknown', t:'الإشعارات متوقفة', why:'الجهاز مش معروف عند السيرفر — اضغط تفعيل تاني'};
+    return {k:'ok', t:'الإشعارات شغالة ✓', why:'هيوصلك إشعار على الموبايل حتى لو التطبيق مقفول'};
+  }catch(e){
+    return {k:'down', t:'الإشعارات متوقفة', why:'مش قادر أوصل للسيرفر — اتأكد من النت'};
+  }
+}
+async function enable(){
+  if(!supported()) throw new Error('المتصفح ده مش بيدعم الإشعارات');
+  if(!CFG.worker || !CFG.vapid) throw new Error('الإشعارات لسه مش متنفعة على السيرفر');
+  var p = await Notification.requestPermission();
+  if(p!=='granted') throw new Error('الإذن مرفوض — فعّله من إعدادات المتصفح');
+  await reg();
+  var r = await navigator.serviceWorker.getRegistration('../coach-app/');
+  var sub = await r.pushManager.getSubscription();
+  if(!sub){
+    sub = await r.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64ToU8(CFG.vapid)});
+  }
+  var res = await fetch(CFG.worker.replace(/\/$/,'')+'/subscribe', {
+    method:'POST', headers:{'content-type':'application/json'},
+    body: JSON.stringify({sub: sub.toJSON()})
+  });
+  if(!res.ok){ try{ await sub.unsubscribe(); }catch(e){} throw new Error('السيرفر مش راد — جرّب تاني'); }
+  save({at:Date.now(), ep: sub.endpoint.slice(-24)});
+  return await state();
+}
+async function disable(){
+  var sub = await currentSub();
+  if(sub){ try{ await sub.unsubscribe(); }catch(e){} }
+  save(null);
+  return await state();
+}
+window.CSHNotify = {state:state, enable:enable, disable:disable, isSupported:supported};
+})();
