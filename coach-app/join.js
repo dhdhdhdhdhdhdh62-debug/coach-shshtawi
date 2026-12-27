@@ -52,34 +52,108 @@ function css(){
   +'#cshJoinMod{position:fixed;inset:0;z-index:99991;background:#000b;display:flex;align-items:flex-end;justify-content:center}#cshJoinMod .sh{width:100%;max-width:560px;max-height:88vh;overflow:auto;background:#101a2c;color:#eef2f8;border-radius:20px 20px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 18px);direction:rtl}html[data-theme=light] #cshJoinMod .sh{background:#fff7ea;color:#3b2108}#cshJoinMod pre{white-space:pre-wrap;font:inherit;line-height:1.8;margin:8px 0 12px}#cshJoinMod .ac{display:flex;gap:8px;flex-wrap:wrap}';
   document.head.appendChild(s);
 }
+function hostEl(){return $('reqRoot')||$('page-clients')}
 function card(){
-  const sec=$('page-clients');if(!sec)return null;
+  const sec=hostEl();if(!sec)return null;
   let c=$('cshJoinCard');
   if(!c){css();c=document.createElement('div');c.id='cshJoinCard';c.className='panel';
-    const h=sec.querySelector('.sectionhead');if(h)h.insertAdjacentElement('afterend',c);else sec.prepend(c)}
+    if(sec.id==='reqRoot'){sec.appendChild(c)}
+    else{const h=sec.querySelector('.sectionhead');if(h)h.insertAdjacentElement('afterend',c);else sec.prepend(c)}}
   return c;
 }
+function num(s){return Number(String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d]/g,''))||0}
+function buyOf(r){
+  const notes=String(r.notes||''),p=notes.match(/الباقة:\s*([^\n]+)/),sp=notes.match(/البرنامج:\s*([^\n]+)/);
+  let pkg=null;
+  if(p){const a=p[1].split('—').map(x=>x.trim());pkg={name:a[0]||'',len:a[1]||'',price:num(a[2]||'')}}
+  const split=sp?sp[1].trim():'';
+  const amt=pkg&&pkg.price?pkg.price:(PRICE[r.plan]||0);
+  const label=pkg?('باقة '+pkg.name+(pkg.len?' — '+pkg.len:'')):(split?('نظام تمرين — '+split):(r.plan||'من غير باقة'));
+  return {pkg,split,amt,label};
+}
+function payState(r){
+  if(r.payStatus==='paid')return {k:'paid',t:'مدفوع ✓'};
+  if(r.status==='imported')return {k:'done',t:'اتضاف ✓'};
+  return buyOf(r).amt>0?{k:'wait',t:'في انتظار تأكيدك'}:{k:'free',t:'من غير مبلغ'};
+}
+const CHIP={wait:'background:#3a2a10;color:#f0cc87;border:1px solid #8a6a2a',paid:'background:#16342a;color:#bff0d8;border:1px solid #2b6b53',free:'background:#1b2230;color:#9ba8ba;border:1px solid #2b3648',done:'background:#1b2230;color:#9ba8ba;border:1px solid #2b3648'};
+async function confirmPaid(id){
+  const r=items.find(x=>x.id===id);if(!r||!F||!db)return;
+  const b=buyOf(r);
+  if(!confirm('أكّد إنك استلمت '+(b.amt?b.amt+' جنيه':'المبلغ')+' من '+r.name+'؟'))return;
+  try{await F.updateDoc(F.doc(db,'joinRequests',id),{payStatus:'paid',paidAt:Date.now(),paidAmount:b.amt||0});say('اتسجّل مدفوع ✓ — '+r.name)}
+  catch(e){console.error(e);say('تعذر تسجيل الدفع')}
+}
+async function unconfirmPaid(id){
+  const r=items.find(x=>x.id===id);if(!r||!F||!db)return;
+  if(!confirm('ترجّع الطلب لـ«في انتظار تأكيدك»؟'))return;
+  try{await F.updateDoc(F.doc(db,'joinRequests',id),{payStatus:'waiting',paidAt:0,paidAmount:0});say('رجع في انتظار التأكيد')}
+  catch(e){say('تعذر التعديل')}
+}
+function waChat(r,txt){return 'https://wa.me/'+normPhone(r.phone)+'?text='+encodeURIComponent(txt)}
+function rowHtml(r){
+  const st=payState(r),b=buyOf(r);
+  const sub=[r.phone?'📱 '+E(r.phone):'',E(b.label),b.amt?b.amt.toLocaleString('ar-EG')+' جنيه':''].filter(Boolean).join(' • ');
+  return '<div class="jr"><div style="flex:1;min-width:0"><b>'+E(r.name)+'</b><small>'+sub+'</small>'
+   +'<div style="margin-top:6px"><span style="font:800 11.5px/1.9 Cairo,system-ui;padding:2px 9px;border-radius:99px;'+CHIP[st.k]+'">'+st.t+'</span></div></div>'
+   +'<div style="display:flex;gap:6px;flex-wrap:wrap">'
+   +(st.k==='wait'?'<button class="btn primary" type="button" data-cp="'+E(r.id)+'">أكّد الدفع</button>':'')
+   +(st.k==='paid'?'<button class="btn" type="button" data-cu="'+E(r.id)+'">تراجع</button>':'')
+   +'<button class="btn" type="button" data-jv="'+E(r.id)+'">عرض وإضافة</button>'
+   +'<button class="btn" type="button" data-jw="'+E(r.id)+'">واتساب</button>'
+   +(st.k==='done'?'<button class="btn" type="button" data-jd="'+E(r.id)+'">حذف</button>':'')
+   +'</div></div>';
+}
+function wireCodes(c){
+  const dt=$('jnCodes');if(dt){dt.ontoggle=()=>{codesOpen=dt.open};$('dcAdd').onclick=addCode;c.querySelectorAll('[data-dct]').forEach(b=>b.onclick=()=>toggleCode(b.dataset.dct));c.querySelectorAll('[data-dcd]').forEach(b=>b.onclick=()=>delCode(b.dataset.dcd))}
+}
+function copyJoin(say2){const l=joinLink();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(l).then(()=>say('تم نسخ الرابط'),()=>prompt('انسخ الرابط:',l));else prompt('انسخ الرابط:',l)}
 function render(){
   const c=card();if(!c)return;
+  if(!$('reqRoot')){renderMini(c);return}
   const pend=items.filter(r=>r.status!=='imported'),done=items.filter(r=>r.status==='imported');
-  let h='<h3>📝 تسجيل المتدربين بالرابط '+(pend.length?'<span class="jb">'+pend.length+'</span>':'')+'</h3>'
-   +'<div class="muted" style="margin-bottom:8px">ابعت الرابط لأي متدرب جديد، وهو يملا بياناته (اسمه، اشتراكه، أيام تمرينه، أكله...) وتظهر هنا.</div>'
-   +'<div class="actions"><button class="btn primary" type="button" id="jnWa">📤 ابعت الرابط واتساب</button><button class="btn" type="button" id="jnCp">📋 نسخ الرابط</button></div>';
-  if(!signed)h+='<div class="muted" style="margin-top:10px">سجّل دخول الكابتن (Google) من القايمة عشان تظهر الطلبات هنا.</div>';
+  const wait=pend.filter(r=>payState(r).k==='wait'),paid=pend.filter(r=>payState(r).k==='paid'),free=pend.filter(r=>payState(r).k==='free');
+  const sec=(t,n,rows)=>rows.length?'<div style="margin-top:12px"><h4 style="margin:0 0 2px;font-size:14px">'+t+(n?' <span class="jb">'+n+'</span>':'')+'</h4>'+rows.map(rowHtml).join('')+'</div>':'';
+  let h='<h3 style="margin:0 0 4px">📥 طلبات المتدربين</h3>'
+   +'<div class="muted" style="margin-bottom:8px">الطلب بيفضل «في انتظار تأكيدك» لحد ما أنت تأكده بنفسك بعد ما تشوف التحويل على واتساب.</div>';
+  if(!signed)h+='<div class="muted" style="margin-top:10px">سجّل دخول الكابتن فوق عشان تظهر الطلبات.</div>';
   else if(!pend.length)h+='<div class="muted" style="margin-top:10px">مفيش طلبات جديدة دلوقتي.</div>';
-  pend.forEach(r=>{h+='<div class="jr"><div><b>'+E(r.name)+'</b><small>'+E(r.phone||'')+(r.goal?' • '+E(r.goal):'')+(r.daysPerWeek?' • '+E(r.daysPerWeek)+' أيام':'')+(r.ref?' • 🎁 إحالة':'')+(discOf(r)?' • 🏷️ خصم '+discOf(r).code:'')+'</small></div><button class="btn primary" type="button" data-jv="'+E(r.id)+'">عرض وإضافة</button></div>'});
-  if(done.length){h+='<div style="margin-top:8px"><button class="btn" type="button" id="jnMore">'+(showAll?'إخفاء':'تمت إضافتهم ('+done.length+')')+'</button></div>';
-    if(showAll)done.forEach(r=>{h+='<div class="jr"><div><b>'+E(r.name)+'</b><small>اتضاف ✅</small></div><button class="btn" type="button" data-jd="'+E(r.id)+'">حذف</button></div>'})}
-  const keep={c:($('dcCode')||{}).value||'',p:($('dcPct')||{}).value||''};
+  h+=sec('⏳ في انتظار تأكيدك',wait.length,wait);
+  h+=sec('✅ مدفوع',paid.length,paid);
+  h+=sec('📄 من غير مبلغ',free.length,free);
+  if(done.length){h+='<div style="margin-top:12px"><button class="btn" type="button" id="jnMore">'+(showAll?'إخفاء اللي اتضافوا':'اللي اتضافوا ('+done.length+')')+'</button></div>';
+    if(showAll)done.forEach(r=>{h+=rowHtml(r)})}
+  h+='<div class="actions" style="margin-top:12px"><button class="btn primary" type="button" id="jnWa">📤 ابعت رابط التسجيل واتساب</button><button class="btn" type="button" id="jnCp">📋 نسخ الرابط</button></div>';
   h+=codesPanel();
+  const keep={c:($('dcCode')||{}).value||'',p:($('dcPct')||{}).value||''};
   c.innerHTML=h;
   if($('dcCode')){$('dcCode').value=keep.c;$('dcPct').value=keep.p}
-  const dt=$('jnCodes');if(dt){dt.ontoggle=()=>{codesOpen=dt.open};$('dcAdd').onclick=addCode;c.querySelectorAll('[data-dct]').forEach(b=>b.onclick=()=>toggleCode(b.dataset.dct));c.querySelectorAll('[data-dcd]').forEach(b=>b.onclick=()=>delCode(b.dataset.dcd))}
+  wireCodes(c);
   $('jnWa').onclick=()=>window.open(waLink(),'_blank','noopener');
-  $('jnCp').onclick=()=>{const l=joinLink();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(l).then(()=>say('تم نسخ الرابط'),()=>prompt('انسخ الرابط:',l));else prompt('انسخ الرابط:',l)};
+  $('jnCp').onclick=()=>copyJoin();
   const mo=$('jnMore');if(mo)mo.onclick=()=>{showAll=!showAll;render()};
   c.querySelectorAll('[data-jv]').forEach(b=>b.onclick=()=>open(b.dataset.jv));
   c.querySelectorAll('[data-jd]').forEach(b=>b.onclick=()=>del(b.dataset.jd));
+  c.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>confirmPaid(b.dataset.cp));
+  c.querySelectorAll('[data-cu]').forEach(b=>b.onclick=()=>unconfirmPaid(b.dataset.cu));
+  c.querySelectorAll('[data-jw]').forEach(b=>b.onclick=()=>{
+    const r=items.find(x=>x.id===b.dataset.jw);if(!r)return;const st=payState(r),bb=buyOf(r);
+    const txt=st.k==='paid'?('تسلم يا '+String(r.name).split(' ')[0]+'، استلمت التحويل واشتراكك اتفعّل 💪 — الكابتن ششتاوي')
+      :('أهلًا '+String(r.name).split(' ')[0]+'، وصلني طلبك: '+bb.label+(bb.amt?' — '+bb.amt+' جنيه':'')+'. ابعت صورة التحويل هنا وأنا أأكد الاشتراك — الكابتن ششتاوي');
+    window.open(waChat(r,txt),'_blank','noopener')});
+  badge(pend.length);
+}
+function renderMini(c){
+  const pend=items.filter(r=>r.status!=='imported');
+  c.innerHTML='<h3>📥 طلبات المتدربين '+(pend.length?'<span class="jb">'+pend.length+'</span>':'')+'</h3>'
+   +'<div class="muted" style="margin-bottom:8px">الطلبات بقت في صفحة لوحدها: كل طلب، اللي اشتراه، وحالة الدفع.</div>'
+   +'<div class="actions"><button class="btn primary" type="button" id="jnOpen">افتح طلبات'+(pend.length?' ('+pend.length+')':'')+'</button><button class="btn" type="button" id="jnWa">📤 ابعت الرابط واتساب</button><button class="btn" type="button" id="jnCp">📋 نسخ الرابط</button></div>'
+   +(signed?'':'<div class="muted" style="margin-top:10px">سجّل دخول الكابتن من القايمة عشان تظهر الطلبات.</div>')
+   +codesPanel();
+  $('jnOpen').onclick=()=>{location.href='requests.html'};
+  $('jnWa').onclick=()=>window.open(waLink(),'_blank','noopener');
+  $('jnCp').onclick=()=>copyJoin();
+  wireCodes(c);
   badge(pend.length);
 }
 function usageRows(){
