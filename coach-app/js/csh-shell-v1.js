@@ -8,6 +8,7 @@ var DOORS=[
  {k:'nutrition',t:'التغذية',screens:['nutrition']},
  {k:'more',t:'المزيد',screens:['schedule','membership','trials','followup','guide','trainee','client-portal']}
 ];
+var ICO={home:'🏠',clients:'👥',programs:'📋',nutrition:'🍽',more:'☰'};
 var TITLES={home:'الرئيسية',clients:'ملفات المتدربين','client-profile':'ملف المتدرب',progress:'تقدم المتدرب',trprog:'تطور المتدرب',loadmgmt:'إدارة الحمل',dashboard:'تقدم المتدرب — القياسات',communication:'التواصل',
  builder:'اعمل برنامج',saved:'برامجي',library:'مكتبة التمارين',methods:'طرق التدريب',intelligence:'تحليل البرنامج',
  nutrition:'التغذية',schedule:'الجدول الأسبوعي',membership:'الحضور والفلوس',trials:'التجريبيين واللينكات',followup:'مين غايب',guide:'دليل الاستخدام',trainee:'وضع المتدرب','client-portal':'مساحتي التدريبية'};
@@ -18,12 +19,21 @@ function curPage(){
  for(var i=0;i<pages.length;i++){var e=pages[i];if(!e.classList.contains('hidden')&&e.offsetParent!==null)return e.id.replace('page-','')}
  return null;
 }
+function style(){
+ if(document.getElementById('cshShellCss'))return;
+ var st=document.createElement('style');st.id='cshShellCss';
+ st.textContent='nav.nav button.nav-primary:before{display:none!important}'
+  +'nav.nav button.nav-primary .csh-dico{font-size:17px;line-height:1;display:block}'
+  +'nav.nav button.nav-primary .csh-dlbl{display:block;font-size:10.5px;line-height:1.15}';
+ document.head.appendChild(st);
+}
 function buildNav(){
+ style();
  var nav=document.querySelector('nav.nav');if(!nav)return false;
  var p=curPage()||'home',d=doorOf(p)||DOORS[0];
  nav.innerHTML=DOORS.map(function(x){
   var act=x.k===d.k?' active':'';
-  return '<button type="button" data-door="'+x.k+'" class="nav-primary'+act+'" onclick="CSH_SHELL.door(\''+x.k+'\')">'+x.t+'</button>';
+  return '<button type="button" data-door="'+x.k+'" class="nav-primary'+act+'" onclick="CSH_SHELL.door(\''+x.k+'\')"><span class="csh-dico">'+(ICO[x.k]||'•')+'</span><span class="csh-dlbl">'+x.t+'</span></button>';
  }).join('');
  return true;
 }
