@@ -3,7 +3,7 @@
 'use strict';
 var DOORS=[
  {k:'home',t:'الرئيسية',screens:['home']},
- {k:'clients',t:'المتدربين',screens:['clients','client-profile','progress','trprog','dashboard','communication']},
+ {k:'clients',t:'المتدربين',screens:['clients','client-profile','trprog','communication']},
  {k:'programs',t:'البرامج',screens:['builder','saved','library','methods','intelligence','loadmgmt']},
  {k:'nutrition',t:'التغذية',screens:['nutrition']},
  {k:'more',t:'المزيد',screens:['schedule','membership','trials','followup','guide','trainee','client-portal']}
