@@ -120,7 +120,8 @@
       + '#clientList .csh-p-end{background:#fdeceb;color:#9b2c22;border-color:#e6a9a4}'
       + '#clientList .csh-p-paused{background:#eef0f3;color:#4a5261;border-color:#c8ced8}'
       + '#clientList .csh-p-nodate{background:#f3f0ea;color:#6b5c46;border-color:#d6cbb8}'
-      + '#clientList .csh-la{font:600 12px Cairo,system-ui,sans-serif;color:#7a6a55}';
+      + '#clientList .csh-la{font:600 12px Cairo,system-ui,sans-serif;color:#7a6a55}'
+      + '#clientList .client-card>div:first-child{flex:1 1 auto;min-width:0}';
     document.head.appendChild(st);
   }
   function decorateCard(card, client, today) {
@@ -129,9 +130,10 @@
     if (!row) {
       row = document.createElement('div');
       row.className = 'csh-ts';
-      var actions = card.querySelector('.actions');
-      if (actions && actions.parentNode === card) card.insertBefore(row, actions);
-      else card.appendChild(row);
+      /* جوّه عمود الكلام، مش جنبه — عشان ما يضغطش الكارت ويخلّي الاسم ينزل سطر سطر */
+      var textCol = card.firstElementChild;
+      if (!textCol || textCol.classList.contains('actions')) textCol = card;
+      textCol.appendChild(row);
     }
     var pill = statusPill(client, today);
     row.innerHTML = '<span class="csh-pill csh-p-' + pill.k + '">' + pill.t + '</span>'
