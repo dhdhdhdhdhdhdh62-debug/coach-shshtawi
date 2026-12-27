@@ -113,27 +113,36 @@ p{margin:0 0 14px}
 .pc.t4 .pc-more{color:var(--gold)}
 .tag{display:inline-block;vertical-align:middle;background:var(--gl);color:#1a1405;font:800 13px/1 Changa,sans-serif;padding:5px 10px;border-radius:99px;margin-inline-start:6px}
 /* كروت اللوزة: النظامين + عرض الاشتراك */
-.lz{display:flex;align-items:stretch;gap:10px;position:relative;margin:0 0 14px;padding:9px 10px;border-radius:999px;
- background:linear-gradient(105deg,#3b2108,#2a1504 55%,#3a1f08);box-shadow:0 0 0 2px #d9a24a,0 0 20px rgba(217,162,74,.35),0 12px 26px rgba(0,0,0,.22);
+.lz{display:flex;align-items:stretch;height:126px;position:relative;margin:0 0 14px;padding:0 10px 0 0;
+ border-radius:999px;background:linear-gradient(100deg,#3b2108,#241203 55%,#3a1f08);
+ box-shadow:0 0 0 2px #d9a24a,0 0 22px rgba(217,162,74,.35),0 12px 26px rgba(0,0,0,.22);
  color:#f7e7d0;text-decoration:none;overflow:hidden}
-.lz-p{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:74px;padding:6px 12px;border-radius:999px;
- background:linear-gradient(160deg,#2a1504,#4a2a0a);box-shadow:inset 0 0 0 1px #d9a24a66}
-.lz-p b{font:800 25px/1 Changa,sans-serif;color:#f6d69a;direction:ltr}
-.lz-p i{font:600 10px/1.7 "IBM Plex Sans Arabic",sans-serif;font-style:normal;color:#e2c391}
-.lz-m{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
-.lz-t{font:800 15.5px/1.25 Changa,sans-serif;color:#fff3dd}
-.lz-s{font:600 11.5px/1.4 "IBM Plex Sans Arabic",sans-serif;color:#e6cfa8}
-.lz-b{display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap}
+.lz-p{position:relative;width:100px;flex:none;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ background:linear-gradient(180deg,#f2d39b,#b8862e);clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)}
+.lz-p::before{content:"";position:absolute;inset:0;clip-path:polygon(0 0,calc(100% - 3px) 0,calc(100% - 21px) 100%,0 100%);
+ background:linear-gradient(155deg,#0d0701,#2c1804 70%,#3a1f08)}
+.lz-p b{position:relative;font:800 26px/1 Changa,sans-serif;color:#f6d69a;direction:ltr}
+.lz-p i{position:relative;font:600 9.5px/1.4 "IBM Plex Sans Arabic",sans-serif;font-style:normal;color:#e2c391;margin-top:4px}
+.lz-m{flex:1;display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;padding:0 10px}
+.lz-t{font:800 15px/1.25 Changa,sans-serif;color:#fff3dd}
+.lz-s{font:600 11px/1.4 "IBM Plex Sans Arabic",sans-serif;color:#e6cfa8;display:flex;align-items:center;gap:4px;word-spacing:3px}
+.lz-a{display:flex;align-items:center;gap:6px;margin-top:2px}
 .lz-buy{border:0;border-radius:999px;background:linear-gradient(180deg,#ffb35f,#ff8a1e);color:#1a1405;
- font:800 13.5px/1 Changa,sans-serif;padding:9px 16px;cursor:pointer;box-shadow:0 4px 10px #00000033}
-.lz-more{background:none;border:0;color:#e6cfa8;font:700 12px Changa,sans-serif;cursor:pointer;padding:0}
-.lz-c{width:50px;height:50px;flex:none;border-radius:50%;background:#f7e7d0;display:flex;align-items:center;justify-content:center;font-size:23px;align-self:center}
-.lz-c svg{width:27px;height:27px;fill:#7d420e;display:block}
-.lz-s svg{width:14px;height:14px;fill:#e6cfa8;vertical-align:-3px;margin-inline-end:5px}
-.lz-buy svg{width:17px;height:17px;fill:#1a1405;vertical-align:-3px;margin-inline-end:6px}
-.lz-ref{background:linear-gradient(105deg,#4a2a0a,#2a1504 45%,#7a4409)}
-.lz-ref .lz-buy{display:block;width:100%;text-align:center;padding:10px 16px}
-@media(max-width:360px){.lz-c{width:42px;height:42px;font-size:19px}.lz-p b{font-size:21px}}
+ font:800 11px/1 Changa,sans-serif;padding:8px 9px;cursor:pointer;box-shadow:0 4px 10px #00000033;white-space:nowrap}
+.lz-more{background:none;border:0;color:#e6cfa8;font:700 10.5px Changa,sans-serif;cursor:pointer;padding:0;white-space:nowrap}
+.lz-buy:focus,.lz-more:focus{outline:none}
+.lz-buy:focus-visible{box-shadow:0 0 0 2px #fff8}
+.lz-more:focus-visible{text-decoration:underline}
+.lz-c{width:50px;height:50px;flex:none;border-radius:50%;background:#f7e7d0;display:flex;align-items:center;justify-content:center;align-self:center}
+.lz-c svg{width:26px;height:26px;fill:#7d420e;display:block}
+.lz-s svg{width:15px;height:15px;fill:#e6cfa8;flex:none}
+.lz-buy svg{width:14px;height:14px;fill:#1a1405;vertical-align:-2px;margin-inline-end:4px}
+.lz-ref{background:linear-gradient(100deg,#4a2a0a,#241203 45%,#7a4409)}
+.lz-ref .lz-a{display:block;margin-top:6px}
+.lz-ref .lz-buy{display:block;width:100%;text-align:center;padding:9px 10px;font-size:12px}
+.ref .lbl{font:800 13px Changa,sans-serif;color:var(--mute);margin:0}
+.ref table{margin-top:8px}
+@media(max-width:360px){.lz{height:116px}.lz-c{width:44px;height:44px}.lz-c svg{width:23px;height:23px}.lz-p{width:88px}.lz-p b{font-size:23px}.lz-t{font-size:14px}}
 /* sheet */
 .sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
@@ -443,10 +452,9 @@ body.lock .wa-float{display:none}
   <div class="sh-box" role="dialog" aria-modal="true" aria-labelledby="shT" id="shBox"></div>
 </div>
 
-<section class="ref">
+<section class="ref" style="padding-top:10px">
   <div class="wrap">
-    <h2>صاحبك يشترك، وانت تاخد شهور هدية</h2>
-    <p>أول ما تبقى متدرب هتاخد كود خاص بيك. كل صاحب يسجل بيه، بتاخد هدية على قد باقته:</p>
+    <p class="lbl">الهدية على قد الباقة</p>
     <table>
       <tr><th>صاحبك اشترك في</th><th>وانت بتاخد</th></tr>
       <tr><td>باقة الشهر</td><td>شهر مجاني</td></tr>
@@ -612,7 +620,7 @@ ADD.forEach(function(a,i){
   var d=document.createElement('div');d.className='lz';
   d.innerHTML='<span class="lz-c">'+(LZICON[a.id]||'')+'</span>'
    +'<span class="lz-m"><span class="lz-t">'+E(a.name)+'</span><span class="lz-s">'+ICO_CAL+E(a.len)+'</span>'
-   +'<span class="lz-b"><button type="button" class="lz-buy" data-i="'+i+'">'+ICO_CART+'اشتري الآن</button>'
+   +'<span class="lz-a"><button type="button" class="lz-buy" data-i="'+i+'">'+ICO_CART+'اشتري الآن</button>'
    +'<button type="button" class="lz-more" data-i="'+i+'">اعرف التفاصيل ›</button></span></span>'
    +'<span class="lz-p"><b>'+E(lat(a.price))+'</b><i>جنيه مصري</i></span>';
   AL.appendChild(d);
@@ -622,7 +630,7 @@ ref.href='https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/jo
 ref.innerHTML='<span class="lz-c">'+ICO_TROPHY+'</span>'
  +'<span class="lz-m"><span class="lz-t">صاحبك يشترك، وانت تاخد شهور هدية</span>'
  +'<span class="lz-s">كل صاحب يسجل بكودك، بتاخد هدية على قد باقته</span>'
- +'<span class="lz-b"><span class="lz-buy">سجل بياناتك وابدأ</span></span></span>';
+ +'<span class="lz-a"><span class="lz-buy">سجل بياناتك وابدأ</span></span></span>';
 AL.appendChild(ref);
 AL.addEventListener('click',function(e){
   var b=e.target.closest?e.target.closest('button[data-i]'):null;if(!b)return;
