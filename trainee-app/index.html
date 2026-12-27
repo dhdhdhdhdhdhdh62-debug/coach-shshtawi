@@ -389,7 +389,7 @@ header .clock{display:none!important}
 </style>
 <link rel="stylesheet" href="csh-look.css?v=1">
 <style>*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}#exerciseList .exc{content-visibility:auto;contain-intrinsic-size:auto 240px}</style>
-</head>
+<style id="csh-simplify-css">.ex .pmini{font-size:13px;color:var(--mut,#9aa7bd);margin:2px 0 6px}.ex details.xd2{margin:6px 0;border:1px dashed var(--line,#2a3a55);border-radius:12px;padding:4px 10px;background:#0d1727}.ex details.xd2>summary{cursor:pointer;font-size:14px;padding:6px 0;color:var(--gold2,#e2bd58);list-style:none}.ex details.xd2>summary::-webkit-details-marker{display:none}.ex details.xd2[open]{padding-bottom:10px}</style></head>
 <body>
 <style id="csh-splash-zap">
 #cshSplash .cs-wrap{position:relative;width:min(70vw,300px);animation:cx-zap 1.7s ease both}
@@ -1240,9 +1240,9 @@ function exCard(it,tag,gi0){
  const rb=restBtn(it,gi),isNote=rb.startsWith('<div'),inner=(v=>v&&v.url&&!/youtu/.test(v.url)?'<video controls playsinline loop muted preload="none" style="display:block;width:auto;max-width:100%;height:min(38vh,320px);margin:0 auto 6px;border-radius:12px;background:#000" poster="'+esc(v.poster||'')+'" src="'+esc(v.url)+'"></video>':'')((window.CSH_REAL_VIDEOS||{})[String(it.id)])+xdInner(it),id=esc(it.id);
  const body=(isNote?'':rb)+inner;
  const mtb=tag?(it.methodNote?`<div class="mtb">${esc(it.methodNote)}</div>`:''):((it.methodName||it.group)?`<div class="mtb">⚡ ${esc(mAn(it.method,it.methodName))}${it.methodNote?' — '+esc(it.methodNote):''}${it.group?' ['+esc(it.group)+']':''}</div>`:'');
- return `<article class="ex" data-id="${id}"><h3 dir="auto">${tag?`<bdi class="gt" dir="ltr">${esc(tag)}</bdi> `:''}${esc(exName(it.id,it.en||it.ar))}</h3>${(!(window.CSH_REAL_VIDEOS&&window.CSH_REAL_VIDEOS[String(it.id)])&&[1,2,3,4,5,6,7,8,10,11,12,13,15,16,17,18,20,21,24,25,28,29,33,35,36,37,38,39].includes(Number(it.id)))?'<div class="video-pending">🎥 فيديو التمرين غير متاح حاليًا</div>':''}${mtb}${tag?'':mxBlock(it)}
+ return `<article class="ex" data-id="${id}"><h3 dir="auto">${tag?`<bdi class="gt" dir="ltr">${esc(tag)}</bdi> `:''}${esc(exName(it.id,it.en||it.ar))}</h3>${(!(window.CSH_REAL_VIDEOS&&window.CSH_REAL_VIDEOS[String(it.id)])&&[1,2,3,4,5,6,7,8,10,11,12,13,15,16,17,18,20,21,24,25,28,29,33,35,36,37,38,39].includes(Number(it.id)))?'<div class="video-pending">🎥 فيديو التمرين غير متاح حاليًا</div>':''}<div class="pmini">${(()=>{const _n=Object.keys(savedSets(id)).length,_p=plannedOf(id);return (_n?'✅ '+_n:'٠')+'/'+_p+' جولات'})()}</div><details class="xd2" data-xd2="${id}"><summary>🔎 التفاصيل والملاحظات</summary>${mtb}${tag?'':mxBlock(it)}
  <div class="meta">${m}</div><button type="button" class="mini painbtn" data-pain="${id}" data-pn="${esc(exName(it.id,it.en||it.ar)||'')}">⚠️ حسيت بألم</button>${isNote?rb:''}${body?`<details class="how xd" data-xd="${id}"${XD[it.id]?' open':''}><summary>ℹ️ تفاصيل التمرين${it.notes?' 📝':''}</summary>${body}</details>`:''}
- ${exFb(it)}<div class="last" data-ex="${id}"></div><div class="sug" data-ex="${id}"></div>${String(it.id)===FIRSTEX?wuBlock(it):''}
+ ${exFb(it)}<div class="last" data-ex="${id}"></div><div class="sug" data-ex="${id}"></div></details>${String(it.id)===FIRSTEX?wuBlock(it):''}
  ${setsForm(it)}</article>`;
 }
 
@@ -3194,6 +3194,44 @@ setTimeout(()=>{if(!touched)scrollTo(0,s.y);ready=true},600)},250)})();
   },true);
   try{var mo=new MutationObserver(scan);mo.observe(document.body,{childList:true,subtree:true})}catch(e){}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan);else scan();
+})();
+</script>
+<script id="csh-autoupdate">
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  var KEY='csh_autoupd_done',pending=false,done=false;
+  function busy(){
+    try{
+      if(document.querySelector('details[data-ex][open]'))return true;
+      if(document.querySelector('form[data-ex] input:focus,form[data-ex] textarea:focus,form[data-ex] select:focus'))return true;
+      if(document.querySelector('#rt.on,#rt.show,.restsheet.on,.sheet.on,dialog[open],.modal.on'))return true;
+    }catch(e){}
+    return false;
+  }
+  function reload(){
+    if(done)return;done=true;
+    try{if(sessionStorage.getItem(KEY))return;sessionStorage.setItem(KEY,'1')}catch(e){}
+    location.reload();
+  }
+  function tryReload(){
+    if(!pending)return;
+    if(busy())return;
+    reload();
+  }
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(!navigator.serviceWorker.controller)return;
+    pending=true;
+    setTimeout(tryReload,400);
+  });
+  setInterval(tryReload,3000);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){tryReload();check()}});
+  window.addEventListener('focus',function(){tryReload();check()});
+  document.addEventListener('click',function(){setTimeout(tryReload,1200)},true);
+  function check(){
+    try{navigator.serviceWorker.getRegistration().then(function(r){if(r&&navigator.onLine)r.update().catch(function(){})})}catch(e){}
+  }
+  setTimeout(check,4000);
+  setInterval(check,600000);
 })();
 </script>
 </body></html>
