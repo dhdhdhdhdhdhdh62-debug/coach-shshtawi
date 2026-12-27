@@ -138,6 +138,10 @@
 
   async function sync() {
     if (busy) return { ok: false, why: 'busy' };
+    /* مفيش تغيير محلي ومزامنة ناجحة قبل دقيقتين → مش بنقرا السحابة تاني (توفير قراءات) */
+    var _dirty = jget(DIRTY, []) || [];
+    var _last = Number(jget('csh_clients_sync_at', 0) || 0);
+    if (!_dirty.length && (Date.now() - _last) < 120000) return { ok: true, why: 'fresh' };
     busy = true;
     try {
       var ctx = await api();
@@ -178,6 +182,7 @@
         return { ok: false, why: 'upload-failed', failed: failed, list: m.list };
       }
       say('متزامن — ' + m.list.length + ' متدرب');
+      jset('csh_clients_sync_at', Date.now());
       return { ok: true, count: m.list.length, list: m.list };
     } catch (e) {
       say('السحابة مردتش: ' + ((e && e.code) || (e && e.message) || 'خطأ') + ' — البيانات على الجهاز زي ما هي', true);
