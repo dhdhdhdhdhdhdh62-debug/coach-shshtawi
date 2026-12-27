@@ -697,7 +697,8 @@ function openAdd(i,from){
   var spg=box.querySelector('.sp-grid');
   if(spg)spg.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.sp-buy');if(!b)return;e.preventDefault();
     var r=box.querySelector('input[name=split][value="'+b.getAttribute('data-sp')+'"]');if(r){r.checked=true;upd()}
-    var k=+b.getAttribute('data-sp'),nm=a.splits&&a.splits[k]?a.splits[k][0]:'';
+    var k=+b.getAttribute('data-sp'),spx=a.splits&&a.splits[k]?a.splits[k]:null;
+    var nm=spx?(spx[0]+(spx[2]?' — '+spx[2]:'')):'';
     location.href='../trainee-app/join.html?mode=train&split='+encodeURIComponent(nm)+'&src=offer';});
   sh.hidden=false;document.body.classList.add('lock');box.scrollTop=0;box.querySelector('.sh-x').focus();
 }
