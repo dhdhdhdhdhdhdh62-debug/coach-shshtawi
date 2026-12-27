@@ -289,3 +289,5 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
   runChatCleanup();
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
 })();
+
+try{import('./csh-reminder-plan-v1.js')}catch(e){}
