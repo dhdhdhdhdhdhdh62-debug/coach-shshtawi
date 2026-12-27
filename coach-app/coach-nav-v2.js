@@ -2,6 +2,7 @@
    مفيش نقل عناصر: كل مربع بيضغط الزرار الأصلي، والأصلي مخفي في مكانه. */
 (function(){
 'use strict';
+window.CSH_NAV_VER='csh-nav-15';
 var $=function(i){return document.getElementById(i)};
 var BAR='cshBar', SHEET='cshToolsSheet';
 function css(){
@@ -39,12 +40,31 @@ function css(){
   +'padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--txt);'
   +'font:800 10.5px/1.3 Cairo,system-ui,sans-serif;cursor:pointer;text-align:center}'
   +'#cshTopActions>:not(#cshMini){display:none!important}'
+  +'html:root:root body #cshMiniBtn{width:auto!important;min-width:0!important;max-width:none!important}'
+  +'html:root:root body #cshMiniBtn span{display:inline!important;font:800 13px/1 Cairo,system-ui,sans-serif!important;color:var(--txt)!important;white-space:nowrap!important}'
+  +'html:root:root body #cshMiniBtn .cshMiniIco{font-size:15px!important}'
+  +'html:root:root body header.top-v3 #cshTopActions>:not(#cshMini),html:root:root body header.top-v3 #cshTopActions button:not(#cshMiniBtn),html:root:root body header.top-v3 #cshTopActions a{display:none!important}'
+
   +'#cshMiniPanel button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;'
   +'padding:6px 3px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--txt);'
   +'font:800 9.5px/1.25 Cairo,system-ui,sans-serif;cursor:pointer;text-align:center}'
   +'#cshMiniPanel button i{font-style:normal;font-size:17px;line-height:1}'
   /* سطح المكتب: قائمة جانبية على اليمين بدل الشريط السفلي، والصفحة في النص */
   +'#cshSide{display:none}'
+  /* مكتبة التمارين والمنشئ: تلاتة في الصف على الكمبيوتر بس */
+  +'@media(min-width:1000px){'
+  +'#exerciseList{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}'
+  +'#exerciseList .exc{display:flex!important;flex-direction:column!important;margin:0!important;padding:8px!important;gap:8px!important;border-radius:14px!important}'
+  +'#exerciseList .exc-anat{max-height:132px!important;overflow:hidden!important;border-radius:12px!important;display:block!important}'
+  +'#exerciseList .exc-anat img,#exerciseList .exc img.csh-still{width:100%!important;height:132px!important;object-fit:cover!important}'
+  +'#exerciseList .exc-body h3{font-size:13.5px!important;margin:2px 0 2px!important;line-height:1.35!important}'
+  +'#exerciseList .exc-body .muted{font-size:11px!important}'
+  +'#exerciseList .exc-tags{gap:4px!important}'
+  +'#exerciseList .exercise-actions{flex-wrap:wrap!important;gap:6px!important}'
+  +'#exerciseList .exercise-actions .btn{font-size:11.5px!important;padding:6px 9px!important}'
+  +'#builderChoices{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}'
+  +'#builderChoices .builder-choice{grid-template-columns:56px minmax(0,1fr)!important;gap:8px!important;padding:8px!important;margin:0!important}'
+  +'}'
   +'@media(min-width:761px){'
   +'html:root body #cshBar{display:none!important}'
   +'html:root body{padding-right:236px!important;padding-bottom:24px!important}'
