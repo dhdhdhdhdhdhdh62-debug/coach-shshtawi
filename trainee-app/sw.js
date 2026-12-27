@@ -220,7 +220,6 @@ const APP_SHELL = [
 ];
 
 // Animated exercise media shipped with the app; available without network.
-APP_SHELL.push(                                                               );
 
 APP_SHELL.push(...[172,173,176,177,178,179,180,181,184,187,188,191,192,193,194,195,196,199,202,204,207,208,209,212,213,216,218,220,222,223,225,227,228,229,233,235,236,237,238,239,246,247,248,250,252,253,254,258,259,261,262,264,266,267,268,275,277,278,282,283,284,288,292,293,294,295,296,297,299,302,303,304,306,309,310,314,315,316,318,319,403,405,407,408,409,410,415,416,417,420,421,424,425,427,428,429,430,431,432,434].map(id => './assets/motion-v2/' + id + '.svg'));
 
@@ -593,12 +592,3 @@ self.addEventListener('fetch', event => {
     event.respondWith(staleWhileRevalidate(request, event));
   }
 });
-APP_SHELL.push(                   );
-APP_SHELL.push();
-APP_SHELL.push( );
-
-APP_SHELL.push();
-APP_SHELL.push();
-APP_SHELL.push();
-APP_SHELL.push();
-APP_SHELL.push();
