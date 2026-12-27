@@ -804,10 +804,23 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
   document.querySelectorAll('.pc').forEach(function(x){if(x.getBoundingClientRect().top>window.innerHeight){x.classList.add('slide');io.observe(x)}});
 })();
 </script>
+<script>/* معاينة قائمة البرامج المنشورة عند الكابتن — تشتغل بـ ?preview=showcase فقط، والصفحة العادية ما بتتغيرش */
+(function(){
+ if(!/[?&]preview=showcase/.test(location.search))return;
+ var cfg=window.firebaseConfig;if(!cfg||!cfg.apiKey)return;
+ var url='https://firestore.googleapis.com/v1/projects/'+cfg.projectId+'/databases/(default)/documents/showcase/main?key='+encodeURIComponent(cfg.apiKey);
+ fetch(url).then(function(r){return r.ok?r.json():null}).then(function(j){
+  if(!j||!j.fields||!j.fields.items||!j.fields.items.stringValue)return;
+  var items=[];try{items=JSON.parse(j.fields.items.stringValue)||[]}catch(e){return}
+  var names=items.map(function(x){return x&&x.name}).filter(Boolean);
+  window.CSH_PREVIEW_LIST=names;
+  if(window.CSH_OFFER_CARDS&&window.CSH_OFFER_CARDS.setSystems)window.CSH_OFFER_CARDS.setSystems(names);
+ }).catch(function(){});
+})();</script>
 </body>
 </html>
 
 
 <script src="../coach-app/js/showcase-v1.js?v=6"></script>
-<script src="../coach-app/js/csh-offer-cards-v1.js?v=1"></script>
+<script src="../coach-app/js/csh-offer-cards-v1.js?v=8"></script>
 <script>(function(){try{CSH_SHOW.list().then(function(it){var h=document.getElementById("showList");if(!h)return;CSH_SHOW.render(h,it);document.getElementById("readyShow").style.display="";});}catch(e){}})();</script>
