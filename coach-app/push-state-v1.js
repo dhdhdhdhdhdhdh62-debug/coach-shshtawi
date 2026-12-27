@@ -32,13 +32,7 @@ function build(){
   c.innerHTML='<span class="ic">🔔</span><div class="cp"><h3>الإشعارات</h3><p>بنجهّز…</p></div>'
    +'<div class="act"><button type="button" id="cshNotifyBtn">تفعيل</button></div>';
   h.insertAdjacentElement('afterend',c);
-  var btn=c.querySelector('#cshNotifyBtn');
-  btn.addEventListener('click',async function(){
-    btn.disabled=true;btn.textContent='بنجهّز…';
-    try{ await window.CSHNotify.enable(); }
-    catch(e){ /* الحالة الحقيقية هتظهر تحت */ }
-    btn.disabled=false;await paint();
-  });
+  /* مفيش listener هنا: paint() هو اللي بيمسك الزر (onclick)، ولو اتنين اشتغلوا مع بعض بيتعمل تفعيل مرتين */
   return true;
 }
 async function paint(){
@@ -52,8 +46,20 @@ async function paint(){
   }else{
     c.classList.add('bad');p.textContent=st.why;b.hidden=false;
     b.textContent=(st.k==='denied')?'افتح إعدادات المتصفح':(st.k==='down'?'حاول تاني':'تفعيل');
-    b.onclick=async function(){ if(st.k==='denied'){p.textContent='من إعدادات الموقع في المتصفح: الإشعارات → السماح، وبعدين ارجع هنا';return}
-      b.disabled=true;try{await window.CSHNotify.enable()}catch(e){}b.disabled=false;await paint(); };
+    b.onclick=async function(){
+      if(st.k==='denied'){p.textContent='من إعدادات الموقع في المتصفح: الإشعارات → السماح، وبعدين ارجع هنا';return}
+      b.disabled=true;b.textContent='بنجهّز…';
+      try{
+        await window.CSHNotify.enable();
+        b.disabled=false;await paint();
+      }catch(e){
+        /* السبب الحقيقي بيظهر هنا — مش بيتخفي */
+        var msg=(e&&e.name?e.name+': ':'')+((e&&e.message)||'تعذر التفعيل');
+        c.classList.remove('good');c.classList.add('bad');
+        p.textContent=msg;
+        b.disabled=false;b.textContent='حاول تاني';
+      }
+    };
   }
 }
 function boot(){
