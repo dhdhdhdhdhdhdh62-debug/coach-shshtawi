@@ -704,7 +704,7 @@ function lookupCode(c){
   if(!c)return Promise.resolve(0);if(CODE_BASE[c])return Promise.resolve(CODE_BASE[c]);if(c in codeMemo)return Promise.resolve(codeMemo[c]);
   var cfg=window.firebaseConfig;if(!cfg||!cfg.apiKey)return Promise.resolve(0);
   return fetch('https://firestore.googleapis.com/v1/projects/'+cfg.projectId+'/databases/(default)/documents/discountCodes/'+encodeURIComponent(c)+'?key='+encodeURIComponent(cfg.apiKey))
-   .then(function(r){return r.ok?r.json():null}).then(function(d){
+   .then(function(r){if(!r.ok)throw new Error('http'+r.status);return r.json()}).then(function(d){
      var f=d&&d.fields,pct=f&&f.pct?Number(f.pct.integerValue||f.pct.doubleValue)||0:0,act=!(f&&f.active&&f.active.booleanValue===false);
      return codeMemo[c]=(act&&pct>=1&&pct<=90)?Math.round(pct):0}).catch(function(){return -1})}
 function wireCode(p){
