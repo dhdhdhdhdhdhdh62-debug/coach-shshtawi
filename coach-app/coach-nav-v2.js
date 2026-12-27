@@ -2,7 +2,7 @@
    مفيش نقل عناصر: كل مربع بيضغط الزرار الأصلي، والأصلي مخفي في مكانه. */
 (function(){
 'use strict';
-window.CSH_NAV_VER='csh-nav-25';
+window.CSH_NAV_VER='csh-nav-26';
 var $=function(i){return document.getElementById(i)};
 var BAR='cshBar', SHEET='cshToolsSheet';
 function css(){
@@ -185,6 +185,21 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
    +'#exerciseList .exc h3{font-size:13.5px!important;margin:2px 0!important;line-height:1.35!important;text-align:right!important}'
    +'#exerciseList .exc .exercise-actions,#exerciseList .exc .exc-actions{flex-wrap:wrap!important;gap:6px!important}'
    +'#exerciseList .exc button,#exerciseList .exc .btn{font-size:11.5px!important;padding:6px 8px!important;white-space:nowrap!important}'
+   +'}';
+  (document.head||document.documentElement).appendChild(st);
+})();
+
+/* saved programs: two per row on laptop/desktop (>=1000px) */
+(function(){
+  if(document.getElementById('cshProgGrid'))return;
+  var st=document.createElement('style');st.id='cshProgGrid';
+  st.textContent='@media (min-width:1000px){'
+   +'#page-saved .cshGrpBody{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:start!important}'
+   +'#page-saved .cshGrpBody>*{min-width:0!important}'
+   +'#page-saved .cshGrpBody>*:not(.saveditem){grid-column:1/-1!important}'
+   +'#page-saved .cshGrpBody .saveditem{width:100%!important;margin:0!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;padding:10px 12px!important}'
+   +'#page-saved .cshGrpBody .saveditem .actions{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;width:100%!important;margin:0!important}'
+   +'#page-saved .cshGrpBody .saveditem .actions .btn,#page-saved .cshGrpBody .saveditem .actions button{font-size:12px!important;padding:6px 2px!important;white-space:nowrap!important;min-height:34px!important}'
    +'}';
   (document.head||document.documentElement).appendChild(st);
 })();
