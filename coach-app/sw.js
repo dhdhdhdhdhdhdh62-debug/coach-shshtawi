@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-v281-pill2';
+const CACHE_NAME = 'csh-coach-v282-noreload';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -247,13 +247,6 @@ self.addEventListener('activate', event => {
     const old = keys.filter(key => key.startsWith('csh-coach-') && key !== CACHE_NAME);
     await Promise.all(old.map(key => caches.delete(key)));
     await self.clients.claim();
-    /* نسخة جديدة اتركبت: أي صفحة مفتوحة تتحمّل مرة واحدة على البناء الجديد بدل ما تفضل على القديم */
-    if (old.length) {
-      try {
-        const cs = await self.clients.matchAll({ type: 'window' });
-        cs.forEach(c => { try { c.navigate(c.url).catch(() => {}) } catch (_) {} });
-      } catch (_) {}
-    }
   })());
 });
 
