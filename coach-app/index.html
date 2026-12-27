@@ -916,7 +916,8 @@ function onlineTop(){
   const list=$('clientList');if(!list)return;let b=$('cshOnlineTop');
   if(!b){b=document.createElement('button');b.id='cshOnlineTop';b.type='button';b.className='btn';b.style.cssText='width:100%;margin:0 0 10px';b.onclick=()=>{S.msg='';open()};list.parentNode.insertBefore(b,list)}
   const n=totalNew(),t='🌐 الأونلاين: الدخول وطلبات التسجيل والمزامنة'+(n?' • 🔔 '+n.toLocaleString('ar-EG'):'');if(b.textContent!==t)b.textContent=t;
-  const nav=document.querySelector('.nav button[data-page="clients"]');if(nav)nav.classList.toggle('csh-dot',n>0)}
+  const ab=(window.cshAbsent&&window.cshAbsent.count)?Number(window.cshAbsent.count())||0:0;
+  const nav=document.querySelector('.nav button[data-page="clients"]');if(nav)nav.classList.toggle('csh-dot',(n+ab)>0)}
 function onlineRow(card,cid){
   const l=S.links[cid],row=document.createElement('div');row.className='csh-online';
   const add=(text,fn)=>{const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=text;b.onclick=fn;row.appendChild(b)};
@@ -3606,12 +3607,13 @@ html:root body #cshTopActions>#cshToolsBtn{order:99;width:auto!important;min-wid
  [500,1500,4000].forEach(function(t){setTimeout(add,t)});
 })();
 </script>
-<script src="js/csh-needs-me.js?v=3"></script><script src="js/csh-client-export.js?v=1"></script><script src="js/csh-week-board.js?v=1"></script>
+<script src="js/csh-needs-me.js?v=4"></script>
+<script src="js/csh-absent-v1.js?v=1"></script><script src="js/csh-client-export.js?v=1"></script><script src="js/csh-week-board.js?v=1"></script>
 <script src="js/csh-packages-board.js?v=2"></script>
 <link rel="stylesheet" href="coach-home-v3.css?v=9">
 <link rel="stylesheet" href="coach-workbench-v1.css?v=2">
 <script src="./coach-home-v3.js?v=7"></script>
-<script id="coach-home-tidy-v1" src="./js/coach-home-tidy-v1.js?v=1"></script>
+<script id="coach-home-tidy-v1" src="./js/coach-home-tidy-v1.js?v=2"></script>
 <script src="./js/coach-client-workbench-v1.js?v=2"></script>
 <script src="js/trainee-progress-v1.js?v=6"></script>
 <script src="js/csh-growth-v1.js?v=5"></script>
