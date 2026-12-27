@@ -286,7 +286,7 @@ async function discShow(){const c=codeV(),n=++discSeq,m=$('discMsg');
  const o=await lookupCode(c);if(n!==discSeq)return;
  const pr=planPrice(),after=pr?Math.round(pr*(100-o)/100):0;
  m.textContent=!o?'الكود مش صحيح':'✅ اتفعّل خصم '+o+'% على الباقة'+(after?' — بعد الخصم '+after+' جنيه بدل '+pr:' — اختار الباقة عشان تشوف السعر بعد الخصم');
- m.style.color=o?'var(--ok)':'var(--bad)';DISC={pct:o,code:o?c:''};try{renderPay()}catch(e){};try{if(o&&planPrice()){const pl=planPrice(),af=Math.round(pl*(100-o)/100);m.textContent='✅ اتفعّل خصم '+o+'% — بعد الخصم '+af+' جنيه بدل '+pl}}catch(e){} }
+ m.style.color=o?'var(--ok)':'var(--bad)';DISC={pct:o,code:o?c:''};try{renderPay()}catch(e){};try{const pl0=PKGPRICE?(Number(String(PKGPRICE).replace(/[^\d]/g,''))||0):planPrice();if(o&&pl0){const af=Math.round(pl0*(100-o)/100);m.textContent='✅ اتفعّل خصم '+o+'% — بعد الخصم '+af+' جنيه بدل '+pl0}}catch(e){} }
 $('disc').addEventListener('input',discShow);$('plan').addEventListener('change',()=>{if(codeV())discShow()});
 {const qc=(new URLSearchParams(location.search).get('code')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);if(qc)$('disc').value=qc}
 const AR='٠١٢٣٤٥٦٧٨٩';const dig=s=>String(s||'').replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[^\d+]/g,'');
