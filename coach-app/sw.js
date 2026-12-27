@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-v242-lazyex';
+const CACHE_NAME = 'csh-coach-v243-planline';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -47,7 +47,7 @@ const APP_SHELL = [
   './js/coach-client-workbench-v1.js?v=2',
   './coach-hero.jpg',
   './js/csh-packages-board.js?v=2',
-  './js/app-main.js?v=6',
+  './js/app-main.js?v=7',
   './js/phase1-training-intelligence.js?v=2',
   './js/encyclopedia-v2.js?v=18',
   './js/coach-tweaks-v1.js?v=4',
@@ -86,7 +86,7 @@ const APP_SHELL = [
   './real-exercise-videos.js',
   './offline-exercise-videos.js',
   './foods.js',
-  './diet-plans.js','./js/csh-ready-diets.js?v=2',
+  './diet-plans.js','./js/csh-ready-diets.js?v=3',
   './firebase-config.js',
   './trainee.webmanifest',
   './push.js',
