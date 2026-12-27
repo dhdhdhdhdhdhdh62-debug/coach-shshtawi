@@ -70,7 +70,9 @@ function render(host,rows,isFix){
 function mount(){
  var host=document.querySelector('#page-home');
  if(!host||$('cshFollowBoard'))return;
- var box=document.createElement('div');box.id='cshFollowBoard';box.className='panel';box.style.cssText='margin:12px 0';
+ var hdr=document.querySelector('header.sticky, header, .topbar, .appbar, #topbar');
+ var hh=hdr?Math.round(hdr.getBoundingClientRect().height):56;if(!hh||hh<30)hh=56;
+ var box=document.createElement('div');box.id='cshFollowBoard';box.className='panel';box.style.cssText='margin:'+(hh+12)+'px 0 12px';
  host.insertBefore(box,host.firstChild);
  box.innerHTML='<div class="muted">بحسب اللوحة…</div>';
  realData().then(function(rows){
