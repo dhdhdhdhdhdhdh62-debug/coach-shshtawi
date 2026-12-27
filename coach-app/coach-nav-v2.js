@@ -2,7 +2,7 @@
    مفيش نقل عناصر: كل مربع بيضغط الزرار الأصلي، والأصلي مخفي في مكانه. */
 (function(){
 'use strict';
-window.CSH_NAV_VER='csh-nav-24';
+window.CSH_NAV_VER='csh-nav-25';
 var $=function(i){return document.getElementById(i)};
 var BAR='cshBar', SHEET='cshToolsSheet';
 function css(){
@@ -171,4 +171,20 @@ function paint(){
 function boot(){build();foldHeaderActions();setInterval(function(){build();foldHeaderActions();paint()},1500);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.CSHCoachNav={build:build,press:press,paint:paint};
+})();
+
+/* library: three per row on laptop/desktop (>=1000px), unchanged one-per-row below that */
+(function(){
+  if(document.getElementById('cshLibGrid'))return;
+  var st=document.createElement('style');st.id='cshLibGrid';
+  st.textContent='@media (min-width:1000px){'
+   +'#exerciseList{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}'
+   +'#exerciseList .exc{display:flex!important;flex-direction:column!important;align-items:stretch!important;margin:0!important;padding:8px!important;gap:6px!important;border-radius:14px!important;height:auto!important}'
+   +'#exerciseList .exc>*{width:100%!important;max-width:100%!important;flex:0 0 auto!important}'
+   +'#exerciseList .exc img{width:100%!important;height:128px!important;object-fit:cover!important;object-position:center!important;border-radius:12px!important;display:block!important;margin:0!important}'
+   +'#exerciseList .exc h3{font-size:13.5px!important;margin:2px 0!important;line-height:1.35!important;text-align:right!important}'
+   +'#exerciseList .exc .exercise-actions,#exerciseList .exc .exc-actions{flex-wrap:wrap!important;gap:6px!important}'
+   +'#exerciseList .exc button,#exerciseList .exc .btn{font-size:11.5px!important;padding:6px 8px!important;white-space:nowrap!important}'
+   +'}';
+  (document.head||document.documentElement).appendChild(st);
 })();
