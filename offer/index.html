@@ -94,6 +94,11 @@ p{margin:0 0 14px}
 
 /* packages */
 .pk .note{color:var(--mute);margin-bottom:22px}
+#pkList{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+#pkList .pc.pkc{margin-bottom:0}
+@media(max-width:520px){#pkList{gap:9px}
+ #pkList .pkc-price{font-size:16px}#pkList .pkc-strip{padding:7px 8px 9px;gap:1px 6px}
+ #pkList .pkc-save{font-size:9px;padding:4px 7px}#pkList .pkc-per{font-size:8.5px}}
 .pc{display:block;width:100%;text-align:start;font:inherit;color:var(--ink);background:var(--surf);border:1px solid var(--line);border-inline-start:4px solid var(--gold);border-radius:14px;padding:18px 18px 16px;margin-bottom:14px;cursor:pointer;transition:transform .15s,border-color .15s}
 .pc:active{transform:scale(.985)}
 .pc.t2{border-inline-start-width:7px}.pc.t3{border-inline-start-width:11px}
@@ -258,6 +263,10 @@ footer{padding:26px 0 110px;text-align:center;font-size:14px;color:var(--mute)}
 .sp:has(input:checked){border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 .sp:has(input:focus-visible){outline:3px solid var(--gl);outline-offset:2px}
 .sp-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sp-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.sp-price{font:800 15px/1 Changa,Tahoma,sans-serif;color:#f4d7a4}
+.sp-price i{font:700 10px/1 Changa,Tahoma,sans-serif;font-style:normal;color:#e6b869}
+.sp-goal{background:#c8912f33;border:1px solid #c8912f88;color:#f4d7a4;border-radius:99px;padding:3px 8px;font-size:11px;font-weight:800}
 .sp-box{position:relative;display:flex;flex-direction:column;min-width:0;border:0;border-radius:16px;padding:10px;
   background:linear-gradient(168deg,#ffe6b5 0%,#e2ae59 16%,#a46c24 44%,#6b431a 74%,#3a2410 100%);
   box-shadow:0 0 0 1px rgba(58,36,16,.55),0 3px 0 #4a2c12,0 14px 24px rgba(60,35,10,.26),0 4px 8px rgba(60,35,10,.16);
@@ -294,7 +303,7 @@ footer{padding:26px 0 110px;text-align:center;font-size:14px;color:var(--mute)}
 @media(hover:hover){.sp-box:hover{transform:translateY(-2px);
   box-shadow:0 0 0 1px rgba(58,36,16,.55),0 0 0 3px #f5cf87,0 4px 0 #4a2c12,0 20px 32px rgba(60,35,10,.32),0 6px 10px rgba(60,35,10,.2)}}
 @media(max-width:340px){.sp-grid{grid-template-columns:1fr}}
-@media(min-width:760px){.sp-grid{grid-template-columns:repeat(2,minmax(0,320px));justify-content:center;gap:18px}}
+@media(min-width:760px){.sp-grid{grid-template-columns:repeat(3,minmax(0,1fr));justify-content:center;gap:16px}}
 .sh-up{background:var(--navy);color:var(--bone);border-radius:12px;padding:12px 14px;margin:16px 0 0;font-size:15.5px}
 .sh-lbl{font:800 19px Changa,sans-serif;margin:18px 0 8px}
 
@@ -700,9 +709,10 @@ function openAdd(i,from){
       return '<div class="sp-box'+(unk?' sp-unk':'')+(art?' has-art':'')+'">'
        +(art?'<img class="sp-art" src="'+art+'" alt="" loading="lazy" decoding="async">':'')
        +'<label class="sp-top"><input type="radio" name="split" value="'+k+'"'+(k===lk?' checked':'')+'><b>'+E(x[0])+'</b></label>'
-       +(x[1]?'<div class="sp-meta"><span class="sp-lv">'+E(x[1])+'</span><span class="sp-days">'+E(x[2])+'</span></div>':'')
+       +(x[2]||x[4]?'<div class="sp-meta">'+(x[2]?'<span class="sp-days">'+E(x[2])+'</span>':'')+(x[4]?'<span class="sp-goal">'+E(x[4])+'</span>':'')+'</div>':'')
        +'<div class="sp-desc">'+E(x[3])+'</div>'
-       +'<button type="button" class="sp-buy" data-sp="'+k+'">اشتري</button></div>';
+       +'<div class="sp-foot"><span class="sp-price">'+E(fmt(a.price))+' <i>جنيه</i></span>'
+       +'<button type="button" class="sp-buy" data-sp="'+k+'">اشتري</button></div></div>';
     }).join('')+'</div>';
   }
   if(sum&&fp&&sum>fp)h+='<div class="sh-up">الاتنين لوحدهم '+E(fmt(sum))+' جنيه. باقة '+E(full.name)+' بـ '+E(full.price)+' جنيه فيها الاتنين ومتابعة أسبوعية مع الكابتن.</div>';
@@ -804,34 +814,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
   document.querySelectorAll('.pc').forEach(function(x){if(x.getBoundingClientRect().top>window.innerHeight){x.classList.add('slide');io.observe(x)}});
 })();
 </script>
-<script>/* معاينة قائمة البرامج المنشورة عند الكابتن — تشتغل بـ ?preview=showcase فقط، والصفحة العادية ما بتتغيرش */
-(function(){
- /* القسم بقى ظاهر لكل زائر — مفيش شرط معاينة */
- var cfg=window.firebaseConfig;if(!cfg||!cfg.apiKey)return;
- var url='https://firestore.googleapis.com/v1/projects/'+cfg.projectId+'/databases/(default)/documents/showcase/main?key='+encodeURIComponent(cfg.apiKey);
- fetch(url).then(function(r){return r.ok?r.json():null}).then(function(j){
-  if(!j||!j.fields||!j.fields.items||!j.fields.items.stringValue)return;
-  var items=[];try{items=JSON.parse(j.fields.items.stringValue)||[]}catch(e){return}
-  items=items.filter(function(x){return x&&x.name});
-  window.CSH_PREVIEW_RAW=items;
-  window.CSH_PREVIEW_LIST=items.map(function(x){return x.name});
-  if(!document.getElementById('rpGrid')){
-   var sec=document.createElement('section');
-   sec.id='cshPreviewProgs';
-   sec.style.cssText='padding:34px 18px 170px;max-width:1100px;margin:0 auto';
-   sec.innerHTML='<h2 style="font-family:Changa,Tahoma,sans-serif;font-size:26px;margin:0 0 4px;text-align:center">البرامج الجاهزة</h2>'
-    +'<p style="text-align:center;opacity:.75;margin:0 0 6px;font-size:14px">اختار البرنامج اللي يناسبك — التفاصيل كلها قدامك</p>'
-    +'<div id="rpGrid" class="rp-grid"></div>';
-   var anchor=document.getElementById('plans')||document.querySelector('section.rv');
-   if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(sec,anchor);else document.body.appendChild(sec);
-  }
-  if(window.CSH_OFFER_CARDS&&window.CSH_OFFER_CARDS.setSystems)window.CSH_OFFER_CARDS.setSystems(items);
- }).catch(function(){});
-})();</script>
 </body>
 </html>
 
 
-<script src="../coach-app/js/showcase-v1.js?v=6"></script>
-<script src="../coach-app/js/csh-offer-cards-v1.js?v=18"></script>
+<script src="../coach-app/js/showcase-v1.js?v=7"></script>
+<script src="../coach-app/js/csh-offer-cards-v1.js?v=20"></script>
 <script>(function(){try{CSH_SHOW.list().then(function(it){var h=document.getElementById("showList");if(!h)return;CSH_SHOW.render(h,it);document.getElementById("readyShow").style.display="";});}catch(e){}})();</script>
