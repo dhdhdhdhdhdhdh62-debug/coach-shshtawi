@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-v194-explain14';
+const CACHE_NAME = 'csh-coach-v195-explain15';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -74,7 +74,7 @@ const APP_SHELL = [
   './trainee.html',
   './approve-device.html',
   './exercises.js',
-  '../trainee-app/exercise-explain.js?v=11',
+  '../trainee-app/exercise-explain.js?v=12',
   './real-exercise-videos.js',
   './offline-exercise-videos.js',
   './foods.js',
