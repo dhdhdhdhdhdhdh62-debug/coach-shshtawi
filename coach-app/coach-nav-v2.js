@@ -2,7 +2,7 @@
    مفيش نقل عناصر: كل مربع بيضغط الزرار الأصلي، والأصلي مخفي في مكانه. */
 (function(){
 'use strict';
-window.CSH_NAV_VER='csh-nav-40';
+window.CSH_NAV_VER='csh-nav-41';
 var $=function(i){return document.getElementById(i)};
 var BAR='cshBar', SHEET='cshToolsSheet';
 function css(){
@@ -464,4 +464,53 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
   }
   setInterval(add,1500);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();
+})();
+
+/* ملخص «شغل النهاردة» للإشعار اليومي على الموبايل.
+   متوقف افتراضيًا (ON=false) لحد ما العامل الجديد يتنشر على Cloudflare.
+   لما يتفتح: بيبعت نفس أرقام الرئيسية للعامل، والعامل بيبعتها في الميعاد. */
+(function(){
+  var ON=false;                                  /* المفتاح — سايبه مقفول عن قصد */
+  if(!ON)return;
+  var WORKER='https://csh-push.cshcoach.workers.dev', TOKEN='Dbz7ESvfNIYjy3QHVZMBpgyC0i1gV8iC';
+  var LAST='csh_digest_last', MIN=30*60000;
+  function jget(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+  function pad(n){return String(n).padStart(2,'0')}
+  function today(){var n=new Date();return n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate())}
+  function daysTo(s){var a=String(s||'').split('-');if(a.length!==3)return null;var t=new Date(+a[0],+a[1]-1,+a[2]);if(isNaN(t.getTime()))return null;var n=new Date();n.setHours(0,0,0,0);return Math.round((t-n)/864e5)}
+  function build(){
+    var cl=jget('csh_clients_v1',[]);if(!cl.length)return '';
+    var t=today(),soon=[],dead=[],follow=[];
+    cl.forEach(function(c){
+      var st=String(c&&c.membershipStatus||''),end=String(c&&c.membershipEnd||'').slice(0,10);
+      var hasDate=/^\d{4}-\d{2}-\d{2}$/.test(end);
+      var expired=st==='منتهي'||(hasDate&&end<t);
+      if(expired)dead.push(c);
+      else if(hasDate){var l=daysTo(end);if(l!=null&&l>=0&&l<=3)soon.push(c)}
+    });
+    try{if(window.cshAbsent&&typeof window.cshAbsent.list==='function'){var ab=window.cshAbsent.list()||[];follow=ab.filter(function(r){return !dead.some(function(c){return String(c.id)===String(r.id)})})}}catch(e){}
+    if(!soon.length&&!dead.length&&!follow.length)return 'مفيش حاجة مستنياك النهاردة';
+    var parts=[];
+    if(follow.length)parts.push('متابعة '+follow.length+(follow[0]?' — '+String(follow[0].name||''):''));
+    if(soon.length)parts.push('قربت تخلص '+soon.length);
+    if(dead.length)parts.push('خلصت '+dead.length);
+    return parts.join(' · ');
+  }
+  function note(msg,bad){
+    try{var el=document.getElementById('cshSyncStrip');if(el&&bad){el.textContent=msg;el.style.background='#fdeceb';el.style.color='#9b2c22'}}catch(e){}
+    try{console.warn('digest',msg)}catch(e){}
+  }
+  function send(){
+    var text=build();if(!text)return;
+    var last=jget(LAST,{});if(last.text===text&&(Date.now()-Number(last.at||0))<MIN)return;
+    fetch(WORKER+'/digest',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:TOKEN,text:text})})
+      .then(function(r){return r.json().catch(function(){return {ok:false,err:'bad-json'}}).then(function(j){return {s:r.status,j:j}})})
+      .then(function(o){
+        if(o.j&&o.j.ok){try{localStorage.setItem(LAST,JSON.stringify({text:text,at:Date.now(),status:o.s}))}catch(e){}}
+        else note('الإشعار اليومي مش بيتبعت — '+(o.j&&(o.j.err||o.j.error)||o.s),true);
+      })
+      .catch(function(e){note('الإشعار اليومي مش بيتبعت — الشبكة',true)});
+  }
+  setTimeout(send,8000);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(send,4000)});
 })();
