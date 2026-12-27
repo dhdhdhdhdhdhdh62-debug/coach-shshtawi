@@ -132,7 +132,6 @@
     var host = $('page-home'); if (!host || $('chHome')) return;
     var sec = document.createElement('section'); sec.id = 'chHome';
     sec.innerHTML =
-      '<div class="ch-hero" id="chHero"><div class="ch-hero-txt"><div class="ch-hi">أهلاً بك في</div><div class="ch-brand">COACH SHSHTAWI</div><i class="ch-swoosh"></i><div class="ch-date">' + IC.cal + '<span id="chDate"></span></div></div></div>' +
       '<section class="ch-start" id="chStart" aria-labelledby="chStartTitle"><div class="ch-start-copy"><span class="ch-start-step">ابدأ من هنا</span><h2 id="chStartTitle">خطة تجهيز لوحة المدرب</h2><p>كمّل الخطوات بالترتيب، وهتختفي القائمة تلقائيًا بعد تسجيل أول حصة.</p></div><div class="ch-onboarding-steps" id="chOnboardingSteps"></div></section>' +
       '<div class="ch-kpis" id="chKpis">' +
       kpi('clients', IC.users, 'المتدربين', 'chK_clients') + kpi('plans', IC.dumbbell, 'الخطط', 'chK_plans') +
