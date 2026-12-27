@@ -2,7 +2,7 @@
    مفيش نقل عناصر: كل مربع بيضغط الزرار الأصلي، والأصلي مخفي في مكانه. */
 (function(){
 'use strict';
-window.CSH_NAV_VER='csh-nav-32';
+window.CSH_NAV_VER='csh-nav-33';
 var $=function(i){return document.getElementById(i)};
 var BAR='cshBar', SHEET='cshToolsSheet';
 function css(){
@@ -401,4 +401,35 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')soon()});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){paint();setInterval(paint,15000)});
   else {paint();setInterval(paint,15000)}
+})();
+
+/* الموبايل: كارتين في الصف — المكتبة ومنتقي التمارين. الديسكتوب (>=1000px) زي ما هو. */
+(function(){
+  if(document.getElementById('cshPhoneCards2'))return;
+  var st=document.createElement('style');st.id='cshPhoneCards2';
+  st.textContent='@media (max-width:999px){'
+   +'#exerciseList{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;align-items:start!important}'
+   +'#exerciseList .exc{display:flex!important;flex-direction:column!important;align-items:stretch!important;margin:0!important;padding:7px!important;gap:4px!important;min-width:0!important;height:auto!important;border-radius:13px!important}'
+   +'#exerciseList .exc>*{width:100%!important;max-width:100%!important;min-width:0!important;flex:0 0 auto!important}'
+   +'#exerciseList .exc .exc-body{display:contents!important}'
+   +'#exerciseList .exc .exc-anat{padding:0!important;margin:0!important;border:0!important;background:transparent!important;width:100%!important;max-width:100%!important;height:auto!important;overflow:hidden!important;border-radius:10px!important}'
+   +'#exerciseList .exc .exc-anat img{width:100%!important;height:94px!important;object-fit:cover!important;object-position:center!important;border-radius:10px!important;display:block!important;margin:0!important}'
+   +'#exerciseList .exc .exc-anat svg{width:100%!important;height:94px!important;max-height:94px!important}'
+   +'#exerciseList .exc h3{font-size:11.5px!important;line-height:1.3!important;margin:0!important;text-align:right!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important}'
+   +'#exerciseList .exc small{font-size:9.5px!important;line-height:1.25!important;margin:0!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important}'
+   +'#exerciseList .exc .exc-tags{display:flex!important;flex-wrap:wrap!important;gap:3px!important;margin:0!important;max-height:20px!important;overflow:hidden!important}'
+   +'#exerciseList .exc .exc-tags .tg{font-size:8.5px!important;padding:1px 4px!important;margin:0!important;line-height:1.5!important}'
+   +'#exerciseList .exc .exc-mus{font-size:9px!important;line-height:1.25!important;margin:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}'
+   +'#exerciseList .exc .exercise-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:4px!important;margin:2px 0 0!important;width:100%!important}'
+   +'#exerciseList .exc .exercise-actions .btn:first-child{grid-column:1/-1}'
+   +'#exerciseList .exc button,#exerciseList .exc .btn{font-size:10px!important;padding:5px 2px!important;min-height:0!important;width:100%!important;white-space:nowrap!important;border-radius:9px!important;line-height:1.3!important}'
+   +'#builderChoices{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;align-items:start!important;height:auto!important;max-height:none!important;overflow:visible!important}'
+   +'#builderChoices .builder-choice{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:4px!important;padding:7px!important;margin:0!important;min-width:0!important;border-radius:12px!important}'
+   +'#builderChoices .builder-choice>*{width:100%!important;max-width:100%!important;min-width:0!important;flex:0 0 auto!important}'
+   +'#builderChoices .builder-choice>img,#builderChoices .builder-choice img.csh-still{width:100%!important;height:84px!important;object-fit:cover!important;border-radius:9px!important;display:block!important;margin:0!important}'
+   +'#builderChoices .builder-choice strong{font-size:11px!important;line-height:1.3!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important}'
+   +'#builderChoices .builder-choice small{font-size:9px!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;margin:0!important}'
+   +'#builderChoices .builder-choice .btn{font-size:10px!important;padding:5px 2px!important;min-height:0!important;width:100%!important;margin:0!important;white-space:nowrap!important;border-radius:9px!important;line-height:1.3!important}'
+   +'}';
+  (document.head||document.documentElement).appendChild(st);
 })();
