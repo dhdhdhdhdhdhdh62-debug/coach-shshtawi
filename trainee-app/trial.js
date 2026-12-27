@@ -25,7 +25,7 @@ function state(T){
   if(!T)return null;
   const trial=T.trial===true,frozen=T.frozen===true;
   if(!trial&&!frozen)return null;
-  const days=Number(T.trialDays)||15,end=startMs(T)+days*DAY;
+  const days=Number(T.trialDays)||7,end=startMs(T)+days*DAY;
   const left=Math.max(0,Math.ceil((end-Date.now())/DAY));
   const expired=trial&&Date.now()>=end;
   return {trial,frozen,left,expired,readOnly:frozen||expired};
