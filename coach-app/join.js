@@ -163,7 +163,7 @@ function render(){
 }
 function renderMini(c){
   const pend=items.filter(r=>r.status!=='imported');
-  c.innerHTML='<h3>📥 طلبات المتدربين '+(pend.length?'<span class="jb">'+pend.length+'</span>':'')+'</h3>'
+  c.innerHTML=(pend.length?'<h3 style="margin:0 0 6px"><span class="jb">'+pend.length+'</span> في انتظار تأكيدك</h3>':'')
    +'<div class="muted" style="margin-bottom:8px">الطلبات بقت في صفحة لوحدها: كل طلب، اللي اشتراه، وحالة الدفع.</div>'
    +'<div class="actions"><button class="btn primary" type="button" id="jnOpen">افتح طلبات'+(pend.length?' ('+pend.length+')':'')+'</button><button class="btn" type="button" id="jnWa">📤 ابعت الرابط واتساب</button><button class="btn" type="button" id="jnCp">📋 نسخ الرابط</button></div>'
    +(signed?'':'<div class="muted" style="margin-top:10px">سجّل دخول الكابتن من القايمة عشان تظهر الطلبات.</div>')
