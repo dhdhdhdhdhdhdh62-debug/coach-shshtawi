@@ -2,7 +2,7 @@
    مفيش نقل عناصر: كل مربع بيضغط الزرار الأصلي، والأصلي مخفي في مكانه. */
 (function(){
 'use strict';
-window.CSH_NAV_VER='csh-nav-37';
+window.CSH_NAV_VER='csh-nav-38';
 var $=function(i){return document.getElementById(i)};
 var BAR='cshBar', SHEET='cshToolsSheet';
 function css(){
@@ -319,6 +319,7 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
   function pad(n){return String(n).padStart(2,'0')}
   function today(){var n=new Date();return n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate())}
   function daysSince(s){var a=String(s||'').split('-');if(a.length!==3)return null;var t=new Date(+a[0],+a[1]-1,+a[2]);if(isNaN(t.getTime()))return null;var n=new Date();n.setHours(0,0,0,0);return Math.round((n-t)/864e5)}
+  function daysTo(s){var a=String(s||'').split('-');if(a.length!==3)return null;var t=new Date(+a[0],+a[1]-1,+a[2]);if(isNaN(t.getTime()))return null;var n=new Date();n.setHours(0,0,0,0);return Math.round((t-n)/864e5)}
   function lastGap(id,logs,habs,att){
     var best='';
     [logs,habs,att].forEach(function(arr){if(!Array.isArray(arr))return;arr.forEach(function(x){if(x&&String(x.clientId)===String(id)&&x.date){var d=String(x.date).slice(0,10);if(d>best)best=d}})});
@@ -332,7 +333,7 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
     return {suspended:suspended,expired:expired,hasDate:hasDate};
   }
   function names(list){
-    var n=list.slice(0,3).map(function(c){return '<b style="font-weight:800">'+String(c.name||'').replace(/[&<>]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[m]})+'</b>'}).join('، ');
+    var n=list.slice(0,3).map(function(c){var nm=String(c.name||'').replace(/[&<>]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[m]});var dd=(c&&c.days!=null)?' <span style="font:600 11.5px Cairo,system-ui;color:#9a7b3e">('+c.days+' يوم)</span>':'';return '<b style="font-weight:800">'+nm+'</b>'+dd}).join('، ');
     if(list.length>3)n+=' و'+(list.length-3)+' كمان';
     return n;
   }
@@ -346,18 +347,39 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
       },500);
     }catch(e){}
   }
+  function weekPanel(){
+    var cl=jget('csh_clients_v1',[]);
+    var since=new Date();since.setDate(since.getDate()-7);
+    var sd=since.getFullYear()+'-'+pad(since.getMonth()+1)+'-'+pad(since.getDate());
+    var news=(cl||[]).filter(function(c){var v=String(c&&c.membershipStart||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(v)&&v>=sd});
+    var pays=(jget('csh_payments_v1',[])||[]).filter(function(p){var v=String(p&&p.date||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(v)&&v>=sd});
+    var total=pays.reduce(function(a,p){return a+(Number(p&&p.amount)||0)},0);
+    var reqN=null;
+    try{var rq=$('cshReqHome');if(rq){var bq=rq.querySelector('h3 span');if(bq){var tq=String(bq.textContent).replace(/[\u0660-\u0669]/g,function(d){return '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d)});var nq=Number(tq);if(tq!==''&&!isNaN(nq))reqN=nq}}}catch(e){}
+    var line=function(k,v){return '<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px dashed #d4a44333"><span style="font:600 12.5px Cairo,system-ui">'+k+'</span><b style="font:800 13px Cairo,system-ui;text-align:end">'+v+'</b></div>'};
+    var money=total?total.toLocaleString('ar-EG')+' جنيه':'';
+    return '<details style="border-top:1px solid #d4a44333">'
+      +'<summary style="padding:12px 14px;cursor:pointer;font:800 13.5px Cairo,system-ui">📊 تقرير الأسبوع <span style="font:600 11.5px Cairo,system-ui;color:#7a6a55">آخر ٧ أيام</span></summary>'
+      +'<div style="padding:0 14px 12px">'
+      +line('متدربين جدد', news.length?(news.length+' — '+news.slice(0,3).map(function(c){return String(c.name||'')}).join('، ')):'مفيش جديد')
+      +line('مدفوعات', pays.length?(pays.length+' دفعة — '+money):'مفيش مدفوعات')
+      +line('طلبات مستنية', reqN==null?'من الحساب — افتح «طلبات»':String(reqN))
+      +'</div></details>';
+  }
   function paint(){
     var host=$('page-home');if(!host)return;
     var cl=jget('csh_clients_v1',[]);
     if(!cl.length){var old=$('cshToday');if(old)old.remove();return}
     var logs=jget('csh_logs_v1',[]),habs=jget('csh_habits_v1',[]),att=jget('csh_attendance_v1',[]),t=today();
-    var expired=[],follow=[];
+    var expired=[],follow=[],soon=[];
     cl.forEach(function(c){
       var st=state(c,t);
       if(st.expired)expired.push(c);
+      else if(st.hasDate){var left=daysTo(String(c.membershipEnd||'').slice(0,10));if(left!=null&&left>=0&&left<=3)soon.push(c)}
       var g=lastGap(c.id,logs,habs,att);
       if(g!=null&&g>=7&&!st.expired)follow.push(c);
     });
+    try{if(window.cshAbsent&&typeof window.cshAbsent.list==='function'){var ab=window.cshAbsent.list();if(ab&&ab.length)follow=ab.map(function(r){return {id:r.id,name:r.name,days:r.days}})}}catch(e){}
     var el=$('cshToday');
     if(!el){
       el=document.createElement('section');
@@ -377,8 +399,10 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
     };
     el.innerHTML='<div style="padding:12px 14px 4px"><h3 style="margin:0;font:800 15px Cairo,system-ui">شغل النهاردة</h3></div>'
       +row('📥','طلبات مستنية تأكيدك',[],'requests','افتح «طلبات» تشوف اللي مستني')
-      +row('👥','متدربين محتاجين متابعة',follow,'follow','مفيش حد بقاله ٧ أيام')
-      +row('⏳','اشتراكات خلصت',expired,'expired','مفيش اشتراك خلص');
+      +row('👥','متدربين محتاجين متابعة',follow,'follow','مش باين من ٧ أيام')
+      +row('🔔','اشتراكات قربت تخلص',soon,'soon','مفيش اشتراك قرب يخلص في ٣ أيام')
+      +row('⏳','اشتراكات خلصت',expired,'expired','مفيش اشتراك خلص')
+      +weekPanel();
     [].forEach.call(el.querySelectorAll('.csh-today-go'),function(b){
       b.onclick=function(){
         var k=b.getAttribute('data-k');
