@@ -72,7 +72,7 @@ S.injectSplits=function(){
    return (ORD[a.level]||9)-(ORD[b.level]||9);
   }).forEach(function(p){
    var d=(p.days||[]).length;
-   tr.splits.push([p.name,(p.level||''),d+' أيام',p.desc||'']);
+   tr.splits.push([p.name,(p.level||''),d+' أيام',p.desc||'',p.goal||'']);
   });
   if(keep)tr.splits.push(keep);
   tr.__cshReady=1;
