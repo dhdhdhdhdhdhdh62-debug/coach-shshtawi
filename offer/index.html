@@ -812,9 +812,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
  fetch(url).then(function(r){return r.ok?r.json():null}).then(function(j){
   if(!j||!j.fields||!j.fields.items||!j.fields.items.stringValue)return;
   var items=[];try{items=JSON.parse(j.fields.items.stringValue)||[]}catch(e){return}
-  var names=items.map(function(x){return x&&x.name}).filter(Boolean);
-  window.CSH_PREVIEW_LIST=names;
-  if(window.CSH_OFFER_CARDS&&window.CSH_OFFER_CARDS.setSystems)window.CSH_OFFER_CARDS.setSystems(names);
+  items=items.filter(function(x){return x&&x.name});
+  window.CSH_PREVIEW_RAW=items;
+  window.CSH_PREVIEW_LIST=items.map(function(x){return x.name});
+  if(window.CSH_OFFER_CARDS&&window.CSH_OFFER_CARDS.setSystems)window.CSH_OFFER_CARDS.setSystems(items);
  }).catch(function(){});
 })();</script>
 </body>
@@ -822,5 +823,5 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
 
 
 <script src="../coach-app/js/showcase-v1.js?v=6"></script>
-<script src="../coach-app/js/csh-offer-cards-v1.js?v=9"></script>
+<script src="../coach-app/js/csh-offer-cards-v1.js?v=10"></script>
 <script>(function(){try{CSH_SHOW.list().then(function(it){var h=document.getElementById("showList");if(!h)return;CSH_SHOW.render(h,it);document.getElementById("readyShow").style.display="";});}catch(e){}})();</script>
