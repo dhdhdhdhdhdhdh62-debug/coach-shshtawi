@@ -16,10 +16,29 @@ function b64ToU8(b){
 }
 async function reg(){
   /* سيرفيس وركر واحد بس للنطاق: sw.js هو اللي فيه مستمع push وبيجيب نص الطلب من الوركر.
-     قبل كده كان push-sw.js بيتسجل على نفس النطاق وبيلغي sw.js، ونصه العام هو اللي كان بيظهر. */
+     نفس عنوان التسجيل اللي في index.html بالحرف — عنوانين مختلفين لنفس النطاق بيعملوا install جديد كل تحميل. */
   var sw = await navigator.serviceWorker.register('./sw.js', {scope:'./'});
   await navigator.serviceWorker.ready;
   return sw;
+}
+/* بيرجع تسجيل فيه وركر نشط. لو التسجيل لسه بيتثبت، بيستنى لحد ما يخلص. */
+async function readyReg(){
+  var r = await navigator.serviceWorker.getRegistration('../coach-app/');
+  if(!r) throw new Error('مفيش service worker مسجل على النطاق ده');
+  if(!r.active){
+    var w = r.installing || r.waiting;
+    if(w){
+      await new Promise(function(res){
+        var done=false;
+        var fin=function(){ if(done)return; done=true; res(); };
+        w.addEventListener('statechange',function(){ if(w.state==='activated'||w.state==='redundant') fin(); });
+        setTimeout(fin, 8000);
+      });
+      r = (await navigator.serviceWorker.getRegistration('../coach-app/')) || r;
+    }
+  }
+  if(!r.active) throw new Error('الـservice worker مش نشط — التسجيل لسه بيتثبت');
+  return r;
 }
 async function currentSub(){
   if(!supported()) return null;
@@ -49,22 +68,34 @@ async function enable(){
   if(!supported()) throw new Error('المتصفح ده مش بيدعم الإشعارات');
   if(!CFG.worker || !CFG.vapid) throw new Error('الإشعارات لسه مش متنفعة على السيرفر');
   var p = await Notification.requestPermission();
-  if(p!=='granted') throw new Error('الإذن مرفوض — فعّله من إعدادات المتصفح');
+  if(p!=='granted') throw new Error('الإذن '+(p||'default')+' — المتصفح مردش السماح');
   await reg();
-  var r = await navigator.serviceWorker.getRegistration('../coach-app/');
+  var r = await readyReg();
   var sub = await r.pushManager.getSubscription();
   if(sub && sub.options && sub.options.applicationServerKey){
     var cur = b64u(new Uint8Array(sub.options.applicationServerKey));
     if(cur !== CFG.vapid){ try{ await sub.unsubscribe(); }catch(e){} sub = null; }
   }
   if(!sub){
-    sub = await r.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64ToU8(CFG.vapid)});
+    var key = b64ToU8(CFG.vapid);
+    try{
+      sub = await r.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:key});
+    }catch(e1){
+      /* محاولة تانية بعد ما التسجيل يهدى — أول محاولة ساعات بتقع لو الوركر لسه بيتثبت */
+      await new Promise(function(z){ setTimeout(z,1500); });
+      var r2 = await readyReg();
+      try{
+        sub = await r2.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:key});
+      }catch(e2){
+        throw new Error('subscribe فشل — '+((e1&&e1.name)||'')+': '+((e1&&e1.message)||e1)+' | تاني — '+((e2&&e2.name)||'')+': '+((e2&&e2.message)||e2));
+      }
+    }
   }
   var res = await fetch(CFG.worker.replace(/\/$/,'')+'/subscribe', {
     method:'POST', headers:{'content-type':'application/json'},
     body: JSON.stringify({sub: sub.toJSON()})
   });
-  if(!res.ok){ try{ await sub.unsubscribe(); }catch(e){} throw new Error('السيرفر مش راد — جرّب تاني'); }
+  if(!res.ok){ try{ await sub.unsubscribe(); }catch(e){} throw new Error('السيرفر رد '+res.status+' — جرّب تاني'); }
   save({at:Date.now(), ep: sub.endpoint.slice(-24)});
   return await state();
 }
