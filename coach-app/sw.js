@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-v235-badge2';
+const CACHE_NAME = 'csh-coach-v236-logo';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -69,7 +69,7 @@ const APP_SHELL = [
   './js/csh-followup-board-v1.js?v=9',
   './js/csh-shell-v1.js?v=3',
   './js/csh-sync-v1.js?v=1',
-  './js/csh-saved-tabs-v1.js?v=5',
+  './js/csh-saved-tabs-v1.js?v=7',
   './js/csh-client-tabs-v1.js?v=1',
   './js/coach-load-nutrition.js?v=1',
   './js/coach-stall-v1.js?v=2',
@@ -98,6 +98,13 @@ const APP_SHELL = [
   './ai-coach.js',
   './manifest.webmanifest',
   './icon-192.png',
+  './logo-mark.webp',
+  './banner-780.jpg',
+  './banner-900.jpg',
+  './banner-1600.jpg',
+  './favicon-16.png',
+  './favicon-32.png',
+  './apple-touch-icon.png',
   './icon-512.png',
   './logo-mark.png',
   './join.js',
