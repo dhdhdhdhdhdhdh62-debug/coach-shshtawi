@@ -43,8 +43,29 @@ async function paint(){
   if(st.k==='down'){await new Promise(function(r){setTimeout(r,4000)});try{st=await window.CSHNotify.state()}catch(e2){}}
   c.classList.remove('bad','good');
   if(st.k==='ok'){
-    /* الإشعارات شغالة: مفيش داعي نوري كارت بيقول له فعّلها */
     c.hidden=true;return;
+  }else if(st.k==='unproven'){
+    c.hidden=false;
+    c.classList.remove('good');c.classList.add('bad');
+    p.textContent=st.why;
+    b.hidden=false;b.textContent='ابعت إشعار تجربة';
+    b.onclick=async function(){
+      b.disabled=true;b.textContent='بيتبعت…';
+      try{
+        var sub=await window.CSHNotify.currentSub();
+        var k=String((sub&&sub.endpoint)||'').slice(-24);
+        if(!k)throw new Error('مفيش اشتراك على الجهاز ده');
+        var r=await fetch((window.CSH_PUSH_CFG.worker||'').replace(/\/$/,'')+'/test-me?k='+encodeURIComponent(k),{method:'POST',cache:'no-store'});
+        var j=await r.json().catch(function(){return {}});
+        if(!(r.ok&&j&&j.ok))throw new Error('السيرفر رفض: '+(j&&j.err||r.status));
+        p.textContent='اتبعت — استنى الإشعار على جهازك…';
+        await new Promise(function(z){setTimeout(z,8000)});
+        await paint();
+      }catch(e){
+        p.textContent=(e&&e.message)||'مقدرتش أبعت التجربة';
+        b.disabled=false;b.textContent='حاول تاني';
+      }
+    };
   }else{
     c.hidden=false;
     c.classList.add('bad');p.textContent=st.why;b.hidden=false;
