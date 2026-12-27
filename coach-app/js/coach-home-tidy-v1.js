@@ -50,6 +50,14 @@
     }
     return out;
   }
+  /* بيفتح ورقة النظام على كارت حماية البيانات مباشرة، من غير الاعتماد على زرار «المزيد» */
+  function openDataCard() {
+    relocate();
+    var sheet = $('moreSheet'), card = $('cshDataCard');
+    if (!sheet || !card) return;
+    sheet.classList.add('open');
+    card.scrollIntoView({ block: 'center' });
+  }
   var lastSig = null;
   function sysLine() {
     var home = $('chHome'); if (!home) return;
@@ -61,7 +69,7 @@
         var run = b.dataset.run;
         if (run === 'backup') {
           var ex = document.querySelector('#cshDataCard [data-csh="export"]');
-          if (b.dataset.act === 'افتح') { var more = document.querySelector('nav.nav .nav-more'); if (more) more.click(); } else if (ex) ex.click();
+          if (b.dataset.act === 'افتح') { openDataCard(); } else if (ex) ex.click();
         } else {
           var pb = $('cshPushBtn');
           if (pb && !pb.disabled) pb.click(); else { var m2 = document.querySelector('nav.nav .nav-more'); if (m2) m2.click(); }
