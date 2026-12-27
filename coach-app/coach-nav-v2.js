@@ -398,12 +398,29 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
         +(list.length?'<button type="button" class="btn csh-today-go" data-k="'+kind+'" style="flex:0 0 auto;min-height:34px;padding:6px 12px;font-size:12.5px">افتح</button>':'')
         +'</div>';
     };
-    el.innerHTML='<div style="padding:12px 14px 4px"><h3 style="margin:0;font:800 15px Cairo,system-ui">شغل النهاردة</h3></div>'
+    var nWait=follow.length+soon.length+expired.length;
+    var openToday=jget('csh_today_open','')==='1';
+    var badge=nWait?('<span style="display:inline-block;min-width:22px;padding:1px 8px;border-radius:99px;background:#d4a443;color:#191308;font-weight:800;text-align:center;font-size:12px">'+nWait+'</span>')
+                   :('<span style="font:600 12px Cairo,system-ui;color:#7a6a55">مفيش حاجة مستنية</span>');
+    el.innerHTML='<button type="button" id="cshTodayHead" aria-expanded="'+(openToday?'true':'false')+'" style="width:100%;display:flex;align-items:center;gap:8px;padding:12px 14px;background:transparent;border:0;cursor:pointer;font:800 15px Cairo,system-ui;color:inherit;text-align:start">'
+      +'<span>شغل النهاردة</span>'+badge
+      +'<span id="cshTodayChev" style="margin-inline-start:auto;font-size:13px;color:#7a6a55">'+(openToday?'▲':'▼')+'</span></button>'
+      +'<div id="cshTodayBody"'+(openToday?'':' style="display:none"')+'>'
       +row('📥','طلبات مستنية تأكيدك',[],'requests','افتح «طلبات» تشوف اللي مستني')
       +row('👥','متدربين محتاجين متابعة',follow,'follow','مش باين من ٧ أيام')
       +row('🔔','اشتراكات قربت تخلص',soon,'soon','مفيش اشتراك قرب يخلص في ٣ أيام')
       +row('⏳','اشتراكات خلصت',expired,'expired','مفيش اشتراك خلص')
-      +weekPanel();
+      +weekPanel()
+      +'</div>';
+    var headToday=$('cshTodayHead');
+    if(headToday)headToday.onclick=function(){
+      var body=$('cshTodayBody');if(!body)return;
+      var show=body.style.display==='none';
+      body.style.display=show?'':'none';
+      try{localStorage.setItem('csh_today_open',show?'1':'0')}catch(e){}
+      headToday.setAttribute('aria-expanded',show?'true':'false');
+      var ch=$('cshTodayChev');if(ch)ch.textContent=show?'▲':'▼';
+    };
     [].forEach.call(el.querySelectorAll('.csh-today-go'),function(b){
       b.onclick=function(){
         var k=b.getAttribute('data-k');
