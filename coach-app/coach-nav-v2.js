@@ -2,7 +2,7 @@
    مفيش نقل عناصر: كل مربع بيضغط الزرار الأصلي، والأصلي مخفي في مكانه. */
 (function(){
 'use strict';
-window.CSH_NAV_VER='csh-nav-28';
+window.CSH_NAV_VER='csh-nav-29';
 var $=function(i){return document.getElementById(i)};
 var BAR='cshBar', SHEET='cshToolsSheet';
 function css(){
@@ -200,6 +200,21 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
    +'#page-saved .cshGrpBody .saveditem{width:100%!important;margin:0!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;padding:10px 12px!important}'
    +'#page-saved .cshGrpBody .saveditem .actions{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;width:100%!important;margin:0!important}'
    +'#page-saved .cshGrpBody .saveditem .actions .btn,#page-saved .cshGrpBody .saveditem .actions button{font-size:12px!important;padding:6px 2px!important;white-space:nowrap!important;min-height:34px!important}'
+   +'}';
+  (document.head||document.documentElement).appendChild(st);
+})();
+
+/* منشئ البرنامج: اختيار التمارين بعرض الصفحة كامل، تلاتة في الصف على اللابتوب/الديسكتوب،
+   ومن غير أي ارتفاع ثابت أو قص — الكارت بيبان كامل. */
+(function(){
+  if(document.getElementById('cshBuilderChooser'))return;
+  var st=document.createElement('style');st.id='cshBuilderChooser';
+  st.textContent='@media (min-width:1000px){'
+   +'#page-builder .builder{grid-template-columns:1fr!important}'
+   +'#page-builder .builder>.panel{width:100%!important;max-width:100%!important}'
+   +'#builderChoices{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;'
+   +'height:auto!important;max-height:none!important;overflow:visible!important;align-items:start!important}'
+   +'#builderChoices>*{min-width:0!important;margin:0!important}'
    +'}';
   (document.head||document.documentElement).appendChild(st);
 })();
