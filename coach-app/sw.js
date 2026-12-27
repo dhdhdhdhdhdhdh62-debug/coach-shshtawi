@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-v283-navfresh';
+const CACHE_NAME = 'csh-coach-v284-regfix';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -88,7 +88,7 @@ const APP_SHELL = [
   './foods.js',
   './diet-plans.js','./js/csh-ready-diets.js?v=3',
   './firebase-config.js',
-  './trainee.webmanifest',
+  './manifest.webmanifest',
   './push.js',
   './features.js',
   './load-mgmt.js',
@@ -191,11 +191,14 @@ async function precache() {
   const seen = new Set();
   await Promise.all(FIREBASE_ENTRY.map(url => cacheFirebase(cache, url, seen)));
 
-  // لو ملف أساسي ما نزلش، فشّل التثبيت: النسخة القديمة تفضل شغالة والمتصفح يعيد المحاولة.
+  // التخزين المسبق محاولة مش شرط: أي ملف ناقص أو مش موجود مايقعدش العامل الجديد من التثبيت.
+  // (قبل كده كان بيرمي خطأ لو ملف أساسي ناقص، وده كان ممكن يوقف التثبيت كله.)
   const core = ['./index.html', './exercises.js', './firebase-config.js', './gifd.js', ...FIREBASE_ENTRY];
+  const missing = [];
   for (const url of core) {
-    if (!(await cache.match(url))) throw new Error('precache-missing: ' + url);
+    try { if (!(await cache.match(url))) missing.push(url); } catch (_) { missing.push(url); }
   }
+  if (missing.length) console.warn('precache-optional-missing', missing.join(','));
 }
 
 self.addEventListener('install', event => {
