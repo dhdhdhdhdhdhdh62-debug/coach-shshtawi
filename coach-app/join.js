@@ -81,7 +81,7 @@ function payState(r){
   if(r.status==='imported')return {k:'done',t:'اتضاف ✓'};
   return {k:'wait',t:'في انتظار تأكيدك'};
 }
-const CHIP={wait:'background:#3a2a10;color:#f0cc87;border:1px solid #8a6a2a',paid:'background:#16342a;color:#bff0d8;border:1px solid #2b6b53',free:'background:#1b2230;color:#9ba8ba;border:1px solid #2b3648',done:'background:#1b2230;color:#9ba8ba;border:1px solid #2b3648'};
+const CHIP={wait:'background:#fdeccd;color:#7a4a08;border:1px solid #d8a24a',paid:'background:#d9f0e0;color:#1f5c39;border:1px solid #4f9a6a',free:'background:#efe2cd;color:#6b5335;border:1px solid #cbb08a',done:'background:#efe2cd;color:#6b5335;border:1px solid #cbb08a'};
 async function confirmPaid(id){
   const r=items.find(x=>x.id===id);if(!r||!F||!db)return;
   const b=buyOf(r);
@@ -98,7 +98,7 @@ async function unconfirmPaid(id){
 function waChat(r,txt){return 'https://wa.me/'+normPhone(r.phone)+'?text='+encodeURIComponent(txt)}
 function rowHtml(r){
   const st=payState(r),b=buyOf(r);
-  const money=b.amt?(' — <b style="color:#f0cc87">'+b.amt.toLocaleString('ar-EG')+' جنيه</b>'):'';
+  const money=b.amt?(' — <b style="color:#8a4a12">'+b.amt.toLocaleString('ar-EG')+' جنيه</b>'):'';
   const pending=r.status!=='imported'&&r.payStatus!=='paid';
   return '<div class="jr" style="display:block">'
    +'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">'

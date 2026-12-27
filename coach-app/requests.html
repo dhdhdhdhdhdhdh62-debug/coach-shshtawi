@@ -4,32 +4,29 @@
 <meta name="theme-color" content="#080b12">
 <title>طلبات المتدربين | الكابتن ششتاوي</title>
 <style>
-:root{--bg:#080b12;--panel:#111722;--line:#213049;--txt:#f4f6fb;--muted:#9ba8ba;--gold:#d7ad62;--gold2:#f0cc87;--green:#6bd6a1;--red:#f08a8a}
+:root{--bg:#e4cdb1;--panel:#f7e7d0;--panel2:#efd8b8;--line:#d4b48a;--txt:#3b2108;--muted:#7a5a3a;--gold:#ffa552;--gold2:#8a4a12;--green:#2f7a48;--red:#b5382b}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 80% -15%,#25334b 0,transparent 42%),var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.65}
+body{margin:0;background:radial-gradient(ellipse at 80% -15%,#f7e7d0 0,transparent 42%),var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.65}
 .wrap{max-width:760px;margin:0 auto;padding:14px 14px 60px}
 .top{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
 .top h1{font-size:19px;margin:0}
 .top .sub{font-size:12px;color:var(--muted)}
-.back{margin-inline-start:auto;text-decoration:none;color:var(--gold2);border:1px solid var(--line);border-radius:11px;padding:7px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+.back{margin-inline-start:auto;text-decoration:none;color:#8a4a12;background:#fff7ea;border:1px solid var(--line);border-radius:11px;padding:7px 12px;font-size:13px;font-weight:700;white-space:nowrap}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 12px}
 .card h2{font-size:15px;margin:0 0 8px}
 .muted{color:var(--muted);font-size:12.5px}
-input{width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:#0b111a;color:var(--txt);font:inherit;margin:6px 0}
-button{font:inherit;cursor:pointer;border-radius:11px;border:1px solid var(--line);background:#16243a;color:var(--txt);padding:9px 13px;font-weight:700}
-button.p{background:var(--gold);border-color:var(--gold);color:#191308}
+input{width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:#fffdf8;color:var(--txt);font:inherit;margin:6px 0}
+button,.btn{font:inherit;cursor:pointer;border-radius:11px;border:1px solid var(--line);background:#fff7ea;color:var(--txt);padding:9px 13px;font-weight:700;text-decoration:none;display:inline-block}
+button:active,.btn:active{transform:scale(.98)}
+button.p,.btn.primary{background:#b8651a;border-color:#8a4a12;color:#fff}
 .pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pay-grid>div{min-width:0;overflow:hidden}
 #payCard{padding-inline:16px}
 .pay-grid label{display:block;margin:0 2px 2px}
 .pay-grid input{max-width:100%;margin:0}
 @media(max-width:520px){.pay-grid{grid-template-columns:1fr}}
-html[data-theme=light] body{background:#f3e7d6;color:#3b2108}
-html[data-theme=light] .card{background:#fff7ea;border-color:#d9bf9c}
-html[data-theme=light] input{background:#fff;color:#3b2108;border-color:#d9bf9c}
-html[data-theme=light] .muted{color:#7a5a3a}
 </style>
-<script>try{if(localStorage.getItem('csh_theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
+<script>document.documentElement.dataset.theme="light";try{localStorage.setItem("csh_theme","light")}catch(e){}</script>
 </head>
 <body>
 <div class="wrap">
@@ -57,6 +54,6 @@ html[data-theme=light] .muted{color:#7a5a3a}
 
 </div>
 <script src="firebase-config.js"></script>
-<script type="module" src="requests.js?v=3"></script>
-<script type="module" src="join.js?v=3"></script>
+<script type="module" src="requests.js?v=4"></script>
+<script type="module" src="join.js?v=4"></script>
 </body></html>
