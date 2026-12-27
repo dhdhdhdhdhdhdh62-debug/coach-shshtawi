@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-v201-picker1';
+const CACHE_NAME = 'csh-coach-v202-swfix1';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -279,7 +279,15 @@ async function networkFirstNavigation(request) {
   }
 }
 
+function deferBg(event) {
+  let resolve;
+  const p = new Promise(r => { resolve = r; });
+  event.waitUntil(p);
+  return work => { Promise.resolve(work).then(resolve, resolve); };
+}
+
 async function fastNavigation(request, event) {
+  const bg = deferBg(event);
   // افتح النسخة المخزنة فورًا وحدّثها في الخلفية (بدل انتظار تحميل 2MB من الشبكة).
   const cache = await caches.open(CACHE_NAME);
   const cached = await cache.match(request, { ignoreSearch: true });
@@ -287,13 +295,14 @@ async function fastNavigation(request, event) {
     if (response && response.ok) cache.put(request, response.clone());
     return response;
   }).catch(() => null);
-  event.waitUntil(refresh);
+  bg(refresh);
   if (cached) return cached;
   const fresh = await refresh;
   return fresh || navigationFallback(request);
 }
 
 async function staleWhileRevalidate(request, event) {
+  const bg = deferBg(event);
   const cache = await caches.open(CACHE_NAME);
   const cached = await cache.match(request, { ignoreSearch: true });
 
@@ -303,7 +312,7 @@ async function staleWhileRevalidate(request, event) {
   }).catch(() => null);
 
   // حدّث الكاش في الخلفية، لكن أعد النسخة المخزنة فورًا إن وجدت.
-  event.waitUntil(refresh);
+  bg(refresh);
   return cached || (await refresh) || Response.error();
 }
 
