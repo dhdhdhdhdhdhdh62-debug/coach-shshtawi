@@ -2,7 +2,7 @@
    مفيش نقل عناصر: كل مربع بيضغط الزرار الأصلي، والأصلي مخفي في مكانه. */
 (function(){
 'use strict';
-window.CSH_NAV_VER='csh-nav-15';
+window.CSH_NAV_VER='csh-nav-16';
 var $=function(i){return document.getElementById(i)};
 var BAR='cshBar', SHEET='cshToolsSheet';
 function css(){
@@ -40,6 +40,7 @@ function css(){
   +'padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--txt);'
   +'font:800 10.5px/1.3 Cairo,system-ui,sans-serif;cursor:pointer;text-align:center}'
   +'#cshTopActions>:not(#cshMini){display:none!important}'
+  +'html:root:root body #chBell,html:root:root body #lng,html:root:root body #thm{display:none!important}'
   +'html:root:root body #cshMiniBtn{width:auto!important;min-width:0!important;max-width:none!important}'
   +'html:root:root body #cshMiniBtn span{display:inline!important;font:800 13px/1 Cairo,system-ui,sans-serif!important;color:var(--txt)!important;white-space:nowrap!important}'
   +'html:root:root body #cshMiniBtn .cshMiniIco{font-size:15px!important}'
@@ -149,7 +150,10 @@ function build(){
       var a=e.target.closest('button[data-act]');
       if(a){togglePanel(false);var o=document.getElementById(a.dataset.act);if(o){try{o.click()}catch(err){}}}
     });
-    document.addEventListener('click',function(e){if(!wrap.contains(e.target))togglePanel(false)});
+    document.addEventListener('click',function(e){
+      if(wrap.contains(e.target))return;
+      if(e.target.closest&&e.target.closest('#cshSide'))return;   /* منيو القائمة ميقفلش اللوحة */
+      togglePanel(false)});
   }
   paint();
 }
@@ -161,7 +165,18 @@ function togglePanel(on){
 function openSheet(){togglePanel(true)}
 /* كل زرار في الهيدر بيتحوّل صف جوه «أدوات» بدل ما يفضل عايم */
 function foldHeaderActions(){
-  var row=document.getElementById('cshTopActions');if(!row)return;
+  var row=document.getElementById('cshTopActions');
+  var box0=document.querySelector('#cshMiniPanel .acts');
+  if(box0){
+    [['chBell','🔔','التنبيهات'],['lng','🌐','اللغة'],['thm','🌙','الوضع']].forEach(function(it){
+      var el=document.getElementById(it[0]);if(!el)return;
+      if(box0.querySelector('[data-act="'+it[0]+'"]'))return;
+      var b=document.createElement('button');b.type='button';b.dataset.act=it[0];
+      b.innerHTML='<i>'+it[1]+'</i><span>'+it[2]+'</span>';
+      box0.appendChild(b);
+    });
+  }
+  if(!row)return;
   var box=document.querySelector('#cshMiniPanel .acts');if(!box)return;
   var seen={};
   [].forEach.call(row.children,function(el){
