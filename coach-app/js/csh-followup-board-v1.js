@@ -68,7 +68,7 @@ function render(host,rows,isFix){
    }).join(''):'<div class="muted">مفيش متدربين لسه.</div>');
 }
 function mount(){
- var host=document.querySelector('#page-followup');
+ var host=document.querySelector('#page-home');
  if(!host||$('cshFollowBoard'))return;
  var box=document.createElement('div');box.id='cshFollowBoard';box.className='panel';box.style.cssText='margin:12px 0';
  host.insertBefore(box,host.firstChild);
