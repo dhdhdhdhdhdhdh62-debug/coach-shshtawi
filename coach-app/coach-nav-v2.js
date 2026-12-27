@@ -2,7 +2,7 @@
    مفيش نقل عناصر: كل مربع بيضغط الزرار الأصلي، والأصلي مخفي في مكانه. */
 (function(){
 'use strict';
-window.CSH_NAV_VER='csh-nav-35';
+window.CSH_NAV_VER='csh-nav-36';
 var $=function(i){return document.getElementById(i)};
 var BAR='cshBar', SHEET='cshToolsSheet';
 function css(){
@@ -225,26 +225,17 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
    ولما البحث يتفرّغ بنرجع لأول ٢٠. */
 (function(){
   var PAGE=20;
-  var TARGETS=[{sel:'#exerciseList',btn:'cshMoreLib'},{sel:'#builderChoices',btn:'cshMoreBuilder'}];
+  var TARGETS=[{sel:'#exerciseList',btn:'cshMoreLib',flt:'#search,#filterSection,#filterSchool,#filterEquipment,#filterFavorites',chk:''},{sel:'#builderChoices',btn:'cshMoreBuilder',flt:'#builderSearch',chk:'#muscleChoices input:checked'}];
   var state={};
 
   function visible(el){return !!(el && (el.offsetWidth||el.offsetHeight||el.getClientRects().length))}
-  function filterActive(box){
-    var root=(box&&box.closest&&box.closest('section'))||document;
-    var ins=root.querySelectorAll('input[type=search],input[type=text],input:not([type])');
-    for(var i=0;i<ins.length;i++){
-      var el=ins[i];
-      if(el.type==='hidden'||!visible(el))continue;
-      if(String(el.value||'').trim())return true;
-    }
-    var sels=root.querySelectorAll('select');
-    for(var j=0;j<sels.length;j++){
-      var s=sels[j];if(!visible(s))continue;
-      var v=String(s.value||'').trim();
-      if(v && v!=='all' && v!=='0')return true;
-    }
-    var chk=root.querySelectorAll('input[type=checkbox]:checked');
-    for(var k=0;k<chk.length;k++){ if(visible(chk[k])) return true; }
+  function filterActive(sel){
+    var t=null;for(var q=0;q<TARGETS.length;q++){if(TARGETS[q].sel===sel)t=TARGETS[q]}
+    if(!t)return false;
+    var ins=document.querySelectorAll(t.flt||'x');
+    for(var i=0;i<ins.length;i++){var el=ins[i];if(el.type==='hidden'||!visible(el))continue;if(String(el.value||'').trim())return true}
+    var chk=document.querySelectorAll(t.chk||'x');
+    for(var k=0;k<chk.length;k++){if(visible(chk[k]))return true}
     return false;
   }
 
@@ -253,7 +244,7 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
     if(!box)return;
     var kids=[].slice.call(box.children).filter(function(c){return !c.hasAttribute('data-csh-more')});
     var btn=document.getElementById(btnId);
-    var active=filterActive(box);
+    var active=filterActive(sel);
     if(!state[sel])state[sel]={shown:PAGE};
     if(active){ state[sel].shown=kids.length; }
     var shown=Math.min(state[sel].shown||PAGE, kids.length);
