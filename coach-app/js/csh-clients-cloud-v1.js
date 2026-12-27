@@ -221,5 +221,76 @@
     }
   }
 
+
+  /* ------- التوصيل بالواجهة ------- */
+  function strip(){
+    var list=document.getElementById('clientList');
+    if(!list||!list.parentNode)return null;
+    var el=document.getElementById('cshSyncStrip');
+    if(!el){
+      el=document.createElement('div');
+      el.id='cshSyncStrip';
+      el.style.cssText='margin:8px 0;padding:9px 12px;border-radius:12px;font:700 12.5px Cairo,system-ui,sans-serif;background:#f3f0ea;color:#5a4a33;border:1px solid #d6cbb8';
+      list.parentNode.insertBefore(el,list);
+    }
+    return el;
+  }
+  window.cshClientsSyncStatus=function(msg,bad){
+    var el=strip();if(!el)return;
+    el.textContent=msg;
+    el.style.background=bad?'#fdeceb':'#eef7f0';
+    el.style.color=bad?'#9b2c22':'#1f6b32';
+    el.style.borderColor=bad?'#e6a9a4':'#a9d3b4';
+  };
+
+  function snapshot(){
+    var out={};
+    try{ (JSON.parse(localStorage.getItem(KEY)||'[]')||[]).forEach(function(r){ if(r&&r.id!=null) out[String(r.id)]=String(r.updated||''); }); }catch(e){}
+    return out;
+  }
+
+  function wire(){
+    if(window.__cshClientsWired)return;
+    window.__cshClientsWired=1;
+
+    var save=window.saveClient;
+    if(typeof save==='function'){
+      window.saveClient=function(){
+        var before=snapshot();
+        var res=save.apply(this,arguments);
+        try{
+          var after=JSON.parse(localStorage.getItem(KEY)||'[]')||[];
+          after.forEach(function(row){
+            if(!row||row.id==null)return;
+            if(before[String(row.id)]!==String(row.updated||'')) saveOne(row);
+          });
+        }catch(e){}
+        return res;
+      };
+    }
+
+    var del=window.deleteClient;
+    if(typeof del==='function'){
+      window.deleteClient=function(){
+        var before=snapshot();
+        var res=del.apply(this,arguments);
+        try{
+          var after=snapshot();
+          Object.keys(before).forEach(function(id){ if(!(id in after)) removeOne(id); });
+        }catch(e){}
+        return res;
+      };
+    }
+
+    /* أول مزامنة بعد التحميل، ومع رجوع النت */
+    setTimeout(function(){ sync(); }, 4000);
+    window.addEventListener('online', function(){ setTimeout(function(){ sync(); }, 1500); });
+    document.addEventListener('visibilitychange', function(){
+      if(document.visibilityState==='visible' && !busy) setTimeout(function(){ sync(); }, 800);
+    });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', wire);
+  else wire();
+
   window.CSHClientsCloud = { merge: merge, sync: sync, saveOne: saveOne, removeOne: removeOne, KEY: KEY };
 })();
