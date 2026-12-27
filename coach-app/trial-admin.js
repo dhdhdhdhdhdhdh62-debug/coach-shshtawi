@@ -4,7 +4,7 @@ const FB='https://www.gstatic.com/firebasejs/10.12.2/';
 const $=id=>document.getElementById(id);
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAY=86400000;
-let subs=null,soonOnly=false,converted=null,convErr=false,db=null,F=null,unsub=null,unsubCfg=null,items=[],defDays=15,signed=false;
+let subs=null,soonOnly=false,showHidden=false,converted=null,convErr=false,db=null,F=null,unsub=null,unsubCfg=null,items=[],defDays=15,signed=false;
 const counts={}; /* tid -> {n, at} */
 const cntFail={}; /* tid -> true لو القراءة فشلت */
 const say=m=>{try{if(typeof window.toast==='function')return window.toast(m)}catch(e){}alert(m)};
@@ -62,14 +62,17 @@ async function makeCodes(){
 const referrer=t=>t.ref?items.find(x=>x.id!==t.id&&codes[x.id]===t.ref):null;
 function render(){
   const c=card();if(!c)return;
-  const list=items.filter(t=>!soonOnly||isSoon(t)).sort((a,b)=>startMs(b)-startMs(a));
+  const alive=items.filter(t=>t.hidden!==true);
+  const hiddenN=items.length-alive.length;
+  const activeTrials=alive.filter(t=>!info(t).expired&&t.frozen!==true).length;
+  const list=(showHidden?items.filter(t=>t.hidden===true):alive).filter(t=>showHidden||!soonOnly||isSoon(t)).sort((a,b)=>startMs(b)-startMs(a));
   let h='<div class="panel"><h3>🔗 لينكات المنصات</h3>'
    +LINKS().map((l,i)=>'<div class="tr"><b>'+l[0]+'</b><small dir="ltr" style="text-align:right;word-break:break-all">'+E(l[1])+'</small><div class="ac"><button type="button" data-a="lcopy" data-i="'+i+'">📋 نسخ</button><button type="button" data-a="lwa" data-i="'+i+'">📤 واتساب</button><a href="'+E(l[1])+'" target="_blank" rel="noopener">↗ فتح</a></div></div>').join('')
    +'<div class="muted" style="margin-top:8px">رابط كل متدرب بيبقى ليه كود خاص (زرار 🔗 رابطه تحت).</div></div>'
    +'<div class="panel"><h3>🎁 المتدربين التجريبيين '+(list.length?'<span class="chip">'+list.length+'</span>':'')+'</h3>'
    +'<div class="cfg"><label>مدة التجربة الافتراضية (يوم):</label><input type="number" id="cshTrDays" min="1" max="365" value="'+defDays+'"><button type="button" data-a="savedays">حفظ</button><span class="muted">بتأثر على التسجيلات الجديدة بس</span></div>'
-   +'<div class="muted">📊 سجّلوا: '+(converted==null?(convErr?'<b style="color:#c0392b">مش قادر أقرأ العدد دلوقتي</b> <button type="button" data-a="recnt">جرّب تاني</button>':'…'):(items.length+converted))+' — اشتركوا: '+(converted==null?(convErr?'<b style="color:#c0392b">مش قادر أقرأ العدد دلوقتي</b>':'…'):converted)+'</div>'
-   +'<div class="cfg"><button type="button" data-a="soon">'+(soonOnly?'عرض الكل':'⏳ قربت تخلص ('+items.filter(isSoon).length+')')+'</button><button type="button" data-a="csv">📄 تصدير Excel</button><button type="button" data-a="notify">🔔 فعّل التنبيهات</button></div>';
+   +'<div class="muted">📊 سجّلوا: '+(converted==null?(convErr?'<b style="color:#c0392b">مش قادر أقرأ العدد دلوقتي</b> <button type="button" data-a="recnt">جرّب تاني</button>':'…'):(items.length+converted))+' — اشتركوا: '+(converted==null?(convErr?'<b style="color:#c0392b">مش قادر أقرأ العدد دلوقتي</b>':'…'):converted)+' — النشطون: '+(converted==null?(convErr?'<b style="color:#c0392b">مش قادر أقرأ العدد دلوقتي</b>':'…'):(activeTrials+converted))+'</div>'
+   +'<div class="cfg"><button type="button" data-a="soon">'+(soonOnly?'عرض الكل':'⏳ قربت تخلص ('+items.filter(isSoon).length+')')+'</button><button type="button" data-a="csv">📄 تصدير Excel</button><button type="button" data-a="notify">🔔 فعّل التنبيهات</button><button type="button" data-a="hidden">'+(showHidden?'↩ ارجع للقايمة':'🗂 اعرض المحذوفين'+(hiddenN?' ('+hiddenN+')':''))+'</button></div>';
   if(!signed)h+='<div class="muted" style="color:#c0392b;font-weight:700">⚠️ سجّل دخول الكابتن (Google) من قايمة الكابتن فوق عشان تظهر القائمة وتشتغل الأزرار.</div>';
   else if(!list.length)h+='<div class="muted">'+(soonOnly?'مفيش حد قربت تجربته تخلص.':'لسه محدش سجّل تجربة.')+'</div>';
   for(const t of list){
@@ -89,7 +92,7 @@ function render(){
       +'<button type="button" data-a="reduce" data-id="'+E(t.id)+'">➖ 7 أيام</button>'
       +(isEmail(ct)||!normPhone(ct)?'':'<a href="https://wa.me/'+normPhone(ct)+'?text='+encodeURIComponent('أهلًا '+String(t.name||'').split(' ')[0]+(isSoon(t)?'، تجربتك قربت تخلص، تحب تشترك؟ 💪':'، معاك الكابتن ششتاوي 💪 عامل إيه مع التجربة؟'))+'" target="_blank" rel="noopener">💬 واتساب</a>')
       +(referrer(t)&&!t.refRewarded?'<button type="button" data-a="reward" data-id="'+E(t.id)+'">🎁 +3 أيام للي دعاه</button>':'')
-      +'<button type="button" data-a="applink" data-id="'+E(t.id)+'">🔗 رابطه</button>'
+      +'<button type="button" data-a="applink" data-id="'+E(t.id)+'">🔗 رابطه</button>'+'<button type="button" data-a="'+(t.hidden===true?'unhide':'hide')+'" data-id="'+E(t.id)+'">'+(t.hidden===true?'↩ رجّعه':'🗑 حذف')+'</button>'
       +'</div></div>';
   }
   h+='</div><div class="panel"><h3>⏸️ تجميد المشتركين</h3><div class="ac"><button type="button" data-a="subs">'+(subs?'حدّث القايمة':'اعرض المشتركين')+'</button></div>'
@@ -105,6 +108,18 @@ async function onClick(ev){
     if(a==='lwa'){window.open('https://wa.me/?text='+encodeURIComponent(l[0].replace(/^\S+\s/,'')+'\n'+l[1]),'_blank','noopener');return}
     try{await navigator.clipboard.writeText(l[1]);say('اتنسخ')}catch(e){prompt('انسخ اللينك:',l[1])}return}
   if(a==='soon'){soonOnly=!soonOnly;render();return}
+  if(a==='hidden'){showHidden=!showHidden;render();return}
+  if(a==='hide'&&t){
+    if(!confirm('هيختفي «'+String(t.name||'بدون اسم')+'» من القايمة، وبياناته وسجله بيفضلوا محفوظين. تحذفه؟'))return;
+    b.disabled=true;
+    try{await withTimeout(F.updateDoc(F.doc(db,'trainees',t.id),{hidden:true,hiddenAt:Date.now()}),9000);say('اتشال '+String(t.name||'')+' من القايمة — بياناته محفوظة');}
+    catch(e){say('مقدرتش أحذفه — '+String((e&&(e.code||e.message))||'جرّب تاني'));b.disabled=false;return}
+    return}
+  if(a==='unhide'&&t){
+    b.disabled=true;
+    try{await withTimeout(F.updateDoc(F.doc(db,'trainees',t.id),{hidden:false,hiddenAt:null}),9000);say('رجع '+String(t.name||'')+' للقايمة');}
+    catch(e){say('مقدرتش أرجّعه — '+String((e&&(e.code||e.message))||'جرّب تاني'));b.disabled=false;return}
+    return}
   if(a==='recnt'){convErr=false;converted=null;render();F.getCountFromServer(F.query(F.collection(db,'trainees'),F.where('convertedAt','>',0))).then(r=>{converted=r.data().count;convErr=false;render()}).catch(()=>{convErr=true;render()});return}
   if(a==='cnt'){const id=b.dataset.id;delete cntFail[id];delete counts[id];render();countOf(id).then(n=>{if(n==null)cntFail[id]=true;render()}).catch(()=>{cntFail[id]=true;render()});return}
   if(a==='csv'){exportCsv();return}
