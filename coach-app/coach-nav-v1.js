@@ -20,28 +20,30 @@ function css(){
   +'#'+BAR+' button.on{background:var(--panel2);border-color:var(--gold);color:var(--txt)}'
   +'#'+BAR+' button .badge{position:absolute;transform:translate(16px,-10px);background:#c0392b;color:#fff;border-radius:99px;'
   +'font:800 10px/1 Cairo;padding:2px 5px}'
-  /* زر أدوات في الهيدر */
-  +'#cshToolsBtn{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 10px);bottom:auto;z-index:9991;'
-  +'display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--gold);'
-  +'background:var(--panel2);color:var(--txt);font:800 13px/1 Cairo,system-ui,sans-serif;cursor:pointer;'
-  +'box-shadow:0 6px 18px #0004}'
+  /* زر «أدوات» — نفس مكوّن تطبيق المتدرب بالحرف: كبسولة واحدة، أيقونة ونص جنب بعض */
+  +'#cshMini{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;z-index:9992;display:inline-flex;align-items:center}'
+  +'#cshMiniBtn{position:relative;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 13px;border-radius:12px;'
+  +'border:1px solid var(--line);background:var(--panel);color:var(--txt);font:800 13px/1 Cairo,system-ui,sans-serif;cursor:pointer;white-space:nowrap}'
+  +'#cshMiniBtn:hover{background:var(--panel2)}'
+  +'#cshMiniBtn:active{transform:translateY(1px)}'
+  +'#cshMiniBtn .cshMiniIco{font-size:15px;line-height:1}'
+  +'#cshMiniPanel{position:absolute;top:calc(100% + 8px);inset-inline-start:0;z-index:80;display:none;'
+  +'grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:290px;max-height:70vh;overflow:auto;padding:8px;'
+  +'border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:0 14px 30px #0006}'
+  +'#cshMini.open #cshMiniPanel{display:grid}'
+  +'#cshMiniPanel button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:66px;'
+  +'padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--txt);'
+  +'font:800 10.5px/1.3 Cairo,system-ui,sans-serif;cursor:pointer;text-align:center}'
+  +'#cshMiniPanel button i{font-style:normal;font-size:19px;line-height:1}'
+  /* سطح المكتب: الصفحة في النص بعرض معقول، والشريط بنفس العرض */
+  +'@media(min-width:761px){html:root body .wrap{margin:0 auto!important;max-width:1080px!important;padding-left:18px!important;padding-right:18px!important}'
+  +'html:root body #cshBar{left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:1080px!important;border-radius:16px 16px 0 0!important}'
+  +'html:root body{padding-bottom:96px!important}}'
   /* الزرارين العايمين (ثبّت التطبيق / العودة للأعلى) يتنقلوا فوق الشريط بدل ما يستخبوا وراه */
   +'html:root body #cshTopBtn{bottom:calc(env(safe-area-inset-bottom,0px) + 100px)!important;z-index:9991!important}'
   +'html:root body #cshInstallBtn{bottom:calc(env(safe-area-inset-bottom,0px) + 100px)!important;z-index:9991!important}'
   /* لوحة الأدوات */
-  +'#'+SHEET+'{position:fixed;inset:0;z-index:9993;display:none;align-items:flex-start;justify-content:center;background:#0008;padding-top:calc(env(safe-area-inset-top,0px) + 58px)}'
-  +'#'+SHEET+'.open{display:flex}'
-  +'#'+SHEET+' .box{width:100%;max-width:520px;background:var(--panel);color:var(--txt);border-radius:22px;max-height:calc(100vh - 78px);overflow:auto;'
-  +'padding:14px 12px calc(env(safe-area-inset-bottom,0px) + 14px);box-shadow:0 -10px 30px #0005}'
-  +'#'+SHEET+' .hd{display:flex;align-items:center;justify-content:space-between;margin:0 4px 10px}'
-  +'#'+SHEET+' .hd b{font:800 15px Cairo,system-ui,sans-serif}'
-  +'#'+SHEET+' .hd button{border:0;background:transparent;color:var(--muted);font:800 20px/1 Cairo;cursor:pointer}'
-  +'#'+SHEET+' .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}'
-  +'#'+SHEET+' .grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:72px;'
-  +'padding:8px 4px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);color:var(--txt);'
-  +'font:800 10.5px/1.3 Cairo,system-ui,sans-serif;cursor:pointer;text-align:center}'
-  +'#'+SHEET+' .grid button i{font-style:normal;font-size:19px;line-height:1}'
-  +'#'+SHEET+' .grid button span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
+  +'#cshMiniPanel button span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
   document.head.appendChild(s);
 }
 var MAIN=[['home','🏠','الرئيسية'],['requests','📥','طلبات'],['clients','👥','المتدربين'],['builder','🏋️','البرامج']];
@@ -73,34 +75,29 @@ function build(){
     bar.appendChild(b);
   });
   document.body.appendChild(bar);
-  /* زر «أدوات» — كبسولة واضحة فوق الشريط، مش أيقونة وسط الأيقونات */
-  if(!$('cshToolsBtn')){
-    var t=document.createElement('button');t.type='button';t.id='cshToolsBtn';
-    t.style.cssText='position:fixed!important;left:10px!important;top:calc(env(safe-area-inset-top,0px) + 10px)!important;bottom:auto!important;'
-      +'z-index:9991!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;'
-      +'width:auto!important;min-width:0!important;height:42px!important;padding:0 15px!important;border-radius:999px!important;'
-      +'border:1px solid #c8952f!important;background:#f7e7d0!important;color:#3b2108!important;'
-      +'font:800 13px/1 Cairo,system-ui,sans-serif!important;font-size:13px!important;cursor:pointer;box-shadow:0 6px 18px #0004';
-    t.innerHTML='<span aria-hidden="true" style="font-size:15px!important;line-height:1">\u2630</span>'
-      +'<span style="font-size:13px!important;font-weight:800!important;color:#3b2108!important;white-space:nowrap!important">أدوات</span>';
-    t.addEventListener('click',function(e){e.stopPropagation();openSheet()});
-    document.body.appendChild(t);
+  /* زر «أدوات» — نفس مكوّن تطبيق المتدرب */
+  if(!$('cshMini')){
+    var wrap=document.createElement('div');wrap.id='cshMini';
+    var t=document.createElement('button');t.type='button';t.id='cshMiniBtn';
+    t.setAttribute('aria-expanded','false');t.setAttribute('aria-label','أدوات');
+    t.innerHTML='<span class="cshMiniIco">\u2630</span><span>أدوات</span>';
+    var panel=document.createElement('div');panel.id='cshMiniPanel';
+    panel.innerHTML=TOOLS.map(function(it){
+      return '<button type="button" data-p="'+it[0]+'"><i>'+it[1]+'</i><span>'+it[2]+'</span></button>';
+    }).join('');
+    wrap.appendChild(t);wrap.appendChild(panel);
+    t.addEventListener('click',function(e){e.stopPropagation();wrap.classList.toggle('open');t.setAttribute('aria-expanded',wrap.classList.contains('open')?'true':'false')});
+    panel.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-p]');
+      if(b){wrap.classList.remove('open');t.setAttribute('aria-expanded','false');press(b.dataset.p);paint()}
+    });
+    document.addEventListener('click',function(e){if(!wrap.contains(e.target)){wrap.classList.remove('open');t.setAttribute('aria-expanded','false')}});
+    document.body.appendChild(wrap);
   }
-  /* لوحة الأدوات */
-  var sh=document.createElement('div');sh.id=SHEET;
-  var grid=TOOLS.map(function(it){
-    return '<button type="button" data-p="'+it[0]+'"><i>'+it[1]+'</i><span>'+it[2]+'</span></button>';
-  }).join('');
-  sh.innerHTML='<div class="box"><div class="hd"><b>أدوات</b><button type="button" data-x aria-label="إغلاق">✕</button></div><div class="grid">'+grid+'</div></div>';
-  sh.addEventListener('click',function(e){
-    if(e.target===sh||e.target.closest('[data-x]')){sh.classList.remove('open');return}
-    var b=e.target.closest('button[data-p]');
-    if(b){sh.classList.remove('open');press(b.dataset.p);paint()}
-  });
   document.body.appendChild(sh);
   paint();
 }
-function openSheet(){var sh=$(SHEET);if(sh)sh.classList.add('open')}
+function openSheet(){var w=$( 'cshMini');if(w)w.classList.add('open')}
 function paint(){
   var active=null;
   var a=document.querySelector('nav.nav button.active');
