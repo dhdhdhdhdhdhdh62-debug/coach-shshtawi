@@ -4,14 +4,16 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "snapshot = read the live worker, deploy = push worker/csh-push.js"
+        description: "snapshot = read the live worker into worker/live-snapshot.js, deploy = push worker/csh-push.js"
         required: true
         default: snapshot
         type: choice
-        options: [snapshot, deploy]
+        options:
+          - snapshot
+          - deploy
   push:
     paths:
-      - 'worker/csh-push.js'
+      - worker/csh-push.js
 
 permissions:
   contents: write
@@ -31,42 +33,31 @@ jobs:
             echo "::error::CLOUDFLARE_API_TOKEN is missing from this repository's Actions secrets. Nothing was deployed."
             exit 1
           fi
-          echo "token present (length ${#CF_TOKEN})"
+          echo "token present, length ${#CF_TOKEN}"
 
-      - name: Resolve account id and check the worker exists
+      - name: Resolve account and list workers
         id: who
         run: |
           set -e
-          curl -sS -H "Authorization: Bearer $CF_TOKEN" https://api.cloudflare.com/client/v4/accounts -o /tmp/acc.json
-          python3 - <<'PY'
-import json,os
-d=json.load(open('/tmp/acc.json'))
-if not d.get('success'):
-    print('::error::account lookup failed: '+json.dumps(d.get('errors'))[:400]); raise SystemExit(1)
-accs=d['result']
-for a in accs: print('account:', a['id'], a['name'])
-open('/tmp/accid','w').write(accs[0]['id'])
-PY
-          ACC=$(cat /tmp/accid)
+          ACC=$(curl -sS -H "Authorization: Bearer $CF_TOKEN" https://api.cloudflare.com/client/v4/accounts | jq -r '.result[0].id')
+          if [ -z "$ACC" ] || [ "$ACC" = "null" ]; then
+            echo "::error::the token could not read any account"
+            exit 1
+          fi
           echo "account_id=$ACC" >> "$GITHUB_OUTPUT"
-          curl -sS -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$ACC/workers/scripts" -o /tmp/list.json
-          python3 - <<'PY'
-import json
-d=json.load(open('/tmp/list.json'))
-names=[w.get('id') for w in (d.get('result') or [])]
-print('workers in account:', names)
-print('target present:', 'csh-push' in names)
-PY
+          echo "account: $ACC"
+          curl -sS -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$ACC/workers/scripts" -o /tmp/workers.json
+          echo "workers: $(jq -r '[.result[].id] | join(", ")' /tmp/workers.json)"
+          echo "csh-push present: $(jq -r '[.result[].id] | index("csh-push") != null' /tmp/workers.json)"
 
-      - name: Snapshot the live worker into worker/live-snapshot.js
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'snapshot' }}
+      - name: Snapshot the live worker
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'snapshot'
         run: |
           set -e
-          ACC=$(cat /tmp/accid)
+          ACC=$(cat /dev/null; echo "${{ steps.who.outputs.account_id }}")
+          mkdir -p worker
           curl -sS -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$ACC/workers/scripts/${WORKER_NAME}" -o worker/live-snapshot.js
           wc -c worker/live-snapshot.js
-          head -c 200 worker/live-snapshot.js; echo
-          mkdir -p worker
           git config user.name "worker-bot"
           git config user.email "worker-bot@users.noreply.github.com"
           git add worker/live-snapshot.js
@@ -74,14 +65,14 @@ PY
           git push
 
       - name: Deploy worker/csh-push.js
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'deploy') }}
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'deploy')
         run: |
           set -e
-          ACC=$(cat /tmp/accid)
+          test -f worker/csh-push.js || { echo "::error::worker/csh-push.js is missing"; exit 1; }
+          ACC="${{ steps.who.outputs.account_id }}"
           export CLOUDFLARE_API_TOKEN="$CF_TOKEN"
           export CLOUDFLARE_ACCOUNT_ID="$ACC"
-          test -f worker/csh-push.js || { echo "::error::worker/csh-push.js is missing"; exit 1; }
           npx --yes wrangler@3 deploy worker/csh-push.js --name "$WORKER_NAME" --compatibility-date 2024-06-01
           echo "deployed to account $ACC as $WORKER_NAME"
           curl -sS -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$ACC/workers/scripts/$WORKER_NAME" -o /tmp/after.js
-          wc -c /tmp/after.js
+          echo "live script bytes: $(wc -c < /tmp/after.js)"
