@@ -2,7 +2,7 @@
    مفيش نقل عناصر: كل مربع بيضغط الزرار الأصلي، والأصلي مخفي في مكانه. */
 (function(){
 'use strict';
-window.CSH_NAV_VER='csh-nav-30';
+window.CSH_NAV_VER='csh-nav-31';
 var $=function(i){return document.getElementById(i)};
 var BAR='cshBar', SHEET='cshToolsSheet';
 function css(){
@@ -302,4 +302,19 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
   },true);
   setInterval(function(){ TARGETS.forEach(function(t){ var b=document.querySelector(t.sel); if(b && !b._cshPager){ boot(); } }); }, 4000);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+/* كارت المتدرب على اللابتوب: صف واحد، الكلام يمين والأزرار في صف أفقي، وبلوك «البرنامج لسه ما وصلش» سطر لوحده. */
+(function(){
+  if(document.getElementById('cshClientCardLayout'))return;
+  var st=document.createElement('style');st.id='cshClientCardLayout';
+  st.textContent='@media (min-width:761px){'
+   +'#clientList .client-card{display:flex!important;flex-direction:row!important;align-items:flex-start!important;flex-wrap:wrap!important;gap:10px 12px!important;width:100%!important}'
+   +'#clientList .client-card>div:first-child{flex:1 1 320px!important;min-width:220px!important;width:auto!important}'
+   +'#clientList .client-card .csh-online{flex:1 1 100%!important;width:100%!important;max-width:100%!important;order:9!important;margin:6px 0 0!important;position:static!important}'
+   +'#clientList .client-card .actions{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:6px!important;flex:0 0 auto!important;width:auto!important;margin:0!important;align-items:center!important}'
+   +'#clientList .client-card .actions .btn,#clientList .client-card .actions button{width:auto!important;min-width:0!important;flex:0 0 auto!important;white-space:nowrap!important}'
+   +'#clientList .csh-ts{flex:1 1 100%!important;order:8!important}'
+   +'}';
+  (document.head||document.documentElement).appendChild(st);
 })();
