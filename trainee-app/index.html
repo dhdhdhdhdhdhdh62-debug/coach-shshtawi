@@ -3134,7 +3134,7 @@ html:root body header #cshTopActions{min-width:0;max-width:100%}
   document.body.append(open,box);
 })();
 </script>
-<script src="csh-back.js?v=1"></script><script src="trial.js?v=13"></script><script id="csh-resume">/* يرجّعك لنفس المكان بعد ما تخرج للتطبيق التاني */
+<script src="csh-back.js?v=1"></script><script src="trial.js?v=14"></script><script id="csh-resume">/* يرجّعك لنفس المكان بعد ما تخرج للتطبيق التاني */
 (function(){const K='csh_pos'+location.search;let ready=false;
 function save(){if(!ready)return;try{localStorage.setItem(K,JSON.stringify({t:Date.now(),y:scrollY,o:[...document.querySelectorAll('#prog details[data-ex][open],#prog details[data-xd][open]')].map(d=>d.dataset.ex!==undefined?'ex:'+d.dataset.ex:'xd:'+d.dataset.xd)}))}catch(e){}}
 let tm;addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(save,250)},{passive:true});
