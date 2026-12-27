@@ -260,4 +260,4 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
 })();
 
-try{import('./js/csh-reminder-days-v1.js')}catch(e){}
+try{import('./js/csh-reminder-days-v2.js')}catch(e){}
