@@ -62,18 +62,25 @@ function card(){
   return c;
 }
 function num(s){return Number(String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d]/g,''))||0}
+function tidySplit(s){
+  /* «أمامي / خلفي — ٤ أيام — 4 أيام» ← الجزء المكرر بيتشال */
+  const parts=String(s||'').replace(/\s+/g,' ').split('—').map(x=>x.trim()).filter(Boolean);
+  const seen={},out=[];
+  parts.forEach(p=>{const k=p.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s/g,'');if(seen[k])return;seen[k]=1;out.push(p)});
+  return out.join(' — ');
+}
 function buyOf(r){
   if(r&&(r.pkg||r.split)){
-    const price=Number(r.pkgPrice)||0,amt=price||PRICE[r.plan]||0;
-    const label=r.pkg?('باقة '+r.pkg+(r.pkgLen?' — '+r.pkgLen:'')):(r.split?('نظام تمرين — '+r.split):'');
+    const price=Number(r.pkgPrice)||0,amt=price||PRICE[r.plan]||(r.split?150:0);
+    const label=r.pkg?('باقة '+r.pkg+(r.pkgLen?' — '+r.pkgLen:'')):(r.split?('نظام تمرين — '+tidySplit(r.split)):'');
     return {pkg:r.pkg?{name:r.pkg,len:r.pkgLen||'',price}:null,split:r.split||'',amt,label};
   }
   const notes=String(r.notes||''),p=notes.match(/الباقة:\s*([^\n]+)/),sp=notes.match(/البرنامج:\s*([^\n]+)/);
   let pkg=null;
   if(p){const a=p[1].split('—').map(x=>x.trim());pkg={name:a[0]||'',len:a[1]||'',price:num(a[2]||'')}}
   const split=sp?sp[1].trim():'';
-  const amt=pkg&&pkg.price?pkg.price:(PRICE[r.plan]||0);
-  const label=pkg?('باقة '+pkg.name+(pkg.len?' — '+pkg.len:'')):(split?('نظام تمرين — '+split):(r.plan||'من غير باقة'));
+  const amt=pkg&&pkg.price?pkg.price:(PRICE[r.plan]||(split?150:0));
+  const label=pkg?('باقة '+pkg.name+(pkg.len?' — '+pkg.len:'')):(split?('نظام تمرين — '+tidySplit(split)):(r.plan||'من غير باقة'));
   return {pkg,split,amt,label};
 }
 function payState(r){
