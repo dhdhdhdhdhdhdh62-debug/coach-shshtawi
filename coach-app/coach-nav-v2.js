@@ -2,7 +2,7 @@
    مفيش نقل عناصر: كل مربع بيضغط الزرار الأصلي، والأصلي مخفي في مكانه. */
 (function(){
 'use strict';
-window.CSH_NAV_VER='csh-nav-17';
+window.CSH_NAV_VER='csh-nav-18';
 var $=function(i){return document.getElementById(i)};
 var BAR='cshBar', SHEET='cshToolsSheet';
 function css(){
@@ -45,7 +45,6 @@ function css(){
   +'html:root:root body #cshMiniBtn{width:auto!important;min-width:0!important;max-width:none!important}'
   +'html:root:root body #cshMiniBtn span{display:inline!important;font:800 13px/1 Cairo,system-ui,sans-serif!important;color:var(--txt)!important;white-space:nowrap!important}'
   +'html:root:root body #cshMiniBtn .cshMiniIco{font-size:15px!important}'
-  +'html:root:root body header.top-v3 #cshTopActions>:not(#cshMini),html:root:root body header.top-v3 #cshTopActions button:not(#cshMiniBtn),html:root:root body header.top-v3 #cshTopActions a{display:none!important}'
 
   +'#cshMiniPanel button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;'
   +'padding:6px 3px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--txt);'
