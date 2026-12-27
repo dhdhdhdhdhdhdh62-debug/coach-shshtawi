@@ -87,9 +87,9 @@ function renderReady(){
   if(!g||g.dataset.done)return;
   css();
   g.innerHTML=ITEMS.map(function(it,ix){
-    return '<div class="rpc" data-n="'+esc(it.name)+'">'
+    return '<div class="rpc" data-n="'+esc(it.name)+'" role="group" aria-label="'+esc(it.name)+'">'
       +'<img class="rpc-art" alt="'+esc(it.name)+'" src="'+tile(ix+1)+'" loading="lazy">'
-      +'<span class="rpc-body"><span class="rpc-name">'+esc(it.name)+'</span>'
+      +'<span class="rpc-body">'
       +'<span class="rpc-tags">'
       +(it.days?'<span class="rpc-days">'+ar(it.days)+' أيام</span>':'')
       +(it.level?'<span class="rpc-days">'+esc(it.level)+'</span>':'')
