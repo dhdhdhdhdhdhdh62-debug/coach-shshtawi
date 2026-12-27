@@ -121,7 +121,15 @@
       + '#clientList .csh-p-paused{background:#eef0f3;color:#4a5261;border-color:#c8ced8}'
       + '#clientList .csh-p-nodate{background:#f3f0ea;color:#6b5c46;border-color:#d6cbb8}'
       + '#clientList .csh-la{font:600 12px Cairo,system-ui,sans-serif;color:#7a6a55}'
-      + '#clientList .client-card>div:first-child{flex:1 1 auto;min-width:0}';
+      + '#clientList .client-card>div:first-child{flex:1 1 auto;min-width:0}'
+      /* على اللابتوب/الديسكتوب: كارت واحد في الصف، الكلام يمين، والأزرار في صف أفقي واحد */
+      + '@media (min-width:761px){'
+      + '#clientList .client-card{display:flex!important;flex-direction:row!important;align-items:flex-start!important;gap:12px!important;width:100%!important;flex-wrap:nowrap!important}'
+      + '#clientList .client-card>div:first-child{flex:1 1 auto!important;min-width:0!important}'
+      + '#clientList .client-card .actions{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:6px!important;flex:0 0 auto!important;width:auto!important;margin:0!important;align-items:center!important}'
+      + '#clientList .client-card .actions .btn,#clientList .client-card .actions button{width:auto!important;min-width:0!important;flex:0 0 auto!important}'
+      + '#clientList .csh-ts{width:100%!important}'
+      + '}';
     document.head.appendChild(st);
   }
   function decorateCard(card, client, today) {
