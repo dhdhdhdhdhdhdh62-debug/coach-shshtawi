@@ -24,7 +24,7 @@
       const el=document.getElementById('cshReqHome');
       if(!u||u.isAnonymous){if(el)el.remove();return}
       try{
-        Fs.onSnapshot(Fs.query(Fs.collection(db,'joinRequests'),Fs.orderBy('createdAt','desc'),Fs.limit(20)),snap=>{
+        Fs.onSnapshot(Fs.query(Fs.collection(db,'joinRequests'),Fs.orderBy('createdAt','desc'),Fs.limit(5)),snap=>{
           const all=snap.docs.map(d=>({id:d.id,...d.data()}));
           render(host,all.filter(r=>r.status!=='imported'));
         },e=>console.warn('reqHome',e&&e.code));
