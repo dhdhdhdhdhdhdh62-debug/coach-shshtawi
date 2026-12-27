@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-v253-authsweep';
+const CACHE_NAME = 'csh-coach-v254-networkfirst';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -242,10 +242,16 @@ function checkUpdates() {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys
-      .filter(key => key.startsWith('csh-coach-') && key !== CACHE_NAME)
-      .map(key => caches.delete(key)));
+    const old = keys.filter(key => key.startsWith('csh-coach-') && key !== CACHE_NAME);
+    await Promise.all(old.map(key => caches.delete(key)));
     await self.clients.claim();
+    /* نسخة جديدة اتركبت: أي صفحة مفتوحة تتحمّل مرة واحدة على البناء الجديد بدل ما تفضل على القديم */
+    if (old.length) {
+      try {
+        const cs = await self.clients.matchAll({ type: 'window' });
+        cs.forEach(c => { try { c.navigate(c.url).catch(() => {}) } catch (_) {} });
+      } catch (_) {}
+    }
   })());
 });
 
@@ -335,6 +341,26 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+
+  /* صفحات HTML: الشبكة أولًا. الكاش للطوارئ وقت الأوفلاين بس — عشان مفيش نسخة قديمة تتقدم */
+  const isHtml = request.mode === 'navigate'
+    || (request.headers.get('accept') || '').indexOf('text/html') > -1
+    || /\.html$/i.test(url.pathname)
+    || url.pathname.endsWith('/');
+  if (url.origin === self.location.origin && isHtml) {
+    event.respondWith((async () => {
+      try {
+        const fresh = await fetch(request, { cache: 'no-store' });
+        try { const cache = await caches.open(CACHE_NAME); await cache.put(request, fresh.clone()) } catch (_) {}
+        return fresh;
+      } catch (_) {
+        const cache = await caches.open(CACHE_NAME);
+        const cached = await cache.match(request);
+        return cached || Response.error();
+      }
+    })());
+    return;
+  }
 
   // مكتبات Firebase ثابتة الإصدار: الكاش أولًا ثم الشبكة.
   if (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/')) {
