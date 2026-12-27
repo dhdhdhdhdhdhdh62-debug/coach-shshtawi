@@ -6,7 +6,8 @@ function css(){
   if(document.getElementById('cshNotifyCss'))return;
   var s=document.createElement('style');s.id='cshNotifyCss';
   s.textContent=
-   '#'+ID+'{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;padding:14px 16px;'
+   '#'+ID+'[hidden]{display:none!important}'
+  +'#'+ID+'{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;padding:14px 16px;'
   +'border:1px solid var(--line);border-radius:16px;background:var(--panel2);color:var(--txt)}'
   +'#'+ID+' .ic{width:40px;height:40px;flex:0 0 auto;display:grid;place-items:center;border-radius:12px;background:var(--panel);font-size:19px}'
   +'#'+ID+' .cp{flex:1 1 auto;min-width:0}'
@@ -61,6 +62,19 @@ async function paint(){
     return;
   }
   paint.__tries=0;
+  /* قرار فوري من الجهاز نفسه من غير ما نستنى السيرفر */
+  var registered=false;
+  try{
+    if(window.Notification && Notification.permission==='granted'){
+      var s0=await window.CSHNotify.currentSub();
+      var sv=JSON.parse(localStorage.getItem('csh_push_sub_v1')||'null');
+      registered=!!(s0 && sv && sv.ep===s0.endpoint.slice(-24));
+      if(registered) c.hidden=true;
+    }else if(window.Notification){
+      c.hidden=false;c.classList.add('bad');
+      p.textContent=Notification.permission==='denied'?'الإذن مرفوض — فعّله من إعدادات المتصفح':'محتاجة إذن منك مرة واحدة';
+    }
+  }catch(e){}
   var st;
   try{
     st=await Promise.race([
@@ -71,31 +85,11 @@ async function paint(){
   if(!st || !st.k) st={k:'off',t:'',why:'محتاجة إذن منك مرة واحدة'};
   if(st.k==='down'){await new Promise(function(r){setTimeout(r,4000)});try{st=await window.CSHNotify.state()}catch(e2){}}
   c.classList.remove('bad','good');
-  if(st.k==='ok'){
+  /* متفعّل = مخفي. ولو السيرفر مش راد والجهاز متسجل قبل كده، برضه منزعجش المستخدم */
+  if(st.k==='ok' || st.k==='unproven' || (st.k==='down' && registered)){
     c.hidden=true;return;
-  }else if(st.k==='unproven'){
-    c.hidden=false;
-    c.classList.remove('good');c.classList.add('bad');
-    p.textContent=st.why;
-    b.hidden=false;b.textContent='ابعت إشعار تجربة';
-    b.onclick=async function(){
-      b.disabled=true;b.textContent='بيتبعت…';
-      try{
-        var sub=await window.CSHNotify.currentSub();
-        var k=String((sub&&sub.endpoint)||'').slice(-24);
-        if(!k)throw new Error('مفيش اشتراك على الجهاز ده');
-        var r=await fetch((window.CSH_PUSH_CFG.worker||'').replace(/\/$/,'')+'/test-me?k='+encodeURIComponent(k),{method:'POST',cache:'no-store'});
-        var j=await r.json().catch(function(){return {}});
-        if(!(r.ok&&j&&j.ok))throw new Error('السيرفر رفض: '+(j&&j.err||r.status));
-        p.textContent='اتبعت — استنى الإشعار على جهازك…';
-        await new Promise(function(z){setTimeout(z,8000)});
-        await paint();
-      }catch(e){
-        p.textContent=(e&&e.message)||'مقدرتش أبعت التجربة';
-        b.disabled=false;b.textContent='حاول تاني';
-      }
-    };
   }else{
+    b.disabled=false;
     c.hidden=false;
     c.classList.add('bad');p.textContent=st.why;b.hidden=false;
     b.textContent=(st.k==='denied')?'افتح إعدادات المتصفح':(st.k==='down'?'حاول تاني':'تفعيل');
