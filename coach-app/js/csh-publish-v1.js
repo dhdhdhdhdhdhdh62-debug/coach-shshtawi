@@ -47,6 +47,8 @@ function wrapSave(){
    var box=$('cshShowcase'),on=!!(box&&box.checked);
    var all=progs(),rec=findRec();
    if(rec){rec.showcase=on;write(all);
+    var rid=rec.id;
+    setTimeout(function(){try{var a2=progs(),r2=a2.find(function(x){return String(x.id)===String(rid)});if(r2&&r2.showcase!==on){r2.showcase=on;write(a2)}}catch(e){}},700);
     if(window.CSH_SHOW){
      var item=snapshot(rec);
      var p=on?window.CSH_SHOW.publish(item):window.CSH_SHOW.unpublish(item.id);
@@ -69,7 +71,9 @@ function wrapLoad(){
  var w=function(){
   var r=lp.apply(this,arguments);
   setTimeout(function(){
-   try{var box=$('cshShowcase');if(!box)return;var rec=findRec();box.checked=!!(rec&&rec.showcase);setState(box.checked,true)}catch(e){}
+   try{var box=$('cshShowcase');if(!box)return;var rec=findRec();
+    var isPub=!!(rec&&window.CSH_SHOW&&window.CSH_SHOW.base().some(function(p){return String(p.id)==='mine-'+rec.id}));
+    box.checked=!!(rec&&rec.showcase)||isPub;setState(box.checked,true)}catch(e){}
   },120);
   return r;
  };
