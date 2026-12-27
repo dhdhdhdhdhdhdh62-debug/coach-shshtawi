@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-v290-selfcontained';
+const CACHE_NAME = 'csh-coach-v291-selfcontained';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const NETWORK_TIMEOUT = 4500;
 
@@ -30,12 +30,12 @@ const APP_SHELL = [
   './js/coach-client-workbench-v1.js?v=2',
   './coach-hero.jpg',
   './js/csh-packages-board.js?v=2',
-  './js/app-main.js?v=7',
+  './js/app-main.js?v=8',
   './js/phase1-training-intelligence.js?v=2',
   './js/encyclopedia-v2.js?v=18',
   './js/coach-tweaks-v1.js?v=4',
   './js/methods-v1.js?v=1',
-  './js/data-safety-v7.js?v=1',
+  './js/data-safety-v7.js?v=2',
   './js/coach-ops-v2.js?v=1',
   './js/trainee-progress-v1.js?v=6',
   './js/coach-insights-v1.js?v=1',
@@ -73,6 +73,7 @@ const APP_SHELL = [
   './firebase-config.js',
   './manifest.webmanifest',
   './features.js',
+  './js/csh-photo-shrink.js?v=1',
   './load-mgmt.js',
   './social.js',
   './gifd.js',
