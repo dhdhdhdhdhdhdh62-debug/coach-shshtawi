@@ -588,20 +588,23 @@ function logsChanged(){
    netState(s.metadata.fromCache);
    if(!s.exists()){if(!s.metadata.fromCache)msg('<div class="empty">الرابط ده غير صالح أو اتلغى. كلّم الكابتن.</div>');return}
    {const d=s.data(),k=JSON.stringify(d);if(T&&k===lastTKey)return;lastTKey=k;T=d;document.querySelectorAll('.csh-embed').forEach(b=>b.dataset.state='')}try{coachPing()}catch(e){}renderAll()},err=>{if(err&&err.code==='permission-denied'&&!T){if(auth.currentUser&&navigator.onLine){try{localStorage.removeItem('csh_ok_'+tid)}catch(_){}msg('<div class="empty"><b>الرابط محتاج تفعيل من الكابتن</b><br>السيرفر رفض صلاحية الحساب الحالي. اطلب إعادة تفعيل الرابط.</div>')}else{console.warn('Trainee listener waiting for auth/network',err&&err.code);netShow('في انتظار استعادة جلسة الدخول…',true)}}else console.warn('trainee listener',err&&err.code)});
-  onSnapshot(query(collection(db,'trainees',tid,'logs'),orderBy('createdAt','desc'),limit(300)),{includeMetadataChanges:true},s=>{
+  onSnapshot(query(collection(db,'trainees',tid,'logs'),orderBy('createdAt','desc'),limit(50)),{includeMetadataChanges:true},s=>{
    const current=s.docs.map(d=>({id:d.id,...d.data(),pending:d.metadata.hasPendingWrites})).filter(l=>!l.deleted);
    const ids=new Set(current.map(l=>l.id));
    const older=LOGS.filter(l=>!ids.has(l.id));
    LOGS=current.concat(older);
    logsCursor=s.docs.length?s.docs[s.docs.length-1]:null;
-   logsHasMore=s.size===300;window.__CSH_LOGS_MORE=logsHasMore;
+   logsHasMore=s.size===50;window.__CSH_LOGS_MORE=logsHasMore;
    const p=LOGS.some(l=>l.pending);if(p){$('sync').textContent='في سجلات مستنية المزامنة…';$('sync').className='status pend';try{netNow()}catch(_){}}else{try{if($('sync').textContent.indexOf('مستنية')>-1){if(netCached)netNow();else netShow('متصل ✓',false)}}catch(_){}}
    logsChanged();updateLast();updBadges();updCommit()},e=>console.error(e));
    onSnapshot(query(collection(db,'trainees',tid,'replies'),orderBy('createdAt','desc'),limit(100)),{includeMetadataChanges:true},s=>{
     const nr=s.docs.map(d=>({id:d.id,...d.data(),pending:d.metadata.hasPendingWrites})).reverse(),rk=JSON.stringify(nr);
     if(rk===lastRKey)return;lastRKey=rk;REPLIES=nr;
     if(T){renderProg();renderHist()}},e=>console.error(e));
-  setTimeout(sweepExpiredChatMessages,8000);
+  try{
+   var _swd=new Date();var _swk=_swd.getFullYear()+'-'+String(_swd.getMonth()+1).padStart(2,'0')+'-'+String(_swd.getDate()).padStart(2,'0');
+   if(localStorage.getItem('csh_sweep_day')!==_swk){localStorage.setItem('csh_sweep_day',_swk);setTimeout(sweepExpiredChatMessages,8000)}
+  }catch(_e){setTimeout(sweepExpiredChatMessages,8000)}
  };
  let authBusy=false;
  /* استعادة جلسة الدخول في الخلفية: لا تمنع عرض البيانات المحفوظة أبدًا، ولو اتأخرت نعيد ربط المستمعين بعدها. */
