@@ -894,4 +894,4 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
 
 <script src="../coach-app/js/showcase-v1.js?v=7"></script>
 <script src="../coach-app/js/csh-offer-cards-v1.js?v=20"></script>
-<script>(function(){try{CSH_SHOW.list().then(function(it){var h=document.getElementById("showList");if(!h)return;CSH_SHOW.render(h,it);document.getElementById("readyShow").style.display="";});}catch(e){}})();</script>
+<script>(function(){var W="https://csh-push.cshcoach.workers.dev/showcase";try{CSH_SHOW.remote=function(){return fetch(W,{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){return Array.isArray(j)&&j.length?j:null}).catch(function(){return null})};CSH_SHOW.list().then(function(it){var h=document.getElementById("showList");if(!h)return;CSH_SHOW.render(h,it);document.getElementById("readyShow").style.display="";});}catch(e){}})();</script>
