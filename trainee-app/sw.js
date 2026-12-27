@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-v175-videos1';
+const CACHE_NAME = 'csh-trainee-v176-swfix1';
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
 const FONT_CACHE = 'csh-trainee-fonts-v1';
@@ -401,17 +401,18 @@ async function networkFirstNavigation(request) {
 }
 
 async function fastNavigation(request, event) {
+  const bg = deferBg(event);
   // افتح النسخة المخزنة فورًا (مهم في الجيم والنت ضعيف) وحدّثها في الخلفية بطلب شرطي محدود.
   const cache = await caches.open(CACHE_NAME);
   const cached = await cache.match(request, { ignoreSearch: true });
   if (cached) {
-    revalidate(cache, request, event);
+    bg(revalidate(request));
     return cached;
   }
   // أول زيارة لهذه الصفحة: شبكة بمهلة، وبعدها نرجع لقشرة التطبيق المخزنة بدل الانتظار بلا نهاية.
   try {
     const fresh = await withTimeout(fetch(request), NETWORK_TIMEOUT);
-    if (fresh && fresh.ok) event.waitUntil(cache.put(request, fresh.clone()));
+    if (fresh && fresh.ok) bg(cache.put(request, fresh.clone()));
     return fresh;
   } catch (_) {
     return navigationFallback(request);
@@ -434,22 +435,29 @@ async function dueForRevalidate(url) {
   return true;
 }
 
-async function revalidate(cache, request, event) {
+function deferBg(event) {
+  let resolve;
+  const p = new Promise(r => { resolve = r; });
+  event.waitUntil(p);
+  return work => { Promise.resolve(work).then(resolve, resolve); };
+}
+
+async function revalidate(request) {
   if (!(await dueForRevalidate(request.url))) return null;
-  const job = fetch(new Request(request.url, { cache: 'no-cache', credentials: 'same-origin' }))
-    .then(response => {
-      if (response && response.ok) return putIfValid(cache, request, response);
-      return response;
-    }).catch(() => null);
-  event.waitUntil(job);
-  return job;
+  try {
+    const cache = await caches.open(CACHE_NAME);
+    const response = await fetch(new Request(request.url, { cache: 'no-cache', credentials: 'same-origin' }));
+    if (response && response.ok) await putIfValid(cache, request, response);
+  } catch (_) {}
+  return null;
 }
 
 async function staleWhileRevalidate(request, event) {
+  const bg = deferBg(event);
   const cache = await caches.open(CACHE_NAME);
   const cached = await cache.match(request, { ignoreSearch: true });
   if (cached) {
-    revalidate(cache, request, event);   // في الخلفية، ومحدود بمرة كل 10 دقائق
+    bg(revalidate(request));   // في الخلفية، ومحدود بمرة كل 10 دقائق
     return cached;
   }
   // غير مخزّن: نحمّله مع مهلة حتى لا يتعلّق على نت ضعيف.
