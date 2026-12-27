@@ -295,6 +295,29 @@ function fill(d){
   const known=new Set(LIKES),parts=String(d.likesTrain||'').split('،').map(x=>x.trim()).filter(Boolean);
   setChecks('#likes',parts.filter(x=>known.has(x)).join('،'));$('likesTxt').value=parts.filter(x=>!known.has(x)).join('، ');
 }
+function payAmount(){if(PKGPRICE)return Number(String(PKGPRICE).replace(/[^\d]/g,''))||0;try{return planPrice()||0}catch(e){return 0}}
+function payLabel(){if(PKGID)return PKGID+(PKGLEN?' — '+PKGLEN:'');if(TRAINMODE&&SPLITNAME)return 'نظام تمرين — '+SPLITNAME;return ''}
+function renderPay(){
+  const box=$('payBox');if(!box)return;
+  const amt=payAmount(),label=payLabel();
+  if(!amt&&!label){box.innerHTML='';return}
+  const num=PAY.ip||PAY.vc;
+  let h='<div style="margin:14px 0 0;padding:13px;border-radius:15px;background:#fff1d6;border:1px solid #e3b774;text-align:start">'
+   +'<div style="font:800 13px/1.7 Cairo,system-ui;color:#6b3a0c">خطوة الدفع</div>';
+  if(label)h+='<div style="font:700 13px/1.9 Cairo,system-ui;color:#4a2a08;margin-top:4px">'+esc2(label)+'</div>';
+  if(amt)h+='<div style="font:800 20px/1.5 Cairo,system-ui;color:#6b3a0c">'+amt.toLocaleString('ar-EG')+' جنيه</div>';
+  if(num)h+='<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font:700 13.5px/1.7 Cairo,system-ui;color:#3b2108"><span>حوّل على</span><b dir="ltr" style="font-size:16px;letter-spacing:.5px">'+esc2(num)+'</b><button type="button" id="payCopy" style="border:1px solid #b8843c;background:#fff;color:#6b3a0c;border-radius:9px;padding:4px 11px;font:800 12px Cairo,system-ui;cursor:pointer">نسخ</button></div>';
+  h+='<a id="payWa" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:10px;background:#25d366;color:#fff;border-radius:12px;padding:11px;font:800 14px Cairo,system-ui;text-decoration:none">ابعت صورة التحويل على واتساب</a>'
+   +'<div style="font:600 11.5px/1.7 Cairo,system-ui;color:#7a5a3a;margin-top:8px">الاشتراك بيتفعّل بعد ما الكابتن يتأكد من التحويل بنفسه.</div></div>';
+  box.innerHTML=h;
+  const cp=$('payCopy');
+  if(cp)cp.onclick=()=>{const t=num;const done=()=>{cp.textContent='اتنسخ ✓';setTimeout(()=>{cp.textContent='نسخ'},1600)};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>prompt('انسخ الرقم:',t));else prompt('انسخ الرقم:',t)};
+  const wa=$('payWa');
+  if(wa){const nm=(val('name')||'').trim(),ph=(val('phone')||'').trim();
+    const msg='عايز أأكد تحويل '+(label||'الاشتراك')+(amt?' بمبلغ '+amt+' جنيه':'')+'. الاسم: '+nm+(ph?' — رقمي: '+ph:'')+'. هبعت صورة التحويل هنا.';
+    wa.href='https://wa.me/'+COACH_WA+'?text='+encodeURIComponent(msg)}
+}
 async function freshUid(){
   if(!AUTH||!A)return;
   try{await A.signOut(AUTH);await A.signInAnonymously(AUTH);if(AUTH.currentUser)uid=AUTH.currentUser.uid}catch(e){console.warn('freshUid',e)}
