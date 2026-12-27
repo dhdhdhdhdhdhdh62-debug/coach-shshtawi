@@ -273,7 +273,9 @@ async function loadPay(){try{const s=await Fs.getDoc(Fs.doc(db,'appConfig','pay'
 async function boot(){
   const c=window.FIREBASE_CONFIG;if(!c||!c.apiKey)throw new Error('config');
   const [App,Au,F]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
-  const app=App.getApps().find(a=>a.name==='[DEFAULT]')||App.initializeApp(c);
+  /* المتصفح ممكن يكون فيه جلسة الكابتن. المشتري بيشتغل على تطبيق Firebase منفصل باسم buyer
+     عشان تسجيل المتدرب ما يمسحش جلسة الكابتن ولا يغيّر حساب المتصفح. */
+  const app=App.getApps().find(a=>a.name==='buyer')||App.initializeApp(c,'buyer');
   const auth=Au.getAuth(app);Fs=F;A=Au;AUTH=auth;db=(window.cshDb?window.cshDb(F,app):F.getFirestore(app));
   if(!auth.currentUser)await Au.signInAnonymously(auth);
   uid=auth.currentUser.uid;
@@ -317,7 +319,8 @@ $('f').addEventListener('submit',async e=>{
   const likes=checked('#likes'),lt=val('likesTxt');if(lt)likes.push(lt);
   const dpw=(document.querySelector('input[name=dpw]:checked')||{}).value||'';
   const now=Date.now();
-  const data={name,phone,age:val('age'),height:val('height'),weight:val('weight'),goal:val('goal'),plan:(PKGID||(TRAINMODE?'نظام تمرين بس':val('plan'))),daysPerWeek:dpw,trainDays:checked('#trainDays').join('، '),place:val('place'),level:val('level'),likesTrain:likes.join('، ').slice(0,300),foodLikes:foodText().slice(0,500),foodDislikes:val('foodDislikes'),allergies:val('allergies'),injuries:val('injuries'),mealsPerDay:val('meals'),notes:[PKGID?('الباقة: '+PKGID+(PKGLEN?' — '+PKGLEN:'')+(PKGPRICE?' — '+PKGPRICE+' جنيه':'')):(TRAINMODE&&SPLITNAME?'البرنامج: '+SPLITNAME:''),code?'كود خصم '+code+' ('+pct+'%)':'',val('notes')].filter(Boolean).join('\n').slice(0,800),status:'new',createdAt:(old&&old.createdAt)||now,updatedAt:now};
+  const PKGNUM=Number(String(PKGPRICE).replace(/[^\d]/g,''))||0;
+  const data={name,phone,...(PKGID?{pkg:PKGID,pkgLen:PKGLEN,pkgPrice:PKGNUM}:{}),...(SPLITNAME?{split:SPLITNAME}:{}),age:val('age'),height:val('height'),weight:val('weight'),goal:val('goal'),plan:(PKGID||(TRAINMODE?'نظام تمرين بس':val('plan'))),daysPerWeek:dpw,trainDays:checked('#trainDays').join('، '),place:val('place'),level:val('level'),likesTrain:likes.join('، ').slice(0,300),foodLikes:foodText().slice(0,500),foodDislikes:val('foodDislikes'),allergies:val('allergies'),injuries:val('injuries'),mealsPerDay:val('meals'),notes:[PKGID?('الباقة: '+PKGID+(PKGLEN?' — '+PKGLEN:'')+(PKGPRICE?' — '+PKGPRICE+' جنيه':'')):(TRAINMODE&&SPLITNAME?'البرنامج: '+SPLITNAME:''),code?'كود خصم '+code+' ('+pct+'%)':'',val('notes')].filter(Boolean).join('\n').slice(0,800),status:'new',createdAt:(old&&old.createdAt)||now,updatedAt:now};
   const refv=val('refc').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);
   if(refv)data.ref=refv;
   const b=$('go');b.disabled=true;b.textContent='جاري الإرسال…';
