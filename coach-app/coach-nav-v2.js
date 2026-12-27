@@ -2,7 +2,7 @@
    مفيش نقل عناصر: كل مربع بيضغط الزرار الأصلي، والأصلي مخفي في مكانه. */
 (function(){
 'use strict';
-window.CSH_NAV_VER='csh-nav-21';
+window.CSH_NAV_VER='csh-nav-22';
 var $=function(i){return document.getElementById(i)};
 var BAR='cshBar', SHEET='cshToolsSheet';
 function css(){
@@ -102,7 +102,8 @@ function build(){
   document.body.appendChild(bar);
   if(!$('cshSide')){
     var side=document.createElement('div');side.id='cshSide';
-    var items=MAIN.concat([['devices','📲','تفعيل روابط المتدربين']]);
+    /* القائمة على اللاب: خمسة بالترتيب اللي طلبه — الرئيسية / البرامج / المتدربين / طلبات / أدوات */
+    var items=[['home','🏠','الرئيسية'],['builder','🏋️','البرامج'],['clients','👥','المتدربين'],['requests','📥','طلبات']];
     side.innerHTML='<div class="hd">القائمة</div>'+items.map(function(it){
       return '<button type="button" data-p="'+it[0]+'"><i>'+it[1]+'</i><span>'+it[2]+'</span></button>';
     }).join('')+'<button type="button" id="cshSideTools"><i>\u2630</i><span>أدوات</span></button>';
