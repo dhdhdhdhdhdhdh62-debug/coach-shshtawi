@@ -166,6 +166,26 @@ p{margin:0 0 14px}
 .sh-cta{display:block;text-align:center;margin-top:20px}
 .sh-fine{font-size:13.5px;color:var(--mute);text-align:center;margin:10px 0 0}
 body.lock{overflow:hidden}
+/* جدول الهدية: شرايط بدل الجدول */
+.rfl{display:flex;flex-direction:column;gap:11px;margin-top:4px}
+.rfl-top{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 0}
+.rfl-top i{flex:0 0 74px;height:3px;border-radius:2px;background:#d9a24a;opacity:.85}
+.rfl-top .rfl-db{display:flex;align-items:center;justify-content:center}
+.rfl-top svg{width:48px;height:28px;fill:#7d420e;display:block}
+.rfl-head{display:flex;align-items:center;justify-content:center;gap:11px;margin:0 0 5px}
+.rfl-head .tick{width:20px;height:5px;border-radius:3px;background:#d9a24a;transform:skewX(-32deg);flex:none}
+.rfl-band{padding:12px 24px;border-radius:999px;background:linear-gradient(180deg,#4a2a0a,#2c1804);
+ box-shadow:0 0 0 2px #d9a24a,0 0 20px rgba(217,162,74,.35);font:800 21px/1 Changa,sans-serif;color:#fff3dd;white-space:nowrap}
+.rfl-row{display:flex;align-items:stretch;height:62px;border-radius:999px;overflow:hidden;background:#f7e7d0;
+ box-shadow:0 0 0 1.5px #d9a24a,0 6px 18px rgba(60,30,0,.14)}
+.rfl-a{flex:0 0 56%;display:flex;align-items:center;gap:8px;padding:0 18px;background:linear-gradient(180deg,#4a2a0a,#331c06);
+ clip-path:polygon(22px 0,100% 0,100% 100%,0 100%);color:#fff3dd;font:800 16px Changa,sans-serif}
+.rfl-cal{display:flex}
+.rfl-a svg{width:18px;height:18px;fill:#f0cf90;flex:none;display:block}
+.rfl-b{flex:1;display:flex;align-items:center;justify-content:center;color:#c9761c;font:800 17px Changa,sans-serif}
+.rfl-h .rfl-a{font-size:15px}
+.rfl-h .rfl-b{color:#3b2108;font-size:16px}
+@media(max-width:360px){.rfl-row{height:56px}.rfl-a{font-size:15px}.rfl-b{font-size:15.5px}.rfl-band{font-size:19px;padding:11px 18px}.rfl-top i{flex:0 0 56px}}
 .ref table{width:100%;border-collapse:collapse;margin-top:14px;background:var(--surf);border-radius:12px;overflow:hidden}
 .ref th,.ref td{padding:12px 14px;text-align:start;border-bottom:1px solid var(--line)}
 .ref th{font:800 15px Changa,sans-serif;color:var(--mute)}
@@ -454,14 +474,15 @@ body.lock .wa-float{display:none}
 
 <section class="ref" style="padding-top:10px">
   <div class="wrap">
-    <p class="lbl">الهدية على قد الباقة</p>
-    <table>
-      <tr><th>صاحبك اشترك في</th><th>وانت بتاخد</th></tr>
-      <tr><td>باقة الشهر</td><td>شهر مجاني</td></tr>
-      <tr><td>باقة ٣ شهور</td><td>شهرين مجانًا</td></tr>
-      <tr><td>باقة ٦ شهور</td><td>٣ شهور مجانًا</td></tr>
-      <tr><td>باقة السنة</td><td>٦ شهور مجانًا</td></tr>
-    </table>
+    <div class="rfl">
+      <div class="rfl-top"><i></i><span class="rfl-db"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="9.5" width="2.6" height="5" rx="1"/><rect x="6" y="6.8" width="3.2" height="10.4" rx="1.2"/><rect x="14.8" y="6.8" width="3.2" height="10.4" rx="1.2"/><rect x="18.9" y="9.5" width="2.6" height="5" rx="1"/><rect x="9.2" y="10.8" width="5.6" height="2.4" rx="1"/></svg></span><i></i></div>
+      <div class="rfl-head"><i class="tick"></i><span class="rfl-band">الهدية على قد الباقة</span><i class="tick"></i></div>
+      <div class="rfl-row rfl-h"><span class="rfl-a"><span class="rfl-cal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.6h1.8v2.2H7zM15.2 2.6H17v2.2h-1.8z"/><path d="M4 5.4h16a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1zm.8 5.2v8.6h14.4V10.6H4.8z"/></svg></span>صاحبك اشترك في</span><span class="rfl-b">وانت تاخد</span></div>
+      <div class="rfl-row"><span class="rfl-a"><span class="rfl-cal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.6h1.8v2.2H7zM15.2 2.6H17v2.2h-1.8z"/><path d="M4 5.4h16a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1zm.8 5.2v8.6h14.4V10.6H4.8z"/></svg></span>باقة الشهر</span><span class="rfl-b">شهر مجاني</span></div>
+      <div class="rfl-row"><span class="rfl-a"><span class="rfl-cal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.6h1.8v2.2H7zM15.2 2.6H17v2.2h-1.8z"/><path d="M4 5.4h16a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1zm.8 5.2v8.6h14.4V10.6H4.8z"/></svg></span>باقة ٣ شهور</span><span class="rfl-b">شهرين مجانًا</span></div>
+      <div class="rfl-row"><span class="rfl-a"><span class="rfl-cal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.6h1.8v2.2H7zM15.2 2.6H17v2.2h-1.8z"/><path d="M4 5.4h16a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1zm.8 5.2v8.6h14.4V10.6H4.8z"/></svg></span>باقة ٦ شهور</span><span class="rfl-b">٣ شهور مجانًا</span></div>
+      <div class="rfl-row"><span class="rfl-a"><span class="rfl-cal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.6h1.8v2.2H7zM15.2 2.6H17v2.2h-1.8z"/><path d="M4 5.4h16a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1zm.8 5.2v8.6h14.4V10.6H4.8z"/></svg></span>باقة السنة</span><span class="rfl-b">٦ شهور مجانًا</span></div>
+    </div>
   </div>
 </section>
 
