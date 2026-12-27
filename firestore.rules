@@ -96,7 +96,8 @@ service cloud.firestore {
     }
     function validJoin() {
       let d = request.resource.data;
-      return d.keys().hasOnly(['name', 'phone', 'age', 'height', 'weight', 'goal', 'plan', 'daysPerWeek', 'trainDays', 'place', 'level', 'likesTrain', 'foodLikes', 'foodDislikes', 'allergies', 'injuries', 'mealsPerDay', 'notes', 'ref', 'status', 'createdAt', 'updatedAt'])
+      return d.keys().hasOnly(['name', 'phone', 'age', 'height', 'weight', 'goal', 'plan', 'daysPerWeek', 'trainDays', 'place', 'level', 'likesTrain', 'foodLikes', 'foodDislikes', 'allergies', 'injuries', 'mealsPerDay', 'notes', 'ref', 'status', 'createdAt', 'updatedAt',
+          'pkg', 'pkgLen', 'pkgPrice', 'split'])
         && d.keys().hasAll(['name', 'phone', 'status', 'createdAt'])
         && d.name is string && d.name.size() >= 2 && d.name.size() <= 80
         && d.phone is string && d.phone.size() >= 8 && d.phone.size() <= 20
@@ -107,12 +108,15 @@ service cloud.firestore {
         && jstr(d, 'trainDays', 120) && jstr(d, 'place', 40) && jstr(d, 'level', 40)
         && jstr(d, 'likesTrain', 300) && jstr(d, 'foodLikes', 500) && jstr(d, 'foodDislikes', 500)
         && jstr(d, 'allergies', 300) && jstr(d, 'injuries', 500) && jstr(d, 'mealsPerDay', 4)
-        && jstr(d, 'notes', 800) && jstr(d, 'ref', 20);
+        && jstr(d, 'notes', 800) && jstr(d, 'ref', 20)
+        && jstr(d, 'pkg', 30) && jstr(d, 'pkgLen', 30) && jstr(d, 'split', 80)
+        && (!d.keys().hasAny(['pkgPrice']) || (d.pkgPrice is number && d.pkgPrice >= 0 && d.pkgPrice <= 100000));
     }
 
     // مدة التجربة الافتراضية: الكابتن يكتبها، والتسجيل بيقراها.
     match /appConfig/{id} {
-      allow get: if id == 'trial' && signedIn();
+      // trial: أي حساب داخل يقراه. pay: أرقام التحويل اللي بتظهر للمتدرب والزائر في خطوة الدفع.
+      allow get: if id == 'pay' || (id == 'trial' && signedIn());
       allow list: if false;
       allow write: if isCoach();
     }
