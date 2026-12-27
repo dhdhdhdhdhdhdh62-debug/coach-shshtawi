@@ -1,0 +1,39 @@
+name: land-explanations
+
+on:
+  push:
+    paths:
+      - .incoming/exercises.js
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  land:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy the staged files into place (data first, sw last)
+        run: |
+          set -e
+          test -f .incoming/exercises.js || { echo "::error::staging files missing"; exit 1; }
+          cp .incoming/exercises.js trainee-app/exercises.js
+          cp .incoming/exercise-explain.js trainee-app/exercise-explain.js
+          cp .incoming/exercise-details.js trainee-app/exercise-details.js
+          cp .incoming/trial-gen.js trainee-app/trial-gen.js
+          cp .incoming/csh-coach-explain-v1.js coach-app/js/csh-coach-explain-v1.js
+          cp .incoming/trainee-sw.js trainee-app/sw.js
+          rm -rf .incoming
+          for f in trainee-app/exercises.js trainee-app/exercise-explain.js trainee-app/exercise-details.js trainee-app/trial-gen.js coach-app/js/csh-coach-explain-v1.js trainee-app/sw.js; do
+            echo "$f $(wc -c < $f) bytes"
+          done
+          grep -c "v206-explanations" trainee-app/sw.js
+      - name: Commit
+        run: |
+          set -e
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "explanations: real شرح for the 30 program exercises (data, coach panel, trainee sw v206)"
+          git push
