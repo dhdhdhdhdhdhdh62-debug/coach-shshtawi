@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أكواد الخصم — Coach Shshtawi</title>
+<link rel="icon" href="favicon-32.png">
+<script src="firebase-config.js"></script>
+<style>
+:root{--gold:#d4a443;--ink:#2a1c07;--cream:#fbf3e6;--line:#e2cda6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.7 Cairo,system-ui,Tahoma,sans-serif;padding:16px}
+.wrap{max-width:760px;margin:0 auto}
+h1{font-size:20px;margin:6px 0 4px}
+.sub{color:#7a6a55;font-size:13px;margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:12.5px;font-weight:700;margin:0 0 4px}
+input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:11px;font:inherit;background:#fffdf8}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{cursor:pointer;font:inherit;font-weight:800;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px}
+button.p{background:var(--gold);border-color:var(--gold);color:#191308}
+button.d{color:#a3321f;border-color:#e6b3a9}
+.msg{margin-top:10px;font-size:13px;font-weight:700;min-height:20px}
+.msg.ok{color:#1f6b32}.msg.bad{color:#a3321f}
+.code{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 0;border-top:1px dashed var(--line)}
+.code:first-child{border-top:0}
+.code b{font-size:16px;letter-spacing:.06em}
+.pct{background:#fff1d6;border:1px solid #e3b774;border-radius:9px;padding:2px 9px;font-weight:800;font-size:13px}
+.off{opacity:.45}
+.hint{font-size:12.5px;color:#7a6a55;margin-top:10px}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>أكواد الخصم</h1>
+  <div class="sub">الكود بيخصم نسبة من سعر الباقة. الطالب بيكتبه في صفحة العرض أو صفحة التسجيل، والسعر بيقل قبل الدفع.</div>
+
+  <div class="card" id="gate" hidden>
+    <div style="font-weight:800;margin-bottom:8px">سجّل دخول الكابتن</div>
+    <div class="row">
+      <div><label>الإيميل</label><input id="em" type="email" dir="ltr" autocomplete="username"></div>
+      <div><label>كلمة السر</label><input id="pw" type="password" dir="ltr" autocomplete="current-password"></div>
+    </div>
+    <div style="margin-top:10px"><button class="p" id="login">دخول</button></div>
+    <div class="msg" id="gmsg"></div>
+  </div>
+
+  <div class="card" id="panel" hidden>
+    <div class="row">
+      <div><label>الكود (حروف وأرقام إنجليزي)</label><input id="newCode" dir="ltr" placeholder="RAMADAN20"></div>
+      <div><label>نسبة الخصم %</label><input id="newPct" type="number" min="1" max="90" inputmode="numeric" placeholder="20"></div>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="p" id="add">أضف الكود</button>
+      <button id="reload">تحديث القائمة</button>
+      <button id="out">خروج</button>
+    </div>
+    <div class="msg" id="msg"></div>
+    <div id="list" style="margin-top:12px"></div>
+    <div class="hint">الكود اللي بتضيفه بيشتغل فورًا على صفحة العرض وصفحة التسجيل. لو وقفت الكود، اللي هيكتبه بعد كده مش هيتخصمله حاجة.</div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, collection, doc, getDocs, setDoc, updateDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const COACH='taiso0n21o@gmail.com';
+const $=id=>document.getElementById(id);
+const cfg=window.FIREBASE_CONFIG||window.firebaseConfig;
+const app=getApps()[0]||initializeApp(cfg);
+const auth=getAuth(app);
+const db=getFirestore(app);
+let me=null;
+
+function say(t,bad,el){const m=$(el||'msg');m.textContent=t;m.className='msg '+(bad?'bad':'ok')}
+
+function row(id,data){
+  const wrap=document.createElement('div');wrap.className='code'+(data.active===false?' off':'');
+  const left=document.createElement('div');
+  const b=document.createElement('b');b.textContent=id;b.dir='ltr';
+  const p=document.createElement('span');p.className='pct';p.textContent=(Number(data.pct)||0)+'%';
+  left.append(b,' ',p);
+  const acts=document.createElement('div');acts.style.display='flex';acts.style.gap='6px';
+  const t=document.createElement('button');t.type='button';t.textContent=data.active===false?'شغّله':'وقفه';
+  t.onclick=async()=>{t.disabled=true;try{await updateDoc(doc(db,'discountCodes',id),{active:data.active===false});say('اتحدّث '+id);load()}catch(e){say('مقدرناش نحدّث '+id+' — '+(e&&e.code||e&&e.message||''),true)}finally{t.disabled=false}};
+  const d=document.createElement('button');d.type='button';d.className='d';d.textContent='امسح';
+  d.onclick=async()=>{if(!confirm('تمسح الكود '+id+'؟'))return;d.disabled=true;try{await deleteDoc(doc(db,'discountCodes',id));say('اتمسح '+id);load()}catch(e){say('مقدرناش نمسح '+id+' — '+(e&&e.code||e&&e.message||''),true)}finally{d.disabled=false}};
+  acts.append(t,d);
+  wrap.append(left,acts);
+  return wrap;
+}
+
+async function load(){
+  const box=$('list');box.textContent='جاري التحميل…';
+  try{
+    const snap=await getDocs(collection(db,'discountCodes'));
+    box.textContent='';
+    if(snap.empty){box.textContent='مفيش أكواد لحد الآن.';return}
+    const rows=[];
+    snap.forEach(d=>rows.push([d.id,d.data()]));
+    rows.sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
+    rows.forEach(([id,data])=>box.append(row(id,data)));
+  }catch(e){
+    box.textContent='';
+    say('مقدرناش نجيب الأكواد — '+(e&&e.code||e&&e.message||'خطأ'),true);
+  }
+}
+
+$('login').onclick=async()=>{
+  const em=$('em').value.trim(),pw=$('pw').value;
+  if(!em||!pw){say('اكتب الإيميل وكلمة السر',true,'gmsg');return}
+  $('login').disabled=true;say('بندخل…',false,'gmsg');
+  try{await setPersistence(auth,browserLocalPersistence);await signInWithEmailAndPassword(auth,em,pw)}
+  catch(e){say('الدخول مش ناجح — '+(e&&e.code||e&&e.message||''),true,'gmsg')}
+  finally{$('login').disabled=false}
+};
+
+$('out').onclick=async()=>{try{await signOut(auth)}catch(e){}};
+
+$('add').onclick=async()=>{
+  const code=String($('newCode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);
+  const pct=Number(String($('newPct').value||'').replace(/[^\d]/g,''));
+  if(code.length<3){say('الكود لازم ٣ حروف أو أرقام على الأقل',true);return}
+  if(!(pct>=1&&pct<=90)){say('نسبة الخصم من ١ لـ ٩٠',true);return}
+  $('add').disabled=true;say('بنضيف…');
+  try{
+    await setDoc(doc(db,'discountCodes',code),{pct:Math.round(pct),active:true,createdAt:Date.now(),createdBy:(me&&me.email)||''});
+    say('اتضاف الكود '+code+' — خصم '+Math.round(pct)+'%');
+    $('newCode').value='';$('newPct').value='';
+    load();
+  }catch(e){say('مقدرناش نضيف الكود — '+(e&&e.code||e&&e.message||''),true)}
+  finally{$('add').disabled=false}
+};
+
+$('reload').onclick=()=>load();
+
+onAuthStateChanged(auth,u=>{
+  me=u||null;
+  const ok=!!u&&String(u.email||'').toLowerCase()===COACH;
+  $('gate').hidden=ok;
+  $('panel').hidden=!ok;
+  if(ok){load()}
+  else if(u){say('الحساب ده مش حساب الكابتن',true,'gmsg')}
+});
+</script>
+</body>
+</html>
