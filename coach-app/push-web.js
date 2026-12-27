@@ -20,7 +20,13 @@ async function reg(){
      السبب: register() بعنوان تاني لنفس النطاق بيلغي التسجيل اللي شغال، والمتصفح بيرجّع
      AbortError «Operation has been aborted» والمستخدم يشوف إن مفيش حاجة حصلت. */
   var existing = await navigator.serviceWorker.getRegistration('./');
-  if(existing && (existing.active || existing.installing || existing.waiting)){
+  /* تسجيل عالق: موجود بس مفيش عامل نشط جواه — بيتقفل الطريق على أي تسجيل جديد.
+     بنمسحه ونسجّل مرة واحدة من الأول. */
+  if(existing && !existing.active){
+    try{ await existing.unregister(); }catch(e){}
+    existing = null;
+  }
+  if(existing){
     return existing;
   }
   try{
@@ -119,3 +125,28 @@ function b64u(u8){ var s=''; for(var i=0;i<u8.length;i++) s+=String.fromCharCode
 window.CSHNotify = {state:state, enable:enable, disable:disable, isSupported:supported};
 try{ if(supported() && Notification.permission==='granted'){ setTimeout(function(){ enable().catch(function(){}); },1200); } }catch(e){}
 })();
+
+/* تصحيح ذاتي عند التحميل: لو فيه تسجيل عالق من غير عامل نشط، امسحه وسجّل من جديد مرة واحدة.
+   التسجيل اللي اتعمل النهارده (v285) بيقفل التثبيت في ١٥ ثانية كحد أقصى، فمحاولة واحدة كفاية. */
+function healRegistration(){
+  if(!('serviceWorker' in navigator))return;
+  var started=Date.now(),ticks=0;
+  var timer=setInterval(async function(){
+    ticks++;
+    try{
+      var r=await navigator.serviceWorker.getRegistration('./');
+      if(r && r.active){ clearInterval(timer); return; }
+      var dead = r && !r.active && !r.installing && !r.waiting;
+      var slow = (Date.now()-started) > 25000;
+      if(dead || (slow && r && !r.active)){
+        clearInterval(timer);
+        try{ await r.unregister(); }catch(e){}
+        try{ await navigator.serviceWorker.register('./sw.js',{scope:'./'}); }catch(e){}
+        return;
+      }
+      if(ticks > 14) clearInterval(timer);
+    }catch(e){ clearInterval(timer); }
+  }, 3000);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){ setTimeout(healRegistration,1500) });
+else setTimeout(healRegistration,1500);
