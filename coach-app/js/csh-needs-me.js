@@ -20,7 +20,6 @@
       var last=logs.filter(function(l){return l.clientId===c.id&&l.date}).map(function(l){return l.date}).sort().pop();
       var rl=remote[c.id];
       if(rl&&(!last||rl>last))last=rl;
-      if(last&&days(last)>=5)add('a'+last,'غايب بقاله '+days(last)+' يوم',2);
       var w=ms.filter(function(m){return m.clientId===c.id&&Number(m.weight)>0&&days(m.date)<=35}).sort(function(a,b){return a.date<b.date?-1:1});
       if(w.length>=3&&days(w[0].date)-days(w[w.length-1].date)>=21){
         var v=w.map(function(m){return Number(m.weight)});

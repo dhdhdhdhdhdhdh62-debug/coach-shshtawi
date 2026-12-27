@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var ORDER = ['chHero', 'chStart', 'chKpis', 'chAlertStrip', 'chSysLine', 'cshNeeds', 'chToday', 'cshBoard', 'chQuick', 'chActivity', 'chMoreKpis'];
+  var ORDER = ['chHero', 'chStart', 'chKpis', 'chAlertStrip', 'chSysLine', 'cshNeeds', 'cshAbsent', 'chToday', 'cshBoard', 'chQuick', 'chActivity', 'chMoreKpis'];
 
   /* 1) ترتيب الكروت: اللي محتاج تتصرف فيه الأول، وبعدين الإحصاءات */
   function reorder() {
