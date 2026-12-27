@@ -112,6 +112,28 @@ p{margin:0 0 14px}
 .pc-more{display:block;margin-top:14px;font-weight:600;color:var(--gold)}
 .pc.t4 .pc-more{color:var(--gold)}
 .tag{display:inline-block;vertical-align:middle;background:var(--gl);color:#1a1405;font:800 13px/1 Changa,sans-serif;padding:5px 10px;border-radius:99px;margin-inline-start:6px}
+/* كروت اللوزة: النظامين + عرض الاشتراك */
+.lz{display:flex;align-items:stretch;gap:10px;position:relative;margin:0 0 14px;padding:9px 10px;border-radius:999px;
+ background:linear-gradient(105deg,#3b2108,#2a1504 55%,#3a1f08);box-shadow:0 0 0 2px #d9a24a,0 0 20px rgba(217,162,74,.35),0 12px 26px rgba(0,0,0,.22);
+ color:#f7e7d0;text-decoration:none;overflow:hidden}
+.lz-p{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:74px;padding:6px 12px;border-radius:999px;
+ background:linear-gradient(160deg,#2a1504,#4a2a0a);box-shadow:inset 0 0 0 1px #d9a24a66}
+.lz-p b{font:800 25px/1 Changa,sans-serif;color:#f6d69a;direction:ltr}
+.lz-p i{font:600 10px/1.7 "IBM Plex Sans Arabic",sans-serif;font-style:normal;color:#e2c391}
+.lz-m{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.lz-t{font:800 15.5px/1.25 Changa,sans-serif;color:#fff3dd}
+.lz-s{font:600 11.5px/1.4 "IBM Plex Sans Arabic",sans-serif;color:#e6cfa8}
+.lz-b{display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap}
+.lz-buy{border:0;border-radius:999px;background:linear-gradient(180deg,#ffb35f,#ff8a1e);color:#1a1405;
+ font:800 13.5px/1 Changa,sans-serif;padding:9px 16px;cursor:pointer;box-shadow:0 4px 10px #00000033}
+.lz-more{background:none;border:0;color:#e6cfa8;font:700 12px Changa,sans-serif;cursor:pointer;padding:0}
+.lz-c{width:50px;height:50px;flex:none;border-radius:50%;background:#f7e7d0;display:flex;align-items:center;justify-content:center;font-size:23px;align-self:center}
+.lz-c svg{width:27px;height:27px;fill:#7d420e;display:block}
+.lz-s svg{width:14px;height:14px;fill:#e6cfa8;vertical-align:-3px;margin-inline-end:5px}
+.lz-buy svg{width:17px;height:17px;fill:#1a1405;vertical-align:-3px;margin-inline-end:6px}
+.lz-ref{background:linear-gradient(105deg,#4a2a0a,#2a1504 45%,#7a4409)}
+.lz-ref .lz-buy{display:block;width:100%;text-align:center;padding:10px 16px}
+@media(max-width:360px){.lz-c{width:42px;height:42px;font-size:19px}.lz-p b{font-size:21px}}
 /* sheet */
 .sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
@@ -494,7 +516,8 @@ var ADD=[
    ['مش عارف، اختارلي','','','قولّي أيامك وهدفك وأنا أختارلك الأنسب.']
   ]}
 ];
-function fmt(n){return Number(n).toLocaleString('ar-EG')}
+function fmt(n){return Number(n).toLocaleString('en-US')}
+function lat(t){return String(t==null?'':t).replace(/[٠-٩]/g,function(d){return String(d.charCodeAt(0)-1632)})}
 /* صور كروت الأنظمة - نفس تايلات الكابتن في ../coach-app/cards/ */
 var TILES={'فلبادييومين':'t01','فلبادي٣أيام':'t02','دفع/سحب/رجل٣أيام':'t03','علوي/سفلي/فل٣أيام':'t04','٥×٥للمبتدئين':'t05','وزنالجسم٣أيام':'t06','أمامي/خلفي٤أيام':'t07','علوي/سفلي٤أيام':'t08','أردافورجل٤أيام':'t09','PHUL٤أيام':'t10','بروسبليت٥أيام':'t11','دفع/سحب/رجل٦أيام':'t12','أرنولد٦أيام':'t13'};
 function tileOf(n){var k=String(n||'').replace(/\s+/g,'');return TILES[k]?'../coach-app/cards/'+TILES[k]+'.png':''}
@@ -525,9 +548,9 @@ PK.forEach(function(p,i){
   var b=document.createElement('button');b.type='button';b.className='pc pkc t'+p.t;
   var PKSAVE=['','وفّر ٢٥٠ جنيه','وفّر ٧٥٠ جنيه','وفّر ٢٠٠٠ جنيه'],PKPER=['شهر كامل','يعني ١٦٧ جنيه في الشهر','يعني ١٢٥ جنيه في الشهر','حوالي ٨٣ جنيه في الشهر'];
   b.innerHTML='<span class="pkc-art"><img src="../coach-app/cards/p'+(i+1)+'.png" alt="'+E(p.name)+'" loading="lazy"></span>'
-   +'<span class="pkc-strip"><span class="pkc-price">'+E(p.price)+' <i>جنيه</i></span>'
-   +(PKSAVE[i]?'<span class="pkc-save">'+E(PKSAVE[i])+'</span>':'<span></span>')
-   +'<span class="pkc-per">'+E(PKPER[i])+'</span></span>';
+   +'<span class="pkc-strip"><span class="pkc-price">'+E(lat(p.price))+' <i>جنيه</i></span>'
+   +(PKSAVE[i]?'<span class="pkc-save">'+E(lat(PKSAVE[i]))+'</span>':'<span></span>')
+   +'<span class="pkc-per">'+E(lat(PKPER[i]))+'</span></span>';
   b.onclick=function(){open(i,b)};L.appendChild(b);
 });
 /* ============ كود الخصم: بيتحقق (CS30 جوه الصفحة + أكواد الكابتن من Firestore) ويظهر السعر بعد الخصم ============ */
@@ -547,11 +570,11 @@ function wireCode(p){
   var joinBase=p.join,waText='عايز أشترك في باقة '+p.name+' ('+p.len+' - '+p.price+' جنيه) يا كابتن';
   function paint(pct,code){
     if(pct>0){var after=Math.round(base*(100-pct)/100);
-      pr.innerHTML='<s class="sh-old">'+E(p.price)+'</s> '+E(fmt(after))+' جنيه';
+      pr.innerHTML='<s class="sh-old">'+E(lat(p.price))+'</s> '+E(fmt(after))+' جنيه';
       msg.className='sh-dm ok';msg.textContent='✅ اتفعّل خصم '+pct+'% — بعد الخصم '+fmt(after)+' جنيه بدل '+fmt(base);
       if(joinA)joinA.href=joinBase+(joinBase.indexOf('?')>-1?'&':'?')+'code='+encodeURIComponent(code);
       if(waA)waA.href=waLink(waText.replace(')',' بعد خصم '+pct+'%: '+fmt(after)+' جنيه) — كود '+code));
-    }else{pr.textContent=p.price+' جنيه';if(joinA)joinA.href=joinBase;if(waA)waA.href=waLink(waText)}}
+    }else{pr.textContent=lat(p.price)+' جنيه';if(joinA)joinA.href=joinBase;if(waA)waA.href=waLink(waText)}}
   function apply(){
     var c=cleanCode(inp.value),n=++seq;inp.value=c;
     if(!c){curCode='';paint(0);msg.className='sh-dm';msg.textContent='';return}
@@ -568,7 +591,7 @@ function open(i,from){
   var p=PK[i],sid=STAT_IDS[p.id];last=from;track(sid,'open');
   box.innerHTML='<button type="button" class="sh-x" data-close aria-label="إغلاق">✕</button>'
    +'<div class="sh-head"><h3 id="shT">'+E(p.name)+' <span class="pc-len">'+E(p.len)+'</span></h3></div>'
-   +'<div class="sh-price" id="shPrice">'+E(p.price)+' جنيه</div><div class="pc-per">'+E(p.per)+'</div>'+(p.save?'<span class="sh-save">'+E(p.save)+'</span>':'')
+   +'<div class="sh-price" id="shPrice">'+E(lat(p.price))+' جنيه</div><div class="pc-per">'+E(lat(p.per))+'</div>'+(p.save?'<span class="sh-save">'+E(lat(p.save))+'</span>':'')
    +'<div class="sh-disc"><label for="shCode">عندك كود خصم؟ <small>(اختياري)</small></label><div class="sh-dr"><input id="shCode" maxlength="12" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="اكتب الكود"><button type="button" id="shApply">طبّق</button></div><div class="sh-dm" id="shMsg" aria-live="polite"></div></div>'
    +'<div class="sh-for"><b>مناسبة لمين؟</b>'+E(p.for)+'</div><dl>'+p.feat.map(function(f){return '<dt>'+E(f[0])+'</dt><dd>'+E(f[1])+'</dd>'}).join('')+'</dl>'
    +'<div class="sh-how">'+E(p.how)+'</div>'
@@ -579,10 +602,34 @@ function open(i,from){
   wireCode(p);
 }
 var AL=document.getElementById('addList');
+var ICO_APPLE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.3c-1.1-1.6-3.3-2.2-5-1.1-2 1.3-2.4 4.2-1.3 6.9 1 2.4 2.6 4.4 4.3 4.4.8 0 1.3-.4 2-.4s1.2.4 2 .4c1.7 0 3.3-2 4.3-4.4 1.1-2.7.7-5.6-1.3-6.9-1.7-1.1-3.9-.5-5 1.1z"/><path d="M11.6 8.1c-.2-1.9.8-3.4 2.7-4-.1 1.9-1 3.3-2.7 4z"/></svg>';
+var ICO_DUMBBELL='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="9.5" width="2.6" height="5" rx="1"/><rect x="6" y="6.8" width="3.2" height="10.4" rx="1.2"/><rect x="14.8" y="6.8" width="3.2" height="10.4" rx="1.2"/><rect x="18.9" y="9.5" width="2.6" height="5" rx="1"/><rect x="9.2" y="10.8" width="5.6" height="2.4" rx="1"/></svg>';
+var ICO_TROPHY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.6h8v5.2a4 4 0 0 1-8 0V3.6z"/><path d="M8 5.2H5.4a2.6 2.6 0 0 0 2.6 2.6V5.2zM16 5.2h2.6a2.6 2.6 0 0 1-2.6 2.6V5.2z"/><rect x="11.1" y="12.4" width="1.8" height="3.2"/><rect x="7.6" y="15.6" width="8.8" height="2.2" rx="1.1"/><rect x="6.6" y="18.4" width="10.8" height="2.2" rx="1.1"/></svg>';
+var ICO_CAL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.6h1.8v2.2H7zM15.2 2.6H17v2.2h-1.8z"/><path d="M4 5.4h16a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1zm.8 5.2v8.6h14.4V10.6H4.8z"/></svg>';
+var ICO_CART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 4.2h2.6l1 2.4h14.2l-2.2 7.2H8.1L6.9 4.2H2.5z"/><circle cx="9.4" cy="18.6" r="1.7"/><circle cx="16.6" cy="18.6" r="1.7"/></svg>';
+var LZICON={diet:ICO_APPLE,train:ICO_DUMBBELL};
 ADD.forEach(function(a,i){
-  var b=document.createElement('button');b.type='button';b.className='pc t1';
-  b.innerHTML='<span class="pc-top"><span><span class="pc-name">'+E(a.name)+'</span><span class="pc-len">'+E(a.len)+'</span></span><span class="pc-price">'+(a.price?E(fmt(a.price))+'<small>جنيه مصري</small>':'<small>السعر على واتساب</small>')+'</span></span><span class="pc-more">اعرف التفاصيل ‹</span>';
-  b.onclick=function(){openAdd(i,b)};AL.appendChild(b);
+  var d=document.createElement('div');d.className='lz';
+  d.innerHTML='<span class="lz-c">'+(LZICON[a.id]||'')+'</span>'
+   +'<span class="lz-m"><span class="lz-t">'+E(a.name)+'</span><span class="lz-s">'+ICO_CAL+E(a.len)+'</span>'
+   +'<span class="lz-b"><button type="button" class="lz-buy" data-i="'+i+'">'+ICO_CART+'اشتري الآن</button>'
+   +'<button type="button" class="lz-more" data-i="'+i+'">اعرف التفاصيل ›</button></span></span>'
+   +'<span class="lz-p"><b>'+E(lat(a.price))+'</b><i>جنيه مصري</i></span>';
+  AL.appendChild(d);
+});
+var ref=document.createElement('a');ref.className='lz lz-ref';
+ref.href='https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/join.html';
+ref.innerHTML='<span class="lz-c">'+ICO_TROPHY+'</span>'
+ +'<span class="lz-m"><span class="lz-t">صاحبك يشترك، وانت تاخد شهور هدية</span>'
+ +'<span class="lz-s">كل صاحب يسجل بكودك، بتاخد هدية على قد باقته</span>'
+ +'<span class="lz-b"><span class="lz-buy">سجل بياناتك وابدأ</span></span></span>';
+AL.appendChild(ref);
+AL.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('button[data-i]'):null;if(!b)return;
+  var i=+b.getAttribute('data-i'),a=ADD[i];
+  if(b.classList.contains('lz-buy')){e.preventDefault();
+    window.open(waLink('عايز أشترك في '+a.name+' ('+a.len+' - '+a.price+' جنيه) يا كابتن'),'_blank','noopener');
+  }else{openAdd(i,b)}
 });
 function openAdd(i,from){
   var a=ADD[i];last=from;track(a.id,'open');
