@@ -66,7 +66,7 @@ S.injectSplits=function(){
   if(tr.splits.length&&/مش عارف/.test(String(tr.splits[tr.splits.length-1][0]||'')))keep=tr.splits.pop();
   SEED.forEach(function(p){
    var d=(p.days||[]).length;
-   tr.splits.push(['جاهز — '+p.name,(p.level||'')+' · '+d+' أيام',d+' أيام',p.desc||'']);
+   tr.splits.push(['جاهز — '+p.name,(p.level||''),d+' أيام','']);
   });
   if(keep)tr.splits.push(keep);
   tr.__cshReady=1;
