@@ -917,7 +917,9 @@ function onlineTop(){
   if(!b){b=document.createElement('button');b.id='cshOnlineTop';b.type='button';b.className='btn';b.style.cssText='width:100%;margin:0 0 10px';b.onclick=()=>{S.msg='';open()};list.parentNode.insertBefore(b,list)}
   const n=totalNew(),t='🌐 الأونلاين: الدخول وطلبات التسجيل والمزامنة'+(n?' • 🔔 '+n.toLocaleString('ar-EG'):'');if(b.textContent!==t)b.textContent=t;
   const ab=(window.cshAbsent&&window.cshAbsent.count)?Number(window.cshAbsent.count())||0:0;
-  const nav=document.querySelector('.nav button[data-page="clients"]');if(nav)nav.classList.toggle('csh-dot',(n+ab)>0)}
+  const nav=document.querySelector('.nav button[data-page="clients"],.nav button[data-door="clients"]');
+  if(nav){var tot=Number(n||0)+Number(ab||0);nav.classList.toggle('csh-dot',tot>0);
+    if(tot>0)nav.setAttribute('data-cnt',String(tot>99?'99+':tot));else nav.removeAttribute('data-cnt')}}
 function onlineRow(card,cid){
   const l=S.links[cid],row=document.createElement('div');row.className='csh-online';
   const add=(text,fn)=>{const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=text;b.onclick=fn;row.appendChild(b)};
@@ -3565,6 +3567,8 @@ body:has(#page-home.hidden) #cshPushCard{display:none!important}
 .csh-online small{grid-column:1/-1}.csh-online .btn{min-height:38px;font-size:12px;padding:6px}
 .csh-online>.btn:only-of-type{grid-column:1/-1}
 .nav button.csh-dot{position:relative}.nav button.csh-dot::after{content:"";position:absolute;top:6px;inset-inline-end:22%;width:8px;height:8px;border-radius:50%;background:#e5484d}
+.nav button[data-cnt]{position:relative}
+.nav button[data-cnt]::after{content:attr(data-cnt);position:absolute;top:2px;inset-inline-end:10%;min-width:15px;height:15px;padding:0 4px;border-radius:99px;background:#e5484d;color:#fff;font-size:9.5px;font-weight:800;line-height:15px;text-align:center;box-sizing:border-box}
 .pg-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:0 0 12px}
 .pg-tabs button{min-height:40px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--txt,inherit);font:800 13px Cairo,system-ui,sans-serif;cursor:pointer}
 .pg-tabs button[aria-current]{background:#e2b04e;color:#1a1405;border-color:#e2b04e}
@@ -3631,7 +3635,7 @@ html:root body #cshTopActions>#cshToolsBtn{order:99;width:auto!important;min-wid
 })();
 </script>
 <script src="js/csh-needs-me.js?v=6"></script>
-<script src="js/csh-absent-v1.js?v=1"></script><script src="js/csh-client-export.js?v=1"></script><script src="js/csh-week-board.js?v=1"></script>
+<script src="js/csh-absent-v1.js?v=2"></script><script src="js/csh-client-export.js?v=1"></script><script src="js/csh-week-board.js?v=1"></script>
 <script src="js/csh-packages-board.js?v=2"></script>
 <link rel="stylesheet" href="coach-home-v3.css?v=9">
 <link rel="stylesheet" href="coach-workbench-v1.css?v=2">
