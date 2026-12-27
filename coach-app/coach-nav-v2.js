@@ -215,6 +215,7 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
    +'#builderChoices{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;'
    +'height:auto!important;max-height:none!important;overflow:visible!important;align-items:start!important}'
    +'#builderChoices>*{min-width:0!important;margin:0!important}'
-   +'}';
+   +'}'
+   +'@media (max-width:999px){#builderChoices{grid-template-columns:1fr!important}}';
   (document.head||document.documentElement).appendChild(st);
 })();
