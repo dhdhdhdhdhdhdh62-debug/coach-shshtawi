@@ -29,8 +29,8 @@ function build(){
   var h=host();if(!h)return false;
   css();
   var c=document.createElement('section');c.id=ID;c.setAttribute('aria-live','polite');c.hidden=true;
-  c.innerHTML='<span class="ic">🔔</span><div class="cp"><h3>الإشعارات</h3><p></p></div>'
-   +'<div class="act"><button type="button" id="cshNotifyBtn" hidden>تفعيل</button></div>';
+  c.innerHTML='<span class="ic">🔔</span><div class="cp"><h3>الإشعارات</h3><p>مش مفعّل</p></div>'
+   +'<div class="act"><button type="button" id="cshNotifyBtn">تفعيل</button></div>';
   h.insertAdjacentElement('afterend',c);
   /* مفيش listener هنا: paint() هو اللي بيمسك الزر (onclick)، ولو اتنين اشتغلوا مع بعض بيتعمل تفعيل مرتين */
   return true;
@@ -39,14 +39,25 @@ async function paint(){
   var c=document.getElementById(ID);if(!c)return;
   var p=c.querySelector('p'),b=c.querySelector('#cshNotifyBtn');
   if(!window.CSHNotify){
-    /* لسه الملف مش متحمّل: الكارت يفضل مخفي ونحاول تاني — مش بنوري حالة «بنجهّز» ولا حالة كاذبة */
-    c.hidden=true;
+    /* الملف لسه مش متحمّل: منسيبش الكارت فاضي — بنوري «مش مفعّل» بزر تفعيل، ونحاول نصحّح بعدين */
+    c.hidden=false;
+    c.classList.remove('good');c.classList.add('bad');
+    p.textContent='مش مفعّل — اضغط تفعيل';
+    b.hidden=false;b.textContent='تفعيل';
+    b.onclick=function(){ try{ window.CSHNotify && window.CSHNotify.enable().then(paint).catch(function(){}) }catch(e){} };
     if(!paint.__tries)paint.__tries=0;
-    if(++paint.__tries<20)setTimeout(paint,800);
+    if(++paint.__tries<20)setTimeout(paint,1200);
     return;
   }
   paint.__tries=0;
-  var st;try{st=await window.CSHNotify.state()}catch(e){st={k:'down',t:'',why:''}}
+  var st;
+  try{
+    st=await Promise.race([
+      window.CSHNotify.state(),
+      new Promise(function(r){ setTimeout(function(){ r({k:'down',t:'',why:'مش قادر أقرأ حالة الإشعارات دلوقتي'}) }, 6000) })
+    ]);
+  }catch(e){ st={k:'down',t:'',why:'مش قادر أقرأ حالة الإشعارات دلوقتي'} }
+  if(!st || !st.k) st={k:'off',t:'',why:'محتاجة إذن منك مرة واحدة'};
   if(st.k==='down'){await new Promise(function(r){setTimeout(r,4000)});try{st=await window.CSHNotify.state()}catch(e2){}}
   c.classList.remove('bad','good');
   if(st.k==='ok'){
