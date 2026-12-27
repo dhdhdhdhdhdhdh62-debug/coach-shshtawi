@@ -21,27 +21,28 @@ function css(){
   +'#'+BAR+' button .badge{position:absolute;transform:translate(16px,-10px);background:#c0392b;color:#fff;border-radius:99px;'
   +'font:800 10px/1 Cairo;padding:2px 5px}'
   /* زر «أدوات» — نفس مكوّن تطبيق المتدرب بالحرف: كبسولة واحدة، أيقونة ونص جنب بعض */
-  +'#cshMini{position:relative;display:inline-flex;align-items:center;margin:0 6px 0 0;z-index:9992}'
+  +'#cshMini{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);top:auto;display:inline-flex;align-items:center;z-index:9992}'
   +'#cshMiniBtn{position:relative;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 13px;border-radius:12px;'
   +'border:1px solid var(--line);background:var(--panel);color:var(--txt);font:800 13px/1 Cairo,system-ui,sans-serif;cursor:pointer;white-space:nowrap}'
   +'#cshMiniBtn:hover{background:var(--panel2)}'
   +'#cshMiniBtn:active{transform:translateY(1px)}'
   +'#cshMiniBtn .cshMiniIco{font-size:15px;line-height:1}'
-  +'#cshMiniPanel{position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);left:10px;right:10px;z-index:9995;display:none;'
+  +'#cshMiniPanel{position:fixed;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 128px);left:10px;right:10px;z-index:9995;display:none;'
   +'grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:72vh;overflow:auto;padding:10px;'
   +'border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:0 14px 30px #0006}'
   +'body.cshToolsOpen #cshMiniPanel{display:grid}'
   +'#cshMiniPanel .hd{grid-column:1/-1;font:800 13px Cairo,system-ui,sans-serif;color:var(--muted);padding:2px 2px 4px}'
   +'#cshMiniPanel .hd2{margin-top:6px;border-top:1px solid var(--line);padding-top:8px}'
-  +'#cshMiniPanel .acts{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}'
+  +'#cshMiniPanel .grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}'
+  +'#cshMiniPanel .acts{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}'
   +'#cshMiniPanel .acts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:60px;'
   +'padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--txt);'
   +'font:800 10.5px/1.3 Cairo,system-ui,sans-serif;cursor:pointer;text-align:center}'
   +'#cshTopActions>:not(#cshMini){display:none!important}'
-  +'#cshMiniPanel button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:66px;'
-  +'padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--txt);'
-  +'font:800 10.5px/1.3 Cairo,system-ui,sans-serif;cursor:pointer;text-align:center}'
-  +'#cshMiniPanel button i{font-style:normal;font-size:19px;line-height:1}'
+  +'#cshMiniPanel button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;'
+  +'padding:6px 3px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--txt);'
+  +'font:800 9.5px/1.25 Cairo,system-ui,sans-serif;cursor:pointer;text-align:center}'
+  +'#cshMiniPanel button i{font-style:normal;font-size:17px;line-height:1}'
   /* سطح المكتب: قائمة جانبية على اليمين بدل الشريط السفلي، والصفحة في النص */
   +'#cshSide{display:none}'
   +'@media(min-width:761px){'
@@ -76,7 +77,8 @@ function origBtn(page){
   if(page==='followup'){var f=document.querySelector('nav.nav button[data-page="followup"]');if(f)return f}
   return document.querySelector('nav.nav button[data-page="'+page+'"]');
 }
-function setHash(p){try{history.replaceState(null,'','#p='+encodeURIComponent(p))}catch(e){}}
+function setHash(p){try{history.replaceState(null,'','#p='+encodeURIComponent(p))}catch(e){}
+  try{localStorage.setItem('csh_last_page',p)}catch(e){}}
 function press(page){
   setHash(page);
   if(page==='requests'){location.href='requests.html';return}
@@ -163,11 +165,29 @@ function paint(){
   [].forEach.call(bar.children,function(b){b.classList.toggle('on',b.dataset.p===active)});
   var side=$('cshSide');if(side){[].forEach.call(side.querySelectorAll('button[data-p]'),function(b){b.classList.toggle('on',b.dataset.p===active)})}
 }
-function restore(){
-  try{var m=String(location.hash||'').match(/^#p=([^&]+)/);if(!m)return;var p=decodeURIComponent(m[1]);
-    if(!p||p==='home')return;press(p)}catch(e){}
+function wantPage(){
+  var p=null;
+  try{var m=String(location.hash||'').match(/^#p=([^&]+)/);if(m)p=decodeURIComponent(m[1])}catch(e){}
+  if(!p){try{p=localStorage.getItem('csh_last_page')}catch(e){}}
+  return (p&&p!=='home')?p:null;
 }
-function boot(){build();foldHeaderActions();setInterval(function(){build();foldHeaderActions();paint()},1500);setTimeout(restore,1400)}
+function restore(){
+  /* بيفضل يحاول لحد ما الصفحة المطلوبة تبقى هي الظاهرة، لأن التطبيق بيرسم الرئيسية بعد التحميل */
+  var p=wantPage();if(!p)return;
+  var tries=0;
+  (function attempt(){
+    tries++;
+    try{
+      var act=document.querySelector('nav.nav button.active');
+      var now=act&&act.dataset?act.dataset.page:null;
+      if(now===p)return;
+      if(tries>5)return;
+      press(p);paint();
+    }catch(e){}
+    setTimeout(attempt,700);
+  })();
+}
+function boot(){build();foldHeaderActions();setInterval(function(){build();foldHeaderActions();paint()},1500);setTimeout(restore,900)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.CSHCoachNav={build:build,press:press,paint:paint};
 })();
