@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-v267-toolsbtn';
+const CACHE_NAME = 'csh-coach-v271-onepushsw';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -199,7 +199,9 @@ async function precache() {
 }
 
 self.addEventListener('install', event => {
-  event.waitUntil(precache().then(() => self.skipWaiting()));
+  // خد السيطرة فورًا، والتخزين المسبق يبقى محاولة مش شرط: لو ملف فشل مايقعدش الجديد مستني
+  self.skipWaiting();
+  event.waitUntil(precache().catch(() => {}));
 });
 
 // الصفحة تعرض للمستخدم خيار التحديث؛ لذلك لا نستبدل النسخة الحالية تلقائيًا.
@@ -464,5 +466,11 @@ self.addEventListener('push', event => {
       badge: './icon-192.png',
       data: { url: (d && d.url) || './' }
     });
+    // إشعار وصل فعلًا: نسجّل «seen» عند الوركر عشان نتأكد إن الهاندلر اشتغل على التليفون
+    try {
+      const sub = await self.registration.pushManager.getSubscription();
+      const k = String((sub && sub.endpoint) || '').slice(-24);
+      if (k) await fetch(CSH_PUSH_WORKER + '/last?k=' + encodeURIComponent(k), { cache: 'no-store' });
+    } catch (e) {}
   })());
 });
