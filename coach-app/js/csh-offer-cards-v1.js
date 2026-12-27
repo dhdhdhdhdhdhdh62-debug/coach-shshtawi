@@ -13,8 +13,29 @@ var SYSTEMS=[
  'أرنولد ٦ أيام'
 ];
 var PRICE=150;
-var WA='https://wa.me/201066382935?text=';
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]})}
+var ITEMS=[];
+/* البرنامج زي ما هو: الكارت بيقول كل حاجة عن البرنامج — ومابيقولش أي حاجة جواه */
+var SUF=/[\s\u0640\-–—]*من\s*صفحة\s*العرض\s*$/;
+function baseName(n){return String(n||'').replace(/[\u0640\u200c\u200f]/g,'').replace(SUF,'').trim()}
+function daysFromName(n){var m=String(n||'').match(/[٠-٩]/g);if(!m)return 0;
+  var v=+m.map(function(c){return AR.indexOf(c)}).join('');return v>0?v:0}
+function toItem(x){
+  if(x==null)return null;
+  if(typeof x==='string'){var n=x.trim();if(!n)return null;return {name:n,days:daysFromName(n),desc:'',level:'',goal:'',note:''}}
+  var nm=String(x.name||'').trim();if(!nm)return null;
+  var d=(x.days&&x.days.length)||x.daysCount||daysFromName(nm);
+  return {name:nm,days:+d||0,desc:String(x.desc||'').trim(),
+    level:String(x.level||'').trim(),goal:String(x.goal||'').trim(),note:String(x.note||'').trim()};
+}
+/* نسخة مكررة من برنامج موجود بالفعل بنفس الاسم = تتشال، وغير كده القايمة زي ما هي */
+function dedupe(its){
+  var seen={};its.forEach(function(it){seen[baseName(it.name)]=1});
+  return its.filter(function(it){
+    var b=baseName(it.name);
+    if(b===it.name)return true;
+    return its.filter(function(o){return baseName(o.name)===b}).length<2;
+  });
+}
 function tile(i){return src('t'+(i<10?'0':'')+i+'.png');}
 
 function css(){
@@ -38,10 +59,14 @@ function css(){
   color:#ffd39a;font:800 10px/1 Changa,Tahoma,sans-serif;padding:5px 10px;border-radius:99px;white-space:nowrap}
 /* البرامج الجاهزة */
 .rp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.rpc{position:relative;border-radius:10px;overflow:hidden;border:2px solid #cf9633;background:#140b02;
-  box-shadow:0 8px 18px #00000033;display:flex;flex-direction:column;padding:0;cursor:pointer;font:inherit;text-align:start}
-.rpc:nth-child(13){grid-column:1 / -1}
-.rpc img{display:block;width:100%;height:auto}
+.rpc{position:relative;border-radius:12px;overflow:hidden;border:2px solid #cf9633;background:#140b02;
+  box-shadow:0 8px 18px #00000033;display:flex;flex-direction:column;padding:0;cursor:default;font:inherit;text-align:start}
+.rpc-body{display:flex;flex-direction:column;gap:7px;padding:11px 11px 6px;flex:1}
+.rpc-name{font:800 14px/1.35 Changa,Tahoma,sans-serif;color:#fbeed8}
+.rpc-tags{display:flex;flex-wrap:wrap;gap:5px}
+.rpc-days{background:#c8912f2e;border:1px solid #c8912f88;color:#f4d7a4;
+  font:800 10px/1 Changa,Tahoma,sans-serif;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.rpc-desc{font:400 11.5px/1.65 Changa,Tahoma,sans-serif;color:#e7cfa9;opacity:.92}
 .rpc-foot{padding:7px 8px 8px;display:flex;flex-direction:column;gap:6px;flex:1;justify-content:flex-end;
   background:radial-gradient(130% 120% at 88% -10%,#3d2507 0%,#241403 46%,#140b02 100%)}
 .rpc-price{font:800 15px/1 Changa,Tahoma,sans-serif;color:#fbeed8;direction:rtl}
@@ -57,24 +82,41 @@ function renderReady(){
   var g=document.getElementById('rpGrid');
   if(!g||g.dataset.done)return;
   css();
-  g.innerHTML=SYSTEMS.map(function(n,i){
-    return '<button type="button" class="rpc" data-n="'+esc(n)+'">'
-      +'<img alt="'+esc(n)+'" src="'+tile(i+1)+'" loading="lazy">'
+  g.innerHTML=ITEMS.map(function(it){
+    return '<div class="rpc" data-n="'+esc(it.name)+'">'
+      +'<span class="rpc-body"><span class="rpc-name">'+esc(it.name)+'</span>'
+      +'<span class="rpc-tags">'
+      +(it.days?'<span class="rpc-days">'+ar(it.days)+' أيام</span>':'')
+      +(it.level?'<span class="rpc-days">'+esc(it.level)+'</span>':'')
+      +(it.goal?'<span class="rpc-days">'+esc(it.goal)+'</span>':'')
+      +'</span>'
+      +(it.desc?'<span class="rpc-desc">'+esc(it.desc)+'</span>':'')
+      +(it.note?'<span class="rpc-desc" style="opacity:.75">'+esc(it.note)+'</span>':'')
+      +'</span>'
       +'<span class="rpc-foot"><span class="rpc-price">'+ar(PRICE)+' <i>جنيه</i></span>'
-      +'<span class="rpc-buy">اشتري <span>&#8249;</span></span></span></button>';
+      +'<span class="rpc-buy" role="button" tabindex="0">اشتري <span>&#8249;</span></span></span></div>';
   }).join('');
   g.dataset.done='1';
-  Array.prototype.forEach.call(g.querySelectorAll('.rpc'),function(b){
-    b.addEventListener('click',function(){
-      var n=b.dataset.n;
+  Array.prototype.forEach.call(g.querySelectorAll('.rpc'),function(c){
+    var go=function(ev){
+      if(ev.target.closest&&!ev.target.closest('.rpc-buy'))return;
+      ev.preventDefault();
+      var n=c.dataset.n;
       window.open(WA+encodeURIComponent('عايز أشترك في برنامج '+n+' ('+PRICE+' جنيه) يا كابتن'),'_blank','noopener');
-    });
+    };
+    c.addEventListener('click',go);
   });
 }
 
-function boot(){css();renderReady();}
+function sync(){ITEMS=dedupe(SYSTEMS.map(function(n){return toItem(n)}).filter(Boolean));}
+function boot(){sync();css();renderReady();}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.CSH_OFFER_CARDS={renderReady:renderReady,systems:function(){return SYSTEMS},
   /* القائمة المنشورة عند الكابتن (showcase/main) بدل القائمة الثابتة */
-  setSystems:function(list){if(!list||!list.length)return false;SYSTEMS.length=0;list.forEach(function(n){if(n)SYSTEMS.push(String(n))});try{var g=document.getElementById('rpGrid');if(g)delete g.dataset.done;renderReady()}catch(e){return false}return true}};
+  setSystems:function(list){if(!list||!list.length)return false;
+    var its=dedupe(list.map(toItem).filter(Boolean));if(!its.length)return false;
+    ITEMS=its;SYSTEMS.length=0;its.forEach(function(it){SYSTEMS.push(it.name)});
+    try{var g=document.getElementById('rpGrid');if(g)delete g.dataset.done;renderReady()}catch(e){return false}return true},
+  items:function(){return ITEMS.slice()},
+  baseName:baseName};
 })();
