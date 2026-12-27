@@ -62,6 +62,7 @@ function css(){
 .rp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .rpc{position:relative;border-radius:12px;overflow:hidden;border:2px solid #cf9633;background:#140b02;
   box-shadow:0 8px 18px #00000033;display:flex;flex-direction:column;padding:0;cursor:default;font:inherit;text-align:start}
+.rpc-art{display:block;width:100%;height:auto}
 .rpc-body{display:flex;flex-direction:column;gap:7px;padding:11px 11px 6px;flex:1}
 .rpc-name{font:800 14px/1.35 Changa,Tahoma,sans-serif;color:#fbeed8}
 .rpc-tags{display:flex;flex-wrap:wrap;gap:5px}
@@ -83,8 +84,9 @@ function renderReady(){
   var g=document.getElementById('rpGrid');
   if(!g||g.dataset.done)return;
   css();
-  g.innerHTML=ITEMS.map(function(it){
+  g.innerHTML=ITEMS.map(function(it,ix){
     return '<div class="rpc" data-n="'+esc(it.name)+'">'
+      +'<img class="rpc-art" alt="'+esc(it.name)+'" src="'+tile(ix+1)+'" loading="lazy">'
       +'<span class="rpc-body"><span class="rpc-name">'+esc(it.name)+'</span>'
       +'<span class="rpc-tags">'
       +(it.days?'<span class="rpc-days">'+ar(it.days)+' أيام</span>':'')
