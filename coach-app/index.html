@@ -685,6 +685,22 @@ async function fb0(){
   const [A,Au,Fs]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
   S.app=A.getApps().find(a=>a.name==='[DEFAULT]')||A.initializeApp(c);S.auth=Au.getAuth(S.app);
   try{await Au.setPersistence(S.auth,Au.browserLocalPersistence)}catch(e){}S.db=(window.cshDb?window.cshDb(Fs,S.app):Fs.getFirestore(S.app));S.api={...Au,...Fs};
+  /* كل كتابة على السيرفر لازم تقول الحقيقة: لو اترفضت، السبب يظهر للكابتن فورًا */
+  (function wrapWrites(api){
+    const why=e=>{const c=String((e&&(e.code||e.message))||'');
+      if(/permission/i.test(c))return 'مفيش صلاحية — راجع تسجيل الدخول أو قواعد Firestore';
+      if(/network|unavailable|offline/i.test(c))return 'النت وقع — جرّب تاني لما يرجع';
+      return c||'سبب غير معروف'};
+    const notify=e=>{try{const m='فشل الحفظ على السيرفر — '+why(e);if(typeof window.toast==='function')window.toast(m);else console.warn(m)}catch(_){}};
+    ['setDoc','updateDoc','addDoc','deleteDoc'].forEach(k=>{
+      const orig=api[k];if(typeof orig!=='function')return;
+      api[k]=function(){const p=orig.apply(this,arguments);try{if(p&&p.catch)p.catch(notify)}catch(_){}return p};
+    });
+    if(typeof api.writeBatch==='function'){
+      const ob=api.writeBatch;
+      api.writeBatch=function(){const b=ob.apply(this,arguments);try{const oc=b.commit.bind(b);b.commit=function(){const p=oc();try{if(p&&p.catch)p.catch(notify)}catch(_){}return p}}catch(_){}return b};
+    }
+  })(S.api);
   Au.onAuthStateChanged(S.auth,u=>{S.authReady=true;S.user=u&&!u.isAnonymous?u:null;if(S.user)syncLinks().catch(()=>{}).finally(()=>{render();autoRun();sweepExpiredChatMessages();liveSync()});else{liveStop();render()}});
   return S.api;
 }
