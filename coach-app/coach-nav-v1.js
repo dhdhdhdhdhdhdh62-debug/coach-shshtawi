@@ -73,7 +73,13 @@ function build(){
   /* زر «أدوات» — كبسولة واضحة فوق الشريط، مش أيقونة وسط الأيقونات */
   if(!$('cshToolsBtn')){
     var t=document.createElement('button');t.type='button';t.id='cshToolsBtn';
-    t.innerHTML='<span aria-hidden="true">☰</span><span>أدوات</span>';
+    t.style.cssText='position:fixed!important;left:10px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 78px)!important;'
+      +'z-index:9991!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;'
+      +'width:auto!important;min-width:0!important;height:42px!important;padding:0 15px!important;border-radius:999px!important;'
+      +'border:1px solid #c8952f!important;background:#f7e7d0!important;color:#3b2108!important;'
+      +'font:800 13px/1 Cairo,system-ui,sans-serif!important;font-size:13px!important;cursor:pointer;box-shadow:0 6px 18px #0004';
+    t.innerHTML='<span aria-hidden="true" style="font-size:16px!important;line-height:1">\u2630</span>'
+      +'<span style="font-size:13px!important;font-weight:800!important;color:#3b2108!important;white-space:nowrap!important">أدوات</span>';
     t.addEventListener('click',function(e){e.stopPropagation();openSheet()});
     document.body.appendChild(t);
   }
