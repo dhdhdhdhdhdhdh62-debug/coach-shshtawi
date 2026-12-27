@@ -80,6 +80,21 @@ function wrapLoad(){
  w.__cshPub=1;window.loadProgram=w;
 }
 /* ===== قائمة المنشور جوه التطبيق ===== */
+function openPublished(item){
+ try{
+  if(typeof currentItems!=='undefined'){currentItems.length=0;
+   (item.days||[]).forEach(function(d,di){(d.items||[]).forEach(function(x){
+    currentItems.push({uid:'p'+Math.random().toString(36).slice(2),id:x.id,day:di,sets:x.sets,reps:x.reps,rest:x.rest||'',load:'حسب القدرة',tempo:'',notes:''})})})}
+  if(window.PB){PB.days=(item.days||[]).map(function(d){return {name:d.name,focus:d.focus||''}});PB.day=0}
+  var set=function(id,v){var e=$(id);if(e)e.value=v};
+  set('programName',(item.name||'برنامج')+' — من صفحة العرض');set('programNotes','');
+  set('programLevel',item.level||'');
+  if(window.PB&&PB.render)PB.render();
+  if(typeof renderBuilderChoices==='function')renderBuilderChoices();
+  try{go('builder')}catch(e){}
+  say('اتفتح في المصمم — احفظه لو عايز تعدّل عليه');
+ }catch(e){try{console.warn(e)}catch(_){}say('مش قادر أفتح البرنامج ده')}
+}
 function paintPublished(){
  var host=$('page-saved');if(!host)return;
  var box=$('cshPublished');
@@ -91,8 +106,12 @@ function paintPublished(){
   +(pub.length?pub.map(function(p){
     return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #0002;padding:7px 0">'
      +'<div><b>'+p.name+'</b> <span class="muted" style="font-size:12.5px">'+(p.level||'')+' · '+(p.days||[]).length+' أيام</span></div>'
-     +'<button type="button" class="btn" data-unpub="'+p.id+'" style="padding:6px 12px;font-size:13px">شيله</button></div>'}).join('')
+     +'<span style="display:flex;gap:6px"><button type="button" class="btn" data-open="'+p.id+'" style="padding:6px 12px;font-size:13px">افتح في المصمم</button>'
+     +'<button type="button" class="btn" data-unpub="'+p.id+'" style="padding:6px 12px;font-size:13px">شيله</button></span></div>'}).join('')
    :'<div class="muted">مفيش برامج منشورة.</div>');
+ [...box.querySelectorAll('[data-open]')].forEach(function(b){
+  b.onclick=function(){var id=b.getAttribute('data-open');var it=(window.CSH_SHOW?window.CSH_SHOW.base():[]).find(function(x){return String(x.id)===String(id)});if(it)openPublished(it)};
+ });
  [...box.querySelectorAll('[data-unpub]')].forEach(function(b){
   b.onclick=function(){
    var id=b.getAttribute('data-unpub');
