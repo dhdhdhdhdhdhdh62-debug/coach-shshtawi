@@ -78,6 +78,8 @@ async function state(){
     if(!r.ok) return {k:'down', t:'الإشعارات متوقفة', why:'السيرفر مش راد دلوقتي — جرّب بعد شوية'};
     var j = await r.json();
     if(!j || j.ok!==true || j.known!==true) return {k:'unknown', t:'الإشعارات متوقفة', why:'الجهاز مش معروف عند السيرفر — اضغط تفعيل تاني'};
+    var seen=Number(j.seenAt||0), fresh=seen && (Date.now()-seen) < 604800000;
+    if(!fresh) return {k:'unproven', t:'الإشعارات متصلة', why:'الجهاز مسجل عند السيرفر، بس لسه مفيش إشعار وصل عليه فعلًا — ابعت تجربة عشان نتأكد'};
     return {k:'ok', t:'الإشعارات شغالة ✓', why:'هيوصلك إشعار على الموبايل حتى لو التطبيق مقفول'};
   }catch(e){
     return {k:'down', t:'الإشعارات متوقفة', why:'مش قادر أوصل للسيرفر — اتأكد من النت'};
@@ -125,7 +127,7 @@ async function disable(){
   return await state();
 }
 function b64u(u8){ var s=''; for(var i=0;i<u8.length;i++) s+=String.fromCharCode(u8[i]); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
-window.CSHNotify = {state:state, enable:enable, disable:disable, isSupported:supported};
+window.CSHNotify={state:state, enable:enable, disable:disable, isSupported:supported, currentSub:currentSub};
 try{ if(supported() && Notification.permission==='granted'){ setTimeout(function(){ enable().catch(function(){}); },1200); } }catch(e){}
 })();
 
