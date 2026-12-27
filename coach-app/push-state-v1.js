@@ -52,10 +52,19 @@ async function paint(){
     b.onclick=async function(){
       if(st.k==='denied'){p.textContent='من إعدادات الموقع في المتصفح: الإشعارات → السماح، وبعدين ارجع هنا';return}
       b.disabled=true;b.textContent='بنجهّز…';
+      var settled=false;
+      var guard=setTimeout(function(){
+        if(settled)return;settled=true;
+        b.disabled=false;b.textContent='حاول تاني';
+        c.classList.remove('good');c.classList.add('bad');
+        p.textContent='المتصفح ده مش بيسجّل خدمة الإشعارات — جرّب من متصفح تاني أو من موبايلك';
+      },20000);
       try{
         await window.CSHNotify.enable();
+        settled=true;clearTimeout(guard);
         b.disabled=false;await paint();
       }catch(e){
+        settled=true;clearTimeout(guard);
         /* السبب الحقيقي بيظهر هنا — مش بيتخفي */
         var msg=(e&&e.name?e.name+': ':'')+((e&&e.message)||'تعذر التفعيل');
         c.classList.remove('good');c.classList.add('bad');
