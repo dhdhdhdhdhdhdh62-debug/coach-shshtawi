@@ -449,6 +449,12 @@ self.addEventListener('push', event => {
     }
     const title = (d && d.title) || 'الكابتن ششتاوي';
     const body = (d && d.body) || 'فيه تحديث جديد على التطبيق.';
+    /* بلّغ السيرفر إن الإشعار وصل فعلًا — الكارت ما يقولش «شغالة» غير لما ده يحصل */
+    try{
+      const sub2 = await self.registration.pushManager.getSubscription();
+      const kk = String(sub2 && sub2.endpoint || '').slice(-24);
+      if(kk) await fetch(CSH_PUSH_WORKER + '/seen?k=' + encodeURIComponent(kk), {cache:'no-store'});
+    }catch(e){}
     await self.registration.showNotification(title, {
       body: body,
       tag: (d && d.tag) || 'csh-push',
