@@ -29,3 +29,47 @@ window.CSH_VAPID_KEY = 'BPLB9skhXt8u3EVNPMF64z49I77VdUVfuNDtqQ3u84kzMcx5qKRU4Or-
     return db;
   };
 })();
+
+/* التحديث التلقائي: أي لينك قديم — حتى اللي فيه ?cb= قديم — يفتح النسخة الجديدة لوحده من غير Refresh يدوي.
+   بيقارن رقم النسخة اللي في version.json بالرقم اللي المتصفح شافه آخر مرة، وبيعمل إعادة تحميل واحدة بس. */
+(function () {
+  var VURL = '../version.json', KEY = 'csh_build_seen', SKEY = 'csh_auto_reload_for';
+  var lastInput = Date.now();
+  try { ['keydown', 'input', 'paste', 'change'].forEach(function (ev) { document.addEventListener(ev, function () { lastInput = Date.now() }, true) }) } catch (e) { }
+  function busy() {
+    try {
+      var a = document.activeElement;
+      if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) {
+        var v = (a.value != null ? String(a.value) : String(a.textContent || '')).trim();
+        if (v) return true;
+      }
+      if (document.querySelector('dialog[open],[role="dialog"]:not([hidden]),.fp.open,#sheet.open,.modal.open')) return true;
+    } catch (e) { }
+    return (Date.now() - lastInput) < 60000;
+  }
+  function go(id) {
+    try { if (sessionStorage.getItem(SKEY) === id) return; sessionStorage.setItem(SKEY, id) } catch (e) { return }
+    var p; try { p = new URLSearchParams(location.search) } catch (e) { return }
+    p.set('v', id);
+    try { location.replace(location.pathname + '?' + p.toString() + location.hash) } catch (e) { }
+  }
+  var retry = null;
+  function check() {
+    if (!navigator.onLine) return;
+    fetch(VURL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null }).then(function (j) {
+      if (!j) return;
+      var id = String(j.coach || '');
+      if (!id) return;
+      var seen = null; try { seen = localStorage.getItem(KEY) } catch (e) { return }
+      if (!seen) { try { localStorage.setItem(KEY, id) } catch (e) { } return }
+      if (seen === id) return;
+      if (busy()) { if (!retry) retry = setTimeout(function () { retry = null; check() }, 60000); return; }
+      try { localStorage.setItem(KEY, id) } catch (e) { }
+      go(id);
+    }).catch(function () { });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(check, 2500) });
+  else setTimeout(check, 2500);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') setTimeout(check, 800) });
+  setInterval(function () { if (document.visibilityState === 'visible') check() }, 300000);
+})();
