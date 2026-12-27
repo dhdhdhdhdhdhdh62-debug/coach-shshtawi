@@ -691,10 +691,11 @@ async function fb0(){
       if(/permission/i.test(c))return 'مفيش صلاحية — راجع تسجيل الدخول أو قواعد Firestore';
       if(/network|unavailable|offline/i.test(c))return 'النت وقع — جرّب تاني لما يرجع';
       return c||'سبب غير معروف'};
-    const notify=e=>{try{const m='فشل الحفظ على السيرفر — '+why(e);if(typeof window.toast==='function')window.toast(m);else console.warn(m)}catch(_){}};
+    const notify=(e,where)=>{try{const m='فشل الحفظ على السيرفر'+(where?' ('+where+')':'')+' — '+why(e);if(typeof window.toast==='function')window.toast(m);else console.warn(m)}catch(_){}};
+    const pathOf=a=>{try{const r=a&&a[0];if(r&&typeof r.path==='string'&&r.path)return r.path;if(r&&r.ref&&typeof r.ref.path==='string')return r.ref.path}catch(_){}return ''};
     ['setDoc','updateDoc','addDoc','deleteDoc'].forEach(k=>{
       const orig=api[k];if(typeof orig!=='function')return;
-      api[k]=function(){const p=orig.apply(this,arguments);try{if(p&&p.catch)p.catch(notify)}catch(_){}return p};
+      api[k]=function(){const a=arguments,where=pathOf(a);const p=orig.apply(this,a);try{if(p&&p.catch)p.catch(e=>notify(e,where))}catch(_){}return p};
     });
     if(typeof api.writeBatch==='function'){
       const ob=api.writeBatch;
