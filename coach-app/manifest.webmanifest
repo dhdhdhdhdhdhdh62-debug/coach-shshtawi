@@ -12,25 +12,25 @@
   "scope": "./",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "icon-192.png?v=2",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-512.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-maskable-192.png",
+      "src": "icon-maskable-192.png?v=2",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "icon-maskable-512.png",
+      "src": "icon-maskable-512.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -43,7 +43,7 @@
       "url": "./?app=coach&go=followup",
       "icons": [
         {
-          "src": "icon-192.png",
+          "src": "icon-192.png?v=2",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -56,7 +56,7 @@
       "url": "./?app=coach&go=clients",
       "icons": [
         {
-          "src": "icon-192.png",
+          "src": "icon-192.png?v=2",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -68,7 +68,7 @@
       "url": "./?app=coach&go=nutrition",
       "icons": [
         {
-          "src": "icon-192.png",
+          "src": "icon-192.png?v=2",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -80,7 +80,7 @@
       "url": "./?app=coach&go=library",
       "icons": [
         {
-          "src": "icon-192.png",
+          "src": "icon-192.png?v=2",
           "sizes": "192x192",
           "type": "image/png"
         }
