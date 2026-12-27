@@ -16,7 +16,7 @@
   function el(t, cls, txt) { var e = document.createElement(t); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e }
 
   function payloadFor(p) {
-    return { v: 2, sentAt: Date.now(), target: p.target, meals: p.meals };
+    return { v: 2, sentAt: Date.now(), plan: p.name, target: p.target, meals: p.meals };
   }
 
   async function send(p) {
