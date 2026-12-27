@@ -662,7 +662,7 @@ function fmt(n){return Number(n).toLocaleString('en-US')}
 function lat(t){return String(t==null?'':t).replace(/[٠-٩]/g,function(d){return String(d.charCodeAt(0)-1632)})}
 /* صور كروت الأنظمة - نفس تايلات الكابتن في ../coach-app/cards/ */
 var TILES={'فلبادييومين':'t01','فلبادي٣أيام':'t02','دفع/سحب/رجل٣أيام':'t03','علوي/سفلي/فل٣أيام':'t04','٥×٥للمبتدئين':'t05','وزنالجسم٣أيام':'t06','أمامي/خلفي٤أيام':'t07','علوي/سفلي٤أيام':'t08','أردافورجل٤أيام':'t09','PHUL٤أيام':'t10','بروسبليت٥أيام':'t11','دفع/سحب/رجل٦أيام':'t12','أرنولد٦أيام':'t13'};
-function tileOf(n,i){var k=String(n||'').replace(/\s+/g,'');if(TILES[k])return '../coach-app/cards/'+TILES[k]+'.png';/* أي نظام مش من القايمة الثابتة بياخد صورة من نفس الطقم بالترتيب، عشان الكارت ما يبقاش فاضي */if(typeof i==='number')return '../coach-app/cards/t'+(i<9?'0':'')+(i+1)+'.png';return ''}}
+function tileOf(n,i){var k=String(n||'').replace(/\s+/g,'');if(TILES[k])return '../coach-app/cards/'+TILES[k]+'.png';/* أي نظام مش من القايمة الثابتة بياخد صورة من نفس الطقم بالترتيب، عشان الكارت ما يبقاش فاضي */if(typeof i==='number')return '../coach-app/cards/t'+(i<9?'0':'')+(i+1)+'.png';return ''}
 /* ============ عدّاد الضغطات (Firestore REST) ============ */
 var STAT_IDS={'diet':'diet','train':'train','شهري':'p1','ربع سنوي':'p3','نصف سنوي':'p6','سنوي':'p12'};
 function track(docId,field,once){
