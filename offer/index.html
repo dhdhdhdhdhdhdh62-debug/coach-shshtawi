@@ -806,7 +806,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
 </script>
 <script>/* معاينة قائمة البرامج المنشورة عند الكابتن — تشتغل بـ ?preview=showcase فقط، والصفحة العادية ما بتتغيرش */
 (function(){
- if(!/[?&]preview=showcase/.test(location.search))return;
+ /* القسم بقى ظاهر لكل زائر — مفيش شرط معاينة */
  var cfg=window.firebaseConfig;if(!cfg||!cfg.apiKey)return;
  var url='https://firestore.googleapis.com/v1/projects/'+cfg.projectId+'/databases/(default)/documents/showcase/main?key='+encodeURIComponent(cfg.apiKey);
  fetch(url).then(function(r){return r.ok?r.json():null}).then(function(j){
@@ -833,5 +833,5 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
 
 
 <script src="../coach-app/js/showcase-v1.js?v=6"></script>
-<script src="../coach-app/js/csh-offer-cards-v1.js?v=17"></script>
+<script src="../coach-app/js/csh-offer-cards-v1.js?v=18"></script>
 <script>(function(){try{CSH_SHOW.list().then(function(it){var h=document.getElementById("showList");if(!h)return;CSH_SHOW.render(h,it);document.getElementById("readyShow").style.display="";});}catch(e){}})();</script>
