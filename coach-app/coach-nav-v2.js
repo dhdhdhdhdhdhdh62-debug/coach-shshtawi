@@ -2,7 +2,7 @@
    مفيش نقل عناصر: كل مربع بيضغط الزرار الأصلي، والأصلي مخفي في مكانه. */
 (function(){
 'use strict';
-window.CSH_NAV_VER='csh-nav-31';
+window.CSH_NAV_VER='csh-nav-32';
 var $=function(i){return document.getElementById(i)};
 var BAR='cshBar', SHEET='cshToolsSheet';
 function css(){
@@ -317,4 +317,88 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
    +'#clientList .csh-ts{flex:1 1 100%!important;order:8!important}'
    +'}';
   (document.head||document.documentElement).appendChild(st);
+})();
+
+/* الرئيسية: «شغل النهاردة» — المتدربين اللي محتاجين متابعة، والاشتراكات اللي خلصت.
+   بيقرا من نفس البيانات الموجودة، وكل سطر بيفتح صفحة المتدربين على الفلتر بتاعه. */
+(function(){
+  function $(id){return document.getElementById(id)}
+  function jget(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+  function pad(n){return String(n).padStart(2,'0')}
+  function today(){var n=new Date();return n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate())}
+  function daysSince(s){var a=String(s||'').split('-');if(a.length!==3)return null;var t=new Date(+a[0],+a[1]-1,+a[2]);if(isNaN(t.getTime()))return null;var n=new Date();n.setHours(0,0,0,0);return Math.round((n-t)/864e5)}
+  function lastGap(id,logs,habs,att){
+    var best='';
+    [logs,habs,att].forEach(function(arr){if(!Array.isArray(arr))return;arr.forEach(function(x){if(x&&String(x.clientId)===String(id)&&x.date){var d=String(x.date).slice(0,10);if(d>best)best=d}})});
+    if(!best)return null;return daysSince(best);
+  }
+  function state(c,t){
+    var st=String(c&&c.membershipStatus||''),end=String(c&&c.membershipEnd||'').slice(0,10);
+    var hasDate=/^\d{4}-\d{2}-\d{2}$/.test(end);
+    var suspended=st==='معلق';
+    var expired=st==='منتهي'||(hasDate&&end<t);
+    return {suspended:suspended,expired:expired,hasDate:hasDate};
+  }
+  function names(list){
+    var n=list.slice(0,3).map(function(c){return '<b style="font-weight:800">'+String(c.name||'').replace(/[&<>]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[m]})+'</b>'}).join('، ');
+    if(list.length>3)n+=' و'+(list.length-3)+' كمان';
+    return n;
+  }
+  function goFilter(kind){
+    try{
+      var side=document.querySelector('#cshSide button[data-p="clients"]');
+      if(side)side.click(); else if(typeof go==='function')go('clients');
+      setTimeout(function(){
+        var sel=document.getElementById('clientStatusFilter');
+        if(sel){ sel.value=(kind==='expired'?'expired':'absent'); sel.dispatchEvent(new Event('change',{bubbles:true})); }
+      },500);
+    }catch(e){}
+  }
+  function paint(){
+    var host=$('page-home');if(!host)return;
+    var cl=jget('csh_clients_v1',[]);
+    if(!cl.length){var old=$('cshToday');if(old)old.remove();return}
+    var logs=jget('csh_logs_v1',[]),habs=jget('csh_habits_v1',[]),att=jget('csh_attendance_v1',[]),t=today();
+    var expired=[],follow=[];
+    cl.forEach(function(c){
+      var st=state(c,t);
+      if(st.expired)expired.push(c);
+      var g=lastGap(c.id,logs,habs,att);
+      if(g!=null&&g>=7&&!st.expired)follow.push(c);
+    });
+    var el=$('cshToday');
+    if(!el){
+      el=document.createElement('section');
+      el.id='cshToday';el.className='home-panel';
+      el.style.cssText='margin:12px 0;padding:0;border:1px solid #d4a44366;overflow:hidden';
+      var hero=$('homeHero')||host.querySelector('.hero');
+      if(hero&&hero.parentNode)hero.parentNode.insertBefore(el,hero.nextSibling);else host.insertBefore(el,host.firstChild);
+    }
+    var row=function(icon,title,list,kind,empty){
+      return '<div class="csh-today-row" data-k="'+kind+'" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid #d4a44333">'
+        +'<span style="font-size:19px">'+icon+'</span>'
+        +'<div style="flex:1;min-width:0"><div style="font:800 13.5px Cairo,system-ui;margin-bottom:2px">'+title
+        +' <span style="display:inline-block;min-width:22px;padding:1px 8px;border-radius:99px;background:#d4a443;color:#191308;font-weight:800;text-align:center;font-size:12px">'+list.length+'</span></div>'
+        +'<div style="font:600 12.5px Cairo,system-ui;color:#7a6a55;line-height:1.7">'+(list.length?names(list):empty)+'</div></div>'
+        +(list.length?'<button type="button" class="btn csh-today-go" data-k="'+kind+'" style="flex:0 0 auto;min-height:34px;padding:6px 12px;font-size:12.5px">افتح</button>':'')
+        +'</div>';
+    };
+    el.innerHTML='<div style="padding:12px 14px 4px"><h3 style="margin:0;font:800 15px Cairo,system-ui">شغل النهاردة</h3></div>'
+      +row('📥','طلبات مستنية تأكيدك',[],'requests','افتح «طلبات» تشوف اللي مستني')
+      +row('👥','متدربين محتاجين متابعة',follow,'follow','مفيش حد بقاله ٧ أيام')
+      +row('⏳','اشتراكات خلصت',expired,'expired','مفيش اشتراك خلص');
+    [].forEach.call(el.querySelectorAll('.csh-today-go'),function(b){
+      b.onclick=function(){
+        var k=b.getAttribute('data-k');
+        if(k==='requests'){location.href='requests.html';return}
+        goFilter(k==='expired'?'expired':'absent');
+      };
+    });
+  }
+  var t=null;
+  function soon(){ if(t)return; t=setTimeout(function(){t=null;paint()},120); }
+  window.addEventListener('storage',soon);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')soon()});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){paint();setInterval(paint,15000)});
+  else {paint();setInterval(paint,15000)}
 })();
