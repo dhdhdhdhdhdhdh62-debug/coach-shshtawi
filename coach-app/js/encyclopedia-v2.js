@@ -96,7 +96,7 @@ function buildRecord(e){
  };
 }
 function allRecords(){
- if(CACHE)return CACHE;
+ if(CACHE&&CACHE.length)return CACHE;
  const src=(typeof EXERCISES!=='undefined'?EXERCISES:[]);
  CACHE=src.map(e=>{const r=buildRecord(e);
   r._search=Core.norm([r.name_ar,r.name_en,e.alias||'',e.section,e.region,e.primary,e.secondary,

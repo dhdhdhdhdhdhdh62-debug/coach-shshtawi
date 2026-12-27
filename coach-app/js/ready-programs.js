@@ -86,6 +86,7 @@ const RANGE={'مبتدئ':[8,14],'متوسط':[10,18],'متقدم':[12,22]};
 const WEEK={2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,3,4,5],6:[0,1,2,3,4,5]};
 const DN=['سبت','أحد','اتنين','تلات','أربع','خميس','جمعة'];
 function loadMap(p){
+  if(typeof EXERCISES==='undefined')return '';
   const lib=new Map(EXERCISES.map(e=>[+e.id,e])),tot={},freq={},at=WEEK[p.days.length]||[...p.days.keys()];
   const daySets=p.days.map((d,i)=>d.list.reduce((n,x)=>{const e=lib.get(x.id);if(e){
     const add=(m,w)=>{const g=grp(m);if(g){tot[g]=(tot[g]||0)+x.sets*w;if(w===1)(freq[g]=freq[g]||new Set()).add(i)}};
@@ -232,9 +233,10 @@ function mount(){
   const cur=()=>READY[lv.value][Number(pg.value)||0];
   const fill=()=>{pg.innerHTML=READY[lv.value].map((p,i)=>'<option value="'+i+'">'+p.name+'</option>').join('');show()};
   const show=()=>{const p=cur();if(!p)return;box.querySelector('#rpMap').innerHTML=loadMap(p);info.textContent=p.days.length+' أيام • '+p.days.reduce((n,d)=>n+d.list.length,0)+' تمرين — '+p.note};
-  lv.onchange=fill;pg.onchange=show;fill();
+  lv.onchange=fill;pg.onchange=show;fill();window.__rpRefresh=fill;
   $('rpOpen').onclick=()=>{const p=cur(),m=missing(p);if(m.length)say('تمارين مش في المكتبة: '+m.join(', '));openInBuilder(p)};
   $('rpSave').onclick=()=>{const p=cur(),m=missing(p);if(m.length)say('تمارين مش في المكتبة: '+m.join(', '));saveDirect(p)};
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+window.addEventListener('csh:exercises-ready',function(){try{window.__rpRefresh&&window.__rpRefresh()}catch(e){}});
 })();

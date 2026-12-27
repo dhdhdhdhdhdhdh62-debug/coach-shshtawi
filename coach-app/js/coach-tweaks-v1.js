@@ -27,6 +27,7 @@ function renderRegions(){
 const usedElsewhere=id=>PB.items().find(x=>Number(x.id)===Number(id)&&x.day!==PB.day);
 window.renderBuilderChoices=function(){
   const host=$('builderChoices');if(!host)return;
+  if(typeof EXERCISES==='undefined')return;
   PB.ensure();
   const q=clean($('builderSearch').value).toLowerCase();
   const narrowed=new Set(EXERCISES.filter(e=>regions.has(e.region)).map(e=>e.section));
