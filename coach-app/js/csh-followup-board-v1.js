@@ -72,7 +72,14 @@ function render(host,rows,isFix){
   return (b.days||999)-(a.days||999);
  });
  var trained=rows.filter(function(r){return r.thisWeek>0}).length;
- host.innerHTML='<h3 style="margin:0 0 6px">📊 لوحة المتابعة الأسبوعية</h3>'
+ var absentN=rows.filter(function(r){return r.absent&&!junkName(r.name)}).length;
+ var open=false;try{open=localStorage.getItem('csh_board_open')==='1'}catch(e){}
+ host.innerHTML='<button type="button" id="cshBoardHead" aria-expanded="'+(open?'true':'false')+'" style="width:100%;display:flex;align-items:center;gap:8px;padding:12px 14px;background:transparent;border:0;cursor:pointer;font:800 15px Cairo,system-ui;color:inherit;text-align:start">'
+  +'<span>📊 لوحة المتابعة الأسبوعية</span>'
+  +(absentN?'<span style="display:inline-block;min-width:22px;padding:1px 8px;border-radius:99px;background:#b3261e;color:#fff;font-weight:800;text-align:center;font-size:12px">'+absentN+'</span>':'<span style="font:600 12px Cairo,system-ui;color:#7a6a55">مفيش حد متغيب</span>')
+  +'<span id="cshBoardChev" style="margin-inline-start:auto;font-size:13px;color:#7a6a55">'+(open?'▲':'▼')+'</span></button>'
+  +'<div id="cshBoardBody"'+(open?'':' style="display:none"')+'>'
+  +'<div class="muted" style="font-size:12.5px;margin-bottom:8px">'
   +'<div class="muted" style="font-size:12.5px;margin-bottom:8px">'+(isFix?'بيانات تجريبية للعرض':'من السجلات المسجلة')+' · '
   +rows.length+' متدرب · تمرّن هذا الأسبوع '+trained+' · متغيب '+rows.filter(function(r){return r.absent&&!junkName(r.name)}).length+'</div>'
   +(rows.length?rows.map(function(r){
@@ -84,7 +91,10 @@ function render(host,rows,isFix){
      +(r.absent&&!jn?('<div style="margin-top:4px">'+(r.phone?'<button type="button" class="btn" data-msg="'+encodeURIComponent(r.name)+'" data-days="'+(r.days===null?'':r.days)+'" data-ph="'+encodeURIComponent(r.phone)+'" style="padding:5px 12px;font-size:12.5px">جهّز رسالة</button>':'<span class="muted" style="font-size:12px">مفيش رقم على الملف</span>')+'</div>'):'')
      +'<div style="min-width:96px;text-align:left"><b>'+r.thisWeek+'</b> <span class="muted" style="font-size:12px">/ ٣ هذا الأسبوع</span>'
      +'<div style="background:#0001;border-radius:4px;height:7px;margin-top:4px"><div style="width:'+pct+'%;height:7px;border-radius:4px;background:'+(r.absent?'#b3261e':'#2e7d32')+'"></div></div></div></div>';
-   }).join(''):'<div class="muted">مفيش متدربين لسه.</div>');
+   }).join(''):'<div class="muted">مفيش متدربين لسه.</div>')
+  +'</div>';
+ var hd=host.querySelector('#cshBoardHead'),bd=host.querySelector('#cshBoardBody'),cv=host.querySelector('#cshBoardChev');
+ if(hd&&bd)hd.onclick=function(){var o=bd.style.display==='none';bd.style.display=o?'':'none';cv.textContent=o?'▲':'▼';hd.setAttribute('aria-expanded',o?'true':'false');try{localStorage.setItem('csh_board_open',o?'1':'0')}catch(e){}};
  [].forEach.call(host.querySelectorAll('[data-msg]'),function(b){
   b.onclick=function(){
    var nm=decodeURIComponent(b.getAttribute('data-msg')),d=b.getAttribute('data-days'),ph=decodeURIComponent(b.getAttribute('data-ph')||'');
