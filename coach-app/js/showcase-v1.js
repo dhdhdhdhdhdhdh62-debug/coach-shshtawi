@@ -53,4 +53,29 @@ S.render=function(host,items,opt){
    +'</article>';
  }).join('');
 };
+
+/* ===== داخل صفحة العرض: البرامج الجاهزة بقت اختيارات جوه نظام التمرين، ومفيش قسم لوحده ===== */
+S.injectSplits=function(){
+ try{
+  var rm=document.getElementById('readyShow');if(rm)rm.remove();
+  var ADD=window.ADD;if(!ADD||!ADD.length)return false;
+  var tr=null;for(var i=0;i<ADD.length;i++){if(ADD[i]&&ADD[i].id==='train'){tr=ADD[i];break}}
+  if(!tr||!Array.isArray(tr.splits))return false;
+  if(tr.__cshReady)return true;
+  var keep=null;
+  if(tr.splits.length&&/مش عارف/.test(String(tr.splits[tr.splits.length-1][0]||'')))keep=tr.splits.pop();
+  SEED.forEach(function(p){
+   var d=(p.days||[]).length;
+   tr.splits.push(['جاهز — '+p.name,(p.level||'')+' · '+d+' أيام',d+' أيام',p.desc||'']);
+  });
+  if(keep)tr.splits.push(keep);
+  tr.__cshReady=1;
+  return true;
+ }catch(e){return false}
+};
+S.boot=function(){
+ S.injectSplits();
+ setInterval(function(){try{S.injectSplits()}catch(e){}},1500);
+};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',S.boot);else S.boot();
 })();
