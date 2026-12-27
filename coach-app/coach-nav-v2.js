@@ -2,7 +2,7 @@
    مفيش نقل عناصر: كل مربع بيضغط الزرار الأصلي، والأصلي مخفي في مكانه. */
 (function(){
 'use strict';
-window.CSH_NAV_VER='csh-nav-29';
+window.CSH_NAV_VER='csh-nav-30';
 var $=function(i){return document.getElementById(i)};
 var BAR='cshBar', SHEET='cshToolsSheet';
 function css(){
@@ -218,4 +218,88 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
    +'}'
    +'@media (max-width:999px){#builderChoices{grid-template-columns:1fr!important}}';
   (document.head||document.documentElement).appendChild(st);
+})();
+
+/* مكتبة التمارين ومنتقي التمارين: أول ٢٠ تمرين، وزر «المزيد» بيجيب ٢٠ كمان.
+   البحث والفلاتر بيشتغلوا على المجموعة كلها: لو فيه بحث أو فلتر شغّال بنعرض كل النتائج،
+   ولما البحث يتفرّغ بنرجع لأول ٢٠. */
+(function(){
+  var PAGE=20;
+  var TARGETS=[{sel:'#exerciseList',btn:'cshMoreLib'},{sel:'#builderChoices',btn:'cshMoreBuilder'}];
+  var state={};
+
+  function visible(el){return !!(el && (el.offsetWidth||el.offsetHeight||el.getClientRects().length))}
+  function filterActive(){
+    var ins=document.querySelectorAll('input[type=search],input[type=text],input:not([type])');
+    for(var i=0;i<ins.length;i++){
+      var el=ins[i];
+      if(el.type==='hidden'||!visible(el))continue;
+      if(String(el.value||'').trim())return true;
+    }
+    var sels=document.querySelectorAll('select');
+    for(var j=0;j<sels.length;j++){
+      var s=sels[j];if(!visible(s))continue;
+      var v=String(s.value||'').trim();
+      if(v && v!=='all' && v!=='0')return true;
+    }
+    var chk=document.querySelectorAll('#exerciseList input[type=checkbox]:checked,#builderChoices input[type=checkbox]:checked,input[type=checkbox]:checked');
+    for(var k=0;k<chk.length;k++){ if(visible(chk[k])) return true; }
+    return false;
+  }
+
+  function apply(sel,btnId){
+    var box=document.querySelector(sel);
+    if(!box)return;
+    var kids=[].slice.call(box.children).filter(function(c){return !c.hasAttribute('data-csh-more')});
+    var btn=document.getElementById(btnId);
+    var active=filterActive();
+    if(!state[sel])state[sel]={shown:PAGE};
+    if(active){ state[sel].shown=kids.length; }
+    var shown=Math.min(state[sel].shown||PAGE, kids.length);
+    kids.forEach(function(c,i){ c.style.display = (active || i<shown) ? '' : 'none'; });
+    var hiddenCount=kids.length-shown;
+    if(!active && hiddenCount>0){
+      if(!btn){
+        btn=document.createElement('button');
+        btn.id=btnId;btn.type='button';btn.className='btn csh-more';
+        btn.style.cssText='display:block;margin:12px auto 4px;min-width:180px;font:800 13px Cairo,system-ui,sans-serif';
+        box.insertAdjacentElement('afterend',btn);
+        btn.addEventListener('click',function(){ state[sel].shown=(state[sel].shown||PAGE)+PAGE; apply(sel,btnId); });
+      }
+      btn.hidden=false;
+      btn.textContent='المزيد ('+hiddenCount+' فاضل)';
+    }else if(btn){
+      btn.hidden=true;
+    }
+  }
+  function applyAll(){ TARGETS.forEach(function(t){ apply(t.sel,t.btn); }); }
+
+  function boot(){
+    if(!document.getElementById('cshMoreCss')){
+      var st=document.createElement('style');st.id='cshMoreCss';
+      st.textContent='.csh-more{border:1.5px solid #7d420e;background:#fff;color:#7d420e;border-radius:12px;padding:10px 16px;cursor:pointer}'
+        +'.csh-more:hover{background:#7d420e;color:#f7e7d0}';
+      document.head.appendChild(st);
+    }
+    applyAll();
+    TARGETS.forEach(function(t){
+      var box=document.querySelector(t.sel);
+      if(box && !box._cshPager){
+        var mo=new MutationObserver(function(){ setTimeout(function(){ apply(t.sel,t.btn); },50); });
+        mo.observe(box,{childList:true});
+        box._cshPager=1;
+      }
+    });
+  }
+  document.addEventListener('input',function(e){
+    var el=e.target;
+    if(!el)return;
+    if(el.tagName==='SELECT'||el.tagName==='INPUT'){ state={}; setTimeout(applyAll,120); }
+  },true);
+  document.addEventListener('change',function(e){
+    var el=e.target;if(!el)return;
+    if(el.tagName==='SELECT'||el.tagName==='INPUT'){ state={}; setTimeout(applyAll,120); }
+  },true);
+  setInterval(function(){ TARGETS.forEach(function(t){ var b=document.querySelector(t.sel); if(b && !b._cshPager){ boot(); } }); }, 4000);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
