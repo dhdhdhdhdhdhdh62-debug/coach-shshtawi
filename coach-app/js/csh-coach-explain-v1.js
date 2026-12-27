@@ -11,7 +11,7 @@ var AR={chest_mid:'الصدر الأوسط',chest_upper:'الصدر العلوي
  hamstrings:'الفخذ الخلفي',glutes:'الأرداف',calves:'السمانة',abs_upper:'البطن',
  abs_lower:'البطن السفلية',obliques:'جوانب البطن',core:'الكور',adductors:'الضامة',
  rotator_cuff:'الكفة المدورة',hip_flexors:'قابضة الحوض',abductors:'الفخذ الخارجي',
- spine:'الضهر',chest:'الصدر',side_body:'جنب الجذع',soleus:'السمانة الداخلية (سوليس)'};
+ spine:'الضهر',chest:'الصدر',side_body:'جنب الجذع',soleus:'السمانة الداخلية (سوليس)',grip:'القبضة',tibialis:'الساق الأمامية',neck:'الرقبة',neck_flexors:'قابضات الرقبة',neck_extensors:'فرد الرقبة',scm:'القصية الترقوية',cardio:'القلب والتنفس'};
 var EN={chest_mid:'Chest Mid',chest_upper:'Upper Chest',chest_lower:'Chest Lower',
  front_delt:'Front Delt',side_delt:'Side Delt',rear_delt:'Rear Delt',
  lats:'Lats',mid_back:'Mid Back',mid_traps:'Mid Traps',upper_traps:'Upper Traps',
@@ -20,7 +20,7 @@ var EN={chest_mid:'Chest Mid',chest_upper:'Upper Chest',chest_lower:'Chest Lower
  hamstrings:'Hamstrings',glutes:'Glutes',calves:'Calves',abs_upper:'Abs',
  abs_lower:'Lower Abs',obliques:'Obliques',core:'Core',adductors:'Adductors',
  rotator_cuff:'Rotator Cuff',hip_flexors:'Hip Flexors',abductors:'Abductors',
- spine:'Spine',chest:'Chest',side_body:'Side Body',soleus:'Soleus'};
+ spine:'Spine',chest:'Chest',side_body:'Side Body',soleus:'Soleus',grip:'Grip',tibialis:'Tibialis Anterior',neck:'Neck',neck_flexors:'Neck Flexors',neck_extensors:'Neck Extensors',scm:'Sternocleidomastoid',cardio:'Cardiovascular'};
 function lab(k){return (AR[k]||k)+' / '+(EN[k]||k);}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function entry(id){
