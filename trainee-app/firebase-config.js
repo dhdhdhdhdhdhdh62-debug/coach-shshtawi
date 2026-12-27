@@ -53,11 +53,26 @@ window.CSH_VAPID_KEY = 'BPLB9skhXt8u3EVNPMF64z49I77VdUVfuNDtqQ3u84kzMcx5qKRU4Or-
     } catch (e) { }
     return (Date.now() - lastInput) < 60000;
   }
+  /* الكاش بتاع الأبلكيشن (مش كاش الفيديوهات والخطوط) بيتفضّى قبل إعادة التحميل،
+     عشان النسخة الجديدة تتحمّل فعلاً بدل ما الـservice worker يرجع النسخة القديمة من الكاش. */
+  function clearShell() {
+    try {
+      if (!self.caches || !caches.keys) return Promise.resolve();
+      return caches.keys().then(function (ks) {
+        return Promise.all(ks.filter(function (k) {
+          return k !== 'csh-exercise-videos-v1' && k !== 'csh-trainee-fonts-v1';
+        }).map(function (k) { return caches.delete(k) }));
+      }).catch(function () { });
+    } catch (e) { return Promise.resolve() }
+  }
   function go(id) {
     try { if (sessionStorage.getItem(SKEY) === id) return; sessionStorage.setItem(SKEY, id) } catch (e) { return }
     var p; try { p = new URLSearchParams(location.search) } catch (e) { return }
     p.set('v', id);
-    try { location.replace(location.pathname + '?' + p.toString() + location.hash) } catch (e) { }
+    var url = location.pathname + '?' + p.toString() + location.hash, done = false;
+    function nav() { if (done) return; done = true; try { location.replace(url) } catch (e) { } }
+    var t = setTimeout(nav, 1500);
+    clearShell().then(function () { clearTimeout(t); nav() }, function () { clearTimeout(t); nav() });
   }
   var retry = null;
   function check() {
