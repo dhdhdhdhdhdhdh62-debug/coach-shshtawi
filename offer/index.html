@@ -517,9 +517,12 @@ var PK=[{"id": "شهري", "t": 1, "name": "الانطلاقة", "len": "شهر 
 var L=document.getElementById('pkList'),sh=document.getElementById('sheet'),box=document.getElementById('shBox'),last=null;
 function E(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML}
 PK.forEach(function(p,i){
-  var b=document.createElement('button');b.type='button';b.className='pc t'+p.t;
-  b.innerHTML='<span class="pc-top"><span><span class="pc-name">'+E(p.name)+(p.tag?'<span class="tag">'+E(p.tag)+'</span>':'')+'</span><span class="pc-len">'+E(p.len)+'</span></span><span class="pc-price">'+E(p.price)+'<small>جنيه مصري</small></span></span>'
-   +'<p class="pc-per">'+E(p.per)+(p.save?'. '+E(p.save):'')+'</p><ul class="chips">'+p.hi.map(function(h){return '<li>'+E(h)+'</li>'}).join('')+'</ul><span class="pc-more">اعرف كل التفاصيل ‹</span>';
+  var b=document.createElement('button');b.type='button';b.className='pc pkc t'+p.t;
+  var PKSAVE=['','وفّر ٢٥٠ جنيه','وفّر ٧٥٠ جنيه','وفّر ٢٠٠٠ جنيه'],PKPER=['شهر كامل','يعني ١٦٧ جنيه في الشهر','يعني ١٢٥ جنيه في الشهر','حوالي ٨٣ جنيه في الشهر'];
+  b.innerHTML='<span class="pkc-art"><img src="../coach-app/cards/p'+(i+1)+'.png" alt="'+E(p.name)+'" loading="lazy"></span>'
+   +'<span class="pkc-strip"><span class="pkc-price">'+E(p.price)+' <i>جنيه</i></span>'
+   +(PKSAVE[i]?'<span class="pkc-save">'+E(PKSAVE[i])+'</span>':'<span></span>')
+   +'<span class="pkc-per">'+E(PKPER[i])+'</span></span>';
   b.onclick=function(){open(i,b)};L.appendChild(b);
 });
 /* ============ كود الخصم: بيتحقق (CS30 جوه الصفحة + أكواد الكابتن من Firestore) ويظهر السعر بعد الخصم ============ */
@@ -697,4 +700,5 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
 
 <section id="readyShow" style="max-width:680px;margin:26px auto;padding:0 18px;display:none"><h2 style="font-family:Changa,Tahoma,sans-serif;font-size:26px;margin:0 0 6px;color:#3b2108">برامج جاهزة من الكابتن</h2><p style="margin:0 0 10px;color:#5f4226;font-size:16px">برامج كاملة من مكتبة الكابتن — افتح أي برنامج وشوف أيامه وتمارينه.</p><div id="showList"></div></section>
 <script src="../coach-app/js/showcase-v1.js?v=6"></script>
+<script src="../coach-app/js/csh-offer-cards-v1.js?v=1"></script>
 <script>(function(){try{CSH_SHOW.list().then(function(it){var h=document.getElementById("showList");if(!h)return;CSH_SHOW.render(h,it);document.getElementById("readyShow").style.display="";});}catch(e){}})();</script>
