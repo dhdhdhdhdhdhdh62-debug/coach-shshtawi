@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-v265-toolspill2';
+const CACHE_NAME = 'csh-coach-v266-pushhandler';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -437,3 +437,32 @@ APP_SHELL.push();
 APP_SHELL.push();
 APP_SHELL.push();
 APP_SHELL.push();
+
+/* ==== Web Push من سيرفرنا (VAPID) — لازم يكون فيه مستمع push وإلا الإشعار بيتمسح بصمت ==== */
+const CSH_PUSH_WORKER = 'https://csh-push.cshcoach.workers.dev';
+self.addEventListener('push', event => {
+  event.waitUntil((async () => {
+    let d = null;
+    try { d = event.data ? event.data.json() : null; } catch (e) { d = null; }
+    if (!d || !d.title) {
+      try {
+        const sub = await self.registration.pushManager.getSubscription();
+        const k = String(sub && sub.endpoint || '').slice(-24);
+        if (k) {
+          const r = await fetch(CSH_PUSH_WORKER + '/last?k=' + encodeURIComponent(k), { cache: 'no-store' });
+          if (r.ok) d = await r.json();
+        }
+      } catch (e) {}
+    }
+    const title = (d && d.title) || 'الكابتن ششتاوي';
+    const body = (d && d.body) || 'فيه تحديث جديد على التطبيق.';
+    await self.registration.showNotification(title, {
+      body: body,
+      tag: (d && d.tag) || 'csh-push',
+      renotify: true,
+      icon: './icon-192.png',
+      badge: './icon-192.png',
+      data: { url: (d && d.url) || './' }
+    });
+  })());
+});
