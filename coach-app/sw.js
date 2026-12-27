@@ -1,8 +1,21 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-v284-regfix';
+const CACHE_NAME = 'csh-coach-v285-timeout';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
+
+// أي طلب في التخزين المسبق لازم يكون له سقف وقت — طلب واحد معلّق بيمنع التثبيت كله،
+// والعامل الجديد مايتفعّلش أبدًا (وده اللي كان بيخلي المتصفح يرجّع AbortError عند التسجيل).
+function fetchT(url, ms){
+  try{
+    const ctl = new AbortController();
+    const timer = setTimeout(() => { try { ctl.abort() } catch (_) {} }, ms || 6000);
+    return fetch(new Request(url, { cache: 'reload', signal: ctl.signal }))
+      .finally(() => { clearTimeout(timer) });
+  }catch(_){
+    return Promise.reject(new Error('fetch-timeout-unsupported'));
+  }
+}
 
 // FCM يعمل داخل Service Worker مستقل عن كود الصفحة.
 try {
@@ -160,7 +173,7 @@ async function cacheFirebase(cache, url, seen = new Set()) {
 
   try {
     const request = new Request(url, { cache: 'reload' });
-    const response = await fetch(request);
+    const response = await fetchT(url, 6000);
     if (!response.ok) return;
     await cache.put(request, response.clone());
 
@@ -181,7 +194,7 @@ async function precache() {
   await Promise.all(APP_SHELL.map(async path => {
     try {
       const request = new Request(path, { cache: 'reload' });
-      const response = await fetch(request);
+      const response = await fetchT(path, 6000);
       await putIfValid(cache, request, response);
     } catch (_) {
       // بعض الملفات الاختيارية قد لا تكون موجودة في كل نسخة منشورة.
@@ -202,9 +215,10 @@ async function precache() {
 }
 
 self.addEventListener('install', event => {
-  // خد السيطرة فورًا، والتخزين المسبق يبقى محاولة مش شرط: لو ملف فشل مايقعدش الجديد مستني
+  // خد السيطرة فورًا، والتخزين المسبق يبقى محاولة مش شرط: لو ملف فشل أو اتعلّق مايقعدش الجديد مستني
   self.skipWaiting();
-  event.waitUntil(precache().catch(() => {}));
+  const cap = new Promise(resolve => setTimeout(resolve, 15000));
+  event.waitUntil(Promise.race([precache().catch(() => {}), cap]).catch(() => {}));
 });
 
 // الصفحة تعرض للمستخدم خيار التحديث؛ لذلك لا نستبدل النسخة الحالية تلقائيًا.
