@@ -99,9 +99,9 @@ function waChat(r,txt){return 'https://wa.me/'+normPhone(r.phone)+'?text='+encod
 function rowHtml(r){
   const st=payState(r),b=buyOf(r);
   const sub=[r.phone?'📱 '+E(r.phone):'',E(b.label),b.amt?b.amt.toLocaleString('ar-EG')+' جنيه':''].filter(Boolean).join(' • ');
-  return '<div class="jr"><div style="flex:1;min-width:0"><b>'+E(r.name)+'</b><small>'+sub+'</small>'
+  return '<div class="jr" style="align-items:flex-start"><div style="flex:1 1 100%;min-width:0"><b>'+E(r.name)+'</b><small style="display:block">'+sub+'</small>'
    +'<div style="margin-top:6px"><span style="font:800 11.5px/1.9 Cairo,system-ui;padding:2px 9px;border-radius:99px;'+CHIP[st.k]+'">'+st.t+'</span></div></div>'
-   +'<div style="display:flex;gap:6px;flex-wrap:wrap">'
+   +'<div style="display:flex;gap:6px;flex-wrap:wrap;width:100%;margin-top:8px">'
    +(st.k==='wait'?'<button class="btn primary" type="button" data-cp="'+E(r.id)+'">أكّد الدفع</button>':'')
    +(st.k==='paid'?'<button class="btn" type="button" data-cu="'+E(r.id)+'">تراجع</button>':'')
    +'<button class="btn" type="button" data-jv="'+E(r.id)+'">عرض وإضافة</button>'
