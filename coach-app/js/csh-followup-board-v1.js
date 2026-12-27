@@ -76,7 +76,7 @@ function render(host,rows,isFix){
    }).join(''):'<div class="muted">مفيش متدربين لسه.</div>');
 }
 function mount(){
- var host=document.querySelector('#page-home');
+ var host=document.querySelector('#page-home #chHome')||document.getElementById('page-home');
  if(!host||$('cshFollowBoard'))return;
  var hh=0;
  try{[].forEach.call(document.querySelectorAll('body *'),function(e){var st=getComputedStyle(e),r=e.getBoundingClientRect();
