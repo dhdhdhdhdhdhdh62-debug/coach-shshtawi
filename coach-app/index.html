@@ -1962,7 +1962,29 @@ setTimeout(out,4000);el.addEventListener('click',out);
   if(!navigator.onLine)offline();
 })();
 </script>
-<script src="exercises.js?v=3"></script><script defer src="../trainee-app/exercise-explain.js?v=13"></script>
+<script>/* مكتبة التمارين بتتحمّل أول ما تحتاجها بدل ما تتسحب مع أول فتحة */
+window.__cshExQ=[];window.cshExLoading=null;
+window.cshOnExercises=function(fn){if(typeof EXERCISES!=='undefined'){try{fn()}catch(e){console.error(e)}}else window.__cshExQ.push(fn)};
+window.cshEnsureExercises=function(){
+  if(typeof EXERCISES!=='undefined')return Promise.resolve();
+  if(window.cshExLoading)return window.cshExLoading;
+  window.cshExLoading=new Promise(function(res){
+    var s=document.createElement('script');s.src='exercises.js?v=4';
+    s.onload=function(){window.cshExLoading=null;var q=window.__cshExQ.slice();window.__cshExQ.length=0;q.forEach(function(f){try{f()}catch(e){console.error(e)}});try{window.dispatchEvent(new Event('csh:exercises-ready'))}catch(e){}res(true)};
+    s.onerror=function(){window.cshExLoading=null;res(false)};
+    document.head.appendChild(s);
+  });
+  return window.cshExLoading;
+};</script>
+<script>/* أول ما التمارين توصل، الصفحة اللي مفتوحة بتترسم تاني */
+window.addEventListener('csh:exercises-ready',function(){
+  try{
+    var p=window.__cshCurPage||'';
+    if(p==='library'&&typeof renderExercises==='function')renderExercises();
+    if(p==='builder'){if(typeof renderBuilderChoices==='function')renderBuilderChoices();if(typeof renderProgramItems==='function')renderProgramItems()}
+    if(typeof renderHomeDashboard==='function')renderHomeDashboard();
+  }catch(e){console.error(e)}
+});</script><script defer src="../trainee-app/exercise-explain.js?v=13"></script>
 <script src="./real-exercise-videos.js?v=34"></script>
 <script defer src="../trainee-app/local-video-bindings.js?v=3"></script>
 <script src="./exercise-stills.js?v=999"></script>
@@ -2003,7 +2025,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
    else{changed.forEach(function(n){if(n.nodeValue===n.__eg)n.nodeValue=n.__en});changed.clear()}}});
 })();
 </script>
-<script src="js/app-main.js?v=5"></script><script>document.addEventListener("DOMContentLoaded",()=>{try{renderGoalGuide()}catch(e){}});</script>
+<script src="js/app-main.js?v=6"></script><script>document.addEventListener("DOMContentLoaded",()=>{try{renderGoalGuide()}catch(e){}});</script>
 
 
 <style id="wv-css">
@@ -2017,7 +2039,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
 html[data-theme=light] .wv-row{background:#fbf5ea;border-color:#e2d2bb}html[data-theme=light] .wv-sum span{background:#f4ead9;border-color:#e2d2bb}html[data-theme=light] .wv-bar{background:#f0e2d1}html[data-theme=light] .wv-bar i{background:#b8863b}html[data-theme=light] .wv-num,html[data-theme=light] .wv-sum b{color:#8a5f1c}html[data-theme=light] .wv-days b{color:#2b2218}html[data-theme=light] .wv-idle{border-color:#d6c3a6}
 </style>
 <script id="phase1-training-intelligence" src="js/phase1-training-intelligence.js?v=2"></script>
-<script id="encyclopedia-v2" src="js/encyclopedia-v2.js?v=17"></script>
+<script id="encyclopedia-v2" src="js/encyclopedia-v2.js?v=18"></script>
 
 <script id="coach-profile">
 (function(){
@@ -3501,7 +3523,7 @@ html[data-theme=light] #cshPkgSheet input[type=text],html[data-theme=light] #csh
 html[data-theme=light] #cshPkgSheet label{color:#5c3a18}
 </style>
 <style id="csh-lite">*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.flame,.flame *,.bdg .sh,.status.pend::before,.ui-ring.full{animation:none!important;filter:none!important}article.ex,.exercise-card{content-visibility:auto;contain-intrinsic-size:auto 240px}</style>
-<script src="load-mgmt.js?v=3"></script><script src="js/coach-tweaks-v1.js?v=3"></script><script src="js/coach-extras-v1.js?v=1"></script><script src="js/ready-programs.js?v=10"></script><style>
+<script src="load-mgmt.js?v=3"></script><script src="js/coach-tweaks-v1.js?v=4"></script><script src="js/coach-extras-v1.js?v=1"></script><script src="js/ready-programs.js?v=11"></script><style>
 #cshHeroes{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--txt)}
 #cshHeroes h3{margin:0 0 6px;font-size:16px}
 #cshHeroes div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
@@ -3620,7 +3642,7 @@ html:root body #cshTopActions>#cshToolsBtn{order:99;width:auto!important;min-wid
 <script src="js/csh-growth-v1.js?v=5"></script>
 <script>window.CSH_isFit=e=>String(e.section).includes('Fitness')||[76,220,246,247,267,295,314,315,316,318,319].includes(e.id);
 /* قسم الفيتنس: برنامج جاهز (أوفلاين) */
-(function(){
+window.cshOnExercises(function(){
   const by=new Map(EXERCISES.map(e=>[e.id,e]));
   const el=(t,x,c)=>{const n=document.createElement(t);if(x)n.textContent=x;if(c)n.style.cssText=c;return n};
   const P=[
@@ -3667,7 +3689,7 @@ html:root body #cshTopActions>#cshToolsBtn{order:99;width:auto!important;min-wid
     b.onclick=()=>{window.CSH_FIT=!window.CSH_FIT;paint();renderExercises();renderBuilderChoices()};
     field.parentNode.insertBefore(b,field);if(id==='search')field.parentNode.insertBefore(open,field)});
   paint();
-})();
+});
 </script>
 <style id="csh-choice-fix">
 /* زرار «تفاصيل» ما يغطيش اسم التمرين */
@@ -3756,4 +3778,19 @@ html body #builderChoices .builder-choice>.btn{position:static!important}
 <script src="js/csh-publish-v1.js?v=5"></script>
 <script src="js/csh-followup-board-v1.js?v=9"></script>
 <script src="js/csh-shell-v1.js?v=3"></script><script src="js/csh-sync-v1.js?v=1"></script><script src="js/csh-saved-tabs-v1.js?v=7"></script>
+<script>/* التمارين بتتحمّل عند أول صفحة محتاجاها، والصفحة بتترسم بعدها */
+(function(){var g=window.go;if(typeof g!=='function')return;var busy=false,tries=0;
+window.go=function(page){
+  var need=page&&page!=='home';
+  if(need&&typeof EXERCISES==='undefined'&&tries<2){
+    window.__cshCurPage=page;
+    if(!busy){busy=true;tries++;try{window.cshEnsureExercises().then(function(){busy=false;
+      var run=function(){try{g.call(window,page)}catch(e){}};
+      setTimeout(run,80);setTimeout(run,700);
+      setTimeout(function(){try{if(page==='library'&&typeof renderExercises==='function')renderExercises();if(page==='builder'&&typeof renderBuilderChoices==='function')renderBuilderChoices()}catch(e){}},900)})}catch(e){busy=false}}
+    return;
+  }
+  window.__cshCurPage=page;
+  return g.apply(this,arguments);
+};})();</script>
 </body></html>
