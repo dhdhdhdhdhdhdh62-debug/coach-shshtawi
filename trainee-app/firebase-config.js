@@ -43,7 +43,13 @@ window.CSH_VAPID_KEY = 'BPLB9skhXt8u3EVNPMF64z49I77VdUVfuNDtqQ3u84kzMcx5qKRU4Or-
         var v = (a.value != null ? String(a.value) : String(a.textContent || '')).trim();
         if (v) return true;
       }
-      if (document.querySelector('dialog[open],[role="dialog"]:not([hidden]),.fp.open,#sheet.open,.modal.open')) return true;
+      var ds = document.querySelectorAll('dialog[open],[role="dialog"],.fp.open,#sheet.open,.modal.open');
+      for (var i = 0; i < ds.length; i++) {
+        var d = ds[i];
+        if (d.tagName === 'DIALOG' && !d.open) continue;
+        var r = d.getBoundingClientRect(), cs = getComputedStyle(d);
+        if (r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden') return true;
+      }
     } catch (e) { }
     return (Date.now() - lastInput) < 60000;
   }
