@@ -395,6 +395,12 @@ body.lock .wa-float{display:none}
 .me2{margin:18px 0 0;border-radius:20px;overflow:hidden;border:3px solid #c8952f;background:#f3dfc2;box-shadow:0 12px 26px #0000001a}
 .me2 img{display:block;width:100%;height:auto;max-height:340px;object-fit:cover;object-position:center 22%}
 .me2 figcaption{padding:9px 13px;font:700 12.5px/1.6 Changa,Tahoma,sans-serif;color:#6b4a1c;background:#f8e9d2}
+.megrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0 18px;grid-auto-flow:row dense}
+.megrid figure{margin:0;aspect-ratio:4/5;border-radius:18px;overflow:hidden;border:3px solid #c8952f;background:#f3dfc2;box-shadow:0 10px 22px #0000001a}
+.megrid img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 22%}
+.megrid figure:last-child:nth-child(odd){grid-column:span 2}
+@media(min-width:760px){.megrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}}
+.metxt{margin-top:4px}
 .metxt p{margin:0 0 12px;font:600 15px/1.85 Changa,Tahoma,sans-serif;color:#3b2108}
 .metxt p:first-child{font:800 19px/1.6 Changa,Tahoma,sans-serif;color:#1f1004}
 .me .shot .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:18px;
@@ -534,10 +540,11 @@ body.lock .wa-float{display:none}
 <section class="about">
   <div class="wrap">
     <h2>مين أنا — كابتن ششتاوي</h2>
-    <div class="me">
-      <div class="shot" id="cshMeShot">
-        <img src="img/coach-main.jpg" alt="كابتن ششتاوي" width="900" height="1124" loading="lazy" decoding="async">
-      </div>
+    <div class="megrid">
+      <figure><img src="img/coach-main.jpg" alt="كابتن ششتاوي في الجيم" width="900" height="1124" loading="lazy" decoding="async"></figure>
+      <figure><img src="img/coach-bike.jpg" alt="كابتن ششتاوي على الدراجة" width="900" height="900" loading="lazy" decoding="async"></figure>
+    </div>
+
       <div class="metxt">
         <p>أنا كابتن ششتاوي.</p>
         <p>أكتر حاجة بتضايقني هي اللي بيبدأ بحماس ويختفي بعد أسبوعين. وده مش لأنه مش عايز، ده لأن محدش بيسأل عليه بعد ما ياخد البرنامج ويمشي.</p>
@@ -545,11 +552,6 @@ body.lock .wa-float{display:none}
         <p>مش هسيبك لوحدك في نص الطريق. ولو غبت، أنا اللي هكلّمك.</p>
         <p>جرّب ٧ أيام وشوف بنفسك.</p>
       </div>
-    </div>
-    <figure class="me2">
-      <img src="img/coach-bike.jpg" alt="كابتن ششتاوي" width="900" height="900" loading="lazy" decoding="async">
-      <figcaption>بره الجيم كمان: المشي والدراجة جزء من الشغل.</figcaption>
-    </figure>
   </div>
 </section>
 
