@@ -1,13 +1,24 @@
-/* أدوات ملفات المتدربين: بحث وفلاتر قراءة فقط على بيانات التطبيق الحالية. */
+/* أدوات ملفات المتدربين: بحث وفلاتر قراءة فقط على بيانات التطبيق الحالية.
+   + حالة الاشتراك وآخر نشاط على كل كارت — من نفس المفاتيح الموجودة، بدون أي تخزين جديد. */
 (function () {
   'use strict';
   var KEY = 'csh_clients_v1';
   var $ = function (id) { return document.getElementById(id); };
-  function readClients() {
+  function readArr(key) {
     try {
-      var value = JSON.parse(localStorage.getItem(KEY) || '[]');
+      var value = JSON.parse(localStorage.getItem(key) || '[]');
       return Array.isArray(value) ? value : [];
     } catch (_) { return []; }
+  }
+  function readClients() {
+    var value = readArr(KEY);
+    return value;
+  }
+  function phoneMap() {
+    try {
+      var value = JSON.parse(localStorage.getItem('csh_phones_v1') || '{}');
+      return value && typeof value === 'object' ? value : {};
+    } catch (_) { return {}; }
   }
   function localDate(date) {
     return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
@@ -19,33 +30,122 @@
     var delta = Math.round((b - a) / 86400000);
     return delta >= 0 && delta <= maxDays;
   }
+  /* تطبيع عربي للبحث: من غير تشكيل، واختلاف الألف والياء والتاء المربوطة مايفرقش */
+  function norm(value) {
+    return String(value == null ? '' : value)
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ة/g, 'ه')
+      .toLocaleLowerCase('ar');
+  }
+  function digits(value) {
+    return String(value == null ? '' : value)
+      .replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); })
+      .replace(/\D/g, '');
+  }
+  /* آخر نشاط: أحدث تاريخ في السجلات أو المتابعة اليومية أو الحضور */
+  function lastActivity(clientId) {
+    var best = '';
+    ['csh_logs_v1', 'csh_habits_v1', 'csh_attendance_v1'].forEach(function (key) {
+      readArr(key).forEach(function (row) {
+        if (!row || String(row.clientId) !== String(clientId) || !row.date) return;
+        var day = String(row.date).slice(0, 10);
+        if (day > best) best = day;
+      });
+    });
+    if (!best) return null;
+    var then = Date.parse(best + 'T00:00:00');
+    if (isNaN(then)) return null;
+    var now = new Date();
+    now.setHours(0, 0, 0, 0);
+    return Math.round((now.getTime() - then) / 86400000);
+  }
+  function activityLabel(gap) {
+    if (gap == null) return 'مفيش نشاط مسجل';
+    if (gap <= 0) return 'آخر نشاط: النهاردة';
+    if (gap === 1) return 'آخر نشاط: إمبارح';
+    return 'آخر نشاط: من ' + gap + ' يوم';
+  }
+  /* الحالة من بيانات الملف نفسه: التاريخ بيحكم، والاختيار اليدوي (معلق/منتهي) بيسبق */
+  function stateOf(client, today) {
+    today = today || localDate(new Date());
+    var end = String((client && client.membershipEnd) || '').slice(0, 10);
+    var state = String((client && client.membershipStatus) || 'نشط');
+    var hasDate = /^\d{4}-\d{2}-\d{2}$/.test(end);
+    var suspended = state === 'معلق';
+    var expired = state === 'منتهي' || (hasDate && end < today);
+    var soon = !expired && !suspended && withinDays(end, today, 7);
+    var nodate = !hasDate && !suspended && state !== 'منتهي';
+    return { end: end, state: state, hasDate: hasDate, suspended: suspended, expired: expired, soon: soon, nodate: nodate };
+  }
+  function statusPill(client, today) {
+    var s = stateOf(client, today);
+    if (s.suspended) return { k: 'paused', t: 'معلق' };
+    if (s.expired) return { k: 'end', t: 'منتهي' };
+    if (s.soon) return { k: 'near', t: 'قرب ينتهي' };
+    if (s.nodate) return { k: 'nodate', t: 'بدون تاريخ اشتراك' };
+    return { k: 'active', t: 'نشط' };
+  }
   function filterClients(clients, query, status, today, type) {
-    var q = String(query || '').trim().toLocaleLowerCase('ar');
+    var q = String(query || '').trim();
+    var qText = norm(q);
+    var qDigits = digits(q);
+    var phones = phoneMap();
     today = today || localDate(new Date());
     return (Array.isArray(clients) ? clients : []).filter(function (client) {
-      var end = String(client.membershipEnd || '').slice(0, 10);
-      var state = String(client.membershipStatus || 'نشط');
-      var expired = state === 'منتهي' || (/^\d{4}-\d{2}-\d{2}$/.test(end) && end < today);
-      var suspended = state === 'معلق';
-      var soon = !expired && withinDays(end, today, 7);
+      var s = stateOf(client, today);
       var matchesStatus = status === 'all' || !status ||
-        (status === 'active' && !expired && !suspended) ||
-        (status === 'soon' && soon) ||
-        (status === 'expired' && expired) ||
-        (status === 'suspended' && suspended);
-      var haystack = [client.name, client.notes].join(' ').toLocaleLowerCase('ar');
+        (status === 'active' && !s.expired && !s.suspended && !s.nodate) ||
+        (status === 'soon' && s.soon) ||
+        (status === 'expired' && s.expired) ||
+        (status === 'suspended' && s.suspended) ||
+        (status === 'absent' && (function () { var g = lastActivity(client.id); return g != null && g >= 7; })());
+      var haystack = norm([client.name, client.notes].join(' '));
+      var phone = digits(client.phone || phones[client.id] || '');
+      var matchesQuery = !q || haystack.indexOf(qText) !== -1 || (qDigits.length >= 3 && phone.indexOf(qDigits) !== -1);
       var matchesType = !type || String(client.membershipType || '') === type;
-      return matchesStatus && matchesType && (!q || haystack.indexOf(q) !== -1);
+      return matchesStatus && matchesType && matchesQuery;
     });
+  }
+  function style() {
+    if ($('cshClientWorkbenchCss')) return;
+    var st = document.createElement('style');
+    st.id = 'cshClientWorkbenchCss';
+    st.textContent =
+      '#clientList .csh-ts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 2px}'
+      + '#clientList .csh-pill{font:800 11.5px Cairo,system-ui,sans-serif;border-radius:999px;padding:3px 9px;border:1px solid transparent;white-space:nowrap}'
+      + '#clientList .csh-p-active{background:#e8f4ea;color:#1f6b32;border-color:#a9d3b4}'
+      + '#clientList .csh-p-near{background:#fff3e0;color:#8a4b00;border-color:#e9c08a}'
+      + '#clientList .csh-p-end{background:#fdeceb;color:#9b2c22;border-color:#e6a9a4}'
+      + '#clientList .csh-p-paused{background:#eef0f3;color:#4a5261;border-color:#c8ced8}'
+      + '#clientList .csh-p-nodate{background:#f3f0ea;color:#6b5c46;border-color:#d6cbb8}'
+      + '#clientList .csh-la{font:600 12px Cairo,system-ui,sans-serif;color:#7a6a55}';
+    document.head.appendChild(st);
+  }
+  function decorateCard(card, client, today) {
+    if (!card || !client) return;
+    var row = card.querySelector('.csh-ts');
+    if (!row) {
+      row = document.createElement('div');
+      row.className = 'csh-ts';
+      var actions = card.querySelector('.actions');
+      if (actions && actions.parentNode === card) card.insertBefore(row, actions);
+      else card.appendChild(row);
+    }
+    var pill = statusPill(client, today);
+    row.innerHTML = '<span class="csh-pill csh-p-' + pill.k + '">' + pill.t + '</span>'
+      + '<span class="csh-la">' + activityLabel(lastActivity(client.id)) + '</span>';
   }
   function ensureToolbar() {
     var list = $('clientList');
     var panel = list && list.closest('.panel');
+    style();
     if (!panel || $('clientSearchFilter')) return;
     var tools = document.createElement('div');
     tools.className = 'cw-toolbar';
-    tools.innerHTML = '<div class="field"><label for="clientSearchFilter">بحث بالاسم أو الهدف</label><input id="clientSearchFilter" type="search" placeholder="اكتب اسم المتدرب أو هدفه" autocomplete="off"></div>' +
-      '<div class="field"><label for="clientStatusFilter">حالة الاشتراك</label><select id="clientStatusFilter"><option value="all">كل الحالات</option><option value="active">نشط</option><option value="soon">قرب ينتهي خلال ٧ أيام</option><option value="expired">منتهي</option><option value="suspended">معلق</option></select></div>' +
+    tools.innerHTML = '<div class="field"><label for="clientSearchFilter">بحث بالاسم أو الهدف أو رقم الموبايل</label><input id="clientSearchFilter" type="search" inputmode="search" placeholder="اكتب اسم المتدرب أو هدفه أو رقمه" autocomplete="off"></div>' +
+      '<div class="field"><label for="clientStatusFilter">حالة الاشتراك</label><select id="clientStatusFilter"><option value="all">كل الحالات</option><option value="active">نشط</option><option value="soon">قرب ينتهي خلال ٧ أيام</option><option value="expired">منتهي</option><option value="suspended">معلق</option><option value="absent">بقاله ٧ أيام أو أكتر</option></select></div>' +
       '<div class="field"><label for="clientTypeFilter">نوع الاشتراك</label><select id="clientTypeFilter"><option value="">كل الأنواع</option></select></div>' +
       '<button class="btn cw-clear" id="clientFilterClear" type="button">مسح الفلاتر</button>' +
       '<div class="cw-count" id="clientFilterCount" aria-live="polite"></div>';
@@ -65,6 +165,9 @@
     if (!list) return;
     ensureToolbar();
     var clients = readClients();
+    var today = localDate(new Date());
+    var byId = {};
+    clients.forEach(function (client) { byId[String(client.id)] = client; });
     var typeSelect = $('clientTypeFilter');
     if (typeSelect) {
       var selectedType = typeSelect.value;
@@ -72,14 +175,16 @@
       typeSelect.innerHTML = '<option value="">كل الأنواع</option>' + types.map(function (type) { var option = document.createElement('option'); option.value = type; option.textContent = type; return option.outerHTML; }).join('');
       if (types.indexOf(selectedType) !== -1) typeSelect.value = selectedType;
     }
-    var matches = filterClients(clients, $('clientSearchFilter') && $('clientSearchFilter').value, $('clientStatusFilter') && $('clientStatusFilter').value, localDate(new Date()), typeSelect && typeSelect.value);
+    var matches = filterClients(clients, $('clientSearchFilter') && $('clientSearchFilter').value, $('clientStatusFilter') && $('clientStatusFilter').value, today, typeSelect && typeSelect.value);
     var allowed = new Set(matches.map(function (client) { return String(client.id); }));
     var cards = Array.prototype.slice.call(list.querySelectorAll('.client-card'));
     var visible = 0;
     cards.forEach(function (card) {
-      var show = allowed.has(String(card.getAttribute('data-client-id') || ''));
+      var id = String(card.getAttribute('data-client-id') || '');
+      var show = allowed.has(id);
       card.hidden = !show;
       if (show) visible++;
+      decorateCard(card, byId[id], today);
     });
     var count = $('clientFilterCount');
     if (count) count.textContent = 'المعروض ' + visible.toLocaleString('ar-EG') + ' من ' + clients.length.toLocaleString('ar-EG');
@@ -94,7 +199,7 @@
       return result;
     };
   }
-  window.CSHClientWorkbench = { filterClients: filterClients };
+  window.CSHClientWorkbench = { filterClients: filterClients, lastActivity: lastActivity, statusPill: statusPill };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply);
   else apply();
 })();
