@@ -20,14 +20,17 @@ async function reg(){
      السبب: register() بعنوان تاني لنفس النطاق بيلغي التسجيل اللي شغال، والمتصفح بيرجّع
      AbortError «Operation has been aborted» والمستخدم يشوف إن مفيش حاجة حصلت. */
   var existing = await navigator.serviceWorker.getRegistration('./');
-  /* تسجيل عالق: موجود بس مفيش عامل نشط جواه — بيتقفل الطريق على أي تسجيل جديد.
-     بنمسحه ونسجّل مرة واحدة من الأول. */
-  if(existing && !existing.active){
-    try{ await existing.unregister(); }catch(e){}
-    existing = null;
-  }
+  /* التسجيل الطبيعي وقت التثبيت بيبقى active = null و installing = العامل الجديد.
+     ده مش عطل — ده التثبيت نفسه. عمرنا ما بنمسح تسجيل بيثبت.
+     بنمسح بس التسجيل الميت: مفيش active ومفيش installing ومفيش waiting. */
   if(existing){
-    return existing;
+    var dead = !existing.active && !existing.installing && !existing.waiting;
+    if(dead){ try{ await existing.unregister(); }catch(e){} }
+    else{
+      try{ await Promise.race([navigator.serviceWorker.ready, new Promise(function(z){setTimeout(z,20000)})]); }catch(e){}
+      var again = await navigator.serviceWorker.getRegistration('./');
+      if(again && (again.active || again.installing || again.waiting)) return again;
+    }
   }
   try{
     return await navigator.serviceWorker.register('./sw.js', {scope:'./'});
@@ -130,15 +133,20 @@ try{ if(supported() && Notification.permission==='granted'){ setTimeout(function
    التسجيل اللي اتعمل النهارده (v285) بيقفل التثبيت في ١٥ ثانية كحد أقصى، فمحاولة واحدة كفاية. */
 function healRegistration(){
   if(!('serviceWorker' in navigator))return;
-  var started=Date.now(),ticks=0;
+  var started=Date.now(),ticks=0,stuckSince=0,stuckWorker=null;
   var timer=setInterval(async function(){
     ticks++;
     try{
       var r=await navigator.serviceWorker.getRegistration('./');
       if(r && r.active){ clearInterval(timer); return; }
+      /* ميت فعلاً: مفيش active ولا installing ولا waiting */
       var dead = r && !r.active && !r.installing && !r.waiting;
-      var slow = (Date.now()-started) > 25000;
-      if(dead || (slow && r && !r.active)){
+      /* ولا عامل بيثبت/مستني بقاله أكتر من ٢٥ ثانية — بنتابع نفس العامل مش مجرد «مفيش active» */
+      var w = r && (r.installing || r.waiting);
+      if(w && !stuckSince){ stuckSince = Date.now(); stuckWorker = w; }
+      if(w && stuckWorker === w && (Date.now() - stuckSince) > 25000){ dead = true; }
+      if(!w){ stuckSince = 0; stuckWorker = null; }
+      if(dead){
         clearInterval(timer);
         try{ await r.unregister(); }catch(e){}
         try{ await navigator.serviceWorker.register('./sw.js',{scope:'./'}); }catch(e){}
