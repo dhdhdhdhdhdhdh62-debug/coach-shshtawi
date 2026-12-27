@@ -1,0 +1,52 @@
+name: land trainee reminder plan sync
+on:
+  push:
+    paths:
+      - '.github/workflows/land-reminder-plan.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  land:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: write + patch
+        run: |
+          python3 - <<'PY'
+          import base64,hashlib,pathlib,sys
+          root=pathlib.Path('.')
+          NEW=root/'trainee-app/csh-reminder-plan-v1.js'
+          b64='''Lyog2KrYsNmD2YrYsdin2Kog2KfZhNmF2KrYr9ix2Kg6INiq2LPYrNmK2YQg2KfZhNis2YfYp9iyINi52YbYryDYp9mE2YjZiNix2YPYsSArINil2LHYs9in2YQg2K7Yt9ipINin2YTYp9i02KrYsdin2YMg2YjYo9mK2KfZhSDYp9mE2KrZhdix2YrZhi4KICAg2KjZiti02KrYutmEINmE2YjYrdiv2Yc6INio2YrZgtix2Kcg2YXYs9iq2YbYryDYp9mE2YXYqtiv2LHYqCDZhdmGIEZpcmVzdG9yZSDZiNmK2KjYudiqIC9wbGFuINmD2YQg2YXYsdipINin2YTZhdiz2KrZhtivINmK2KrYutmK2LEuICovCihmdW5jdGlvbigpewogICd1c2Ugc3RyaWN0JzsKICB2YXIgVz0naHR0cHM6Ly9jc2gtcHVzaC5jc2hjb2FjaC53b3JrZXJzLmRldic7CiAgdmFyIFZBUElEPSdCQWNuZXR6RGN3ajladDFiTWlGS1ViNWxRVTBBU2pnZGdsaHBCelhZMGpEaGNsWHFOYXB6RlNwT0YxUE9QRXJCTEsxakdoeTFZT212ZW0tU01DUl9QMW8nOwogIHZhciBUT0tFTj0nRGJ6N0VTdmZOSVlqeTNRSFZaTUJwZ3lDMGkxZ1Y4aUMnOwogIHZhciBCPSdodHRwczovL3d3dy5nc3RhdGljLmNvbS9maXJlYmFzZWpzLzEwLjEyLjIvJzsKICBmdW5jdGlvbiB0aWRPZigpewogICAgdHJ5ewogICAgICB2YXIgaD1kZWNvZGVVUklDb21wb25lbnQoU3RyaW5nKGxvY2F0aW9uLmhhc2h8fCcnKS5yZXBsYWNlKC9eIy8sJycpLnNwbGl0KCc/JylbMF0pOwogICAgICBpZihoKSByZXR1cm4gaDsKICAgIH1jYXRjaChlKXt9CiAgICB0cnl7IHJldHVybiBsb2NhbFN0b3JhZ2UuZ2V0SXRlbSgnY3NoX3RyYWluZWVfYXBwX3RpZCcpfHwnJyB9Y2F0Y2goZSl7IHJldHVybiAnJyB9CiAgfQogIHZhciBUSUQ9dGlkT2YoKTsKICBpZighVElEKSByZXR1cm47CgogIGZ1bmN0aW9uIGI2NChzKXsKICAgIHZhciBwPSc9Jy5yZXBlYXQoKDQtcy5sZW5ndGglNCklNCk7CiAgICB2YXIgYj1hdG9iKChzK3ApLnJlcGxhY2UoLy0vZywnKycpLnJlcGxhY2UoL18vZywnLycpKTsKICAgIHZhciBhPW5ldyBVaW50OEFycmF5KGIubGVuZ3RoKTsKICAgIGZvcih2YXIgaT0wO2k8Yi5sZW5ndGg7aSsrKSBhW2ldPWIuY2hhckNvZGVBdChpKTsKICAgIHJldHVybiBhOwogIH0KCiAgdmFyIHN1YkRvbmU9ZmFsc2U7CiAgYXN5bmMgZnVuY3Rpb24gc3Vic2NyaWJlKCl7CiAgICBpZihzdWJEb25lKSByZXR1cm4gdHJ1ZTsKICAgIHRyeXsKICAgICAgaWYoISgnc2VydmljZVdvcmtlcicgaW4gbmF2aWdhdG9yKXx8ISgnUHVzaE1hbmFnZXInIGluIHdpbmRvdykpIHJldHVybiBmYWxzZTsKICAgICAgaWYodHlwZW9mIE5vdGlmaWNhdGlvbj09PSd1bmRlZmluZWQnfHxOb3RpZmljYXRpb24ucGVybWlzc2lvbiE9PSdncmFudGVkJykgcmV0dXJuIGZhbHNlOwogICAgICB2YXIgcmVnPWF3YWl0IG5hdmlnYXRvci5zZXJ2aWNlV29ya2VyLnJlYWR5OwogICAgICB2YXIgcz1hd2FpdCByZWcucHVzaE1hbmFnZXIuZ2V0U3Vic2NyaXB0aW9uKCk7CiAgICAgIGlmKCFzKSBzPWF3YWl0IHJlZy5wdXNoTWFuYWdlci5zdWJzY3JpYmUoe3VzZXJWaXNpYmxlT25seTp0cnVlLGFwcGxpY2F0aW9uU2VydmVyS2V5OmI2NChWQVBJRCl9KTsKICAgICAgdmFyIHI9YXdhaXQgZmV0Y2goVysnL3N1YnNjcmliZScse21ldGhvZDonUE9TVCcsaGVhZGVyczp7J2NvbnRlbnQtdHlwZSc6J2FwcGxpY2F0aW9uL2pzb24nfSwKICAgICAgICBib2R5OkpTT04uc3RyaW5naWZ5KHtzdWI6cy50b0pTT04oKSx1YTpuYXZpZ2F0b3IudXNlckFnZW50LHJvbGU6J3RyYWluZWUnLHRpZDpUSUR9KX0pOwogICAgICBpZighci5vaykgcmV0dXJuIGZhbHNlOwogICAgICBzdWJEb25lPXRydWU7CiAgICAgIHJldHVybiB0cnVlOwogICAgfWNhdGNoKGUpeyByZXR1cm4gZmFsc2UgfQogIH0KCiAgdmFyIEZTPW51bGw7CiAgYXN5bmMgZnVuY3Rpb24gc3RvcmUoKXsKICAgIGlmKEZTKSByZXR1cm4gRlM7CiAgICB2YXIgY2ZnPXdpbmRvdy5GSVJFQkFTRV9DT05GSUd8fHdpbmRvdy5maXJlYmFzZUNvbmZpZzsKICAgIGlmKCFjZmd8fCFjZmcuYXBpS2V5KSB0aHJvdyBuZXcgRXJyb3IoJ25vLWZpcmViYXNlLWNvbmZpZycpOwogICAgdmFyIEE9YXdhaXQgaW1wb3J0KEIrJ2ZpcmViYXNlLWFwcC5qcycpLCBBdT1hd2FpdCBpbXBvcnQoQisnZmlyZWJhc2UtYXV0aC5qcycpLCBGPWF3YWl0IGltcG9ydChCKydmaXJlYmFzZS1maXJlc3RvcmUuanMnKTsKICAgIHZhciBhcHA9bnVsbDsKICAgIHRyeXsgYXBwPUEuZ2V0QXBwcygpLmZpbHRlcihmdW5jdGlvbih4KXtyZXR1cm4geC5uYW1lPT09J2NzaFJlbWluZGVyJ30pWzBdfHxudWxsIH1jYXRjaChlKXt9CiAgICBpZighYXBwKSBhcHA9QS5pbml0aWFsaXplQXBwKGNmZywnY3NoUmVtaW5kZXInKTsKICAgIHZhciBkYj1GLmdldEZpcmVzdG9yZShhcHApOwogICAgdHJ5eyBhd2FpdCBBdS5zaWduSW5Bbm9ueW1vdXNseShBdS5nZXRBdXRoKGFwcCkpIH1jYXRjaChlKXt9CiAgICBGUz17RjpGLGRiOmRifTsgcmV0dXJuIEZTOwogIH0KCiAgZnVuY3Rpb24gcHJpY2VPZihzdWIpewogICAgdHJ5ewogICAgICB2YXIgcGs9KHN1YiYmQXJyYXkuaXNBcnJheShzdWIucGspKT9zdWIucGs6W107CiAgICAgIHZhciBjdXI9cGsuZmlsdGVyKGZ1bmN0aW9uKHApe3JldHVybiBwJiZwLm4mJlN0cmluZyhwLm4pPT09U3RyaW5nKHN1Yi50eXBlKX0pWzBdOwogICAgICB2YXIgcD1jdXJ8fHBrLmZpbHRlcihmdW5jdGlvbih4KXtyZXR1cm4geCYmTnVtYmVyKHgucCk+MH0pWzBdOwogICAgICByZXR1cm4gcCYmcC5wIT1udWxsP1N0cmluZyhwLnApOicnOwogICAgfWNhdGNoKGUpeyByZXR1cm4gJycgfQogIH0KCiAgYXN5bmMgZnVuY3Rpb24gd2Vla09mKEYsZGIpewogICAgdmFyIHBsYW5uZWQ9MCwgZG9uZT0wOwogICAgdHJ5ewogICAgICB2YXIgcz1hd2FpdCBGLmdldERvYyhGLmRvYyhkYiwndHJhaW5lZXMnLFRJRCkpOwogICAgICBpZihzLmV4aXN0cygpKXsKICAgICAgICB2YXIgZD1zLmRhdGEoKXx8e307CiAgICAgICAgdmFyIGRheXM9KGQucHJvZ3JhbSYmQXJyYXkuaXNBcnJheShkLnByb2dyYW0uZGF5cykpP2QucHJvZ3JhbS5kYXlzOltdOwogICAgICAgIHBsYW5uZWQ9ZGF5cy5sZW5ndGg7CiAgICAgIH0KICAgIH1jYXRjaChlKXt9CiAgICB0cnl7CiAgICAgIHZhciBxPUYucXVlcnkoRi5jb2xsZWN0aW9uKGRiLCd0cmFpbmVlcycsVElELCdsb2dzJyksRi5vcmRlckJ5KCdjcmVhdGVkQXQnLCdkZXNjJyksRi5saW1pdCg0MCkpOwogICAgICB2YXIgc249YXdhaXQgRi5nZXREb2NzKHEpOwogICAgICB2YXIgY3V0PURhdGUubm93KCktNyo4NjRlNTsKICAgICAgc24uZm9yRWFjaChmdW5jdGlvbih4KXsKICAgICAgICB2YXIgdj0oeC5kYXRhKCl8fHt9KS5jcmVhdGVkQXQ7CiAgICAgICAgdmFyIG1zPXYmJnYudG9NaWxsaXM/di50b01pbGxpcygpOih0eXBlb2Ygdj09PSdudW1iZXInP3Y6MCk7CiAgICAgICAgaWYobXMmJm1zPj1jdXQpIGRvbmUrKzsKICAgICAgfSk7CiAgICB9Y2F0Y2goZSl7fQogICAgcmV0dXJuIHtkb25lOmRvbmUscGxhbm5lZDpwbGFubmVkLGR3Om51bGx9OwogIH0KCiAgdmFyIGxhc3RTZW50PScnOwogIGFzeW5jIGZ1bmN0aW9uIHNlbmRQbGFuKCl7CiAgICB0cnl7CiAgICAgIHZhciBTPWF3YWl0IHN0b3JlKCksIEY9Uy5GLCBkYj1TLmRiOwogICAgICB2YXIgc25hcD1hd2FpdCBGLmdldERvYyhGLmRvYyhkYiwndHJhaW5lZXMnLFRJRCkpOwogICAgICBpZighc25hcC5leGlzdHMoKSkgcmV0dXJuIGZhbHNlOwogICAgICB2YXIgZD1zbmFwLmRhdGEoKXx8e307CiAgICAgIHZhciBzdWI9ZC5zdWJ8fHt9OwogICAgICB2YXIgcGF5PXN1Yi5wYXl8fHt9OwogICAgICB2YXIgd2Vlaz1hd2FpdCB3ZWVrT2YoRixkYik7CiAgICAgIHZhciBwbGFuPXsKICAgICAgICBuYW1lOlN0cmluZyhkLm5hbWV8fCcnKS5zbGljZSgwLDQwKSwKICAgICAgICBlbmQ6U3RyaW5nKHN1Yi5lbmR8fCcnKSwKICAgICAgICBkYXlzOkFycmF5LmlzQXJyYXkoZC5yZW1pbmRlckRheXMpP2QucmVtaW5kZXJEYXlzLmZpbHRlcihmdW5jdGlvbih4KXtyZXR1cm4gTnVtYmVyKHgpPj0wJiZOdW1iZXIoeCk8PTZ9KS5zbGljZSgwLDcpOltdLAogICAgICAgIGhvdXI6TnVtYmVyKGQucmVtaW5kZXJIb3VyKXx8MTYsCiAgICAgICAgcHJpY2U6cHJpY2VPZihzdWIpLAogICAgICAgIHBheTp7aXA6U3RyaW5nKHBheS5pcHx8JycpLHZjOlN0cmluZyhwYXkudmN8fCcnKSxjYXNoOiEhcGF5LmNhc2h9LAogICAgICAgIGxldmVsOicnLAogICAgICAgIHdlZWs6d2VlawogICAgICB9OwogICAgICB2YXIgc2lnPUpTT04uc3RyaW5naWZ5KHBsYW4pOwogICAgICBpZihzaWc9PT1sYXN0U2VudCkgcmV0dXJuIHRydWU7CiAgICAgIHZhciByPWF3YWl0IGZldGNoKFcrJy9wbGFuJyx7bWV0aG9kOidQT1NUJyxoZWFkZXJzOnsnY29udGVudC10eXBlJzonYXBwbGljYXRpb24vanNvbid9LAogICAgICAgIGJvZHk6SlNPTi5zdHJpbmdpZnkoe3Rva2VuOlRPS0VOLHRpZDpUSUQscGxhbjpwbGFufSl9KTsKICAgICAgaWYoIXIub2spIHJldHVybiBmYWxzZTsKICAgICAgbGFzdFNlbnQ9c2lnOwogICAgICByZXR1cm4gdHJ1ZTsKICAgIH1jYXRjaChlKXsgcmV0dXJuIGZhbHNlIH0KICB9CgogIGFzeW5jIGZ1bmN0aW9uIGJvb3QoKXsKICAgIGF3YWl0IHN1YnNjcmliZSgpOwogICAgYXdhaXQgc2VuZFBsYW4oKTsKICAgIHRyeXsKICAgICAgdmFyIFM9YXdhaXQgc3RvcmUoKSwgRj1TLkYsIGRiPVMuZGI7CiAgICAgIEYub25TbmFwc2hvdChGLmRvYyhkYiwndHJhaW5lZXMnLFRJRCksZnVuY3Rpb24oKXsgc2VuZFBsYW4oKSB9LGZ1bmN0aW9uKCl7fSk7CiAgICB9Y2F0Y2goZSl7fQogICAgd2luZG93LmFkZEV2ZW50TGlzdGVuZXIoJ2NzaDpwdXNoLXJlYWR5JyxmdW5jdGlvbigpeyBzdWJzY3JpYmUoKS50aGVuKHNlbmRQbGFuKSB9KTsKICAgIGRvY3VtZW50LmFkZEV2ZW50TGlzdGVuZXIoJ3Zpc2liaWxpdHljaGFuZ2UnLGZ1bmN0aW9uKCl7IGlmKGRvY3VtZW50LnZpc2liaWxpdHlTdGF0ZT09PSd2aXNpYmxlJykgc2VuZFBsYW4oKSB9KTsKICB9CgogIHdpbmRvdy5DU0hSZW1pbmRlclBsYW49e3NlbmQ6c2VuZFBsYW4sc3Vic2NyaWJlOnN1YnNjcmliZSx0aWQ6VElEfTsKICBpZihkb2N1bWVudC5yZWFkeVN0YXRlPT09J2xvYWRpbmcnKSBkb2N1bWVudC5hZGRFdmVudExpc3RlbmVyKCdET01Db250ZW50TG9hZGVkJyxib290KTsKICBlbHNlIGJvb3QoKTsKfSkoKTsK'''
+          data=base64.b64decode(b64)
+          src=data.decode('utf-8')
+          if 'CSHReminderPlan' not in src: sys.exit('bad payload')
+          NEW.write_bytes(data)
+          print('wrote', NEW, len(data), 'bytes')
+          f=root/'trainee-app/features.js'
+          raw=f.read_bytes(); h=hashlib.sha256(raw).hexdigest()
+          print('features.js sha', h, len(raw))
+          if h!='22896a0980aa30e461c2496ba46718778a7ea8bcc012ffa6ab774f6ca5d4d72f': sys.exit('features.js sha mismatch')
+          txt=raw.decode('utf-8')
+          if 'csh-reminder-plan-v1.js' not in txt:
+              txt=txt.rstrip()+"\n\ntry{import('./csh-reminder-plan-v1.js')}catch(e){}\n"
+              f.write_text(txt,encoding='utf-8')
+              print('features.js patched')
+          s=root/'trainee-app/sw.js'
+          raw=s.read_bytes(); h2=hashlib.sha256(raw).hexdigest()
+          print('sw.js sha', h2, len(raw))
+          if h2!='9d9473dc6211d5ffbc5245377ada7c95edc2ad9ef21e941228cf7b85a574b6fb': sys.exit('sw.js sha mismatch')
+          st=raw.decode('utf-8')
+          if 'csh-trainee-v206-explanations' in st:
+              st=st.replace('csh-trainee-v206-explanations','csh-trainee-v207-reminders')
+              s.write_text(st,encoding='utf-8')
+              print('sw bumped to v207-reminders')
+          PY
+      - name: commit
+        run: |
+          git config user.name "csh-bot"
+          git config user.email "csh-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "trainee: reminder plan sync (worker /plan + role=trainee subscribe), sw v207"
+          git push
