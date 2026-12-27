@@ -1,0 +1,80 @@
+
+ 
+ 
+ 
+ 
+ 
+ جرّب تطبيق الكابتن ششتاوي مجانًا 
+ 
+ 
+ 
+ 
+ 
+ 
+:root{color-scheme:light;--bg:#e4cdb1;--surf:#f7e7d0;--ink:#3b2108;--mute:#5f4226;--gold:#7d420e;--line:#d4b48a;--gl:#ffa552}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.85 "IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom,0px)}
+h1{font-family:Changa,"IBM Plex Sans Arabic",Tahoma,sans-serif;line-height:1.35;margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gl);outline-offset:3px}
+.wrap{max-width:680px;margin:0 auto;padding:0 18px}
+header.hero{background:var(--surf);padding:26px 0 30px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.brand img{width:44px;height:auto;display:block}
+.brand b{font:800 18px Changa,sans-serif;color:var(--gold)}
+h1{font-size:clamp(30px,8.6vw,44px);font-weight:800;margin-bottom:10px}
+.sub{font-size:18px;color:var(--mute);margin:0}
+.badge{display:inline-block;background:var(--gl);color:#1a1405;font:800 14px Changa,sans-serif;padding:5px 12px;border-radius:99px;margin-bottom:14px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:20px 16px;margin:20px 0}
+.card ul{margin:0;padding-inline-start:22px}
+.card li{margin:6px 0;font-size:17px}
+.card li b{color:var(--gold)}
+.btn{display:block;width:100%;border:0;cursor:pointer;background:var(--gl);color:#1a1405;font:800 19px/1 Changa,sans-serif;padding:18px 20px;border-radius:13px;text-decoration:none;text-align:center}
+.btn:active{transform:scale(.99)}
+.wa{display:block;text-align:center;text-decoration:none;font-weight:700;background:#25d366;color:#0b2b14;border-radius:13px;padding:15px 18px;margin-top:12px}
+.micro{font-size:14px;color:var(--mute);margin:12px 0 0;line-height:1.7;text-align:center}
+.foot{padding:26px 0 40px;color:var(--mute);font-size:14px;text-align:center}
+@media (max-width:400px){body{font-size:16.5px}.card{padding:16px 13px;border-radius:16px}h1{font-size:29px}}
+ 
+ 
+ 
+ 
+ 
+ الكابتن ششتاوي 
+ مجانًا — من غير اشتراك 
+ برنامجك جاهز في دقيقتين 
+ اختار هتتمرن كام يوم في الأسبوع ومستواك، والتطبيق يبني لك برنامج كامل بالتمارين والفيديوهات. 
+ 
+ 
+
+ 
+ 
+ 
+ برنامج على أيامك: ٣ أو ٤ أو ٥ أو ٦ أيام في الأسبوع، تمارين من مكتبة الكابتن. 
+ كل تمرين بفيديو — تشوف الحركة قبل ما تنفذها. 
+ تبدّل أي تمرين بواحد تاني من نفس العضلة، في ثانية. 
+ سجّل أوزانك وتشوف تقدمك، والتطبيق شغال أوفلاين. 
+ 
+ 
+
+ ابدأ التجربة المجانية 
+ من غير فيزا. رقم واتسابك بيوصل للكابتن عشان يتابعك — ومش بيتبعت لحد تاني. 
+
+ مش عايز تسجل؟ كلّمني على واتساب 
+ 
+
+ الكابتن ششتاوي — تمرين وتغذية ومتابعة 
+ 
+ 
+
+
+<section class="card" id="readyShow" style="display:none">
+<h2 style="font-size:24px;margin:0 0 6px">برامج جاهزة من الكابتن</h2>
+<p class="sub" style="margin:0 0 10px">برامج كاملة من مكتبة الكابتن — افتح أي برنامج وشوف أيامه وتمارينه.</p>
+<div id="showList"></div>
+</section>
+<script src="../coach-app/js/showcase-v1.js?v=1"></script>
+<script>
+(function(){try{CSH_SHOW.list().then(function(it){var h=document.getElementById('showList');if(!h)return;CSH_SHOW.render(h,it);document.getElementById('readyShow').style.display='';});}catch(e){}})();
+</script>
