@@ -1,8 +1,34 @@
-/* شريط سفلي بأربعة: الرئيسية / طلبات / المتدربين / البرامج — والباقي جوه «أدوات» (تلاتة في الصف).
+function foldHeaderActions(){
+  var row=document.getElementById('cshTopActions');
+  var box=document.querySelector('#cshMiniPanel .acts');
+  if(!box)return;
+  var holder=document.getElementById('cshActHolder');
+  if(!holder){holder=document.createElement('div');holder.id='cshActHolder';holder.hidden=true;document.body.appendChild(holder)}
+  var extras=[['chBell','🔔','التنبيهات'],['cshFeaturesBtn','💬','التواصل'],['lng','🌐','اللغة'],['thm','🌙','الوضع']];
+  function addRow(id,ico,label){
+    if(box.querySelector('[data-act="'+id+'"]'))return;
+    var b=document.createElement('button');b.type='button';b.dataset.act=id;
+    b.innerHTML='<i>'+ico+'</i><span>'+label+'</span>';
+    box.appendChild(b);
+  }
+  extras.forEach(function(it){if(document.getElementById(it[0]))addRow(it[0],it[1],it[2])});
+  /* الأزرار نفسها بتتنقل جوه حاوية مخفية — مش بتختفي بقاعدة CSS، فمفيش أثر على تخطيط الهيدر */
+  if(row){
+    [].forEach.call([].slice.call(row.children),function(el){
+      if(!el||el.id==='cshMini')return;
+      var id=el.id;if(!id){id='cshAct'+Math.random().toString(36).slice(2,8);try{el.id=id}catch(e){return}}
+      var label=(el.getAttribute('aria-label')||el.getAttribute('title')||el.textContent||'').replace(/\s+/g,' ').trim().slice(0,24)||'زر';
+      var ico=(el.textContent||'').replace(/[\u0600-\u06FF\s]/g,'').slice(0,2)||'\u2022';
+      addRow(id,ico,label);
+      try{holder.appendChild(el)}catch(e){}
+    });
+  }
+  extras.forEach(function(it){var el=document.getElementById(it[0]);if(el&&el.parentNode!==holder){try{holder.appendChild(el)}catch(e){}}});
+}/* شريط سفلي بأربعة: الرئيسية / طلبات / المتدربين / البرامج — والباقي جوه «أدوات» (تلاتة في الصف).
    مفيش نقل عناصر: كل مربع بيضغط الزرار الأصلي، والأصلي مخفي في مكانه. */
 (function(){
 'use strict';
-window.CSH_NAV_VER='csh-nav-19';
+window.CSH_NAV_VER='csh-nav-20';
 var $=function(i){return document.getElementById(i)};
 var BAR='cshBar', SHEET='cshToolsSheet';
 function css(){
@@ -39,8 +65,6 @@ function css(){
   +'#cshMiniPanel .acts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:60px;'
   +'padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--txt);'
   +'font:800 10.5px/1.3 Cairo,system-ui,sans-serif;cursor:pointer;text-align:center}'
-  +'#cshTopActions>:not(#cshMini){display:none!important}'
-  +'html:root:root body #chBell,html:root:root body #lng,html:root:root body #thm,html:root:root body #cshFeaturesBtn{display:none!important}'
   +'@media(max-width:760px){html:root body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 132px)!important}}'
   +'html:root:root body #cshMiniBtn{width:auto!important;min-width:0!important;max-width:none!important}'
   +'html:root:root body #cshMiniBtn span{display:inline!important;font:800 13px/1 Cairo,system-ui,sans-serif!important;color:var(--txt)!important;white-space:nowrap!important}'
@@ -127,7 +151,7 @@ function build(){
       return '<button type="button" data-p="'+it[0]+'"><i>'+it[1]+'</i><span>'+it[2]+'</span></button>';
     }).join('')+'<button type="button" id="cshSideTools"><i>\u2630</i><span>أدوات</span></button>';
     side.addEventListener('click',function(e){var b=e.target.closest('button[data-p]');if(b){press(b.dataset.p);paint();return}
-      if(e.target.closest('#cshSideTools'))togglePanel()});
+      if(e.target.closest('#cshSideTools')){e.preventDefault();e.stopPropagation();togglePanel()}});
     document.body.appendChild(side);
   }
   /* زر «أدوات» — نفس مكوّن تطبيق المتدرب: في الهيدر على الفون، وجوه «القائمة» على اللاب */
