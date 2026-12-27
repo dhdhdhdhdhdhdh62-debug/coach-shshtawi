@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-v199-authsweep';
+const CACHE_NAME = 'csh-trainee-v200-networkfirst';
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
 const FONT_CACHE = 'csh-trainee-fonts-v1';
@@ -352,14 +352,20 @@ function checkUpdates() {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys
-      .filter(key => key.startsWith('csh-trainee-') && key !== CACHE_NAME && key !== FONT_CACHE && key !== META_CACHE)
-      .map(key => caches.delete(key)));
+    const old = keys.filter(key => key.startsWith('csh-trainee-') && key !== CACHE_NAME && key !== FONT_CACHE && key !== META_CACHE);
+    await Promise.all(old.map(key => caches.delete(key)));
     // صور اتبدلت: امسح النسخ القديمة المحفوظة للأوفلاين
     const saved = await caches.open('csh-exercise-videos-v1');
     const changed = /\/assets\/(still\/)?(5|16|110|192|405|42|44|47|48|51|52|54|58|60|61|64|65|68|70|71|76|77|78|83|85|86|87|89|96|97|98|99|101|102|104|105|109|111|113|116|117|119|124|127|128|132|135|137|139|144|145|155|159|161|168|169|170|401|402|411|412|413|414|418|419|438|439|440|441|442|443|444|172|282|180|173|409|408|403|3|181|410|303|41|39|8|125|84|56|258|196|4|445|222|223|225|227|228|229|231|233|235|236|237|238|239|246|247|248|250|252|253|254|258|259|261|262|264|266|267|268|288|292|293|296|309|310|314|315|316|318|319|403|404|405|406|408|409|410|437|445|446|447|448|449)b?\.(jpg|webp)$/;
     for (const r of await saved.keys()) if (changed.test(r.url)) await saved.delete(r);
     await self.clients.claim();
+    /* نسخة جديدة اتركبت: أي صفحة مفتوحة تتحمّل مرة واحدة على البناء الجديد */
+    if (old.length) {
+      try {
+        const cs = await self.clients.matchAll({ type: 'window' });
+        cs.forEach(c => { try { c.navigate(c.url).catch(() => {}) } catch (_) {} });
+      } catch (_) {}
+    }
   })());
 });
 
@@ -482,6 +488,26 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+
+  /* صفحات HTML: الشبكة أولًا. الكاش للطوارئ وقت الأوفلاين بس */
+  const isHtml = request.mode === 'navigate'
+    || (request.headers.get('accept') || '').indexOf('text/html') > -1
+    || /\.html$/i.test(url.pathname)
+    || url.pathname.endsWith('/');
+  if (url.origin === self.location.origin && isHtml) {
+    event.respondWith((async () => {
+      try {
+        const fresh = await fetch(request, { cache: 'no-store' });
+        try { const cache = await caches.open(CACHE_NAME); await cache.put(request, fresh.clone()) } catch (_) {}
+        return fresh;
+      } catch (_) {
+        const cache = await caches.open(CACHE_NAME);
+        const cached = await cache.match(request);
+        return cached || Response.error();
+      }
+    })());
+    return;
+  }
 
   // مكتبات Firebase ثابتة الإصدار: الكاش أولًا ثم الشبكة.
   if (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/')) {
