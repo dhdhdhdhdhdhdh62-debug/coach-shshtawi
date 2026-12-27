@@ -16,10 +16,20 @@ function b64ToU8(b){
 }
 async function reg(){
   /* سيرفيس وركر واحد بس للنطاق: sw.js هو اللي فيه مستمع push وبيجيب نص الطلب من الوركر.
-     نفس عنوان التسجيل اللي في index.html بالحرف — عنوانين مختلفين لنفس النطاق بيعملوا install جديد كل تحميل. */
-  var sw = await navigator.serviceWorker.register('./sw.js', {scope:'./'});
-  await navigator.serviceWorker.ready;
-  return sw;
+     لو فيه تسجيل موجود أصلاً بنستخدمه زي ما هو — من غير register() تاني.
+     السبب: register() بعنوان تاني لنفس النطاق بيلغي التسجيل اللي شغال، والمتصفح بيرجّع
+     AbortError «Operation has been aborted» والمستخدم يشوف إن مفيش حاجة حصلت. */
+  var existing = await navigator.serviceWorker.getRegistration('./');
+  if(existing && (existing.active || existing.installing || existing.waiting)){
+    return existing;
+  }
+  try{
+    return await navigator.serviceWorker.register('./sw.js', {scope:'./'});
+  }catch(e){
+    var again = await navigator.serviceWorker.getRegistration('./');
+    if(again) return again;
+    throw e;
+  }
 }
 /* بيرجع تسجيل فيه وركر نشط. لو التسجيل لسه بيتثبت، بيستنى لحد ما يخلص. */
 async function readyReg(){
