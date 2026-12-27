@@ -3630,7 +3630,7 @@ html:root body #cshTopActions>#cshToolsBtn{order:99;width:auto!important;min-wid
  [500,1500,4000].forEach(function(t){setTimeout(add,t)});
 })();
 </script>
-<script src="js/csh-needs-me.js?v=5"></script>
+<script src="js/csh-needs-me.js?v=6"></script>
 <script src="js/csh-absent-v1.js?v=1"></script><script src="js/csh-client-export.js?v=1"></script><script src="js/csh-week-board.js?v=1"></script>
 <script src="js/csh-packages-board.js?v=2"></script>
 <link rel="stylesheet" href="coach-home-v3.css?v=9">
@@ -3725,11 +3725,30 @@ html body #builderChoices .builder-choice>.btn{position:static!important}
     el.className='home-panel';
     el.style.cssText='margin:12px 0;border:1px solid #d4a44366';
     el.innerHTML='<div class="home-panel-head"><div><h3>\u2601\ufe0f \u0646\u0633\u062e\u0629 \u0627\u062d\u062a\u064a\u0627\u0637\u064a\u0629 \u0645\u0634 \u0645\u0641\u0639\u0651\u0644\u0629</h3><p>\u0628\u064a\u0627\u0646\u0627\u062a\u0643 \u0645\u062d\u0641\u0648\u0638\u0629 \u0639\u0644\u0649 \u0627\u0644\u062c\u0647\u0627\u0632 \u0628\u0633. \u0644\u0648 \u062d\u0635\u0644 \u062d\u0627\u062c\u0629 \u0644\u0644\u062c\u0647\u0627\u0632 \u0647\u062a\u0636\u064a\u0639. \u0641\u0639\u0651\u0644 \u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u0644\u0633\u062d\u0627\u0628\u064a\u0629 \u0641\u064a \u062f\u0642\u064a\u0642\u0629.</p></div></div><div style="padding:0 14px 14px"><button type="button" id="cshBkGo" style="border:1px solid #d4a44399;background:#d4a443;color:#191308;border-radius:11px;padding:9px 14px;font:700 13px Cairo,system-ui;cursor:pointer">\u062a\u0641\u0639\u064a\u0644 \u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u0644\u0633\u062d\u0627\u0628\u064a\u0629</button></div>';
-    hero.parentNode.insertBefore(el,hero.nextSibling);
+    /* الكارت نفسه بيتحط في «المزيد» مع باقي كروت النظام، والرئيسية بتاخد سطر صغير مرة في الأسبوع */
+    var placed=false,n=0;
+    var tryPlace=setInterval(function(){
+      var wrap=document.querySelector('#moreSheet .more-panel .ch-sys-wrap')||document.querySelector('#moreSheet .more-panel');
+      if(wrap){wrap.appendChild(el);placed=true;clearInterval(tryPlace)}
+      else if(++n>25){clearInterval(tryPlace)}
+    },300);
+    var line=document.createElement('button');
+    line.type='button';line.id='cshBkLine';
+    line.style.cssText='display:none;width:100%;text-align:start;background:none;border:0;padding:6px 2px;font:inherit;font-size:12.5px;color:inherit;opacity:.8;cursor:pointer';
+    line.textContent='\u2601\ufe0f \u0627\u0644\u0646\u0633\u062e\u0629 \u0627\u0644\u0627\u062d\u062a\u064a\u0627\u0637\u064a\u0629 \u0645\u0634 \u0645\u0641\u0639\u0651\u0644\u0629 \u2014 \u0627\u0641\u062a\u062d\u0647\u0627 \u0645\u0646 \u00ab\u0627\u0644\u0645\u0632\u064a\u062f\u00bb';
+    line.addEventListener('click',function(){
+      try{var more=document.querySelector('[data-page="more"],#moreBtn,.nav button[data-page="more"]');if(more)more.click()}catch(e){}
+      setTimeout(go,250);
+    });
+    hero.parentNode.insertBefore(line,hero.nextSibling);
+    try{
+      var LAST='csh_bk_line_at',last=Number(localStorage.getItem(LAST)||0);
+      if(!last||Date.now()-last>7*864e5){line.style.display='block';localStorage.setItem(LAST,String(Date.now()))}
+    }catch(e){line.style.display='block'}
     var b=document.getElementById('cshBkGo');
     if(b)b.addEventListener('click',go);
   }
-  function drop(){var el=document.getElementById('cshBkBanner');if(el&&hasPass())el.remove()}
+  function drop(){var el=document.getElementById('cshBkBanner');if(el&&hasPass())el.remove();var ln=document.getElementById('cshBkLine');if(ln&&hasPass())ln.remove()}
   if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',build)}else{build()}
   window.addEventListener('cshx-backup',function(){var el=document.getElementById('cshBkBanner');if(el)el.remove()});
   setInterval(drop,4000);
