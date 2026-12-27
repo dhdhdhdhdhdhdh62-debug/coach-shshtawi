@@ -2,7 +2,7 @@
    مفيش نقل عناصر: كل مربع بيضغط الزرار الأصلي، والأصلي مخفي في مكانه. */
 (function(){
 'use strict';
-window.CSH_NAV_VER='csh-nav-18';
+window.CSH_NAV_VER='csh-nav-19';
 var $=function(i){return document.getElementById(i)};
 var BAR='cshBar', SHEET='cshToolsSheet';
 function css(){
@@ -40,7 +40,7 @@ function css(){
   +'padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--txt);'
   +'font:800 10.5px/1.3 Cairo,system-ui,sans-serif;cursor:pointer;text-align:center}'
   +'#cshTopActions>:not(#cshMini){display:none!important}'
-  +'html:root:root body #chBell,html:root:root body #lng,html:root:root body #thm{display:none!important}'
+  +'html:root:root body #chBell,html:root:root body #lng,html:root:root body #thm,html:root:root body #cshFeaturesBtn{display:none!important}'
   +'@media(max-width:760px){html:root body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 132px)!important}}'
   +'html:root:root body #cshMiniBtn{width:auto!important;min-width:0!important;max-width:none!important}'
   +'html:root:root body #cshMiniBtn span{display:inline!important;font:800 13px/1 Cairo,system-ui,sans-serif!important;color:var(--txt)!important;white-space:nowrap!important}'
