@@ -35,10 +35,22 @@ function css(){
   +'padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--txt);'
   +'font:800 10.5px/1.3 Cairo,system-ui,sans-serif;cursor:pointer;text-align:center}'
   +'#cshMiniPanel button i{font-style:normal;font-size:19px;line-height:1}'
-  /* سطح المكتب: الصفحة في النص بعرض معقول، والشريط بنفس العرض */
-  +'@media(min-width:761px){html:root body .wrap{margin:0 auto!important;max-width:1080px!important;padding-left:18px!important;padding-right:18px!important}'
-  +'html:root body #cshBar{left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:1080px!important;border-radius:16px 16px 0 0!important}'
-  +'html:root body{padding-bottom:96px!important}}'
+  /* سطح المكتب: قائمة جانبية على اليمين بدل الشريط السفلي، والصفحة في النص */
+  +'#cshSide{display:none}'
+  +'@media(min-width:761px){'
+  +'html:root body #cshBar{display:none!important}'
+  +'html:root body{padding-right:236px!important;padding-bottom:24px!important}'
+  +'html:root body .wrap{margin:0 auto!important;max-width:1080px!important;padding-left:18px!important;padding-right:18px!important}'
+  +'html:root body #cshMini{left:auto!important;right:246px!important;top:14px!important}'
+  +'#cshSide{display:flex;flex-direction:column;gap:6px;position:fixed;top:0;right:0;bottom:0;width:228px;z-index:9989;'
+  +'padding:16px 12px;background:var(--panel);border-left:1px solid var(--line);overflow:auto}'
+  +'#cshSide .hd{font:800 14px Cairo,system-ui,sans-serif;color:var(--muted);padding:2px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:6px}'
+  +'#cshSide button{display:flex;align-items:center;gap:10px;min-height:44px;padding:9px 12px;border-radius:12px;border:1px solid transparent;'
+  +'background:transparent;color:var(--txt);font:800 13.5px/1.2 Cairo,system-ui,sans-serif;cursor:pointer;text-align:right}'
+  +'#cshSide button i{font-style:normal;font-size:18px;line-height:1}'
+  +'#cshSide button:hover{background:var(--panel2)}'
+  +'#cshSide button.on{background:var(--panel2);border-color:var(--gold)}'
+  +'}'
   /* الزرارين العايمين (ثبّت التطبيق / العودة للأعلى) يتنقلوا فوق الشريط بدل ما يستخبوا وراه */
   +'html:root body #cshTopBtn{bottom:calc(env(safe-area-inset-bottom,0px) + 100px)!important;z-index:9991!important}'
   +'html:root body #cshInstallBtn{bottom:calc(env(safe-area-inset-bottom,0px) + 100px)!important;z-index:9991!important}'
@@ -56,7 +68,9 @@ function origBtn(page){
   if(page==='followup'){var f=document.querySelector('nav.nav button[data-page="followup"]');if(f)return f}
   return document.querySelector('nav.nav button[data-page="'+page+'"]');
 }
+function setHash(p){try{history.replaceState(null,'','#p='+encodeURIComponent(p))}catch(e){}}
 function press(page){
+  setHash(page);
   if(page==='requests'){location.href='requests.html';return}
   var b=origBtn(page);
   if(b){try{b.click();return}catch(e){}}
@@ -75,6 +89,15 @@ function build(){
     bar.appendChild(b);
   });
   document.body.appendChild(bar);
+  if(!$('cshSide')){
+    var side=document.createElement('div');side.id='cshSide';
+    var items=MAIN.concat([['devices','📲','تفعيل روابط المتدربين']]);
+    side.innerHTML='<div class="hd">القائمة</div>'+items.map(function(it){
+      return '<button type="button" data-p="'+it[0]+'"><i>'+it[1]+'</i><span>'+it[2]+'</span></button>';
+    }).join('');
+    side.addEventListener('click',function(e){var b=e.target.closest('button[data-p]');if(b){press(b.dataset.p);paint()}});
+    document.body.appendChild(side);
+  }
   /* زر «أدوات» — نفس مكوّن تطبيق المتدرب */
   if(!$('cshMini')){
     var wrap=document.createElement('div');wrap.id='cshMini';
@@ -105,8 +128,13 @@ function paint(){
   if(location.pathname.indexOf('requests.html')>=0)active='requests';
   var bar=$(BAR);if(!bar)return;
   [].forEach.call(bar.children,function(b){b.classList.toggle('on',b.dataset.p===active)});
+  var side=$('cshSide');if(side){[].forEach.call(side.querySelectorAll('button[data-p]'),function(b){b.classList.toggle('on',b.dataset.p===active)})}
 }
-function boot(){build();setInterval(function(){build();paint()},2000)}
+function restore(){
+  try{var m=String(location.hash||'').match(/^#p=([^&]+)/);if(!m)return;var p=decodeURIComponent(m[1]);
+    if(!p||p==='home')return;press(p)}catch(e){}
+}
+function boot(){build();setInterval(function(){build();paint()},2000);setTimeout(restore,1400)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.CSHCoachNav={build:build,press:press,paint:paint};
 })();
