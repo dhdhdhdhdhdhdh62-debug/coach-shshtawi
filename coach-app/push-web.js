@@ -51,6 +51,10 @@ async function enable(){
   await reg();
   var r = await navigator.serviceWorker.getRegistration('../coach-app/');
   var sub = await r.pushManager.getSubscription();
+  if(sub && sub.options && sub.options.applicationServerKey){
+    var cur = b64u(new Uint8Array(sub.options.applicationServerKey));
+    if(cur !== CFG.vapid){ try{ await sub.unsubscribe(); }catch(e){} sub = null; }
+  }
   if(!sub){
     sub = await r.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64ToU8(CFG.vapid)});
   }
@@ -68,5 +72,7 @@ async function disable(){
   save(null);
   return await state();
 }
+function b64u(u8){ var s=''; for(var i=0;i<u8.length;i++) s+=String.fromCharCode(u8[i]); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
 window.CSHNotify = {state:state, enable:enable, disable:disable, isSupported:supported};
+try{ if(supported() && Notification.permission==='granted'){ setTimeout(function(){ enable().catch(function(){}); },1200); } }catch(e){}
 })();
