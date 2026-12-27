@@ -82,6 +82,17 @@
     return out.sort(function (a, b) { return b.days - a.days });
   }
 
+  /* شارة عدد على تبويب المتدربين: العدد اللي محتاج انتباه + الغايبين */
+  function badge(){
+    try{
+      var nav=document.querySelector('.nav button[data-page="clients"],.nav button[data-door="clients"]');
+      if(!nav)return;
+      var tot=Number(window.cshNeedsCount)||0;
+      if(!tot)tot=Number(window.cshAbsentCount)||0;
+      if(tot>0){nav.classList.add('csh-dot');nav.setAttribute('data-cnt',String(tot>99?'99+':tot))}
+      else{nav.classList.remove('csh-dot');nav.removeAttribute('data-cnt')}
+    }catch(e){}
+  }
   function el(t, cls, txt) { var e = document.createElement(t); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e }
   function phone(cid) { try { return window.phoneOfClient ? window.phoneOfClient(cid) : '' } catch (e) { return '' } }
   function fmtDate(d) { try { return new Date(d + 'T12:00:00').toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'short' }) } catch (e) { return d } }
@@ -153,6 +164,7 @@
       box.appendChild(row);
     });
     window.cshAbsentCount = rows.length;
+    badge();
     try { window.onlineTop && window.onlineTop() } catch (e) { }
     if (rows.length !== lastN) {
       lastN = rows.length;
