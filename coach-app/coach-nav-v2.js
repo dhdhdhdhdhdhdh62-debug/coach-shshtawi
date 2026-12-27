@@ -73,7 +73,7 @@ var MAIN=[['home','🏠','الرئيسية'],['requests','📥','طلبات'],['
 var TOOLS=[['communication','💬','التواصل'],['library','📚','مكتبة التمارين'],['methods','🧩','طرق التدريب'],
   ['membership','🎟️','الحضور والاشتراكات'],['schedule','🗓️','الجدول'],['progress','📈','التطور والأداء'],
   ['nutrition','🥗','التغذية'],['trials','🎁','التجريبيين واللينكات'],['guide','📘','دليل الاستخدام'],
-  ['devices','📲','تفعيل روابط المتدربين'],['followup','☑️','المتابعة اليومية'],['more','⋯','كل الصفحات']];
+  ['followup','☑️','المتابعة اليومية']];
 function origBtn(page){
   if(page==='devices'){var b=document.querySelector('nav.nav button[onclick*="approve-device"]');return b}
   if(page==='followup'){var f=document.querySelector('nav.nav button[data-page="followup"]');if(f)return f}
@@ -149,6 +149,7 @@ function foldHeaderActions(){
   var seen={};
   [].forEach.call(row.children,function(el){
     if(!el||el.id==='cshMini')return;
+    if(el.id==='cshFeaturesBtn')return; /* التواصل في «أدوات» هو اللي بيفتح الشات */
     var id=el.id;if(!id){id='cshAct'+Math.random().toString(36).slice(2,8);try{el.id=id}catch(e){return}}
     if(seen[id])return;seen[id]=1;
     var label=(el.getAttribute('aria-label')||el.getAttribute('title')||el.textContent||'').replace(/\s+/g,' ').trim().slice(0,24)||'زر';
