@@ -36,6 +36,7 @@ function dedupe(its){
     return its.filter(function(o){return baseName(o.name)===b}).length<2;
   });
 }
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]})}
 function tile(i){return src('t'+(i<10?'0':'')+i+'.png');}
 
 function css(){
