@@ -583,6 +583,7 @@ function openAdd(i,from){
    +'<div class="sh-head"><h3 id="shT">'+E(a.name)+' <span class="pc-len">'+E(a.len)+'</span></h3></div>'
    +'<div class="sh-price">'+(a.price?E(fmt(a.price))+' جنيه':'السعر على واتساب')+'</div>'
    +'<div class="sh-for"><b>مناسب لمين؟</b>'+E(a.for)+'</div><dl>'+a.feat.map(function(f){return '<dt>'+E(f[0])+'</dt><dd>'+E(f[1])+'</dd>'}).join('')+'</dl>';
+  if(a.id==='diet'){h+='<a class="btn" style="display:block;text-align:center;margin:14px 0 4px;background:#f7e7d0;color:#7d420e;border:1.5px solid #d4b48a" href="../trainee-app/nutrition-intake.html?system='+encodeURIComponent(a.name)+'">املأ بياناتك (دقيقتين) — الكابتن يبني عليها</a>'}
   if(a.splits){
     var lk=a.splits.length-1;
     h+='<div class="sh-lbl">اختار طريقة التقسيم</div><div class="sp-grid">'+a.splits.map(function(x,k){
