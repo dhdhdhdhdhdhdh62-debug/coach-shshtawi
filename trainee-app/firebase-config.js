@@ -34,7 +34,7 @@ window.CSH_VAPID_KEY = 'BPLB9skhXt8u3EVNPMF64z49I77VdUVfuNDtqQ3u84kzMcx5qKRU4Or-
    بيقارن رقم النسخة اللي في version.json بالرقم اللي المتصفح شافه آخر مرة، وبيعمل إعادة تحميل واحدة بس. */
 (function () {
   var VURL = '../version.json', KEY = 'csh_build_seen', SKEY = 'csh_auto_reload_for';
-  var lastInput = Date.now();
+  var lastInput = 0;
   try { ['keydown', 'input', 'paste', 'change'].forEach(function (ev) { document.addEventListener(ev, function () { lastInput = Date.now() }, true) }) } catch (e) { }
   function busy() {
     try {
