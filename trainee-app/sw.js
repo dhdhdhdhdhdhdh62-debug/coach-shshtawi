@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-v177-sfx1';
+const CACHE_NAME = 'csh-trainee-v178-logo';
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
 const FONT_CACHE = 'csh-trainee-fonts-v1';
@@ -206,6 +206,13 @@ const APP_SHELL = [
   './social.js',
   './ai-coach.js',
   './icon-192.png',
+  './banner-1600.jpg',
+  './banner-780.jpg',
+  './banner-900.jpg',
+  './logo-mark.webp',
+  './favicon-16.png',
+  './favicon-32.png',
+  './apple-touch-icon.png',
   './icon-512.png',
   './logo-mark.png',
   './icon-maskable-192.png',
