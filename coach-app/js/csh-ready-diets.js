@@ -46,6 +46,66 @@
     } catch (e) { say('حصلت مشكلة في الإرسال') }
   }
 
+  /* ===== تحويل النظام الجاهز لموديل المصمم: صنف = {fid, qty, alts} ===== */
+  function norm(x) {
+    return String(x == null ? '' : x).replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/\s+/g, '').replace(/^ال/, '').trim().toLowerCase();
+  }
+  function findFood(name) {
+    var F = window.FOODS || [], n = norm(name);
+    if (!n) return null;
+    var hit = F.filter(function (f) { return norm(f.name) === n })[0];
+    if (hit) return hit;
+    hit = F.filter(function (f) { var fn = norm(f.name); return fn && (fn.indexOf(n) > -1 || n.indexOf(fn) > -1) })[0];
+    return hit || null;
+  }
+  function mapPlan(p) {
+    var unmapped = [];
+    var meals = (p.meals || []).map(function (m) {
+      var items = [];
+      (m.items || []).forEach(function (it) {
+        var f = findFood(it.n);
+        if (!f) { unmapped.push(String(it.n || '')); return }
+        var uw = Number(f.uw) || 0, qty;
+        if (it.g) qty = uw > 0 ? Math.round((Number(it.g) / uw) * 100) / 100 : Number(it.g);
+        else if (it.q && String(it.u || '') === String(f.unit || '')) qty = Number(it.q);
+        else if (it.q) qty = Number(it.q);
+        else qty = uw > 0 ? 1 : 100;
+        var alts = (it.alts || []).map(function (a) {
+          var af = findFood(a.n); if (!af) return null;
+          var auw = Number(af.uw) || 0;
+          var aq = a.q ? Number(a.q) : (auw > 0 ? 1 : 100);
+          return { fid: af.id, qty: aq };
+        }).filter(Boolean);
+        items.push({ fid: f.id, qty: qty, alts: alts });
+      });
+      return { id: 'm' + Math.random().toString(36).slice(2, 8), name: m.name || 'وجبة', items: items };
+    });
+    return { meals: meals, unmapped: unmapped };
+  }
+  function openInDesigner(p) {
+    var id = cid();
+    if (!id) { say('اختار متدرب الأول من فوق'); return }
+    if (!window.FOODS || !window.FOODS.length) { say('مكتبة الأكل مش محمّلة في الصفحة دي'); return }
+    var m = mapPlan(p);
+    var KEY = 'csh_diets_v1', o = {};
+    try { o = JSON.parse(localStorage.getItem(KEY) || '{}') || {} } catch (e) { o = {} }
+    var prev = o[id] || {};
+    o[id] = {
+      meals: m.meals, week: prev.week || null, rest: prev.rest || null,
+      cut: prev.cut != null ? prev.cut : 30, ram: prev.ram || null,
+      planTg: p.target || null, readyPlan: p.name,
+      updated: new Date().toISOString(), upd: Date.now(),
+      sentAt: prev.sentAt || 0, sentTarget: prev.sentTarget || ''
+    };
+    try { localStorage.setItem(KEY, JSON.stringify(o)) } catch (e) { say('تعذّر الحفظ'); return }
+    var n = m.meals.reduce(function (a, x) { return a + x.items.length }, 0);
+    if (m.unmapped.length) say('اتفتح في المصمم بـ ' + nAr(n) + ' صنف — أصناف مش في المكتبة: ' + m.unmapped.slice(0, 4).join('، '));
+    else say('اتفتح في المصمم ✓');
+    try { if (window.go) window.go('nutrition') } catch (e) { }
+    try { if (window.CSH_DIET && window.CSH_DIET.load) setTimeout(function () { window.CSH_DIET.load() }, 60) } catch (e) { }
+  }
+
   function row(p) {
     var r = el('div', 'rd-row');
     var info = el('div', 'rd-info');
@@ -63,7 +123,10 @@
     r.appendChild(info);
     var b = el('button', 'btn primary rd-send', 'إرسال للمتدرب'); b.type = 'button';
     b.onclick = function () { send(p) };
-    r.appendChild(b);
+    var b2 = el('button', 'btn rd-open', 'افتح في المصمم'); b2.type = 'button';
+    b2.onclick = function () { openInDesigner(p) };
+    var acts = el('div', 'rd-acts'); acts.appendChild(b2); acts.appendChild(b);
+    r.appendChild(acts);
     return r;
   }
 
@@ -103,10 +166,12 @@
     + '#readyDiets .rd-info small{display:block;font-size:12.5px;opacity:.85;margin-top:2px}'
     + '#readyDiets .rd-info .rd-mac{opacity:.65}'
     + '#readyDiets .rd-info .rd-desc{opacity:.75;font-size:12px}'
-    + '#readyDiets .rd-send{flex:none;font-size:13px;padding:8px 14px}';
+    + '#readyDiets .rd-acts{display:flex;gap:6px;flex:none;flex-wrap:wrap}'
+    + '#readyDiets .rd-send{flex:none;font-size:13px;padding:8px 14px}'
+    + '#readyDiets .rd-open{flex:none;font-size:13px;padding:8px 14px}';
   document.head.appendChild(css);
 
-  window.cshReadyDiets = { paint: paint, plans: plans };
+  window.cshReadyDiets = { paint: paint, plans: plans, mapPlan: mapPlan, openInDesigner: openInDesigner };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
   /* المحرر بيتبني بعد كده في بعض الأحيان، فبنحاول تاني كام مرة */
   var tries = 0;
