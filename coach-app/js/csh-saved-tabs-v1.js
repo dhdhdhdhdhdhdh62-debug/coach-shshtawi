@@ -16,17 +16,19 @@ function style(){
   var st=document.createElement('style');st.id='cshSavedCss';
   st.textContent=
    '#cshPubSec{border:1.5px solid #d4b48a;border-radius:16px;background:#fffdf8;padding:12px 13px 13px;margin:20px 0 0;box-shadow:0 3px 12px rgba(90,50,10,.07)}'
-  +'#cshPubSec .cshSecTop{display:flex;align-items:center;gap:8px;margin-bottom:4px}'
+  +'#cshPubSec .cshSecTop{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin-bottom:4px}'
+  +'#cshPubSec .cshSecCount{background:#7d420e;color:#f7e7d0}'
   +'#cshPubSec .cshSecTop b{font:800 15.5px Changa,sans-serif;color:#3b2108;flex:1;min-width:0}'
-  +'#cshPubSec .cshSecCount{flex:none;min-width:24px;text-align:center;border-radius:99px;background:#7d420e;color:#f7e7d0;font:800 12px/24px Changa,sans-serif;padding:0 7px}'
+  +'#cshPubSec .cshSecCount,#cshMineHead .cshSecCount{flex:0 0 auto;box-sizing:border-box;min-width:30px;height:24px;line-height:24px;text-align:center;border-radius:999px;font:800 12px/24px Changa,sans-serif;padding:0 9px;white-space:nowrap}'
   +'#cshPubSec .cshSecNote{font:600 12.5px/1.6 Cairo,sans-serif;color:#5f4226;margin:0 0 8px}'
   +'#cshPubSec .cshSecOpen{display:inline-block;font:700 12.5px Cairo,sans-serif;color:#7d420e;text-decoration:none;border-bottom:1px dashed #c9a06a;padding-bottom:1px}'
   +'#cshPubSec .panel{margin:0!important;box-shadow:none!important;border:0!important;padding:0!important;background:transparent!important}'
   +'#cshPubSec .panel h3{display:none!important}'
   +'#cshPubSec .panel>.muted{display:none!important}'
-  +'#cshMineHead{display:flex;align-items:center;gap:8px;margin:2px 0 10px}'
-  +'#cshMineHead b{font:800 15.5px Changa,sans-serif;color:#3b2108;flex:1;min-width:0}'
-  +'#cshMineHead .cshSecCount{flex:none;min-width:24px;text-align:center;border-radius:99px;background:#f0e2cc;color:#7d420e;font:800 12px/24px Changa,sans-serif;padding:0 7px}'
+  +'#cshMineHead{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center;gap:8px;margin:2px 0 10px}'
+  +'#cshMineHead .cshSecCount{background:#f0e2cc;color:#7d420e}'
+  +'#cshMineHead b{font:800 15.5px Changa,sans-serif;color:#3b2108;flex:1 1 auto;min-width:0;white-space:nowrap}'
+  +
   +'#cshPubSec .cshSavedEmptyBox{color:#5f4226;font-size:13px;padding:8px 2px}';
   document.head.appendChild(st);
 }
