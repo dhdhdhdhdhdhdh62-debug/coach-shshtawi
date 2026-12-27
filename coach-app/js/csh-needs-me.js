@@ -65,13 +65,16 @@
   function nAr(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})}
   function render(force){
     var home=document.getElementById('page-home');if(!home)return;
-    var list=collect(),lt=late(),s=JSON.stringify(list)+all+JSON.stringify(lt);
+    var list=collect(),lt=late(),abN=0;try{abN=(window.cshAbsent&&window.cshAbsent.count)?Number(window.cshAbsent.count())||0:0}catch(e){}
+    var s=JSON.stringify(list)+all+JSON.stringify(lt)+'|'+abN;
     var box=document.getElementById('cshNeeds');
     if(!force&&box&&s===sig)return;sig=s;
     if(!box){box=el('article','home-panel');box.id='cshNeeds';var ref=home.querySelector('.home-priority');
       if(ref)ref.parentNode.insertBefore(box,ref);else home.appendChild(box)}
     /* عدد المتدربين المحتاجين انتباه = اتحاد اللي عندهم مشكلة + اللي متأخر لهم تجديد */
     var ids={};list.forEach(function(x){ids[x.c.id]=1});lt.ids.forEach(function(i){ids[i]=1});
+    /* الغياب ليه كارته لوحده، بس العدد هنا لازم يحسبه عشان العنوان ما يقولش مفيش حاجة */
+    try{(window.cshAbsent&&window.cshAbsent.list?window.cshAbsent.list():[]).forEach(function(r){if(r&&r.id)ids[r.id]=1})}catch(e){}
     var N=Object.keys(ids).length;
     box.textContent='';
     box.appendChild(el('h3','',N?'محتاج انتباهك ('+N+')':'مفيش حاجة محتاجة انتباهك دلوقتي 👌'));
