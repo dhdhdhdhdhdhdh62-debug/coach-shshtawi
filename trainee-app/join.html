@@ -136,7 +136,7 @@ button.go:disabled{opacity:.6}
 <p class="note">بياناتك بتوصل للكابتن بس.</p>
 </form>
 
-<div id="done" class="card done" style="display:none"><b>✅</b><h2 id="doneT">وصلت بياناتك للكابتن</h2><p id="doneP" style="color:var(--mut);margin:0">هيتواصل معاك على الواتساب قريبًا.</p>
+<div id="done" class="card done" style="display:none"><b>✅</b><h2 id="doneT">وصلت بياناتك للكابتن</h2><p id="doneP" style="color:var(--mut);margin:0">هيتواصل معاك على الواتساب قريبًا.</p><div id="payBox"></div>
 <button class="go" id="again" type="button" style="margin-top:14px;background:transparent;color:var(--gold);border:1px solid var(--gold)">تعديل بياناتي</button></div>
 
 <script src="foods.js"></script>
@@ -267,6 +267,9 @@ const val=id=>String($(id).value||'').trim();
 const checked=sel=>[...document.querySelectorAll(sel+' input:checked')].map(i=>i.value);
 function say(t,k){const m=$('msg');m.className='msg '+(k||'bad');m.textContent=t;if(t)m.scrollIntoView({block:'center',behavior:'smooth'});else m.className='msg'}
 let A,db,uid,old=null,Fs,AUTH=null,NEWPERSON=false;
+const PAY={ip:'',vc:''};const COACH_WA='201066382935';
+const esc2=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function loadPay(){try{const s=await Fs.getDoc(Fs.doc(db,'appConfig','pay'));if(s.exists()){const d=s.data()||{};PAY.ip=String(d.ip||'');PAY.vc=String(d.vc||'')}}catch(e){}}
 async function boot(){
   const c=window.FIREBASE_CONFIG;if(!c||!c.apiKey)throw new Error('config');
   const [App,Au,F]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
@@ -274,7 +277,8 @@ async function boot(){
   const auth=Au.getAuth(app);Fs=F;A=Au;AUTH=auth;db=(window.cshDb?window.cshDb(F,app):F.getFirestore(app));
   if(!auth.currentUser)await Au.signInAnonymously(auth);
   uid=auth.currentUser.uid;
-  try{const s=await F.getDoc(F.doc(db,'joinRequests',uid));if(s.exists()){old=s.data();fill(old);if(PKGID){const ps=$('plan');if(ps&&[...ps.options].some(o=>o.value===PKGID))ps.value=PKGID}showSaved()}}catch(e){}
+  loadPay();
+  try{const s=await F.getDoc(F.doc(db,'joinRequests',uid));if(s.exists())old=s.data()}catch(e){}
 }
 function setChecks(sel,str){const set=new Set(String(str||'').split('،').map(x=>x.trim()));document.querySelectorAll(sel+' input').forEach(i=>{i.checked=set.has(i.value)})}
 function fill(d){
@@ -289,24 +293,6 @@ function fill(d){
   const known=new Set(LIKES),parts=String(d.likesTrain||'').split('،').map(x=>x.trim()).filter(Boolean);
   setChecks('#likes',parts.filter(x=>known.has(x)).join('،'));$('likesTxt').value=parts.filter(x=>!known.has(x)).join('، ');
 }
-function clearAll(){
-  ['name','phone','age','height','weight','goal','plan','level','place','injuries','foodLikes','foodDislikes','allergies','notes','disc','refc','likesTxt','meals'].forEach(k=>{const e=$(k);if(e)e.value=''});
-  document.querySelectorAll('#avail input,#trainDays input,#likes input').forEach(i=>{i.checked=false});
-  document.querySelectorAll('input[name=dpw]').forEach(r=>{r.checked=false});
-  if(PKGID){const ps=$('plan');if(ps&&[...ps.options].some(o=>o.value===PKGID))ps.value=PKGID}
-  old=null;NEWPERSON=true;say('');const sv=$('cshSaved');if(sv)sv.remove();
-  try{if(typeof ref!=='undefined'&&ref)$('refc').value=ref.toUpperCase()}catch(e){}
-  const n=$('name');if(n)n.focus();
-}
-function showSaved(){
-  const c1=document.querySelector('[data-wiz-step="1"]');if(!c1)return;
-  if($('cshSaved'))return;
-  const d=document.createElement('div');d.id='cshSaved';
-  d.style.cssText='margin:0 0 10px;padding:8px 11px;border-radius:11px;background:#eef6e6;border:1px solid #b9d3a4;color:#2f5d34;font:700 12.5px/1.6 Cairo,system-ui,sans-serif;display:flex;align-items:center;gap:8px;flex-wrap:wrap';
-  d.innerHTML='<span>بياناتك محفوظة من قبل — تقدر تعدّلها.</span><button type="button" id="cshNewTrainee" style="border:1px solid #7fa96a;background:#fff;color:#2f5d34;border-radius:9px;padding:3px 10px;font:800 12px/1.6 Cairo,system-ui,sans-serif;cursor:pointer">متدرب جديد</button>';
-  c1.insertBefore(d,c1.firstChild);
-  d.querySelector('#cshNewTrainee').onclick=function(){clearAll()};
-}
 async function freshUid(){
   if(!AUTH||!A)return;
   try{await A.signOut(AUTH);await A.signInAnonymously(AUTH);if(AUTH.currentUser)uid=AUTH.currentUser.uid}catch(e){console.warn('freshUid',e)}
@@ -316,6 +302,7 @@ function showDone(imported){
   const buy=(typeof PKGID!=='undefined'&&PKGID)?(' — '+PKGID+(PKGLEN?' '+PKGLEN:'')+(PKGPRICE?' '+PKGPRICE+' جنيه':'')):((typeof SPLITNAME!=='undefined'&&SPLITNAME)?(' — '+SPLITNAME):'');
   $('doneT').textContent=(imported?'الكابتن استلم بياناتك':'وصلت بياناتك للكابتن')+buy;
   $('doneP').textContent=imported?'اتضفت في قايمته وهيكمل معاك على الواتساب.':'هيتواصل معاك على الواتساب قريبًا.';
+  renderPay();
   $('again').style.display=imported?'none':'';
 }
 $('again').onclick=()=>{$('done').style.display='none';$('f').style.display='';say('')};
@@ -330,11 +317,11 @@ $('f').addEventListener('submit',async e=>{
   const likes=checked('#likes'),lt=val('likesTxt');if(lt)likes.push(lt);
   const dpw=(document.querySelector('input[name=dpw]:checked')||{}).value||'';
   const now=Date.now();
-  const data={name,phone,...(PKGID?{pkg:PKGID,pkgLen:PKGLEN,pkgPrice:Number(PKGPRICE)||0}:{}),age:val('age'),height:val('height'),weight:val('weight'),goal:val('goal'),plan:val('plan'),daysPerWeek:dpw,trainDays:checked('#trainDays').join('، '),place:val('place'),level:val('level'),likesTrain:likes.join('، ').slice(0,300),foodLikes:foodText().slice(0,500),foodDislikes:val('foodDislikes'),allergies:val('allergies'),injuries:val('injuries'),mealsPerDay:val('meals'),notes:[code?'كود خصم '+code+' ('+pct+'%)':'',val('notes')].filter(Boolean).join('\n').slice(0,800),status:'new',createdAt:(old&&old.createdAt)||now,updatedAt:now};
+  const data={name,phone,age:val('age'),height:val('height'),weight:val('weight'),goal:val('goal'),plan:(PKGID||(TRAINMODE?'نظام تمرين بس':val('plan'))),daysPerWeek:dpw,trainDays:checked('#trainDays').join('، '),place:val('place'),level:val('level'),likesTrain:likes.join('، ').slice(0,300),foodLikes:foodText().slice(0,500),foodDislikes:val('foodDislikes'),allergies:val('allergies'),injuries:val('injuries'),mealsPerDay:val('meals'),notes:[PKGID?('الباقة: '+PKGID+(PKGLEN?' — '+PKGLEN:'')+(PKGPRICE?' — '+PKGPRICE+' جنيه':'')):(TRAINMODE&&SPLITNAME?'البرنامج: '+SPLITNAME:''),code?'كود خصم '+code+' ('+pct+'%)':'',val('notes')].filter(Boolean).join('\n').slice(0,800),status:'new',createdAt:(old&&old.createdAt)||now,updatedAt:now};
   const refv=val('refc').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);
   if(refv)data.ref=refv;
   const b=$('go');b.disabled=true;b.textContent='جاري الإرسال…';
-  if(old&&(NEWPERSON||old.status!=='new')){await freshUid()}
+  if(old){await freshUid()}
   try{await Fs.setDoc(Fs.doc(db,'joinRequests',uid),data);old=data;NEWPERSON=false;showDone(false)}
   catch(err){console.error(err);say(/permission/i.test(String(err&&err.code)+String(err&&err.message))?'مقدرناش نستلم البيانات. اتأكد إن الكابتن فعّل الصفحة وجرّب تاني.':'حصلت مشكلة في الاتصال. اتأكد من النت وجرّب تاني.')}
   finally{b.disabled=false;b.textContent='ابعت بياناتي للكابتن'}
