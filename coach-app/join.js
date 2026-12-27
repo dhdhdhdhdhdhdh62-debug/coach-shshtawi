@@ -113,6 +113,7 @@ function rowHtml(r){
      +(r.phone?'<small dir="ltr" style="color:var(--muted);font-size:12.5px">'+E(r.phone)+'</small>':'')
    +'</div>'
    +'<div style="margin-top:3px;font-size:13px;line-height:1.7">'+E(b.label)+money+'</div>'
+   +((r.splitName||r.split)?'<div style="margin-top:2px;font-size:12.5px;color:#7d420e">النظام اللي اختاره: <b>'+E(r.splitName||r.split)+'</b>'+(r.splitDays?(' · '+E(r.splitDays)+' أيام'):'')+'</div>':'')
    +((r.level||r.goal)?'<div style="margin-top:2px;font-size:12.5px;color:#6b5335">'+[r.level,r.goal].filter(Boolean).map(E).join(' · ')+'</div>':'')
    +'<div style="margin-top:7px"><span style="font:800 11.5px/1.9 Cairo,system-ui;padding:2px 9px;border-radius:99px;'+CHIP[st.k]+'">'+st.t+'</span></div>'
    +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">'
