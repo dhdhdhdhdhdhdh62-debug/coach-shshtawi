@@ -894,4 +894,35 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
 
 <script src="../coach-app/js/showcase-v1.js?v=7"></script>
 <script src="../coach-app/js/csh-offer-cards-v1.js?v=20"></script>
-<script>(function(){var W="https://csh-push.cshcoach.workers.dev/showcase";try{CSH_SHOW.remote=function(){return fetch(W,{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){return Array.isArray(j)&&j.length?j:null}).catch(function(){return null})};CSH_SHOW.list().then(function(it){var h=document.getElementById("showList");if(!h)return;CSH_SHOW.render(h,it);document.getElementById("readyShow").style.display="";});}catch(e){}})();</script>
+<script>(function(){
+  var W="https://csh-push.cshcoach.workers.dev/showcase";
+  function ensure(){
+    var h=document.getElementById("showList");
+    if(h)return h;
+    var sec=document.createElement("section");
+    sec.id="readyShow";
+    sec.style.cssText="max-width:680px;margin:26px auto;padding:0 18px";
+    sec.innerHTML='<h2 style="font-family:Changa,Tahoma,sans-serif;font-size:26px;margin:0 0 6px;color:#3b2108">برامج جاهزة من الكابتن</h2><p style="margin:0 0 10px;color:#5f4226;font-size:16px">برامج كاملة من مكتبة الكابتن — افتح أي برنامج وشوف أيامه وتمارينه.</p><div id="showList"></div>';
+    var anchor=document.querySelector("section.final")||document.querySelector("footer");
+    if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(sec,anchor);else document.body.appendChild(sec);
+    return document.getElementById("showList");
+  }
+  function show(host,items){
+    try{CSH_SHOW.render(host,items);var r=document.getElementById("readyShow");if(r)r.style.display="";}
+    catch(e){
+      var r2=document.getElementById("readyShow");
+      if(r2){r2.style.display="";host.innerHTML='<div style="padding:12px 0;color:#7a5a3a">مقدرناش نعرض البرامج دلوقتي — افتح التطبيق أو جرّب تحديث الصفحة.</div>';}
+    }
+  }
+  try{
+    CSH_SHOW.remote=function(){
+      return fetch(W,{cache:"no-store"}).then(function(r){return r.ok?r.json():null})
+        .then(function(j){return Array.isArray(j)&&j.length?j:null}).catch(function(){return null});
+    };
+    var host=ensure();
+    if(!host)return;
+    CSH_SHOW.list().then(function(it){show(host,it);}).catch(function(){
+      try{show(host,CSH_SHOW.base());}catch(e){}
+    });
+  }catch(e){}
+})();</script>
