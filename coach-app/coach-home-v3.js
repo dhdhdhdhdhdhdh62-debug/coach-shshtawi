@@ -249,7 +249,7 @@
           { key: 'today', count: D.today.length, title: 'حصص اليوم', detail: D.today.length ? 'جاهزة للتسجيل' : 'مفيش حصص مجدولة', icon: IC.cal, state: D.today.length ? 'is-today' : 'is-clear' },
           { key: 'membership', count: D.membershipAlerts, title: 'اشتراكات تحتاج إجراء', detail: D.membershipAlerts ? 'منتهية أو قربت تخلص' : 'كل الاشتراكات محدثة', icon: IC.calcheck, state: D.membershipAlerts ? 'is-warn' : 'is-clear' }
         ];
-        alertHost.innerHTML = alertTiles.map(function (a) { return '<button type="button" class="ch-alert-tile ' + a.state + '" data-chalert="' + a.key + '"><span class="ch-alert-icon">' + a.icon + '</span><span class="ch-alert-copy"><b>' + N(a.count) + '</b><small>' + a.title + '</small><em>' + a.detail + '</em></span><span class="ch-alert-arrow" aria-hidden="true">←</span></button>'; }).join('');
+        alertHost.innerHTML = alertTiles.map(function (a) { return '<button type="button" class="ch-alert-tile ' + a.state + '" data-chalert="' + a.key + '"><span class="ch-alert-icon">' + a.icon + '</span><span class="ch-alert-copy"><b>' + (Number(a.count) ? N(a.count) : '\u2014') + '</b><small>' + a.title + '</small><em>' + a.detail + '</em></span><span class="ch-alert-arrow" aria-hidden="true">←</span></button>'; }).join('');
       }
       var dt = $('chDate'); if (dt) { try { dt.textContent = D.now.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Cairo' }); } catch (e) { dt.textContent = D.now.toLocaleDateString('ar-EG'); } }
       var ch = $('chChart'); if (ch) {
