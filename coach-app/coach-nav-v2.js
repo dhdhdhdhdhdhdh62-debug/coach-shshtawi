@@ -2,7 +2,7 @@
    مفيش نقل عناصر: كل مربع بيضغط الزرار الأصلي، والأصلي مخفي في مكانه. */
 (function(){
 'use strict';
-window.CSH_NAV_VER='csh-nav-39';
+window.CSH_NAV_VER='csh-nav-40';
 var $=function(i){return document.getElementById(i)};
 var BAR='cshBar', SHEET='cshToolsSheet';
 function css(){
@@ -448,4 +448,20 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
    +'#builderChoices .builder-choice .btn{font-size:10px!important;padding:5px 2px!important;min-height:0!important;width:100%!important;margin:0!important;white-space:nowrap!important;border-radius:9px!important;line-height:1.3!important}'
    +'}';
   (document.head||document.documentElement).appendChild(st);
+})();
+
+/* رابط «أكواد الخصم» جوه لوحة الأدوات */
+(function(){
+  function add(){
+    var p=document.getElementById('cshMiniPanel');
+    if(!p||document.getElementById('cshDiscLink'))return;
+    var a=document.createElement('a');
+    a.id='cshDiscLink';a.href='discounts.html';
+    a.style.cssText='display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:60px;padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--txt);font:800 10.5px/1.3 Cairo,system-ui,sans-serif;text-decoration:none;text-align:center';
+    a.innerHTML='<span style="font-size:15px;line-height:1">\ud83c\udff7\ufe0f</span><span>\u0623\u0643\u0648\u0627\u062f \u0627\u0644\u062e\u0635\u0645</span>';
+    var acts=p.querySelector('.acts')||p;
+    acts.appendChild(a);
+  }
+  setInterval(add,1500);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();
 })();
