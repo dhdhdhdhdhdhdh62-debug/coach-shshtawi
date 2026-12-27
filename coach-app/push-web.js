@@ -15,7 +15,9 @@ function b64ToU8(b){
   return out;
 }
 async function reg(){
-  var sw = await navigator.serviceWorker.register('../coach-app/push-sw.js', {scope:'../coach-app/'});
+  /* سيرفيس وركر واحد بس للنطاق: sw.js هو اللي فيه مستمع push وبيجيب نص الطلب من الوركر.
+     قبل كده كان push-sw.js بيتسجل على نفس النطاق وبيلغي sw.js، ونصه العام هو اللي كان بيظهر. */
+  var sw = await navigator.serviceWorker.register('./sw.js', {scope:'./'});
   await navigator.serviceWorker.ready;
   return sw;
 }
