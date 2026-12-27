@@ -25,6 +25,9 @@ function css(){
   +'display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--gold);'
   +'background:var(--panel2);color:var(--txt);font:800 13px/1 Cairo,system-ui,sans-serif;cursor:pointer;'
   +'box-shadow:0 6px 18px #0004}'
+  /* الزرارين العايمين (ثبّت التطبيق / العودة للأعلى) يتنقلوا فوق الشريط بدل ما يستخبوا وراه */
+  +'html:root body #cshTopBtn{bottom:calc(env(safe-area-inset-bottom,0px) + 100px)!important;z-index:9991!important}'
+  +'html:root body #cshInstallBtn{bottom:calc(env(safe-area-inset-bottom,0px) + 100px)!important;z-index:9991!important}'
   /* لوحة الأدوات */
   +'#'+SHEET+'{position:fixed;inset:0;z-index:9993;display:none;align-items:flex-end;justify-content:center;background:#0008}'
   +'#'+SHEET+'.open{display:flex}'
@@ -78,7 +81,7 @@ function build(){
       +'width:auto!important;min-width:0!important;height:42px!important;padding:0 15px!important;border-radius:999px!important;'
       +'border:1px solid #c8952f!important;background:#f7e7d0!important;color:#3b2108!important;'
       +'font:800 13px/1 Cairo,system-ui,sans-serif!important;font-size:13px!important;cursor:pointer;box-shadow:0 6px 18px #0004';
-    t.innerHTML='<span aria-hidden="true" style="font-size:16px!important;line-height:1">\u2630</span>'
+    t.innerHTML='<span aria-hidden="true" style="font-size:15px!important;line-height:1">\u2630</span>'
       +'<span style="font-size:13px!important;font-weight:800!important;color:#3b2108!important;white-space:nowrap!important">أدوات</span>';
     t.addEventListener('click',function(e){e.stopPropagation();openSheet()});
     document.body.appendChild(t);
