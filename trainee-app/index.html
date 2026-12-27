@@ -3343,6 +3343,9 @@ setTimeout(()=>{if(!touched)scrollTo(0,s.y);ready=true},600)},250)})();
   +'#cshMini.open #cshMiniPanel{display:flex}'
   +'#cshMiniPanel .mrow{display:flex!important;align-items:center;gap:9px;width:100%;min-height:40px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font:800 13.5px/1.2 Cairo,system-ui,sans-serif;text-align:start;text-decoration:none}'
   +'#cshMiniPanel .mrow i{font-style:normal;font-size:16px;width:20px;text-align:center;position:relative}'
+  +'#cshMoreBtn{display:none!important}'
+  +'html:root:root:root:root body header #cshTopActions #inst{display:none!important}'
+  +'#cshLinkLine{display:block!important;margin:6px auto 4px!important;max-width:calc(100% - 24px);padding:4px 12px!important;border-radius:999px!important;background:#ffe3bf!important;color:#7a4a00!important;border:1px solid #e3b774!important;font:700 11.5px/1.6 Cairo,system-ui,sans-serif!important;text-align:center!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}'
   +'#cshMiniPanel .mrow .mdot{position:absolute;top:-3px;inset-inline-start:-2px;width:8px;height:8px;border-radius:50%;background:#c0392b;border:1px solid var(--panel2)}'
   +'html:root:root:root:root body header #cshTopActions #inst{height:34px!important;min-height:34px!important;width:auto!important;flex:0 0 auto!important;min-width:0!important;padding:0 10px!important;border-radius:11px!important;font-size:12px!important;align-self:center!important}';
   document.head.appendChild(s);
@@ -3372,6 +3375,12 @@ setTimeout(()=>{if(!touched)scrollTo(0,s.y);ready=true},600)},250)})();
    b.addEventListener('click',function(e){e.stopPropagation();hiddenBtn(it[0]).click();close()});
    panel.appendChild(b);
   });
+  [['inst','\uD83D\uDCF2','تثبيت التطبيق'],['cshHelpBtn','\u2753','المساعدة']].forEach(function(it){
+   var b=document.createElement('button');b.type='button';b.className='mrow';b.dataset.for=it[0];
+   b.innerHTML='<i>'+it[1]+'</i><span>'+it[2]+'</span>';
+   b.addEventListener('click',function(e){e.stopPropagation();var t=byId(it[0]);if(t){try{t.click()}catch(_){}}close()});
+   panel.appendChild(b);
+  });
   var ph=document.createElement('button');ph.type='button';ph.className='mrow';
   ph.innerHTML='<i>\uD83D\uDDBC</i><span>الصور</span>';
   ph.addEventListener('click',function(e){e.stopPropagation();var t=document.querySelector('#tabs [data-t="photos"]');if(t)t.click();close()});
@@ -3389,12 +3398,26 @@ setTimeout(()=>{if(!touched)scrollTo(0,s.y);ready=true},600)},250)})();
   var on=ciDotOn(),open=m.classList.contains('open');
   var d=m.querySelector('.cshMiniDot');if(d)d.hidden=!(on&&!open);
   var r=m.querySelector('[data-for="ciFab"] i');if(r){var old=r.querySelector('.mdot');if(on&&!old){var x=document.createElement('span');x.className='mdot';r.appendChild(x)}else if(!on&&old)old.remove()}
+  var ir=m.querySelector('[data-for="inst"]'),ib=byId('inst');
+  if(ir){var si=!!ib&&!ib.classList.contains('hidden')&&getComputedStyle(ib).display!=='none';ir.style.display=si?'':'none'}
   var lg=m.querySelector('[data-for="lng"] span'),lb=byId('lng');
   if(lg&&lb){var t=lb.getAttribute('data-lbl')||lb.textContent||'';if(t&&lg.textContent!==t)lg.textContent=t}
   var th=m.querySelector('[data-for="thm"] i'),tb=byId('thm');
   if(th&&tb&&tb.textContent&&th.textContent!==tb.textContent)th.textContent=tb.textContent;
  }
- function tick(){build();css();sync()}
+ function linkLine(){
+  var sy=byId('sync');if(!sy)return;
+  if(!/الرابط محتاج تفعيل/.test(sy.textContent||'')){if(sy.classList.contains('cshLinkLine'))sy.classList.remove('cshLinkLine');return}
+  if(sy.classList.contains('cshLinkLine'))return;
+  sy.classList.add('cshLinkLine');
+  var hd=document.querySelector('header');
+  if(hd&&hd.insertAdjacentElement)hd.insertAdjacentElement('afterend',sy);
+  sy.setAttribute('role','button');sy.setAttribute('tabindex','0');
+  var go=function(){var mm=byId('msg');if(mm){mm.scrollIntoView({block:'center',behavior:'smooth'});mm.style.outline='2px solid #c8651a';setTimeout(function(){mm.style.outline=''},1600)}else{try{toast('رابطك محتاج تفعيل من الكابتن — كلّمه على واتساب')}catch(_){}}};
+  sy.addEventListener('click',go);
+  sy.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')go()});
+ }
+ function tick(){build();css();sync();linkLine()}
  var n=0,t=setInterval(function(){tick();if(++n>40)clearInterval(t)},500);
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
  window.addEventListener('load',tick);
