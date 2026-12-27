@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نظام غذائي — الكابتن ششتاوي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Changa:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e4cdb1;--surf:#f7e7d0;--ink:#3b2108;--mute:#5f4226;--gold:#7d420e;--line:#d4b48a;--gl:#ffa552}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.85 "IBM Plex Sans Arabic",Tahoma,sans-serif;padding:0 0 40px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+h1{font-family:Changa,Tahoma,sans-serif;font-size:26px;margin:18px 0 6px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+label{display:block;font-weight:700;font-size:14.5px;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;font:inherit;background:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:block;width:100%;border:0;border-radius:13px;background:var(--gl);color:#1a1405;font:800 18px/1 Changa,sans-serif;padding:16px;margin-top:14px;cursor:pointer}
+.btn[disabled]{opacity:.55}
+.err{color:#b3261e;font-weight:700;font-size:14.5px;margin-top:8px;min-height:20px}
+.out{font-size:15.5px;line-height:1.9}
+.out b{color:var(--gold)}
+.muted{color:var(--mute);font-size:13.5px}
+table{width:100%;border-collapse:collapse;font-size:15px}td{padding:5px 0;border-top:1px solid #0001}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>نظام غذائي من الكابتن</h1>
+<p class="muted" id="sysLine">املا البيانات وهنحسب لك احتياجك، والكابتن يبني عليه النظام.</p>
+
+<form id="f" class="card" novalidate>
+  <label for="name">الاسم</label><input id="name" autocomplete="name" placeholder="اسمك">
+  <label for="phone">رقم الواتساب</label><input id="phone" inputmode="tel" placeholder="01xxxxxxxxx" dir="ltr">
+  <div class="grid2">
+    <div><label for="sex">النوع</label><select id="sex"><option value="m">ذكر</option><option value="f">أنثى</option></select></div>
+    <div><label for="age">السن</label><input id="age" inputmode="numeric" placeholder="28"></div>
+  </div>
+  <div class="grid2">
+    <div><label for="height">الطول (سم)</label><input id="height" inputmode="numeric" placeholder="175"></div>
+    <div><label for="weight">الوزن (كجم)</label><input id="weight" inputmode="decimal" placeholder="80"></div>
+  </div>
+  <label for="goal">الهدف</label><select id="goal"><option value="cut">تنشيف وخسارة دهون</option><option value="keep">ثبات</option><option value="gain">تضخيم وزيادة وزن</option></select>
+  <div class="grid2">
+    <div><label for="days">أيام التمرين في الأسبوع</label><select id="days"><option>0</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div>
+    <div><label for="act">حركتك باقي اليوم</label><select id="act"><option value="1.2">قاعد معظم اليوم</option><option value="1.375" selected>حركة خفيفة</option><option value="1.55">حركة متوسطة</option><option value="1.725">حركة عالية</option></select></div>
+  </div>
+  <label for="meals">عدد الوجبات في اليوم</label><select id="meals"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select>
+  <label for="likes">أكل بتحبه</label><textarea id="likes" rows="2" placeholder="فراخ، رز، جبنة"></textarea>
+  <label for="dislikes">أكل مش بتحبه</label><textarea id="dislikes" rows="2"></textarea>
+  <label for="allergy">حساسية من أكل معين</label><textarea id="allergy" rows="2" placeholder="لو مفيش سيبه فاضي"></textarea>
+  <div class="err" id="err"></div>
+  <button class="btn" id="go" type="submit">احسب وابعت للكابتن</button>
+</form>
+
+<div class="card out" id="out" style="display:none"></div>
+</div>
+
+<script src="firebase-config.js"></script>
+<script type="module">
+const FB='https://www.gstatic.com/firebasejs/10.12.2/';
+const $=id=>document.getElementById(id);
+const App=await import(FB+'firebase-app.js'),A=await import(FB+'firebase-auth.js'),F=await import(FB+'firebase-firestore.js');
+const c=window.firebaseConfig||window.FIREBASE_CONFIG;
+const app=App.getApps().find(x=>x.name==='[DEFAULT]')||App.initializeApp(c);
+const auth=A.getAuth(app),db=(window.cshDb?window.cshDb(F,app):F.getFirestore(app));
+const sys=(new URLSearchParams(location.search).get('system')||'').slice(0,60);
+if(sys)$('sysLine').textContent='النظام اللي اخترته: '+sys+' — املا بياناتك والكابتن يبني عليه.';
+
+function num(v){const n=Number(String(v).replace(/[^\d.]/g,''));return isFinite(n)?n:0}
+function calc(){
+  const sex=$('sex').value,age=num($('age').value),h=num($('height').value),w=num($('weight').value),goal=$('goal').value,act=Number($('act').value)||1.375;
+  if(!age||!h||!w)return null;
+  const bmr=Math.round(10*w+6.25*h-5*age+(sex==='m'?5:-161));           // Mifflin-St Jeor
+  const tdee=Math.round(bmr*act);
+  const adj=goal==='cut'?-0.20:(goal==='gain'?0.10:0);
+  const kcal=Math.round(tdee*(1+adj));
+  const protein=Math.round(w*2.0);                                       // 2 جم لكل كجم
+  const fat=Math.round(kcal*0.25/9);
+  const carbs=Math.max(0,Math.round((kcal-protein*4-fat*9)/4));
+  return {bmr,tdee,kcal,protein,fat,carbs,act,goal,age,h,w,sex};
+}
+function show(r){
+  if(!r){$('out').style.display='none';return}
+  const g={cut:'تنشيف',keep:'ثبات',gain:'تضخيم'}[r.goal];
+  $('out').style.display='';
+  $('out').innerHTML='<b>النتيجة</b>'
+   +'<table><tr><td>معدل الحرق الأساسي (BMR)</td><td><b>'+r.bmr+'</b> كالوري</td></tr>'
+   +'<tr><td>الاحتياج اليومي (TDEE)</td><td><b>'+r.tdee+'</b> كالوري</td></tr>'
+   +'<tr><td>هدف '+g+'</td><td><b>'+r.kcal+'</b> كالوري</td></tr>'
+   +'<tr><td>بروتين</td><td><b>'+r.protein+'</b> جم</td></tr>'
+   +'<tr><td>دهون</td><td><b>'+r.fat+'</b> جم</td></tr>'
+   +'<tr><td>كارب</td><td><b>'+r.carbs+'</b> جم</td></tr></table>'
+   +'<p class="muted">الحساب: BMR = 10×الوزن + 6.25×الطول − 5×السن '+(r.sex==='m'?'+ 5':'− 161')+' = '+r.bmr+'، وبعدها × '+r.act+' (نشاط) = '+r.tdee+'، والهدف '+(r.goal==='cut'?'−٢٠٪':(r.goal==='gain'?'+١٠٪':'زي ما هو'))+' = '+r.kcal+'. بروتين ٢ جم/كجم، دهون ٢٥٪ من السعرات، والباقي كارب.</p>';
+}
+['age','height','weight','sex','goal','act'].forEach(id=>$(id).addEventListener('input',()=>show(calc())));
+['age','height','weight'].forEach(id=>$(id).addEventListener('blur',()=>show(calc())));
+
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const name=$('name').value.trim(),phone=$('phone').value.trim();
+  const miss=[];
+  if(!name)miss.push('الاسم');if(!phone)miss.push('رقم الواتساب');
+  if(!num($('age').value))miss.push('السن');if(!num($('height').value))miss.push('الطول');if(!num($('weight').value))miss.push('الوزن');
+  if(!$('goal').value)miss.push('الهدف');
+  $('err').textContent=miss.length?('ناقص: '+miss.join('، ')):'';
+  if(miss.length){$('err').scrollIntoView({block:'center'});return}
+  const r=calc();show(r);
+  $('go').disabled=true;$('go').textContent='بيتبعت…';
+  try{
+    if(!auth.currentUser)await A.signInAnonymously(auth);
+    const uid=auth.currentUser.uid,now=Date.now();
+    const g={cut:'تنشيف',keep:'ثبات',gain:'تضخيم'}[r.goal];
+    const notes=('🥗 طلب نظام غذائي'+(sys?' — '+sys:'')+' | BMR '+r.bmr+' · TDEE '+r.tdee+' · هدف '+g+' '+r.kcal+' كالوري | بروتين '+r.protein+' جم · دهون '+r.fat+' جم · كارب '+r.carbs+' جم | تمرين '+$('days').value+' أيام · وجبات '+$('meals').value+' | بيحب: '+($('likes').value.trim()||'-')+' | مش بيحب: '+($('dislikes').value.trim()||'-')+' | حساسية: '+($('allergy').value.trim()||'-')).slice(0,780);
+    const payload={name:name.slice(0,60),phone:phone.slice(0,20),status:'new',createdAt:now,
+      age:String(num($('age').value)).slice(0,6),height:String(num($('height').value)).slice(0,6),weight:String(num($('weight').value)).slice(0,6),
+      goal:('نظام غذائي — '+g).slice(0,80),plan:(sys||'نظام غذائي').slice(0,40),daysPerWeek:String($('days').value).slice(0,4),
+      mealsPerDay:String($('meals').value).slice(0,4),
+      foodLikes:$('likes').value.trim().slice(0,500),foodDislikes:$('dislikes').value.trim().slice(0,500),allergies:$('allergy').value.trim().slice(0,300),
+      notes:notes};
+    await F.setDoc(F.doc(db,'joinRequests',uid),payload);
+    $('go').textContent='اتبعت للكابتن ✓';
+    $('err').style.color='#2e7d32';$('err').textContent='وصل طلبك للكابتن، وهيرد عليك على نفس الرقم.';
+  }catch(err){
+    $('go').disabled=false;$('go').textContent='احسب وابعت للكابتن';
+    $('err').style.color='#b3261e';$('err').textContent='مش قادر يبعت دلوقتي — جرّب تاني أو كلّم الكابتن على واتساب.';
+  }
+});
+</script>
+</body>
+</html>
