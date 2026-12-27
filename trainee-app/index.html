@@ -2511,7 +2511,7 @@ function renderPhotos(){
  setTimeout(look,8000);setInterval(look,300000);
  document.addEventListener('visibilitychange',look);window.addEventListener('online',look);
  navigator.serviceWorker.register('../legacy-link-sw.js',{scope:'../trainee.html'}).catch(()=>{});
- navigator.serviceWorker.register('sw.js').then(reg=>{
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
   if(reg.waiting&&navigator.serviceWorker.controller)activate(reg.waiting);
   reg.addEventListener('updatefound',()=>{const n=reg.installing;if(n)n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller)activate(n)})});
   const chk=()=>{reg.update().catch(()=>{})};
