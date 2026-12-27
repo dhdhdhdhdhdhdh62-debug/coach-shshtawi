@@ -250,7 +250,15 @@ var CSH_PUSH_WORKER='https://csh-push.cshcoach.workers.dev';
 var CSH_PUSH_TOKEN='Dbz7ESvfNIYjy3QHVZMBpgyC0i1gV8iC';
 function cshNotify(data){
   try{
-    var amount = Number(String(data.pkgPrice||'').replace(/[^\d]/g,'')) || (data.split?150:0);
+    var amount = Number(String(data.pkgPrice||'').replace(/[^\d]/g,''));
+    if(!amount){
+      /* سعر الباقة من نص الاختيار نفسه: «ربع سنوي (3 شهور) — 500 جنيه» → 500 */
+      var sel=document.getElementById('plan');
+      var txt=(sel&&sel.options&&sel.options[sel.selectedIndex])?String(sel.options[sel.selectedIndex].text):'';
+      var tail=txt.indexOf('—')>=0?txt.split('—').pop():txt;
+      amount=Number(tail.replace(/[^\d]/g,''))||0;
+    }
+    if(!amount && data.split) amount=150;
     var program = data.pkg ? ('باقة '+data.pkg+(data.pkgLen?' — '+data.pkgLen:'')) : (data.split?('نظام تمرين — '+data.split):(data.plan||'طلب جديد'));
     fetch(CSH_PUSH_WORKER+'/notify',{method:'POST',headers:{'content-type':'application/json'},
       body:JSON.stringify({token:CSH_PUSH_TOKEN,name:data.name,program:program,amount:amount?String(amount):''})})
