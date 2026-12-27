@@ -346,6 +346,53 @@ body.lock .wa-float{display:none}
 .wa-float{animation:nudge 4s ease-in-out 2s infinite}
 @keyframes nudge{0%,80%,100%{transform:none}86%{transform:translateY(-9px)}92%{transform:translateY(0)}96%{transform:translateY(-4px)}}
 }
+
+/* ===== الكارتين المرجع: إطار دهبي على سطح كريمي ===== */
+.refwrap{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;margin:26px 0 8px}
+@media(max-width:760px){.refwrap{grid-template-columns:1fr;gap:16px}}
+.rcard{position:relative;border-radius:26px;padding:14px;background:
+  linear-gradient(180deg,#f7e7d0 0%,#f2ddc0 100%);
+  border:3px solid #c8952f;
+  box-shadow:0 14px 30px #0000001f,inset 0 0 0 2px #ffe6b3,inset 0 0 0 6px #e7bd6e33;
+  color:#2a1607}
+.rcard .rhead{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:#f6e3c6;border:1px solid #dcbb8c;border-radius:16px;padding:9px 12px;
+  font:800 12.5px/1 Changa,Tahoma,sans-serif;color:#5a3a12}
+.rcard .rhead span{display:inline-flex;align-items:center;gap:6px}
+.rcard h3{margin:14px 2px 4px;font:800 clamp(24px,4.4vw,32px)/1.2 Changa,Tahoma,sans-serif;color:#1f1004}
+.rcard .rmeta{margin:0 2px 12px;font:700 13px/1.5 Changa,Tahoma,sans-serif;color:#6b4a1c}
+.setrow{display:flex;align-items:center;gap:10px;background:#f8e9d2;border:1px solid #e2c49a;
+  border-radius:14px;padding:9px 11px;margin-bottom:8px;font:700 13.5px/1.3 Changa,Tahoma,sans-serif;color:#3a2208}
+.setrow .tick{width:26px;height:26px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(180deg,#ffcf6b,#e9a12a);color:#3a2208;font:800 14px/1 Cairo,sans-serif;box-shadow:0 2px 6px #0002}
+.setrow.todo .tick{background:transparent;border:2px dashed #d79b3a;color:#b47b25}
+.setrow b{font-weight:800}
+.setrow .rgrow{flex:1 1 auto}
+.setrow .rstat{color:#8a6531;font-size:12px}
+.rtip{display:flex;gap:9px;align-items:flex-start;background:#f8e9d2;border:1px solid #e2c49a;border-radius:14px;
+  padding:10px 12px;margin-top:12px;font:700 13px/1.65 Changa,Tahoma,sans-serif;color:#3a2208}
+.rtip .i{width:22px;height:22px;flex:0 0 auto;border-radius:50%;background:linear-gradient(180deg,#ffcf6b,#e9a12a);
+  display:grid;place-items:center;font:800 12px/1 Cairo;color:#3a2208}
+.rcard.trial{display:flex;flex-direction:column;justify-content:flex-start}
+.rcard.trial h3{margin-top:16px}
+.rcard.trial .rsub{margin:2px 2px 16px;font:700 13.5px/1.8 Changa,Tahoma,sans-serif;color:#5a3a12}
+.wabtn{display:flex;align-items:center;justify-content:center;gap:10px;margin:auto 0 4px;padding:15px 16px;border-radius:18px;
+  background:linear-gradient(180deg,#3ec15a,#1f9e3d);color:#fff;text-decoration:none;
+  font:800 16px/1 Changa,Tahoma,sans-serif;box-shadow:0 8px 18px #1f9e3d55,inset 0 1px 0 #ffffff66}
+.wabtn svg{width:22px;height:22px;flex:0 0 auto;fill:#fff}
+/* حركة بسيطة: طفو هادي، وبتتوقف لو الجهاز طالب تقليل الحركة */
+@keyframes cshFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.rcard{animation:cshFloat 7s ease-in-out infinite}
+.rcard.trial{animation-delay:-3.2s}
+@media(prefers-reduced-motion:reduce){.rcard{animation:none!important}}
+/* مين أنا */
+.me{display:grid;grid-template-columns:minmax(0,320px) 1fr;gap:24px;align-items:center;margin-top:18px}
+@media(max-width:760px){.me{grid-template-columns:1fr;gap:16px}}
+.me .shot{position:relative;aspect-ratio:4/5;border-radius:22px;overflow:hidden;border:3px solid #c8952f;
+  background:linear-gradient(160deg,#f3dfc2,#e6cba6);box-shadow:0 14px 30px #0000001f}
+.me .shot img{width:100%;height:100%;object-fit:cover;display:block}
+.me .shot .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:18px;
+  font:800 13px/1.7 Changa,Tahoma,sans-serif;color:#8a6531}
 </style>
 </head>
 <body>
@@ -473,14 +520,49 @@ body.lock .wa-float{display:none}
 
 <section class="about">
   <div class="wrap">
-    <h2>أنا الكابتن ششتاوي</h2>
-    <p>بشتغل بمبدأ واحد: أحسن برنامج في الدنيا ملوش قيمة لو محدش بيتابعه.</p>
-    <p>علشان كده بنيت لمتدربيني تطبيق خاص بيهم، أشوف منه كل تمرينة وكل رقم، وأعدّل عليك من غير ما تستنى آخر الشهر.</p>
-    <p>مش هديلك ورقة وأمشي. هتلاقيني معاك في كل خطوة.</p>
+    <h2>مين أنا — كابتن ششتاوي</h2>
+    <div class="me">
+      <div class="shot" id="cshMeShot">
+        <div class="ph">صورتك هنا<br><span style="font-weight:700;opacity:.8">(٤:٥ — ١٢٠٠×١٥٠٠ بكسل)</span></div>
+      </div>
+      <div>
+        <p>بشتغل بمبدأ واحد: أحسن برنامج في الدنيا ملوش قيمة لو محدش بيتابعه.</p>
+        <p>علشان كده بنيت لمتدربيني تطبيق خاص بيهم، أشوف منه كل تمرينة وكل رقم، وأعدّل عليك من غير ما تستنى آخر الشهر.</p>
+        <p>مش هديلك ورقة وأمشي. هتلاقيني معاك في كل خطوة.</p>
+      </div>
+    </div>
   </div>
 </section>
 
 <section class="promo" id="promo" hidden><div class="wrap" id="promoBox"></div></section>
+
+
+<section class="rv">
+  <div class="wrap">
+    <h2>ده اللي المتدرب بيشوفه كل يوم</h2>
+    <p class="note">مش ورقة PDF. تمرين النهارده جوه التطبيق، بالسيت والعدة والراحة، والكابتن متابع.</p>
+    <div class="refwrap">
+      <div class="rcard" aria-label="شاشة تمرين المتدرب">
+        <div class="rhead"><span>🏋️ فل بادي A</span><span>📅 تمرين النهارده</span></div>
+        <h3>سكوات بار خلفي</h3>
+        <p class="rmeta">٤ سيتات · راحة ١٢٠ ثانية · ٦–١٠ عدة</p>
+        <div class="setrow"><span class="tick">✓</span><b>١</b><span class="rgrow">٦–١٠ عدة</span><span class="rstat">خلص</span></div>
+        <div class="setrow"><span class="tick">✓</span><b>٢</b><span class="rgrow">٦–١٠ عدة</span><span class="rstat">خلص</span></div>
+        <div class="setrow todo"><span class="tick"></span><b>٣</b><span class="rgrow">٦–١٠ عدة</span><span class="rstat">قدامك</span></div>
+        <div class="setrow todo"><span class="tick"></span><b>٤</b><span class="rgrow">٦–١٠ عدة</span><span class="rstat">جاهز؟</span></div>
+        <div class="rtip"><span class="i">i</span><span>الكابتن: خلي النزلة تاخد ٣ ثواني، ولو آخر سيت عدّى الـ١٠ عدة زوّد الوزن المرة الجاية.</span></div>
+      </div>
+      <div class="rcard trial" aria-label="جرّب الكابتن ٧ أيام مجانًا">
+        <h3>جرّب الكابتن ٧ أيام مجانًا</h3>
+        <p class="rsub">اطلب التجربة على واتساب وهنقولك تبدأ إزاي.</p>
+        <a class="wabtn" id="cshTrialWa" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 0 1 0 16 8 8 0 0 1-4.1-1.1l-.4-.2-2.6.7.7-2.5-.2-.4A8 8 0 0 1 12 4zm-3 4c-.2 0-.5.1-.7.4-.3.3-.8.9-.8 1.9s.8 2 .9 2.2c.1.2 1.5 2.4 3.7 3.3 1.8.7 2.2.6 2.6.6.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.4-.3l-1.5-.7c-.2-.1-.4-.1-.5.1l-.6.8c-.1.2-.3.2-.5.1-.2-.1-.9-.3-1.7-1-.6-.6-1-1.2-1.1-1.4-.1-.2 0-.3.1-.4l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.3 0-.4l-.6-1.5c-.2-.4-.3-.4-.5-.4z"/></svg>
+          اطلب التجربة على واتساب
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
 
 <section class="pk" id="plans">
   <div class="wrap">
@@ -817,6 +899,9 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
   document.querySelectorAll('.pc').forEach(function(x){if(x.getBoundingClientRect().top>window.innerHeight){x.classList.add('slide');io.observe(x)}});
 })();
 </script>
+<script>(function(){try{var a=document.getElementById('cshTrialWa');if(!a)return;
+ var t=encodeURIComponent('عايز أجرّب الكابتن ٧ أيام مجانًا يا كابتن');
+ a.href='https://wa.me/'+(typeof WA_NUMBER!=='undefined'?WA_NUMBER:'201066382935')+'?text='+t;}catch(e){}})();</script>
 </body>
 </html>
 
