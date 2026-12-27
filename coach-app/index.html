@@ -434,7 +434,7 @@ body{background:radial-gradient(ellipse at 85% -10%,#1a2a48 0,transparent 45%),r
 /* ===== header ===== */
 .top-v3{display:flex;align-items:center;justify-content:space-between;gap:16px;background:rgba(7,13,24,.92)!important;border-bottom:1px solid #1d2a40!important}
 .brand-v3{display:flex;align-items:center;gap:12px;direction:ltr;order:3}
-.logo-svg{width:84px;height:42px;flex:0 0 auto;filter:drop-shadow(0 4px 14px #e2b04e33)}
+.logo-svg{width:auto;height:46px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 4px 14px #e2b04e33)}
 .wordmark{display:flex;flex-direction:column;line-height:1.05}
 .wordmark b{font-size:clamp(17px,2.4vw,27px);font-style:italic;font-weight:900;letter-spacing:.01em;color:#f4f6fb;white-space:nowrap}
 .wordmark span{font-size:clamp(11px,1.3vw,14px);color:#c9d3e3;margin-top:3px;letter-spacing:.03em}
@@ -2028,7 +2028,7 @@ html[data-theme=light] .wv-row{background:#fbf5ea;border-color:#e2d2bb}html[data
   if($('coachTitle'))$('coachTitle').textContent=title;
   const av=$('coachAv');if(!av)return;av.textContent='';
   if(p.photo&&/^data:image\//.test(p.photo)){const im=document.createElement('img');im.src=p.photo;im.alt=name;av.appendChild(im)}
-  else{const w=name.trim().split(/\s+/).filter(Boolean);av.textContent=((w[0]||'C')[0]+(w[1]||'')[0]||'').toUpperCase()}
+  else{const im=document.createElement('img');im.src='logo-mark.png';im.alt=name;av.appendChild(im)}
  }
  window.coachMenuToggle=function(ev){if(ev)ev.stopPropagation();const m=$('coachMenu');if(m)m.classList.toggle('hidden')};
  document.addEventListener('click',e=>{const c=$('coachChip'),m=$('coachMenu');if(m&&c&&!c.contains(e.target))m.classList.add('hidden')});
@@ -3610,7 +3610,7 @@ html:root body #cshTopActions>#cshToolsBtn{order:99;width:auto!important;min-wid
 <script src="js/csh-packages-board.js?v=2"></script>
 <link rel="stylesheet" href="coach-home-v3.css?v=9">
 <link rel="stylesheet" href="coach-workbench-v1.css?v=2">
-<script src="./coach-home-v3.js?v=6"></script>
+<script src="./coach-home-v3.js?v=7"></script>
 <script id="coach-home-tidy-v1" src="./js/coach-home-tidy-v1.js?v=1"></script>
 <script src="./js/coach-client-workbench-v1.js?v=2"></script>
 <script src="js/trainee-progress-v1.js?v=6"></script>
