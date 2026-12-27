@@ -65,14 +65,32 @@ window.CSH_VAPID_KEY = 'BPLB9skhXt8u3EVNPMF64z49I77VdUVfuNDtqQ3u84kzMcx5qKRU4Or-
       }).catch(function () { });
     } catch (e) { return Promise.resolve() }
   }
+  /* محاولة تانية: نشيل الـservice worker نفسه كمان، مش الكاش بس */
+  function hardReset() {
+    return clearShell().then(function () {
+      try {
+        if (!navigator.serviceWorker || !navigator.serviceWorker.getRegistrations) return null;
+        return navigator.serviceWorker.getRegistrations().then(function (rs) {
+          return Promise.all(rs.map(function (r) {
+            try { if (r.installing || r.waiting) return null; return r.unregister() } catch (e) { return null }
+          }));
+        });
+      } catch (e) { return null }
+    }).catch(function () { });
+  }
+  function currentV() { try { return new URLSearchParams(location.search).get('v') || '' } catch (e) { return '' } }
   function go(id) {
-    try { if (sessionStorage.getItem(SKEY) === id) return; sessionStorage.setItem(SKEY, id) } catch (e) { return }
+    var attempt = 0;
+    try { attempt = Number(sessionStorage.getItem('csh_upd_try') || 0) } catch (e) { attempt = 0 }
+    attempt = attempt + 1;
+    try { sessionStorage.setItem('csh_upd_try', String(attempt)) } catch (e) { }
     var p; try { p = new URLSearchParams(location.search) } catch (e) { return }
-    p.set('v', id);
+    p.set('v', id); p.set('t', String(Date.now()));
     var url = location.pathname + '?' + p.toString() + location.hash, done = false;
     function nav() { if (done) return; done = true; try { location.replace(url) } catch (e) { } }
-    var t = setTimeout(nav, 1500);
-    clearShell().then(function () { clearTimeout(t); nav() }, function () { clearTimeout(t); nav() });
+    var t = setTimeout(nav, 2500);
+    var work = attempt >= 2 ? hardReset() : clearShell();
+    work.then(function () { clearTimeout(t); nav() }, function () { clearTimeout(t); nav() });
   }
   var retry = null;
   function check() {
@@ -81,11 +99,17 @@ window.CSH_VAPID_KEY = 'BPLB9skhXt8u3EVNPMF64z49I77VdUVfuNDtqQ3u84kzMcx5qKRU4Or-
       if (!j) return;
       var id = String(j.trainee || '');
       if (!id) return;
-      var seen = null; try { seen = localStorage.getItem(KEY) } catch (e) { return }
-      if (!seen) { try { localStorage.setItem(KEY, id) } catch (e) { } return }
-      if (seen === id) return;
-      if (busy()) { if (!retry) retry = setTimeout(function () { retry = null; check() }, 60000); return; }
-      try { localStorage.setItem(KEY, id) } catch (e) { }
+      /* لو الصفحة اللي شغالة دلوقتي هي النسخة الجديدة فعلاً، سجّلها خلاص */
+      if (currentV() === id) { try { localStorage.setItem(KEY, id); sessionStorage.removeItem('csh_upd_try') } catch (e) { } return }
+      var seen = null; try { seen = localStorage.getItem(KEY) } catch (e) { seen = null }
+      if (seen === id && currentV() === id) return;
+      var waits = 0; try { waits = Number(sessionStorage.getItem('csh_upd_wait') || 0) } catch (e) { waits = 0 }
+      if (busy() && waits < 3) {
+        try { sessionStorage.setItem('csh_upd_wait', String(waits + 1)) } catch (e) { }
+        if (!retry) retry = setTimeout(function () { retry = null; check() }, 20000);
+        return;
+      }
+      try { sessionStorage.setItem('csh_upd_wait', '0') } catch (e) { }
       go(id);
     }).catch(function () { });
   }
