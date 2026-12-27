@@ -391,6 +391,11 @@ body.lock .wa-float{display:none}
 .me .shot{position:relative;aspect-ratio:4/5;border-radius:22px;overflow:hidden;border:3px solid #c8952f;
   background:linear-gradient(160deg,#f3dfc2,#e6cba6);box-shadow:0 14px 30px #0000001f}
 .me .shot img{width:100%;height:100%;object-fit:cover;display:block}
+.me2{margin:18px 0 0;border-radius:20px;overflow:hidden;border:3px solid #c8952f;background:#f3dfc2;box-shadow:0 12px 26px #0000001a}
+.me2 img{display:block;width:100%;height:auto;max-height:340px;object-fit:cover;object-position:center 22%}
+.me2 figcaption{padding:9px 13px;font:700 12.5px/1.6 Changa,Tahoma,sans-serif;color:#6b4a1c;background:#f8e9d2}
+.metxt p{margin:0 0 12px;font:600 15px/1.85 Changa,Tahoma,sans-serif;color:#3b2108}
+.metxt p:first-child{font:800 19px/1.6 Changa,Tahoma,sans-serif;color:#1f1004}
 .me .shot .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:18px;
   font:800 13px/1.7 Changa,Tahoma,sans-serif;color:#8a6531}
 </style>
@@ -405,31 +410,38 @@ body.lock .wa-float{display:none}
     <p style="margin-top:26px"><a class="btn" href="https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/join.html">سجّل بياناتك وابدأ</a></p>
     <p class="micro">التسجيل دقيقتين، وبيوصل للكابتن على طول.</p>
     <p style="margin:6px 0 0"><a class="ghost" href="#calc" data-track="site:calcLink">احسب سعراتك مجانًا في ٣٠ ثانية ‹</a></p>
-
-    <div class="phone play" aria-label="شكل التطبيق وأنت بتسجل تمرينك">
-      <div class="ph-top"><span>تمرين النهارده</span><span>صدر وترايسبس</span></div>
-      <div class="ph-ex">ضغط دمبل مائل</div>
-      <div class="ph-sub">٣ سيتات · راحة ٩٠ ثانية</div>
-      <div class="set"><span class="n">1</span>٢٤ كجم × ١٠<span class="r">قدامك ٢ عدّة</span><span class="ok">✓</span></div>
-      <div class="set"><span class="n">2</span>٢٤ كجم × ٩<span class="r">قدامك ١ عدّة</span><span class="ok">✓</span></div>
-      <div class="set now"><span class="n">3</span>٢٦ كجم × ؟<span class="r">جاهز؟</span><span class="ok"></span></div>
-      <div class="bubble"><b>الكابتن:</b> ثبّت كتفك والنزلة تاخد ٣ ثواني. زوّد وزن السيت الأخير 👌</div>
-    </div>
   </div>
 </header>
 
-<section class="pain">
+<section class="rv">
   <div class="wrap">
-    <h2>تعرف الدايرة دي؟</h2>
-    <ul>
-      <li>نزّلت برنامج من النت، وبعد أسبوعين مش فاكر كنت بتعمل إيه.</li>
-      <li>بتتمرن بجد، والميزان واقف مكانه ومحدش يقولك ليه.</li>
-      <li>أكلك عشوائي، لأن محدش حسبلك سعراتك أصلاً.</li>
-      <li>غبت يومين، وبعدها أسبوع، وبعدها بطلت. ومحدش سأل.</li>
-    </ul>
-    <p class="punch">المشكلة مش إنك كسول. المشكلة إن مفيش حد ماسك إيدك.</p>
+    <h2>ده اللي المتدرب بيشوفه كل يوم</h2>
+    <p class="note">مش ورقة PDF. تمرين النهارده جوه التطبيق، بالسيت والعدة والراحة، والكابتن متابع.</p>
+    <div class="refwrap">
+      <div class="rcard" aria-label="شاشة تمرين المتدرب">
+        <div class="rhead"><span>🏋️ فل بادي A</span><span>📅 تمرين النهارده</span></div>
+        <h3>سكوات بار خلفي</h3>
+        <p class="rmeta">٤ سيتات · راحة ١٢٠ ثانية · ٦–١٠ عدة</p>
+        <div class="setrow"><span class="tick">✓</span><b>١</b><span class="rgrow">٦–١٠ عدة</span><span class="rstat">خلص</span></div>
+        <div class="setrow"><span class="tick">✓</span><b>٢</b><span class="rgrow">٦–١٠ عدة</span><span class="rstat">خلص</span></div>
+        <div class="setrow todo"><span class="tick"></span><b>٣</b><span class="rgrow">٦–١٠ عدة</span><span class="rstat">قدامك</span></div>
+        <div class="setrow todo"><span class="tick"></span><b>٤</b><span class="rgrow">٦–١٠ عدة</span><span class="rstat">جاهز؟</span></div>
+        <div class="rtip"><span class="i">i</span><span>الكابتن: خلي النزلة تاخد ٣ ثواني، ولو آخر سيت عدّى الـ١٠ عدة زوّد الوزن المرة الجاية.</span></div>
+      </div>
+      <div class="rcard trial" aria-label="جرّب الكابتن ٧ أيام مجانًا">
+        <h3>جرّب الكابتن ٧ أيام مجانًا</h3>
+        <p class="rsub">اطلب التجربة على واتساب وهنقولك تبدأ إزاي.</p>
+        <a class="wabtn" id="cshTrialWa" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 0 1 0 16 8 8 0 0 1-4.1-1.1l-.4-.2-2.6.7.7-2.5-.2-.4A8 8 0 0 1 12 4zm-3 4c-.2 0-.5.1-.7.4-.3.3-.8.9-.8 1.9s.8 2 .9 2.2c.1.2 1.5 2.4 3.7 3.3 1.8.7 2.2.6 2.6.6.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.4-.3l-1.5-.7c-.2-.1-.4-.1-.5.1l-.6.8c-.1.2-.3.2-.5.1-.2-.1-.9-.3-1.7-1-.6-.6-1-1.2-1.1-1.4-.1-.2 0-.3.1-.4l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.3 0-.4l-.6-1.5c-.2-.4-.3-.4-.5-.4z"/></svg>
+          اطلب التجربة على واتساب
+        </a>
+      </div>
+    </div>
   </div>
 </section>
+
+
+
 
 <section class="feat">
   <div class="wrap">
@@ -523,46 +535,27 @@ body.lock .wa-float{display:none}
     <h2>مين أنا — كابتن ششتاوي</h2>
     <div class="me">
       <div class="shot" id="cshMeShot">
-        <div class="ph">صورتك هنا<br><span style="font-weight:700;opacity:.8">(٤:٥ — ١٢٠٠×١٥٠٠ بكسل)</span></div>
+        <img src="img/coach-main.jpg" alt="كابتن ششتاوي" width="900" height="1124" loading="lazy" decoding="async">
       </div>
-      <div>
-        <p>بشتغل بمبدأ واحد: أحسن برنامج في الدنيا ملوش قيمة لو محدش بيتابعه.</p>
-        <p>علشان كده بنيت لمتدربيني تطبيق خاص بيهم، أشوف منه كل تمرينة وكل رقم، وأعدّل عليك من غير ما تستنى آخر الشهر.</p>
-        <p>مش هديلك ورقة وأمشي. هتلاقيني معاك في كل خطوة.</p>
+      <div class="metxt">
+        <p>أنا مش ببيع برنامج. أنا بشتغل معاك.</p>
+        <p>اللي بيوقف الناس مش التمرين، ده اللي بيسيبهم لوحدهم بعد أول أسبوع.</p>
+        <p>عشان كده مش هتلاقيني أبعتلك جدول وأمشي. أنا شايف كل تمرينة بتعملها، وكل رقم بترفعه، وبعدّل عليك أول ما تحتاج — قبل ما تحس إنك واقف.</p>
+        <p>اللي بيدرب معايا مش بيسأل «أعمل إيه النهارده». بيدخل التطبيق يلاقي الشغل قدامه، ويلاقي حد بيعدّ وراه.</p>
+        <p>لو ناوي تبدأ بجد، ابدأ معايا.</p>
       </div>
     </div>
+    <figure class="me2">
+      <img src="img/coach-bike.jpg" alt="كابتن ششتاوي" width="900" height="900" loading="lazy" decoding="async">
+      <figcaption>بره الجيم كمان: المشي والدراجة جزء من الشغل.</figcaption>
+    </figure>
   </div>
 </section>
 
-<section class="promo" id="promo" hidden><div class="wrap" id="promoBox"></div></section>
 
 
-<section class="rv">
-  <div class="wrap">
-    <h2>ده اللي المتدرب بيشوفه كل يوم</h2>
-    <p class="note">مش ورقة PDF. تمرين النهارده جوه التطبيق، بالسيت والعدة والراحة، والكابتن متابع.</p>
-    <div class="refwrap">
-      <div class="rcard" aria-label="شاشة تمرين المتدرب">
-        <div class="rhead"><span>🏋️ فل بادي A</span><span>📅 تمرين النهارده</span></div>
-        <h3>سكوات بار خلفي</h3>
-        <p class="rmeta">٤ سيتات · راحة ١٢٠ ثانية · ٦–١٠ عدة</p>
-        <div class="setrow"><span class="tick">✓</span><b>١</b><span class="rgrow">٦–١٠ عدة</span><span class="rstat">خلص</span></div>
-        <div class="setrow"><span class="tick">✓</span><b>٢</b><span class="rgrow">٦–١٠ عدة</span><span class="rstat">خلص</span></div>
-        <div class="setrow todo"><span class="tick"></span><b>٣</b><span class="rgrow">٦–١٠ عدة</span><span class="rstat">قدامك</span></div>
-        <div class="setrow todo"><span class="tick"></span><b>٤</b><span class="rgrow">٦–١٠ عدة</span><span class="rstat">جاهز؟</span></div>
-        <div class="rtip"><span class="i">i</span><span>الكابتن: خلي النزلة تاخد ٣ ثواني، ولو آخر سيت عدّى الـ١٠ عدة زوّد الوزن المرة الجاية.</span></div>
-      </div>
-      <div class="rcard trial" aria-label="جرّب الكابتن ٧ أيام مجانًا">
-        <h3>جرّب الكابتن ٧ أيام مجانًا</h3>
-        <p class="rsub">اطلب التجربة على واتساب وهنقولك تبدأ إزاي.</p>
-        <a class="wabtn" id="cshTrialWa" href="#" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 0 1 0 16 8 8 0 0 1-4.1-1.1l-.4-.2-2.6.7.7-2.5-.2-.4A8 8 0 0 1 12 4zm-3 4c-.2 0-.5.1-.7.4-.3.3-.8.9-.8 1.9s.8 2 .9 2.2c.1.2 1.5 2.4 3.7 3.3 1.8.7 2.2.6 2.6.6.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.4-.3l-1.5-.7c-.2-.1-.4-.1-.5.1l-.6.8c-.1.2-.3.2-.5.1-.2-.1-.9-.3-1.7-1-.6-.6-1-1.2-1.1-1.4-.1-.2 0-.3.1-.4l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.3 0-.4l-.6-1.5c-.2-.4-.3-.4-.5-.4z"/></svg>
-          اطلب التجربة على واتساب
-        </a>
-      </div>
-    </div>
-  </div>
-</section>
+
+
 
 <section class="pk" id="plans">
   <div class="wrap">
