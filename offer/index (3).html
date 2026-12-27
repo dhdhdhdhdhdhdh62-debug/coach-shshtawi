@@ -1,0 +1,677 @@
+
+ 
+ 
+ 
+ 
+ 
+ الكابتن ششتاوي | تمرين وتغذية ومتابعة في تطبيق باسمك 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+:root{color-scheme:light;--bg:#e4cdb1;--surf:#f7e7d0;--ink:#3b2108;--mute:#5f4226;--gold:#7d420e;--line:#d4b48a;--navy:#f7e7d0;--navy2:#efd8b8;--gl:#ffa552;--bone:#3b2108;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.85 "IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif}
+h1,h2,h3{font-family:Changa,"IBM Plex Sans Arabic",Tahoma,sans-serif;line-height:1.35;margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gl);outline-offset:3px}
+.wrap{max-width:680px;margin:0 auto;padding:0 20px}
+section{padding:56px 0}
+h2{font-size:clamp(26px,6vw,36px);font-weight:800;margin-bottom:18px}
+p{margin:0 0 14px}
+.btn{display:inline-block;background:var(--gl);color:#1a1405;font:800 19px/1 Changa,sans-serif;padding:17px 28px;border-radius:12px;text-decoration:none;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.ghost{display:inline-block;margin-top:14px;color:var(--gold);font-weight:600;text-underline-offset:5px}
+
+/* hero */
+.hero{background:var(--navy);color:var(--bone);padding:40px 0 56px;overflow:hidden}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:34px}
+.brand img{width:58px;height:auto;display:block}
+.brand b{font:800 20px Changa,sans-serif;color:var(--gold)}
+.hero h1{font-size:clamp(38px,10vw,60px);font-weight:800;margin-bottom:16px}
+.hero p.sub{font-size:19px;color:var(--mute);max-width:34ch}
+.micro{font-size:14.5px;color:var(--mute);margin-top:14px}
+
+/* phone */
+.phone{margin:40px auto 0;width:min(300px,100%);background:var(--navy2);border:2px solid var(--line);border-radius:30px;padding:18px 16px 20px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.ph-top{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:10px}
+.ph-ex{font:800 21px Changa,sans-serif;color:var(--bone)}
+.ph-sub{font-size:13px;color:var(--mute);margin-bottom:14px}
+.set{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:15px;color:var(--bone)}
+.set .n{width:24px;height:24px;border-radius:50%;background:#e4cdb1;display:grid;place-items:center;font-size:13px;flex:none}
+.set .r{margin-inline-start:auto;font-size:12.5px;color:var(--mute)}
+.set .ok{width:22px;height:22px;border-radius:50%;background:var(--gl);color:#1a1405;font-size:13px;font-weight:800;display:grid;place-items:center;flex:none;opacity:0;transform:scale(.4)}
+.set.now{border:1.5px solid var(--gl)}
+.set.now .ok{background:transparent;border:1.5px dashed var(--gl);opacity:1;transform:none}
+.bubble{margin-top:12px;background:#e4cdb1;border-radius:14px 14px 14px 4px;padding:11px 13px;font-size:14px;line-height:1.7;color:var(--bone);opacity:0}
+.bubble b{color:var(--gold)}
+.play .ok{animation:pop .4s ease forwards}
+.play .set:nth-of-type(1) .ok{animation-delay:.6s}
+.play .set:nth-of-type(2) .ok{animation-delay:1.3s}
+.play .bubble{animation:fade .5s ease 2.1s forwards}
+@keyframes pop{to{opacity:1;transform:none}}
+@keyframes fade{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.set .ok,.bubble{opacity:1;transform:none;animation:none!important}}
+
+/* pain */
+.pain ul{list-style:none;margin:0 0 22px;padding:0}
+.pain li{padding:14px 0;border-bottom:1px solid var(--line);color:var(--ink)}
+.pain li:first-child{border-top:1px solid var(--line)}
+.punch{font:800 clamp(24px,5.5vw,31px)/1.5 Changa,sans-serif;color:var(--gold)}
+
+/* features */
+.feat{background:var(--surf);border-block:1px solid var(--line)}
+.feat dl{margin:26px 0 0}
+.feat dt{font:800 21px Changa,sans-serif;margin-top:22px}
+.feat dd{margin:2px 0 0;color:var(--mute)}
+
+/* steps */
+.steps{counter-reset:s;list-style:none;margin:24px 0 0;padding:0}
+.steps li{counter-increment:s;position:relative;padding:0 62px 22px 0}
+.steps li::before{content:counter(s);position:absolute;right:0;top:0;width:44px;height:44px;border-radius:50%;background:var(--navy);color:var(--gold);font:800 20px/44px Changa,sans-serif;text-align:center}
+.steps li:not(:last-child)::after{content:"";position:absolute;right:21px;top:48px;bottom:4px;width:2px;background:var(--line)}
+.steps b{display:block;font:800 20px Changa,sans-serif}
+
+/* packages */
+.pk .note{color:var(--mute);margin-bottom:22px}
+.pc{display:block;width:100%;text-align:start;font:inherit;color:var(--ink);background:var(--surf);border:1px solid var(--line);border-inline-start:4px solid var(--gold);border-radius:14px;padding:18px 18px 16px;margin-bottom:14px;cursor:pointer;transition:transform .15s,border-color .15s}
+.pc:active{transform:scale(.985)}
+.pc.t2{border-inline-start-width:7px}.pc.t3{border-inline-start-width:11px}
+.pc.t4{background:var(--navy);color:var(--bone);border:2px solid var(--gl);padding:22px 18px 18px}
+.pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.pc-name{font:800 24px/1.2 Changa,sans-serif;display:block}
+.pc-len{font-size:14.5px;color:var(--mute)}
+.pc.t4 .pc-len,.pc.t4 .pc-per{color:var(--mute)}
+.pc-price{font:800 30px/1 Changa,sans-serif;color:var(--gold);white-space:nowrap;text-align:end}
+.pc-price small{display:block;font:500 13px "IBM Plex Sans Arabic",sans-serif;color:var(--mute);margin-top:4px}
+.pc.t4 .pc-price{color:var(--gold)}.pc.t4 .pc-price small{color:var(--mute)}
+.pc-per{margin:10px 0 0;font-size:15px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.chips li{background:rgba(184,138,46,.14);border-radius:99px;padding:3px 12px;font-size:14px;font-weight:600}
+.pc.t4 .chips li{background:rgba(232,194,117,.18)}
+.pc-more{display:block;margin-top:14px;font-weight:600;color:var(--gold)}
+.pc.t4 .pc-more{color:var(--gold)}
+.tag{display:inline-block;vertical-align:middle;background:var(--gl);color:#1a1405;font:800 13px/1 Changa,sans-serif;padding:5px 10px;border-radius:99px;margin-inline-start:6px}
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sh-bg{position:absolute;inset:0;background:rgba(5,8,16,.66)}
+.sh-box{position:relative;width:100%;max-width:680px;max-height:90dvh;overflow-y:auto;background:var(--bg);color:var(--ink);border-radius:24px 24px 0 0;padding:26px 22px calc(26px + env(safe-area-inset-bottom,0px));animation:up .3s ease}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.sh-box{animation:none}}
+.sh-x{position:absolute;top:12px;inset-inline-start:12px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--surf);color:var(--ink);font-size:20px;cursor:pointer}
+.sh-head{margin:34px 0 4px}
+.sh-head h3{font-size:32px;font-weight:800}
+.sh-price{font:800 40px/1.1 Changa,sans-serif;color:var(--gold);margin:10px 0 2px}
+.sh-save{display:inline-block;background:var(--navy);color:var(--gold);padding:4px 12px;border-radius:99px;font-size:14px;font-weight:600;margin-top:6px}
+.sh-for{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:18px 0}
+.sh-for b{display:block;font:800 17px Changa,sans-serif;margin-bottom:2px}
+.sh-box dl{margin:0 0 8px}
+.sh-box dt{font:800 19px Changa,sans-serif;margin-top:16px;padding-inline-start:30px;position:relative}
+.sh-box dt::before{content:"✓";position:absolute;inset-inline-start:0;top:0;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#fff;font:800 13px/22px sans-serif;text-align:center}
+.sh-box dd{margin:2px 0 0;padding-inline-start:30px;color:var(--mute);font-size:16px;line-height:1.75}
+.sh-how{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;font-weight:600}
+.sh-disc{margin:14px 0 4px}.sh-disc label{font-weight:600;font-size:14px}.sh-disc small{opacity:.7;font-weight:400}.sh-dr{display:flex;gap:8px;margin-top:6px}.sh-dr input{flex:1;min-width:0;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surf);color:inherit;font:inherit;letter-spacing:.06em;text-transform:uppercase}.sh-dr button{padding:0 18px;border:0;border-radius:12px;background:var(--gold);color:#1a1405;font:inherit;font-weight:700;cursor:pointer}.sh-dm{min-height:1.4em;margin-top:6px;font-size:13px}.sh-dm.ok{color:#2f7a48;font-weight:600}.sh-dm.bad{color:#b5382b}.sh-old{font-size:.5em;opacity:.55;font-weight:600}
+.sh-cta{display:block;text-align:center;margin-top:20px}
+.sh-fine{font-size:13.5px;color:var(--mute);text-align:center;margin:10px 0 0}
+body.lock{overflow:hidden}
+.ref table{width:100%;border-collapse:collapse;margin-top:14px;background:var(--surf);border-radius:12px;overflow:hidden}
+.ref th,.ref td{padding:12px 14px;text-align:start;border-bottom:1px solid var(--line)}
+.ref th{font:800 15px Changa,sans-serif;color:var(--mute)}
+.ref td:last-child{font-weight:600;color:var(--gold)}
+.faq details{border-bottom:1px solid var(--line);padding:4px 0}
+.faq summary{cursor:pointer;font:800 18px Changa,sans-serif;padding:12px 0;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";float:inline-end;color:var(--gold)}
+.faq details[open] summary::after{content:"−"}
+.faq details p{color:var(--mute);margin:0 0 12px}
+/* about */
+.about{background:var(--navy);color:var(--bone)}
+.about h2{color:var(--gold)}
+.about p{font-size:18.5px}
+
+/* final */
+.final{text-align:center}
+.final h2{margin-bottom:12px}
+.final p{color:var(--mute);max-width:30ch;margin-inline:auto;margin-bottom:24px}
+footer{padding:26px 0 110px;text-align:center;font-size:14px;color:var(--mute)}
+
+/* sticky bar */
+.bar{position:fixed;inset-inline:0;bottom:0;z-index:20;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 40%);pointer-events:none}
+.bar a{pointer-events:auto;display:block;max-width:648px;margin:0 auto;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+
+/* calculator */
+.calc{background:var(--surf);border-block:1px solid var(--line)}
+.calc .lead{color:var(--mute)}
+.cf{display:grid;gap:16px;margin-top:22px}
+.cf label,.cf .lbl{display:block;font:800 16px Changa,sans-serif;margin-bottom:6px}
+.cf .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cf input[type=text],.cf select{width:100%;font:inherit;font-size:18px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;min-height:52px}
+.cf input:focus,.cf select:focus{border-color:var(--gold)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;text-align:center;font:600 16px/1.3 "IBM Plex Sans Arabic",sans-serif;padding:13px 8px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;min-height:52px}
+.seg input:checked+span{background:var(--navy);color:var(--gold);border-color:var(--gl)}
+.seg input:focus-visible+span{outline:3px solid var(--gl);outline-offset:2px}
+.cf .btn{border:0;cursor:pointer;width:100%;margin-top:4px}
+.cerr{color:#b3261e;font-weight:600;min-height:1.4em;margin:0}
+.cres{margin-top:22px;background:var(--navy);color:var(--bone);border:2px solid var(--gl);border-radius:16px;padding:22px 18px}
+.cres[hidden]{display:none}
+.cres .big{font:800 52px/1.1 Changa,sans-serif;color:var(--gold)}
+.cres .big small{font:500 17px "IBM Plex Sans Arabic",sans-serif;color:var(--mute);margin-inline-start:6px}
+.cres .why{color:var(--mute);font-size:15.5px;margin:4px 0 16px}
+.mac{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mac div{background:var(--navy2);border-radius:12px;padding:12px 8px;text-align:center}
+.mac b{display:block;font:800 24px/1.2 Changa,sans-serif;color:var(--gold)}
+.mac span{font-size:14px;color:var(--mute)}
+.cres .fine{font-size:13.5px;color:var(--mute);margin:14px 0 0}
+.cres .next{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.cres .next b{display:block;font:800 21px Changa,sans-serif;margin-bottom:10px}
+.cres .next .btn{display:block;text-align:center}
+/* promo (trial / limited spots) */
+.promo{padding:28px 0 0}
+.promo .box{margin:0 0 0;background:var(--navy);color:var(--bone);border:2px solid var(--gl);border-radius:16px;padding:18px;text-align:center}
+.promo .box+.box{margin-top:12px}
+.promo b{display:block;font:800 22px/1.4 Changa,sans-serif;color:var(--gold)}
+.promo p{margin:4px 0 0;color:var(--mute)}
+.promo .btn{margin-top:12px;padding:13px 22px;font-size:17px}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--gold)}
+.sh-cta+.sh-cta{margin-top:10px}
+.pcnt{font-weight:800}
+.ad .note{color:var(--mute);margin-bottom:18px}
+.sp{display:block;position:relative;border:1.5px solid var(--line);background:var(--surf);border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+.sp input{position:absolute;opacity:0;pointer-events:none}
+.sp b{display:block;font:800 17px Changa,sans-serif}
+.sp span{display:block;color:var(--mute);font-size:15px;line-height:1.6}
+.sp em{font-style:normal;font-size:13.5px;font-weight:600;color:var(--gold)}
+.sp:has(input:checked){border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.sp:has(input:focus-visible){outline:3px solid var(--gl);outline-offset:2px}
+.sh-up{background:var(--navy);color:var(--bone);border-radius:12px;padding:12px 14px;margin:16px 0 0;font-size:15.5px}
+.sh-lbl{font:800 19px Changa,sans-serif;margin:18px 0 8px}
+
+.hero{background:linear-gradient(160deg,#f7e7d0,#efd8b8);border-bottom:1px solid var(--line)}
+.about{border-block:1px solid var(--line)}
+.brand img{filter:brightness(.78) saturate(1.25) drop-shadow(0 0 1px #5c3a18)}
+.phone{box-shadow:0 18px 44px rgba(92,58,24,.22)}
+.steps li::before,.seg input:checked+span,.sh-save{background:#7d420e;color:#fff7ea;border-color:#7d420e}
+.pc.t4{border-color:#7d420e}
+/* حركة: دخول الهيرو وظهور الأقسام */
+@media (prefers-reduced-motion:no-preference){
+.hero .brand,.hero h1,.hero .sub,.hero .btn{animation:rise .45s ease both}
+.hero h1{animation-delay:.12s}.hero .sub{animation-delay:.24s}.hero .btn{animation-delay:.36s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .5s ease,transform .5s ease}
+.rv.in{opacity:1;transform:none}
+}
+.more summary{cursor:pointer;list-style:none;margin-top:22px;padding:13px;text-align:center;border:2px solid var(--gold);border-radius:12px;font:800 17px Changa,sans-serif;color:var(--gold)}
+.more summary::-webkit-details-marker{display:none}
+.more[open] summary{margin-bottom:0}
+/* الحاسبة مخفية، بتظهر من لينكها بس (#calc) */
+.calc:not(:target){display:none}
+.fi{width:24px;height:24px;flex:none;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.feat dt .fi{display:inline-block;vertical-align:-5px;margin-inline-end:10px}
+.wa-float{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:21;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#1f7a45;color:#fff;font:600 14px/1 "IBM Plex Sans Arabic",sans-serif;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.wa-float .fi{width:22px;height:22px;stroke:#fff}
+body.lock .wa-float{display:none}
+/* حركة ظاهرة: زرار بينبض، الموبايل بيطفو، والباقات بتدخل من الجنب */
+@media (prefers-reduced-motion:no-preference){
+.hero .btn{animation:rise .45s ease .36s both,glow 2s ease-out 1.2s infinite}
+.bar a{animation:glow 2s ease-out 1s infinite}
+@keyframes glow{0%{box-shadow:0 0 0 0 rgba(255,140,40,.75)}70%,100%{box-shadow:0 0 0 14px rgba(255,140,40,0)}}
+.phone{animation:float 3.6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+.pc.slide{opacity:0;transform:translateX(60px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.9,.3,1.2)}
+.pc.slide.in{opacity:1;transform:none}
+.wa-float{animation:nudge 4s ease-in-out 2s infinite}
+@keyframes nudge{0%,80%,100%{transform:none}86%{transform:translateY(-9px)}92%{transform:translateY(0)}96%{transform:translateY(-4px)}}
+}
+ 
+ 
+ 
+
+ 
+ 
+ الكابتن ششتاوي 
+ تمرينك مش هيبقى تخمين تاني. 
+ برنامج على مقاسك، وأكل محسوب، ومتابعة من الكابتن نفسه. كله في تطبيق باسمك على موبايلك. 
+ سجّل بياناتك وابدأ 
+ التسجيل دقيقتين، وبيوصل للكابتن على طول. 
+ احسب سعراتك مجانًا في ٣٠ ثانية ‹ 
+
+ 
+ تمرين النهارده صدر وترايسبس 
+ ضغط دمبل مائل 
+ ٣ سيتات · راحة ٩٠ ثانية 
+ 1 ٢٤ كجم × ١٠ قدامك ٢ عدّة ✓ 
+ 2 ٢٤ كجم × ٩ قدامك ١ عدّة ✓ 
+ 3 ٢٦ كجم × ؟ جاهز؟ 
+ الكابتن: ثبّت كتفك والنزلة تاخد ٣ ثواني. زوّد وزن السيت الأخير 👌 
+ 
+ 
+ 
+
+ 
+ 
+ تعرف الدايرة دي؟ 
+ 
+ نزّلت برنامج من النت، وبعد أسبوعين مش فاكر كنت بتعمل إيه. 
+ بتتمرن بجد، والميزان واقف مكانه ومحدش يقولك ليه. 
+ أكلك عشوائي، لأن محدش حسبلك سعراتك أصلاً. 
+ غبت يومين، وبعدها أسبوع، وبعدها بطلت. ومحدش سأل. 
+ 
+ المشكلة مش إنك كسول. المشكلة إن مفيش حد ماسك إيدك. 
+ 
+ 
+
+ 
+ 
+ التطبيق ده بيشيل التخمين من حياتك 
+ 
+ تمرين النهارده جاهز 
+ تفتح التطبيق تلاقي تمرينك مكتوب، وكل تمرينة ليها شرح وحركة تفهم منها تعملها صح. 
+ أكلك محسوب على هدفك 
+ سعراتك وماكروزك متحسبة على جسمك، ونظامك الغذائي متبني عليهم. 
+ الكابتن شايف كل حاجة 
+ بيراجع تسجيلك ويرد عليك بتعليق على التمرينة أو برسالة صوت. يعني فيه حد فعلاً بيتابعك. 
+ تقييم أسبوعي بيعدّل الخطة 
+ بتقول وزنك وإحساسك، والبرنامج بيتعدل على اللي بيحصل معاك فعلاً. 
+ 
+ شوف كل المميزات 
+ كل سيت بيتسجل 
+ الوزن والعدّات وقد إيه كنت قريب من الفشل. بعد كام أسبوع هتشوف تقدمك بالأرقام، مش بإحساسك. 
+ اشتراكك قدامك 
+ تشوف باقي مدتك وتجدد بضغطة واحدة من التطبيق. 
+ مساعد جوه التطبيق يقدّر أكلك 
+ أكلت حاجة برا خطتك؟ اكتبها والمساعد يقدّرلك سعراتها، فمتبقاش مضطر تخمّن. 
+ لوحة ترتيب بين المتدربين 
+ أيام التزامك بتتحسب وبتشوف مكانك بين باقي المتدربين. المنافسة الحلوة بتخليك تيجي حتى لو مش عايز. 
+ جدول مكملات وتنبيهات 
+ مواعيد مكملاتك قدامك، والتطبيق بيفكّرك. 
+ 
+ 
+ 
+
+ 
+ 
+ تبدأ إزاي؟ 
+ 
+ سجّل بياناتك اسمك وهدفك وعدد أيام تمرينك وأكلك المفضل. دقيقتين بس. 
+ الكابتن يجهزلك خطتك برنامج وتغذية على مقاسك، مش نسخة بتتوزع على الكل. 
+ افتح التطبيق وابدأ أول تمرينة بتلاقيها مستنياك. 
+ 
+ 
+ 
+
+ 
+ 
+ احسب سعراتك مجانًا 
+ اكتب بياناتك وهتعرف سعراتك اليومية وماكروزك. تقدير مبدئي مبني على معادلة معروفة، والخطة الكاملة بتتظبط على جسمك أنت. 
+ 
+ النوع 
+ 
+ ذكر 
+ أنثى 
+ 
+ 
+ السن 
+ الوزن (كجم) 
+ 
+ الطول (سم) 
+ مستوى نشاطك 
+ 
+ قليل الحركة (شغل مكتبي وبدون تمرين) 
+ خفيف (تمرين ١ - ٣ أيام في الأسبوع) 
+ متوسط (تمرين ٣ - ٥ أيام) 
+ عالي (تمرين ٦ - ٧ أيام أو شغل بدني) 
+ 
+ هدفك 
+ 
+ تنشيف 
+ تثبيت 
+ تضخيم 
+ 
+ 
+ احسب سعراتي 
+ 
+ 
+ 
+ 
+ 
+ بروتين 
+ كارب 
+ دهون 
+ 
+ ده تقدير مبدئي مش تشخيص، ومش بديل لطبيب لو عندك مرض أو إصابة أو حمل. 
+ 
+ عايز خطة كاملة على مقاسك؟ 
+ سجّل بياناتك 
+ 
+ 
+ 
+ 
+
+ 
+ 
+ أنا الكابتن ششتاوي 
+ بشتغل بمبدأ واحد: أحسن برنامج في الدنيا ملوش قيمة لو محدش بيتابعه. 
+ علشان كده بنيت لمتدربيني تطبيق خاص بيهم، أشوف منه كل تمرينة وكل رقم، وأعدّل عليك من غير ما تستنى آخر الشهر. 
+ مش هديلك ورقة وأمشي. هتلاقيني معاك في كل خطوة. 
+ 
+ 
+
+ 
+
+ 
+ 
+ اختار باقتك 
+ كل باقة ليها شخصيتها ومميزاتها. اضغط على أي باقة تشوف كل تفاصيلها. 
+ 
+ 
+ 
+
+ 
+ 
+ محتاج حاجة واحدة بس؟ 
+ لو عايز نظام غذائي بس أو نظام تمرين بس، ده اختيارك. 
+ 
+ 
+ 
+
+ 
+
+ 
+ 
+ 
+ 
+
+ 
+ 
+ صاحبك يشترك، وانت تاخد شهور هدية 
+ أول ما تبقى متدرب هتاخد كود خاص بيك. كل صاحب يسجل بيه، بتاخد هدية على قد باقته: 
+ 
+ صاحبك اشترك في وانت بتاخد 
+ باقة الشهر شهر مجاني 
+ باقة ٣ شهور شهرين مجانًا 
+ باقة ٦ شهور ٣ شهور مجانًا 
+ باقة السنة ٦ شهور مجانًا 
+ 
+ 
+ 
+
+ 
+ 
+ أسئلة بتيجي في بالك 
+ مش بروح جيم، ينفع؟ أيوه. وانت بتسجل بتختار مكان تمرينك، والبرنامج بيتبني على اللي متاح عندك. 
+ عندي إصابة أو ألم قديم في خانة للإصابات في التسجيل، والكابتن بيحسب حسابها. ولو حسيت بألم في أي تمرينة، بتبلّغ عنه من التطبيق وهو بيشوفه. 
+ في أكل مبحبوش أو عندي حساسية بتكتب اللي بتحبه واللي مبتحبوش والحساسية وقت التسجيل، والنظام الغذائي بيتبني عليهم. 
+ مش عارف أبدأ منين سجّل بياناتك، دقيقتين بس. والباقي علينا: الكابتن بيجهزلك خطتك وبتلاقيها مستنياك في التطبيق. 
+ وأجدد إزاي؟ من جوه التطبيق بضغطة واحدة، والطلب بيوصل للكابتن على طول. 
+ 
+ 
+
+ 
+ 
+ الأسبوع الجاي هيعدي، سواء بدأت أو لأ. 
+ الفرق إنك تكون بدأت فيه. 
+ سجّل بياناتك دلوقتي 
+ عندك سؤال؟ كلمني على واتساب 
+ 
+ 
+
+ الكابتن ششتاوي · تدريب وتغذية ومتابعة 
+
+ سجّل بياناتك وابدأ 
+ 
+ 
+
+/* ============ إعدادات الكابتن (غيّرها بنفسك) ============
+ العرض التجريبي والأماكن المحدودة مقفولين افتراضيًا.
+ افتحهم (enabled:true) بس لو الكلام حقيقي، لأن الزائر هيصدّقه. */
+var WA_NUMBER='201066382935';
+var OFFER={
+ trial:{ enabled:true, days:3,
+ title:'جرّب الكابتن %d أيام مجانًا',
+ text:'اطلب التجربة على واتساب وهنقولك تبدأ إزاي.' },
+ spots:{ enabled:false, left:5, month:'الشهر الجاي',
+ until:'2027-01-31', /* بعد التاريخ ده الإعلان بيختفي لوحده */
+ title:'متبقي %d أماكن لـ %s',
+ text:'المتابعة فردية، عشان كده عدد المتدربين محدود.' }
+};
+/* ============ باقات منفصلة (غذاء بس / تمرين بس) ============
+ price: رقم بالجنيه. سيبه فاضي '' لو مش عايز تعلن سعر (هيظهر "السعر على واتساب"). */
+var ADD=[
+ {id:'diet',name:'نظام غذائي بس',len:'شهر كامل',price:150,
+ for:'لو عندك تمرينك وعايز بس أكلك يتحسب على جسمك وهدفك.',
+ feat:[['سعراتك وماكروزك على جسمك','متحسبة على وزنك وطولك وهدفك، مش جدول منسوخ.'],['مبني على أكلك أنت','بتكتب اللي بتحبه واللي مبتحبوش والحساسية، والنظام بيتبني عليهم.'],['التطبيق باسمك','تشوف نظامك وتسجّل أكلك في أي وقت.']]},
+ {id:'train',name:'نظام تمرين بس',len:'شهر كامل',price:150,
+ for:'لو بتظبط أكلك بنفسك وعايز برنامج تمرين مكتوب صح على مقاسك.',
+ feat:[['برنامج على مقاسك','على هدفك وعدد أيامك ومكان تمرينك.'],['شرح وحركة لكل تمرينة','تفهم تعملها صح من غير تخمين.'],['كل سيت بيتسجل في التطبيق','وتشوف تقدمك بالأرقام.']],
+ splits:[
+ ['أبر / لور','علوي وسفلي','٤ أيام','الجسم نصفين: يوم للنص العلوي ويوم للسفلي. متوازن وسهل تلتزم بيه.'],
+ ['أنتيريور / بوستيريور','أمامي وخلفي','٤ أيام','يوم للعضلات الأمامية (صدر وكتف وكوادز) ويوم للخلفية (ضهر وهامسترنج وجلوتس).'],
+ ['أرنولد سبليت','صدر وضهر / كتف وذراع / رجل','٦ أيام','حجم تمرين عالي، مناسب لو بتتمرن بانتظام ومعاك وقت.'],
+ ['بوش / بول / ليجز','دفع وسحب ورجل','٣ أو ٦ أيام','مرونة في عدد الأيام وتقدر تكرره مرتين في الأسبوع.'],
+ ['فول بدي','الجسم كله','٣ أيام','الجسم كله في كل تمرينة. ممتاز للمبتدئ أو لو وقتك ضيق.'],
+ ['مش عارف، اختارلي','','','قولّي أيامك وهدفك وأنا أختارلك الأنسب.']
+ ]}
+];
+function fmt(n){return Number(n).toLocaleString('ar-EG')}
+/* ============ عدّاد الضغطات (Firestore REST) ============ */
+var STAT_IDS={'diet':'diet','train':'train','شهري':'p1','ربع سنوي':'p3','نصف سنوي':'p6','سنوي':'p12'};
+function track(docId,field,once){
+ try{
+ var cfg=window.firebaseConfig; if(!cfg||!cfg.apiKey||!docId)return;
+ if(once){try{var k='st:'+docId+':'+field;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}}
+ var name='projects/'+cfg.projectId+'/databases/(default)/documents/offerStats/'+docId;
+ fetch('https://firestore.googleapis.com/v1/projects/'+cfg.projectId+'/databases/(default)/documents:commit?key='+encodeURIComponent(cfg.apiKey),{
+ method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({writes:[{update:{name:name,fields:{}},updateMask:{fieldPaths:[]},updateTransforms:[{fieldPath:field,increment:{integerValue:'1'}}]}]})
+ }).catch(function(){});
+ }catch(e){}
+}
+function waLink(text){return 'https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(text)}
+document.addEventListener('click',function(e){
+ var a=e.target.closest('[data-track]');if(!a)return;
+ var t=a.getAttribute('data-track').split(':');track(t[0],t[1]);
+});
+track('site','view',true);
+var PK=[{"id": "شهري", "t": 1, "name": "الانطلاقة", "len": "شهر كامل", "price": "٢٥٠", "per": "حوالي ٨ جنيه في اليوم", "save": "", "for": "لو أول مرة تتمرن بنظام، أو عايز تجرب الكابتن قبل ما تلتزم بمدة أطول.", "hi": ["تحديث البرنامج كل ١٥ يوم", "متابعة أسبوعية"], "feat": [["برنامج تمرين على مقاسك", "مكتوب على هدفك وعدد أيامك ومكان تمرينك، وكل تمرينة بشرح وحركة."], ["بيتجدد كل ١٥ يوم", "بنغيّر البرنامج قبل ما جسمك يتعود عليه، علشان التقدم ما يقفش."], ["نظام غذائي بيتحدّث كل ١٥ يوم", "سعراتك وماكروزك متحسبة على جسمك وهدفك، وبتتظبط مع تقدمك."], ["متابعة أسبوعية مع الكابتن", "مرة كل أسبوع بتكلمه وتراجعوا أرقامك سوا."], ["التطبيق كامل باسمك", "بتسجّل كل سيت، وتشوف تطورك بالأرقام في أي وقت."]], "how": "بتتكلم مع الكابتن مرة في الأسبوع، وبين المرات دي التطبيق بيمشّيك خطوة بخطوة.", "join": "https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/join.html?plan=شهري"}, {"id": "ربع سنوي", "t": 2, "name": "التحوّل", "len": "٣ شهور", "price": "٥٠٠", "per": "حوالي ١٦٧ جنيه في الشهر", "save": "بتوفر ٢٥٠ جنيه عن الشهر بشهر", "for": "لو عايز نتيجة تبان فعلاً، ومحتاج حد تسأله في أي يوم، مش مرة في الأسبوع.", "hi": ["تواصل يومي", "تعديل فوري"], "feat": [["تواصل يومي مع الكابتن", "اسأل في أي يوم عن تمرينة أو وجبة، وتلاقي ردّ برسالة عادية أو صوتية."], ["تعديل فوري على خطتك", "لو حسيت بألم أو وزنك وقف، الخطة بتتغير على طول من غير ما تستنى ميعاد."], ["برنامج وغذاء بيتجددوا كل ١٥ يوم", "مبنيين على اللي سجلته فعلاً، مش على تخمين."], ["تعليق الكابتن على تمارينك", "بيراجع تسجيلك ويقولك تظبط إيه في كل تمرينة."], ["تقييم أسبوعي", "وزنك وإحساسك بيتراجعوا كل أسبوع، والخطة بتتظبط عليهم."]], "how": "التواصل يومي، يعني مفيش سؤال بيستنى لآخر الأسبوع.", "join": "https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/join.html?plan=ربع سنوي"}, {"id": "نصف سنوي", "t": 3, "name": "الإتقان", "len": "٦ شهور", "price": "٧٠٠", "per": "حوالي ١١٧ جنيه في الشهر", "save": "بتوفر ٨٠٠ جنيه عن الشهر بشهر", "for": "لو ناوي تبني جسمك صح على مدى طويل، وعايز خطتك تتحرك معاك بسرعة.", "hi": ["تحديث البرنامج كل ١٠ أيام", "مراجعة شهرية"], "feat": [["برنامج وغذاء بيتجددوا كل ١٠ أيام", "خطتك بتتغير أسرع، يعني تقدمك أسرع، ومفيش وقت بيضيع في تمرين جسمك اتعوّد عليه."], ["مراجعة شهرية بالأرقام", "كل شهر تشوف وزنك والتزامك وتطور أوزانك قدامك، وتعرف رايح فين."], ["تواصل يومي مع الكابتن", "رسايل عادية وصوتية في أي وقت."], ["تعديل فوري عند الألم أو التثبيت", "الخطة بتتغير أول ما يحصل، مش بعد أسبوعين."], ["جدول مكملاتك ومواعيدها", "متسجل في التطبيق، فمتنساش حاجة."], ["تعليق على تمارينك وتقييم أسبوعي", "متابعة تفصيلية، مش مجرد برنامج."]], "how": "خطتك بتتغير كل ١٠ أيام، وكل شهر بتقعد مع أرقامك وتشوف اللي اتحقق.", "join": "https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/join.html?plan=نصف سنوي"}, {"id": "سنوي", "t": 4, "name": "النخبة", "len": "سنة كاملة", "price": "١٠٠٠", "per": "حوالي ٨٣ جنيه في الشهر", "save": "الشهر بشهر هيكلفك ٣٠٠٠، يعني بتوفر ٢٠٠٠ جنيه", "tag": "الأوفر والأشمل", "for": "لو عايز تغيير حقيقي ومستمر، وعايز الكابتن معاك طول السنة بأولوية، حتى في رمضان والسفر.", "hi": ["أولوية في الرد", "خطة رمضان والسفر"], "feat": [["برنامج وغذاء بيتجددوا كل ١٠ أيام", "خطتك بتتحرك معاك بسرعة، دايماً على آخر أرقامك."], ["أولوية في الرد", "رسايلك بتتردّ الأول، من غير ما تستنى."], ["تقييم بداية شامل", "في أول أسبوع بنقعد على قياساتك وأهدافك وإصاباتك، ونبني السنة كلها على أساس صح."], ["خطة على مراحل للسنة كلها", "بناء، وبعدين تنشيف، وبعدين تثبيت. متخطط من البداية مش بالصدفة."], ["خطة رمضان والسفر والمناسبات", "الظروف دي بتبوّظ أي نظام عادي. معاك الخطة بتتغير على قدها بدل ما تقطع وترجع من الأول."], ["مكالمة تقييم كل ٣ شهور", "صوت أو فيديو، نقيّم اللي فات ونظبط المرحلة اللي جاية."], ["تواصل يومي وتعديل فوري وتعليق على تمارينك", "كل مميزات المتابعة اللصيقة، وتقييم أسبوعي، وجدول مكملاتك."]], "how": "الكابتن معاك طول السنة، بأولوية، وخطة السنة كلها قدامك من أول يوم.", "join": "https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/join.html?plan=سنوي"}];
+(function(){
+var L=document.getElementById('pkList'),sh=document.getElementById('sheet'),box=document.getElementById('shBox'),last=null;
+function E(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML}
+PK.forEach(function(p,i){
+ var b=document.createElement('button');b.type='button';b.className='pc t'+p.t;
+ b.innerHTML=' '+E(p.name)+(p.tag?' '+E(p.tag)+' ':'')+' '+E(p.len)+' '+E(p.price)+' جنيه مصري '
+ +' '+E(p.per)+(p.save?'. '+E(p.save):'')+' '+p.hi.map(function(h){return ' '+E(h)+' '}).join('')+' اعرف كل التفاصيل ‹ ';
+ b.onclick=function(){open(i,b)};L.appendChild(b);
+});
+/* ============ كود الخصم: بيتحقق (CS30 جوه الصفحة + أكواد الكابتن من Firestore) ويظهر السعر بعد الخصم ============ */
+var CODE_BASE={CS30:30},codeMemo={},curCode='';
+function toNum(t){return Number(String(t).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[^\d]/g,''))||0}
+function cleanCode(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12)}
+function lookupCode(c){
+ if(!c)return Promise.resolve(0);if(CODE_BASE[c])return Promise.resolve(CODE_BASE[c]);if(c in codeMemo)return Promise.resolve(codeMemo[c]);
+ var cfg=window.firebaseConfig;if(!cfg||!cfg.apiKey)return Promise.resolve(0);
+ return fetch('https://firestore.googleapis.com/v1/projects/'+cfg.projectId+'/databases/(default)/documents/discountCodes/'+encodeURIComponent(c)+'?key='+encodeURIComponent(cfg.apiKey))
+ .then(function(r){return r.ok?r.json():null}).then(function(d){
+ var f=d&&d.fields,pct=f&&f.pct?Number(f.pct.integerValue||f.pct.doubleValue)||0:0,act=!(f&&f.active&&f.active.booleanValue===false);
+ return codeMemo[c]=(act&&pct>=1&&pct<=90)?Math.round(pct):0}).catch(function(){return -1})}
+function wireCode(p){
+ var inp=document.getElementById('shCode'),btn=document.getElementById('shApply'),msg=document.getElementById('shMsg'),pr=document.getElementById('shPrice');
+ if(!inp)return;var base=toNum(p.price),joinA=box.querySelector('a[data-track$=":join"]'),waA=box.querySelector('a[data-track$=":wa"]'),seq=0;
+ var joinBase=p.join,waText='عايز أشترك في باقة '+p.name+' ('+p.len+' - '+p.price+' جنيه) يا كابتن';
+ function paint(pct,code){
+ if(pct>0){var after=Math.round(base*(100-pct)/100);
+ pr.innerHTML=' '+E(p.price)+' '+E(fmt(after))+' جنيه';
+ msg.className='sh-dm ok';msg.textContent='✅ اتفعّل خصم '+pct+'% — بعد الخصم '+fmt(after)+' جنيه بدل '+fmt(base);
+ if(joinA)joinA.href=joinBase+(joinBase.indexOf('?')>-1?'&':'?')+'code='+encodeURIComponent(code);
+ if(waA)waA.href=waLink(waText.replace(')',' بعد خصم '+pct+'%: '+fmt(after)+' جنيه) — كود '+code));
+ }else{pr.textContent=p.price+' جنيه';if(joinA)joinA.href=joinBase;if(waA)waA.href=waLink(waText)}}
+ function apply(){
+ var c=cleanCode(inp.value),n=++seq;inp.value=c;
+ if(!c){curCode='';paint(0);msg.className='sh-dm';msg.textContent='';return}
+ msg.className='sh-dm';msg.textContent='بنتأكد من الكود…';
+ lookupCode(c).then(function(pct){if(n!==seq)return;
+ if(pct<0){msg.className='sh-dm bad';msg.textContent='مقدرناش نتأكد من الكود دلوقتي. جرّب تاني أو اكتبه في صفحة التسجيل.';paint(0);return}
+ if(!pct){curCode='';paint(0);msg.className='sh-dm bad';msg.textContent='الكود مش صحيح';return}
+ curCode=c;paint(pct,c)})}
+ btn.addEventListener('click',apply);
+ inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();apply()}});
+ if(curCode){inp.value=curCode;apply()}
+}
+function open(i,from){
+ var p=PK[i],sid=STAT_IDS[p.id];last=from;track(sid,'open');
+ box.innerHTML=' ✕ '
+ +' '+E(p.name)+' '+E(p.len)+' '
+ +' '+E(p.price)+' جنيه '+E(p.per)+' '+(p.save?' '+E(p.save)+' ':'')
+ +' عندك كود خصم؟ (اختياري) طبّق '
+ +' مناسبة لمين؟ '+E(p.for)+' '+p.feat.map(function(f){return ' '+E(f[0])+' '+E(f[1])+' '}).join('')+' '
+ +' '+E(p.how)+' '
+ +' اشترك في '+E(p.name)+' (سجّل بياناتك) '
+ +' أو كلّم الكابتن على واتساب '
+ +' التسجيل دقيقتين، وبيوصل للكابتن على طول. ';
+ sh.hidden=false;document.body.classList.add('lock');box.scrollTop=0;box.querySelector('.sh-x').focus();
+ wireCode(p);
+}
+var AL=document.getElementById('addList');
+ADD.forEach(function(a,i){
+ var b=document.createElement('button');b.type='button';b.className='pc t1';
+ b.innerHTML=' '+E(a.name)+' '+E(a.len)+' '+(a.price?E(fmt(a.price))+' جنيه مصري ':' السعر على واتساب ')+' اعرف التفاصيل ‹ ';
+ b.onclick=function(){openAdd(i,b)};AL.appendChild(b);
+});
+function openAdd(i,from){
+ var a=ADD[i];last=from;track(a.id,'open');
+ var sum=ADD.reduce(function(t,x){return t+(x.price||0)},0),full=PK[0],fp=parseInt(String(full.price).replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}),10);
+ var h=' ✕ '
+ +' '+E(a.name)+' '+E(a.len)+' '
+ +' '+(a.price?E(fmt(a.price))+' جنيه':'السعر على واتساب')+' '
+ +' مناسب لمين؟ '+E(a.for)+' '+a.feat.map(function(f){return ' '+E(f[0])+' '+E(f[1])+' '}).join('')+' ';
+ if(a.splits){
+ h+=' اختار طريقة التقسيم '+a.splits.map(function(x,k){return ' '+E(x[0])+' '+(x[1]?' '+E(x[1])+' · '+E(x[2])+' ':'')+' '+E(x[3])+' '}).join('');
+ }
+ if(sum&&fp&&sum>fp)h+=' الاتنين لوحدهم '+E(fmt(sum))+' جنيه. باقة '+E(full.name)+' بـ '+E(full.price)+' جنيه فيها الاتنين ومتابعة أسبوعية مع الكابتن. ';
+ h+=' كلّم الكابتن على واتساب بنتفق على التفاصيل على واتساب. ';
+ box.innerHTML=h;
+ var wa=box.querySelector('#addWa');
+ function upd(){
+ var t='عايز أشترك في '+a.name+(a.price?' ('+a.len+' - '+fmt(a.price)+' جنيه)':'');
+ var r=box.querySelector('input[name=split]:checked');
+ if(a.splits&&r){var x=a.splits[+r.value];t+=' بتقسيم: '+x[0]}
+ wa.href=waLink(t+' يا كابتن')
+ }
+ box.addEventListener('change',upd);upd();
+ sh.hidden=false;document.body.classList.add('lock');box.scrollTop=0;box.querySelector('.sh-x').focus();
+}
+function close(){sh.hidden=true;document.body.classList.remove('lock');if(last)last.focus()}
+sh.addEventListener('click',function(e){if(e.target.closest('[data-close]'))close()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)close()});
+})();
+
+/* ============ حاسبة السعرات ============ */
+(function(){
+ var f=document.getElementById('cf');if(!f)return;
+ function num(v){
+ v=String(v||'').replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[۰-۹]/g,function(d){return d.charCodeAt(0)-1776}).replace(/[٫،,]/g,'.').trim();
+ return v===''?NaN:Number(v);
+ }
+ function ar(n){return Math.round(n).toLocaleString('ar-EG')}
+ var runId=0;
+ function countUp(items){
+ var id=++runId,t0=null,still=!window.requestAnimationFrame||window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+ function draw(k){items.forEach(function(x){x[0].textContent=ar(x[1]*k)+x[2]})}
+ if(still){draw(1);return}
+ draw(0);
+ requestAnimationFrame(function step(t){
+ if(id!==runId)return;if(t0===null)t0=t;
+ var k=Math.min(1,(t-t0)/800);draw(1-Math.pow(1-k,3));
+ if(k<1)requestAnimationFrame(step);
+ });
+ }
+ f.addEventListener('submit',function(e){
+ e.preventDefault();
+ var err=document.getElementById('cErr'),res=document.getElementById('cRes');
+ var age=num(document.getElementById('cAge').value),w=num(document.getElementById('cW').value),h=num(document.getElementById('cH').value);
+ var sex=f.elements.sex.value,goal=f.elements.goal.value,act=parseFloat(document.getElementById('cAct').value);
+ err.textContent='';
+ if(!(age>=16&&age<=80)){err.textContent='اكتب سنك بين ١٦ و ٨٠.';return}
+ if(!(w>=35&&w<=250)){err.textContent='اكتب وزنك بالكيلو، من ٣٥ لـ ٢٥٠.';return}
+ if(!(h>=130&&h<=230)){err.textContent='اكتب طولك بالسنتيمتر، من ١٣٠ لـ ٢٣٠.';return}
+ /* معادلة Mifflin-St Jeor */
+ var bmr=10*w+6.25*h-5*age+(sex==='m'?5:-161);
+ var tdee=bmr*act,kcal,why,pPer,fPer;
+ if(goal==='cut'){kcal=tdee*0.8;why='ده أقل من احتياجك اليومي بحوالي ٢٠٪ عشان تنزل بالتدريج.';pPer=2.0;fPer=0.8}
+ else if(goal==='gain'){kcal=tdee*1.1;why='ده أعلى من احتياجك اليومي بحوالي ١٠٪ عشان تزيد من غير دهون زيادة.';pPer=1.8;fPer=0.9}
+ else{kcal=tdee;why='ده احتياجك اليومي تقريبًا لتثبيت وزنك.';pPer=1.8;fPer=0.9}
+ var floor=sex==='m'?1500:1200,note='';
+ if(kcal<floor){kcal=floor;note=' رفعناها للحد الأدنى الآمن.'}
+ kcal=Math.round(kcal/10)*10;
+ var p=Math.round(pPer*w),fat=Math.round(fPer*w),c=Math.round((kcal-p*4-fat*9)/4);
+ if(c<50)c=50;
+ document.getElementById('rKcal').innerHTML=' سعرة في اليوم ';
+ document.getElementById('rWhy').textContent=why+note;
+ countUp([[document.querySelector('#rKcal span'),kcal,''],[document.getElementById('rP'),p,' جم'],[document.getElementById('rC'),c,' جم'],[document.getElementById('rF'),fat,' جم']]);
+ res.hidden=false;res.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'});
+ track('site','calc');
+ });
+})();
+
+/* ============ التجربة المجانية / الأماكن المحدودة (حسب إعدادات الكابتن) ============ */
+(function(){
+ var box=document.getElementById('promoBox'),sec=document.getElementById('promo');if(!box||!OFFER)return;
+ function el(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML}
+ var out='';
+ var sp=OFFER.spots;
+ if(sp&&sp.enabled&&sp.left>0){
+ var alive=true;
+ if(sp.until){var end=new Date(sp.until+'T23:59:59');alive=!isNaN(end)&&new Date()<=end}
+ if(alive)out+=' '+el(sp.title.replace('%d',Number(sp.left).toLocaleString('ar-EG')).replace('%s',sp.month))+' '+el(sp.text||'')+' ';
+ }
+ var tr=OFFER.trial;
+ if(tr&&tr.enabled){
+ out+=' '+el(tr.title.replace('%d',Number(tr.days).toLocaleString('ar-EG')))+' '+el(tr.text||'')+' '
+ +' اطلب التجربة على واتساب ';
+ }
+ if(out){box.innerHTML=out;sec.hidden=false}
+})();
+ 
+ 
+(function(){
+ if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -40px 0px'});
+ document.querySelectorAll('body>section:not(.calc)').forEach(function(x){if(x.getBoundingClientRect().top>window.innerHeight){x.classList.add('rv');io.observe(x)}});
+ document.querySelectorAll('.pc').forEach(function(x){if(x.getBoundingClientRect().top>window.innerHeight){x.classList.add('slide');io.observe(x)}});
+})();
+ 
+ 
+ 
+
+
+<section id="readyShow" style="max-width:680px;margin:26px auto;padding:0 18px;display:none">
+<h2 style="font-family:Changa,Tahoma,sans-serif;font-size:26px;margin:0 0 6px;color:#3b2108">برامج جاهزة من الكابتن</h2>
+<p style="margin:0 0 10px;color:#5f4226;font-size:16px">برامج كاملة من مكتبة الكابتن — افتح أي برنامج وشوف أيامه وتمارينه.</p>
+<div id="showList"></div>
+</section>
+<script src="../coach-app/js/showcase-v1.js?v=1"></script>
+<script>
+(function(){try{CSH_SHOW.list().then(function(it){var h=document.getElementById('showList');if(!h)return;CSH_SHOW.render(h,it);document.getElementById('readyShow').style.display='';});}catch(e){}})();
+</script>
