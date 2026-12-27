@@ -92,7 +92,6 @@ function renderReady(){
       +'<span class="rpc-body">'
       +'<span class="rpc-tags">'
       +(it.days?'<span class="rpc-days">'+ar(it.days)+' أيام</span>':'')
-      +(it.level?'<span class="rpc-days">'+esc(it.level)+'</span>':'')
       +(it.goal?'<span class="rpc-days">'+esc(it.goal)+'</span>':'')
       +'</span>'
       +(it.desc?'<span class="rpc-desc">'+esc(it.desc)+'</span>':'')
