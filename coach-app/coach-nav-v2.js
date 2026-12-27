@@ -2,6 +2,7 @@
    مفيش نقل عناصر: كل مربع بيضغط الزرار الأصلي، والأصلي مخفي في مكانه. */
 (function(){
 'use strict';
+window.CSH_NAV_VER='csh-nav-21';
 var $=function(i){return document.getElementById(i)};
 var BAR='cshBar', SHEET='cshToolsSheet';
 function css(){
@@ -106,8 +107,10 @@ function build(){
       return '<button type="button" data-p="'+it[0]+'"><i>'+it[1]+'</i><span>'+it[2]+'</span></button>';
     }).join('')+'<button type="button" id="cshSideTools"><i>\u2630</i><span>أدوات</span></button>';
     side.addEventListener('click',function(e){var b=e.target.closest('button[data-p]');if(b){press(b.dataset.p);paint();return}
-      if(e.target.closest('#cshSideTools'))togglePanel()});
+      });
     document.body.appendChild(side);
+    var st=document.getElementById('cshSideTools');
+    if(st){st.onclick=function(e){e.preventDefault();e.stopPropagation();togglePanel()}}
   }
   /* زر «أدوات» — نفس مكوّن تطبيق المتدرب: في الهيدر على الفون، وجوه «القائمة» على اللاب */
   if(!$('cshMini')){
