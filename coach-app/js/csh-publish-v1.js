@@ -98,6 +98,19 @@ function openPublished(item){
   say('اتفتح في المصمم — احفظه لو عايز تعدّل عليه');
  }catch(e){try{console.warn(e)}catch(_){}say('مش قادر أفتح البرنامج ده')}
 }
+function openEmptyPublished(item){
+ try{
+  if(typeof currentItems!=='undefined'){currentItems.length=0}
+  if(window.PB){PB.days=(item.days||[]).map(function(d){return {name:d.name,focus:d.focus||''}});PB.day=0}
+  var set=function(id,v){var e=$(id);if(e)e.value=v};
+  set('programName',(item.name||'برنامج')+' — فاضي');set('programNotes','');
+  set('programLevel',item.level||'');
+  if(window.PB&&PB.render)PB.render();
+  if(typeof renderBuilderChoices==='function')renderBuilderChoices();
+  try{go('builder')}catch(e){}
+  say('اتفتح فاضي — ضيف التمارين من المكتبة');
+ }catch(e){say('مش قادر أفتح البرنامج ده')}
+}
 function paintPublished(){
  var host=$('page-saved');if(!host)return;
  var box=$('cshPublished');
@@ -107,13 +120,18 @@ function paintPublished(){
  box.innerHTML='<h3 style="margin:0 0 6px">📢 المنشور على صفحة العرض</h3>'
   +'<div class="muted" style="font-size:12.5px;margin-bottom:8px">دي البرامج اللي الزائر بيشوفها في «برامج جاهزة من الكابتن».</div>'
   +(pub.length?pub.map(function(p){
-    return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #0002;padding:7px 0">'
-     +'<div><b>'+p.name+'</b> <span class="muted" style="font-size:12.5px">'+(p.level||'')+' · '+(p.days||[]).length+' أيام</span></div>'
-     +'<span style="display:flex;gap:6px"><button type="button" class="btn" data-open="'+p.id+'" style="padding:6px 12px;font-size:13px">افتح في المصمم</button>'
-     +'<button type="button" class="btn" data-unpub="'+p.id+'" style="padding:6px 12px;font-size:13px">شيله</button></span></div>'}).join('')
+    return '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #0002;padding:7px 0">'
+     +'<div style="flex:1 1 180px;min-width:0"><b>'+p.name+'</b> <span class="muted" style="font-size:12.5px">'+(p.level||'')+' · '+(p.days||[]).length+' أيام</span></div>'
+     +'<span style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start">'
+     +'<button type="button" class="btn" data-open="'+p.id+'" style="flex:1 1 120px;padding:8px 12px;font-size:13px;white-space:nowrap">افتح في المصمم</button>'
+     +'<button type="button" class="btn" data-empty="'+p.id+'" style="flex:1 1 100px;padding:8px 12px;font-size:13px;white-space:nowrap">افتح فاضي</button>'
+     +'<button type="button" class="btn" data-unpub="'+p.id+'" style="flex:0 0 auto;padding:8px 12px;font-size:13px;white-space:nowrap">شيله</button></span></div>'}).join('')
    :'<div class="muted">مفيش برامج منشورة.</div>');
  [...box.querySelectorAll('[data-open]')].forEach(function(b){
   b.onclick=function(){var id=b.getAttribute('data-open');var it=(window.CSH_SHOW?window.CSH_SHOW.base():[]).find(function(x){return String(x.id)===String(id)});if(it)openPublished(it)};
+ });
+ [...box.querySelectorAll('[data-empty]')].forEach(function(b){
+  b.onclick=function(){var id=b.getAttribute('data-empty');var it=(window.CSH_SHOW?window.CSH_SHOW.base():[]).find(function(x){return String(x.id)===String(id)});if(it)openEmptyPublished(it)};
  });
  [...box.querySelectorAll('[data-unpub]')].forEach(function(b){
   b.onclick=function(){
