@@ -3396,7 +3396,14 @@ setTimeout(()=>{if(!touched)scrollTo(0,s.y);ready=true},600)},250)})();
   row.insertBefore(mini,row.firstChild);
   try{var mb=byId('cshMoreBtn');if(mb&&mb.parentNode!==row)row.appendChild(mb)}catch(_){}
   function close(){mini.classList.remove('open');tg.setAttribute('aria-expanded','false');sync()}
-  tg.addEventListener('click',function(e){e.stopPropagation();var open=mini.classList.toggle('open');tg.setAttribute('aria-expanded',open?'true':'false');sync()});
+  tg.addEventListener('click',function(e){e.stopPropagation();
+   var open=mini.classList.toggle('open');
+   /* شريط الحالة (زي «جاري استعادة الاتصال») ميقعدش فوق شبكة الأدوات: البانل ينزل تحته */
+   try{var sy=byId('sync');var off=0;
+    if(sy&&getComputedStyle(sy).display!=='none'&&sy.offsetHeight){off=Math.round(sy.getBoundingClientRect().height)+6}
+    panel.style.top=open?('calc(100% + '+(8+off)+'px)'):'';
+   }catch(_){}
+   tg.setAttribute('aria-expanded',open?'true':'false');sync()});
   document.addEventListener('click',function(e){if(!mini.contains(e.target))close()});
   window.__cshMiniClose=close;
  }
