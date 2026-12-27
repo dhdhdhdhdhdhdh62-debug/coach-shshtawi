@@ -28,7 +28,7 @@ function build(){
   if(document.getElementById(ID))return true;
   var h=host();if(!h)return false;
   css();
-  var c=document.createElement('section');c.id=ID;c.setAttribute('aria-live','polite');
+  var c=document.createElement('section');c.id=ID;c.setAttribute('aria-live','polite');c.hidden=true;
   c.innerHTML='<span class="ic">🔔</span><div class="cp"><h3>الإشعارات</h3><p>بنجهّز…</p></div>'
    +'<div class="act"><button type="button" id="cshNotifyBtn">تفعيل</button></div>';
   h.insertAdjacentElement('afterend',c);
@@ -39,7 +39,8 @@ async function paint(){
   var c=document.getElementById(ID);if(!c)return;
   var p=c.querySelector('p'),b=c.querySelector('#cshNotifyBtn');
   if(!window.CSHNotify){p.textContent='الإشعارات متوقفة — الملف مش متحمّل';c.className='bad';b.hidden=true;return}
-  var st=await window.CSHNotify.state();
+  var st;try{st=await window.CSHNotify.state()}catch(e){st={k:'down',t:'',why:''}}
+  if(st.k==='down'){await new Promise(function(r){setTimeout(r,4000)});try{st=await window.CSHNotify.state()}catch(e2){}}
   c.classList.remove('bad','good');
   if(st.k==='ok'){
     /* الإشعارات شغالة: مفيش داعي نوري كارت بيقول له فعّلها */
@@ -68,7 +69,7 @@ function boot(){
   if(!build()){ setTimeout(boot,1200); return; }
   paint();
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) paint(); });
-  setInterval(function(){ var old=document.getElementById('cshPushCard'); if(old)old.remove(); if(!document.getElementById(ID)) build(); }, 3000);
+  setInterval(function(){ var old=document.getElementById('cshPushCard'); if(old)old.remove(); if(!document.getElementById(ID)){ build(); paint(); } }, 3000);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.CSHNotifyCard={paint:paint};
