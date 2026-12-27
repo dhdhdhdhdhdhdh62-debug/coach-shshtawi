@@ -884,8 +884,8 @@ async function pull0(cid,opt){
     const ps=await getDocs(query(collection(S.db,'trainees',l.tid,'photos'),where('createdAt','>',last),orderBy('createdAt','asc')));
     if(!ps.empty){
       const arr=jget(PK,[]);let mx=last;
-      ps.forEach(d=>{const x=d.data();mx=Math.max(mx,Number(x.createdAt)||0);const id='fbp_'+d.id;if(arr.some(p=>p.id===id)||typeof x.data!=='string')return;
-        arr.unshift({id,clientId:cid,date:x.date,label:x.label||'صورة من المتدرب',data:x.data,source:'trainee'});np++});
+      for(const d of ps.docs){const x=d.data();mx=Math.max(mx,Number(x.createdAt)||0);const id='fbp_'+d.id;if(arr.some(p=>p.id===id)||typeof x.data!=='string')continue;
+        arr.unshift({id,clientId:cid,date:x.date,label:x.label||'صورة من المتدرب',data:await window.cshShrink(x.data),source:'trainee'});np++}
       try{localStorage.setItem(PK,JSON.stringify(arr))}catch(e){throw new Error('مساحة تخزين الجهاز ممتلئة — خد نسخة احتياطية وامسح صور قديمة')}
       localStorage.setItem(lastK,String(mx));
     }
@@ -2045,7 +2045,7 @@ window.addEventListener('csh:exercises-ready',function(){
    else{changed.forEach(function(n){if(n.nodeValue===n.__eg)n.nodeValue=n.__en});changed.clear()}}});
 })();
 </script>
-<script src="js/app-main.js?v=7"></script><script>document.addEventListener("DOMContentLoaded",()=>{try{renderGoalGuide()}catch(e){}});</script>
+<script src="js/app-main.js?v=8"></script><script>document.addEventListener("DOMContentLoaded",()=>{try{renderGoalGuide()}catch(e){}});</script>
 
 
 <style id="wv-css">
@@ -2163,7 +2163,7 @@ var GL={'Hypertrophy':'تضخيم','Strength':'قوة','Endurance':'تحمل','C
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
-<script id="data-safety-v7" src="js/data-safety-v7.js?v=1"></script>
+<script src="js/csh-photo-shrink.js?v=1"></script><script id="data-safety-v7" src="js/data-safety-v7.js?v=2"></script>
 
 <style id="csh-v10-style">
 .hero-time{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
