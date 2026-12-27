@@ -818,7 +818,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
   if(!document.getElementById('rpGrid')){
    var sec=document.createElement('section');
    sec.id='cshPreviewProgs';
-   sec.style.cssText='padding:34px 18px 128px;max-width:1100px;margin:0 auto';
+   sec.style.cssText='padding:34px 18px 170px;max-width:1100px;margin:0 auto';
    sec.innerHTML='<h2 style="font-family:Changa,Tahoma,sans-serif;font-size:26px;margin:0 0 4px;text-align:center">البرامج الجاهزة</h2>'
     +'<p style="text-align:center;opacity:.75;margin:0 0 6px;font-size:14px">اختار البرنامج اللي يناسبك — التفاصيل كلها قدامك</p>'
     +'<div id="rpGrid" class="rp-grid"></div>';
@@ -833,5 +833,5 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
 
 
 <script src="../coach-app/js/showcase-v1.js?v=6"></script>
-<script src="../coach-app/js/csh-offer-cards-v1.js?v=16"></script>
+<script src="../coach-app/js/csh-offer-cards-v1.js?v=17"></script>
 <script>(function(){try{CSH_SHOW.list().then(function(it){var h=document.getElementById("showList");if(!h)return;CSH_SHOW.render(h,it);document.getElementById("readyShow").style.display="";});}catch(e){}})();</script>
