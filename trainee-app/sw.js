@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-v180-bannerrow';
+const CACHE_NAME = 'csh-trainee-v182-planline';
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
 const FONT_CACHE = 'csh-trainee-fonts-v1';
@@ -204,7 +204,7 @@ const APP_SHELL = [
   './features.js',
   './load-mgmt.js',
   './social.js',
-  './ai-coach.js',
+  './ai-coach.js?v=2',
   './icon-192.png',
   './banner-1600.jpg',
   './banner-780.jpg',
