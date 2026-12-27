@@ -2,7 +2,7 @@
    مفيش نقل عناصر: كل مربع بيضغط الزرار الأصلي، والأصلي مخفي في مكانه. */
 (function(){
 'use strict';
-window.CSH_NAV_VER='csh-nav-34';
+window.CSH_NAV_VER='csh-nav-35';
 var $=function(i){return document.getElementById(i)};
 var BAR='cshBar', SHEET='cshToolsSheet';
 function css(){
@@ -229,20 +229,21 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
   var state={};
 
   function visible(el){return !!(el && (el.offsetWidth||el.offsetHeight||el.getClientRects().length))}
-  function filterActive(){
-    var ins=document.querySelectorAll('input[type=search],input[type=text],input:not([type])');
+  function filterActive(box){
+    var root=(box&&box.closest&&box.closest('section'))||document;
+    var ins=root.querySelectorAll('input[type=search],input[type=text],input:not([type])');
     for(var i=0;i<ins.length;i++){
       var el=ins[i];
       if(el.type==='hidden'||!visible(el))continue;
       if(String(el.value||'').trim())return true;
     }
-    var sels=document.querySelectorAll('select');
+    var sels=root.querySelectorAll('select');
     for(var j=0;j<sels.length;j++){
       var s=sels[j];if(!visible(s))continue;
       var v=String(s.value||'').trim();
       if(v && v!=='all' && v!=='0')return true;
     }
-    var chk=document.querySelectorAll('#exerciseList input[type=checkbox]:checked,#builderChoices input[type=checkbox]:checked,input[type=checkbox]:checked');
+    var chk=root.querySelectorAll('input[type=checkbox]:checked');
     for(var k=0;k<chk.length;k++){ if(visible(chk[k])) return true; }
     return false;
   }
@@ -252,7 +253,7 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
     if(!box)return;
     var kids=[].slice.call(box.children).filter(function(c){return !c.hasAttribute('data-csh-more')});
     var btn=document.getElementById(btnId);
-    var active=filterActive();
+    var active=filterActive(box);
     if(!state[sel])state[sel]={shown:PAGE};
     if(active){ state[sel].shown=kids.length; }
     var shown=Math.min(state[sel].shown||PAGE, kids.length);
