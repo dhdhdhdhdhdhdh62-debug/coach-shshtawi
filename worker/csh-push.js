@@ -88,6 +88,18 @@ async function verifyCoach(tok){
 
 function tailOf(ep){ return String(ep||'').slice(-24); }
 
+/* ===== فصل الجمهور: اشتراك الكابتن ≠ اشتراك المتدرب. المتدرب عمره ما يستقبل ملخص الكابتن ===== */
+async function metaOf(env, tail){ try{ const r = await env.PUSH.get('meta:'+tail); return r?JSON.parse(r):{}; }catch(e){ return {} } }
+function cairoNow(ts){ const d = new Date(ts||Date.now());
+  const f = new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour12:false,weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit'});
+  const p = {}; f.formatToParts(d).forEach(function(x){ p[x.type]=x.value });
+  return {date:p.year+'-'+p.month+'-'+p.day, hour:Number(p.hour), wd:p.weekday}; }
+function daysTo(iso, todayIso){ if(!/^\d{4}-\d{2}-\d{2}$/.test(String(iso||''))) return null;
+  const a = Date.parse(iso+'T00:00:00Z'), b = Date.parse(todayIso+'T00:00:00Z');
+  if(isNaN(a)||isNaN(b)) return null; return Math.round((a-b)/864e5); }
+const WD = {Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
+
+
 async function rateOk(env, ip){
   const k = 'rl:'+ip+':'+Math.floor(Date.now()/60000);
   const n = Number(await env.PUSH.get(k) || 0);
@@ -114,6 +126,67 @@ async function refreshShowcase(env){
   }catch(e){ return {ok:false, err:String(e&&e.message||e).slice(0,120)}; }
 }
 
+/* ===== تذكيرات المتدرب: تجديد + تمرين + تقرير أسبوعي ===== */
+async function traineeReminders(env){
+  const list = await env.PUSH.list({prefix:'s:'});
+  const subs = [];
+  for(const it of list.keys){
+    const tail = it.name.slice(2);
+    const m = await metaOf(env, tail);
+    if(m && m.role === 'trainee' && m.tid) subs.push({tail:tail, tid:m.tid});
+  }
+  if(!subs.length) return {sent:0, subs:0};
+  const c = cairoNow();
+  let sent = 0;
+  for(const s of subs){
+    const raw = await env.PUSH.get('plan:'+s.tid);
+    if(!raw) continue;
+    let p; try{ p = JSON.parse(raw) }catch(e){ continue }
+    const msgs = [];
+    const dl = daysTo(p.end, c.date);
+    if(dl !== null && dl >= 0 && dl <= 7 && [7,3,1,0].indexOf(dl) >= 0){
+      const key = 'rn:'+s.tid+':'+p.end+':'+dl;
+      if(!(await env.PUSH.get(key))){
+        await env.PUSH.put(key,'1',{expirationTtl:864000});
+        const pay = (p.pay&&p.pay.ip) ? 'إنستا باي' : ((p.pay&&p.pay.vc) ? 'فودافون كاش' : ((p.pay&&p.pay.cash) ? 'نقدي للكابتن' : ''));
+        const when = dl === 0 ? 'اشتراكك بينتهي النهاردة' : ('فاضل ' + dl + ' يوم على آخر اشتراكك');
+        msgs.push({title:'تجديد الاشتراك',
+          body: when + (p.price ? (' — ' + p.price + ' جنيه') : '') + (pay ? (' • الدفع: ' + pay) : '') + '. افتح التطبيق وابعت طلب التجديد.',
+          url:'/coach-shshtawi/trainee-app/#'+s.tid+'?go=sub'});
+      }
+    }
+    const wd = WD[c.wd];
+    if(Array.isArray(p.days) && p.days.indexOf(wd) >= 0 && c.hour >= (p.hour||16)){
+      const key = 'wk:'+s.tid+':'+c.date;
+      if(!(await env.PUSH.get(key))){
+        await env.PUSH.put(key,'1',{expirationTtl:259200});
+        msgs.push({title:'النهاردة تمرينك', body:'يوم تمرين في برنامجك — افتح التطبيق وسجّل جولاتك 💪',
+          url:'/coach-shshtawi/trainee-app/#'+s.tid});
+      }
+    }
+    if(c.wd === 'Fri' && c.hour >= 20){
+      const key = 'wr:'+s.tid+':'+c.date;
+      if(!(await env.PUSH.get(key))){
+        await env.PUSH.put(key,'1',{expirationTtl:691200});
+        const w = p.week || {};
+        let t = 'عملت ' + (w.done||0) + ' من ' + (w.planned||0) + ' تمارين الأسبوع ده';
+        if(w.dw !== null && w.dw !== undefined && isFinite(w.dw)){
+          t += w.dw < 0 ? ('، ووزنك نزل ' + Math.abs(w.dw) + ' كجم') : (w.dw > 0 ? ('، ووزنك زاد ' + w.dw + ' كجم') : '، ووزنك ثابت');
+        }
+        msgs.push({title:'تقرير أسبوعك', body:t + '. كمّل كده 💪', url:'/coach-shshtawi/trainee-app/#'+s.tid+'?go=weekly'});
+      }
+    }
+    for(const msg of msgs){
+      const sraw = await env.PUSH.get('s:'+s.tail);
+      if(!sraw) continue;
+      let sub; try{ sub = JSON.parse(sraw) }catch(e){ continue }
+      await env.PUSH.put('last:'+s.tail, JSON.stringify({title:msg.title, body:msg.body, url:msg.url, at:Date.now()}), {expirationTtl:86400});
+      try{ const r = await sendPush(env, sub); if(r.ok) sent++; else if(r.gone) await env.PUSH.delete('s:'+s.tail); }catch(e){}
+    }
+  }
+  return {sent:sent, subs:subs.length};
+}
+
 export default {
   async fetch(req, env){
     const url = new URL(req.url);
@@ -125,7 +198,8 @@ export default {
       const sub = b && b.sub;
       if(!sub || !sub.endpoint) return json({ok:false,err:'no-sub'},400);
       await env.PUSH.put('s:'+tailOf(sub.endpoint), JSON.stringify(sub));
-      await env.PUSH.put('meta:'+tailOf(sub.endpoint), JSON.stringify({at:Date.now(), ua:String(b.ua||'').slice(0,120)}));
+      await env.PUSH.put('meta:'+tailOf(sub.endpoint), JSON.stringify({at:Date.now(), ua:String(b.ua||'').slice(0,120),
+        role:(b.role==='trainee'?'trainee':'coach'), tid:String(b.tid||'').slice(0,40)}));
       return json({ok:true});
     }
 
@@ -214,6 +288,8 @@ export default {
       let sent = 0, gone = 0, failed = 0;
       for(const it of list.keys){
         const tail = it.name.slice(2);
+        const meta = await metaOf(env, tail);
+        if(meta && meta.role === 'trainee') continue;   /* المتدرب مش بتاعه إشعار طلب جديد */
         const raw = await env.PUSH.get(it.name);
         if(!raw) continue;
         let sub; try{ sub = JSON.parse(raw); }catch(e){ continue; }
@@ -289,12 +365,47 @@ export default {
       return new Response(raw, {status:200, headers:{'content-type':'application/json; charset=utf-8','access-control-allow-origin':'*','cache-control':'public, max-age=600','x-showcase-at':String(at)}});
     }
 
+    /* خطة التذكير بتاعة المتدرب: التطبيق بيبعتها كل مرة يتفتح */
+    if(url.pathname === '/plan' && req.method === 'POST'){
+      let b; try{ b = await req.json(); }catch(e){ return json({ok:false,err:'bad-json'},400); }
+      if(env.PAGE_TOKEN && String((b&&b.token)||'') !== String(env.PAGE_TOKEN)) return json({ok:false,err:'token'},403);
+      const tid = String((b&&b.tid)||'').slice(0,40);
+      if(!/^[a-z0-9]{8,40}$/i.test(tid)) return json({ok:false,err:'tid'},400);
+      const p = (b&&b.plan)||{};
+      const wk = p.week||{};
+      const clean = {
+        name: String(p.name||'').slice(0,40),
+        end: /^\d{4}-\d{2}-\d{2}$/.test(String(p.end||'')) ? String(p.end) : '',
+        days: Array.isArray(p.days) ? p.days.filter(function(x){ return Number(x)>=0 && Number(x)<=6 }).slice(0,7) : [],
+        hour: Math.min(23, Math.max(6, Number(p.hour)||16)),
+        price: String(p.price||'').slice(0,20),
+        pay: { ip:String((p.pay||{}).ip||'').slice(0,60), vc:String((p.pay||{}).vc||'').slice(0,60), cash:!!(p.pay||{}).cash },
+        level: String(p.level||'').slice(0,20),
+        week: { done:Math.max(0,Math.min(14,Number(wk.done)||0)), planned:Math.max(0,Math.min(14,Number(wk.planned)||0)),
+                dw: (wk.dw===null||wk.dw===undefined||!isFinite(Number(wk.dw))) ? null : Math.round(Number(wk.dw)*10)/10 },
+        updatedAt: Date.now()
+      };
+      await env.PUSH.put('plan:'+tid, JSON.stringify(clean));
+      return json({ok:true, plan:clean});
+    }
+
+    if(url.pathname === '/plan' && req.method === 'GET'){
+      const t = url.searchParams.get('token') || '';
+      if(env.PAGE_TOKEN && t !== String(env.PAGE_TOKEN)) return json({ok:false,err:'token'},403);
+      const tid = String(url.searchParams.get('tid')||'').slice(0,40);
+      const raw = tid ? await env.PUSH.get('plan:'+tid) : null;
+      if(!raw) return json({ok:false,err:'none'},404);
+      return json({ok:true, plan:JSON.parse(raw)});
+    }
+
     return json({ok:false,err:'not-found'},404);
   },
 
   /* الميعاد اليومي: بيقرا الملخص اللي التطبيق خزّنه ويبعته لكل الأجهزة */
   async scheduled(event, env, ctx){
     try{ await refreshShowcase(env); }catch(e){}
+    /* تذكيرات المتدرب بتتفحص في كل دورة، ومكررة الحماية بمفاتيح في KV */
+    try{ await traineeReminders(env); }catch(e){}
     /* الملخص بيتبعت مرة واحدة في اليوم بس: الساعة 07:00 UTC = 09:00 القاهرة.
        الميعاد نفسه بيشتغل كل 3 ساعات عشان قائمة البرامج تتحدث لو الخدمة كانت واقعة. */
     const h = new Date(Number(event && event.scheduledTime) || Date.now()).getUTCHours();
@@ -313,6 +424,8 @@ export default {
     const list = await env.PUSH.list({prefix:'s:'});
     for(const it of list.keys){
       const tail = it.name.slice(2);
+      const meta = await metaOf(env, tail);
+      if(meta && meta.role === 'trainee') continue;   /* ملخص الكابتن للمتدربين لأ */
       const sraw = await env.PUSH.get(it.name);
       if(!sraw) continue;
       let sub; try{ sub = JSON.parse(sraw); }catch(e){ continue; }
