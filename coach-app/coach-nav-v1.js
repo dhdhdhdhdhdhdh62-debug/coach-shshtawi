@@ -21,7 +21,7 @@ function css(){
   +'#'+BAR+' button .badge{position:absolute;transform:translate(16px,-10px);background:#c0392b;color:#fff;border-radius:99px;'
   +'font:800 10px/1 Cairo;padding:2px 5px}'
   /* زر أدوات في الهيدر */
-  +'#cshToolsBtn{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 78px);z-index:9991;'
+  +'#cshToolsBtn{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 10px);bottom:auto;z-index:9991;'
   +'display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--gold);'
   +'background:var(--panel2);color:var(--txt);font:800 13px/1 Cairo,system-ui,sans-serif;cursor:pointer;'
   +'box-shadow:0 6px 18px #0004}'
@@ -29,9 +29,9 @@ function css(){
   +'html:root body #cshTopBtn{bottom:calc(env(safe-area-inset-bottom,0px) + 100px)!important;z-index:9991!important}'
   +'html:root body #cshInstallBtn{bottom:calc(env(safe-area-inset-bottom,0px) + 100px)!important;z-index:9991!important}'
   /* لوحة الأدوات */
-  +'#'+SHEET+'{position:fixed;inset:0;z-index:9993;display:none;align-items:flex-end;justify-content:center;background:#0008}'
+  +'#'+SHEET+'{position:fixed;inset:0;z-index:9993;display:none;align-items:flex-start;justify-content:center;background:#0008;padding-top:calc(env(safe-area-inset-top,0px) + 58px)}'
   +'#'+SHEET+'.open{display:flex}'
-  +'#'+SHEET+' .box{width:100%;max-width:520px;background:var(--panel);color:var(--txt);border-radius:22px 22px 0 0;'
+  +'#'+SHEET+' .box{width:100%;max-width:520px;background:var(--panel);color:var(--txt);border-radius:22px;max-height:calc(100vh - 78px);overflow:auto;'
   +'padding:14px 12px calc(env(safe-area-inset-bottom,0px) + 14px);box-shadow:0 -10px 30px #0005}'
   +'#'+SHEET+' .hd{display:flex;align-items:center;justify-content:space-between;margin:0 4px 10px}'
   +'#'+SHEET+' .hd b{font:800 15px Cairo,system-ui,sans-serif}'
@@ -76,7 +76,7 @@ function build(){
   /* زر «أدوات» — كبسولة واضحة فوق الشريط، مش أيقونة وسط الأيقونات */
   if(!$('cshToolsBtn')){
     var t=document.createElement('button');t.type='button';t.id='cshToolsBtn';
-    t.style.cssText='position:fixed!important;left:10px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 78px)!important;'
+    t.style.cssText='position:fixed!important;left:10px!important;top:calc(env(safe-area-inset-top,0px) + 10px)!important;bottom:auto!important;'
       +'z-index:9991!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;'
       +'width:auto!important;min-width:0!important;height:42px!important;padding:0 15px!important;border-radius:999px!important;'
       +'border:1px solid #c8952f!important;background:#f7e7d0!important;color:#3b2108!important;'
