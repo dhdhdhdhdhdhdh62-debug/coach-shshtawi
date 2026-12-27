@@ -1,0 +1,67 @@
+/* حالة الإشعارات في تطبيق الكابتن — بتقول الحقيقة دايمًا: شغالة، أو متوقفة وليه. */
+(function(){
+'use strict';
+var ID='cshNotifyCard';
+function css(){
+  if(document.getElementById('cshNotifyCss'))return;
+  var s=document.createElement('style');s.id='cshNotifyCss';
+  s.textContent=
+   '#'+ID+'{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;padding:14px 16px;'
+  +'border:1px solid var(--line);border-radius:16px;background:var(--panel2);color:var(--txt)}'
+  +'#'+ID+' .ic{width:40px;height:40px;flex:0 0 auto;display:grid;place-items:center;border-radius:12px;background:var(--panel);font-size:19px}'
+  +'#'+ID+' .cp{flex:1 1 auto;min-width:0}'
+  +'#'+ID+' h3{margin:0 0 3px;font:800 14.5px Cairo,system-ui,sans-serif}'
+  +'#'+ID+' p{margin:0;font:600 12.5px/1.6 Cairo,system-ui,sans-serif;color:var(--muted)}'
+  +'#'+ID+' .act{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}'
+  +'#'+ID+' button{border:1px solid var(--gold);background:var(--gold);color:#1a1405;border-radius:11px;padding:9px 12px;'
+  +'font:800 12.5px Cairo,system-ui,sans-serif;cursor:pointer;white-space:nowrap}'
+  +'#'+ID+'.bad{border-color:#b5382b66}'
+  +'#'+ID+'.bad h3{color:#e0655a}'
+  +'#'+ID+'.good h3{color:var(--green)}';
+  document.head.appendChild(s);
+}
+function host(){
+  return document.querySelector('#page-home .hero, #homeHero, .hero')||document.querySelector('#page-home')||document.querySelector('.wrap');
+}
+function build(){
+  var old=document.getElementById('cshPushCard');if(old)old.remove();
+  if(document.getElementById(ID))return true;
+  var h=host();if(!h)return false;
+  css();
+  var c=document.createElement('section');c.id=ID;c.setAttribute('aria-live','polite');
+  c.innerHTML='<span class="ic">🔔</span><div class="cp"><h3>الإشعارات</h3><p>بنجهّز…</p></div>'
+   +'<div class="act"><button type="button" id="cshNotifyBtn">تفعيل</button></div>';
+  h.insertAdjacentElement('afterend',c);
+  var btn=c.querySelector('#cshNotifyBtn');
+  btn.addEventListener('click',async function(){
+    btn.disabled=true;btn.textContent='بنجهّز…';
+    try{ await window.CSHNotify.enable(); }
+    catch(e){ /* الحالة الحقيقية هتظهر تحت */ }
+    btn.disabled=false;await paint();
+  });
+  return true;
+}
+async function paint(){
+  var c=document.getElementById(ID);if(!c)return;
+  var p=c.querySelector('p'),b=c.querySelector('#cshNotifyBtn');
+  if(!window.CSHNotify){p.textContent='الإشعارات متوقفة — الملف مش متحمّل';c.className='bad';b.hidden=true;return}
+  var st=await window.CSHNotify.state();
+  c.classList.remove('bad','good');
+  if(st.k==='ok'){
+    c.classList.add('good');p.textContent=st.why;b.hidden=true;
+  }else{
+    c.classList.add('bad');p.textContent=st.why;b.hidden=false;
+    b.textContent=(st.k==='denied')?'افتح إعدادات المتصفح':(st.k==='down'?'حاول تاني':'تفعيل');
+    b.onclick=async function(){ if(st.k==='denied'){p.textContent='من إعدادات الموقع في المتصفح: الإشعارات → السماح، وبعدين ارجع هنا';return}
+      b.disabled=true;try{await window.CSHNotify.enable()}catch(e){}b.disabled=false;await paint(); };
+  }
+}
+function boot(){
+  if(!build()){ setTimeout(boot,1200); return; }
+  paint();
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) paint(); });
+  setInterval(function(){ var old=document.getElementById('cshPushCard'); if(old)old.remove(); if(!document.getElementById(ID)) build(); }, 3000);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+window.CSHNotifyCard={paint:paint};
+})();
