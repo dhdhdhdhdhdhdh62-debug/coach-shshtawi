@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-v282-noreload';
+const CACHE_NAME = 'csh-coach-v283-navfresh';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
@@ -343,6 +343,22 @@ self.addEventListener('fetch', event => {
     || /\.html$/i.test(url.pathname)
     || url.pathname.endsWith('/');
   if (url.origin === self.location.origin && isHtml) {
+    event.respondWith((async () => {
+      try {
+        const fresh = await fetch(request, { cache: 'no-store' });
+        try { const cache = await caches.open(CACHE_NAME); await cache.put(request, fresh.clone()) } catch (_) {}
+        return fresh;
+      } catch (_) {
+        const cache = await caches.open(CACHE_NAME);
+        const cached = await cache.match(request);
+        return cached || Response.error();
+      }
+    })());
+    return;
+  }
+
+  /* ملفات التنقل بتتغيّر كتير: الشبكة أولًا، والكاش للطوارئ بس — عشان الريفريش مايرجّعش نسخة قديمة */
+  if (url.origin === self.location.origin && /\/coach-nav-v\d+\.js$/i.test(url.pathname)) {
     event.respondWith((async () => {
       try {
         const fresh = await fetch(request, { cache: 'no-store' });
