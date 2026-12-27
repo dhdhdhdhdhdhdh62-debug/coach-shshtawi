@@ -1,0 +1,43 @@
+name: wire coach reminder days picker
+on:
+  push:
+    paths:
+      - '.github/workflows/wire-reminder-days.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  wire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: import + cache bump
+        run: |
+          python3 - <<'PY'
+          import pathlib,sys,hashlib
+          p=pathlib.Path('coach-app/js/csh-reminder-days-v1.js')
+          if not p.exists(): sys.exit('missing picker file')
+          print('picker', p.stat().st_size, hashlib.sha256(p.read_bytes()).hexdigest()[:16])
+          f=pathlib.Path('coach-app/features.js')
+          t=f.read_text(encoding='utf-8')
+          if 'csh-reminder-days-v1.js' not in t:
+              t=t.rstrip()+"\n\ntry{import('./js/csh-reminder-days-v1.js')}catch(e){}\n"
+              f.write_text(t,encoding='utf-8')
+              print('features.js imports the picker')
+          else:
+              print('import already present')
+          s=pathlib.Path('coach-app/sw.js')
+          st=s.read_text(encoding='utf-8')
+          if 'csh-coach-v291-selfcontained' in st:
+              st=st.replace('csh-coach-v291-selfcontained','csh-coach-v292-reminder-days')
+              s.write_text(st,encoding='utf-8'); print('coach sw -> v292-reminder-days')
+          else:
+              print('WARN coach cache name not found')
+          PY
+      - name: commit
+        run: |
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "coach: weekday picker per trainee writing reminderDays (coach sw v292)"
+          git push
