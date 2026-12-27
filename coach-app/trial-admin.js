@@ -4,8 +4,9 @@ const FB='https://www.gstatic.com/firebasejs/10.12.2/';
 const $=id=>document.getElementById(id);
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAY=86400000;
-let subs=null,soonOnly=false,converted=null,db=null,F=null,unsub=null,unsubCfg=null,items=[],defDays=15,signed=false;
+let subs=null,soonOnly=false,converted=null,convErr=false,db=null,F=null,unsub=null,unsubCfg=null,items=[],defDays=15,signed=false;
 const counts={}; /* tid -> {n, at} */
+const cntFail={}; /* tid -> true لو القراءة فشلت */
 const say=m=>{try{if(typeof window.toast==='function')return window.toast(m)}catch(e){}alert(m)};
 const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'')||d}catch(e){return d}};
 
@@ -67,7 +68,7 @@ function render(){
    +'<div class="muted" style="margin-top:8px">رابط كل متدرب بيبقى ليه كود خاص (زرار 🔗 رابطه تحت).</div></div>'
    +'<div class="panel"><h3>🎁 المتدربين التجريبيين '+(list.length?'<span class="chip">'+list.length+'</span>':'')+'</h3>'
    +'<div class="cfg"><label>مدة التجربة الافتراضية (يوم):</label><input type="number" id="cshTrDays" min="1" max="365" value="'+defDays+'"><button type="button" data-a="savedays">حفظ</button><span class="muted">بتأثر على التسجيلات الجديدة بس</span></div>'
-   +'<div class="muted">📊 سجّلوا: '+(converted==null?items.length:items.length+converted)+' — اشتركوا: '+(converted==null?'…':converted)+'</div>'
+   +'<div class="muted">📊 سجّلوا: '+(converted==null?(convErr?'<b style="color:#c0392b">مش قادر أقرأ العدد دلوقتي</b> <button type="button" data-a="recnt">جرّب تاني</button>':'…'):(items.length+converted))+' — اشتركوا: '+(converted==null?(convErr?'<b style="color:#c0392b">مش قادر أقرأ العدد دلوقتي</b>':'…'):converted)+'</div>'
    +'<div class="cfg"><button type="button" data-a="soon">'+(soonOnly?'عرض الكل':'⏳ قربت تخلص ('+items.filter(isSoon).length+')')+'</button><button type="button" data-a="csv">📄 تصدير Excel</button><button type="button" data-a="notify">🔔 فعّل التنبيهات</button></div>';
   if(!signed)h+='<div class="muted" style="color:#c0392b;font-weight:700">⚠️ سجّل دخول الكابتن (Google) من قايمة الكابتن فوق عشان تظهر القائمة وتشتغل الأزرار.</div>';
   else if(!list.length)h+='<div class="muted">'+(soonOnly?'مفيش حد قربت تجربته تخلص.':'لسه محدش سجّل تجربة.')+'</div>';
@@ -80,7 +81,7 @@ function render(){
       +'<small dir="ltr" style="text-align:right">'+contactHtml+'</small>'+(t.from?'<small>📍 جاي من: '+E(t.from)+'</small>':'')+(referrer(t)?'<small>👥 دعوة من: '+E(referrer(t).name)+'</small>':'')
       +(t.profile?'<small>📋 '+(t.profile.gender==='f'?'أنثى':'ذكر')+' • '+E(t.profile.age)+' سنة • '+E(t.profile.height)+' سم • '+E(t.profile.weight)+' كجم • هدف: '+({cut:'تنزيل',keep:'ثبات',gain:'زيادة'}[t.profile.goal]||'')+' • 🔥 '+E(t.profile.kcal)+' سعر (ب '+E(t.profile.protein)+' / ك '+E(t.profile.carbs)+' / د '+E(t.profile.fat)+')'+(t.profile.injuries?' • إصابات: '+E(t.profile.injuries):'')+(t.profile.notes?' • ملاحظة: '+E(t.profile.notes):'')+'</small>':'<small>لسه ما كمّلش بياناته</small>')
       +((t.program&&t.program.items||[]).some(x=>x.custom)?'<small style="color:#c0392b;font-weight:700">⚠️ تمارين مش في المكتبة، ضيفها: '+E(t.program.items.filter(x=>x.custom).map(x=>x.en).join('، '))+'</small>':'')
-      +'<small>بدأ: '+new Date(startMs(t)).toLocaleDateString('ar-EG')+' — المدة: '+i.days+' يوم — تمارين مسجلة: '+(n==null?'…':n)+'</small>'
+      +'<small>بدأ: '+new Date(startMs(t)).toLocaleDateString('ar-EG')+' — المدة: '+i.days+' يوم — تمارين مسجلة: '+(counts[t.id]?counts[t.id].n+' <button type="button" data-a="cnt" data-id="'+E(t.id)+'">↻</button>':(cntFail[t.id]?'<b style="color:#c0392b">مش قادر أقرأه</b> <button type="button" data-a="cnt" data-id="'+E(t.id)+'">جرّب تاني</button>':'<button type="button" data-a="cnt" data-id="'+E(t.id)+'">اعرض العدد</button>'))+'</small>'
       +'<div class="ac">'
       +'<button type="button" data-a="convert" data-id="'+E(t.id)+'">✅ حوّله لمشترك</button>'
       +'<button type="button" data-a="freeze" data-id="'+E(t.id)+'">'+(frozen?'▶️ فعّل':'⏸️ جمّد')+'</button>'
@@ -94,7 +95,6 @@ function render(){
   h+='</div><div class="panel"><h3>⏸️ تجميد المشتركين</h3><div class="ac"><button type="button" data-a="subs">'+(subs?'حدّث القايمة':'اعرض المشتركين')+'</button></div>'
    +(subs||[]).map(t=>'<div class="tr"><b>'+E(t.name||'بدون اسم')+(t.frozen===true?' <span class="chip off">مجمّد</span>':'')+'</b><div class="ac"><button type="button" data-a="freeze" data-id="'+E(t.id)+'">'+(t.frozen===true?'▶️ فعّل':'⏸️ جمّد')+'</button></div></div>').join('')+'</div>';
   c.innerHTML=h;
-  list.forEach(t=>{if(counts[t.id]&&Date.now()-counts[t.id].at<60000)return;countOf(t.id).then(n=>{if(n!=null&&$('cshTrialAdm'))render()})});
 }
 
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Object.assign(new Error('timeout'),{code:'timeout'})),ms))]);
@@ -105,6 +105,8 @@ async function onClick(ev){
     if(a==='lwa'){window.open('https://wa.me/?text='+encodeURIComponent(l[0].replace(/^\S+\s/,'')+'\n'+l[1]),'_blank','noopener');return}
     try{await navigator.clipboard.writeText(l[1]);say('اتنسخ')}catch(e){prompt('انسخ اللينك:',l[1])}return}
   if(a==='soon'){soonOnly=!soonOnly;render();return}
+  if(a==='recnt'){convErr=false;converted=null;render();F.getCountFromServer(F.query(F.collection(db,'trainees'),F.where('convertedAt','>',0))).then(r=>{converted=r.data().count;convErr=false;render()}).catch(()=>{convErr=true;render()});return}
+  if(a==='cnt'){const id=b.dataset.id;delete cntFail[id];delete counts[id];render();countOf(id).then(n=>{if(n==null)cntFail[id]=true;render()}).catch(()=>{cntFail[id]=true;render()});return}
   if(a==='csv'){exportCsv();return}
   if(a==='notify'){if(!('Notification' in window)){say('المتصفح ده مش بيدعم التنبيهات');return}say((await Notification.requestPermission())==='granted'?'التنبيهات اتفعّلت ✅':'التنبيهات مرفوضة من المتصفح');return}
   if(!db||!F){say('لسه بيتحمّل… جرّب بعد ثانية');return}
@@ -181,7 +183,7 @@ function listen(){
   unsub=F.onSnapshot(F.query(F.collection(db,'trainees'),F.where('trial','==',true)),snap=>{
     items=snap.docs.map(d=>({id:d.id,...d.data()}));if(!snap.metadata.fromCache)alertNew();render();makeCodes();
   },e=>console.error('trial list',e));
-  F.getCountFromServer(F.query(F.collection(db,'trainees'),F.where('convertedAt','>',0))).then(r=>{converted=r.data().count;render()}).catch(()=>{});
+  F.getCountFromServer(F.query(F.collection(db,'trainees'),F.where('convertedAt','>',0))).then(r=>{converted=r.data().count;convErr=false;render()}).catch(()=>{convErr=true;render()});
   unsubCfg=F.onSnapshot(F.doc(db,'appConfig','trial'),s=>{if(s.exists()){const d=Number(s.data().days);if(d>=1)defDays=d;render()}},()=>{});
 }
 async function boot(){
