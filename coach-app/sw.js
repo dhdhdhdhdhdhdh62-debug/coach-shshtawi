@@ -1,7 +1,6 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-v285-timeout';
+const CACHE_NAME = 'csh-coach-v286-selfcontained';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
-const FB_VERSION = '10.12.2';
 const NETWORK_TIMEOUT = 4500;
 
 // أي طلب في التخزين المسبق لازم يكون له سقف وقت — طلب واحد معلّق بيمنع التثبيت كله،
@@ -17,39 +16,10 @@ function fetchT(url, ms){
   }
 }
 
-// FCM يعمل داخل Service Worker مستقل عن كود الصفحة.
-try {
-  importScripts(
-    `https://www.gstatic.com/firebasejs/${FB_VERSION}/firebase-app-compat.js`,
-    `https://www.gstatic.com/firebasejs/${FB_VERSION}/firebase-messaging-compat.js`
-  );
-  firebase.initializeApp({
-    apiKey: 'AIzaSyAehRoeNAtfMpwiqcePoIWG5snBj-DBzOQ',
-    authDomain: 'coach-shshtawy.firebaseapp.com',
-    projectId: 'coach-shshtawy',
-    storageBucket: 'coach-shshtawy.firebasestorage.app',
-    messagingSenderId: '770758423675',
-    appId: '1:770758423675:web:75903a4bec473b35b11ede'
-  });
-  const cshMessaging = firebase.messaging();
-  cshMessaging.onBackgroundMessage(payload => {
-    const notification = payload.notification || {};
-    const data = payload.data || {};
-    return self.registration.showNotification(
-      notification.title || data.title || 'Coach Shshtawi',
-      {
-        body: notification.body || data.body || 'عندك تحديث جديد في التطبيق.',
-        icon: './icon-192.png',
-        badge: './icon-192.png',
-        tag: data.tag || 'coach-shshtawy-update',
-        data: { url: data.url || './' }
-      }
-    );
-  });
-} catch (_) {
-  // يظل التطبيق يعمل حتى لو لم تُحمّل مكتبة FCM.
-}
-
+/* مفيش أي importScripts ولا أي ملف من نطاق تاني هنا.
+   العامل ده شغله حاجتين بس: يخدم ملفات الموقع، ويستقبل push من وركر Cloudflare (VAPID).
+   أي اعتماد على CDN خارجي وقت التثبيت معناه إن التثبيت ممكن يعلّق على شبكة المستخدم،
+   وده كان بيخلي register() يرجّع AbortError ومفيش عامل جديد يتفعّل خالص. */
 // الملفات الأساسية اللازمة لفتح التطبيق والصفحات الرئيسية دون اتصال.
 const APP_SHELL = [
   './js/csh-needs-me.js?v=6','./js/csh-absent-v1.js?v=2','./js/csh-home-merge-v1.js?v=1','./js/csh-week-board.js?v=1',
@@ -131,12 +101,7 @@ APP_SHELL.push(                                                               );
 
 APP_SHELL.push(...[172,173,176,177,178,179,180,181,184,187,188,191,192,193,194,195,196,199,202,204,207,208,209,212,213,216,218,220,222,223,225,227,228,229,233,235,236,237,238,239,246,247,248,250,252,253,254,258,259,261,262,264,266,267,268,275,277,278,282,283,284,288,292,293,294,295,296,297,299,302,303,304,306,309,310,314,315,316,318,319,403,405,407,408,409,410,415,416,417,420,421,424,425,427,428,429,430,431,432,434].map(id => '../trainee-app/assets/motion-v2/' + id + '.svg'));
 
-const FIREBASE_ENTRY = [
-  'firebase-app.js',
-  'firebase-auth.js',
-  'firebase-firestore.js',
-  'firebase-storage.js'
-].map(file => `https://www.gstatic.com/firebasejs/${FB_VERSION}/${file}`);
+const FIREBASE_ENTRY = [];  /* مفيش ملفات من نطاق تاني في التخزين المسبق */
 
 const STATIC_DESTINATIONS = new Set([
   'document', 'script', 'style', 'image', 'font', 'manifest', 'worker', 'audio'
@@ -206,7 +171,7 @@ async function precache() {
 
   // التخزين المسبق محاولة مش شرط: أي ملف ناقص أو مش موجود مايقعدش العامل الجديد من التثبيت.
   // (قبل كده كان بيرمي خطأ لو ملف أساسي ناقص، وده كان ممكن يوقف التثبيت كله.)
-  const core = ['./index.html', './exercises.js', './firebase-config.js', './gifd.js', ...FIREBASE_ENTRY];
+  const core = ['./index.html', './exercises.js', './firebase-config.js', './gifd.js'];
   const missing = [];
   for (const url of core) {
     try { if (!(await cache.match(url))) missing.push(url); } catch (_) { missing.push(url); }
