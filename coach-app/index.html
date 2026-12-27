@@ -3711,4 +3711,42 @@ html body #builderChoices .builder-choice>.btn{position:static!important}
 })();
 </script>
 <style id="csh-no-anat">.anat-pair,.anat-svg{display:none!important}.xc-grid{grid-template-columns:1fr!important;gap:12px!important}.xc-tab[data-t="anat"]{display:none!important}</style>
-<script id="csh-no-anat-js">(function(){var n=0;function fix(){try{if(window.CSH_ENC&&typeof CSH_ENC.cardTab==="function"&&document.querySelector('.xc-tab[data-t="anat"].on'))CSH_ENC.cardTab("alts")}catch(e){}if(++n<60)setTimeout(fix,400)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",fix);else fix()})();</script></body></html>
+<script id="csh-no-anat-js">(function(){var n=0;function fix(){try{if(window.CSH_ENC&&typeof CSH_ENC.cardTab==="function"&&document.querySelector('.xc-tab[data-t="anat"].on'))CSH_ENC.cardTab("alts")}catch(e){}if(++n<60)setTimeout(fix,400)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",fix);else fix()})();</script><script id="csh-autoupdate">
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  var KEY='csh_autoupd_done',pending=false,done=false;
+  function busy(){
+    try{
+      if(document.querySelector('details[data-ex][open]'))return true;
+      if(document.querySelector('form[data-ex] input:focus,form[data-ex] textarea:focus,form[data-ex] select:focus'))return true;
+      if(document.querySelector('#rt.on,#rt.show,.restsheet.on,.sheet.on,dialog[open],.modal.on'))return true;
+    }catch(e){}
+    return false;
+  }
+  function reload(){
+    if(done)return;done=true;
+    try{if(sessionStorage.getItem(KEY))return;sessionStorage.setItem(KEY,'1')}catch(e){}
+    location.reload();
+  }
+  function tryReload(){
+    if(!pending)return;
+    if(busy())return;
+    reload();
+  }
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(!navigator.serviceWorker.controller)return;
+    pending=true;
+    setTimeout(tryReload,400);
+  });
+  setInterval(tryReload,3000);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){tryReload();check()}});
+  window.addEventListener('focus',function(){tryReload();check()});
+  document.addEventListener('click',function(){setTimeout(tryReload,1200)},true);
+  function check(){
+    try{navigator.serviceWorker.getRegistration().then(function(r){if(r&&navigator.onLine)r.update().catch(function(){})})}catch(e){}
+  }
+  setTimeout(check,4000);
+  setInterval(check,600000);
+})();
+</script>
+</body></html>
