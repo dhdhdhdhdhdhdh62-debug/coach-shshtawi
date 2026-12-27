@@ -18,13 +18,40 @@ S.remote=function(){
  }).catch(function(){return null});
 };
 S.list=function(){return S.remote().then(function(r){return r||S.base()})};
-S.cloudPush=function(items){
+/* رفع القائمة للعامل — من التطبيق المسجل بس، والتوكن مش موجود في أي ملف عام */
+S.pushWorker=function(items){
+ var W=(window.CSH_PUSH_CFG&&window.CSH_PUSH_CFG.worker)||'';
+ if(!W)return Promise.resolve({ok:false,err:'no-worker'});
  return import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js').then(function(app){
+  return import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js').then(function(Au){
+   var u=Au.getAuth(app.getApp()).currentUser;
+   if(!u)throw new Error('مش مسجل دخول');
+   return u.getIdToken().then(function(tok){
+    return fetch(W.replace(/\/$/,'')+'/showcase/set',{method:'POST',cache:'no-store',
+     headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},
+     body:JSON.stringify({items:items})}).then(function(r){
+      return r.json().catch(function(){return {}}).then(function(j){
+       return {ok:(r.ok&&j&&j.ok===true),n:(j&&j.n)||0,status:r.status,err:(j&&j.err)||''};
+      });
+    });
+   });
+  });
+ }).catch(function(e){return {ok:false,err:String(e&&e.message||e)}});
+};
+S.cloudPush=function(items){
+ var fsP=import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js').then(function(app){
   return import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js').then(function(Fs){
    var a=app.getApp(),db=(window.cshDb?window.cshDb(Fs,a):Fs.getFirestore(a));
    return Fs.setDoc(Fs.doc(db,'showcase','main'),{items:JSON.stringify(items),at:Date.now()}).then(function(){return true});
   });
  }).catch(function(e){try{console.warn('showcase cloud',e&&e.code||e)}catch(_){}return false});
+ return fsP.then(function(fsOk){
+  return S.pushWorker(items).then(function(w){
+   window.CSH_SHOW_LAST_PUSH=w;
+   if(!w.ok){try{if(typeof window.toast==='function')window.toast('البرامج اتحفظت، بس قائمة صفحة العرض مش اتحدّثتش — اضغط حفظ تاني');}catch(_){}}
+   return fsOk;
+  });
+ });
 };
 S.publish=function(item){
  var items=(S.local()||S.base()).filter(function(x){return x.id!==item.id});items.unshift(item);S.saveLocal(items);
