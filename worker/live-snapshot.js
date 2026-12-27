@@ -1,4 +1,4 @@
---2a0f8e5c508a3bffb96da6ae8803e7ca08c431d60270df57fc2a6bd7a310
+--a4989b47b62e3664b39e782aa4cfe872cd8e452a2bdc7adcafa7ccd96469
 Content-Disposition: form-data; name="worker.js"
 
 /* Coach Shshtawy — push sender (Cloudflare Worker, module syntax)
@@ -328,4 +328,4 @@ export default {
   }
 };
 
---2a0f8e5c508a3bffb96da6ae8803e7ca08c431d60270df57fc2a6bd7a310--
+--a4989b47b62e3664b39e782aa4cfe872cd8e452a2bdc7adcafa7ccd96469--
