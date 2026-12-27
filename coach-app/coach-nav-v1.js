@@ -21,16 +21,23 @@ function css(){
   +'#'+BAR+' button .badge{position:absolute;transform:translate(16px,-10px);background:#c0392b;color:#fff;border-radius:99px;'
   +'font:800 10px/1 Cairo;padding:2px 5px}'
   /* زر «أدوات» — نفس مكوّن تطبيق المتدرب بالحرف: كبسولة واحدة، أيقونة ونص جنب بعض */
-  +'#cshMini{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;z-index:9992;display:inline-flex;align-items:center}'
+  +'#cshMini{position:relative;display:inline-flex;align-items:center;margin:0 6px 0 0;z-index:9992}'
   +'#cshMiniBtn{position:relative;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 13px;border-radius:12px;'
   +'border:1px solid var(--line);background:var(--panel);color:var(--txt);font:800 13px/1 Cairo,system-ui,sans-serif;cursor:pointer;white-space:nowrap}'
   +'#cshMiniBtn:hover{background:var(--panel2)}'
   +'#cshMiniBtn:active{transform:translateY(1px)}'
   +'#cshMiniBtn .cshMiniIco{font-size:15px;line-height:1}'
-  +'#cshMiniPanel{position:absolute;top:calc(100% + 8px);inset-inline-start:0;z-index:80;display:none;'
-  +'grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:290px;max-height:70vh;overflow:auto;padding:8px;'
+  +'#cshMiniPanel{position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);left:10px;right:10px;z-index:9995;display:none;'
+  +'grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:72vh;overflow:auto;padding:10px;'
   +'border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:0 14px 30px #0006}'
-  +'#cshMini.open #cshMiniPanel{display:grid}'
+  +'body.cshToolsOpen #cshMiniPanel{display:grid}'
+  +'#cshMiniPanel .hd{grid-column:1/-1;font:800 13px Cairo,system-ui,sans-serif;color:var(--muted);padding:2px 2px 4px}'
+  +'#cshMiniPanel .hd2{margin-top:6px;border-top:1px solid var(--line);padding-top:8px}'
+  +'#cshMiniPanel .acts{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}'
+  +'#cshMiniPanel .acts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:60px;'
+  +'padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--txt);'
+  +'font:800 10.5px/1.3 Cairo,system-ui,sans-serif;cursor:pointer;text-align:center}'
+  +'#cshTopActions>:not(#cshMini){display:none!important}'
   +'#cshMiniPanel button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:66px;'
   +'padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--txt);'
   +'font:800 10.5px/1.3 Cairo,system-ui,sans-serif;cursor:pointer;text-align:center}'
@@ -41,7 +48,8 @@ function css(){
   +'html:root body #cshBar{display:none!important}'
   +'html:root body{padding-right:236px!important;padding-bottom:24px!important}'
   +'html:root body .wrap{margin:0 auto!important;max-width:1080px!important;padding-left:18px!important;padding-right:18px!important}'
-  +'html:root body #cshMini{left:auto!important;right:246px!important;top:14px!important}'
+  +'html:root body #cshMini{display:none!important}'
+  +'html:root body #cshMiniPanel{left:auto!important;right:240px!important;top:64px!important;width:340px!important;right:240px!important}'
   +'#cshSide{display:flex;flex-direction:column;gap:6px;position:fixed;top:0;right:0;bottom:0;width:228px;z-index:9989;'
   +'padding:16px 12px;background:var(--panel);border-left:1px solid var(--line);overflow:auto}'
   +'#cshSide .hd{font:800 14px Cairo,system-ui,sans-serif;color:var(--muted);padding:2px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:6px}'
@@ -94,33 +102,58 @@ function build(){
     var items=MAIN.concat([['devices','📲','تفعيل روابط المتدربين']]);
     side.innerHTML='<div class="hd">القائمة</div>'+items.map(function(it){
       return '<button type="button" data-p="'+it[0]+'"><i>'+it[1]+'</i><span>'+it[2]+'</span></button>';
-    }).join('');
-    side.addEventListener('click',function(e){var b=e.target.closest('button[data-p]');if(b){press(b.dataset.p);paint()}});
+    }).join('')+'<button type="button" id="cshSideTools"><i>\u2630</i><span>أدوات</span></button>';
+    side.addEventListener('click',function(e){var b=e.target.closest('button[data-p]');if(b){press(b.dataset.p);paint();return}
+      if(e.target.closest('#cshSideTools'))togglePanel()});
     document.body.appendChild(side);
   }
-  /* زر «أدوات» — نفس مكوّن تطبيق المتدرب */
+  /* زر «أدوات» — نفس مكوّن تطبيق المتدرب: في الهيدر على الفون، وجوه «القائمة» على اللاب */
   if(!$('cshMini')){
     var wrap=document.createElement('div');wrap.id='cshMini';
     var t=document.createElement('button');t.type='button';t.id='cshMiniBtn';
     t.setAttribute('aria-expanded','false');t.setAttribute('aria-label','أدوات');
     t.innerHTML='<span class="cshMiniIco">\u2630</span><span>أدوات</span>';
     var panel=document.createElement('div');panel.id='cshMiniPanel';
-    panel.innerHTML=TOOLS.map(function(it){
+    panel.innerHTML='<div class="hd">أدوات</div><div class="grid">'+TOOLS.map(function(it){
       return '<button type="button" data-p="'+it[0]+'"><i>'+it[1]+'</i><span>'+it[2]+'</span></button>';
-    }).join('');
+    }).join('')+'</div><div class="hd hd2">أزرار التطبيق</div><div class="acts"></div>';
     wrap.appendChild(t);wrap.appendChild(panel);
-    t.addEventListener('click',function(e){e.stopPropagation();wrap.classList.toggle('open');t.setAttribute('aria-expanded',wrap.classList.contains('open')?'true':'false')});
+    var row=document.getElementById('cshTopActions');
+    if(row)row.appendChild(wrap);else document.body.appendChild(wrap);
+    t.addEventListener('click',function(e){e.stopPropagation();togglePanel()});
     panel.addEventListener('click',function(e){
       var b=e.target.closest('button[data-p]');
-      if(b){wrap.classList.remove('open');t.setAttribute('aria-expanded','false');press(b.dataset.p);paint()}
+      if(b){togglePanel(false);press(b.dataset.p);paint();return}
+      var a=e.target.closest('button[data-act]');
+      if(a){togglePanel(false);var o=document.getElementById(a.dataset.act);if(o){try{o.click()}catch(err){}}}
     });
-    document.addEventListener('click',function(e){if(!wrap.contains(e.target)){wrap.classList.remove('open');t.setAttribute('aria-expanded','false')}});
-    document.body.appendChild(wrap);
+    document.addEventListener('click',function(e){if(!wrap.contains(e.target))togglePanel(false)});
   }
-  document.body.appendChild(sh);
   paint();
 }
-function openSheet(){var w=$( 'cshMini');if(w)w.classList.add('open')}
+function togglePanel(on){
+  var open=(typeof on==='boolean')?on:!document.body.classList.contains('cshToolsOpen');
+  document.body.classList.toggle('cshToolsOpen',open);
+  var t=$('cshMiniBtn');if(t)t.setAttribute('aria-expanded',open?'true':'false');
+}
+function openSheet(){togglePanel(true)}
+/* كل زرار في الهيدر بيتحوّل صف جوه «أدوات» بدل ما يفضل عايم */
+function foldHeaderActions(){
+  var row=document.getElementById('cshTopActions');if(!row)return;
+  var box=document.querySelector('#cshMiniPanel .acts');if(!box)return;
+  var seen={};
+  [].forEach.call(row.children,function(el){
+    if(!el||el.id==='cshMini')return;
+    var id=el.id;if(!id){id='cshAct'+Math.random().toString(36).slice(2,8);try{el.id=id}catch(e){return}}
+    if(seen[id])return;seen[id]=1;
+    var label=(el.getAttribute('aria-label')||el.getAttribute('title')||el.textContent||'').replace(/\s+/g,' ').trim().slice(0,24)||'زر';
+    var ico=(el.textContent||'').replace(/[\u0600-\u06FF\s]/g,'').slice(0,2)||'\u2022';
+    if(box.querySelector('[data-act="'+id+'"]'))return;
+    var b=document.createElement('button');b.type='button';b.dataset.act=id;
+    b.innerHTML='<i>'+ico+'</i><span>'+label+'</span>';
+    box.appendChild(b);
+  });
+}
 function paint(){
   var active=null;
   var a=document.querySelector('nav.nav button.active');
@@ -134,7 +167,7 @@ function restore(){
   try{var m=String(location.hash||'').match(/^#p=([^&]+)/);if(!m)return;var p=decodeURIComponent(m[1]);
     if(!p||p==='home')return;press(p)}catch(e){}
 }
-function boot(){build();setInterval(function(){build();paint()},2000);setTimeout(restore,1400)}
+function boot(){build();foldHeaderActions();setInterval(function(){build();foldHeaderActions();paint()},1500);setTimeout(restore,1400)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.CSHCoachNav={build:build,press:press,paint:paint};
 })();
