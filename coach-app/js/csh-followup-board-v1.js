@@ -42,7 +42,7 @@ function fixture(){
 function weekStart(){var d=new Date();var wd=(d.getDay()+1)%7;d.setHours(0,0,0,0);d.setDate(d.getDate()-wd);return d}
 function score(c){
  var now=new Date(),ws=weekStart();
- var dates=(c.dates||[]).slice().sort(function(a,b){return b-a});
+ var dates=(c.dates||[]).map(function(x){return (x&&typeof x.getTime==='function')?x:dayOf(x)}).filter(Boolean).sort(function(a,b){return b-a});
  var thisWeek=dates.filter(function(d){return d>=ws}).length;
  var last=dates[0]||null;
  var days=last?Math.floor((now-last)/86400000):null;
