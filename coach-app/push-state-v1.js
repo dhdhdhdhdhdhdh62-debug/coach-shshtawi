@@ -29,8 +29,8 @@ function build(){
   var h=host();if(!h)return false;
   css();
   var c=document.createElement('section');c.id=ID;c.setAttribute('aria-live','polite');c.hidden=true;
-  c.innerHTML='<span class="ic">🔔</span><div class="cp"><h3>الإشعارات</h3><p>بنجهّز…</p></div>'
-   +'<div class="act"><button type="button" id="cshNotifyBtn">تفعيل</button></div>';
+  c.innerHTML='<span class="ic">🔔</span><div class="cp"><h3>الإشعارات</h3><p></p></div>'
+   +'<div class="act"><button type="button" id="cshNotifyBtn" hidden>تفعيل</button></div>';
   h.insertAdjacentElement('afterend',c);
   /* مفيش listener هنا: paint() هو اللي بيمسك الزر (onclick)، ولو اتنين اشتغلوا مع بعض بيتعمل تفعيل مرتين */
   return true;
@@ -38,7 +38,14 @@ function build(){
 async function paint(){
   var c=document.getElementById(ID);if(!c)return;
   var p=c.querySelector('p'),b=c.querySelector('#cshNotifyBtn');
-  if(!window.CSHNotify){p.textContent='الإشعارات متوقفة — الملف مش متحمّل';c.className='bad';b.hidden=true;return}
+  if(!window.CSHNotify){
+    /* لسه الملف مش متحمّل: الكارت يفضل مخفي ونحاول تاني — مش بنوري حالة «بنجهّز» ولا حالة كاذبة */
+    c.hidden=true;
+    if(!paint.__tries)paint.__tries=0;
+    if(++paint.__tries<20)setTimeout(paint,800);
+    return;
+  }
+  paint.__tries=0;
   var st;try{st=await window.CSHNotify.state()}catch(e){st={k:'down',t:'',why:''}}
   if(st.k==='down'){await new Promise(function(r){setTimeout(r,4000)});try{st=await window.CSHNotify.state()}catch(e2){}}
   c.classList.remove('bad','good');
