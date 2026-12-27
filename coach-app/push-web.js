@@ -77,6 +77,21 @@ async function state(){
     var r = await fetch(CFG.worker.replace(/\/$/,'')+'/health?k='+encodeURIComponent(sub.endpoint.slice(-24)), {cache:'no-store', signal: (typeof AbortSignal!=='undefined'&&AbortSignal.timeout)?AbortSignal.timeout(5000):undefined});
     if(!r.ok) return {k:'down', t:'الإشعارات متوقفة', why:'السيرفر مش راد دلوقتي — جرّب بعد شوية'};
     var j = await r.json();
+    if(j && j.ok===true && j.known!==true && sub){
+      /* الاشتراك موجود على الجهاز بس السيرفر مش عارفه (اشتراك اتجدد أو اتغيّر) — بنسجّله لوحدنا */
+      try{
+        var rr = await fetch(CFG.worker.replace(/\/$/,'')+'/subscribe',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sub:sub.toJSON()})});
+        if(rr.ok){
+          var r2h = await fetch(CFG.worker.replace(/\/$/,'')+'/health?k='+encodeURIComponent(sub.endpoint.slice(-24)),{cache:'no-store', signal:(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)?AbortSignal.timeout(5000):undefined});
+          var j2 = await r2h.json().catch(function(){return {}});
+          if(j2 && j2.ok===true && j2.known===true){
+            var seen2=Number(j2.seenAt||0), fresh2=seen2 && (Date.now()-seen2) < 604800000;
+            if(fresh2) return {k:'ok', t:'الإشعارات شغالة ✓', why:'هيوصلك إشعار على الموبايل حتى لو التطبيق مقفول'};
+            return {k:'unproven', t:'الإشعارات متصلة', why:'الجهاز اتسجل تاني عند السيرفر — ابعت تجربة عشان نتأكد إن الإشعار بيوصل'};
+          }
+        }
+      }catch(e){}
+    }
     if(!j || j.ok!==true || j.known!==true) return {k:'unknown', t:'الإشعارات متوقفة', why:'الجهاز مش معروف عند السيرفر — اضغط تفعيل تاني'};
     var seen=Number(j.seenAt||0), fresh=seen && (Date.now()-seen) < 604800000;
     if(!fresh) return {k:'unproven', t:'الإشعارات متصلة', why:'الجهاز مسجل عند السيرفر، بس لسه مفيش إشعار وصل عليه فعلًا — ابعت تجربة عشان نتأكد'};
