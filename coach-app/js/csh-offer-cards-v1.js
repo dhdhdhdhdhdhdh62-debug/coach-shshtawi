@@ -94,7 +94,7 @@ function renderReady(){
       +(it.desc?'<span class="rpc-desc">'+esc(it.desc)+'</span>':'')
       +(it.note?'<span class="rpc-desc" style="opacity:.75">'+esc(it.note)+'</span>':'')
       +'</span>'
-      +'<span class="rpc-foot"><span class="rpc-price">'+ar(PRICE)+' <i>جنيه</i></span>'
+      +'<span class="rpc-foot"><span class="rpc-price">'+PRICE+' <i>جنيه</i></span>'
       +'<span class="rpc-buy" role="button" tabindex="0">اشتري <span>&#8249;</span></span></span></div>';
   }).join('');
   g.dataset.done='1';
