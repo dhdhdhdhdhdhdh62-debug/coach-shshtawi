@@ -244,6 +244,24 @@ if(ref)$('refc').value=ref.toUpperCase();
 const CODES={CS30:30},codeV=()=>String($('disc').value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
 /* أكواد الخصم: الأساسي CS30 جوه الصفحة + أي كود الكابتن يضيفه من لوحته (discountCodes/{CODE}) */
 const codeCache={};
+
+/* إشعار الكابتن على الموبايل — بعد ما التسجيل ينجح بس. فشل الإشعار مبيأثرش على التسجيل، وبيتسجل في الكونسول وlocalStorage */
+var CSH_PUSH_WORKER='https://csh-push.cshcoach.workers.dev';
+var CSH_PUSH_TOKEN='Dbz7ESvfNIYjy3QHVZMBpgyC0i1gV8iC';
+function cshNotify(data){
+  try{
+    var amount = Number(String(data.pkgPrice||'').replace(/[^\d]/g,'')) || (data.split?150:0);
+    var program = data.pkg ? ('باقة '+data.pkg+(data.pkgLen?' — '+data.pkgLen:'')) : (data.split?('نظام تمرين — '+data.split):(data.plan||'طلب جديد'));
+    fetch(CSH_PUSH_WORKER+'/notify',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({token:CSH_PUSH_TOKEN,name:data.name,program:program,amount:amount?String(amount):''})})
+      .then(function(r){return r.json().catch(function(){return {ok:false,err:'bad-json'}}).then(function(j){return {s:r.status,j:j}})})
+      .then(function(o){
+        try{localStorage.setItem('csh_last_notify',JSON.stringify({at:Date.now(),status:o.s,res:o.j}))}catch(e){}
+        if(!(o.j&&o.j.ok)){try{console.warn('notify failed',o.s,o.j)}catch(e){}}
+      })
+      .catch(function(e){try{console.warn('notify error',e)}catch(_){}});
+  }catch(e){try{console.warn('notify',e)}catch(_){}}
+}
 async function lookupCode(c){
  if(!c)return 0;if(CODES[c])return CODES[c];if(c in codeCache)return codeCache[c];
  if(!db||!Fs)return 0;
@@ -348,7 +366,7 @@ $('f').addEventListener('submit',async e=>{
   if(refv)data.ref=refv;
   const b=$('go');b.disabled=true;b.textContent='جاري الإرسال…';
   if(old){await freshUid()}
-  try{await Fs.setDoc(Fs.doc(db,'joinRequests',uid),data);old=data;NEWPERSON=false;showDone(false)}
+  try{await Fs.setDoc(Fs.doc(db,'joinRequests',uid),data);old=data;NEWPERSON=false;showDone(false);cshNotify(data)}
   catch(err){console.error(err);say(/permission/i.test(String(err&&err.code)+String(err&&err.message))?'مقدرناش نستلم البيانات. اتأكد إن الكابتن فعّل الصفحة وجرّب تاني.':'حصلت مشكلة في الاتصال. اتأكد من النت وجرّب تاني.')}
   finally{b.disabled=false;b.textContent='ابعت بياناتي للكابتن'}
 });
