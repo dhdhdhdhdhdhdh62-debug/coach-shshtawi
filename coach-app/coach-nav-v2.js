@@ -2,7 +2,7 @@
    مفيش نقل عناصر: كل مربع بيضغط الزرار الأصلي، والأصلي مخفي في مكانه. */
 (function(){
 'use strict';
-window.CSH_NAV_VER='csh-nav-36';
+window.CSH_NAV_VER='csh-nav-37';
 var $=function(i){return document.getElementById(i)};
 var BAR='cshBar', SHEET='cshToolsSheet';
 function css(){
@@ -233,7 +233,7 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
     var t=null;for(var q=0;q<TARGETS.length;q++){if(TARGETS[q].sel===sel)t=TARGETS[q]}
     if(!t)return false;
     var ins=document.querySelectorAll(t.flt||'x');
-    for(var i=0;i<ins.length;i++){var el=ins[i];if(el.type==='hidden'||!visible(el))continue;if(String(el.value||'').trim())return true}
+    for(var i=0;i<ins.length;i++){var el=ins[i];if(el.type==='hidden'||!visible(el))continue;var vv=String(el.value||'').trim();if(el.tagName==='SELECT'&&(vv==='all'||vv==='0'))continue;if(vv)return true}
     var chk=document.querySelectorAll(t.chk||'x');
     for(var k=0;k<chk.length;k++){if(visible(chk[k]))return true}
     return false;
