@@ -815,6 +815,16 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
   items=items.filter(function(x){return x&&x.name});
   window.CSH_PREVIEW_RAW=items;
   window.CSH_PREVIEW_LIST=items.map(function(x){return x.name});
+  if(!document.getElementById('rpGrid')){
+   var sec=document.createElement('section');
+   sec.id='cshPreviewProgs';sec.className='rv';
+   sec.style.cssText='padding:34px 18px 10px;max-width:1100px;margin:0 auto';
+   sec.innerHTML='<h2 style="font-family:Changa,Tahoma,sans-serif;font-size:26px;margin:0 0 4px;text-align:center">البرامج الجاهزة</h2>'
+    +'<p style="text-align:center;opacity:.75;margin:0 0 6px;font-size:14px">اختار البرنامج اللي يناسبك — التفاصيل كلها قدامك</p>'
+    +'<div id="rpGrid" class="rp-grid"></div>';
+   var anchor=document.getElementById('plans')||document.querySelector('section.rv');
+   if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(sec,anchor);else document.body.appendChild(sec);
+  }
   if(window.CSH_OFFER_CARDS&&window.CSH_OFFER_CARDS.setSystems)window.CSH_OFFER_CARDS.setSystems(items);
  }).catch(function(){});
 })();</script>
@@ -823,5 +833,5 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
 
 
 <script src="../coach-app/js/showcase-v1.js?v=6"></script>
-<script src="../coach-app/js/csh-offer-cards-v1.js?v=10"></script>
+<script src="../coach-app/js/csh-offer-cards-v1.js?v=11"></script>
 <script>(function(){try{CSH_SHOW.list().then(function(it){var h=document.getElementById("showList");if(!h)return;CSH_SHOW.render(h,it);document.getElementById("readyShow").style.display="";});}catch(e){}})();</script>
