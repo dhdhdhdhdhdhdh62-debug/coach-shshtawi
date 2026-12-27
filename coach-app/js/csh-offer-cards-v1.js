@@ -74,5 +74,7 @@ function renderReady(){
 
 function boot(){css();renderReady();}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
-window.CSH_OFFER_CARDS={renderReady:renderReady,systems:function(){return SYSTEMS}};
+window.CSH_OFFER_CARDS={renderReady:renderReady,systems:function(){return SYSTEMS},
+  /* القائمة المنشورة عند الكابتن (showcase/main) بدل القائمة الثابتة */
+  setSystems:function(list){if(!list||!list.length)return false;SYSTEMS.length=0;list.forEach(function(n){if(n)SYSTEMS.push(String(n))});try{renderReady()}catch(e){return false}return true}};
 })();
