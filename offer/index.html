@@ -805,7 +805,8 @@ function openAdd(i,from){
     var q='../trainee-app/join.html?mode=train&split='+encodeURIComponent(nm)+'&src=offer'
       +(spx&&spx[0]?('&sn='+encodeURIComponent(spx[0])):'')
       +(spx&&spx[5]?('&sp='+encodeURIComponent(spx[5])):'')
-      +(spx&&spx[6]?('&sd='+encodeURIComponent(spx[6])):'');
+      +(spx&&spx[6]?('&sd='+encodeURIComponent(spx[6])):'')
+      +(spx&&spx[1]?('&sl='+encodeURIComponent(spx[1])):'');
     location.href=q;});
   sh.hidden=false;document.body.classList.add('lock');box.scrollTop=0;box.querySelector('.sh-x').focus();
 }
