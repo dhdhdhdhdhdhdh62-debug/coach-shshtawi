@@ -66,6 +66,23 @@ jobs:
           git commit -m "worker: snapshot of the live csh-push script" || echo "nothing to commit"
           git push
 
+      - name: Write wrangler config from the live bindings
+        if: ${{ hashFiles('worker/csh-push.js') != '' }}
+        run: |
+          set -e
+          ACC="${{ steps.who.outputs.account_id }}"
+          curl -sS -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$ACC/storage/kv/namespaces" -o /tmp/kv.json
+          echo "kv namespaces: $(jq -r '[.result[] | .title + "=" + .id] | join(", ")' /tmp/kv.json)"
+          N=$(jq -r '.result | length' /tmp/kv.json)
+          if [ "$N" != "1" ]; then
+            echo "::error::expected exactly one KV namespace, found $N — refusing to deploy blind"
+            exit 1
+          fi
+          ID=$(jq -r '.result[0].id' /tmp/kv.json)
+          echo "using KV namespace $(jq -r '.result[0].title' /tmp/kv.json) ($ID)"
+          printf 'name = "csh-push"\nmain = "worker/csh-push.js"\ncompatibility_date = "2024-06-01"\n[triggers]\ncrons = ["0 */3 * * *"]\n[[kv_namespaces]]\nbinding = "PUSH"\nid = "%s"\n' "$ID" > wrangler.toml
+          cat wrangler.toml
+
       - name: Deploy worker/csh-push.js
         if: ${{ hashFiles('worker/csh-push.js') != '' }}
         run: |
@@ -73,7 +90,7 @@ jobs:
           ACC="${{ steps.who.outputs.account_id }}"
           export CLOUDFLARE_API_TOKEN="$CF_TOKEN"
           export CLOUDFLARE_ACCOUNT_ID="$ACC"
-          npx --yes wrangler@3 deploy worker/csh-push.js --name "$WORKER_NAME" --compatibility-date 2024-06-01
+          npx --yes wrangler@3 deploy
           echo "deployed to account $ACC as $WORKER_NAME"
           curl -sS -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$ACC/workers/scripts/$WORKER_NAME" -o /tmp/after.js
           echo "live script bytes after deploy: $(wc -c < /tmp/after.js)"
