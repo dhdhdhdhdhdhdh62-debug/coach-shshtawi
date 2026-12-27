@@ -222,7 +222,7 @@ let db,Fs,auth,Au;
 async function boot(){
   const c=window.FIREBASE_CONFIG;if(!c||!c.apiKey)throw new Error('config');
   const [App,A,F]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
-  const app=App.getApps().find(a=>a.name==='[DEFAULT]')||App.initializeApp(c);
+  const app=App.getApps().find(a=>a.name==='buyer')||App.initializeApp(c,'buyer');
   Au=A;Fs=F;auth=A.getAuth(app);db=(window.cshDb?window.cshDb(F,app):F.getFirestore(app));
   if(!auth.currentUser)await A.signInAnonymously(auth);
 }

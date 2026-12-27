@@ -62,7 +62,7 @@ const FB='https://www.gstatic.com/firebasejs/10.12.2/';
 const $=id=>document.getElementById(id);
 const App=await import(FB+'firebase-app.js'),A=await import(FB+'firebase-auth.js'),F=await import(FB+'firebase-firestore.js');
 const c=window.firebaseConfig||window.FIREBASE_CONFIG;
-const app=App.getApps().find(x=>x.name==='[DEFAULT]')||App.initializeApp(c);
+const app=App.getApps().find(x=>x.name==='buyer')||App.initializeApp(c,'buyer');
 const auth=A.getAuth(app),db=(window.cshDb?window.cshDb(F,app):F.getFirestore(app));
 const sys=(new URLSearchParams(location.search).get('system')||'').slice(0,60);
 if(sys)$('sysLine').textContent='النظام اللي اخترته: '+sys+' — املا بياناتك والكابتن يبني عليه.';

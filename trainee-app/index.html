@@ -608,6 +608,7 @@ function logsChanged(){
  const restoreAuth=async()=>{if(authBusy)return;authBusy=true;try{
   try{await waitFor(setPersistence(auth,browserLocalPersistence),4000,'persistence-timeout')}catch(persistenceError){console.warn('Firebase local persistence delayed',persistenceError)}
   try{await waitFor(auth.authStateReady(),5000,'auth-ready-timeout')}catch(authReadyError){console.warn('Firebase auth initialization delayed',authReadyError)}
+  try{await waitFor(auth.authStateReady(),4000,'state-ready-timeout')}catch(_){}
   const had=!!auth.currentUser;
   if(!had&&navigator.onLine){try{await waitFor(signInAnonymously(auth),15000,'auth-timeout')}catch(authError){console.warn('Trainee auth restore delayed',authError)}}
   if(!had&&auth.currentUser&&appStarted)restartListeners();
