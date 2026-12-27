@@ -4,6 +4,8 @@
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const num=s=>Number(String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d]/g,''))||0;
   function whatOf(r){
+    if(r.pkg)return 'باقة '+r.pkg+(r.pkgLen?' — '+r.pkgLen:'');
+    if(r.split)return 'نظام تمرين — '+r.split;
     const n=String(r.notes||'');
     const p=n.match(/الباقة:\s*([^\n]+)/);
     if(p){const a=p[1].split('—').map(x=>x.trim());return 'باقة '+a[0]+(a[1]?' — '+a[1]:'')}
@@ -11,7 +13,7 @@
     if(s)return 'نظام تمرين — '+s[1].trim();
     return r.plan||'طلب جديد';
   }
-  function amtOf(r){const p=String(r.notes||'').match(/الباقة:[\s\S]*?([\d٠-٩]+)\s*جنيه/);if(p)return num(p[1]);return 0}
+  function amtOf(r){if(Number(r.pkgPrice)>0)return Number(r.pkgPrice);const p=String(r.notes||'').match(/الباقة:[\s\S]*?([\d٠-٩]+)\s*جنيه/);if(p)return num(p[1]);return 0}
   async function boot(){
     const host=document.getElementById('page-home');if(!host)return;
     const c=window.FIREBASE_CONFIG;if(!c||!c.apiKey)return;
