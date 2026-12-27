@@ -7,7 +7,12 @@
   var DIRTY = 'csh_clients_dirty_v1';
   var TOMBS = 'csh_clients_tomb_v1';
   var MIGRATED = 'csh_clients_migrated_v1';
-  var COLLECTION = 'clients';
+  /* بنستخدم مجموعة coachBackup لأنها شغالة أصلاً لحسابه: النسخ الاحتياطي بيتكتب فيها
+     والاسترجاع اللي عمله على اللاب قرأ منها. كده مش محتاجين أي تعديل في قواعد Firestore.
+     كل متدرب مستند واحد باسم cl_<id>، وفيه kind:'client' عشان نقرأه لوحده. */
+  var COLLECTION = 'coachBackup';
+  var PREFIX = 'cl_';
+  var KIND = 'client';
 
   function jget(k, d) {
     try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; }
@@ -112,22 +117,23 @@
 
   async function readCloud(ctx) {
     var fs = ctx.fs;
-    var q = fs.query(fs.collection(ctx.db, COLLECTION), fs.where('ownerUid', '==', ctx.uid));
+    var q = fs.query(fs.collection(ctx.db, COLLECTION), fs.where('kind', '==', KIND));
     var snap = await fs.getDocs(q);
     var rows = [], tombs = {};
     snap.forEach(function (d) {
       var x = d.data() || {};
-      if (x.deleted) { tombs[d.id] = { deletedAt: x.deletedAt || x.serverUpdatedAt || 0 }; return; }
-      rows.push(Object.assign({}, x, { id: d.id }));
+      var cid = String(d.id).indexOf(PREFIX) === 0 ? String(d.id).slice(PREFIX.length) : String(d.id);
+      if (x.deleted) { tombs[cid] = { deletedAt: x.deletedAt || x.serverUpdatedAt || 0 }; return; }
+      rows.push(Object.assign({}, x, { id: cid }));
     });
     return { rows: rows, tombs: tombs };
   }
 
   async function writeRow(ctx, row) {
     var fs = ctx.fs;
-    var body = Object.assign({}, row, { ownerUid: ctx.uid, serverUpdatedAt: Date.now() });
+    var body = Object.assign({}, row, { kind: KIND, ownerUid: ctx.uid, serverUpdatedAt: Date.now() });
     delete body.dup;
-    await fs.setDoc(fs.doc(ctx.db, COLLECTION, String(row.id)), body, { merge: true });
+    await fs.setDoc(fs.doc(ctx.db, COLLECTION, PREFIX + String(row.id)), body, { merge: true });
   }
 
   async function sync() {
@@ -213,7 +219,7 @@
       var ctx = await api();
       if (!ctx) return { ok: false, why: 'signed-out' };
       var fs = ctx.fs;
-      await fs.setDoc(fs.doc(ctx.db, COLLECTION, String(id)), { ownerUid: ctx.uid, deleted: true, deletedAt: Date.now(), serverUpdatedAt: Date.now() }, { merge: true });
+      await fs.setDoc(fs.doc(ctx.db, COLLECTION, PREFIX + String(id)), { kind: KIND, ownerUid: ctx.uid, deleted: true, deletedAt: Date.now(), serverUpdatedAt: Date.now() }, { merge: true });
       return { ok: true };
     } catch (e) {
       say('اتمسح من الجهاز — السحابة مردتش: ' + ((e && e.code) || 'خطأ'), true);
