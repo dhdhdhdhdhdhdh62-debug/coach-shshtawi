@@ -32,6 +32,17 @@ function build(){
   c.innerHTML='<span class="ic">🔔</span><div class="cp"><h3>الإشعارات</h3><p>مش مفعّل</p></div>'
    +'<div class="act"><button type="button" id="cshNotifyBtn">تفعيل</button></div>';
   h.insertAdjacentElement('afterend',c);
+  /* حرس أخير: مهما حصل، الكارت ما يفضلش فاضي — بعد ٨ ثواني لو مفيش حالة مكتوبة، بنكتب «مش مفعّل» بزر تفعيل */
+  setTimeout(function(){
+    try{
+      var el=document.getElementById(ID); if(!el) return;
+      var pp=el.querySelector('p'), bb=el.querySelector('button');
+      if(!pp || String(pp.textContent||'').trim()) return;
+      el.hidden=false; el.classList.remove('good'); el.classList.add('bad');
+      pp.textContent='مش مفعّل — اضغط تفعيل';
+      if(bb){ bb.hidden=false; bb.textContent='تفعيل'; }
+    }catch(e){}
+  },8000);
   /* مفيش listener هنا: paint() هو اللي بيمسك الزر (onclick)، ولو اتنين اشتغلوا مع بعض بيتعمل تفعيل مرتين */
   return true;
 }
