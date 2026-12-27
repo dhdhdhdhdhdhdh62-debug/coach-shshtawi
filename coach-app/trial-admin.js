@@ -15,7 +15,7 @@ function trialLink(){return new URL(location.pathname.indexOf('/coach-app/')>=0?
 function appLink(tid){return new URL(location.pathname.indexOf('/coach-app/')>=0?'../trainee-app/':'./trainee-app/',location.href).href+'#'+tid}
 function startMs(t){const v=t.trialStartedAt;if(v&&typeof v.toMillis==='function')return v.toMillis();return typeof v==='number'?v:Date.now()}
 function info(t){
-  const days=Number(t.trialDays)||15,end=startMs(t)+days*DAY,left=Math.ceil((end-Date.now())/DAY);
+  const days=Number(t.trialDays)||7,end=startMs(t)+days*DAY,left=Math.ceil((end-Date.now())/DAY);
   return {days,end,left,expired:Date.now()>=end};
 }
 function normPhone(p){let ph=String(p||'').replace(/[^\d]/g,'');if(ph.indexOf('00')===0)ph=ph.slice(2);if(ph.length===11&&ph.charAt(0)==='0')ph='20'+ph.slice(1);return ph}
