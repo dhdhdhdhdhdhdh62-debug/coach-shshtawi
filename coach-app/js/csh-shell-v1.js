@@ -8,8 +8,8 @@ var DOORS=[
  {k:'nutrition',t:'التغذية',screens:['nutrition']},
  {k:'more',t:'المزيد',screens:['schedule','membership','trials','followup','guide','trainee','client-portal']}
 ];
-var TITLES={home:'الرئيسية',clients:'ملفات المتدربين','client-profile':'ملف المتدرب',progress:'سجل الأداء',trprog:'تطور المتدرب',loadmgmt:'إدارة الحمل',dashboard:'تطور المتدرب',communication:'التواصل',
- builder:'اعمل برنامج',saved:'برامجي المحفوظة',library:'مكتبة التمارين',methods:'طرق التدريب',intelligence:'تحليل البرنامج',
+var TITLES={home:'الرئيسية',clients:'ملفات المتدربين','client-profile':'ملف المتدرب',progress:'تقدم المتدرب',trprog:'تطور المتدرب',loadmgmt:'إدارة الحمل',dashboard:'تقدم المتدرب — القياسات',communication:'التواصل',
+ builder:'اعمل برنامج',saved:'برامجي',library:'مكتبة التمارين',methods:'طرق التدريب',intelligence:'تحليل البرنامج',
  nutrition:'التغذية',schedule:'الجدول الأسبوعي',membership:'الحضور والفلوس',trials:'التجريبيين واللينكات',followup:'مين غايب',guide:'دليل الاستخدام',trainee:'وضع المتدرب','client-portal':'مساحتي التدريبية'};
 var KEY='cshDoorV1';
 function doorOf(p){for(var i=0;i<DOORS.length;i++){if(DOORS[i].screens.indexOf(p)>=0)return DOORS[i]}return null}
