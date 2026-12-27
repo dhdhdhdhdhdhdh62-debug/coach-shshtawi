@@ -124,8 +124,12 @@
       + '#clientList .client-card>div:first-child{flex:1 1 auto;min-width:0}'
       /* على اللابتوب/الديسكتوب: كارت واحد في الصف، الكلام يمين، والأزرار في صف أفقي واحد */
       + '@media (min-width:761px){'
-      + '#clientList .client-card{display:flex!important;flex-direction:row!important;align-items:flex-start!important;gap:12px!important;width:100%!important;flex-wrap:nowrap!important}'
-      + '#clientList .client-card>div:first-child{flex:1 1 auto!important;min-width:0!important}'
+      /* الكارت فيه تلات حاجات: عمود الكلام، الأزرار، وبلوك «البرنامج لسه ما وصلش».
+         البلوك التالت كان عريض ٩٨٢px وبيزق عمود الكلام لعرض صفر — فهو بينزل سطر لوحده. */
+      + '#clientList .client-card{display:flex!important;flex-direction:row!important;align-items:flex-start!important;gap:10px 12px!important;width:100%!important;flex-wrap:wrap!important}'
+      + '#clientList .client-card>div:first-child{flex:1 1 320px!important;min-width:220px!important}'
+      + '#clientList .client-card .csh-online{flex:1 1 100%!important;width:100%!important;max-width:100%!important;order:9!important;margin:6px 0 0!important}'
+      + '#clientList .client-card .csh-ts{order:8!important}'
       + '#clientList .client-card .actions{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:6px!important;flex:0 0 auto!important;width:auto!important;margin:0!important;align-items:center!important}'
       + '#clientList .client-card .actions .btn,#clientList .client-card .actions button{width:auto!important;min-width:0!important;flex:0 0 auto!important}'
       + '#clientList .csh-ts{width:100%!important}'
