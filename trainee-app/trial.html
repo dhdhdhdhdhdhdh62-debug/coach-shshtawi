@@ -120,7 +120,8 @@ async function saveLead(name,phone,n,levelName){
     if(!db||!auth.currentUser)return;
     const uid=auth.currentUser.uid,prev=leadState();
     const createdAt=(prev.uid===uid&&Number(prev.createdAt))?Number(prev.createdAt):Date.now();
-    const payload={name:name,phone:phone,status:'new',createdAt:createdAt,goal:'برنامج مجاني — تجربة التطبيق',daysPerWeek:String(n),level:levelName,plan:'تجريبي',notes:'🎁 تجربة من صفحة التجربة — برنامج '+n+' أيام ('+levelName+').'};
+    const _want=(new URLSearchParams(location.search).get('program')||'').slice(0,80);
+     const payload={name:name,phone:phone,status:'new',createdAt:createdAt,goal:'برنامج مجاني — تجربة التطبيق',daysPerWeek:String(n),level:levelName,plan:(_want?_want.slice(0,40):'تجريبي'),notes:'🎁 تجربة من صفحة التجربة — برنامج '+n+' أيام ('+levelName+').'+(_want?' — عايز النظام: '+_want:'' )};
     const ref=Fs.doc(db,'joinRequests',uid);
     try{await Fs.setDoc(ref,payload)}
     catch(e){
