@@ -40,6 +40,13 @@ function fixture(){
  return Promise.resolve(null);
 }
 function weekStart(){var d=new Date();var wd=(d.getDay()+1)%7;d.setHours(0,0,0,0);d.setDate(d.getDate()-wd);return d}
+function junkName(n){
+ var t=String(n==null?'':n).trim();
+ if(!t)return true;
+ if(/^https?:\/\//i.test(t)||/^www\./i.test(t))return true;
+ if(t.replace(/[\s.\-_*·…]+/g,'').length===0)return true;
+ return false;
+}
 function score(c){
  var now=new Date(),ws=weekStart();
  var dates=(c.dates||[]).map(function(x){return (x&&typeof x.getTime==='function')?x:dayOf(x)}).filter(Boolean).sort(function(a,b){return b-a});
@@ -57,11 +64,12 @@ function render(host,rows,isFix){
  var trained=rows.filter(function(r){return r.thisWeek>0}).length;
  host.innerHTML='<h3 style="margin:0 0 6px">📊 لوحة المتابعة الأسبوعية</h3>'
   +'<div class="muted" style="font-size:12.5px;margin-bottom:8px">'+(isFix?'بيانات تجريبية للعرض':'من السجلات المسجلة')+' · '
-  +rows.length+' متدرب · تمرّن هذا الأسبوع '+trained+' · متغيب '+rows.filter(function(r){return r.absent}).length+'</div>'
+  +rows.length+' متدرب · تمرّن هذا الأسبوع '+trained+' · متغيب '+rows.filter(function(r){return r.absent&&!junkName(r.name)}).length+'</div>'
   +(rows.length?rows.map(function(r){
     var pct=r.thisWeek>=3?100:Math.round(r.thisWeek/3*100);
+    var jn=junkName(r.name);
     return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #0002;padding:7px 0">'
-     +'<div><b>'+r.name+'</b>'+(r.absent?' <span style="background:#b3261e;color:#fff;border-radius:99px;padding:1px 8px;font-size:11.5px">متغيب '+(r.days===null?'من الأول':r.days+' يوم')+'</span>':'')
+     +'<div><b style="word-break:break-all">'+r.name+'</b>'+(jn?' <span style="background:#0002;color:#333;border-radius:99px;padding:1px 8px;font-size:11.5px">بيانات ناقصة</span>':(r.absent?' <span style="background:#b3261e;color:#fff;border-radius:99px;padding:1px 8px;font-size:11.5px">متغيب '+(r.days===null?'من الأول':r.days+' يوم')+'</span>':''))
      +'<div class="muted" style="font-size:12.5px">'+(r.last?'آخر تمرين: '+r.last.toLocaleDateString('ar-EG'):'مفيش سجل')+'</div></div>'
      +'<div style="min-width:96px;text-align:left"><b>'+r.thisWeek+'</b> <span class="muted" style="font-size:12px">/ ٣ هذا الأسبوع</span>'
      +'<div style="background:#0001;border-radius:4px;height:7px;margin-top:4px"><div style="width:'+pct+'%;height:7px;border-radius:4px;background:'+(r.absent?'#b3261e':'#2e7d32')+'"></div></div></div></div>';
@@ -70,9 +78,11 @@ function render(host,rows,isFix){
 function mount(){
  var host=document.querySelector('#page-home');
  if(!host||$('cshFollowBoard'))return;
- var hdr=document.querySelector('header.sticky, header, .topbar, .appbar, #topbar');
- var hh=hdr?Math.round(hdr.getBoundingClientRect().height):56;if(!hh||hh<30)hh=56;
- var box=document.createElement('div');box.id='cshFollowBoard';box.className='panel';box.style.cssText='margin:'+(hh+12)+'px 0 12px';
+ var hh=0;
+ try{[].forEach.call(document.querySelectorAll('body *'),function(e){var st=getComputedStyle(e),r=e.getBoundingClientRect();
+  if((st.position==='fixed'||st.position==='sticky')&&r.top<=4&&r.height>24&&r.height<180&&st.visibility!=='hidden'&&st.display!=='none'){if(r.height>hh)hh=r.height}})}catch(e){}
+ if(!hh||hh<24||hh>180)hh=56;
+ var box=document.createElement('div');box.id='cshFollowBoard';box.className='panel';box.style.cssText='margin:'+(Math.round(hh)+10)+'px 0 12px;scroll-margin-top:'+(Math.round(hh)+10)+'px';
  host.insertBefore(box,host.firstChild);
  box.innerHTML='<div class="muted">بحسب اللوحة…</div>';
  realData().then(function(rows){
