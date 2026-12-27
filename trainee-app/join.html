@@ -86,7 +86,7 @@ button.go:disabled{opacity:.6}
 <label for="goal">هدفك إيه؟</label>
 <select id="goal"><option value="">اختار</option><option>خسارة وزن</option><option>زيادة عضلات</option><option>تضخيم وتنشيف</option><option>لياقة وصحة عامة</option><option>تأهيل بعد إصابة</option><option>حاجة تانية</option></select>
 <label for="plan">طريقة الاشتراك</label>
-<select id="plan"><option value="">اختار</option><option value="شهري">شهري — 250 جنيه</option><option value="ربع سنوي">ربع سنوي (3 شهور) — 500 جنيه</option><option value="نصف سنوي">نصف سنوي (6 شهور) — 700 جنيه</option><option value="سنوي">سنوي (سنة كاملة) — 1000 جنيه</option><option value="جلسات">باقة جلسات — السعر على واتساب</option><option value="تجريبي">تجربة مجانية — الكابتن هيكلمك</option></select>
+<select id="plan"><option value="">اختار</option><option value="شهري">شهري — 250 جنيه</option><option value="ربع سنوي">ربع سنوي (3 شهور) — 500 جنيه</option><option value="نصف سنوي">نصف سنوي (6 شهور) — 750 جنيه</option><option value="سنوي">سنوي (سنة كاملة) — 1000 جنيه</option><option value="جلسات">باقة جلسات — السعر على واتساب</option><option value="تجريبي">تجربة مجانية — الكابتن هيكلمك</option></select>
 <label for="disc">كود الخصم <span style="font-weight:600;opacity:.7">(اختياري)</span></label>
 <input id="disc" maxlength="12" placeholder="اكتب الكود لو معاك" dir="ltr" autocapitalize="characters" autocomplete="off">
 <div id="discMsg" style="font-size:13px;font-weight:700;margin-top:4px" aria-live="polite"></div>
@@ -223,6 +223,22 @@ if(TRAINMODE){
   window.open('https://wa.me/201066382935?text='+encodeURIComponent(msg),'_blank','noopener');
  },true);
 }
+/* الباقة اللي الزائر جاي منها: تظهر فوق الحقول وتتحفظ مع الطلب */
+const PKGQ=new URLSearchParams(location.search);
+const PKGID=(PKGQ.get('plan')||'').slice(0,30);
+const PKGLEN=(PKGQ.get('pkgLen')||'').slice(0,30);
+const PKGPRICE=String(PKGQ.get('pkgPrice')||'').replace(/[^\d٠-٩]/g,'').slice(0,10);
+if(PKGID){
+ const sel=document.getElementById('plan');
+ if(sel&&[...sel.options].some(o=>o.value===PKGID))sel.value=PKGID;
+ const c1=document.querySelector('[data-wiz-step="1"]');
+ if(c1){
+  const line=document.createElement('div');line.id='cshPkgLine';
+  line.style.cssText='margin:0 0 10px;padding:7px 11px;border-radius:11px;background:#fff1d6;border:1px solid #e3b774;color:#6b3a0c;font:800 12.5px/1.6 Cairo,system-ui,sans-serif';
+  line.textContent='الباقة اللي اخترتها: '+PKGID+(PKGLEN?' — '+PKGLEN:'')+(PKGPRICE?' — '+PKGPRICE+' جنيه':'');
+  c1.insertBefore(line,c1.firstChild);
+ }
+}
 const ref=(new URLSearchParams(location.search).get('ref')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,20);
 if(ref)$('refc').value=ref.toUpperCase();
 const CODES={CS30:30},codeV=()=>String($('disc').value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -291,7 +307,7 @@ $('f').addEventListener('submit',async e=>{
   const likes=checked('#likes'),lt=val('likesTxt');if(lt)likes.push(lt);
   const dpw=(document.querySelector('input[name=dpw]:checked')||{}).value||'';
   const now=Date.now();
-  const data={name,phone,age:val('age'),height:val('height'),weight:val('weight'),goal:val('goal'),plan:val('plan'),daysPerWeek:dpw,trainDays:checked('#trainDays').join('، '),place:val('place'),level:val('level'),likesTrain:likes.join('، ').slice(0,300),foodLikes:foodText().slice(0,500),foodDislikes:val('foodDislikes'),allergies:val('allergies'),injuries:val('injuries'),mealsPerDay:val('meals'),notes:[code?'كود خصم '+code+' ('+pct+'%)':'',val('notes')].filter(Boolean).join('\n').slice(0,800),status:'new',createdAt:(old&&old.createdAt)||now,updatedAt:now};
+  const data={name,phone,...(PKGID?{pkg:PKGID,pkgLen:PKGLEN,pkgPrice:Number(PKGPRICE)||0}:{}),age:val('age'),height:val('height'),weight:val('weight'),goal:val('goal'),plan:val('plan'),daysPerWeek:dpw,trainDays:checked('#trainDays').join('، '),place:val('place'),level:val('level'),likesTrain:likes.join('، ').slice(0,300),foodLikes:foodText().slice(0,500),foodDislikes:val('foodDislikes'),allergies:val('allergies'),injuries:val('injuries'),mealsPerDay:val('meals'),notes:[code?'كود خصم '+code+' ('+pct+'%)':'',val('notes')].filter(Boolean).join('\n').slice(0,800),status:'new',createdAt:(old&&old.createdAt)||now,updatedAt:now};
   const refv=val('refc').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);
   if(refv)data.ref=refv;
   const b=$('go');b.disabled=true;b.textContent='جاري الإرسال…';
