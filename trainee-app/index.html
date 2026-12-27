@@ -3338,13 +3338,13 @@ setTimeout(()=>{if(!touched)scrollTo(0,s.y);ready=true},600)},250)})();
   +'#cshMini.open #cshMiniPanel{display:flex}'
   +'#cshMiniPanel #cshFeaturesBtn,#cshMiniPanel #ciFab{position:relative!important;inset:auto!important;width:auto!important;height:40px!important;min-height:40px!important;padding:0 12px!important;border-radius:11px!important;display:inline-flex!important;align-items:center;gap:6px;font-size:16px!important}'
   +'#cshMiniPanel #cshFeaturesBtn::after,#cshMiniPanel #ciFab::after{content:attr(data-lbl);font:800 12px/1 Cairo,system-ui,sans-serif}'
-  +'#cshTopActions #goFab{display:none!important}'
+  +'html:root:root:root:root body header #cshTopActions #goFab{display:none!important}'
   +'#cshTopActions #inst{height:34px!important;min-height:34px!important;padding:0 10px!important;border-radius:11px!important;font-size:12px!important}';
   document.head.appendChild(s);
  }
  function build(){
   var row=byId('cshTopActions');if(!row||byId('cshMini'))return;
-  var go=byId('goFab');if(go){go.style.display='none';go.setAttribute('aria-hidden','true')}
+  var go=byId('goFab');if(go&&go.parentNode)go.parentNode.removeChild(go)
   var mini=document.createElement('div');mini.id='cshMini';
   var tg=document.createElement('button');tg.type='button';tg.id='cshMiniBtn';tg.className='mini';
   tg.setAttribute('aria-expanded','false');tg.setAttribute('aria-label','أدوات');
@@ -3374,7 +3374,13 @@ setTimeout(()=>{if(!touched)scrollTo(0,s.y);ready=true},600)},250)})();
   add('button','cshRep','\uD83D\uDCCA','تقريري');
   add('button','cshInv','\uD83D\uDC65','ادعُ صاحبك');
  }
- function tick(){build();css();syncDot();menuRows()}
+ function place(){
+  var panel=byId('cshMiniPanel');if(!panel)return;
+  var chat=byId('cshFeaturesBtn'),ci=byId('ciFab');
+  if(chat&&chat.parentNode!==panel)panel.appendChild(chat);
+  if(ci&&ci.parentNode!==panel)panel.appendChild(ci);
+ }
+ function tick(){build();css();place();syncDot();menuRows()}
  var n=0,t=setInterval(function(){tick();if(++n>25)clearInterval(t)},600);
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
  window.addEventListener('load',tick);
