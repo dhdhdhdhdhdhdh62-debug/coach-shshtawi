@@ -60,7 +60,7 @@ function refreshCard(){
   +'<div class="csh-row"><span class="csh-dot '+s.bk.level+'"></span><span>'+E(s.bk.text)+'</span></div>'
   +'<div class="csh-bar '+s.sl+'" role="progressbar" aria-valuenow="'+s.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="المساحة المستخدمة"><i style="width:'+Math.max(2,s.pct)+'%"></i></div>'
   +'<div class="csh-sub">المساحة المستخدمة: '+s.pct+'٪ تقريبًا ('+fmtSize(s.used)+')'+(s.top&&s.pct>=30?' • الأكبر: '+E(s.top.label):'')+(s.sl!=='ok'?' — احذف صور قديمة بعد ما تاخد نسخة':'')+'</div>'
-  +'<div class="csh-actions"><button type="button" class="btn primary" data-csh="export">نسخة احتياطية الآن</button><button type="button" class="btn" data-csh="restore">استعادة نسخة</button><button type="button" class="btn" data-csh="trash">سلة المحذوفات</button><button type="button" class="btn" data-csh="audit">سجل التغييرات</button></div>';
+  +'<div class="csh-actions"><button type="button" class="btn primary" data-csh="export">نسخة احتياطية الآن</button><button type="button" class="btn" data-csh="restore">استعادة نسخة</button><button type="button" class="btn" data-csh="trash">سلة المحذوفات</button><button type="button" class="btn" data-csh="audit">سجل التغييرات</button><button type="button" class="btn" data-shrink>صغّر الصور القديمة</button></div>';
 }
 
 /* ---------- تصدير ---------- */
@@ -251,4 +251,3 @@ function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
-
