@@ -59,7 +59,9 @@ function css(){
 .pc.pkc .pkc-save{grid-column:2;grid-row:1 / span 2;justify-self:start;background:#ffb0551f;border:1px solid #ffb0557a;
   color:#ffd39a;font:800 10px/1 Changa,Tahoma,sans-serif;padding:5px 10px;border-radius:99px;white-space:nowrap}
 /* البرامج الجاهزة */
-.rp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.rp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+@media(max-width:760px){.rp-grid{grid-template-columns:1fr 1fr;gap:10px}}
+@media(max-width:430px){.rp-grid{grid-template-columns:1fr}}
 .rpc{position:relative;border-radius:12px;overflow:hidden;border:2px solid #cf9633;background:#140b02;
   box-shadow:0 8px 18px #00000033;display:flex;flex-direction:column;padding:0;cursor:default;font:inherit;text-align:start}
 .rpc-art{display:block;width:100%;height:auto}
