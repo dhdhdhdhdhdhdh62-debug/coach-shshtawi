@@ -74,7 +74,7 @@ async function state(){
   var sub = await currentSub();
   if(!sub) return {k:'nosub', t:'الإشعارات متوقفة', why:'الجهاز مش مسجل — اضغط تفعيل'};
   try{
-    var r = await fetch(CFG.worker.replace(/\/$/,'')+'/health?k='+encodeURIComponent(sub.endpoint.slice(-24)), {cache:'no-store'});
+    var r = await fetch(CFG.worker.replace(/\/$/,'')+'/health?k='+encodeURIComponent(sub.endpoint.slice(-24)), {cache:'no-store', signal: (typeof AbortSignal!=='undefined'&&AbortSignal.timeout)?AbortSignal.timeout(5000):undefined});
     if(!r.ok) return {k:'down', t:'الإشعارات متوقفة', why:'السيرفر مش راد دلوقتي — جرّب بعد شوية'};
     var j = await r.json();
     if(!j || j.ok!==true || j.known!==true) return {k:'unknown', t:'الإشعارات متوقفة', why:'الجهاز مش معروف عند السيرفر — اضغط تفعيل تاني'};
