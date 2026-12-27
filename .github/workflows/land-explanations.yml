@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - .incoming/exercises.js
+      - .github/workflows/land-explanations.yml
   workflow_dispatch:
 
 permissions:
