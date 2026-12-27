@@ -376,7 +376,7 @@ $('f').addEventListener('submit',async e=>{
   const now=Date.now();
   const PKGNUM=Number(String(PKGPRICE).replace(/[^\d]/g,''))||0;
   const PKGNOW=(pct&&PKGNUM)?Math.round(PKGNUM*(100-pct)/100):PKGNUM;
-  const data={name,phone,...(PKGID?{pkg:PKGID,pkgLen:PKGLEN,pkgPrice:PKGNOW}:{}),...(SPLITNAME?{split:SPLITNAME}:{}),age:val('age'),height:val('height'),weight:val('weight'),goal:val('goal'),plan:(PKGID||(TRAINMODE?'نظام تمرين بس':val('plan'))),daysPerWeek:dpw,trainDays:checked('#trainDays').join('، '),place:val('place'),level:(SPLITLV||val('level')),likesTrain:likes.join('، ').slice(0,300),foodLikes:foodText().slice(0,500),foodDislikes:val('foodDislikes'),allergies:val('allergies'),injuries:val('injuries'),mealsPerDay:val('meals'),notes:[PKGID?('الباقة: '+PKGID+(PKGLEN?' — '+PKGLEN:'')+(PKGPRICE?' — '+PKGPRICE+' جنيه':'')):(TRAINMODE&&SPLITNAME?'البرنامج: '+SPLITNAME:''),code?'كود خصم '+code+' ('+pct+'%)'+(PKGNUM&&PKGNOW!==PKGNUM?' — خصم '+(PKGNUM-PKGNOW)+' جنيه من '+PKGNUM:''):'',val('notes')].filter(Boolean).join('\n').slice(0,800),status:'new',createdAt:(old&&old.createdAt)||now,updatedAt:now};
+  const data={name,phone,...(PKGID?{pkg:PKGID,pkgLen:PKGLEN,pkgPrice:PKGNOW}:{}),...(SPLITNAME?{split:SPLITNAME}:{}),age:val('age'),height:val('height'),weight:val('weight'),goal:val('goal'),plan:(PKGID||(TRAINMODE?'نظام تمرين بس':val('plan'))),daysPerWeek:dpw,trainDays:checked('#trainDays').join('، '),place:val('place'),level:(val('level')||SPLITLV),likesTrain:likes.join('، ').slice(0,300),foodLikes:foodText().slice(0,500),foodDislikes:val('foodDislikes'),allergies:val('allergies'),injuries:val('injuries'),mealsPerDay:val('meals'),notes:[PKGID?('الباقة: '+PKGID+(PKGLEN?' — '+PKGLEN:'')+(PKGPRICE?' — '+PKGPRICE+' جنيه':'')):(TRAINMODE&&SPLITNAME?'البرنامج: '+SPLITNAME:''),code?'كود خصم '+code+' ('+pct+'%)'+(PKGNUM&&PKGNOW!==PKGNUM?' — خصم '+(PKGNUM-PKGNOW)+' جنيه من '+PKGNUM:''):'',val('notes')].filter(Boolean).join('\n').slice(0,800),status:'new',createdAt:(old&&old.createdAt)||now,updatedAt:now};
   const refv=val('refc').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);
   if(refv)data.ref=refv;
   const b=$('go');b.disabled=true;b.textContent='جاري الإرسال…';
@@ -388,5 +388,23 @@ $('f').addEventListener('submit',async e=>{
 boot().catch(()=>say('مقدرناش نتصل دلوقتي. اتأكد من النت وافتح الرابط تاني.')).finally(()=>{if(codeV())discShow()});
 </script>
 <script>/* preselect-plan */(function(){try{var p=new URLSearchParams(location.search).get("plan"),s=document.getElementById("plan");if(p&&s&&[].some.call(s.options,function(o){return o.value===p}))s.value=p}catch(e){}})()</script>
+<script>(function(){
+ if(!/[?&]mode=train/.test(location.search))return;
+ function build(){
+  var go=document.getElementById('go');
+  if(!go||document.getElementById('cshLvWrap'))return;
+  var w=document.createElement('div');w.id='cshLvWrap';w.className='card';w.style.margin='0 0 12px';
+  w.innerHTML='<label style="font-weight:800">مستواك</label><div id="cshLv" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">'
+   +['مبتدئ','متوسط','متقدم'].map(function(v){return '<button type="button" class="btn" data-lv="'+v+'" style="min-height:38px;padding:6px 16px">'+v+'</button>'}).join('')+'</div>';
+  go.parentNode.insertBefore(w,go);
+  w.addEventListener('click',function(e){
+   var b=e.target.closest?e.target.closest('[data-lv]'):null;if(!b)return;
+   [].forEach.call(w.querySelectorAll('[data-lv]'),function(x){x.style.background='';x.style.color=''});
+   b.style.background='#d4a443';b.style.color='#191308';
+   var lv=document.getElementById('level');if(lv)lv.value=b.getAttribute('data-lv');
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(build,500)});else setTimeout(build,500);
+})();</script>
 </body>
 </html>
