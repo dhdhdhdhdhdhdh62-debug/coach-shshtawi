@@ -20,6 +20,7 @@ S.remote=function(){
 S.list=function(){return S.remote().then(function(r){return r||S.base()})};
 /* رفع القائمة للعامل — من التطبيق المسجل بس، والتوكن مش موجود في أي ملف عام */
 S.pushWorker=function(items){
+ items=(items||[]).filter(function(x){return !/^seed-/.test(String((x&&x.id)||''))});
  var W=(window.CSH_PUSH_CFG&&window.CSH_PUSH_CFG.worker)||'';
  if(!W)return Promise.resolve({ok:false,err:'no-worker'});
  return import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js').then(function(app){
@@ -53,12 +54,20 @@ S.cloudPush=function(items){
   });
  });
 };
+S.pubRefuse=function(){
+ try{if(typeof window.toast==='function')window.toast('مفيش برامج محفوظة على الجهاز ده — افتح من الجهاز اللي فيه برامجك');}catch(e){}
+ return {items:[],cloud:false,refused:true};
+};
 S.publish=function(item){
- var items=(S.local()||S.base()).filter(function(x){return x.id!==item.id});items.unshift(item);S.saveLocal(items);
+ var cur=S.local();
+ if(!cur||!cur.length)return Promise.resolve(S.pubRefuse());
+ var items=cur.filter(function(x){return x.id!==item.id});items.unshift(item);S.saveLocal(items);
  return S.cloudPush(items).then(function(ok){return {items:items,cloud:ok}});
 };
 S.unpublish=function(id){
- var items=(S.local()||S.base()).filter(function(x){return x.id!==id});S.saveLocal(items);
+ var cur=S.local();
+ if(!cur||!cur.length)return Promise.resolve(S.pubRefuse());
+ var items=cur.filter(function(x){return x.id!==id});S.saveLocal(items);
  if(SEED.some(function(p){return p.id===id})){var h=S.hidden();if(h.indexOf(id)<0){h.push(id);try{localStorage.setItem(HIDEKEY,JSON.stringify(h))}catch(e){}}}
  return S.cloudPush(items).then(function(ok){return {items:items,cloud:ok}});
 };
