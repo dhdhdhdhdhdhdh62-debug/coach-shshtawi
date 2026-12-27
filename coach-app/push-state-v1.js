@@ -42,8 +42,10 @@ async function paint(){
   var st=await window.CSHNotify.state();
   c.classList.remove('bad','good');
   if(st.k==='ok'){
-    c.classList.add('good');p.textContent=st.why;b.hidden=true;
+    /* الإشعارات شغالة: مفيش داعي نوري كارت بيقول له فعّلها */
+    c.hidden=true;return;
   }else{
+    c.hidden=false;
     c.classList.add('bad');p.textContent=st.why;b.hidden=false;
     b.textContent=(st.k==='denied')?'افتح إعدادات المتصفح':(st.k==='down'?'حاول تاني':'تفعيل');
     b.onclick=async function(){
