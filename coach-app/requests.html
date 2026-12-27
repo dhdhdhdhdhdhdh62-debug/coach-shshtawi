@@ -19,7 +19,8 @@ input{width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--lin
 button{font:inherit;cursor:pointer;border-radius:11px;border:1px solid var(--line);background:#16243a;color:var(--txt);padding:9px 13px;font-weight:700}
 button.p{background:var(--gold);border-color:var(--gold);color:#191308}
 .pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pay-grid>div{min-width:0}
+.pay-grid>div{min-width:0;overflow:hidden}
+#payCard{padding-inline:16px}
 .pay-grid label{display:block;margin:0 2px 2px}
 .pay-grid input{max-width:100%;margin:0}
 @media(max-width:520px){.pay-grid{grid-template-columns:1fr}}
