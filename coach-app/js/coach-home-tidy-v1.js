@@ -48,11 +48,6 @@
       out.push({ k: /\bbad\b/.test(pill.className) ? 'bad' : 'warn', run: 'backup', act: backupOk ? 'افتح' : 'نسخة الآن',
         txt: backupOk ? (sub ? sub.textContent.split(' • ')[0].split(' — ')[0] : 'مساحة التخزين قربت تخلص') : (row ? row.textContent : 'النسخة الاحتياطية تحتاج انتباه') });
     }
-    var pc = $('cshPushCard');
-    if (pc && document.body.contains(pc)) {
-      var pb = $('cshPushBtn');
-      out.push({ k: 'warn', run: 'push', act: pb && !pb.disabled ? 'فعّلها' : 'التفاصيل', txt: 'إشعارات الكابتن مش مفعّلة' });
-    }
     return out;
   }
   var lastSig = null;
