@@ -1,0 +1,108 @@
+/* زرار «يظهر في صفحة العرض» في المصمم + قائمة المنشور جوه تطبيق الكابتن */
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var KEY='coachShshtawyPrograms';
+function say(m){try{typeof toast==='function'?toast(m):alert(m)}catch(e){}}
+function progs(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function write(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
+function nameOf(id){try{var e=(typeof EXERCISES!=='undefined'?EXERCISES:[]).find(function(x){return Number(x.id)===Number(id)});return e?(e.ar||e.name||String(id)):String(id)}catch(e){return String(id)}}
+function snapshot(rec){
+ return {id:'mine-'+rec.id,name:rec.name||'برنامج',level:rec.level||'',goal:rec.goal||'',note:rec.notes||'',
+  from:'mine',at:new Date().toISOString(),
+  days:(rec.days||[]).map(function(d,di){return {name:d.name||('يوم '+(di+1)),focus:d.focus||'',
+   items:(rec.items||[]).filter(function(x){return Number(x.day)===di}).map(function(x){return {id:x.id,name:nameOf(x.id),sets:x.sets,reps:x.reps,rest:x.rest}})}})};
+}
+function findRec(){
+ var all=progs(),eid=null;
+ try{eid=(typeof editingProgramId!=='undefined'&&editingProgramId)?editingProgramId:(window.editingProgramId||null)}catch(e){}
+ if(eid!=null){var r=all.find(function(x){return String(x.id)===String(eid)});if(r)return r}
+ var nm=($('programName')||{}).value||'';
+ var m=all.filter(function(x){return String(x.name||'').trim()===nm.trim()});
+ return m.length?m[m.length-1]:null;
+}
+/* ===== checkbox في المصمم ===== */
+function mountBox(){
+ var host=document.querySelector('#page-builder .builder')||$('page-builder');
+ if(!host||$('cshShowWrap'))return;
+ var anchor=$('programName');
+ var box=document.createElement('div');
+ box.id='cshShowWrap';box.className='panel';box.style.cssText='margin:10px 0;padding:12px 14px';
+ box.innerHTML='<label style="display:flex;gap:10px;align-items:center;font-weight:800;cursor:pointer">'
+  +'<input type="checkbox" id="cshShowcase" style="width:20px;height:20px;accent-color:#7d420e">'
+  +'<span>يظهر في صفحة العرض</span></label>'
+  +'<div class="muted" style="font-size:12.5px;margin-top:6px">لو علّمت عليه، البرنامج يظهر في «برامج جاهزة من الكابتن» على صفحة العرض أول ما تحفظه. شيل العلامة ويرجع يختفي.</div>'
+  +'<div id="cshShowState" style="font-size:12.5px;margin-top:6px;opacity:.85"></div>';
+ if(anchor&&anchor.closest('.field'))anchor.closest('.field').insertAdjacentElement('afterend',box);
+ else if(anchor)anchor.insertAdjacentElement('afterend',box);
+ else host.insertAdjacentElement('afterbegin',box);
+}
+/* ===== الحفظ: نعلّم السجل وننشر ===== */
+function wrapSave(){
+ var sp=window.saveProgram;
+ if(typeof sp!=='function'||sp.__cshPub)return;
+ var w=function(){
+  var r=sp.apply(this,arguments);
+  try{
+   var box=$('cshShowcase'),on=!!(box&&box.checked);
+   var all=progs(),rec=findRec();
+   if(rec){rec.showcase=on;write(all);
+    if(window.CSH_SHOW){
+     var item=snapshot(rec);
+     var p=on?window.CSH_SHOW.publish(item):window.CSH_SHOW.unpublish(item.id);
+     if(p&&p.then)p.then(function(res){setState(on,res&&res.cloud);paintPublished()});
+    }
+   }
+  }catch(e){try{console.warn('publish',e)}catch(_){}}
+  return r;
+ };
+ w.__cshPub=1;window.saveProgram=w;
+}
+function setState(on,cloud){
+ var s=$('cshShowState');if(!s)return;
+ s.textContent=on?('منشور على صفحة العرض ✓'+(cloud===false?' — محفوظ على الجهاز، والرفع للسحابة محتاج تسجيل الدخول':'')):'';
+}
+/* ===== رجوع حالة العلامة لما يفتح برنامج محفوظ ===== */
+function wrapLoad(){
+ var lp=window.loadProgram;
+ if(typeof lp!=='function'||lp.__cshPub)return;
+ var w=function(){
+  var r=lp.apply(this,arguments);
+  setTimeout(function(){
+   try{var box=$('cshShowcase');if(!box)return;var rec=findRec();box.checked=!!(rec&&rec.showcase);setState(box.checked,true)}catch(e){}
+  },120);
+  return r;
+ };
+ w.__cshPub=1;window.loadProgram=w;
+}
+/* ===== قائمة المنشور جوه التطبيق ===== */
+function paintPublished(){
+ var host=$('page-saved');if(!host)return;
+ var box=$('cshPublished');
+ if(!box){box=document.createElement('div');box.id='cshPublished';box.className='panel';box.style.cssText='margin:12px 0';
+  var t=$('savedPrograms');if(t&&t.parentNode)t.parentNode.insertBefore(box,t);else host.insertBefore(box,host.firstChild)}
+ var pub=window.CSH_SHOW?window.CSH_SHOW.base():[];
+ box.innerHTML='<h3 style="margin:0 0 6px">📢 المنشور على صفحة العرض</h3>'
+  +'<div class="muted" style="font-size:12.5px;margin-bottom:8px">دي البرامج اللي الزائر بيشوفها في «برامج جاهزة من الكابتن».</div>'
+  +(pub.length?pub.map(function(p){
+    return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #0002;padding:7px 0">'
+     +'<div><b>'+p.name+'</b> <span class="muted" style="font-size:12.5px">'+(p.level||'')+' · '+(p.days||[]).length+' أيام</span></div>'
+     +'<button type="button" class="btn" data-unpub="'+p.id+'" style="padding:6px 12px;font-size:13px">شيله</button></div>'}).join('')
+   :'<div class="muted">مفيش برامج منشورة.</div>');
+ [...box.querySelectorAll('[data-unpub]')].forEach(function(b){
+  b.onclick=function(){
+   var id=b.getAttribute('data-unpub');
+   if(window.CSH_SHOW){window.CSH_SHOW.unpublish(id).then(function(){paintPublished();say('اتشال من صفحة العرض')})}
+  };
+ });
+}
+function boot(){
+ mountBox();wrapSave();wrapLoad();
+ if(!$('cshPublished')&&$('page-saved'))paintPublished();
+ var rs=window.renderSaved;
+ if(typeof rs==='function'&&!rs.__cshPub){var w=function(){var r=rs.apply(this,arguments);try{paintPublished()}catch(e){}return r};w.__cshPub=1;window.renderSaved=w}
+ setTimeout(function(){mountBox();wrapSave();wrapLoad()},1500);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+setInterval(function(){try{mountBox();wrapSave();wrapLoad()}catch(e){}},2500);
+})();
