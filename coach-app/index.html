@@ -433,7 +433,7 @@ span.xc-en{font-size:inherit;margin:0;font-style:normal;font-weight:400;color:#9
 body{background:radial-gradient(ellipse at 85% -10%,#1a2a48 0,transparent 45%),radial-gradient(ellipse at 0% 100%,#10203a 0,transparent 40%),#070d18}
 /* ===== header ===== */
 .top-v3{display:flex;align-items:center;justify-content:space-between;gap:16px;background:rgba(7,13,24,.92)!important;border-bottom:1px solid #1d2a40!important}
-.brand-v3{display:flex;align-items:center;gap:12px;direction:ltr;order:3}
+.brand-v3{display:flex;align-items:center;gap:12px;direction:ltr;order:3;min-width:0}
 .logo-svg{width:auto;height:46px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 4px 14px #e2b04e33)}
 .wordmark{display:flex;flex-direction:column;line-height:1.05}
 .wordmark b{font-size:clamp(17px,2.4vw,27px);font-style:italic;font-weight:900;letter-spacing:.01em;color:#f4f6fb;white-space:nowrap}
@@ -1753,7 +1753,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
 <div class="coach-chip" id="coachChip"><button class="coach-btn" type="button" onclick="coachMenuToggle(event)" aria-haspopup="true" aria-label="قائمة الكابتن"><span class="coach-av" id="coachAv">CS</span><span class="coach-meta"><b id="coachName">Coach Shshtawi</b><small id="coachTitle">مدرب محترف</small></span><span class="coach-chev">⌄</span></button>
 <div class="coach-menu hidden" id="coachMenu"><button onclick="coachPickPhoto()">تغيير الصورة الشخصية</button><button onclick="coachEditName()">تعديل الاسم والمسمى</button><button onclick="coachMenuToggle();go('guide')">دليل الاستخدام</button></div></div>
 <div class="tagline">Train Smart .. Get Stronger</div>
-<div class="brand-v3"><img class="logo-svg" src="https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/coach-app/logo-mark.png" alt="Coach Shshtawi">
+<div class="brand-v3"><img class="logo-svg" src="logo-mark.png" width="512" height="512" alt="Coach Shshtawi">
 <div class="wordmark"><b>COACH SHSHTAWI</b><span>Training System PRO+</span></div></div>
 <span style="order:5;display:flex;gap:6px;flex:0 0 auto"><button class="thm-btn" id="lng" type="button" aria-label="تغيير لغة أسماء التمارين" style="font-size:13px;font-weight:800">EN</button><button class="thm-btn" id="thm" type="button" aria-label="تبديل الوضع الليلي/النهاري">☀️</button></span>
 </header>
