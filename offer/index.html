@@ -696,38 +696,28 @@ PK.forEach(function(p,i){
    +'<span class="pkc-per">'+E(lat(PKPER[i]))+'</span></span>';
   b.onclick=function(){open(i,b)};L.appendChild(b);
 });
-/* ============ كود الخصم: بيتحقق (CS30 جوه الصفحة + أكواد الكابتن من Firestore) ويظهر السعر بعد الخصم ============ */
-var CODE_BASE={CS30:30},codeMemo={},curCode='';
-function toNum(t){return Number(String(t).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[^\d]/g,''))||0}
+/* ============ كود الخصم: الصفحة دي مش بتقرأ Firestore خالص — بتمسك الكود وبتمشّيه لصفحة التسجيل، والتحقق والخصم بيحصلوا هناك بعد الدخول ============ */
+var curCode='';
 function cleanCode(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12)}
-function lookupCode(c){
-  if(!c)return Promise.resolve(0);if(CODE_BASE[c])return Promise.resolve(CODE_BASE[c]);if(c in codeMemo)return Promise.resolve(codeMemo[c]);
-  var cfg=window.firebaseConfig;if(!cfg||!cfg.apiKey)return Promise.resolve(0);
-  return fetch('https://firestore.googleapis.com/v1/projects/'+cfg.projectId+'/databases/(default)/documents/discountCodes/'+encodeURIComponent(c)+'?key='+encodeURIComponent(cfg.apiKey))
-   .then(function(r){if(!r.ok)throw new Error('http'+r.status);return r.json()}).then(function(d){
-     var f=d&&d.fields,pct=f&&f.pct?Number(f.pct.integerValue||f.pct.doubleValue)||0:0,act=!(f&&f.active&&f.active.booleanValue===false);
-     return codeMemo[c]=(act&&pct>=1&&pct<=90)?Math.round(pct):0}).catch(function(){return -1})}
 function wireCode(p){
   var inp=document.getElementById('shCode'),btn=document.getElementById('shApply'),msg=document.getElementById('shMsg'),pr=document.getElementById('shPrice');
-  if(!inp)return;var base=toNum(p.price),joinA=box.querySelector('a[data-track$=":join"]'),waA=box.querySelector('a[data-track$=":wa"]'),seq=0;
+  if(!inp)return;
+  var joinA=box.querySelector('a[data-track$=":join"]'),waA=box.querySelector('a[data-track$=":wa"]');
   var joinBase=PKJOIN(p),waText='عايز أشترك في باقة '+p.name+' ('+p.len+' - '+p.price+' جنيه) يا كابتن';
-  function paint(pct,code){
-    if(pct>0){var after=Math.round(base*(100-pct)/100);
-      pr.innerHTML='<s class="sh-old">'+E(lat(p.price))+'</s> '+E(fmt(after))+' جنيه';
-      msg.className='sh-dm ok';msg.textContent='✅ اتفعّل خصم '+pct+'% — بعد الخصم '+fmt(after)+' جنيه بدل '+fmt(base);
-      if(joinA)joinA.href=joinBase+(joinBase.indexOf('?')>-1?'&':'?')+'code='+encodeURIComponent(code);
-      if(waA)waA.href=waLink(waText.replace(')',' بعد خصم '+pct+'%: '+fmt(after)+' جنيه) — كود '+code));
-    }else{pr.textContent=lat(p.price)+' جنيه';if(joinA)joinA.href=joinBase;if(waA)waA.href=waLink(waText)}}
+  function paint(){
+    pr.textContent=lat(p.price)+' جنيه';
+    if(joinA)joinA.href=curCode?joinBase+(joinBase.indexOf('?')>-1?'&':'?')+'code='+encodeURIComponent(curCode):joinBase;
+    if(waA)waA.href=waLink(curCode?waText+' — كود '+curCode:waText);
+  }
   function apply(){
-    var c=cleanCode(inp.value),n=++seq;inp.value=c;
-    if(!c){curCode='';paint(0);msg.className='sh-dm';msg.textContent='';return}
-    msg.className='sh-dm';msg.textContent='بنتأكد من الكود…';
-    lookupCode(c).then(function(pct){if(n!==seq)return;
-      if(pct<0){msg.className='sh-dm bad';msg.textContent='مقدرناش نتأكد من الكود دلوقتي. جرّب تاني أو اكتبه في صفحة التسجيل.';paint(0);return}
-      if(!pct){curCode='';paint(0);msg.className='sh-dm bad';msg.textContent='الكود مش صحيح';return}
-      curCode=c;paint(pct,c)})}
+    var c=cleanCode(inp.value);inp.value=c;curCode=c;
+    if(!c){paint();msg.className='sh-dm';msg.textContent='';return}
+    paint();msg.className='sh-dm ok';
+    msg.textContent='✅ الكود '+c+' اتحفظ — هيتأكد والخصم هيتحسب على صفحة التسجيل';
+  }
   btn.addEventListener('click',apply);
   inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();apply()}});
+  inp.addEventListener('input',function(){if(curCode&&!cleanCode(inp.value)){curCode='';paint();msg.className='sh-dm';msg.textContent=''}});
   if(curCode){inp.value=curCode;apply()}
 }
 function open(i,from){
