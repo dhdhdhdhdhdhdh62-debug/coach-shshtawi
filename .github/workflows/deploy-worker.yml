@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "snapshot = read the live worker into worker/live-snapshot.js, deploy = push worker/csh-push.js"
+        description: "snapshot = read the live worker, deploy = push worker/csh-push.js"
         required: true
         default: snapshot
         type: choice
@@ -14,6 +14,8 @@ on:
   push:
     paths:
       - worker/csh-push.js
+      - worker/snapshot-request.txt
+      - .github/workflows/deploy-worker.yml
 
 permissions:
   contents: write
@@ -51,13 +53,13 @@ jobs:
           echo "csh-push present: $(jq -r '[.result[].id] | index("csh-push") != null' /tmp/workers.json)"
 
       - name: Snapshot the live worker
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'snapshot'
+        if: ${{ !hashFiles('worker/csh-push.js') }}
         run: |
           set -e
-          ACC=$(cat /dev/null; echo "${{ steps.who.outputs.account_id }}")
+          ACC="${{ steps.who.outputs.account_id }}"
           mkdir -p worker
           curl -sS -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$ACC/workers/scripts/${WORKER_NAME}" -o worker/live-snapshot.js
-          wc -c worker/live-snapshot.js
+          echo "snapshot bytes: $(wc -c < worker/live-snapshot.js)"
           git config user.name "worker-bot"
           git config user.email "worker-bot@users.noreply.github.com"
           git add worker/live-snapshot.js
@@ -65,14 +67,13 @@ jobs:
           git push
 
       - name: Deploy worker/csh-push.js
-        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'deploy')
+        if: ${{ hashFiles('worker/csh-push.js') != '' }}
         run: |
           set -e
-          test -f worker/csh-push.js || { echo "::error::worker/csh-push.js is missing"; exit 1; }
           ACC="${{ steps.who.outputs.account_id }}"
           export CLOUDFLARE_API_TOKEN="$CF_TOKEN"
           export CLOUDFLARE_ACCOUNT_ID="$ACC"
           npx --yes wrangler@3 deploy worker/csh-push.js --name "$WORKER_NAME" --compatibility-date 2024-06-01
           echo "deployed to account $ACC as $WORKER_NAME"
           curl -sS -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$ACC/workers/scripts/$WORKER_NAME" -o /tmp/after.js
-          echo "live script bytes: $(wc -c < /tmp/after.js)"
+          echo "live script bytes after deploy: $(wc -c < /tmp/after.js)"
