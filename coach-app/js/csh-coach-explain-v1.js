@@ -117,59 +117,8 @@ function fillPosters(){
   }
 }
 
-/* ===== builder: شرح التمرين وانت بتختار أو بتراجع ===== */
-function nameOf(x){return [x&&x.en,x&&x.ar,x&&x.eg].filter(Boolean).map(function(v){return String(v).trim()});}
-function idByName(txt){
-  var list=window.EXERCISES||[],t=String(txt||'').replace(/[+＋📋🎬]/g,'').trim();
-  if(!t)return null;
-  var i,x,names;
-  for(i=0;i<list.length;i++){x=list[i];names=nameOf(x);
-    for(var k=0;k<names.length;k++){if(names[k]===t)return x.id}}
-  for(i=0;i<list.length;i++){x=list[i];names=nameOf(x);
-    for(var j=0;j<names.length;j++){if(names[j]&&(t.indexOf(names[j])>=0||names[j].indexOf(t)>=0)&&t.length>3)return x.id}}
-  return null;
-}
-function decorateRows(){
-  var rows=document.querySelectorAll('#builderChoices [data-add]');
-  for(var i=0;i<rows.length;i++){
-    var r=rows[i];
-    if(r.querySelector('.ccx-info'))continue;
-    var b=document.createElement('span');
-    b.className='ccx-info';
-    b.setAttribute('role','button');
-    b.setAttribute('tabindex','0');
-    b.title='شرح التمرين';
-    b.textContent='📋';
-    b.style.cssText='margin-inline-start:6px;opacity:.85;cursor:pointer';
-    b.addEventListener('click',function(ev){
-      ev.preventDefault();ev.stopPropagation();
-      var row=this.parentNode;
-      var txt=row.textContent.replace('📋','');
-      var id=idByName(txt);
-      if(id==null){try{toast&&toast('مش لاقي التمرين ده في المكتبة')}catch(e){}return}
-      try{window.CSH_ENC&&window.CSH_ENC.openCard(id)}catch(e){}
-    },true);
-    r.appendChild(b);
-  }
-}
-function watchBuilder(){
-  var box=document.getElementById('builderChoices');
-  if(!box)return;
-  decorateRows();
-  if(window.__ccxBuilderObs)return;
-  var ob=new MutationObserver(function(){decorateRows()});
-  ob.observe(box,{childList:true,subtree:true});
-  window.__ccxBuilderObs=ob;
-}
-function bootBuilder(){
-  watchBuilder();
-  setInterval(watchBuilder,2500);
-  document.addEventListener('click',function(){setTimeout(watchBuilder,300)},true);
-}
-
 function boot(){
   style();
-  try{bootBuilder()}catch(e){}
   fillPosters();
   setTimeout(fillPosters,1200);
   setTimeout(fillPosters,3000);
