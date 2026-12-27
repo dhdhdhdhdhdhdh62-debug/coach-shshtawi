@@ -222,14 +222,57 @@ function open(id){
   $('jmX').onclick=close;$('jmAdd').onclick=()=>add(r);$('jmDel').onclick=()=>del(r.id);
   $('jmWa').onclick=()=>{const p=normPhone(r.phone);window.open('https://wa.me/'+p+'?text='+encodeURIComponent('أهلًا '+String(r.name).split(' ')[0]+'، وصلتني بياناتك 💪 هنبدأ على طول.\n— الكابتن ششتاوي'),'_blank','noopener')};
 }
-async function add(r){
+function progList(){try{var a=JSON.parse(localStorage.getItem('coachShshtawyPrograms')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function progDays(p){return Array.isArray(p&&p.days)?p.days.length:0}
+/* البرنامج بيتحدد بمستوى المتدرب اللي اختاره وقت التسجيل — مش باسم البرنامج */
+/* البرنامج بيتحدد بتلاتة مع بعض: الشكل اللي اختاره المتدرب (اسم أو رقم) + عدد الأيام + المستوى */
+function resolveProg(r){
+  var all=progList();
+  var lv=String((r&&r.level)||'').trim();
+  var pid=String((r&&r.splitPid)||'').trim();
+  var snm=String((r&&r.splitName)||'').trim();
+  var sd=Number((r&&r.splitDays)||0)||0;
+  var miss=[];
+  if(!lv)miss.push('المستوى');
+  if(!sd)miss.push('عدد الأيام');
+  if(!pid&&!snm)miss.push('الشكل (فل بدي مثلًا)');
+  if(miss.length)return {none:true,missing:miss,level:lv,list:all};
+  var same=all.filter(function(p){return String(p.level||'').trim()===lv&&progDays(p)===sd});
+  var byId=pid?same.filter(function(p){return String(p.id)===pid}):[];
+  if(byId.length===1)return {p:byId[0],level:lv,sd:sd};
+  if(byId.length>1)return {many:byId,level:lv,sd:sd};
+  var byName=snm?same.filter(function(p){return String(p.name||'').trim()===snm}):[];
+  if(byName.length===1)return {p:byName[0],level:lv,sd:sd};
+  if(byName.length>1)return {many:byName,level:lv,sd:sd};
+  return {none:true,level:lv,sd:sd,list:all};
+}
+function pickProgram(r,res){
+  close();
+  var list=res.many||res.list||progList();
+  var want='«'+E(res.level||'')+'»'+(res.sd?(' و'+res.sd+' أيام'):'');
+  var head=(res.missing?('الطلب ناقص: '+res.missing.join(' و')+' — اختار برنامج من برامجك')
+    :(res.many?('فيه '+res.many.length+' برنامج بنفس المستوى والأيام — اختار واحد')
+      :('مفيش برنامج '+want+' في برامجك — اختار برنامج تاني')));
+  var m=document.createElement('div');m.id='cshJoinMod';
+  m.innerHTML='<div class="sh"><h3 style="margin:0">📋 اختار البرنامج</h3><div class="muted" style="margin:6px 0 10px">'+head+'</div>'
+   +(list.length?list.map(function(p){return '<div class="jr"><div><b>'+E(p.name||'بدون اسم')+'</b><small>'+progDays(p)+' أيام'+(p.level?' • '+E(p.level):' • من غير مستوى')+'</small></div><button class="btn primary" type="button" data-pick="'+E(p.id)+'">اختار</button></div>'}).join(''):'<div class="muted">مفيش برامج محفوظة على الجهاز ده.</div>')
+   +'<div class="ac"><button class="btn" type="button" id="pkNo">من غير برنامج دلوقتي</button><button class="btn" type="button" id="pkX">قفل</button></div></div>';
+  document.body.appendChild(m);
+  m.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-pick]'):null;if(b){var id=b.getAttribute('data-pick');close();add(r,id);return}if(e.target===m)close()});
+  var n=m.querySelector('#pkNo');if(n)n.onclick=function(){close();add(r,'__none__')};
+  var x=m.querySelector('#pkX');if(x)x.onclick=close;
+}
+async function add(r,chosen){
+  const res=resolveProg(r);
+  if(chosen===undefined&&(res.many||res.none)){pickProgram(r,res);return}
+  const prog=(chosen&&chosen!=='__none__')?progList().find(function(p){return String(p.id)===String(chosen)}):(chosen==='__none__'?null:(res.p||null));
   const ph=normPhone(r.phone),all=LS('csh_clients_v1',[]);
   const dup=ph&&all.find(c=>normPhone(c.phone)===ph);
   if(dup&&!confirm('فيه متدرب بنفس الرقم ('+dup.name+'). تضيفه برضه؟'))return;
   const id='cl_'+Date.now(),types=['شهري','ربع سنوي','نصف سنوي','سنوي','جلسات','تجريبي'];
   const intake={};['goal','plan','daysPerWeek','trainDays','place','level','likesTrain','foodLikes','foodDislikes','allergies','injuries','mealsPerDay','notes','ref'].forEach(k=>{if(r[k])intake[k]=r[k]});
   const obj={id,name:r.name,phone:ph,age:r.age||'',height:r.height||'',weight:r.weight||'',notes:lines(r).join('\n'),
-    membershipType:types.includes(r.plan)?r.plan:'شهري',membershipStatus:'معلق',membershipStart:'',membershipEnd:'',membershipFee:(function(){const d=discOf(r);return d&&afterOff(r.plan,d.pct)?String(afterOff(r.plan,d.pct)):''})(),discount:discOf(r)||undefined,photo:'',intake,source:'join',updated:new Date().toISOString()};
+    membershipType:types.includes(r.plan)?r.plan:'شهري',membershipStatus:'معلق',membershipStart:'',membershipEnd:'',membershipFee:(function(){const d=discOf(r);return d&&afterOff(r.plan,d.pct)?String(afterOff(r.plan,d.pct)):''})(),discount:discOf(r)||undefined,photo:'',intake,source:'join',progPid:prog?prog.id:null,progName:prog?String(prog.name||''):'',progDays:prog?progDays(prog):0,updated:new Date().toISOString()};
   all.unshift(obj);localStorage.setItem('csh_clients_v1',JSON.stringify(all));
   const pm=LS('csh_phones_v1',{});if(ph){pm[id]=ph;localStorage.setItem('csh_phones_v1',JSON.stringify(pm))}
   try{await F.updateDoc(F.doc(db,'joinRequests',r.id),{status:'imported',importedAs:id,importedAt:Date.now()})}catch(e){console.error(e)}
@@ -238,7 +281,8 @@ async function add(r){
   let extra='';
   if(r.ref){const cr=await creditReferral(r,id);if(cr)extra=cr.err?'\n⚠️ '+cr.err:cr.dup?'\n🎁 الإحالة متسجّلة قبل كده لـ '+cr.name:'\n🎁 اتسجّلت إحالة لـ '+cr.name+(cr.months?' — هديته '+mTxt(cr.months)+' مجانًا':'')}
   {const d=discOf(r),a=d?afterOff(r.plan,d.pct):0;if(d)extra+='\n🏷️ استخدم كود خصم '+d.code+' ('+d.pct+'%)'+(a?' — الاشتراك بعد الخصم '+a+' جنيه (اتسجّل في خانة السعر)':'')}
-  say('اتضاف '+r.name+' لقايمة المتدربين (الاشتراك معلّق لحد ما تجدده)'+extra);
+  var progMsg=prog?('\n📋 هيتنسخ برنامج «'+String(prog.name||'')+'» ('+progDays(prog)+' أيام) أول ما تعمل رابطه'):'\n⚠️ مفيش برنامج اتحدد — اختار واحد من «البرامج» بعدين';
+  say('اتضاف '+r.name+' لقايمة المتدربين (الاشتراك معلّق لحد ما تجدده)'+progMsg+extra);
 }
 async function del(id){
   if(!confirm('تحذف الطلب ده؟'))return;
