@@ -242,6 +242,7 @@ if(PKGID){
 const ref=(new URLSearchParams(location.search).get('ref')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,20);
 if(ref)$('refc').value=ref.toUpperCase();
 const CODES={CS30:30},codeV=()=>String($('disc').value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+let DISC={pct:0,code:''};
 /* أكواد الخصم: الأساسي CS30 جوه الصفحة + أي كود الكابتن يضيفه من لوحته (discountCodes/{CODE}) */
 const codeCache={};
 
@@ -285,7 +286,7 @@ async function discShow(){const c=codeV(),n=++discSeq,m=$('discMsg');
  const o=await lookupCode(c);if(n!==discSeq)return;
  const pr=planPrice(),after=pr?Math.round(pr*(100-o)/100):0;
  m.textContent=!o?'الكود مش صحيح':'✅ اتفعّل خصم '+o+'% على الباقة'+(after?' — بعد الخصم '+after+' جنيه بدل '+pr:' — اختار الباقة عشان تشوف السعر بعد الخصم');
- m.style.color=o?'var(--ok)':'var(--bad)'}
+ m.style.color=o?'var(--ok)':'var(--bad)';DISC={pct:o,code:o?c:''};try{renderPay()}catch(e){};try{if(o&&planPrice()){const pl=planPrice(),af=Math.round(pl*(100-o)/100);m.textContent='✅ اتفعّل خصم '+o+'% — بعد الخصم '+af+' جنيه بدل '+pl}}catch(e){} }
 $('disc').addEventListener('input',discShow);$('plan').addEventListener('change',()=>{if(codeV())discShow()});
 {const qc=(new URLSearchParams(location.search).get('code')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);if(qc)$('disc').value=qc}
 const AR='٠١٢٣٤٥٦٧٨٩';const dig=s=>String(s||'').replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[^\d+]/g,'');
@@ -321,7 +322,7 @@ function fill(d){
   const known=new Set(LIKES),parts=String(d.likesTrain||'').split('،').map(x=>x.trim()).filter(Boolean);
   setChecks('#likes',parts.filter(x=>known.has(x)).join('،'));$('likesTxt').value=parts.filter(x=>!known.has(x)).join('، ');
 }
-function payAmount(){if(PKGPRICE)return Number(String(PKGPRICE).replace(/[^\d]/g,''))||0;try{return planPrice()||0}catch(e){return 0}}
+function payAmount(){let base=PKGPRICE?(Number(String(PKGPRICE).replace(/[^\d]/g,''))||0):(function(){try{return planPrice()||0}catch(e){return 0}})();if(base&&DISC.pct>0)base=Math.round(base*(100-DISC.pct)/100);return base}
 function payLabel(){if(PKGID)return PKGID+(PKGLEN?' — '+PKGLEN:'');if(TRAINMODE&&SPLITNAME)return 'نظام تمرين — '+SPLITNAME;return ''}
 function renderPay(){
   const box=$('payBox');if(!box)return;
@@ -331,6 +332,7 @@ function renderPay(){
   let h='<div style="margin:14px 0 0;padding:13px;border-radius:15px;background:#fff1d6;border:1px solid #e3b774;text-align:start">'
    +'<div style="font:800 13px/1.7 Cairo,system-ui;color:#6b3a0c">خطوة الدفع</div>';
   if(label)h+='<div style="font:700 13px/1.9 Cairo,system-ui;color:#4a2a08;margin-top:4px">'+esc2(label)+'</div>';
+  if(amt&&DISC.pct>0){const before=Math.round(amt*100/(100-DISC.pct));h+='<div style="font:700 12.5px/1.7 Cairo,system-ui;color:#7a5a3a"><s>'+before.toLocaleString('ar-EG')+' جنيه</s> — كود '+esc2(DISC.code)+' خصم '+DISC.pct+'%</div>'}
   if(amt)h+='<div style="font:800 20px/1.5 Cairo,system-ui;color:#6b3a0c">'+amt.toLocaleString('ar-EG')+' جنيه</div>';
   if(num)h+='<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font:700 13.5px/1.7 Cairo,system-ui;color:#3b2108"><span>حوّل على</span><b dir="ltr" style="font-size:16px;letter-spacing:.5px">'+esc2(num)+'</b><button type="button" id="payCopy" style="border:1px solid #b8843c;background:#fff;color:#6b3a0c;border-radius:9px;padding:4px 11px;font:800 12px Cairo,system-ui;cursor:pointer">نسخ</button></div>';
   h+='<a id="payWa" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:10px;background:#25d366;color:#fff;border-radius:12px;padding:11px;font:800 14px Cairo,system-ui;text-decoration:none">ابعت صورة التحويل على واتساب</a>'
@@ -369,7 +371,8 @@ $('f').addEventListener('submit',async e=>{
   const dpw=(document.querySelector('input[name=dpw]:checked')||{}).value||'';
   const now=Date.now();
   const PKGNUM=Number(String(PKGPRICE).replace(/[^\d]/g,''))||0;
-  const data={name,phone,...(PKGID?{pkg:PKGID,pkgLen:PKGLEN,pkgPrice:PKGNUM}:{}),...(SPLITNAME?{split:SPLITNAME}:{}),age:val('age'),height:val('height'),weight:val('weight'),goal:val('goal'),plan:(PKGID||(TRAINMODE?'نظام تمرين بس':val('plan'))),daysPerWeek:dpw,trainDays:checked('#trainDays').join('، '),place:val('place'),level:val('level'),likesTrain:likes.join('، ').slice(0,300),foodLikes:foodText().slice(0,500),foodDislikes:val('foodDislikes'),allergies:val('allergies'),injuries:val('injuries'),mealsPerDay:val('meals'),notes:[PKGID?('الباقة: '+PKGID+(PKGLEN?' — '+PKGLEN:'')+(PKGPRICE?' — '+PKGPRICE+' جنيه':'')):(TRAINMODE&&SPLITNAME?'البرنامج: '+SPLITNAME:''),code?'كود خصم '+code+' ('+pct+'%)':'',val('notes')].filter(Boolean).join('\n').slice(0,800),status:'new',createdAt:(old&&old.createdAt)||now,updatedAt:now};
+  const PKGNOW=(pct&&PKGNUM)?Math.round(PKGNUM*(100-pct)/100):PKGNUM;
+  const data={name,phone,...(PKGID?{pkg:PKGID,pkgLen:PKGLEN,pkgPrice:PKGNOW}:{}),...(SPLITNAME?{split:SPLITNAME}:{}),age:val('age'),height:val('height'),weight:val('weight'),goal:val('goal'),plan:(PKGID||(TRAINMODE?'نظام تمرين بس':val('plan'))),daysPerWeek:dpw,trainDays:checked('#trainDays').join('، '),place:val('place'),level:val('level'),likesTrain:likes.join('، ').slice(0,300),foodLikes:foodText().slice(0,500),foodDislikes:val('foodDislikes'),allergies:val('allergies'),injuries:val('injuries'),mealsPerDay:val('meals'),notes:[PKGID?('الباقة: '+PKGID+(PKGLEN?' — '+PKGLEN:'')+(PKGPRICE?' — '+PKGPRICE+' جنيه':'')):(TRAINMODE&&SPLITNAME?'البرنامج: '+SPLITNAME:''),code?'كود خصم '+code+' ('+pct+'%)'+(PKGNUM&&PKGNOW!==PKGNUM?' — خصم '+(PKGNUM-PKGNOW)+' جنيه من '+PKGNUM:''):'',val('notes')].filter(Boolean).join('\n').slice(0,800),status:'new',createdAt:(old&&old.createdAt)||now,updatedAt:now};
   const refv=val('refc').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);
   if(refv)data.ref=refv;
   const b=$('go');b.disabled=true;b.textContent='جاري الإرسال…';
