@@ -1,0 +1,31 @@
+name: apply err logging 1
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: move staged files
+        run: |
+          set -e
+          cd .incoming-hdr27
+          mv -f "$(ls shell*.js|head -1)" ../coach-app/js/csh-shell-v1.js
+          mv -f "$(ls nav*.js|head -1)" ../coach-app/coach-nav-v2.js
+          mv -f "$(ls cfb*.js|head -1)" ../coach-app/firebase-config.js
+          mv -f "$(ls tfb*.js|head -1)" ../trainee-app/firebase-config.js
+          mv -f "$(ls sync*.js|head -1)" ../coach-app/js/csh-sync-v1.js
+          mv -f "$(ls csw*.js|head -1)" ../coach-app/sw.js
+          mv -f "$(ls tsw*.js|head -1)" ../trainee-app/sw.js
+          cd ..
+          rm -rf .incoming-hdr27
+      - name: commit
+        run: |
+          set -e
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "log swallowed errors in nav/shell/firebase paths (30 catches), caches v382/v242" || echo nothing
+          git push
