@@ -46,7 +46,7 @@ async function save(cache,url){
     if(Date.now()-t<MAXAGE||metered()||!navigator.onLine)return false;
   }
   try{
-    const r=await fetch(url,{mode:'cors',credentials:'omit',cache:'no-store'});
+    const r=await fetch(url,{mode:'cors',credentials:'omit',cache:'no-store',signal:(window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(10000):undefined)});
     if(r.status!==200)throw new Error('unavailable');
     await cache.put(url,r);
     mark(url);
