@@ -1,0 +1,41 @@
+name: wire builder accordion v8
+on:
+  push:
+    paths:
+      - '.github/workflows/wire-ba9.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  wire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy js + bump query + cache
+        run: |
+          python3 - <<'PY'
+          import hashlib,pathlib,shutil,sys
+          cand=sorted(pathlib.Path('.incoming-ba9').glob('csh-builder-accordion*.js'))
+          if not cand: sys.exit('missing upload')
+          src=cand[0]
+          if hashlib.sha256(src.read_bytes()).hexdigest()!='e67e8b647b158e3d8126461f75f2ce5213797b15601d0726c3536d572ed12562': sys.exit('sha mismatch')
+          shutil.copyfile(src,'coach-app/js/csh-builder-accordion-v1.js'); print('copied')
+          p=pathlib.Path('coach-app/index.html'); t=p.read_text(encoding='utf-8')
+          if 'csh-builder-accordion-v1.js?v=7' in t:
+              t=t.replace('csh-builder-accordion-v1.js?v=7','csh-builder-accordion-v1.js?v=8'); p.write_text(t,encoding='utf-8'); print('html -> v=8')
+          elif 'csh-builder-accordion-v1.js?v=8' in t: print('html already v=8')
+          else: sys.exit('tag not found')
+          s=pathlib.Path('coach-app/sw.js'); st=s.read_text(encoding='utf-8')
+          if 'csh-coach-v311-fold7' in st:
+              st=st.replace('csh-coach-v311-fold7','csh-coach-v312-fold8'); s.write_text(st,encoding='utf-8'); print('sw -> v312-fold8')
+          elif 'csh-coach-v312-fold8' in st: print('sw already v312')
+          else: print('WARN sw state')
+          PY
+      - name: commit
+        run: |
+          git rm -r --quiet .incoming-ba9
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "builder accordion v8: section headers use the page theme (light cream, dark override) (coach sw v312)"
+          git push
