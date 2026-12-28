@@ -127,10 +127,12 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
     const pendingDraft={};
     function renderTrainee(){
       const active=sheet.dataset.view==='assistant'; if(!modal.classList.contains('open')||!active)return;
-      sheet.innerHTML=head('مساعدك الذكي')+`<p class="ai-muted">اسأل عن تمرين أو أكلة أو نظام. الرد من ملفات التطبيق.</p><div class="ai-card"><h3>اسأل عن التدريب أو التغذية</h3><div class="ai-row"><button type="button" data-chip="بديل ">بديل تمرين</button><button type="button" data-chip="تمارين ">تمارين عضلة</button><button type="button" data-chip="100 جرام ">سعرات أكلة</button><button type="button" data-chip="نظام">الأنظمة الجاهزة</button></div><textarea id="cshAiQuestion" maxlength="800" placeholder="مثال: فاتني تمرين امبارح، أعمل إيه؟"></textarea><div class="ai-actions"><button id="cshAiAsk">اسأل</button></div><div id="cshAiDraft"></div></div><div class="ai-card"><h3>طلباتي وردود الكابتن</h3><div id="cshAiRequests">تحميل…</div></div>`;
+      sheet.innerHTML=head('مساعدك الذكي')+`<p class="ai-muted">اسأل عن تمرين أو أكلة أو نظام. الرد من ملفات التطبيق.</p><div class="ai-card"><h3>اسأل عن التدريب أو التغذية</h3><div class="ai-row"><button type="button" data-chip="بديل ">بديل تمرين</button><button type="button" data-chip="تمارين ">تمارين عضلة</button><button type="button" data-chip="100 جرام ">سعرات أكلة</button><button type="button" data-chip="نظام">الأنظمة الجاهزة</button></div><textarea id="cshAiQuestion" maxlength="800" placeholder="مثال: فاتني تمرين امبارح، أعمل إيه؟"></textarea><div class="ai-actions"><button id="cshAiAsk">اسأل</button></div><div id="cshAiDraft"></div></div><div class="ai-card"><h3>📷 صوّر أكلة واحسب سعراتها</h3><p class="ai-muted">صوّر الطبق وأنا أقدّر السعرات والبروتين. التقدير تقريبي وتقدر تصححه.</p><input id="cshAiMealFile" type="file" accept="image/*" capture="environment" style="display:none"><div class="ai-row"><button type="button" id="cshAiMealPick">اختار صورة الأكل</button></div><div id="cshAiMealPreview"></div></div><div class="ai-card"><h3>طلباتي وردود الكابتن</h3><div id="cshAiRequests">تحميل…</div></div>`;
       sheet.dataset.view='assistant';
       sheet.querySelector('[data-ai-close]').onclick=close;
       sheet.querySelector('#cshAiAsk').onclick=askQuestion;
+      {const pick=sheet.querySelector('#cshAiMealPick'), fi=sheet.querySelector('#cshAiMealFile');
+        if(pick&&fi){pick.onclick=()=>fi.click();fi.addEventListener('change',analyzePhoto);}}
       drawRequests();
     }
     function openTrainee(){sheet.dataset.view='assistant';modal.classList.add('open');document.body.style.overflow='hidden';renderTrainee();}
