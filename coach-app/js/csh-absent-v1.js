@@ -178,16 +178,19 @@
   var RAT = 'csh_needs_pull_at_v1';
   var remote = get(RKEY, {}), rAt = Number(get(RAT, 0)) || 0, rBusy = false, WIN = 3 * 36e5;
   async function pullRemote() {
+    rAt = Math.max(rAt, Number(get(RAT, 0)) || 0);   /* حد سحب قبلي؟ يبقى مش محتاج */
     if (rBusy || Date.now() - rAt < WIN) return;
     var links = get('csh_online_links_v1', {});
     var ids = Object.keys(links).filter(function (k) { return links[k] && links[k].tid });
     if (!ids.length) return;
-    rBusy = true;
+    /* قفل قبل السحب زي csh-needs-me.js بالظبط: واحد بس فيهم بيسحب */
+    rAt = Date.now(); try { localStorage.setItem(RAT, String(rAt)) } catch (e) { }
+    rBusy = true; var failed = false;
     try {
       var A = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
       var Fs = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
       var cfg = window.FIREBASE_CONFIG || window.firebaseConfig;
-      if (!cfg) return;
+      if (!cfg) { failed = true; return; }
       var app = A.getApps().length ? A.getApps()[0] : A.initializeApp(cfg);
       var db = (typeof window.cshDb === 'function') ? window.cshDb(Fs, app) : Fs.getFirestore(app);
       var changed = false, cad = get(CAD, {});
@@ -211,8 +214,12 @@
         }
       }
       if (changed) { put(RKEY, remote); put(CAD, cad); render(true) }
-    } catch (e) { console.warn('absent remote', e) }
-    finally { rBusy = false; rAt = Date.now(); try { localStorage.setItem(RAT, String(rAt)) } catch (e) { } }
+    } catch (e) { failed = true; console.warn('absent remote', e) }
+    finally {
+      rBusy = false;
+      rAt = failed ? 0 : Date.now();   /* فشل السحب ما يقفلش ٣ ساعات */
+      try { localStorage.setItem(RAT, String(rAt)) } catch (e) { }
+    }
   }
 
   var css = el('style');
