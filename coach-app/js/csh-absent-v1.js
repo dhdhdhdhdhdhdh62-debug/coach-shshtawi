@@ -173,9 +173,12 @@
   }
 
   /* أحدث تاريخ من سحابة المتدرب: نفس منطق csh-needs-me.js ونفس الكاش، ومرة كل ١٠ دقايق */
-  var remote = get(RKEY, {}), rAt = 0, rBusy = false;
+  /* نفس مؤقّت csh-needs-me.js بالظبط: مسحة واحدة كل ٣ ساعات تكفي الكارتين،
+     والمؤقّت محفوظ في المتصفح فإعادة فتح الصفحة مش بتعمل قراءات لكل متدرب. */
+  var RAT = 'csh_needs_pull_at_v1';
+  var remote = get(RKEY, {}), rAt = Number(get(RAT, 0)) || 0, rBusy = false, WIN = 3 * 36e5;
   async function pullRemote() {
-    if (rBusy || Date.now() - rAt < 6e5) return;
+    if (rBusy || Date.now() - rAt < WIN) return;
     var links = get('csh_online_links_v1', {});
     var ids = Object.keys(links).filter(function (k) { return links[k] && links[k].tid });
     if (!ids.length) return;
@@ -209,7 +212,7 @@
       }
       if (changed) { put(RKEY, remote); put(CAD, cad); render(true) }
     } catch (e) { console.warn('absent remote', e) }
-    finally { rBusy = false; rAt = Date.now() }
+    finally { rBusy = false; rAt = Date.now(); try { localStorage.setItem(RAT, String(rAt)) } catch (e) { } }
   }
 
   var css = el('style');
