@@ -951,8 +951,12 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
           var db=window.cshDb?window.cshDb(F,app):F.getFirestore(app);
           /* قواعد joinRequests بتقبل الحقول المسموحة بس، وبتطلب status وcreatedAt رقم.
              لو أول محاولة ردّت permission-denied بنستنى لحظة ونجرب تاني (التوكن لسه بيستقر) */
+          /* لو نفس الزائر بعت تاني، لازم createdAt يفضل زي ما هو (قواعد التحديث بتقارنه) */
+          var ck='csh_trial_ca_'+auth.currentUser.uid, ca=0;
+          try{ca=Number(localStorage.getItem(ck))||0}catch(_){}
+          if(!ca){ca=Date.now();try{localStorage.setItem(ck,String(ca))}catch(_){}}
           var payload={name:name, phone:phone, goal:goal,
-            plan:'تجربة ٧ أيام — صفحة العرض', status:'new', createdAt:Date.now()};
+            plan:'تجربة ٧ أيام — صفحة العرض', status:'new', createdAt:ca};
           var ref=F.doc(db,'joinRequests',auth.currentUser.uid);
           try{ await F.setDoc(ref,payload) }
           catch(e1){
