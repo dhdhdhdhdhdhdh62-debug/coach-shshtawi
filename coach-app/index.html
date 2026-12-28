@@ -649,7 +649,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{box-shadow:0 0 0
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style><script id="pwa-v8">(function(){try{if(/^https?:/.test(location.protocol)){var l0=document.createElement("link");l0.rel="manifest";l0.href="manifest.webmanifest";document.head.appendChild(l0);return}var m={name:"Coach Shshtawi Training System",short_name:"Coach Shshtawi",lang:"ar",dir:"rtl",display:"standalone",orientation:"portrait",background_color:"#070d18",theme_color:"#070d18",id:new URL("./",location.href).href,scope:new URL("./",location.href).href,start_url:new URL("./?app=coach",location.href).href,icons:[{src:"https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/coach-app/icon-192.png",sizes:"192x192",type:"image/png",purpose:"any"},{src:"https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/coach-app/icon-512.png",sizes:"512x512",type:"image/png",purpose:"any"}]};var l=document.createElement("link");l.rel="manifest";l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:"application/manifest+json"}));document.head.appendChild(l)}catch(e){}})();</script><script>/* رقم واتساب الكابتن بصيغة دولية بدون + (مثال: 201012345678). لو فاضي الزرار بيختفي */
 window.CSH_WA='201066382935';</script>
-<script src="firebase-config.js"></script><script type="module" src="features.js"></script><script type="module" src="join.js?v=7"></script><script type="module" src="trial-admin.js?v=5"></script><script type="module" src="req-home.js?v=4"></script><script src="social.js"></script><script type="module" id="online-v9">
+<script src="firebase-config.js"></script><script type="module" src="features.js"></script><script type="module" src="join.js?v=7"></script><script type="module" src="req-home.js?v=4"></script><script src="social.js"></script><script type="module" id="online-v9">
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';
 const LS=localStorage,$=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1808,7 +1808,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
 })();</script>
 
 <div class="wrap">
-<header class="top top-v3" id="cshHdr"><img class="hdr-art dk" src="assets/hdr-bar.jpg" alt=""><button class="hdr-hit" type="button" style="left:14%;width:13%" aria-label="التواصل" onclick="go('communication')"></button><button class="hdr-hit" type="button" style="left:76.5%;width:9%" aria-label="قائمة الكابتن" onclick="coachMenuToggle(event)"></button><div class="hdr-ctl" style="right:3.2%;width:11.5%;aspect-ratio:1"><div class="coach-chip" id="coachChip"><button class="coach-btn" type="button" onclick="coachMenuToggle(event)" aria-haspopup="true" aria-label="قائمة الكابتن"><span class="coach-av" id="coachAv">CS</span><span class="coach-meta"><b id="coachName">Coach Shshtawi</b><small id="coachTitle">مدرب محترف</small></span><span class="coach-chev">⌄</span></button><div class="coach-menu hidden" id="coachMenu"><button type="button" onclick="document.getElementById('thm').click()">☀️ تبديل الوضع الليلي / النهاري</button><button type="button" onclick="document.getElementById('lng').click()">EN تبديل لغة أسماء التمارين</button><button onclick="coachPickPhoto()">تغيير الصورة الشخصية</button><button onclick="coachEditName()">تعديل الاسم والمسمى</button><button onclick="coachMenuToggle();go('guide')">دليل الاستخدام</button></div></div></div><button class="thm-btn" id="thm" type="button" style="display:none" aria-label="تبديل الوضع الليلي/النهاري">☀️</button><button class="thm-btn" id="lng" type="button" style="display:none" aria-label="لغة أسماء التمارين">EN</button></header>
+<header class="top top-v3" id="cshHdr"><img class="hdr-art dk" src="assets/hdr-bar.jpg" alt=""><button class="hdr-hit" type="button" style="left:4.6%;width:8%" aria-label="التنبيهات" onclick="cshBellOpen(event)"></button><script>function cshBellOpen(e){if(e&&e.preventDefault)e.preventDefault();var t=null;try{t=document.getElementById("homeAlerts")||document.getElementById("chAlertStrip")||document.getElementById("homeAlertKpi")}catch(x){}try{if(typeof go==="function")go("home")}catch(x){}if(!t){try{if(typeof go==="function")go("followup")}catch(x){}return}setTimeout(function(){try{t.scrollIntoView({behavior:"smooth",block:"center"});var o=t.style.outline;t.style.outline="3px solid #d4a443";t.style.outlineOffset="2px";setTimeout(function(){try{t.style.outline=o||""}catch(x){}},1600)}catch(x){}},280)}</script><button class="hdr-hit" type="button" style="left:14%;width:13%" aria-label="التواصل" onclick="go('communication')"></button><button class="hdr-hit" type="button" style="left:76.5%;width:9%" aria-label="قائمة الكابتن" onclick="coachMenuToggle(event)"></button><div class="hdr-ctl" style="right:3.2%;width:11.5%;aspect-ratio:1"><div class="coach-chip" id="coachChip"><button class="coach-btn" type="button" onclick="coachMenuToggle(event)" aria-haspopup="true" aria-label="قائمة الكابتن"><span class="coach-av" id="coachAv">CS</span><span class="coach-meta"><b id="coachName">Coach Shshtawi</b><small id="coachTitle">مدرب محترف</small></span><span class="coach-chev">⌄</span></button><div class="coach-menu hidden" id="coachMenu"><button type="button" onclick="document.getElementById('thm').click()">☀️ تبديل الوضع الليلي / النهاري</button><button type="button" onclick="document.getElementById('lng').click()">EN تبديل لغة أسماء التمارين</button><button onclick="coachPickPhoto()">تغيير الصورة الشخصية</button><button onclick="coachEditName()">تعديل الاسم والمسمى</button><button onclick="coachMenuToggle();go('guide')">دليل الاستخدام</button></div></div></div><button class="thm-btn" id="thm" type="button" style="display:none" aria-label="تبديل الوضع الليلي/النهاري">☀️</button><button class="thm-btn" id="lng" type="button" style="display:none" aria-label="لغة أسماء التمارين">EN</button></header>
 <section class="hero hero-v2" id="homeHero"><div class="hero-top"><div class="eyebrow">COACH SHSHTAWI • CONTROL CENTER</div><div class="hero-time"><div class="home-clock" id="homeClock" aria-label="الوقت الآن"></div><div class="home-date" id="homeDate"></div></div></div><h2 id="homeGreeting">أهلًا يا كوتش</h2><p id="homeSummary">موسوعتك التدريبية وأدواتك في مكان واحد.</p><div class="hero-search"><input id="homeSearch" placeholder="ابحث عن تمرين… مثال: Row أو سحب" onkeydown="if(event.key==='Enter')homeSearchGo()"><button class="btn primary" onclick="homeSearchGo()">بحث في المكتبة</button></div><div class="qk"><button type="button" onclick="go('builder')"><i class="q-plus"></i>برنامج جديد</button><button type="button" onclick="go('clients')"><i class="q-userplus"></i>متدرب</button><button type="button" onclick="go('nutrition')"><i class="q-food"></i>التغذية</button><button type="button" onclick="go('library')"><i class="q-search"></i>المكتبة</button></div></section>
 <div class="stats"><div class="stat"><strong id="exerciseCount">198</strong><span>تمرين في المكتبة</span></div><div class="stat"><strong id="sectionCount">14</strong><span>قسم تدريبي</span></div><div class="stat"><strong id="savedCount">0</strong><span>برنامج محفوظ</span></div></div>
 <nav class="nav"><button class="active" data-page="home" onclick="go('home')">الرئيسية</button><button data-page="communication" onclick="go('communication')">التواصل</button><button data-page="library" onclick="go('library')">مكتبة التمارين</button><button data-page="methods" onclick="go('methods')">طرق التدريب</button><button data-page="builder" onclick="go('builder')">البرامج</button><button data-page="clients" onclick="go('clients')">المتدربين</button><button data-page="membership" onclick="go('membership')">الحضور والاشتراكات</button><button data-page="schedule" onclick="go('schedule')">الجدول</button><button data-page="progress" onclick="go('progress')">التطور والأداء</button><button data-page="nutrition" onclick="go('nutrition')">التغذية</button><button data-page="guide" onclick="go('guide')">دليل الاستخدام</button><button data-page="trials" onclick="go('trials')">🎁 التجريبيين واللينكات</button><button type="button" onclick="location.href='requests.html'" title="طلبات المتدربين وحالة الدفع">📥 طلبات</button><button type="button" onclick="location.href='approve-device.html'" title="مراجعة طلبات تفعيل روابط المتدربين">تفعيل روابط المتدربين</button></nav>
@@ -2055,16 +2055,16 @@ window.addEventListener('csh:exercises-ready',function(){
     if(p==='builder'){if(typeof renderBuilderChoices==='function')renderBuilderChoices();if(typeof renderProgramItems==='function')renderProgramItems()}
     if(typeof renderHomeDashboard==='function')renderHomeDashboard();
   }catch(e){console.error(e)}
-});</script><script defer src="../trainee-app/exercise-explain.js?v=13"></script>
+});</script>
 <script src="./real-exercise-videos.js?v=34"></script>
 <script defer src="../trainee-app/local-video-bindings.js?v=4"></script>
 <script src="./exercise-stills.js?v=999"></script>
 <script defer src="./gifd.js?v=999"></script>
 <script defer src="./offline-exercise-videos.js?v=12"></script>
 <!-- Removed coach-side local exercise video downloader; use the same real exercise videos as trainee app. -->
-<script src="foods.js"></script>
-<script src="diet-plans.js"></script>
-<script src="js/csh-ready-diets.js?v=3"></script>
+
+
+
 <script id="csh-lang">
 /* أسماء التمارين بالمصري في العرض بس — البيانات المتخزنة والتصنيف بيفضلوا بالإنجليزي */
 (function(){
@@ -2109,8 +2109,8 @@ window.addEventListener('csh:exercises-ready',function(){
 .wv-idle{margin-top:12px;font-size:12px;color:var(--muted);border:1px dashed #2f4468;border-radius:12px;padding:9px 12px}.wv-idle b{color:#f0a23c}
 html[data-theme=light] .wv-row{background:#fbf5ea;border-color:#e2d2bb}html[data-theme=light] .wv-sum span{background:#f4ead9;border-color:#e2d2bb}html[data-theme=light] .wv-bar{background:#f0e2d1}html[data-theme=light] .wv-bar i{background:#b8863b}html[data-theme=light] .wv-num,html[data-theme=light] .wv-sum b{color:#8a5f1c}html[data-theme=light] .wv-days b{color:#2b2218}html[data-theme=light] .wv-idle{border-color:#d6c3a6}
 </style>
-<script id="phase1-training-intelligence" src="js/phase1-training-intelligence.js?v=4"></script>
-<script id="encyclopedia-v2" src="js/encyclopedia-v2.js?v=22"></script>
+
+
 
 <script id="coach-profile">
 (function(){
@@ -2164,7 +2164,7 @@ var GL={'Hypertrophy':'تضخيم','Strength':'قوة','Endurance':'تحمل','C
 });
 })();
 </script>
-<script id="methods-v1" src="js/methods-v1.js?v=1"></script>
+
 <script id="mobile-v6">
 (function(){
  var PRIMARY=['home','clients','builder'];
@@ -3311,11 +3311,11 @@ section[id^="page-"]:not(.hidden):not(#page-home){animation:cx-page .32s ease}
  new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')one(m.target);else [].forEach.call(m.addedNodes,walk)})}).observe(document.body,{subtree:true,childList:true,characterData:true});
  walk(document.body);
 })();
-</script><script id="csh-nutrition" src="js/csh-nutrition.js?v=2"></script>
-<script id="csh-diet" src="js/csh-diet.js?v=11"></script>
+</script>
+
 <script id="coach-load-nutrition" src="js/coach-load-nutrition.js?v=1"></script>
 <script id="coach-stall-v1" src="js/coach-stall-v1.js?v=2"></script>
-<script id="csh-embedded-sfx" src="js/csh-embedded-sfx.js?v=1"></script><script id="csh-sfx-v1" src="js/csh-sfx-v1.js?v=2"></script>
+<script id="csh-sfx-v1" src="js/csh-sfx-v1.js?v=2"></script>
 <script id="csh-quick-search">
 (function(){
   function focusSearch(){
@@ -3369,7 +3369,7 @@ html[data-theme=light] #communicationHost .comm-copy small{color:#5c6b7d}
 html[data-theme=light] #communicationHost .comm-avatar{background:#f1dfc5;color:#8a5b12;border:1px solid #d5b47e}
 html[data-theme=light] #communicationHost .comm-unread{background:#e2b04e;color:#17130c}
 </style>
-<script id="csh-communication-followup-js" src="js/csh-communication-followup-js.js?v=1"></script>
+
 
 <style id="csh-audio-controls-css">#cshAudioTools{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 82px);z-index:9998;font:13px Cairo,system-ui,sans-serif;direction:rtl}#cshAudioToggle{border:1px solid #9b762e;background:#e2b04e;color:#17130c;border-radius:999px;padding:9px 13px;font:700 12px Cairo,system-ui,sans-serif;box-shadow:0 6px 18px #0007;cursor:pointer}#cshAudioPanel{display:none;width:min(285px,calc(100vw - 24px));margin-bottom:8px;padding:13px;border:1px solid #9b762e;border-radius:16px;background:#101a29;color:#f4f6fb;box-shadow:0 10px 30px #0009}#cshAudioPanel.open{display:block}#cshAudioPanel h3{margin:0 0 9px;color:#f0cc87;font-size:14px}#cshAudioPanel label{display:flex;align-items:center;gap:8px;margin:9px 0;font-size:12px}#cshAudioPanel input[type=range]{flex:1;accent-color:#e2b04e}#cshAudioPanel select{flex:1;background:#0b111a;color:#fff;border:1px solid #536b91;border-radius:8px;padding:6px}html[data-theme=light] #cshAudioPanel{background:#fff;color:#172033;border-color:#c99535}html[data-theme=light] #cshAudioPanel select{background:#fff;color:#172033}</style><script id="csh-audio-controls">(()=>{const role=location.pathname.toLowerCase().includes('trainee')?'trainee':'coach',key='csh_snd_v1_'+role;function read(){try{const roleCfg=JSON.parse(localStorage.getItem(key)||'null');if(roleCfg)return roleCfg;return JSON.parse(localStorage.getItem('csh_snd_v1')||'{}')||{}}catch(e){return{}}}function save(next){try{localStorage.setItem(key,JSON.stringify(next));localStorage.setItem('csh_snd_v1',JSON.stringify(next));localStorage.setItem('csh_fx',next.muted?'0':'1')}catch(e){}}function install(){if(document.getElementById('cshAudioTools'))return;const g=read();const box=document.createElement('div');box.id='cshAudioTools';box.innerHTML='<div id="cshAudioPanel"><h3>إعدادات الصوت</h3><label><input id="cshAudioMute" type="checkbox"> كتم كل الأصوات</label><label>المستوى <input id="cshAudioVol" type="range" min="0" max="1" step="0.05"><b id="cshAudioVolVal"></b></label><label>النمط <select id="cshAudioMode"><option value="quiet">هادئ</option><option value="normal">عادي</option><option value="strong">قوي</option></select></label><label><input id="cshAudioVibe" type="checkbox"> اهتزاز مع العدّاد</label></div><button id="cshAudioToggle" type="button">🔊 إعدادات الصوت</button>';document.body.appendChild(box);const panel=box.querySelector('#cshAudioPanel'),mute=box.querySelector('#cshAudioMute'),vol=box.querySelector('#cshAudioVol'),val=box.querySelector('#cshAudioVolVal'),mode=box.querySelector('#cshAudioMode'),vibe=box.querySelector('#cshAudioVibe');function render(){mute.checked=!!g.muted;vol.value=typeof g.v==='number'?g.v:.8;val.textContent=Math.round(vol.value*100)+'%';mode.value=g.mode||'normal';vibe.checked=g.vibe!==false}render();box.querySelector('#cshAudioToggle').onclick=()=>panel.classList.toggle('open');mute.onchange=()=>{g.muted=mute.checked;save(g);render()};vol.oninput=()=>{g.v=Number(vol.value);save(g);render()};mode.onchange=()=>{g.mode=mode.value;save(g)};vibe.onchange=()=>{g.vibe=vibe.checked;save(g)}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install()})();</script><style id="csh-general-ux-css">html{scroll-behavior:smooth}body.csh-enhanced{transition:background .35s ease,color .25s ease}body.csh-enhanced .card,body.csh-enhanced .panel,body.csh-enhanced .home-panel,body.csh-enhanced .profile-panel,body.csh-enhanced .tile{transition:box-shadow .25s ease,border-color .25s ease,transform .2s ease}body.csh-enhanced .card:hover,body.csh-enhanced .home-panel:hover,body.csh-enhanced .profile-panel:hover{box-shadow:0 10px 28px #0003}body.csh-glow:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9990;background:radial-gradient(circle at 50% 20%,rgba(226,176,78,.18),transparent 38%);animation:cshGlow .8s ease forwards}@keyframes cshGlow{from{opacity:0}30%{opacity:1}to{opacity:0}}#cshDailyContent{margin:12px 0;padding:15px 17px;border:1px solid #d4a44366;border-radius:17px;background:linear-gradient(135deg,#d4a44315,#101a29);box-shadow:0 7px 22px #0002}#cshDailyContent h3{margin:0 0 5px;color:#eabe66;font-size:15px}#cshDailyContent p{margin:0;color:#b8c4d2;font-size:12px;line-height:1.8}#cshDailyContent .csh-daily-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}#cshDailyContent .csh-daily-chip{border:1px solid #d4a44355;border-radius:99px;padding:4px 9px;color:#e7c77f;font-size:11px}#cshDailyContent button{margin-top:10px;border:1px solid #d4a44399;background:#d4a443;color:#191308;border-radius:10px;padding:7px 11px;font:700 12px Cairo,system-ui;cursor:pointer}html[data-theme=light] #cshDailyContent{background:linear-gradient(135deg,#fff3dc,#f3e3cd);border-color:#c99535}html[data-theme=light] #cshDailyContent p{color:#6e5335}html[data-theme=light] #cshDailyContent h3{color:#7a4e0c}html[data-theme=light] #cshDailyContent .csh-daily-chip{color:#6b4a14;border-color:#c9953599;background:#fff8ea}</style><script id="csh-general-ux">(()=>{const role=location.pathname.toLowerCase().includes('trainee')?'trainee':'coach';function today(){const d=new Date();return d.toISOString().slice(0,10)}function habits(){try{if(typeof window.habLoad==='function')return window.habLoad()||{};const a=JSON.parse(localStorage.getItem('csh_logs_v1')||'[]');const x=a.find(v=>v.kind==='habit'&&v.date===today())||{};return{x:w(x.water),water:w(x.water),food:x.food||'',sleep:w(x.sleep)}}catch(e){return{}}}function w(v){const n=Number(v);return Number.isFinite(n)?n:0}function daily(){const msgs=['اشرب الماء على فترات قصيرة بدل ما تستنى تحس بالعطش.','وجبة منظمة ونوم كويس يساعدوا جسمك يستفيد من يومك.','الالتزام البسيط كل يوم أقوى من الحماس المؤقت.','خد دقيقة تراجع فيها طاقتك ومزاجك قبل ما تبدأ يومك.','خلي هدفك النهارده واضح وسجّل أي تقدم حتى لو كان صغيرًا.','جهّز وجبتك ومياهك بدري عشان تقلل قرارات آخر اليوم.','الراحة والنوم جزء من التقدم، مش وقت ضائع.'];return msgs[new Date().getDay()%msgs.length]}function render(){if(document.getElementById('cshDailyContent'))return;document.body.classList.add('csh-enhanced');const h=habits(),water=Math.min(100,Math.round((Number(h.water||h.w)||0)/8*100)),food=h.food==='good'?'مكتمل':h.food==='mid'?'جزئي':'لم يُسجل',sleep=h.sleep?String(h.sleep)+' س':'لم يُسجل',box=document.createElement('section');box.id='cshDailyContent';box.innerHTML='<h3>'+ (role==='trainee'?'محتوى اليوم':'نبضة اليوم') +'</h3><p>'+daily()+'</p><div class="csh-daily-row"><span class="csh-daily-chip">الماء '+water+'%</span><span class="csh-daily-chip">الأكل: '+food+'</span><span class="csh-daily-chip">النوم: '+sleep+'</span></div>'+(role==='trainee'?'<button type="button" id="cshDailyFood">فتح التغذية</button>':'');const host=document.querySelector('main')||document.querySelector('.wrap')||document.body;host.insertBefore(box,host.firstChild);box.querySelector('#cshDailyFood')?.addEventListener('click',()=>{const b=document.querySelector('#tabs button[data-t="food"]');if(b)b.click();else if(typeof window.go==='function')window.go('food')})}function glow(){document.body.classList.remove('csh-glow');void document.body.offsetWidth;document.body.classList.add('csh-glow');setTimeout(()=>document.body.classList.remove('csh-glow'),850)}/* محرك صوت الأجواء (عصافير/صراصير) اتشال بطلب المستخدم — وميض تغيير الثيم باقي */
 document.addEventListener('click',e=>{if(e.target.closest('#thm')){glow()}});document.addEventListener('DOMContentLoaded',()=>{render()});if(document.readyState!=='loading'){render()}})();</script><style id="csh-safety-css">#cshSafetyTools{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 82px);z-index:9997;direction:rtl;font:12px Cairo,system-ui,sans-serif}#cshSafetyToggle{border:1px solid #536b91;background:#16243a;color:#e8edf5;border-radius:999px;padding:8px 11px;box-shadow:0 6px 18px #0007;cursor:pointer}#cshSafetyPanel{display:none;width:min(300px,calc(100vw - 24px));margin-bottom:8px;padding:13px;border:1px solid #536b91;border-radius:15px;background:#101a29;color:#edf2f8;box-shadow:0 10px 30px #0009}#cshSafetyPanel.open{display:block}#cshSafetyPanel h3{margin:0 0 7px;color:#f0cc87;font-size:14px}#cshSafetyPanel p{margin:5px 0 10px;color:#aebbd0;font-size:11px;line-height:1.7}#cshSafetyPanel button{width:100%;margin-top:6px;border:1px solid #536b91;background:#172a43;color:#f1f5fa;border-radius:9px;padding:8px;font:700 12px Cairo,system-ui;cursor:pointer}#cshNetStatus{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9996;border:1px solid #536b91;border-radius:99px;background:#101a29;color:#b9c7d8;padding:5px 10px;font:11px Cairo,system-ui;opacity:.9;pointer-events:none}#cshNetStatus.off{border-color:#a56d45;color:#ffd29a}#cshUndo{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 82px);z-index:9999;background:#273b58;color:#fff;border:1px solid #8ea4c2;border-radius:10px;padding:9px 12px;font:700 12px Cairo,system-ui;display:none;box-shadow:0 8px 24px #0008}body.csh-mobile-safe{padding-bottom:env(safe-area-inset-bottom)}@media(max-width:560px){#cshSafetyTools{right:8px}#cshNetStatus{top:4px;font-size:10px}}</style><script id="csh-safety-layer">(()=>{const APP='Coach Shshtawi',safeKey=k=>/^(csh_|coachShshtawy|firebase|CSH_)/.test(k),status=document.createElement('div');status.id='cshNetStatus';document.body.appendChild(status);const undo=document.createElement('button');undo.id='cshUndo';undo.type='button';undo.textContent='تراجع عن آخر حذف';let last=null,undoTimer=null;function net(){const on=navigator.onLine;status.className=on?'':'off';status.textContent=on?'متصل — البيانات محفوظة محليًا وتُزامن عند الإمكان':'أوفلاين — البيانات محفوظة على الجهاز';}window.addEventListener('online',net);window.addEventListener('offline',net);net();document.body.classList.add('csh-mobile-safe');const original=Storage.prototype.removeItem;Storage.prototype.removeItem=function(k){try{if(safeKey(k)){const v=this.getItem(k);if(v!==null){last={store:this,key:k,value:v};undo.style.display='block';clearTimeout(undoTimer);undoTimer=setTimeout(()=>{undo.style.display='none';last=null},15000)}}}catch(e){}return original.call(this,k)};undo.onclick=()=>{if(!last)return;try{last.store.setItem(last.key,last.value);undo.style.display='none';last=null;location.reload()}catch(e){}};function allData(){const out={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&safeKey(k))out[k]=localStorage.getItem(k)}return{app:APP,schema:2,role:location.pathname.includes('trainee')?'trainee':'coach',createdAt:new Date().toISOString(),localStorage:out}}function download(){const blob=new Blob([JSON.stringify(allData(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Coach-Shshtawy-Backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);window.toast?.('تم إنشاء نسخة احتياطية كاملة من البيانات')}function restore(file){const r=new FileReader();r.onload=()=>{try{const obj=JSON.parse(r.result);if(!obj||obj.app!==APP||!obj.localStorage)throw Error('bad');if(!confirm('سيتم استبدال البيانات المحلية بالنسخة الاحتياطية. هل تريد المتابعة؟'))return;Object.entries(obj.localStorage).forEach(([k,v])=>{if(safeKey(k)&&typeof v==='string')localStorage.setItem(k,v)});alert('تم الاسترجاع. سيُعاد فتح التطبيق الآن.');location.reload()}catch(e){alert('ملف النسخة الاحتياطية غير صالح أو لا يخص التطبيق.')}};r.readAsText(file)}function install(){if(document.getElementById('cshSafetyTools'))return;const box=document.createElement('div');box.id='cshSafetyTools';box.innerHTML='<div id="cshSafetyPanel"><h3>حماية البيانات</h3><p>صدّر نسخة احتياطية قبل تحديث التطبيق. النسخة تشمل بيانات هذا الجهاز والبرامج والسجلات والإعدادات.</p><button id="cshBackupNow" type="button">تنزيل نسخة احتياطية</button><button id="cshRestoreNow" type="button">استرجاع نسخة احتياطية</button><input id="cshRestoreFile" type="file" accept="application/json" hidden></div><button id="cshSafetyToggle" type="button">🛡 حماية البيانات</button>';document.body.appendChild(box);const panel=box.querySelector('#cshSafetyPanel');box.querySelector('#cshSafetyToggle').onclick=()=>panel.classList.toggle('open');box.querySelector('#cshBackupNow').onclick=download;box.querySelector('#cshRestoreNow').onclick=()=>box.querySelector('#cshRestoreFile').click();box.querySelector('#cshRestoreFile').onchange=e=>{if(e.target.files[0])restore(e.target.files[0])}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();window.addEventListener('error',e=>{if(e&&e.target&&e.target!==window){console.warn('تعذر تحميل مورد بالصفحة:',e.target.currentSrc||e.target.src||e.target.href||e.target.tagName);return}if(e&&e.message){console.error('خطأ JavaScript:',e.message,e.filename,e.lineno);window.toast?.('حصل خطأ في تشغيل جزء من التطبيق. بياناتك المحلية آمنة؛ افتح الصفحة من جديد.')}});window.addEventListener('unhandledrejection',()=>{window.toast?.('تعذر تنفيذ المزامنة الآن؛ سيُعاد المحاولة عند عودة الاتصال.')})})();</script><style id="csh-mobile-refresh-v1">
@@ -3578,7 +3578,7 @@ html[data-theme=light] #cshPkgSheet input[type=text],html[data-theme=light] #csh
 html[data-theme=light] #cshPkgSheet label{color:#5c3a18}
 </style>
 <style id="csh-lite">*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.flame,.flame *,.bdg .sh,.status.pend::before,.ui-ring.full{animation:none!important;filter:none!important}article.ex,.exercise-card{content-visibility:auto;contain-intrinsic-size:auto 240px}</style>
-<script src="load-mgmt.js?v=3"></script><script src="js/coach-tweaks-v1.js?v=4"></script><script src="js/coach-extras-v1.js?v=1"></script><script src="js/ready-programs.js?v=11"></script><style>
+<script src="js/coach-extras-v1.js?v=1"></script><style>
 #cshHeroes{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--txt)}
 #cshHeroes h3{margin:0 0 6px;font-size:16px}
 #cshHeroes div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
@@ -3679,14 +3679,14 @@ draw();setInterval(()=>{if(!document.hidden)draw()},5000);
 </style>
 <script src="js/csh-needs-me.js?v=8"></script>
 <script src="js/csh-absent-v1.js?v=4"></script>
-<script src="js/csh-home-merge-v1.js?v=1"></script><script src="js/csh-client-export.js?v=1"></script><script src="js/csh-week-board.js?v=1"></script>
+<script src="js/csh-home-merge-v1.js?v=1"></script>
 <script src="js/csh-packages-board.js?v=2"></script>
 <link rel="stylesheet" href="coach-home-v3.css?v=10">
 <link rel="stylesheet" href="coach-workbench-v1.css?v=2">
 <script src="./coach-home-v3.js?v=8"></script>
 <script id="coach-home-tidy-v1" src="./js/coach-home-tidy-v1.js?v=6"></script>
-<script src="./js/coach-client-workbench-v1.js?v=6"></script>
-<script src="js/trainee-progress-v1.js?v=10"></script>
+
+
 <script src="js/csh-growth-v1.js?v=5"></script>
 <script>window.CSH_isFit=e=>String(e.section).includes('Fitness')||[76,220,246,247,267,295,314,315,316,318,319].includes(e.id);
 /* قسم الفيتنس: برنامج جاهز (أوفلاين) */
@@ -3745,8 +3745,8 @@ html body #builderChoices .builder-choice{grid-template-columns:minmax(0,1fr)!im
 html body #builderChoices .builder-choice>img{width:100%!important;height:104px;object-fit:cover}
 html body #builderChoices .builder-choice>.btn{position:static!important}
 </style>
-<script src="csh-back.js?v=1"></script><script defer src="../trainee-app/exercise-details.js?v=4"></script>
-<script defer src="./js/csh-coach-explain-v1.js?v=4"></script><script defer src="./js/csh-coach-queue-v1.js?v=1"></script><script id="csh-bk-banner-v1">
+<script src="csh-back.js?v=1"></script>
+<script defer src="./js/csh-coach-queue-v1.js?v=1"></script><script id="csh-bk-banner-v1">
 (function(){
   var KEY='cshx_bk_pass';
   function trainee(){return location.pathname.toLowerCase().indexOf('trainee')!==-1}
@@ -3844,10 +3844,10 @@ html body #builderChoices .builder-choice>.btn{position:static!important}
   setInterval(check,600000);
 })();
 </script>
-<script src="js/showcase-v1.js?v=11"></script>
-<script src="js/csh-publish-v1.js?v=6"></script>
+
+
 <script src="js/csh-followup-board-v1.js?v=14"></script>
-<script src="js/csh-shell-v1.js?v=3"></script><script src="js/csh-sync-v1.js?v=1"></script><script src="js/csh-saved-tabs-v1.js?v=7"></script>
+<script src="js/csh-shell-v1.js?v=3"></script><script src="js/csh-sync-v1.js?v=1"></script>
 <script>/* التمارين بتتحمّل عند أول صفحة محتاجاها، والصفحة بتترسم بعدها */
 (function(){var g=window.go;if(typeof g!=='function')return;var busy=false,tries=0;
 window.go=function(page){
@@ -3869,11 +3869,11 @@ window.go=function(page){
 <script src="js/csh-clients-cloud-v1.js?v=4"></script>
 <script src="push-state-v1.js?v=10"></script>
 
-<script src="js/csh-builder-accordion-v1.js?v=14"></script>
-<script src="js/csh-clients-total-v1.js?v=3"></script>
+
+
 <script src="js/csh-desktop-layout-v1.js?v=3"></script>
 <script src="js/csh-pages-fold-v1.js?v=3"></script>
-<script src="js/csh-library-groups-v1.js?v=5"></script>
+
 <script src="js/csh-errview-v1.js?v=1"></script>
 <style id="csh-hdr-v4">
 #cshHdr{position:relative;display:block!important;padding:0!important;border:0!important;line-height:0;background:transparent!important;overflow:visible}
@@ -3901,4 +3901,5 @@ html[data-theme=light] #cshHdr .thm-btn{background:rgba(255,255,255,.35);border-
 <style id="csh-hdr-fix7">html body #cshHdr #chBell{display:none!important}html body #chBell{display:none!important}</style>
 <style id="csh-hdr-fix8">html body #cshHdr .hdr-art.lt{display:none!important}html body #cshHdr .hdr-art.dk{display:block!important}</style>
 
+<script src="js/csh-lazy-v1.js?v=1"></script>
 </body></html>
