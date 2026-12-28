@@ -75,33 +75,41 @@ function pdfBlob(jpg,w,h){
  push(pdfEnc(s));
  return new Blob(parts,{type:'application/pdf'});
 }
+function weekPal(){
+ var cs=getComputedStyle(document.documentElement);
+ var g=function(n,f){var v=(cs.getPropertyValue(n)||'').trim();return v||f};
+ /* الألوان بتتقرا من متغيرات التطبيق نفسها وقت بناء الملف، فبتتبع الثيم الحالي.
+    لو مفيش متغيرات (مفيش ثيم معروف) بنرجع لألوان الوضع الفاتح. */
+ return {bg:g('--bg','#e4cdb1'),panel:g('--panel','#f7e7d0'),panel2:g('--panel2','#efd8b8'),
+  line:g('--line','#d4b48a'),txt:g('--txt','#3b2108'),muted:g('--muted','#7a5a3a'),
+  gold:g('--gold','#ffa552'),gold2:g('--gold2','#8a4a12')};
+}
 function weekCanvas(){
  var d=S.wpdf;if(!d)return null;
+ var P=weekPal();
  var W=1240,H=1754,cv=document.createElement('canvas');cv.width=W;cv.height=H;
  var x=cv.getContext('2d'),F='Cairo, Tahoma, Arial, sans-serif',R=W-96,M=96;
- var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#101a2e');g.addColorStop(1,'#080d17');
+ var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,P.panel);g.addColorStop(1,P.bg);
  x.fillStyle=g;x.fillRect(0,0,W,H);x.direction='rtl';x.textBaseline='alphabetic';
- var T=function(v,px,py,o){o=o||{};x.font=(o.w||500)+' '+(o.s||34)+'px '+F;x.fillStyle=o.c||'#eef2f8';x.textAlign=o.a||'right';x.fillText(String(v),px,py)};
+ var T=function(v,px,py,o){o=o||{};x.font=(o.w||500)+' '+(o.s||34)+'px '+F;x.fillStyle=o.c||P.txt;x.textAlign=o.a||'right';x.fillText(String(v),px,py)};
  var fit=function(v,mw,s,w){x.font=(w||500)+' '+s+'px '+F;v=String(v);if(x.measureText(v).width<=mw)return v;while(v.length>2&&x.measureText(v+'…').width>mw)v=v.slice(0,-1);return v+'…'};
  var rr=function(px,py,w,h,r,fill){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath();if(fill){x.fillStyle=fill;x.fill()}};
- rr(0,0,W,20,0,'#e2b04e');
- T('ملخص أسبوعك',R,182,{w:800,s:74,c:'#f0c97a'});
- T('COACH SHSHTAWI',M,178,{a:'left',w:800,s:26,c:'#93a1b8'});
- T(fit(d.name,W-2*M,52,700),R,266,{w:700,s:52});
- x.direction='ltr';T(d.week+'   \u2190   '+d.end,R,326,{s:30,c:'#93a1b8'});x.direction='rtl';
- x.fillStyle='#22304a';x.fillRect(M,366,W-2*M,3);
+ rr(0,0,W,20,0,P.gold);
+ T('ملخص أسبوعك',R,182,{w:800,s:74,c:P.gold2});
+ T('COACH SHSHTAWI',M,178,{a:'left',w:800,s:26,c:P.muted});
+ T(fit(d.name,W-2*M,52,700),R,266,{w:700,s:52,c:P.txt});
+ x.direction='ltr';T(d.week+'   \u2190   '+d.end,R,326,{s:30,c:P.muted});x.direction='rtl';
+ x.fillStyle=P.line;x.fillRect(M,366,W-2*M,3);
  var bw=(W-2*M-2*26)/3,y=422;
- var dayL=dayWord(d.days)
- var setL=setWord(d.sets)
- [[String(d.days),dayL],[String(d.sets),setL],[Number(d.vol||0).toLocaleString('en'),'حجم كجم']].forEach(function(b,i){
-  var bx=R-(i+1)*bw-i*26;rr(bx,y,bw,214,28,'#13203a');
-  T(fit(b[0],bw-24,62,800),bx+bw/2,y+128,{a:'center',w:800,s:62,c:'#f0c97a'});
-  T(b[1],bx+bw/2,y+178,{a:'center',s:28,c:'#93a1b8'});
+ [[String(d.days),dayWord(d.days)],[String(d.sets),setWord(d.sets)],[Number(d.vol||0).toLocaleString('en'),'حجم كجم']].forEach(function(b,i){
+  var bx=R-(i+1)*bw-i*26;rr(bx,y,bw,214,28,P.panel2);
+  T(fit(b[0],bw-24,62,800),bx+bw/2,y+128,{a:'center',w:800,s:62,c:P.gold2});
+  T(b[1],bx+bw/2,y+178,{a:'center',s:28,c:P.muted});
  });
  var yy=y+214+140;
- var head=function(v){T(v,R,yy,{w:800,s:38,c:'#f0c97a'});x.fillStyle='#22304a';x.fillRect(M,yy+26,W-2*M,2);yy+=104};
- var line=function(v){T(fit(v,W-2*M,33),R,yy,{s:33});yy+=72};
- var bullet=function(v){T('\u2022',R,yy,{s:33,c:'#f0c97a'});T(fit(v,W-2*M-42,33),R-42,yy,{s:33});yy+=72};
+ var head=function(v){T(v,R,yy,{w:800,s:38,c:P.gold2});x.fillStyle=P.line;x.fillRect(M,yy+26,W-2*M,2);yy+=104};
+ var line=function(v){T(fit(v,W-2*M,33),R,yy,{s:33,c:P.txt});yy+=72};
+ var bullet=function(v){T('\u2022',R,yy,{s:33,c:P.gold});T(fit(v,W-2*M-42,33),R-42,yy,{s:33,c:P.txt});yy+=72};
  head('التفاصيل');
  line('🔥 أكتر عضلة اشتغلت: '+(d.muscle?d.muscle[0]+' ('+d.muscle[1]+' جولة)':'—'));
  line('🏆 أعلى وزن: '+(d.heavy&&d.heavy.top?d.heavy.top+' كجم — '+d.heavy.n:'—'));
@@ -114,14 +122,14 @@ function weekCanvas(){
   list.forEach(function(v){bullet(v)});
   if(d.prs.length>list.length)bullet('و'+(d.prs.length-list.length)+' غيرهم');
  }
- x.fillStyle='#22304a';x.fillRect(M,H-250,W-2*M,2);
- T('الأرقام دي من سجل التمارين اللي المتدرب سجله على التطبيق.',R,H-186,{s:28,c:'#93a1b8'});
- T('كمّل كده!',R,H-118,{s:36,c:'#eef2f8'});
- T('— الكابتن ششتاوي',M,H-118,{a:'left',w:700,s:38,c:'#f0c97a'});
- T('Coach Shshtawy • مبني على الأداء المسجل',W/2,H-52,{a:'center',s:24,c:'#6d7b91'});
+ x.fillStyle=P.line;x.fillRect(M,H-250,W-2*M,2);
+ T('الأرقام دي من سجل التمارين اللي المتدرب سجله على التطبيق.',R,H-186,{s:28,c:P.muted});
+ T('كمّل كده!',R,H-118,{s:36,c:P.txt});
+ T('— الكابتن ششتاوي',M,H-118,{a:'left',w:700,s:38,c:P.gold2});
+ T('Coach Shshtawy • مبني على الأداء المسجل',W/2,H-52,{a:'center',s:24,c:P.muted});
  return cv;
 }
-function weekPdfKey(){return S.c+'|'+S.ws}
+function weekPdfKey(){return S.c+'|'+S.ws+'|'+weekPal().bg}
 function weekPdfFile(){
  var cv=weekCanvas();if(!cv)return null;
  var du=cv.toDataURL('image/jpeg',0.9);
