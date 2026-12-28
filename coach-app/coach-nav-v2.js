@@ -572,7 +572,7 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
   function send(){
     var text=build();if(!text)return;
     var last=jget(LAST,{});if(last.text===text&&(Date.now()-Number(last.at||0))<MIN)return;
-    fetch(WORKER+'/digest',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:TOKEN,text:text})})
+    fetch(WORKER+'/digest',{signal:(window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(10000):undefined),method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:TOKEN,text:text})})
       .then(function(r){return r.json().catch(function(){return {ok:false,err:'bad-json'}}).then(function(j){return {s:r.status,j:j}})})
       .then(function(o){
         if(o.j&&o.j.ok){try{localStorage.setItem(LAST,JSON.stringify({text:text,at:Date.now(),status:o.s}))}catch(e){}}

@@ -95,7 +95,7 @@ window.CSH_VAPID_KEY = 'BPLB9skhXt8u3EVNPMF64z49I77VdUVfuNDtqQ3u84kzMcx5qKRU4Or-
   var retry = null;
   function check() {
     if (!navigator.onLine) return;
-    fetch(VURL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null }).then(function (j) {
+    fetch(VURL + '?t=' + Date.now(), { cache: 'no-store', signal: (window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(10000):undefined) }).then(function (r) { return r.ok ? r.json() : null }).then(function (j) {
       if (!j) return;
       var id = String(j.coach || '');
       if (!id) return;
