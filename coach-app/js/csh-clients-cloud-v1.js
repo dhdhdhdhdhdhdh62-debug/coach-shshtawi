@@ -46,11 +46,10 @@
     local.forEach(function (row) { if (row && row.id != null) byLocal[String(row.id)] = row; });
     cloud.forEach(function (row) { if (row && row.id != null) byCloud[String(row.id)] = row; });
 
+    /* شاهد الحذف بيكسب دايماً: لو المتدرب اتحذف، الحذف لازم يوصل لكل الأجهزة
+       مهما كان تاريخ آخر تعديل للسجل المحلي. (قبل كده كان بيرجّع السجل لو تعديله أحدث من الحذف) */
     function tombWins(id, row) {
-      var t = tombs[String(id)];
-      if (!t) return false;
-      var deletedAt = Date.parse(String(t.deletedAt || t.at || '')) || 0;
-      return deletedAt > stamp(row);
+      return !!tombs[String(id)];
     }
 
     Object.keys(byLocal).forEach(function (id) {
