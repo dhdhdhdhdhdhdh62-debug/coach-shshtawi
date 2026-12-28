@@ -881,6 +881,98 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
 <style>.sp-top b{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip:auto!important;white-space:normal!important;font:800 15px/1.35 Changa,sans-serif;color:#3b2108;overflow-wrap:anywhere;display:block}</style>
 <script>/* الزرار الثابت يظهر بس لما زرار أول الصفحة يختفي */
 (function(){var b=document.querySelector('.bar'),h=document.querySelector('.hero .btn');if(!b||!h||!window.IntersectionObserver)return;new IntersectionObserver(function(e){b.classList.toggle('off',e[0].isIntersecting)}).observe(h)})();</script>
+<style>/* فورم التجربة داخل الصفحة — v1 */
+.rcard.trial .csh-tf{display:grid;gap:10px;margin:14px 0 10px;padding:14px;border-radius:18px;
+ background:linear-gradient(160deg,#2a2013 0%,#1b1409 55%,#241a0d 100%);
+ box-shadow:inset 0 1px 0 #ffffff1f,inset 0 -2px 0 #00000059,0 10px 24px #00000059,0 2px 4px #0000003d}
+.rcard.trial .csh-tf-row{display:grid;gap:6px}
+.rcard.trial .csh-tf label{font:800 13px/1.3 Changa,system-ui,sans-serif;color:#f3e3c4}
+.rcard.trial .csh-tf input,.rcard.trial .csh-tf select{min-height:46px;border-radius:12px;border:1px solid #7a5c22;
+ background:linear-gradient(180deg,#fff8ea,#f0e0c2);color:#241a0d;font:700 15px/1.2 Changa,system-ui,sans-serif;
+ padding:0 12px;box-shadow:inset 0 2px 4px #0000001f,0 1px 0 #ffffff80;outline:none}
+.rcard.trial .csh-tf input:focus,.rcard.trial .csh-tf select:focus{border-color:#e2b04e;box-shadow:inset 0 2px 4px #0000001f,0 0 0 3px #e2b04e59}
+.rcard.trial .csh-tf-go{min-height:50px;border:0;border-radius:14px;cursor:pointer;
+ background:linear-gradient(180deg,#f0c063,#d4a443 55%,#b8862c);color:#241a0d;
+ font:900 16px/1 Changa,system-ui,sans-serif;letter-spacing:.2px;
+ box-shadow:inset 0 1px 0 #fff8e0,inset 0 -3px 0 #8a6118,0 8px 18px #00000059;transition:transform .08s,box-shadow .08s}
+.rcard.trial .csh-tf-go:active{transform:translateY(2px);box-shadow:inset 0 1px 0 #fff8e0,inset 0 -1px 0 #8a6118,0 3px 8px #00000059}
+.rcard.trial .csh-tf-go:disabled{opacity:.75;cursor:progress}
+.rcard.trial .csh-tf-msg{margin:0;font:600 12.5px/1.6 Changa,system-ui,sans-serif;color:#c9b48b;text-align:start}
+.rcard.trial .csh-tf-msg.ok{color:#8fe0a4;font-weight:800}
+.rcard.trial .wabtn.csh-wa-next{display:none}
+.rcard.trial .wabtn.csh-wa-next.show{display:inline-flex}
+@media(max-width:420px){.rcard.trial .csh-tf{padding:12px}.rcard.trial .csh-tf input,.rcard.trial .csh-tf select{min-height:44px}}
+</style>
+<script>/* فورم التجربة: اسم + رقم + هدف → يتسجل ليد في joinRequests، وبعده زرار واتساب مليان ببياناته */
+(function(){
+  var FB='https://www.gstatic.com/firebasejs/10.12.2/';
+  function ready(fn){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fn);else fn()}
+  ready(function(){
+    try{
+      var card=document.querySelector('.rcard.trial'); if(!card)return;
+      var wa=document.getElementById('cshTrialWa'); if(!wa||document.getElementById('cshTrialForm'))return;
+      var f=document.createElement('form'); f.id='cshTrialForm'; f.className='csh-tf'; f.setAttribute('novalidate','');
+      f.innerHTML='<div class="csh-tf-row"><label for="cshTfName">اسمك</label>'
+        +'<input id="cshTfName" maxlength="60" autocomplete="name" placeholder="اسمك بالكامل"></div>'
+        +'<div class="csh-tf-row"><label for="cshTfPhone">رقم الواتساب</label>'
+        +'<input id="cshTfPhone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr"></div>'
+        +'<div class="csh-tf-row"><label for="cshTfGoal">هدفك</label><select id="cshTfGoal">'
+        +'<option value="">اختار هدفك</option><option>تخسيس</option><option>تضخيم</option><option>قوة</option><option>لياقة وصحة</option></select></div>'
+        +'<button type="submit" class="csh-tf-go">ابدأ التجربة</button>'
+        +'<p class="csh-tf-msg" id="cshTfMsg">٧ أيام مجانًا — بياناتك بتوصل للكابتن على طول.</p>';
+      card.insertBefore(f,wa);
+      var msg=f.querySelector('#cshTfMsg'), btn=f.querySelector('.csh-tf-go');
+      var nameEl=f.querySelector('#cshTfName'), phoneEl=f.querySelector('#cshTfPhone'), goalEl=f.querySelector('#cshTfGoal');
+      var saved=false, busy=false;
+      function say(t,ok){msg.textContent=t;msg.className='csh-tf-msg'+(ok?' ok':'')}
+      function digits(s){return String(s||'').replace(/\D/g,'')}
+      f.addEventListener('submit',async function(e){
+        e.preventDefault();
+        if(busy)return;
+        if(saved){if(wa.getAttribute('href'))window.open(wa.getAttribute('href'),'_blank');return}
+        var name=nameEl.value.trim(), phone=digits(phoneEl.value), goal=goalEl.value;
+        if(name.length<2){say('اكتب اسمك بالكامل');nameEl.focus();return}
+        if(phone.length<10){say('رقم الواتساب مش كامل — اكتبه زي 01xxxxxxxxx');phoneEl.focus();return}
+        busy=true; btn.disabled=true; btn.textContent='بنحفظ بياناتك…';
+        try{
+          var mods=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
+          var App=mods[0],Au=mods[1],F=mods[2];
+          var app=(App.getApps&&App.getApps().length)?App.getApp():App.initializeApp(window.firebaseConfig||window.FIREBASE_CONFIG);
+          var auth=Au.getAuth(app);
+          if(!auth.currentUser)await Au.signInAnonymously(auth);
+          var db=window.cshDb?window.cshDb(F,app):F.getFirestore(app);
+          await F.setDoc(F.doc(db,'joinRequests',auth.currentUser.uid),{
+            name:name, phone:phone, goal:goal, src:'trial', trial:true,
+            at:Date.now(), createdAt:new Date().toISOString(), page:'offer'
+          });
+          saved=true; busy=false;
+          var t=encodeURIComponent('عايز أجرّب الكابتن ٧ أيام مجانًا يا كابتن\nالاسم: '+name+'\nهدفي: '+(goal||'لسه مش محدد')+'\n(جاي من التجربة)');
+          wa.setAttribute('href','https://wa.me/'+(window.WA_NUMBER||'201211066612')+'?text='+t);
+          wa.classList.add('show','csh-wa-next');
+          say('اتسجلت ✓ كمل على واتساب عشان الكابتن يرد عليك.','ok');
+          btn.textContent='اتسجل ✓';
+          /* إشعار الكابتن على الموبايل — لو فشل، التسجيل بيفضل زي ما هو */
+          try{
+            var tk=''; try{tk=await auth.currentUser.getIdToken()}catch(_){}
+            if(tk){
+              fetch('https://csh-push.cshcoach.workers.dev/notify',{method:'POST',
+                headers:{'content-type':'application/json',authorization:'Bearer '+tk},
+                body:JSON.stringify({name:name,program:'تجربة ٧ أيام مجانًا — جاي من صفحة العرض',amount:''})})
+                .then(function(r){return r.json().catch(function(){return {ok:false}}).then(function(j){return {s:r.status,j:j}})})
+                .then(function(o){try{localStorage.setItem('csh_last_notify',JSON.stringify({at:Date.now(),status:o.s,res:o.j,src:'trial'}))}catch(_){}})
+                .catch(function(e){try{console.warn('trial notify',e)}catch(_){}});
+            }
+          }catch(e){try{console.warn('trial notify',e)}catch(_){}}
+          try{wa.scrollIntoView({behavior:'smooth',block:'center'})}catch(_){}
+        }catch(err){
+          console.error('cshTrialForm',err); busy=false; btn.disabled=false; btn.textContent='جرّب تاني';
+          say('مقدرناش نحفظ بياناتك دلوقتي — كمل على واتساب وهنسجلك هناك.');
+        }
+      });
+    }catch(e){console.warn('cshTrialForm init',e)}
+  });
+})();
+</script>
 </body>
 </html>
 
