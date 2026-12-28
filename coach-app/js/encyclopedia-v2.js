@@ -589,7 +589,7 @@ const Lib={limit:60,sig:'',
   const img=photo?`<img class="csh-still" loading="lazy" decoding="async" width="300" height="200" src="${esc(photo)}" alt="${esc(r.name_ar)}" onerror="CSH_STILL.fail(this)">`:stillPhoto?CSH_STILL.html(r.id,{alt:r.name_ar}):'';
   const visual=img||'<div class="ccx-novid ccx-card-ph">مفيش فيديو</div>';
   return `<article class="exc${hasPhoto ? ' has-still' : ''}" data-id="${r.id}"><button class="exc-anat" type="button" onclick="CSH_ENC.openCard(${r.id})" aria-label="فتح بطاقة ${esc(r.name_ar)}">${visual}</button>
-  <div class="exc-body"><h3>${esc(r.name_en)}</h3>
+  <div class="exc-body"><h3 dir="auto"><bdi dir="auto">${esc(r.name_en)}</bdi></h3>
   <small class="muted">${esc(sectionAr(r))} • ${esc(r.legacy.primary_text)}</small>
   <div class="exc-tags">${Lib.tags(r)}</div>
   <div class="exc-mus"><span class="dot r-p"></span>${r.primary_muscles.map(k=>esc(mAr(k))).join('، ')}${r.secondary_muscles.length?` <span class="dot r-s"></span><span class="muted">${r.secondary_muscles.slice(0,3).map(k=>esc(mAr(k))).join('، ')}${r.secondary_muscles.length>3?'…':''}</span>`:''}</div>
@@ -742,7 +742,7 @@ const Card={current:null,opts:{},tab:'anat',
   let alts=[];try{alts=Alt.find(r.id,{limit:3})||[]}catch(e){}
   const mech=[r.start_position&&`<li><b>وضع البداية:</b> ${esc(r.start_position)}</li>`,r.end_position&&`<li><b>وضع النهاية:</b> ${esc(r.end_position)}</li>`,r.range_of_motion&&`<li><b>مدى الحركة:</b> ${esc(r.range_of_motion)}</li>`].filter(Boolean).join('');
   const steps=r.instructions&&r.instructions.length?`<ol class="steps">${r.instructions.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:'';
-  return `<header class="card-head xc-head"><span class="xc-headname">${esc(r.name_ar)}</span><button class="btn xc-close" onclick="CSH_ENC.closeModal()" aria-label="إغلاق">✕ إغلاق</button></header>
+  return `<header class="card-head xc-head"><span class="xc-headname"><bdi dir="auto">${esc(r.name_ar)}</bdi></span><button class="btn xc-close" onclick="CSH_ENC.closeModal()" aria-label="إغلاق">✕ إغلاق</button></header>
   <div class="xc-grid">
   <div class="xc-main">
     <div class="xc-titlebar"><div><span class="xc-badge">${esc(typeLbl)}</span>${diffLbl?`<span class="xc-badge soft">${esc(diffLbl)}</span>`:''}${coach&&r.review_status!=='coach_reviewed'?'<span class="xc-badge warn" title="التصنيف مشتق آليًا ويحتاج مراجعة الكابتن">تصنيف آلي — راجِعه</span>':''}<h2 class="xc-en" dir="ltr">${esc(r.name_en)}</h2></div>

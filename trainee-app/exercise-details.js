@@ -404,10 +404,11 @@ const CD=`615|بنش بين بكرتين.|ادفع لفوق وضم سنة.|كو�
 666|عضدك على المسند وإبهامك لفوق.|اتني دراع واحد.|رفع العضد`;
 for(const l of CD.split('\n')){const [id,a,b,c]=l.split('|');const x=D[id];if(x){x[3]=a;x[4]=b;x[7]=c;}}
 const list=s=>s?s.split(','):[];
+const ISOL=new Set(['306','502','505']);
 for(const id in D){
   const [p,s,st,setup,execution,breathing,rom,mistakes,safety,move]=D[id];
   {
-    (window.CSH_DERIVED_EXTRA=window.CSH_DERIVED_EXTRA||{})[id]={p:list(p),s:list(s),st:list(st),eq:[/smith/i.test((V[id]||{}).name)?'smith':/barbell/i.test((V[id]||{}).name)?'barbell':/dumbbell/i.test((V[id]||{}).name)?'dumbbell':/cable/i.test((V[id]||{}).name)?'cable':/band/i.test((V[id]||{}).name)?'band':'bodyweight'],d:'Intermediate',t:id==='502'||id==='505'?'Isolation':'Compound',m:move,loc:['gym']};
+    (window.CSH_DERIVED_EXTRA=window.CSH_DERIVED_EXTRA||{})[id]={p:list(p),s:list(s),st:list(st),eq:[/smith/i.test((V[id]||{}).name)?'smith':/barbell/i.test((V[id]||{}).name)?'barbell':/dumbbell/i.test((V[id]||{}).name)?'dumbbell':/cable/i.test((V[id]||{}).name)?'cable':/band/i.test((V[id]||{}).name)?'band':'bodyweight'],d:'Intermediate',t:ISOL.has(String(id))?'Isolation':'Compound',m:move,loc:['gym']};
   }
   if(typeof EXERCISES!=='undefined'){
     const e=EXERCISES.find(x=>x.id==id);
