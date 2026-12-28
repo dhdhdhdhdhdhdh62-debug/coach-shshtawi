@@ -47,7 +47,7 @@ function report(id){
   const m=monthData(id);
   close();
   const d=document.createElement('div');d.id='cshMonth';
-  d.innerHTML=`<div class="sheet"><h1>COACH SHSHTAWI</h1><h2>تقرير الشهر — ${E(c.name)}</h2><p>من ${m.from} إلى ${m.to}</p>
+  d.innerHTML=`<div class="sheet"><div class="mhead"><img src="logo-mark.png" alt="CS" onerror="this.style.display='none'"><div><h1>COACH SHSHTAWI</h1><small>Train Smart .. Get Stronger</small></div></div><h2>تقرير الشهر — ${E(c.name)}</h2><p>من ${m.from} إلى ${m.to}</p>
   ${m.rows.length?`<table><tr><th>القياس</th><th>قبل</th><th>بعد</th><th>الفرق</th></tr>${m.rows.map(r=>`<tr><td>${r.label} (${r.unit})</td><td>${r.a??'—'}</td><td>${r.b}</td><td dir="ltr">${r.d==null?'—':sign(r.d)}</td></tr>`).join('')}</table>`:'<p>مفيش قياسات متسجلة الشهر ده.</p>'}
   <table><tr><th>الالتزام بالأكل</th><th>أول أسبوعين</th><th>آخر أسبوعين</th></tr><tr><td></td><td>${pct(m.first)}</td><td>${pct(m.last)}</td></tr></table>
   <p><b>أيام التمرين المسجلة:</b> ${m.sessions}</p><p>${E(note(m))}</p>
@@ -105,6 +105,7 @@ if(typeof go==='function'&&!go.__ce){window.go=function(p){const r=go.apply(this
 const style=document.createElement('style');
 style.textContent=`#cshMonth{position:fixed;inset:0;z-index:10060;background:#000b;overflow:auto;padding:14px;direction:rtl}
 #cshMonth .sheet{max-width:640px;margin:auto;background:#fff;color:#1d1408;border-radius:16px;padding:18px;line-height:1.8}
+#cshMonth .mhead{display:flex;align-items:center;gap:10px;margin-bottom:6px}#cshMonth .mhead img{width:46px;height:46px;flex:none;object-fit:contain;border-radius:50%}#cshMonth .mhead small{display:block;color:#8a6a3a;font-size:11px;letter-spacing:.06em}
 #cshMonth h1{font-size:15px;color:#a8701c;margin:0;letter-spacing:1px}#cshMonth h2{font-size:19px;margin:4px 0}
 #cshMonth table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px}#cshMonth th,#cshMonth td{border:1px solid #d9c39c;padding:6px;text-align:center;color:#1d1408}#cshMonth th{background:#f6e8cc}
 #cshMonth .ac{display:flex;gap:8px;flex-wrap:wrap}#cshMonth .btn{color:#1d1408}
