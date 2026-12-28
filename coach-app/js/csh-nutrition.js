@@ -149,6 +149,6 @@
   $('nutGoal').addEventListener('change',goalChanged);$('nutClient').addEventListener('change',pick);
   if(!$('nutAdj').value)$('nutAdj').value=DEF_ADJ[$('nutGoal').value];calc();review()}
  window.CSH_NUT={target:function(){return last},save:save,copy:copy,applyAdj:applyAdj,refresh:function(){fillClients();pick()}};
- var _g=window.go;window.go=function(p){var r=_g.apply(this,arguments);if(p==='nutrition')window.CSH_NUT.refresh();return r};
+ var _g=window.go;if(typeof _g==='function'&&!_g.__cn){window.go=function(p){var r=_g.apply(this,arguments);if(p==='nutrition')window.CSH_NUT.refresh();return r};window.go.__cn=1;}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
