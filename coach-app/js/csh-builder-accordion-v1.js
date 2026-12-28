@@ -85,15 +85,12 @@
       var kids=[].slice.call(A.children);
       var i1=kids.indexOf(h1),i2=kids.indexOf(h2),i3=kids.indexOf(h3);
       /* أزرار الحفظ تفضل ظاهرة بره أي قسم */
-      var act=pg.querySelector('.actions');
-      if(act&&act.parentNode)act.parentNode.removeChild(act);
       [[i1,i2,'data'],[i2,i3,'muscles'],[i3,kids.length,'ex']].forEach(function(cfg){
         var def=DEFS.filter(function(d){return d.k===cfg[2]})[0];
         var d=mkDetails(def);
         A.insertBefore(d,kids[cfg[0]]);
         kids.slice(cfg[0],cfg[1]).forEach(function(n){d.appendChild(n)});
       });
-      if(act)b.appendChild(act);
     }
     if(B){
       var def=DEFS.filter(function(d){return d.k==='week'})[0];
@@ -115,24 +112,10 @@
       dv.parentNode.insertBefore(d4,dv);
       d4.appendChild(dv);
     }
-    if(act&&act.closest('details.csh-acc'))b.appendChild(act);
     pg.dataset.acc='1';
-    parkActions();
     paint();
   }
   /* صف أزرار الحفظ الرئيسي يفضل ظاهر تحت الأقسام دايمًا، حتى لو الصفحة أعادت الرسم */
-  var parkTries=0;
-  function parkActions(){
-    if(parkTries>3)return;
-    var pg=document.getElementById('page-builder');if(!pg)return;
-    var b=pg.querySelector('.builder');if(!b)return;
-    var moved=false;
-    [].slice.call(pg.querySelectorAll('.actions')).forEach(function(a){
-      if(!/حفظ البرنامج|حفظ وإرسال/.test(a.textContent||''))return;
-      if(a.parentElement!==b){b.appendChild(a);moved=true}
-    });
-    if(moved)parkTries++;
-  }
   function paint(){
     var pg=el('page-builder');
     if(!pg)return;
@@ -162,15 +145,14 @@
   }
   function boot(){
     css();build();
-    parkActions();
     document.addEventListener('input',paint,true);
     document.addEventListener('change',paint,true);
     document.addEventListener('click',function(){setTimeout(paint,250)},true);
-    setInterval(function(){paint();if(parkTries<2)parkActions()},3000);
+    setInterval(paint,2500);
     var pg=el('page-builder');
     if(pg&&window.MutationObserver){
       var tmr=0;
-      new MutationObserver(function(){if(pg.dataset.acc!=='1'){build();return}clearTimeout(tmr);tmr=setTimeout(function(){paint();if(parkTries<2)parkActions()},400)}).observe(pg,{childList:true});
+      new MutationObserver(function(){if(pg.dataset.acc!=='1'){build();return}clearTimeout(tmr);tmr=setTimeout(paint,400)}).observe(pg,{childList:true});
     }
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
