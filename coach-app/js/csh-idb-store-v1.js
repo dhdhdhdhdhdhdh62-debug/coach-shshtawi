@@ -35,7 +35,16 @@
     'csh_nutrition_v1',            /* التغذية */
     'csh_payments_v1',             /* المدفوعات */
     'csh_attendance_v1',           /* الحضور */
-    'csh_custom_templates_v1'      /* القوالب */
+    'csh_custom_templates_v1',     /* القوالب */
+    /* المفاتيح الكبيرة اللي كانت لسه في localStorage — بتتقرا من coach-app/index.html
+       و trainee-app/index.html، والشيم بقى في الصفحتين */
+    'csh_online_links_v1',         /* روابط المتدربين أونلاين (أكبر مفتاح) */
+    'csh_logs_v1',                 /* سجل الأداء */
+    'csh_clients_v1',              /* ملفات المتدربين (والصور الشخصية) */
+    'coachShshtawyPrograms',       /* البرامج المحفوظة */
+    'csh_ready_v1',                /* الجاهزية */
+    'csh_measurements_v1',         /* القياسات */
+    'csh-videos-stamp'             /* ختم فيديوهات التمارين */
   ];
   var PREFIXES = ['cshx_replies_'];   /* ردود المتدربين لكل ملف */
 
