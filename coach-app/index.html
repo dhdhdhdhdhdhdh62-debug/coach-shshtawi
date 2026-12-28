@@ -949,9 +949,109 @@ function onlineRow(card,cid){
     add('📲 ابعت الرابط',()=>sendLinkWa(cid));
     add('📋 نسخ الرابط',async()=>{try{await navigator.clipboard.writeText(linkFor(cid));say('تم نسخ الرابط')}catch(e){prompt('انسخ الرابط:',linkFor(cid))}});
     add('🔄 تحديث المحتوى',()=>cardUpdate(cid));
+    add('🔔 إشعار',()=>notifOpen(cid));
     add('⚙️ المزيد',()=>moreOnline(cid));
   }else add('🔗 إنشاء رابط للمتدرب',()=>cardCreate(cid));
   card.appendChild(row)}
+
+/* ===== إشعار لمتدرب واحد أو لكل المتدربين — من كارت المتدرب =====
+   مفيش توكن ولا مفتاح في الكود: التوكن من جلسة الكابتن في Firebase، والوركر بيتحقق منه بنفسه.
+   الحالة بتتقال زي ما هي: «اتبعت» / «المتدرب مش مفعّل الإشعارات» / «فشل». */
+function notifWorker(){const c=(window.CSH_PUSH_CFG&&window.CSH_PUSH_CFG.worker)||'https://csh-push.cshcoach.workers.dev';return String(c||'').replace(/\/+$/,'')}
+const NOTIF_TITLE='رسالة من الكابتن';
+async function notifToken(){
+  if(typeof window.cshAiGetToken==='function'){try{const t=await window.cshAiGetToken();if(t)return t}catch(e){}}
+  if(!S.api)await fb();
+  const u=S.auth&&S.auth.currentUser;
+  if(!u||u.isAnonymous)throw new Error('login');
+  return await u.getIdToken();
+}
+async function notifSend(tid,text){
+  const msg=String(text||'').replace(/\s+/g,' ').trim().slice(0,240);
+  if(!msg)throw new Error('empty');
+  const tk=await notifToken();
+  const body={title:NOTIF_TITLE,body:msg};
+  if(tid)body.tid=tid;
+  const r=await fetch(notifWorker()+'/send',{
+    method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tk},body:JSON.stringify(body),
+    signal:(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(20000):undefined});
+  let j={};try{j=await r.json()}catch(e){}
+  return {status:r.status,j:j};
+}
+function notifStatus(o,one){
+  const j=o.j||{},sent=Number(j.sent)||0,failed=Number(j.failed)||0;
+  if(o.status===401||j.err==='auth')return {k:'bad',t:'محتاج تسجيل دخول الكابتن الأول — افتح «المتدربين أونلاين» وسجّل دخول'};
+  if(o.status===429||j.err==='slow-down')return {k:'bad',t:'استنى شوية قبل ما تبعت تاني'};
+  if(o.status===400)return {k:'bad',t:j.err==='tid'?'رابط المتدرب مش سليم — اعمل له رابط جديد':'الرسالة مش مظبوطة — اكتبها تاني'};
+  if(!o.status||o.status>=500)return {k:'bad',t:'فشل — السيرفر مش راد دلوقتي، جرّب بعد شوية'};
+  if(j.ok===true){
+    if(sent>0)return {k:'ok',t:one?'اتبعت ✓':('اتبعت لـ '+sent+' متدرب ✓'+(failed?' — فشل عند '+failed:''))};
+    if(failed>0)return {k:'bad',t:'فشل — جرّب تاني بعد شوية'};
+    return {k:'bad',t:one?'المتدرب مش مفعّل الإشعارات':'مفيش متدرب مفعّل الإشعارات'};
+  }
+  return {k:'bad',t:'فشل'};
+}
+let notifEl=null,notifBusy=false;
+function notifClose(){if(notifEl){notifEl.remove();notifEl=null}notifBusy=false}
+function notifOpen(cid){
+  notifClose();
+  const nm=nameOf(cid),tid=String((S.links[cid]||{}).tid||'');
+  const wrap=document.createElement('div');wrap.id='cshNotifSheet';
+  wrap.innerHTML=`<div class="cn-box" role="dialog" aria-modal="true" aria-label="إرسال إشعار">
+    <div class="cn-head"><b>🔔 إشعار لـ ${esc(nm)}</b><button class="cn-x" type="button" aria-label="إغلاق">✕</button></div>
+    <textarea class="cn-t" maxlength="240" rows="3" placeholder="اكتب رسالة قصيرة… (سطر أو اتنين)"></textarea>
+    <div class="cn-c"><span class="cn-n">0/240</span></div>
+    <div class="cn-st" role="status" aria-live="polite"></div>
+    <div class="cn-r"><button class="cn-b cn-send" type="button">إرسال</button></div>
+    <div class="cn-r"><button class="cn-b cn-g cn-all" type="button">إرسال للكل — كل المتدربين</button></div>
+    <div class="cn-conf" hidden><div>هيتبعت لكل المتدربين المفعّلين إشعاراتهم. متأكد؟</div>
+      <div class="cn-r"><button class="cn-b cn-yes" type="button">أيوة، ابعت للكل</button><button class="cn-b cn-g cn-no" type="button">لأ</button></div></div></div>`;
+  document.body.appendChild(wrap);notifEl=wrap;
+  const ta=wrap.querySelector('.cn-t'),cnt=wrap.querySelector('.cn-n'),st=wrap.querySelector('.cn-st'),
+    sendB=wrap.querySelector('.cn-send'),allB=wrap.querySelector('.cn-all'),conf=wrap.querySelector('.cn-conf');
+  wrap.querySelector('.cn-x').onclick=notifClose;
+  wrap.addEventListener('click',e=>{if(e.target===wrap)notifClose()});
+  ta.addEventListener('input',()=>{cnt.textContent=ta.value.length+'/240'});
+  const setSt=(k,t)=>{st.className='cn-st '+(k||'');st.textContent=t||''};
+  async function run(all){
+    if(notifBusy)return;
+    const text=ta.value.trim();
+    if(!text){setSt('bad','اكتب رسالة الأول');ta.focus();return}
+    notifBusy=true;sendB.disabled=true;allB.disabled=true;setSt('wait','بيبعت…');
+    try{
+      const r=notifStatus(await notifSend(all?'':tid,text),!all);
+      setSt(r.k,r.t);
+      if(r.k==='ok'){conf.hidden=true;if(!all)setTimeout(()=>{if(notifEl===wrap)notifClose()},1800)}
+    }catch(e){
+      const m=(e&&e.message==='login')?'محتاج تسجيل دخول الكابتن الأول — افتح «المتدربين أونلاين» وسجّل دخول'
+        :((e&&(e.name==='TimeoutError'||isNet(e)))?'مفيش اتصال بالإنترنت دلوقتي':'فشل — جرّب تاني');
+      setSt('bad',m);
+    }finally{notifBusy=false;sendB.disabled=false;allB.disabled=false}
+  }
+  sendB.onclick=()=>run(false);
+  allB.onclick=()=>{conf.hidden=false;setSt('','');sendB.disabled=true};
+  wrap.querySelector('.cn-no').onclick=()=>{conf.hidden=true;sendB.disabled=false};
+  wrap.querySelector('.cn-yes').onclick=()=>{sendB.disabled=false;run(true)};
+}
+
+/* ستايل خانة الإشعار — نفس هوية التطبيق (فاتح وغامق) */
+const notifCss=document.createElement('style');notifCss.id='csh-notify-css';notifCss.textContent=`
+#cshNotifSheet{position:fixed;inset:0;z-index:99995;background:#000b;display:flex;align-items:flex-end;justify-content:center}
+#cshNotifSheet .cn-box{background:var(--panel,#0d1626);color:var(--txt,#eef2f8);border:1px solid var(--line,#22304a);border-radius:18px 18px 0 0;width:100%;max-width:560px;padding:14px 14px calc(env(safe-area-inset-bottom,0px) + 18px);font:15px/1.6 Cairo,system-ui,Tahoma,Arial;direction:rtl;box-sizing:border-box}
+.cn-head{display:flex;justify-content:space-between;align-items:center;color:var(--gold2,#f0c97a);font-size:16px;margin-bottom:6px}
+.cn-x{background:none;border:0;color:var(--txt,#eef2f8);font-size:20px;cursor:pointer}
+.cn-t{width:100%;box-sizing:border-box;background:var(--bg,#070d17);border:1px solid var(--line,#22304a);color:var(--txt,#eef2f8);border-radius:12px;padding:10px;font:16px/1.6 Cairo,system-ui;min-height:76px;resize:vertical}
+.cn-c{color:var(--muted,#93a1b8);font-size:12px;margin:2px 2px 8px}
+.cn-r{display:flex;gap:8px;margin:6px 0}
+.cn-b{flex:1;border:0;border-radius:11px;padding:11px 12px;font:700 14px Cairo,system-ui;background:#e2b04e;color:#1a1405;cursor:pointer}
+.cn-b[disabled]{opacity:.5}
+.cn-g{background:var(--panel2,#111d33);color:var(--txt,#eef2f8);border:1px solid var(--line,#22304a)}
+.cn-st{margin-top:8px;font-size:14px;min-height:22px}.cn-st:empty{display:none}
+.cn-st.ok{color:#7fe0a8}.cn-st.bad{color:#ff8a8a}.cn-st.wait{color:#f0c97a}
+.cn-conf{background:var(--panel2,#111d33);border:1px solid #e2b04e66;border-radius:12px;padding:10px;margin:6px 0;font-size:13.5px;line-height:1.7}
+.cn-conf[hidden]{display:none}
+`;document.head.appendChild(notifCss);
+
 function moreOnline(cid){S.msg='';open();setTimeout(()=>{const x=document.querySelector('#onlineSheet [data-c="'+cid+'"]'),c=x&&x.closest('.ol-c');if(c)c.scrollIntoView({block:'start'})},400)}
 async function needLogin(){if(await liveReady())return false;S.msg=isOff()?'مفيش اتصال بالإنترنت دلوقتي.':'سجّل دخول الكابتن الأول.';open();return true}
 async function cardUpdate(cid){
