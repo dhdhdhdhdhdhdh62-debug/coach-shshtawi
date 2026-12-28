@@ -114,8 +114,8 @@ S.injectSplits=function(){
   var rm=document.getElementById('readyShow');
   var ADD=window.ADD;if(!ADD||!ADD.length){S.renderReady();return false}
   var tr=null;for(var i=0;i<ADD.length;i++){if(ADD[i]&&ADD[i].id==='train'){tr=ADD[i];break}}
-  if(!tr||!Array.isArray(tr.splits)){S.renderReady();return false}
-  if(rm)rm.remove();
+  S.renderReady();
+  if(!tr||!Array.isArray(tr.splits))return false;
   if(tr.__cshReady)return true;
   var keep=null;
   tr.splits.forEach(function(x){if(x&&/مش عارف/.test(String(x[0]||'')))keep=x});
