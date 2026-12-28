@@ -1,0 +1,39 @@
+name: wire builder accordion v9
+on:
+  push:
+    paths:
+      - '.github/workflows/wire-bb.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  wire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy js + bump query + cache
+        run: |
+          python3 - <<'PY'
+          import hashlib,pathlib,shutil,sys
+          cand=sorted(pathlib.Path('.incoming-bb').glob('csh-builder-accordion*.js'))
+          if not cand: sys.exit('missing upload')
+          src=cand[0]
+          if hashlib.sha256(src.read_bytes()).hexdigest()!='218a80bae3dd3d8e0b2d2f96c4f30d6971acff604cc4e1616788de7da2bc7cd4': sys.exit('sha mismatch')
+          shutil.copyfile(src,'coach-app/js/csh-builder-accordion-v1.js'); print('copied')
+          p=pathlib.Path('coach-app/index.html'); t=p.read_text(encoding='utf-8')
+          if 'csh-builder-accordion-v1.js?v=8' in t:
+              t=t.replace('csh-builder-accordion-v1.js?v=8','csh-builder-accordion-v1.js?v=9'); p.write_text(t,encoding='utf-8'); print('html -> v=9')
+          else: print('html state unknown')
+          s=pathlib.Path('coach-app/sw.js'); st=s.read_text(encoding='utf-8')
+          if 'csh-coach-v312-fold8' in st:
+              st=st.replace('csh-coach-v312-fold8','csh-coach-v313-fold9'); s.write_text(st,encoding='utf-8'); print('sw -> v313')
+          else: print('sw state unknown')
+          PY
+      - name: commit
+        run: |
+          git rm -r --quiet .incoming-bb
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "builder: pinned save bar that clicks the real save buttons (coach sw v313)"
+          git push
