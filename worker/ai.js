@@ -8,7 +8,6 @@
    بنجربها بالترتيب: أي موديل يتوقف أو يفشل، اللي بعده بيشتغل. */
 const VISION_MODELS = [
   '@cf/meta/llama-3.2-11b-vision-instruct',
-  '@cf/moondream/moondream3.1-9',
   '@cf/meta/llama-4-scout-17b-16e-instruct'
 ];
 const TEXT_MODELS = [
@@ -59,6 +58,16 @@ function toBytes(image){
   const u = new Uint8Array(bin.length);
   for(let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
   return u;
+}
+
+/* ---- نص الرد من أي شكل بيرجعه الموديل (نص، وصف، أو كائن) ---- */
+function textOf(r){
+  if(r == null) return '';
+  const c = (typeof r === 'object' && ('response' in r || 'description' in r || 'text' in r))
+    ? (r.response != null ? r.response : (r.description != null ? r.description : r.text))
+    : r;
+  if(typeof c === 'string') return c;
+  try{ return JSON.stringify(c); }catch(e){ return '' }
 }
 
 /* ---- استخراج JSON صالح من كلام الموديل ---- */
@@ -154,7 +163,7 @@ export async function handleAI(req, env, url, deps){
             prompt: FOOD_PROMPT + (attempt ? '\nرجّع JSON صالح بس، من غير أي كلام.' : ''),
             max_tokens: 400
           });
-          const raw = String((r && (r.response || r.description || r.text)) || '');
+          const raw = textOf(r);
           out = parseJson(raw);
           if(out) usedModel = model;
           else tries.push(model + ':not-json:' + raw.slice(0, 60));
@@ -166,7 +175,7 @@ export async function handleAI(req, env, url, deps){
             await agreeOnce(model);
             try{
               const r2 = await env.AI.run(model, {image: [...bytes], prompt: FOOD_PROMPT, max_tokens: 400});
-              out = parseJson(r2 && (r2.response || r2.description || r2.text));
+              out = parseJson(textOf(r2));
               if(out) usedModel = model;
             }catch(e2){ tries.push(model + ':after-agree:' + String((e2 && e2.message) || e2).slice(0, 90)); }
           }
@@ -216,7 +225,7 @@ export async function handleAI(req, env, url, deps){
   for(const model of TEXT_MODELS){
     try{
       const r = await env.AI.run(model, {messages, max_tokens: 350});
-      const answer = String((r && (r.response || r.text)) || '').trim().slice(0, 1200);
+      const answer = String(textOf(r) || '').trim().slice(0, 1200);
       if(answer) return json({ok:true, answer: answer, model: model, usedLibrary: !!ctx, estimate:false});
       tries.push(model + ':empty');
     }catch(e){ tries.push(model + ':' + String((e && e.message) || e).slice(0, 90)); }
