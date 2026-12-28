@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-v242-err1';
+const CACHE_NAME = 'csh-trainee-v243-push1';
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
 const FONT_CACHE = 'csh-trainee-fonts-v1';
@@ -306,7 +306,11 @@ async function precache() {
 }
 
 self.addEventListener('install', event => {
-  event.waitUntil(precache().then(() => self.skipWaiting()));
+  /* التخزين المسبق محاولة مش شرط: ملف ناقص أو شبكة بطيئة مايمنعوش تفعيل العامل الجديد.
+     قبل كده كان throw، ولو التثبيت فشل مفيش عامل نشط يعني مفيش أي إشعارات خالص. */
+  self.skipWaiting();
+  const cap = new Promise(resolve => setTimeout(resolve, 15000));
+  event.waitUntil(Promise.race([precache().catch(() => {}), cap]).catch(() => {}));
 });
 
 // الصفحة تعرض للمستخدم خيار التحديث؛ لذلك لا نستبدل النسخة الحالية تلقائيًا.
@@ -595,4 +599,41 @@ self.addEventListener('fetch', event => {
   if (isStaticRequest(request)) {
     event.respondWith(staleWhileRevalidate(request, event));
   }
+});
+
+
+/* ==== Web Push من سيرفرنا (VAPID) — من غير المستمع ده الإشعار بيتمسح بصمت ====
+   نفس نمط coach-app/sw.js بس بمسارات وأيقونات تطبيق المتدرب.
+   الرسالة ممكن تيجي معبّاة في الـpush نفسه، ولو فاضية بنجيب آخر رسالة محفوظة عند الوركر. */
+const CSH_PUSH_WORKER = 'https://csh-push.cshcoach.workers.dev';
+self.addEventListener('push', event => {
+  event.waitUntil((async () => {
+    let d = null;
+    try { d = event.data ? event.data.json() : null; } catch (e) { d = null; }
+    let k = '';
+    try {
+      const sub = await self.registration.pushManager.getSubscription();
+      k = String((sub && sub.endpoint) || '').slice(-24);
+    } catch (e) {}
+    if (!d || !d.title) {
+      try {
+        if (k) {
+          const r = await fetch(CSH_PUSH_WORKER + '/last?k=' + encodeURIComponent(k), { cache: 'no-store' });
+          if (r.ok) d = await r.json();
+        }
+      } catch (e) {}
+    }
+    const title = (d && d.title) || 'الكابتن ششتاوي';
+    const body = (d && d.body) || 'فيه تحديث جديد على التطبيق.';
+    /* بلّغ السيرفر إن الإشعار وصل فعلًا واتعرض على الجهاز */
+    try { if (k) await fetch(CSH_PUSH_WORKER + '/seen?k=' + encodeURIComponent(k), { cache: 'no-store' }); } catch (e) {}
+    await self.registration.showNotification(title, {
+      body: body,
+      tag: (d && d.tag) || 'csh-trainee-push',
+      renotify: true,
+      icon: './icon-192.png',
+      badge: './icon-192.png',
+      data: { url: (d && d.url) || './' }
+    });
+  })());
 });
