@@ -17,6 +17,7 @@
       '#cshLibGroups button[aria-pressed="false"]{background:#efe2cb;color:#8a7a63;text-decoration:line-through}'+
       '#cshLibGroups button[aria-pressed="true"]{border-color:#d8a84e;background:#f7e3bb;color:#5c3208}'+
       '#cshLibHint{font:600 11.5px inherit;color:#8a7a63;margin:0 0 8px}'+
+      '@media(min-width:801px){#page-library .controls > .field.csh-sfield{grid-column:span 2}}'+
       'html:not([data-theme=light]) #cshLibGroups button{background:#152030;border-color:#3a4a5e;color:#e2bd58}'+
       'html:not([data-theme=light]) #cshLibGroups button[aria-pressed="false"]{background:#0f1720;color:#7d8b9c}'+
       'html:not([data-theme=light]) #cshLibHint{color:#9fb0c4}';
@@ -41,7 +42,14 @@
     if(!s||document.getElementById('cshLibGroups'))return;
     var host=document.getElementById('page-library')||document;
     var secs=[],seen={};
-    [].slice.call(list()?list().querySelectorAll('article')||[]:[]).forEach(function(c){
+    /* المجموعات من قايمة «القسم العضلي» — كلها، مش بس اللي ظاهر منها في أول ٦٠ كارت */
+    var fsel=document.getElementById('filterSection');
+    if(fsel)[].slice.call(fsel.options).forEach(function(o){
+      var v=String(o.value||'').trim();if(!v)return;
+      var n=v.split('/')[0].trim();
+      if(n&&!seen[n]){seen[n]=1;secs.push(n)}
+    });
+    if(!secs.length)[].slice.call(list()?list().querySelectorAll('article')||[]:[]).forEach(function(c){
       var sm=c.querySelector('small');
       var n=sm?String(sm.textContent||'').split('•')[0].trim():'';
       if(n&&!seen[n]){seen[n]=1;secs.push(n)}
@@ -64,6 +72,7 @@
     });
     var hint=document.createElement('p');hint.id='cshLibHint';
     var field=s.parentElement||s;              /* بلوك البحث نفسه */
+    if(field&&field.classList)field.classList.add('csh-sfield');
     var host=field.parentElement||field;        /* صف الفلاتر كله */
     if(field.parentElement){field.parentElement.insertBefore(box,field.nextSibling);}
     else field.appendChild(box);

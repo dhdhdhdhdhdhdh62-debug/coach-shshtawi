@@ -39,12 +39,117 @@ function weekSum(){
  const cmp=b&&b.vol?(a.vol>=b.vol?'▲ ':'▼ ')+Math.abs(Math.round((a.vol-b.vol)/b.vol*100))+'٪ في الحجم عن الأسبوع اللي قبله':'';
  const c=get('csh_clients_v1').find(x=>x.id===S.c)||{};
  S.wmsg='ملخص أسبوعك يا '+(c.name||'بطل')+' 💪\n✅ '+a.days+' أيام تمرين • '+a.sets+' جولة\n'+(a.heavy&&a.heavy.top?'🏆 أعلى وزن: '+a.heavy.top+' كجم — '+a.heavy.n+'\n':'')+(prs.length?'⭐ أرقام قياسية: '+prs.map(r=>r.n+' '+r.top+' كجم (كان '+r.prior+')').join('، ')+'\n':'')+(a.top?'🔥 أكتر عضلة اشتغلت: '+a.top[0]+' ('+a.top[1]+' جولة)\n':'')+(cmp?cmp+'\n':'')+'كمّل كده! \n— الكابتن ششتاوي';
+ S.pdfCache=null;
+ S.wpdf={name:(c.name||'بطل'),week:S.ws,end:endOf(S.ws),days:a.days,sets:a.sets,vol:a.vol,muscle:a.top,heavy:a.heavy,cmp:cmp,prs:prs.map(function(r){return r.n+' '+r.top+' كجم (كان '+r.prior+')'})};
  const stat=(t,v)=>'<div style="flex:1;min-width:90px;text-align:center;padding:8px;border-radius:10px;background:#8881"><b style="font-size:18px">'+v+'</b><br><small>'+t+'</small></div>';
  return panel('ملخص الأسبوع','<select data-ws="1" style="width:100%;margin-bottom:8px">'+weeks.map(w=>'<option value="'+w+'"'+(w===S.ws?' selected':'')+'>'+w+' ← '+endOf(w)+'</option>').join('')+'</select>'
   +'<div style="display:flex;gap:6px;flex-wrap:wrap">'+stat('أيام تمرين',a.days)+stat('جولات',a.sets)+stat('حجم كجم',a.vol)+'</div>'
   +'<p>🔥 أكتر عضلة: <b>'+E(a.top?a.top[0]+' ('+a.top[1]+' جولة)':'—')+'</b> — حسب عدد الجولات<br>🏆 أعلى وزن: <b>'+E(a.heavy&&a.heavy.top?a.heavy.top+' كجم — '+a.heavy.n:'—')+'</b>'+(cmp?'<br>'+cmp:'')+'</p>'
   +(prs.length?'<p>⭐ أرقام قياسية: '+E(prs.map(r=>r.n+' '+r.top+' كجم (كان '+r.prior+')').join(' • '))+'</p>':'')
-  +'<button type="button" class="btn primary" data-wsend="1" style="width:100%">📲 ابعته واتساب</button>')}
+  +'<div style="display:flex;gap:8px"><button type="button" class="btn primary" data-wsend="1" style="flex:1">📲 ابعته واتساب</button><button type="button" class="btn" data-wpdf="1" style="flex:1">📄 PDF</button></div>')}
+/* ---------- ملخص الأسبوع PDF ----------
+   بيرسم نفس أرقام ملخص الأسبوع على كانفس، ويلفّها في PDF صفحة واحدة (صورة JPEG جوه PDF)
+   عشان يتبعت من شيت المشاركة على الموبايل. مفيش مكتبة ولا سيرفر. */
+function pdfEnc(s){var a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i)&255;return a}
+function pdfB64(b64){var bin=atob(b64),n=bin.length,u=new Uint8Array(n);for(var i=0;i<n;i++)u[i]=bin.charCodeAt(i);return u}
+function pdfBlob(jpg,w,h){
+ var parts=[],offs=[],len=0;
+ var push=function(u){parts.push(u);len+=u.length};
+ var mark=function(){offs.push(len)};
+ push(pdfEnc('%PDF-1.4\n'));
+ mark();push(pdfEnc('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n'));
+ mark();push(pdfEnc('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n'));
+ mark();push(pdfEnc('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n'));
+ mark();push(pdfEnc('4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n'));
+ push(jpg);push(pdfEnc('\nendstream\nendobj\n'));
+ var c='q 595.28 0 0 841.89 0 0 cm /Im0 Do Q\n';
+ mark();push(pdfEnc('5 0 obj\n<< /Length '+c.length+' >>\nstream\n'+c+'endstream\nendobj\n'));
+ var xr=len,s='xref\n0 6\n0000000000 65535 f \n';
+ for(var i=0;i<offs.length;i++)s+=('0000000000'+offs[i]).slice(-10)+' 00000 n \n';
+ s+='trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF\n';
+ push(pdfEnc(s));
+ return new Blob(parts,{type:'application/pdf'});
+}
+function weekCanvas(){
+ var d=S.wpdf;if(!d)return null;
+ var W=1240,H=1754,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+ var x=cv.getContext('2d'),F='Cairo, Tahoma, Arial, sans-serif',R=W-96,M=96;
+ var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#101a2e');g.addColorStop(1,'#080d17');
+ x.fillStyle=g;x.fillRect(0,0,W,H);x.direction='rtl';x.textBaseline='alphabetic';
+ var T=function(v,px,py,o){o=o||{};x.font=(o.w||500)+' '+(o.s||34)+'px '+F;x.fillStyle=o.c||'#eef2f8';x.textAlign=o.a||'right';x.fillText(String(v),px,py)};
+ var fit=function(v,mw,s,w){x.font=(w||500)+' '+s+'px '+F;v=String(v);if(x.measureText(v).width<=mw)return v;while(v.length>2&&x.measureText(v+'…').width>mw)v=v.slice(0,-1);return v+'…'};
+ var rr=function(px,py,w,h,r,fill){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath();if(fill){x.fillStyle=fill;x.fill()}};
+ rr(0,0,W,20,0,'#e2b04e');
+ T('ملخص أسبوعك',R,182,{w:800,s:74,c:'#f0c97a'});
+ T('COACH SHSHTAWI',M,178,{a:'left',w:800,s:26,c:'#93a1b8'});
+ T(fit(d.name,W-2*M,52,700),R,266,{w:700,s:52});
+ x.direction='ltr';T(d.week+'   \u2190   '+d.end,R,326,{s:30,c:'#93a1b8'});x.direction='rtl';
+ x.fillStyle='#22304a';x.fillRect(M,366,W-2*M,3);
+ var bw=(W-2*M-2*26)/3,y=422;
+ [[String(d.days),'أيام تمرين'],[String(d.sets),'جولة'],[Number(d.vol||0).toLocaleString('en'),'حجم كجم']].forEach(function(b,i){
+  var bx=R-(i+1)*bw-i*26;rr(bx,y,bw,214,28,'#13203a');
+  T(fit(b[0],bw-24,62,800),bx+bw/2,y+128,{a:'center',w:800,s:62,c:'#f0c97a'});
+  T(b[1],bx+bw/2,y+178,{a:'center',s:28,c:'#93a1b8'});
+ });
+ var yy=y+214+140;
+ var head=function(v){T(v,R,yy,{w:800,s:38,c:'#f0c97a'});x.fillStyle='#22304a';x.fillRect(M,yy+26,W-2*M,2);yy+=104};
+ var line=function(v){T(fit(v,W-2*M,33),R,yy,{s:33});yy+=72};
+ var bullet=function(v){T('\u2022',R,yy,{s:33,c:'#f0c97a'});T(fit(v,W-2*M-42,33),R-42,yy,{s:33});yy+=72};
+ head('التفاصيل');
+ line('🔥 أكتر عضلة اشتغلت: '+(d.muscle?d.muscle[0]+' ('+d.muscle[1]+' جولة)':'—'));
+ line('🏆 أعلى وزن: '+(d.heavy&&d.heavy.top?d.heavy.top+' كجم — '+d.heavy.n:'—'));
+ if(d.cmp)line(d.cmp);
+ yy+=26;
+ if(d.prs&&d.prs.length){
+  head('⭐ أرقام قياسية');
+  var room=Math.max(1,Math.floor((H-290-yy)/72)),list=d.prs.slice(0,Math.min(8,room));
+  if(d.prs.length>list.length&&list.length>1){list=d.prs.slice(0,list.length-1)}
+  list.forEach(function(v){bullet(v)});
+  if(d.prs.length>list.length)bullet('و'+(d.prs.length-list.length)+' غيرهم');
+ }
+ x.fillStyle='#22304a';x.fillRect(M,H-250,W-2*M,2);
+ T('الأرقام دي من سجل التمارين اللي المتدرب سجله على التطبيق.',R,H-186,{s:28,c:'#93a1b8'});
+ T('كمّل كده!',R,H-118,{s:36,c:'#eef2f8'});
+ T('— الكابتن ششتاوي',M,H-118,{a:'left',w:700,s:38,c:'#f0c97a'});
+ T('Coach Shshtawy • مبني على الأداء المسجل',W/2,H-52,{a:'center',s:24,c:'#6d7b91'});
+ return cv;
+}
+function weekPdfKey(){return S.c+'|'+S.ws}
+function weekPdfFile(){
+ var cv=weekCanvas();if(!cv)return null;
+ var du=cv.toDataURL('image/jpeg',0.9);
+ var blob=pdfBlob(pdfB64(du.slice(du.indexOf(',')+1)),cv.width,cv.height);
+ var nm='coach-weekly-'+(S.wpdf&&S.wpdf.week?S.wpdf.week:'report')+'.pdf';
+ try{return new File([blob],nm,{type:'application/pdf'})}catch(e){return blob}
+}
+function weekPdfWarm(){
+ try{document.fonts&&document.fonts.load('700 40px Cairo')}catch(e){}
+ if(!S.wpdf)return;
+ if(S.pdfCache&&S.pdfCache.k===weekPdfKey())return;
+ try{var f=weekPdfFile();if(f)S.pdfCache={k:weekPdfKey(),f:f}}catch(e){}
+}
+function weekPdfSave(f,msg){
+ try{
+  var u=URL.createObjectURL(f),a=document.createElement('a');
+  a.href=u;a.download=f.name||'coach-weekly.pdf';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(u)},5000);
+ }catch(e){}
+ (window.toast||function(m){alert(m)})(msg);
+}
+function weekPdfSend(){
+ var f=(S.pdfCache&&S.pdfCache.k===weekPdfKey())?S.pdfCache.f:weekPdfFile();
+ if(!f){alert('مفيش بيانات للأسبوع ده');return}
+ var can=false;
+ try{can=!!(navigator.canShare&&navigator.share&&navigator.canShare({files:[f]}))}catch(e){can=false}
+ if(!can){weekPdfSave(f,'الشير مش متاح هنا — نزّلت الملف: '+(f.name||'coach-weekly.pdf')+' — ابعته من واتساب');return}
+ try{
+  var pr=navigator.share({files:[f],title:'ملخص الأسبوع'});
+  if(pr&&pr.catch)pr.catch(function(err){
+   if(err&&err.name==='AbortError')return;
+   weekPdfSave(f,'الشير مفتحش — نزّلت الملف: '+(f.name||'coach-weekly.pdf')+' — ابعته من واتساب');
+  });
+ }catch(e){weekPdfSave(f,'الشير مفتحش — نزّلت الملف: '+(f.name||'coach-weekly.pdf')+' — ابعته من واتساب')}
+}
 function weights(){
  const logs=get('csh_logs_v1').filter(l=>l.clientId===S.c&&l.exercise&&/^\d{4}-\d\d-\d\d$/.test(l.date)).sort((a,b)=>a.date.localeCompare(b.date));
  if(!logs.length)return panel('الأوزان','<div class="empty">لسه مفيش أوزان متسجلة للمتدرب ده.</div>');
@@ -141,6 +246,7 @@ function render(){
  $('tpClient').innerHTML=cl.map(c=>'<option value="'+E(c.id)+'"'+(c.id===S.c?' selected':'')+'>'+E(c.name)+'</option>').join('');
  $('tpBody').innerHTML=S.c?panel('كل المتدربين',overview())+trialPanel()+weekSum()+weights()+photos()+body()+panel('الحمل والاقتراحات','<p class="muted">المخطط مقابل المنفذ، قفزة الحجم، الراحة، اقتراحات النظام، وتقرير الصورة.</p><button class="btn" id="tpLoad">افتحهم للمتدرب ده</button>'):'<div class="empty">ضيف متدرب الأول.</div>';
  trialState();syncNow();
+ setTimeout(weekPdfWarm,400);
 }
 const lastPull={};
 function syncNow(){const c=S.c;if(!c||!window.cshPullClient||Date.now()-(lastPull[c]||0)<30000)return;lastPull[c]=Date.now();
@@ -150,6 +256,7 @@ sec.addEventListener('change',e=>{const t=e.target;
  else if(t.dataset.ws!==undefined){S.ws=t.value;render()}
  else if(t.dataset.k){S[t.dataset.k]=Number(t.value);render()}});
 sec.addEventListener('click',e=>{
+ if(e.target.dataset.wpdf){weekPdfSend();return}
  if(e.target.dataset.wsend){let pm={};try{pm=JSON.parse(localStorage.getItem('csh_phones_v1')||'{}')||{}}catch(x){}const c=get('csh_clients_v1').find(x=>x.id===S.c)||{},p=String(c.phone||pm[S.c]||'').replace(/[^\d]/g,'');if(!p){alert('مفيش رقم واتساب — ضيفه من تعديل ملف المتدرب');return}window.open('https://wa.me/'+p+'?text='+encodeURIComponent(S.wmsg||''),'_blank','noopener');return}
  const tr=e.target.dataset.trial;if(tr){setTrial(tr==='start');return}
  const g=e.target.closest('[data-go]');if(g){Object.assign(S,{c:g.dataset.go,w:0,a:0,b:0,p:null,q:null});render();return}
