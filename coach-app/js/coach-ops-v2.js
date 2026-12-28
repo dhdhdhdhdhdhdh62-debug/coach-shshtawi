@@ -15,7 +15,7 @@
   var v=window.prompt('رقم واتساب '+name+' (مثال 01012345678)','');if(v===null)return '';
   var d=String(v).replace(/[^\d]/g,'');if(d.indexOf('00')===0)d=d.slice(2);if(d.length===11&&d.charAt(0)==='0')d='20'+d.slice(1);
   if(d.length<8){alert('الرقم غير صحيح');return ''}
-  m[cid]=d;try{localStorage.setItem('csh_phones_v1',JSON.stringify(m))}catch(e){}return d;
+  try{cshStore.setPhone(cid,d)}catch(e){}return d;
  }
  function receipt(c,pay,newEnd){
   return '*الكابتن ششتاوي — Coach Shshtawi* 🏋️\n✅ إيصال تجديد اشتراك\nالاسم: '+c.name+'\nالمبلغ: '+Number(pay.amount).toLocaleString('en-US')+' جنيه ('+pay.method+')\nتاريخ الدفع: '+pay.date+'\nالاشتراك ساري حتى: '+newEnd+'\nرقم الإيصال: '+String(pay.id).replace(/\D/g,'').slice(-6)+'\nشكرًا لثقتك 🙏\n— الكابتن ششتاوي';
