@@ -15,7 +15,7 @@
       '#cshSavedGroups .saveditem .actions .btn{flex:1 1 auto;min-width:74px}'+
       '#cshSavedGroups .cshGrpEmpty{grid-column:1/-1}'+
       '#page-builder details.csh-acc{max-width:none}'+
-      '#cshSaveBar{inset-inline-start:auto!important;inset-inline-end:24px!important;bottom:auto!important;top:104px!important;width:auto!important}'+
+      '#cshSaveBar{inset-inline-start:auto!important;inset-inline-end:24px!important;bottom:24px!important;top:auto!important;width:auto!important}'+
       '#cshSaveBar button{flex:0 0 auto!important;padding:9px 14px!important}'+
     '}';
   document.head.appendChild(s);
