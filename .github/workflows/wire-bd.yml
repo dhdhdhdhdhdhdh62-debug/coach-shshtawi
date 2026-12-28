@@ -1,0 +1,42 @@
+name: wire desktop layout
+on:
+  push:
+    paths:
+      - '.github/workflows/wire-bd.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  wire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy js + wire html + cache
+        run: |
+          python3 - <<'PY'
+          import hashlib,pathlib,shutil,sys
+          cand=sorted(pathlib.Path('.incoming-bd').glob('csh-desktop-layout*.js'))
+          if not cand: sys.exit('missing upload')
+          src=cand[0]
+          if hashlib.sha256(src.read_bytes()).hexdigest()!='3f6397aaaeed4cb8973d6bad474338bc7c7f0b127f4875c6dd0f28b80fb48130': sys.exit('sha mismatch')
+          shutil.copyfile(src,'coach-app/js/csh-desktop-layout-v1.js'); print('copied')
+          p=pathlib.Path('coach-app/index.html'); t=p.read_text(encoding='utf-8')
+          tag='<script src="js/csh-desktop-layout-v1.js?v=1"></script>'
+          if tag in t: print('already wired')
+          else:
+              anchor='\n</body></html>'
+              if anchor not in t: sys.exit('anchor missing')
+              t=t.replace(anchor,'\n'+tag+anchor,1); p.write_text(t,encoding='utf-8'); print('wired')
+          s=pathlib.Path('coach-app/sw.js'); st=s.read_text(encoding='utf-8')
+          if 'csh-coach-v314-fold10' in st:
+              st=st.replace('csh-coach-v314-fold10','csh-coach-v315-desk'); s.write_text(st,encoding='utf-8'); print('sw -> v315')
+          else: print('sw state unknown')
+          PY
+      - name: commit
+        run: |
+          git rm -r --quiet .incoming-bd
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "desktop: centered column for the long coach pages, saved-program cards in a grid (coach sw v315)"
+          git push
