@@ -26,7 +26,7 @@
     var l=list();if(!l)return;
     var h=hidden();
     var q=searchVal();
-    [].slice.call(l.querySelectorAll('.exercise-card')).forEach(function(card){
+    [].slice.call(l.querySelectorAll('article')).forEach(function(card){
       var small=card.querySelector('small');
       var sec=small?String(small.textContent||'').split('•')[0].trim():'';
       var off=h.indexOf(sec)>=0;
@@ -40,12 +40,12 @@
     var s=document.getElementById('search');
     if(!s||document.getElementById('cshLibGroups'))return;
     var host=document.getElementById('page-library')||document;
-    var secs=[];
-    try{
-      var arr=window.EXERCISES||[];
-      var seen={};
-      arr.forEach(function(e){var n=secName(e.section);if(n&&!seen[n]){seen[n]=1;secs.push(n)}});
-    }catch(e){}
+    var secs=[],seen={};
+    [].slice.call(list()?list().querySelectorAll('article')||[]:[]).forEach(function(c){
+      var sm=c.querySelector('small');
+      var n=sm?String(sm.textContent||'').split('•')[0].trim():'';
+      if(n&&!seen[n]){seen[n]=1;secs.push(n)}
+    });
     if(!secs.length)return;
     var box=document.createElement('div');box.id='cshLibGroups';
     box.setAttribute('role','group');box.setAttribute('aria-label','إظهار وإخفاء مجموعات التمارين');
