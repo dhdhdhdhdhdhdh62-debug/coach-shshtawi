@@ -1,0 +1,40 @@
+name: fix 306 name and type
+on:
+  push:
+    paths:
+      - '.github/workflows/fix-306.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  land:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy six with sha check
+        run: |
+          python3 - <<'PY'
+          import hashlib,pathlib,shutil,sys
+          steps=[
+            ('.incoming14/s9-01-encyclopedia-v2.js','coach-app/js/encyclopedia-v2.js','13aa11942ec21954185e753bf52c67e855c297c728060c46dadf008c4044182d'),
+            ('.incoming14/s9-02-exercise-details.js','trainee-app/exercise-details.js','9b074c75ea1ee94c0920132dec141994951d9125a391006f7e303f342abcac1e'),
+            ('.incoming14/s9-03-index.html','coach-app/index.html','393bf4746f6d50706a6ed528637d2e97f6d173bbec560de387a238f6acdc0ca8'),
+            ('.incoming14/s9-04-index.html','trainee-app/index.html','d2b9f7105861622398751341c41d425aa4c136fc2e8158e705a6f0ee720ee5d4'),
+            ('.incoming14/s9-05-sw.js','coach-app/sw.js','2041835062fc8a3699f95a503470513b426b69d1a676a14c9aa3c2dc143a9967'),
+            ('.incoming14/s9-06-sw.js','trainee-app/sw.js','dfe7df6ea200d73bff75e9504c6047e05849887a971d491e89d23dcc65b9ce82'),
+          ]
+          for src,dst,want in steps:
+              p=pathlib.Path(src)
+              if not p.exists(): sys.exit('missing '+src)
+              h=hashlib.sha256(p.read_bytes()).hexdigest()
+              if h!=want: sys.exit('sha mismatch '+src+' '+h)
+              shutil.copyfile(p,dst); print('landed',dst,p.stat().st_size)
+          PY
+      - name: commit
+        run: |
+          git rm -r --quiet .incoming14 || true
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "306: bidi-isolate Latin names in coach card and sheet header; 306 classified Isolation; caches v301/v218"
+          git push
