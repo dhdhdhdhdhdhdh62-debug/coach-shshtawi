@@ -16,7 +16,7 @@
     coachTweaks: 'js/coach-tweaks-v1.js?v=4',
     methods: 'js/methods-v1.js?v=1',
     nutrition: 'js/csh-nutrition.js?v=2',
-    diet: 'js/csh-diet.js?v=11',
+    diet: 'js/csh-diet.js?v=12',
     trprog: 'js/trainee-progress-v1.js?v=10',
     phase1: 'js/phase1-training-intelligence.js?v=4',
     loadmgmt: 'load-mgmt.js?v=3',
