@@ -99,9 +99,33 @@ function dedupeByPhone(rows){
  window.cshBoardDedup={dropped:dropped,groups:Object.keys(byKey).length};
  return out.concat(noPhone);
 }
+/* دمج بالاسم للحسابات اللي ملهاش رقم: نفس الاسم بعد تنضيف المسافات = شخص واحد.
+   لو أي واحد فيهم عنده رقم → مفيش دمج (الرقم بيفصل). الاسم الفاضي أو الرموز بس يفضل زي ما هو. */
+function cleanName(n){return String(n==null?'':n).replace(/\s+/g,' ').trim()}
+function dedupeByName(rows){
+ var groups={},out=[],dropped=[];
+ rows.forEach(function(r){
+  var nm=cleanName(r&&r.name);
+  if(!nm||!/[\u0621-\u064Aa-zA-Z0-9]/.test(nm)){out.push(r);return}
+  (groups[nm]=groups[nm]||[]).push(r);
+ });
+ Object.keys(groups).forEach(function(k){
+  var g=groups[k];
+  if(g.length===1){out.push(g[0]);return}
+  var anyPhone=g.some(function(r){return phoneKey(r.phone).length>0});
+  if(anyPhone){g.forEach(function(r){out.push(r)});return}
+  var best=g[0];
+  g.forEach(function(r){if(newestDate(r)>newestDate(best))best=r});
+  out.push(best);
+  g.forEach(function(r){if(r!==best)dropped.push(k)});
+ });
+ window.cshBoardNameDedup={dropped:dropped};
+ return out;
+}
 function render(host,rows,isFix){
  rows=(rows||[]).filter(function(r){return r&&!isTestName(r.name)});
  rows=dedupeByPhone(rows);
+ rows=dedupeByName(rows);
  rows=rows.map(score).sort(function(a,b){
   if(a.absent!==b.absent)return a.absent?-1:1;
   if(a.thisWeek!==b.thisWeek)return a.thisWeek-b.thisWeek;
