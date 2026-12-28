@@ -1,0 +1,34 @@
+name: offer latin digits
+on:
+  push:
+    paths:
+      - '.github/workflows/wire-ca.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  wire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: add the digits line to the offer page
+        run: |
+          python3 - <<'PY'
+          import pathlib,sys,re
+          html=pathlib.Path('offer/index.html'); t=html.read_text(encoding='utf-8')
+          if 'csh-latin-nums-v1.js' in t:
+              print('already there'); sys.exit(0)
+          m=re.search(r'<body[^>]*>',t)
+          if not m: sys.exit('body tag not found')
+          tag='<script src="../coach-app/js/csh-latin-nums-v1.js?v=1"></script>'
+          t=t[:m.end()]+tag+t[m.end():]
+          html.write_text(t,encoding='utf-8')
+          print('inserted after body')
+          PY
+      - name: commit
+        run: |
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "offer page: latin digits so 15 does not read as 10" || echo "nothing to commit"
+          git push || true
