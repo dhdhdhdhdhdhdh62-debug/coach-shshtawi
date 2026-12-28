@@ -27,7 +27,7 @@
   }
   function fold(page){
     var sec=document.getElementById('page-'+page);
-    if(!sec||sec.dataset.folded==='1')return;
+    if(!sec)return;
     var panels=[].slice.call(sec.querySelectorAll('.panel')).filter(function(p){
       if(!p.firstElementChild||!/^H3$/i.test(p.firstElementChild.tagName))return false;
       var par=p.parentElement;
@@ -50,7 +50,6 @@
       d.appendChild(p);
       d.addEventListener('toggle',function(){remember(page,idx,d.open)});
     });
-    sec.dataset.folded='1';
   }
   function run(){
     css();
