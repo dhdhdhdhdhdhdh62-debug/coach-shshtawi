@@ -400,8 +400,29 @@ header .clock{display:none!important}
 @keyframes cx-flash{30%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.35)}}
 @keyframes cx-zap{0%,44%,56%,100%{filter:none}48%{filter:brightness(1.9) drop-shadow(0 0 18px #ffc24d)}52%{filter:brightness(1)}54%{filter:brightness(1.6) drop-shadow(0 0 12px #ffc24d)}}
 @keyframes cx-shine{to{background-position:-50% 0}}
+
+/* ===== شاشة البداية الجديدة: صورة لابتوب + صورة فون، والشارة مرسومة بالكود ===== */
+#cshSplash .cs-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#05060a}
+#cshSplash .cs-shot{display:block}
+#cshSplash .cs-lap{max-width:100vw;max-height:100vh;width:auto;height:auto;object-fit:contain}
+#cshSplash .cs-ph{display:none}
+#cshSplash .cs-tag{position:absolute;left:50%;top:83.2%;transform:translate(-50%,-50%);
+  font-family:Cairo,system-ui,Tahoma,sans-serif;font-weight:700;font-size:27px;color:#ffe6ad;white-space:nowrap;
+  text-shadow:0 0 12px rgba(255,190,80,.55),0 1px 2px rgba(0,0,0,.8)}
+#cshSplash .cs-dot{display:none}
+@media (max-width:719px){
+  #cshSplash .cs-lap{display:none}
+  #cshSplash .cs-ph{display:block;width:100vw;height:100vh;object-fit:cover;object-position:center}
+  #cshSplash .cs-tag{left:50.2%;top:67.2%;width:40.6%;height:5.6%;font-size:15.4px;font-weight:500;
+    display:flex;align-items:center;justify-content:center;gap:7px;border:1.6px solid #f0c063;border-radius:999px;
+    background:radial-gradient(120% 180% at 50% 50%, #191006 0%, #120b04 55%, #0c0702 100%);
+    box-shadow:0 0 10px rgba(255,190,80,.45), inset 0 0 12px rgba(0,0,0,.85)}
+  #cshSplash .cs-dot{display:block;width:8.5px;height:8.5px;border-radius:50%;background:#ffe6ad;flex:none;
+    box-shadow:0 0 8px rgba(255,220,150,.95)}
+}
 </style><div id="cshSplash" aria-hidden="true">
-<div class="cs-wrap"><img class="cs-logo" src="logo-mark.webp" alt=""><span class="cs-shine"></span></div>
+<div class="cs-stage"><img class="cs-shot cs-lap" src="assets/splash-laptop.jpg" alt=""><img class="cs-shot cs-ph" src="assets/splash-phone.jpg" alt=""><span class="cs-tag"><b>لوحة المتدرب</b><i class="cs-dot"></i></span></div>
+</div>
 <p class="cs-name" id="cshSplashName">Coach Shshtawi</p>
 <p class="cs-sub" id="cshSplashSub">صفحتك مع الكابتن</p>
 </div>
@@ -1360,7 +1381,7 @@ function saveWorkout(f,only){
  if(changed.length&&autoRest()){const its=((T&&T.program&&T.program.items)||[]),it=its.find(a=>String(a.id)===String(exId)&&(Number(a.day)||0)===day)||its.find(a=>String(a.id)===String(exId));
   if(it){const gi=grpInfo(it);
    if(gi&&!gi.last){gnote=' — كمّل على التمرين اللي بعده من غير راحة';}
-   else{const rs=(window.CSHLM&&window.CSHLM.restFor(it,gi))||(gi?gi.rest:it.rest);if(rs){window.__rtNext=nextSetHint(exId);rtStop();rtBox();rtTotal=restSecs(rs)*1000;rtEnd=Date.now()+rtTotal;try{window.CSHLM&&window.CSHLM.restStart(exId,rtTotal/1000)}catch(_){}rtTick();rtInt=setInterval(rtTick,250)}}}}
+   else{const rs=(window.CSHLM&&window.CSHLM.restFor(it,gi))||(gi?gi.rest:it.rest);if(rs){window.__rtNext=nextSetHint(exId);rtStop();rtBox();rtTotal=restSecs(rs)*1000;rtEnd=Date.now()+rtTotal;try{window.CSH_DHIKR&&window.CSH_DHIKR.start()}catch(e){}try{window.CSHLM&&window.CSHLM.restStart(exId,rtTotal/1000)}catch(_){}rtTick();rtInt=setInterval(rtTick,250)}}}}
  const sg=only===undefined?sugOf(exId,Object.values(savedSets(exId))):0;
  toast((isPR?'🏆 رقم قياسي جديد! '+top.weight+' كجم — برافو':only!==undefined?'الجولة '+(only+1)+' اتحفظت ✓':'اتسجل ✓')+gnote+(sg?' — قفلت كل التكرارات! 💡 جرّب '+sg+' كجم المرة الجاية':''));
  markDone();
@@ -2353,11 +2374,11 @@ function fx(k){
  else if(k==='flame'){vb([40,30,90]);[392,523,659,784,1047].forEach((f,i)=>tone(f,i*.07,.22,.08,'triangle'))}
 }
 function rtBox(){let b=$('rt');if(!b){b=document.createElement('div');b.id='rt';b.innerHTML='<div class="cx-dial"><div class="t" id="rtT">00:00</div></div><button type="button" id="rt30">+30ث</button><button type="button" id="rtX" aria-label="إغلاق">✕</button><div class="rtn" id="rtN"></div>';document.body.appendChild(b);$('rt30').onclick=()=>{rtEnd+=30000;rtTotal+=30000;const x=$('rt');if(x&&x.classList.contains('done')){x.classList.remove('done');clearInterval(rtInt);rtEnd=Date.now()+30000;rtTotal=30000;rtInt=setInterval(rtTick,250)}rtTick()};$('rtX').onclick=rtStop}return b}
-function rtStop(){clearInterval(rtInt);rtInt=null;rtLastCountdown=0;const b=$('rt');if(b)b.remove()}
+function rtStop(){clearInterval(rtInt);rtInt=null;rtLastCountdown=0;try{window.CSH_DHIKR&&window.CSH_DHIKR.stop()}catch(e){}const b=$('rt');if(b)b.remove()}
 function rtTick(){const raw=Math.max(0,(rtEnd-Date.now())/1000),sec=Math.ceil(raw);if(sec<=3&&sec>0&&sec!==rtLastCountdown){rtLastCountdown=sec;if(typeof fx==='function')fx('tick');try{const cfg=JSON.parse(localStorage.getItem('csh_snd_v1_trainee')||localStorage.getItem('csh_snd_v1')||'{}');if(cfg.vibe!==false&&navigator.vibrate)navigator.vibrate(35)}catch(e){}}const left=Math.max(0,Math.round(raw)),b=rtBox();b.style.setProperty('--p',rtTotal?Math.min(100,Math.max(0,(rtEnd-Date.now())/rtTotal*100)):0);$('rtT').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');{const hn=$('rtN');if(hn&&hn.textContent!==(window.__rtNext||''))hn.textContent=window.__rtNext||''}
  if(left>3)window.__rtL=null;else if(left>0&&window.__rtL!==left){window.__rtL=left;fx('tick')}
- if(left<=0&&!b.classList.contains('done')){b.classList.add('done');clearInterval(rtInt);rtInt=null;if(!fxOn())beep();else fx('go');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}toast('خلصت الراحة — يلا للجولة الجاية 💪');setTimeout(()=>{if($('rt')&&$('rt').classList.contains('done'))rtStop()},8000)}}
-document.addEventListener('click',e=>{const b=e.target.closest('.rest');if(!b)return;{const a=b.closest('article.ex');window.__rtNext=a?nextSetHint(a.dataset.id):''}rtStop();rtBox();rtTotal=restSecs(b.dataset.rest)*1000;rtEnd=Date.now()+rtTotal;try{const _a=b.closest('article.ex');if(_a&&window.CSHLM)window.CSHLM.restStart(_a.dataset.id,rtTotal/1000)}catch(_){}rtTick();rtInt=setInterval(rtTick,250)});
+ if(left<=0&&!b.classList.contains('done')){b.classList.add('done');clearInterval(rtInt);rtInt=null;if(!fxOn())beep();else if(window.CSH_DHIKR)window.CSH_DHIKR.done();else fx('go');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}toast('خلصت الراحة — يلا للجولة الجاية 💪');setTimeout(()=>{if($('rt')&&$('rt').classList.contains('done'))rtStop()},8000)}}
+document.addEventListener('click',e=>{const b=e.target.closest('.rest');if(!b)return;{const a=b.closest('article.ex');window.__rtNext=a?nextSetHint(a.dataset.id):''}rtStop();rtBox();rtTotal=restSecs(b.dataset.rest)*1000;rtEnd=Date.now()+rtTotal;try{window.CSH_DHIKR&&window.CSH_DHIKR.start()}catch(e){}try{const _a=b.closest('article.ex');if(_a&&window.CSHLM)window.CSHLM.restStart(_a.dataset.id,rtTotal/1000)}catch(_){}rtTick();rtInt=setInterval(rtTick,250)});
 
 // ===== صورة البرنامج للمشاركة =====
 const loadImg=u=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u});
@@ -3179,7 +3200,7 @@ setTimeout(()=>{if(!touched)scrollTo(0,s.y);ready=true},600)},250)})();
 <script>
 /* حزم الوسائط (صور الحركة + الأصوات) بتتحمّل بعد ما التطبيق يفتح، مش قبل أول شاشة */
 (function(){
- var L=['assets/mqt.js?v=1','assets/sfx.js?v=1'],go=false;
+ var L=['assets/mqt.js?v=1','assets/sfx.js?v=1','assets/dhikr-rest.js?v=1'],go=false;
  function load(){if(go)return;go=true;for(var i=0;i<L.length;i++){var s=document.createElement('script');s.src=L[i];s.async=true;document.body.appendChild(s)}}
  window.addEventListener('load',function(){setTimeout(load,600)});
  ['pointerdown','keydown','touchstart'].forEach(function(e){window.addEventListener(e,load,{once:true,passive:true})});
