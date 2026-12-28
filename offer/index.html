@@ -662,7 +662,7 @@ function fmt(n){return Number(n).toLocaleString('en-US')}
 function lat(t){return String(t==null?'':t).replace(/[٠-٩]/g,function(d){return String(d.charCodeAt(0)-1632)})}
 /* صور كروت الأنظمة - نفس تايلات الكابتن في ../coach-app/cards/ */
 var TILES={'فلبادييومين':'t01','فلبادي٣أيام':'t02','دفع/سحب/رجل٣أيام':'t03','علوي/سفلي/فل٣أيام':'t04','٥×٥للمبتدئين':'t05','وزنالجسم٣أيام':'t06','أمامي/خلفي٤أيام':'t07','علوي/سفلي٤أيام':'t08','أردافورجل٤أيام':'t09','PHUL٤أيام':'t10','بروسبليت٥أيام':'t11','دفع/سحب/رجل٦أيام':'t12','أرنولد٦أيام':'t13'};
-function tileOf(n,i){var k=String(n||'').replace(/\s+/g,'');if(TILES[k])return '../coach-app/cards/'+TILES[k]+'.png';if(typeof i==='number')return '../coach-app/cards/t'+(i<9?'0':'')+(i+1)+'.png';return ''}
+function tileOf(n,i){var k=String(n||'').replace(/\s+/g,'');if(TILES[k])return '../coach-app/cards/'+TILES[k]+'.webp';if(typeof i==='number')return '../coach-app/cards/t'+(i<9?'0':'')+(i+1)+'.webp';return ''}
 /* ============ عدّاد الضغطات (Firestore REST) ============ */
 var STAT_IDS={'diet':'diet','train':'train','شهري':'p1','ربع سنوي':'p3','نصف سنوي':'p6','سنوي':'p12'};
 function track(docId,field,once){
@@ -690,7 +690,7 @@ function E(t){var d=document.createElement('div');d.textContent=t;return d.inner
 PK.forEach(function(p,i){
   var b=document.createElement('button');b.type='button';b.className='pc pkc t'+p.t;
   var PKSAVE=['','وفّر ٢٥٠ جنيه','وفّر ٧٥٠ جنيه','وفّر ٢٠٠٠ جنيه'],PKPER=['شهر كامل','يعني ١٦٧ جنيه في الشهر','يعني ١٢٥ جنيه في الشهر','حوالي ٨٣ جنيه في الشهر'];
-  b.innerHTML='<span class="pkc-art"><img src="../coach-app/cards/p'+(i+1)+'.png" alt="'+E(p.name)+'" loading="lazy"></span>'
+  b.innerHTML='<span class="pkc-art"><img src="../coach-app/cards/p'+(i+1)+'.webp" alt="'+E(p.name)+'" loading="lazy"></span>'
    +'<span class="pkc-strip"><span class="pkc-price">'+E(lat(p.price))+' <i>جنيه</i></span>'
    +(PKSAVE[i]?'<span class="pkc-save">'+E(lat(PKSAVE[i]))+'</span>':'<span></span>')
    +'<span class="pkc-per">'+E(lat(PKPER[i]))+'</span></span>';

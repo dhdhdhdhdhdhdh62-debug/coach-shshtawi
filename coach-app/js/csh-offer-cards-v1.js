@@ -37,7 +37,7 @@ function dedupe(its){
   });
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]})}
-function tile(i){return src('t'+(i<10?'0':'')+i+'.png');}
+function tile(i){return src('t'+(i<10?'0':'')+i+'.webp');}
 
 function css(){
   if(document.getElementById('cshOfferCss'))return;
