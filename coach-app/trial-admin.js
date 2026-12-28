@@ -175,10 +175,9 @@ async function convert(t){
     if(dup){cid=dup.id}
     else{
       cid='cl_'+Date.now();
-      all.unshift({id:cid,name:t.name,phone:ph,age:'',height:'',weight:'',notes:'جاي من التجربة المجانية'+(isEmail(ct)?' — الإيميل: '+ct:''),
+      cshStore.upsertClient({id:cid,name:t.name,phone:ph,age:'',height:'',weight:'',notes:'جاي من التجربة المجانية'+(isEmail(ct)?' — الإيميل: '+ct:''),
         membershipType:'شهري',membershipStatus:'معلق',membershipStart:'',membershipEnd:'',membershipFee:'',photo:'',source:'trial',updated:new Date().toISOString()});
-      localStorage.setItem('csh_clients_v1',JSON.stringify(all));
-      if(ph){const pm=LS('csh_phones_v1',{});pm[cid]=ph;localStorage.setItem('csh_phones_v1',JSON.stringify(pm))}
+      if(ph)cshStore.setPhone(cid,ph)
     }
   }
   await withTimeout(F.updateDoc(F.doc(db,'trainees',t.id),{trial:false,frozen:false,clientId:cid,convertedAt:Date.now(),updatedAt:Date.now()}),9000);
