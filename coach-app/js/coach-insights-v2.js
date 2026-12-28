@@ -42,7 +42,7 @@
   var p=X().phoneOf(c.id);if(p)return p;
   var v=prompt('اكتب رقم واتساب '+c.name+' (مثال 01012345678)');if(!v)return '';
   var d=String(v).replace(/[^\d]/g,'');if(d.indexOf('00')===0)d=d.slice(2);if(d.length===11&&d.charAt(0)==='0')d='20'+d.slice(1);
-  if(d.length<10)return '';var m=rd('csh_phones_v1',{});m[c.id]=d;localStorage.setItem('csh_phones_v1',JSON.stringify(m));return d}
+  if(d.length<10)return '';cshStore.setPhone(c.id,d);return d}
 
  var MS={cid:'',t:'report'};
  function modal(){
