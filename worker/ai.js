@@ -10,7 +10,11 @@ const MAX_IMG_BYTES = 1_600_000;
 const DAILY_LIMIT = 20;
 const EXLIB_URL = 'https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/exercise-details.js';
 
-const SAFETY = /(ألم|الم|وجع|إصابة|اصابة|شد عضلي|تمزق|غثيان|دوخة|دوخه|دوّخة|إغماء|اغماء|تنميل|ورم|كسر|جرح|نزيف|مش قادر أتحرك|مش قادر اتحرك|صداع|سخونية|حرارة)/;
+/* كلمات الأعراض: العبارات الطويلة زي ما هي، والكلمات القصيرة بحدود كلمة
+   (من غير كده «المائل» و«المستوي» كانوا بيتقروا كأنهم «ألم»). */
+const SAFETY_PHRASE = /(شد عضلي|تمزق|غثيان|دوخة|دوخه|دوّخة|إغماء|اغماء|تنميل|مش قادر أتحرك|مش قادر اتحرك|سخونية|إصابة|اصابة)/;
+const SAFETY_WORD = /(^|[\s،,.؟?!])(و|ف|ب|ل|ك)?(ألم|الم|وجع|ورم|كسر|جرح|نزيف|صداع|حرارة)([\s،,.؟?!]|$)/;
+function looksMedical(q){ const t = ' ' + String(q || '') + ' '; return SAFETY_PHRASE.test(t) || SAFETY_WORD.test(t); }
 
 function json(o, status = 200){
   return new Response(JSON.stringify(o), {status, headers:{'content-type':'application/json; charset=utf-8','access-control-allow-origin':'*','cache-control':'no-store'}});
@@ -115,6 +119,11 @@ export async function handleAI(req, env, url, deps){
     const bytes = toBytes(b && b.image);
     if(!bytes) return json({ok:false, err:'bad-image'}, 400);
     if(bytes.tooBig) return json({ok:false, err:'too-big', max:MAX_IMG_BYTES}, 413);
+    /* لازم يبقى صورة فعلًا (JPEG/PNG/WEBP) — مش أي بايتس */
+    const isJpg = bytes[0] === 0xFF && bytes[1] === 0xD8;
+    const isPng = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47;
+    const isWebp = bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46;
+    if(!isJpg && !isPng && !isWebp) return json({ok:false, err:'bad-image'}, 400);
     if(!(await underLimit(env, who.sub, 'meal'))) return json({ok:false, err:'limit'}, 429);
 
     let out = null;
@@ -152,7 +161,7 @@ export async function handleAI(req, env, url, deps){
   if(!(await underLimit(env, who.sub, 'ai'))) return json({ok:false, err:'limit'}, 429);
 
   /* حاجز أمان قبل ما السؤال يروح للموديل خالص */
-  if(SAFETY.test(q)){
+  if(looksMedical(q)){
     return json({ok:true, answer:'الكلام ده عن وجع أو إصابة، وأنا مش بدي تشخيص. كلم الكابتن وهو اللي يقولك تكمل ولا تستريح.', refer:'coach', estimate:false});
   }
 
