@@ -1,0 +1,37 @@
+name: dedupe 306 card
+on:
+  push:
+    paths:
+      - '.github/workflows/dedupe-306.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  land:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy three with sha check
+        run: |
+          python3 - <<'PY'
+          import hashlib,pathlib,shutil,sys
+          steps=[
+            ('.incoming13/s8-01-csh-coach-explain-v1.js','coach-app/js/csh-coach-explain-v1.js','54908c2cbaf344b2c58924d3b08db13eb8aaf3439a92c87240cac1fe8ea62815'),
+            ('.incoming13/s8-02-index.html','coach-app/index.html','7c5932d814a731d9e61f5b70ffde1070329aa136e978ac7ccfcb884364600d86'),
+            ('.incoming13/s8-03-sw.js','coach-app/sw.js','eba5dc8eef457f535fbc8d92c949e841bbbc42c7eb1d202df2aea74d71085fb1'),
+          ]
+          for src,dst,want in steps:
+              p=pathlib.Path(src)
+              if not p.exists(): sys.exit('missing '+src)
+              h=hashlib.sha256(p.read_bytes()).hexdigest()
+              if h!=want: sys.exit('sha mismatch '+src+' '+h)
+              shutil.copyfile(p,dst); print('landed',dst,p.stat().st_size)
+          PY
+      - name: commit
+        run: |
+          git rm -r --quiet .incoming13 || true
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "306 card: no duplicate still in the coach sheet; coach cache v300"
+          git push
