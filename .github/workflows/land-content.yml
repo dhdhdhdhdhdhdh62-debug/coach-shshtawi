@@ -1,0 +1,42 @@
+name: land secondary muscles and safety lines
+on:
+  push:
+    paths:
+      - '.github/workflows/land-content.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  land:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy both files with sha check
+        run: |
+          python3 - <<'PY'
+          import hashlib,pathlib,shutil,sys
+          steps=[
+            ('.incoming6/new-exercise-explain.js','trainee-app/exercise-explain.js','e115575c40be18a6706b41fa31bea9c7781ac34ea715430fabc4f3f82c8ab7b3'),
+            ('.incoming6/new-exercise-details.js','trainee-app/exercise-details.js','4c19678df4cf114a618d37469a53eb52daf416095ada8a5fdc317f58049120ff'),
+          ]
+          for src,dst,want in steps:
+              p=pathlib.Path(src)
+              if not p.exists(): sys.exit('missing '+src)
+              h=hashlib.sha256(p.read_bytes()).hexdigest()
+              if h!=want: sys.exit('sha mismatch '+src+' '+h)
+              shutil.copyfile(p,dst)
+              print('landed',dst,p.stat().st_size)
+          s=pathlib.Path('trainee-app/sw.js'); t=s.read_text(encoding='utf-8')
+          if 'csh-trainee-v212-sec-fallback' in t:
+              t=t.replace('csh-trainee-v212-sec-fallback','csh-trainee-v213-secondary-content')
+              s.write_text(t,encoding='utf-8'); print('sw -> v213')
+          else: print('WARN cache name')
+          PY
+      - name: commit
+        run: |
+          git rm -r --quiet .incoming6
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "explanations: real secondary muscles for 28 entries and 8 specific safety lines (sw v213)"
+          git push
