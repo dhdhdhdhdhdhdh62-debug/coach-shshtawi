@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-v221-types';
+const CACHE_NAME = 'csh-trainee-v222-offline';
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
 const FONT_CACHE = 'csh-trainee-fonts-v1';
@@ -494,14 +494,17 @@ self.addEventListener('fetch', event => {
     || url.pathname.endsWith('/');
   if (url.origin === self.location.origin && isHtml) {
     event.respondWith((async () => {
+      /* مهلة ٦ ثواني: على نت معلّق منستناش لآخر اليوم */
       try {
-        const fresh = await fetch(request, { cache: 'no-store' });
+        const fresh = await withTimeout(fetch(request, { cache: 'no-store' }), 6000);
         try { const cache = await caches.open(CACHE_NAME); await cache.put(request, fresh.clone()) } catch (_) {}
         return fresh;
       } catch (_) {
         const cache = await caches.open(CACHE_NAME);
-        const cached = await cache.match(request);
-        return cached || Response.error();
+        /* ignoreSearch مهم: التطبيق بيتفتح بـ?v=...&t=... فالمطابقة بالحرف بتفشل */
+        const cached = await cache.match(request, { ignoreSearch: true });
+        if (cached) return cached;
+        return navigationFallback(request);
       }
     })());
     return;

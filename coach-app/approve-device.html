@@ -114,6 +114,20 @@ window.addEventListener('online',()=>{updateNetwork();if(isCoach(auth&&auth.curr
 function showStatus(text,kind=''){status.textContent=text;status.className='status '+kind}
 function isCoach(user){return !!user&&!user.isAnonymous&&String(user.email||'').toLowerCase()==='taiso0n21o@gmail.com'}
 let renderSeq=0;
+/* منع اللف: كاش قراءات للجلسة + مسح مرة واحدة لكل طلب + حد أدنى ١.٥ ثانية بين الرسمات */
+const approvedCache=new Map();   /* tid -> {enabled,name} */
+const cleanedIds=new Set();      /* طلبات حاولنا نمسحها خلاص */
+let pendingSnap=null, renderTimer=null, lastRenderAt=0;
+function scheduleRequests(snapshot){
+  pendingSnap=snapshot;
+  if(renderTimer)return;
+  const wait=Math.max(0,1500-(Date.now()-lastRenderAt));
+  renderTimer=setTimeout(function(){
+    renderTimer=null;lastRenderAt=Date.now();
+    const s=pendingSnap;pendingSnap=null;
+    if(s)showRequests(s).catch(function(){});
+  },wait);
+}
 async function showRequests(snapshot){
   const seq=++renderSeq;
   if(snapshot.empty){requests.replaceChildren();showStatus('لا توجد طلبات معلقة حاليًا. يفتح المتدرب رابطه ويضغط «إرسال طلب موافقة للكابتن» ليظهر هنا.','ok');return}
@@ -123,11 +137,20 @@ async function showRequests(snapshot){
   showStatus('جارٍ تجهيز الطلبات…');
   const list=[];
   for(const g of groups.values()){
-    let enabled=false,name='';
-    try{const s=await getDoc(doc(db,'trainees',g.tid,'linkAccess','status'));enabled=s.exists()&&s.data().enabled===true}catch(e){}
-    try{const s=await getDoc(doc(db,'trainees',g.tid));if(s.exists())name=String(s.data().name||'')}catch(e){}
-    if(enabled){ /* الرابط متفعّل قبل كده — الطلب ده قديم، نمسحه تلقائيًا */
-      try{const b=writeBatch(db);g.reqs.forEach(q=>b.delete(doc(db,'accessRequests',q.id)));await b.commit()}catch(e){}
+    let cached=approvedCache.get(g.tid);
+    if(!cached){
+      let enabled=false,name='';
+      try{const s=await getDoc(doc(db,'trainees',g.tid,'linkAccess','status'));enabled=s.exists()&&s.data().enabled===true}catch(e){}
+      try{const s=await getDoc(doc(db,'trainees',g.tid));if(s.exists())name=String(s.data().name||'')}catch(e){}
+      cached={enabled:enabled,name:name};approvedCache.set(g.tid,cached);
+    }
+    const enabled=cached.enabled,name=cached.name;
+    if(enabled){ /* الرابط متفعّل قبل كده — نمسح الطلبات مرة واحدة بس لكل طلب */
+      const todo=g.reqs.filter(q=>!cleanedIds.has(q.id));
+      if(todo.length){
+        todo.forEach(q=>cleanedIds.add(q.id));
+        try{const b=writeBatch(db);todo.forEach(q=>b.delete(doc(db,'accessRequests',q.id)));await b.commit()}catch(e){}
+      }
       continue}
     g.name=name;g.reqs.sort((a,b)=>Number(b.r.requestedAt||0)-Number(a.r.requestedAt||0));list.push(g)}
   if(seq!==renderSeq)return;
@@ -178,8 +201,9 @@ async function migrateOldApprovals(){
 }
 function watchRequests(){
   if(stopWatching)stopWatching();
+  approvedCache.clear();cleanedIds.clear();
   showStatus('جارٍ تحميل الطلبات…');
-  stopWatching=onSnapshot(collection(db,'accessRequests'),showRequests,err=>{
+  stopWatching=onSnapshot(collection(db,'accessRequests'),scheduleRequests,err=>{
     showStatus('تعذر تحميل الطلبات: '+(err.code||err.message)+' — تأكد من نشر firestore.rules وتسجيل الدخول بحساب الكابتن المسموح.','err');
   });
 }
