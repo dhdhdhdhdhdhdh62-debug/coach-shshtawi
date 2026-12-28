@@ -60,7 +60,8 @@ function mount(){
   if(!sheet||lastId==null)return;
   var main=sheet.querySelector('.xc-main'),left=sheet.querySelector('.xc-left');
   if(!left&&!main)return;
-  if(left&&!left.querySelector('.ccx-media')){
+  var _v0=(window.CSH_REAL_VIDEOS||{})[String(lastId)]||{};
+  if(left&&!left.querySelector('.ccx-media')&&_v0.url){
     var m=document.createElement('section');
     m.className='xc-box ccx-media';
     var _vv=(window.CSH_REAL_VIDEOS||{})[String(lastId)]||{};
