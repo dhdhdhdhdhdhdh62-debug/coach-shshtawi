@@ -32,6 +32,8 @@ function weekStats(logs,ws){const e=endOf(ws),W=logs.filter(l=>l.date>=ws&&l.dat
  return {days:new Set(W.map(l=>l.date)).size,sets,vol:Math.round(vol),top:Object.entries(mus).sort((a,b)=>b[1]-a[1])[0],rows,heavy:rows.slice().sort((a,b)=>b.top-a.top)[0]}}
 /* صيغ العدد بالعربي: ١ يوم، ٢ يومين، ٣-١٠ أيام، ١١+ يوم */
 function arDays(n){n=Number(n)||0;return n===1?'يوم تمرين':n===2?'يومين تمرين':(n>=3&&n<=10?n+' أيام تمرين':n+' يوم تمرين')}
+function dayWord(n){n=Number(n)||0;return n===1?'يوم تمرين':n===2?'يومين تمرين':(n>=3&&n<=10)?'أيام تمرين':'يوم تمرين'}
+function setWord(n){n=Number(n)||0;return n===1?'جولة واحدة':n===2?'جولتين':(n>=3&&n<=10)?'جولات':'جولة'}
 function arSets(n){n=Number(n)||0;return n===1?'جولة واحدة':n===2?'جولتين':(n>=3&&n<=10?n+' جولات':n+' جولة')}
 function weekSum(){
  const logs=get('csh_logs_v1').filter(l=>l.clientId===S.c&&l.exercise&&/^\d{4}-\d\d-\d\d$/.test(l.date));
@@ -46,7 +48,7 @@ function weekSum(){
  S.wpdf={name:(c.name||'بطل'),week:S.ws,end:endOf(S.ws),days:a.days,sets:a.sets,vol:a.vol,muscle:a.top,heavy:a.heavy,cmp:cmp,prs:prs.map(function(r){return r.n+' '+r.top+' كجم (كان '+r.prior+')'})};
  const stat=(t,v)=>'<div style="flex:1;min-width:90px;text-align:center;padding:8px;border-radius:10px;background:#8881"><b style="font-size:18px">'+v+'</b><br><small>'+t+'</small></div>';
  return panel('ملخص الأسبوع','<select data-ws="1" style="width:100%;margin-bottom:8px">'+weeks.map(w=>'<option value="'+w+'"'+(w===S.ws?' selected':'')+'>'+w+' ← '+endOf(w)+'</option>').join('')+'</select>'
-  +'<div style="display:flex;gap:6px;flex-wrap:wrap">'+stat('أيام تمرين',a.days)+stat('جولات',a.sets)+stat('حجم كجم',a.vol)+'</div>'
+  +'<div style="display:flex;gap:6px;flex-wrap:wrap">'+stat(dayWord(a.days),a.days)+stat(setWord(a.sets),a.sets)+stat('حجم كجم',a.vol)+'</div>'
   +'<p>🔥 أكتر عضلة: <b>'+E(a.top?a.top[0]+' ('+a.top[1]+' جولة)':'—')+'</b> — حسب عدد الجولات<br>🏆 أعلى وزن: <b>'+E(a.heavy&&a.heavy.top?a.heavy.top+' كجم — '+a.heavy.n:'—')+'</b>'+(cmp?'<br>'+cmp:'')+'</p>'
   +(prs.length?'<p>⭐ أرقام قياسية: '+E(prs.map(r=>r.n+' '+r.top+' كجم (كان '+r.prior+')').join(' • '))+'</p>':'')
   +'<div style="display:flex;gap:8px"><button type="button" class="btn primary" data-wsend="1" style="flex:1">📲 ابعته واتساب</button><button type="button" class="btn" data-wpdf="1" style="flex:1">📄 PDF</button></div>')}
@@ -89,8 +91,8 @@ function weekCanvas(){
  x.direction='ltr';T(d.week+'   \u2190   '+d.end,R,326,{s:30,c:'#93a1b8'});x.direction='rtl';
  x.fillStyle='#22304a';x.fillRect(M,366,W-2*M,3);
  var bw=(W-2*M-2*26)/3,y=422;
- var dayL=(d.days===1)?'يوم تمرين':(d.days===2)?'يومين تمرين':(d.days>=3&&d.days<=10)?'أيام تمرين':'يوم تمرين';
- var setL=(d.sets===1)?'جولة واحدة':(d.sets===2)?'جولتين':(d.sets>=3&&d.sets<=10)?'جولات':'جولة';
+ var dayL=dayWord(d.days)
+ var setL=setWord(d.sets)
  [[String(d.days),dayL],[String(d.sets),setL],[Number(d.vol||0).toLocaleString('en'),'حجم كجم']].forEach(function(b,i){
   var bx=R-(i+1)*bw-i*26;rr(bx,y,bw,214,28,'#13203a');
   T(fit(b[0],bw-24,62,800),bx+bw/2,y+128,{a:'center',w:800,s:62,c:'#f0c97a'});
