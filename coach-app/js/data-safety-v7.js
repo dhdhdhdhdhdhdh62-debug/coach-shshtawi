@@ -23,6 +23,31 @@ var rawSet=Storage.prototype.setItem;
 })();
 function rawStore(k,v){return rawSet.call(localStorage,k,v)}
 
+/* ---------- مخزن واحد للبيانات المشتركة (csh_clients_v1 / csh_phones_v1) ----------
+   قبل كده كل شاشة كانت بتقرا القايمة كلها، تعدّلها، وتكتبها كلها — فأي تعديل تاني في نفس
+   اللحظة (تاب تاني أو شاشة تانية) كان بيتكتب فوقه ويضيع. الكتابة بقت من مكان واحد:
+   بيقرا آخر نسخة محفوظة في نفس اللحظة، يعدّل المطلوب بس، وبعدين يكتب. */
+window.cshStore=(function(){
+ function jget(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+ function jset(k,v){localStorage.setItem(k,JSON.stringify(v))}
+ function tell(k){try{window.dispatchEvent(new CustomEvent('csh-store-changed',{detail:{key:k}}))}catch(e){}}
+ function clients(){var a=jget('csh_clients_v1',[]);return Array.isArray(a)?a:[]}
+ function phones(){var m=jget('csh_phones_v1',{});return (m&&typeof m==='object')?m:{}}
+ function writeClients(fn){var a=clients(),out=fn(a);if(out!==false)jset('csh_clients_v1',a);tell('csh_clients_v1');return out}
+ function writePhones(fn){var m=phones(),out=fn(m);if(out!==false)jset('csh_phones_v1',m);tell('csh_phones_v1');return out}
+ function sameId(x,id){return x&&String(x.id)===String(id)}
+ return {
+  clients:clients,phones:phones,
+  updateClients:writeClients,updatePhones:writePhones,
+  upsertClient:function(c){if(!c||!c.id)return false;return writeClients(function(a){var i=a.findIndex(function(x){return sameId(x,c.id)});if(i>=0)a[i]=c;else a.unshift(c);return c})},
+  patchClient:function(id,patch){return writeClients(function(a){var c=a.find(function(x){return sameId(x,id)});if(!c)return false;for(var k in patch){if(Object.prototype.hasOwnProperty.call(patch,k))c[k]=patch[k]}return c})},
+  removeClient:function(id){return writeClients(function(a){var i=a.findIndex(function(x){return sameId(x,id)});if(i<0)return false;a.splice(i,1);return true})},
+  phoneOf:function(id){return phones()[id]||''},
+  setPhone:function(id,phone){return writePhones(function(m){var d=String(phone||'');if(d)m[id]=d;else delete m[id];return d})},
+  delPhone:function(id){return writePhones(function(m){delete m[id];return true})}
+ };
+})();
+
 /* ---------- بيانات التخزين ---------- */
 var LABELS={csh_progress_photos_v1:'صور التقدم',csh_exercise_media_v1:'صور التمارين',csh_clients_v1:'ملفات المتدربين (والصور الشخصية)',csh_custom_templates_v1:'قوالبي',csh_logs_v1:'سجل الأداء',coachShshtawyPrograms:'البرامج',csh_payments_v1:'المدفوعات',csh_measurements_v1:'القياسات',csh_attendance_v1:'الحضور'};
 function isDataKey(k){return k!==LAST&&k!==META&&(/^csh_/.test(k)||k==='coachShshtawyPrograms')}
