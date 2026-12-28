@@ -1,0 +1,31 @@
+name: apply trainee layout and cleanup
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: move staged files
+        run: |
+          set -e
+          cd .incoming-hdr16
+          CI=$(ls ci*.html | head -1); TI=$(ls ti*.html | head -1); TS=$(ls ts*.js | head -1); CS=$(ls cs*.js | head -1)
+          echo "moving: $CI $TI $TS $CS"
+          cd ..
+          mv -f ".incoming-hdr16/$CI" coach-app/index.html
+          mv -f ".incoming-hdr16/$TI" trainee-app/index.html
+          mv -f ".incoming-hdr16/$TS" trainee-app/sw.js
+          mv -f ".incoming-hdr16/$CS" coach-app/sw.js
+          git rm -f coach-app/assets/hdr-bar-light.jpg trainee-app/assets/hdr-bar-light.jpg || true
+          rm -rf .incoming-hdr16
+      - name: commit
+        run: |
+          set -e
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "trainee: full width header, tools pill above bar, theme/lang in badge menu; drop light bar art; caches v374/v238" || echo nothing
+          git push
