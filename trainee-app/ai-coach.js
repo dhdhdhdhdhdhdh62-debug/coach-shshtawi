@@ -71,9 +71,11 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
     const lo=Number(d.kcal_low)||0, hi=Number(d.kcal_high)||0;
     const mid=Math.round((lo+hi)/2)||Number(d.kcal)||0;
     const src=(Array.isArray(d.items)&&d.items.length)?d.items:[{name:d.name||'وجبة'}];
+    const mainName=String(d.name||(src[0]&&src[0].name)||'وجبة').slice(0,70);
     const items=src.slice(0,5).map(function(x,i){
       const share = i===0 ? 1 : 0;   /* الإجمالي على الصنف الأساسي، والباقي للعرض بس */
-      return {name:String((x&&x.name)||'وجبة').slice(0,70), grams:0,
+      const grams=Number(x&&x.grams)||0;
+      return {name:i===0?mainName:String((x&&x.name)||'وجبة').slice(0,70), grams:grams,
         kcal:Math.round(mid*share), p:Math.round((Number(d.protein_g)||0)*share),
         c:Math.round((Number(d.carbs_g)||0)*share), f:Math.round((Number(d.fat_g)||0)*share)};
     });
@@ -185,7 +187,7 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
     async function analyzePhoto(e){
       const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith('image/'))return notify('اختار صورة فقط.');
       const host=sheet.querySelector('#cshAiMealPreview');host.textContent='بحلل الصورة…';
-      try{if(!user)user=await readyUser();const image=await imageData(file);const result=await callAI({type:'meal_image',tid:traineeId,image},user);const items=(Array.isArray(result.items)?result.items:[]).map(x=>({name:String(x.name||'').slice(0,70),grams:Number(x.grams)||0,kcal:Number(x.kcal)||0,p:Number(x.p)||0,c:Number(x.c)||0,f:Number(x.f)||0})).filter(x=>x.name&&(Number(x.kcal)>=0));if(!items.length)throw new Error('الصورة غير واضحة كفاية لتقدير الوجبة.');pendingDraft.meal={items,note:String(result.note||'تقدير بصري تقريبي')};const total=items.reduce((n,x)=>n+x.kcal,0);host.innerHTML=`<div class="ai-card"><b>التقدير التقريبي: <span class="ai-cal">${Math.round(total)} سعرة</span></b><p>${items.map(x=>`${esc(x.name)} (${Math.round(x.grams)} جم، ${Math.round(x.kcal)} سعرة)`).join('<br>')}</p><p class="ai-muted">${esc(result.note||'التقدير تقريبي وقد يختلف حسب المكونات والكمية.')}</p><div class="ai-row"><button id="cshAiSaveMeal">سجّلها في يومي</button><button id="cshAiFixMeal">مش ده؟ صحّحه</button></div><button id="cshAiSendMeal">أرسل التقدير للكابتن للتصحيح</button></div>`;sheet.querySelector('#cshAiSendMeal').onclick=()=>submitRequest('meal',pendingDraft.meal);
+      try{if(!user)user=await readyUser();const image=await imageData(file);const result=await callAI({type:'meal_image',tid:traineeId,image},user);const items=(Array.isArray(result.items)?result.items:[]).map(x=>({name:String(x.name||'').slice(0,70),grams:Number(x.grams)||0,kcal:Number(x.kcal)||0,p:Number(x.p)||0,c:Number(x.c)||0,f:Number(x.f)||0})).filter(x=>x.name&&(Number(x.kcal)>=0));if(!items.length)throw new Error('الصورة غير واضحة كفاية لتقدير الوجبة.');pendingDraft.meal={items,note:String(result.note||'تقدير بصري تقريبي')};const total=items.reduce((n,x)=>n+x.kcal,0);host.innerHTML=`<div class="ai-card"><b>التقدير التقريبي: <span class="ai-cal">${Math.round(total)} سعرة</span></b><p>${items.map(x=>{const g=Math.round(x.grams);const k=Math.round(x.kcal);return g>0?`${esc(x.name)} (${g} جم، ${k} سعرة)`:k>0?`${esc(x.name)} (${k} سعرة)`:esc(x.name);}).join('<br>')}</p><p class="ai-muted">${esc(result.note||'التقدير تقريبي وقد يختلف حسب المكونات والكمية.')}</p><div class="ai-row"><button id="cshAiSaveMeal">سجّلها في يومي</button><button id="cshAiFixMeal">مش ده؟ صحّحه</button></div><button id="cshAiSendMeal">أرسل التقدير للكابتن للتصحيح</button></div>`;sheet.querySelector('#cshAiSendMeal').onclick=()=>submitRequest('meal',pendingDraft.meal);
         sheet.querySelector('#cshAiSaveMeal').onclick=()=>{const ok=saveMealEstimate(items);notify(ok?'اتسجلت في يومك (تقدير).':'مش قادر أسجل دلوقتي.');if(ok)close();};
         sheet.querySelector('#cshAiFixMeal').onclick=()=>{const v=prompt('اكتب الأكل والكمية (مثال: فراخ مشوية، طبق متوسط)');if(v)analyzeText(v);};}
       catch(err){host.innerHTML=`<p class="ai-bad">${esc(err.message||'تعذر تحليل الصورة.')}</p>`}
