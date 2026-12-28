@@ -1,7 +1,7 @@
 (function(){
  var $=function(id){return document.getElementById(id)};
  function E(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
- function N(v){return Number(v||0).toLocaleString('ar-EG')}
+ function N(v){return Number(v||0).toLocaleString('en-US')}
  function rd(k){try{var v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return []}}
  function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
  function say(m){try{window.toast(m)}catch(e){alert(m)}}
