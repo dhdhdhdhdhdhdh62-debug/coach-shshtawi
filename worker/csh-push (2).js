@@ -1,0 +1,548 @@
+/* Coach Shshtawy — push sender (Cloudflare Worker, module syntax)
+   - POST /subscribe  {sub}                      → يخزن اشتراك الجهاز
+   - GET  /health?k=tail                          → {ok,known}
+   - POST /test                                  → إشعار تجربة (توكن كابتن بس)
+   - POST /notify {name,program,amount}          → يبعت «طرقة» لكل أجهزة الكابتن (توثيق بتوكن Firebase ID)
+   - POST /send {tid?,title,body,url?}           → الكابتن يبعت لمتدرب واحد أو لكل المتدربين (توثيق بتوكن Firebase)
+   - GET  /subs                                  → عدّادات الأجهزة المسجلة (كابتن/متدربين) للكابتن بس
+   - GET  /last?k=tail                            → آخر طلب للجهاز ده (يقرأه الـservice worker)
+   - POST /digest {text}                          → يخزّن ملخص «شغل النهاردة» (كابتن بس) اللي التطبيق بيبعته وهو مفتوح
+   - scheduled()                                  → بيبعت الملخص المخزّن لكل الأجهزة في الميعاد (cron)
+   مفيش حمولة في الإشعار نفسه: مفيش تشفير، ومفيش بيانات على السيرفر غير الاسم والبرنامج والمبلغ. */
+
+import { handleAI } from './ai.js';
+
+const enc = new TextEncoder();
+const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64uStr = (s) => b64u(enc.encode(s));
+
+function json(o, status=200){
+  return new Response(JSON.stringify(o), {status, headers:{'content-type':'application/json','access-control-allow-origin':'*','cache-control':'no-store'}});
+}
+
+async function vapidJwt(env, aud){
+  const pub = env.VAPID_PUBLIC;                       // base64url raw P-256 (65 bytes)
+  const d = env.VAPID_PRIVATE;                        // base64url d (32 bytes)
+  const raw = Uint8Array.from(atob(pub.replace(/-/g,'+').replace(/_/g,'/')), c=>c.charCodeAt(0));
+  const x = b64u(raw.slice(1,33)), y = b64u(raw.slice(33,65));
+  const key = await crypto.subtle.importKey('jwk', {kty:'EC',crv:'P-256',x,y,d,ext:true},
+    {name:'ECDSA',namedCurve:'P-256'}, false, ['sign']);
+  const header = {typ:'JWT', alg:'ES256'};
+  const payload = {aud, exp: Math.floor(Date.now()/1000)+12*3600, sub:'mailto:coach@shshtawy.app'};
+  const data = b64uStr(JSON.stringify(header))+'.'+b64uStr(JSON.stringify(payload));
+  const sig = await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'}, key, enc.encode(data));
+  return data+'.'+b64u(sig);
+}
+
+async function sendPush(env, sub){
+  const aud = new URL(sub.endpoint).origin;
+  const jwt = await vapidJwt(env, aud);
+  const r = await fetch(sub.endpoint, {
+    method:'POST',
+    headers:{'TTL':'86400','Authorization':'vapid t='+jwt+', k='+env.VAPID_PUBLIC,'Urgency':'high'},
+  });
+  const txt = await r.text().catch(()=> '');
+  return {status:r.status, ok:r.ok, gone:(r.status===404||r.status===410), txt: String(txt).slice(0,160)};
+}
+
+
+/* ===== تحقق من توكن الكابتن (Firebase ID token) — عشان رفع قائمة البرامج يبقى من التطبيق المسجل بس ===== */
+const COACH_EMAIL = 'taiso0n21o@gmail.com';
+const FS_PROJECT = 'coach-shshtawy';
+const JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
+let _jw = {keys:null, at:0};
+async function jwks(){
+  if(_jw.keys && (Date.now()-_jw.at) < 3600000) return _jw.keys;
+  const r = await fetch(JWKS_URL, {headers:{accept:'application/json'}});
+  if(!r.ok) return _jw.keys||[];
+  const j = await r.json().catch(function(){return null});
+  _jw = {keys:(j&&j.keys)||[], at:Date.now()};
+  return _jw.keys;
+}
+function b64d(s){
+  s = String(s||'').replace(/-/g,'+').replace(/_/g,'/');
+  while(s.length % 4) s += '=';
+  const bin = atob(s); const u = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i);
+  return u;
+}
+async function verifyCoach(tok){
+  try{
+    const parts = String(tok||'').split('.');
+    if(parts.length !== 3) return null;
+    const head = JSON.parse(new TextDecoder().decode(b64d(parts[0])));
+    const pay  = JSON.parse(new TextDecoder().decode(b64d(parts[1])));
+    if(head.alg !== 'RS256') return null;
+    const keys = await jwks();
+    const jwk = (keys||[]).filter(function(k){return k.kid === head.kid})[0];
+    if(!jwk) return null;
+    const key = await crypto.subtle.importKey('jwk', jwk, {name:'RSASSA-PKCS1-v1_5', hash:'SHA-256'}, false, ['verify']);
+    const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64d(parts[2]), new TextEncoder().encode(parts[0]+'.'+parts[1]));
+    if(!ok) return null;
+    const now = Math.floor(Date.now()/1000);
+    if(!pay.exp || pay.exp < now) return null;
+    if(pay.aud !== FS_PROJECT) return null;
+    if(pay.iss !== 'https://securetoken.google.com/'+FS_PROJECT) return null;
+    if(!pay.sub) return null;
+    if(String(pay.email||'').toLowerCase() !== COACH_EMAIL) return null;
+    return pay;
+  }catch(e){ return null }
+}
+
+/* توكن Firebase ID من نفس المشروع، أي مستخدم (حتى مجهول): التوقيع والـaud والـiss والـexp بس.
+   الغرض: الكلاينت مبيشيلش أي سر مشترك. ده بيثبت إن الطلب جاي من مستخدم حقيقي في التطبيق. */
+async function verifyAppToken(tok){
+  try{
+    const parts = String(tok||'').split('.');
+    if(parts.length !== 3) return null;
+    const head = JSON.parse(new TextDecoder().decode(b64d(parts[0])));
+    const pay  = JSON.parse(new TextDecoder().decode(b64d(parts[1])));
+    if(head.alg !== 'RS256') return null;
+    const keys = await jwks();
+    const jwk = (keys||[]).filter(function(k){return k.kid === head.kid})[0];
+    if(!jwk) return null;
+    const key = await crypto.subtle.importKey('jwk', jwk, {name:'RSASSA-PKCS1-v1_5', hash:'SHA-256'}, false, ['verify']);
+    const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64d(parts[2]), new TextEncoder().encode(parts[0]+'.'+parts[1]));
+    if(!ok) return null;
+    const now = Math.floor(Date.now()/1000);
+    if(!pay.exp || pay.exp < now) return null;
+    if(pay.aud !== FS_PROJECT) return null;
+    if(pay.iss !== 'https://securetoken.google.com/'+FS_PROJECT) return null;
+    if(!pay.sub) return null;
+    return pay;
+  }catch(e){ return null }
+}
+
+function tailOf(ep){ return String(ep||'').slice(-24); }
+
+/* ===== فصل الجمهور: اشتراك الكابتن ≠ اشتراك المتدرب. المتدرب عمره ما يستقبل ملخص الكابتن ===== */
+async function metaOf(env, tail){ try{ const r = await env.PUSH.get('meta:'+tail); return r?JSON.parse(r):{}; }catch(e){ return {} } }
+function cairoNow(ts){ const d = new Date(ts||Date.now());
+  const f = new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour12:false,weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit'});
+  const p = {}; f.formatToParts(d).forEach(function(x){ p[x.type]=x.value });
+  return {date:p.year+'-'+p.month+'-'+p.day, hour:Number(p.hour), wd:p.weekday}; }
+function daysTo(iso, todayIso){ if(!/^\d{4}-\d{2}-\d{2}$/.test(String(iso||''))) return null;
+  const a = Date.parse(iso+'T00:00:00Z'), b = Date.parse(todayIso+'T00:00:00Z');
+  if(isNaN(a)||isNaN(b)) return null; return Math.round((a-b)/864e5); }
+const WD = {Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
+
+
+async function rateOk(env, ip){
+  const k = 'rl:'+ip+':'+Math.floor(Date.now()/60000);
+  const n = Number(await env.PUSH.get(k) || 0);
+  if(n >= 12) return false;
+  await env.PUSH.put(k, String(n+1), {expirationTtl:120});
+  return true;
+}
+
+
+/* ===== قائمة البرامج الجاهزة: نسخة واحدة في KV بتتحدث مرة في اليوم، والصفحة بتقراها من هنا بدل ما تقرا Firestore ===== */
+const FS_SHOW = 'https://firestore.googleapis.com/v1/projects/coach-shshtawy/databases/(default)/documents/showcase/main?key=AIzaSyAehRoeNAtfMpwiqcePoIWG5snBj-DBzOQ';
+async function refreshShowcase(env){
+  try{
+    const r = await fetch(FS_SHOW, {headers:{'accept':'application/json'}});
+    if(!r.ok) return {ok:false, status:r.status};
+    const j = await r.json();
+    const sv = j && j.fields && j.fields.items && j.fields.items.stringValue;
+    if(!sv) return {ok:false, err:'empty'};
+    const arr = JSON.parse(sv);
+    if(!Array.isArray(arr) || !arr.length) return {ok:false, err:'empty'};
+    await env.PUSH.put('showcase', JSON.stringify(arr));
+    await env.PUSH.put('showcase_at', String(Date.now()));
+    return {ok:true, n:arr.length};
+  }catch(e){ return {ok:false, err:String(e&&e.message||e).slice(0,120)}; }
+}
+
+/* ===== تذكيرات المتدرب: تجديد + تمرين + تقرير أسبوعي ===== */
+async function traineeReminders(env){
+  const list = await env.PUSH.list({prefix:'s:'});
+  const subs = [];
+  for(const it of list.keys){
+    const tail = it.name.slice(2);
+    const m = await metaOf(env, tail);
+    if(m && m.role === 'trainee' && m.tid) subs.push({tail:tail, tid:m.tid});
+  }
+  if(!subs.length) return {sent:0, subs:0};
+  const c = cairoNow();
+  let sent = 0;
+  for(const s of subs){
+    const raw = await env.PUSH.get('plan:'+s.tid);
+    if(!raw) continue;
+    let p; try{ p = JSON.parse(raw) }catch(e){ continue }
+    const msgs = [];
+    const dl = daysTo(p.end, c.date);
+    if(dl !== null && dl >= 0 && dl <= 7 && [7,3,1,0].indexOf(dl) >= 0){
+      const key = 'rn:'+s.tid+':'+p.end+':'+dl;
+      if(!(await env.PUSH.get(key))){
+        await env.PUSH.put(key,'1',{expirationTtl:864000});
+        const pay = (p.pay&&p.pay.ip) ? 'إنستا باي' : ((p.pay&&p.pay.vc) ? 'فودافون كاش' : ((p.pay&&p.pay.cash) ? 'نقدي للكابتن' : ''));
+        const when = dl === 0 ? 'اشتراكك بينتهي النهاردة' : ('فاضل ' + dl + ' يوم على آخر اشتراكك');
+        msgs.push({title:'تجديد الاشتراك',
+          body: when + (p.price ? (' — ' + p.price + ' جنيه') : '') + (pay ? (' • الدفع: ' + pay) : '') + '. افتح التطبيق وابعت طلب التجديد.',
+          url:'/coach-shshtawi/trainee-app/#'+s.tid+'?go=sub'});
+      }
+    }
+    const wd = WD[c.wd];
+    if(Array.isArray(p.days) && p.days.indexOf(wd) >= 0 && c.hour >= (p.hour||16)){
+      const key = 'wk:'+s.tid+':'+c.date;
+      if(!(await env.PUSH.get(key))){
+        await env.PUSH.put(key,'1',{expirationTtl:259200});
+        msgs.push({title:'النهاردة تمرينك', body:'يوم تمرين في برنامجك — افتح التطبيق وسجّل جولاتك 💪',
+          url:'/coach-shshtawi/trainee-app/#'+s.tid});
+      }
+    }
+    if(c.wd === 'Fri' && c.hour >= 20){
+      const key = 'wr:'+s.tid+':'+c.date;
+      if(!(await env.PUSH.get(key))){
+        await env.PUSH.put(key,'1',{expirationTtl:691200});
+        const w = p.week || {};
+        let t = 'عملت ' + (w.done||0) + ' من ' + (w.planned||0) + ' تمارين الأسبوع ده';
+        if(w.dw !== null && w.dw !== undefined && isFinite(w.dw)){
+          t += w.dw < 0 ? ('، ووزنك نزل ' + Math.abs(w.dw) + ' كجم') : (w.dw > 0 ? ('، ووزنك زاد ' + w.dw + ' كجم') : '، ووزنك ثابت');
+        }
+        msgs.push({title:'تقرير أسبوعك', body:t + '. كمّل كده 💪', url:'/coach-shshtawi/trainee-app/#'+s.tid+'?go=weekly'});
+      }
+    }
+    for(const msg of msgs){
+      const sraw = await env.PUSH.get('s:'+s.tail);
+      if(!sraw) continue;
+      let sub; try{ sub = JSON.parse(sraw) }catch(e){ continue }
+      await env.PUSH.put('last:'+s.tail, JSON.stringify({title:msg.title, body:msg.body, url:msg.url, at:Date.now()}), {expirationTtl:86400});
+      try{ const r = await sendPush(env, sub); if(r.ok) sent++; else if(r.gone) await env.PUSH.delete('s:'+s.tail); }catch(e){}
+    }
+  }
+  return {sent:sent, subs:subs.length};
+}
+
+export default {
+  async fetch(req, env){
+    const url = new URL(req.url);
+    const cors = {'access-control-allow-origin':'*','access-control-allow-headers':'content-type,authorization','access-control-allow-methods':'GET,POST,OPTIONS'};
+    if(req.method === 'OPTIONS') return new Response(null,{status:204,headers:cors});
+
+    if(url.pathname === '/subscribe' && req.method === 'POST'){
+      let b; try{ b = await req.json(); }catch(e){ return json({ok:false,err:'bad-json'},400); }
+      const sub = b && b.sub;
+      if(!sub || !sub.endpoint) return json({ok:false,err:'no-sub'},400);
+      await env.PUSH.put('s:'+tailOf(sub.endpoint), JSON.stringify(sub));
+      await env.PUSH.put('meta:'+tailOf(sub.endpoint), JSON.stringify({at:Date.now(), ua:String(b.ua||'').slice(0,120),
+        role:(b.role==='trainee'?'trainee':'coach'), tid:String(b.tid||'').slice(0,40)}));
+      return json({ok:true});
+    }
+
+    if(url.pathname === '/health'){
+      const k = url.searchParams.get('k') || '';
+      const v = k ? await env.PUSH.get('s:'+k) : null;
+      const seen = k ? await env.PUSH.get('seen:'+k) : null;
+      const last = k ? await env.PUSH.get('last:'+k) : null;
+      let lastAt = 0;
+      try{ if(last){ const j=JSON.parse(last); lastAt=Number(j&&j.at)||0 } }catch(e){}
+      const seenAt = Math.max(seen?Number(seen):0, lastAt);
+      return json({ok:true, known: !!v, seenAt: seenAt, lastAt: lastAt});
+    }
+
+    /* الخدمة اللي على الجهاز بتبلّغ هنا إن إشعار وصل فعلًا واتعرض */
+    if(url.pathname === '/seen'){
+      const k = url.searchParams.get('k') || '';
+      if(String(k).length < 8) return json({ok:false,err:'k'},400);
+      await env.PUSH.put('seen:'+k, String(Date.now()), {expirationTtl: 2592000});
+      return json({ok:true});
+    }
+
+    /* إشعار تجربة للجهاز ده لوحده — محدود بمرة كل ١٠ دقايق لنفس الجهاز */
+    if(url.pathname === '/test-me' && req.method === 'POST'){
+      const k = url.searchParams.get('k') || '';
+      if(String(k).length < 8) return json({ok:false,err:'k'},400);
+      const raw = await env.PUSH.get('s:'+k);
+      if(!raw) return json({ok:false,err:'unknown'},404);
+      const rl = 'rl2:'+k+':'+Math.floor(Date.now()/600000);
+      if(Number(await env.PUSH.get(rl) || 0) >= 1) return json({ok:false,err:'slow-down'},429);
+      await env.PUSH.put(rl,'1',{expirationTtl:660});
+      let sub; try{ sub = JSON.parse(raw); }catch(e){ return json({ok:false,err:'bad'},500) }
+      const r = await sendPush(env, sub);
+      if(r.ok) await env.PUSH.put('last:'+k, JSON.stringify({title:'تجربة — الإشعارات شغالة ✓',body:'ده اختبار بس، مفيش طلب جديد.',url:'/coach-shshtawi/coach-app/',at:Date.now()}), {expirationTtl:3600});
+      return json({ok:!!r.ok, status:r.status});
+    }
+
+    if(url.pathname === '/last'){
+      const k = url.searchParams.get('k') || '';
+      if(k){ try{ await env.PUSH.put('seen:'+k, String(Date.now()), {expirationTtl:172800}); }catch(e){} }
+      const v = k ? await env.PUSH.get('last:'+k) : null;
+      if(!v) return json({ok:false},404);
+      return json(Object.assign({ok:true}, JSON.parse(v)));
+    }
+
+    if(url.pathname === '/test' && req.method === 'POST'){
+      const ip = req.headers.get('cf-connecting-ip') || 'x';
+      if(!(await rateOk(env, ip))) return json({ok:false,err:'slow-down'},429);
+      const pay = await verifyCoach(String(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,''));
+      if(!pay) return json({ok:false,err:'auth'},401);
+      const rec = {title:'تجربة — الإشعارات شغالة ✓', body:'ده اختبار بس، مفيش طلب جديد.', url:'/coach-shshtawi/coach-app/', at:Date.now()};
+      const list = await env.PUSH.list({prefix:'s:'});
+      let sent=0, gone=0, failed=0, skipped=0, codes=[];
+      for(const it of list.keys){
+        const tail = it.name.slice(2);
+        /* التجربة للكابتن بس: جهاز المتدرب عمره ما ياخد إشعار تجربة */
+        const meta = await metaOf(env, tail);
+        if(meta && meta.role === 'trainee'){ skipped++; continue; }
+        const raw = await env.PUSH.get(it.name);
+        if(!raw) continue;
+        let sub; try{ sub = JSON.parse(raw); }catch(e){ continue; }
+        try{
+          const r = await sendPush(env, sub);
+          codes.push(r.status+':'+String(r.txt||''));
+          if(r.ok){ sent++; await env.PUSH.put('last:'+tail, JSON.stringify(rec), {expirationTtl:3600}); }
+          else if(r.gone){ gone++; await env.PUSH.delete(it.name); }
+          else failed++;
+        }catch(e){ failed++; codes.push('err'); }
+      }
+      return json({ok:true, sent, gone, failed, skipped, codes});
+    }
+
+    if(url.pathname === '/notify' && req.method === 'POST'){
+      const ip = req.headers.get('cf-connecting-ip') || 'x';
+      if(!(await rateOk(env, ip))) return json({ok:false,err:'slow-down'},429);
+      const who = await verifyAppToken(String(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,''));
+      if(!who) return json({ok:false,err:'auth'},401);
+      let b; try{ b = await req.json(); }catch(e){ return json({ok:false,err:'bad-json'},400); }
+      /* حد لكل مستخدم: ٣ طلبات كل ١٠ دقايق */
+      const rlU = 'rnu:'+String(who.sub||'')+':'+Math.floor(Date.now()/600000);
+      if(Number(await env.PUSH.get(rlU) || 0) >= 3) return json({ok:false,err:'slow-down'},429);
+      await env.PUSH.put(rlU,'1',{expirationTtl:660});
+      const name = String(b.name||'').slice(0,60).trim();
+      const program = String(b.program||'').slice(0,80).trim();
+      const amount = String(b.amount||'').slice(0,20).trim();
+      if(!name) return json({ok:false,err:'no-name'},400);
+      const rec = {
+        title: 'طلب جديد — '+name,
+        body: (program||'طلب جديد')+(amount?' — '+amount+' جنيه':''),
+        url: '/coach-shshtawi/coach-app/requests.html',
+        at: Date.now()
+      };
+      const list = await env.PUSH.list({prefix:'s:'});
+      let sent = 0, gone = 0, failed = 0;
+      for(const it of list.keys){
+        const tail = it.name.slice(2);
+        const meta = await metaOf(env, tail);
+        if(meta && meta.role === 'trainee') continue;   /* المتدرب مش بتاعه إشعار طلب جديد */
+        const raw = await env.PUSH.get(it.name);
+        if(!raw) continue;
+        let sub; try{ sub = JSON.parse(raw); }catch(e){ continue; }
+        await env.PUSH.put('last:'+tail, JSON.stringify(rec), {expirationTtl:86400});
+        try{
+          const r = await sendPush(env, sub);
+          if(r.ok) sent++;
+          else if(r.gone){ gone++; await env.PUSH.delete(it.name); }
+          else failed++;
+        }catch(e){ failed++; }
+      }
+      return json({ok:true, sent, gone, failed});
+    }
+
+    /* ===== إرسال من الكابتن لمتدرب واحد أو لكل المتدربين =====
+       التوثيق بتوكن Firebase ID بتاع الكابتن (نفس اللي بيستخدمه /showcase/set).
+       مفيش أي توكن أو مفتاح في الكلاينت. المتدرب عمره ما يستقبل هنا: الشرط role==='trainee'. */
+    if(url.pathname === '/send' && req.method === 'POST'){
+      const auth = req.headers.get('authorization') || '';
+      const pay = await verifyCoach(auth.replace(/^Bearer\s+/i,''));
+      if(!pay) return json({ok:false,err:'auth'},401);
+      const rl = 'rl3:'+String(pay.sub||'')+':'+Math.floor(Date.now()/60000);
+      if(Number(await env.PUSH.get(rl) || 0) >= 20) return json({ok:false,err:'slow-down'},429);
+      await env.PUSH.put(rl,'1',{expirationTtl:120});
+      let b; try{ b = await req.json(); }catch(e){ return json({ok:false,err:'bad-json'},400); }
+      const title = String((b&&b.title)||'').slice(0,80).trim();
+      if(!title) return json({ok:false,err:'no-title'},400);
+      const bodyTxt = String((b&&b.body)||'').slice(0,240).trim();
+      const tid = String((b&&b.tid)||'').slice(0,40);
+      if(tid && !/^[a-z0-9]{8,40}$/i.test(tid)) return json({ok:false,err:'tid'},400);
+      const target = String((b&&b.url)|| (tid ? ('/coach-shshtawi/trainee-app/#'+tid) : '/coach-shshtawi/trainee-app/')).slice(0,200);
+      const rec = {title:title, body:bodyTxt, url:target, at:Date.now()};
+      const list = await env.PUSH.list({prefix:'s:'});
+      let sent=0, gone=0, failed=0, skipped=0, matched=0;
+      for(const it of list.keys){
+        const tail = it.name.slice(2);
+        const meta = await metaOf(env, tail);
+        if(!meta || meta.role !== 'trainee'){ skipped++; continue; }
+        if(tid && String(meta.tid||'') !== tid){ skipped++; continue; }
+        matched++;
+        const raw = await env.PUSH.get(it.name);
+        if(!raw) continue;
+        let sub; try{ sub = JSON.parse(raw) }catch(e){ continue }
+        await env.PUSH.put('last:'+tail, JSON.stringify(rec), {expirationTtl:86400});
+        try{
+          const r = await sendPush(env, sub);
+          if(r.ok) sent++;
+          else if(r.gone){ gone++; await env.PUSH.delete(it.name); }
+          else failed++;
+        }catch(e){ failed++; }
+      }
+      return json({ok:true, sent:sent, gone:gone, failed:failed, skipped:skipped, matched:matched, tid: tid||'all'});
+    }
+
+    /* عدّادات الأجهزة المسجلة — للكابتن بس، ومن غير أي endpoint أو بيانات شخصية */
+    if(url.pathname === '/subs' && req.method === 'GET'){
+      const auth = req.headers.get('authorization') || '';
+      const pay = await verifyCoach(auth.replace(/^Bearer\s+/i,''));
+      if(!pay) return json({ok:false,err:'auth'},401);
+      const list = await env.PUSH.list({prefix:'s:'});
+      const trainees = {}, coaches = [];
+      for(const it of list.keys){
+        const meta = await metaOf(env, it.name.slice(2));
+        if(meta && meta.role === 'trainee'){ const t=String(meta.tid||''); trainees[t]=(trainees[t]||0)+1; }
+        else coaches.push(Number(meta&&meta.at)||0);
+      }
+      return json({ok:true, coachDevices:coaches.length, traineeDevices:Object.keys(trainees).reduce(function(n,k){return n+trainees[k]},0), trainees:trainees});
+    }
+
+    if(url.pathname === '/digest' && req.method === 'POST'){
+      const ip = req.headers.get('cf-connecting-ip') || 'x';
+      if(!(await rateOk(env, ip))) return json({ok:false,err:'slow-down'},429);
+      const pay = await verifyCoach(String(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,''));
+      if(!pay) return json({ok:false,err:'auth'},401);
+      let b; try{ b = await req.json(); }catch(e){ return json({ok:false,err:'bad-json'},400); }
+      const text = String((b&&b.text)||'').replace(/\s+/g,' ').trim().slice(0,300);
+      if(!text) return json({ok:false,err:'empty'},400);
+      const rec = {text, at: Date.now()};
+      await env.PUSH.put('digest', JSON.stringify(rec));
+      return json({ok:true, at: rec.at, text});
+    }
+
+
+
+    /* رفع قائمة البرامج من التطبيق المسجل — بدل ما العامل يقرا Firestore (الـREST بيرجع 429) */
+    if(url.pathname === '/showcase/set' && req.method === 'POST'){
+      const auth = req.headers.get('authorization') || '';
+      const pay = await verifyCoach(auth.replace(/^Bearer\s+/i,''));
+      if(!pay) return json({ok:false,err:'auth'},401);
+      let b; try{ b = await req.json(); }catch(e){ return json({ok:false,err:'bad-json'},400); }
+      const items = b && b.items;
+      if(!Array.isArray(items) || !items.length) return json({ok:false,err:'empty'},400);
+      const clean = items.slice(0,60).map(function(x){
+        x = x || {};
+        return {id:String(x.id||''), name:String(x.name||'').slice(0,140), level:String(x.level||''),
+          desc:String(x.desc||'').slice(0,900), goal:String(x.goal||'').slice(0,120),
+          days:Array.isArray(x.days)?x.days.slice(0,14):[]};
+      });
+      /* الـ13 برنامج الأساس ثابتين: أي دفع من التطبيق بيضيف عليهم، وعمره ما بيشيلهم */
+      let base = [];
+      try{ const raw = await env.PUSH.get('seedbase'); base = raw?JSON.parse(raw):[]; }catch(e){ base = []; }
+      if(!Array.isArray(base)) base = [];
+      const mine = clean.filter(function(x){ return !/^seed-/.test(String(x&&x.id||'')); });
+      const merged = base.concat(mine);
+      const body = JSON.stringify(merged);
+      if(body.length > 900000) return json({ok:false,err:'too-big'},413);
+      await env.PUSH.put('showcase', body);
+      await env.PUSH.put('showcase_at', String(Date.now()));
+      return json({ok:true, n:merged.length, mine:mine.length, base:base.length, bytes:body.length});
+    }
+
+    if(url.pathname === '/showcase' && req.method === 'GET'){
+      const raw = await env.PUSH.get('showcase');
+      if(!raw) return new Response(JSON.stringify({ok:false,err:'none'}), {status:404, headers:{'content-type':'application/json','access-control-allow-origin':'*','cache-control':'no-store'}});
+      const at = Number(await env.PUSH.get('showcase_at') || 0);
+      return new Response(raw, {status:200, headers:{'content-type':'application/json; charset=utf-8','access-control-allow-origin':'*','cache-control':'public, max-age=600','x-showcase-at':String(at)}});
+    }
+
+    /* خطة التذكير بتاعة المتدرب: التطبيق بيبعتها كل مرة يتفتح */
+    if(url.pathname === '/plan' && req.method === 'POST'){
+      const who = await verifyAppToken(String(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,''));
+      if(!who) return json({ok:false,err:'auth'},401);
+      let b; try{ b = await req.json(); }catch(e){ return json({ok:false,err:'bad-json'},400); }
+      const tid = String((b&&b.tid)||'').slice(0,40);
+      if(!/^[a-z0-9]{8,40}$/i.test(tid)) return json({ok:false,err:'tid'},400);
+      const p = (b&&b.plan)||{};
+      const wk = p.week||{};
+      const clean = {
+        name: String(p.name||'').slice(0,40),
+        end: /^\d{4}-\d{2}-\d{2}$/.test(String(p.end||'')) ? String(p.end) : '',
+        days: Array.isArray(p.days) ? p.days.filter(function(x){ return Number(x)>=0 && Number(x)<=6 }).slice(0,7) : [],
+        hour: Math.min(23, Math.max(6, Number(p.hour)||16)),
+        price: String(p.price||'').slice(0,20),
+        pay: { ip:String((p.pay||{}).ip||'').slice(0,60), vc:String((p.pay||{}).vc||'').slice(0,60), cash:!!(p.pay||{}).cash },
+        level: String(p.level||'').slice(0,20),
+        week: { done:Math.max(0,Math.min(14,Number(wk.done)||0)), planned:Math.max(0,Math.min(14,Number(wk.planned)||0)),
+                dw: (wk.dw===null||wk.dw===undefined||!isFinite(Number(wk.dw))) ? null : Math.round(Number(wk.dw)*10)/10 },
+        updatedAt: Date.now()
+      };
+      await env.PUSH.put('plan:'+tid, JSON.stringify(clean));
+      return json({ok:true, plan:clean});
+    }
+
+
+    /* سجل الأخطاء: POST كتابة بدون توكن (مفيش أي داتا متدربين)، GET قراءة بتوكن */
+    if(url.pathname === '/err' && req.method === 'POST'){
+      let b = {};
+      try{ b = await req.json(); }catch(e){ b = {}; }
+      const rec = {
+        at: String(b.at || new Date().toISOString()).slice(0, 40),
+        msg: String(b.msg || '').slice(0, 400),
+        file: String(b.file || '').slice(0, 200),
+        line: Number(b.line) || 0,
+        col: Number(b.col) || 0,
+        stack: String(b.stack || '').slice(0, 1500),
+        page: String(b.page || '').slice(0, 120),
+        ua: String(b.ua || '').slice(0, 200)
+      };
+      const key = 'err:' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      await env.PUSH.put(key, JSON.stringify(rec), { expirationTtl: 60 * 60 * 24 * 30 });
+      return json({ ok: true });
+    }
+    if(url.pathname === '/err' && req.method === 'GET'){
+      const t = url.searchParams.get('token') || url.searchParams.get('t') || '';
+      if(!env.PAGE_TOKEN || t !== String(env.PAGE_TOKEN)) return json({ ok: false, err: 'token' }, 403);
+      const list = await env.PUSH.list({ prefix: 'err:' });
+      const keys = list.keys.map(k => k.name).sort().reverse().slice(0, 20);
+      const items = [];
+      for(const k of keys){
+        const raw = await env.PUSH.get(k);
+        if(!raw) continue;
+        try{ items.push(Object.assign({ key: k }, JSON.parse(raw))); }catch(e){}
+      }
+      return json({ ok: true, count: items.length, items: items });
+    }
+
+    /* ===== طبقة الـAI (كل منطقها في worker/ai.js) ===== */
+    try{
+      const aiRes = await handleAI(req, env, url, {verifyAppToken: verifyAppToken});
+      if(aiRes) return aiRes;
+    }catch(e){ return json({ok:false,err:'ai-failed'},502); }
+
+    return json({ok:false,err:'not-found'},404);
+  },
+
+  /* الميعاد اليومي: بيقرا الملخص اللي التطبيق خزّنه ويبعته لكل الأجهزة */
+  async scheduled(event, env, ctx){
+    try{ await refreshShowcase(env); }catch(e){}
+    /* تذكيرات المتدرب بتتفحص في كل دورة، ومكررة الحماية بمفاتيح في KV */
+    try{ await traineeReminders(env); }catch(e){}
+    /* الملخص بيتبعت مرة واحدة في اليوم بس: الساعة 07:00 UTC = 09:00 القاهرة.
+       الميعاد نفسه بيشتغل كل 3 ساعات عشان قائمة البرامج تتحدث لو الخدمة كانت واقعة. */
+    const h = new Date(Number(event && event.scheduledTime) || Date.now()).getUTCHours();
+    if(h !== 7) return;
+    const raw = await env.PUSH.get('digest');
+    if(!raw) return;
+    let d; try{ d = JSON.parse(raw); }catch(e){ return; }
+    const ageH = (Date.now() - Number(d.at||0)) / 36e5;
+    if(ageH > 36) return;                       /* ملخص أقدم من يوم ونص مايتبعتش */
+    const rec = {
+      title: 'شغل النهاردة',
+      body: String(d.text||'').slice(0,180),
+      url: '/coach-shshtawi/coach-app/',
+      at: Date.now()
+    };
+    const list = await env.PUSH.list({prefix:'s:'});
+    for(const it of list.keys){
+      const tail = it.name.slice(2);
+      const meta = await metaOf(env, tail);
+      if(meta && meta.role === 'trainee') continue;   /* ملخص الكابتن للمتدربين لأ */
+      const sraw = await env.PUSH.get(it.name);
+      if(!sraw) continue;
+      let sub; try{ sub = JSON.parse(sraw); }catch(e){ continue; }
+      await env.PUSH.put('last:'+tail, JSON.stringify(rec), {expirationTtl:86400});
+      try{
+        const r = await sendPush(env, sub);
+        if(!r.ok && r.gone) await env.PUSH.delete(it.name);
+      }catch(e){}
+    }
+  }
+};
