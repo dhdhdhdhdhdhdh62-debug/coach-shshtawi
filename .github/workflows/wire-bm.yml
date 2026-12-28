@@ -1,0 +1,40 @@
+name: wire library groups v2
+on:
+  push:
+    paths:
+      - '.github/workflows/wire-bm.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  wire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy js + bump query + cache
+        run: |
+          python3 - <<'PY'
+          import hashlib,pathlib,shutil,sys
+          cand=sorted(pathlib.Path('.incoming-bm').glob('csh-library-groups*.js'))
+          if not cand: sys.exit('missing upload')
+          if hashlib.sha256(cand[0].read_bytes()).hexdigest()!='48c86ff97a9bbcef43045b24fda1c930df8a69036fb99bdd7003993b276a3e4d': sys.exit('sha mismatch')
+          shutil.copyfile(cand[0],'coach-app/js/csh-library-groups-v1.js'); print('copied')
+          p=pathlib.Path('coach-app/index.html'); t=p.read_text(encoding='utf-8')
+          if 'csh-library-groups-v1.js?v=1' in t:
+              t=t.replace('csh-library-groups-v1.js?v=1','csh-library-groups-v1.js?v=2'); p.write_text(t,encoding='utf-8'); print('html -> v=2')
+          else: print('html state unknown')
+          s=pathlib.Path('coach-app/sw.js'); st=s.read_text(encoding='utf-8')
+          done=False
+          for a in ('csh-coach-v323-libgroups','csh-coach-v322-saveflow2'):
+              if a in st:
+                  st=st.replace(a,'csh-coach-v324-libgroups2'); s.write_text(st,encoding='utf-8'); print('sw',a,'-> v324'); done=True; break
+          if not done: print('sw state unknown')
+          PY
+      - name: commit
+        run: |
+          git rm -r --quiet .incoming-bm
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "library groups v2: read the groups from the rendered cards (coach sw v324)"
+          git push
