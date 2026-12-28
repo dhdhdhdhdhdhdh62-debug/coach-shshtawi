@@ -48,7 +48,7 @@
     RUN.lastIndex=0;
     var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),list=[],n,budget=6000;
     while((n=w.nextNode())&&budget--){list.push(n)}
-    for(var i=0;i<list.length;i++)wrap(list[i]);
+    for(var i=0;i<list.length;i++){try{wrap(list[i])}catch(e){}}
   }
   function css(){
     if(document.getElementById('cshNumCss'))return;
@@ -57,8 +57,8 @@
     document.head.appendChild(s);
   }
   function boot(){
-    css();
-    walk(document.body);
+    try{css()}catch(e){}
+    try{walk(document.body)}catch(e){}
     if(!window.MutationObserver)return;
     var q=[],t=0;
     new MutationObserver(function(ms){
@@ -77,6 +77,7 @@
       },0);
     }).observe(document.body,{childList:true,subtree:true,characterData:true});
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
-  window.cshLatinNums=function(){walk(document.body)};
+  function safe(){try{boot()}catch(e){}}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',safe);else safe();
+  window.cshLatinNums=function(){try{walk(document.body)}catch(e){}};
 })();
