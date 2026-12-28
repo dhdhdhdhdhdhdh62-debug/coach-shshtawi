@@ -143,8 +143,7 @@ function build(){
       return '<button type="button" data-p="'+it[0]+'"><i>'+it[1]+'</i><span>'+it[2]+'</span></button>';
     }).join('')+'</div><div class="hd hd2">أزرار التطبيق</div><div class="acts"></div>';
     wrap.appendChild(t);wrap.appendChild(panel);
-    var row=document.getElementById('cshTopActions');
-    if(row)row.appendChild(wrap);else document.body.appendChild(wrap);
+    document.body.appendChild(wrap);
     t.addEventListener('click',function(e){e.stopPropagation();togglePanel()});
     panel.addEventListener('click',function(e){
       var b=e.target.closest('button[data-p]');
