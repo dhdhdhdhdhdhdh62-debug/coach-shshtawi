@@ -1,0 +1,39 @@
+name: exercise types
+on:
+  push:
+    paths:
+      - '.github/workflows/exercise-types.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  land:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy five with sha check
+        run: |
+          python3 - <<'PY'
+          import hashlib,pathlib,shutil,sys
+          steps=[
+            ('.incoming21/sG-01-exercise-details.js','trainee-app/exercise-details.js','d82fd94b3d0e0c736ca48d5ac08158dd829fbc2b30c952196873f4a4c61e9370'),
+            ('.incoming21/sG-02-index.html','coach-app/index.html','701de8d6b44a0b18c76bc2f5fc7e35d3963888a49a593b3cf60854420624355f'),
+            ('.incoming21/sG-03-index.html','trainee-app/index.html','b3cfb10fbc0802f80ea8d3025adcb2a2d786daddd81f6af8b22a0b641d369e06'),
+            ('.incoming21/sG-04-sw.js','coach-app/sw.js','b9a4f861565fdfed676ce732c5f87d7bc6c236d79b72b150f65156a46ff859fe'),
+            ('.incoming21/sG-05-sw.js','trainee-app/sw.js','98fae6ac138594588ded4f5ca5e3ff7cbedee67546ae079761e8adf7f33f6af1'),
+          ]
+          for src,dst,want in steps:
+              p=pathlib.Path(src)
+              if not p.exists(): sys.exit('missing '+src)
+              h=hashlib.sha256(p.read_bytes()).hexdigest()
+              if h!=want: sys.exit('sha mismatch '+src+' '+h)
+              shutil.copyfile(p,dst); print('landed',dst,p.stat().st_size)
+          PY
+      - name: commit
+        run: |
+          git rm -r --quiet .incoming21 || true
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "exercise types: explicit isolation set of 186 ids; caches v304/v221"
+          git push
