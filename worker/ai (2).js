@@ -1,0 +1,193 @@
+/* Coach Shshtawy — طبقة الـAI للمتدرب (Cloudflare Workers AI، من غير أي مفتاح خارجي)
+   - POST /meal  {image, mime?}   → تحليل صورة وجبة → JSON منظم
+   - POST /ai    {q, history?}    → سؤال عن تمرين/تغذية/راحة → رد عربي قصير
+   التوثيق: توكن Firebase ID من نفس المشروع (نفس /notify). المفتاح الخاص مش هنا خالص.
+   الحدود: 20 طلب في اليوم لكل مستخدم، وصورة أقصى 1.5 ميجا بعد التصغير على الموبايل. */
+
+/* موديلات بديلة بالترتيب: Cloudflare بيوقف موديلات، فبنجرب اللي بعده بدل ما الميزة تقع.
+   أول موديل بيرد بنجاح هو اللي بنستخدمه، وبيرجع اسمه في الرد عشان نعرف شغال بإيه. */
+const VISION_MODELS = ['@cf/meta/llama-3.2-11b-vision-instruct', '@cf/llava-hf/llava-1.5-7b-hf', '@cf/meta/llama-3.2-11b-vision-instruct-fast'];
+const TEXT_MODELS = ['@cf/meta/llama-3.1-8b-instruct-fast', '@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct', '@cf/meta/llama-3.2-3b-instruct'];
+const MAX_IMG_BYTES = 1_600_000;
+const DAILY_LIMIT = 20;
+const EXLIB_URL = 'https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/exercise-details.js';
+
+/* كلمات الأعراض: العبارات الطويلة زي ما هي، والكلمات القصيرة بحدود كلمة
+   (من غير كده «المائل» و«المستوي» كانوا بيتقروا كأنهم «ألم»). */
+const SAFETY_PHRASE = /(شد عضلي|تمزق|غثيان|دوخة|دوخه|دوّخة|إغماء|اغماء|تنميل|مش قادر أتحرك|مش قادر اتحرك|سخونية|إصابة|اصابة)/;
+const SAFETY_WORD = /(^|[\s،,.؟?!])(و|ف|ب|ل|ك)?(ألم|الم|وجع|ورم|كسر|جرح|نزيف|صداع|حرارة)([\s،,.؟?!]|$)/;
+function looksMedical(q){ const t = ' ' + String(q || '') + ' '; return SAFETY_PHRASE.test(t) || SAFETY_WORD.test(t); }
+
+function json(o, status = 200){
+  return new Response(JSON.stringify(o), {status, headers:{'content-type':'application/json; charset=utf-8','access-control-allow-origin':'*','cache-control':'no-store'}});
+}
+
+/* ---- حدود الاستهلاك: 20 طلب في اليوم لكل مستخدم ---- */
+function cairoDate(){
+  const f = new Intl.DateTimeFormat('en-GB', {timeZone:'Africa/Cairo', year:'numeric', month:'2-digit', day:'2-digit'});
+  const p = {}; f.formatToParts(new Date()).forEach(x => { p[x.type] = x.value });
+  return p.year + '-' + p.month + '-' + p.day;
+}
+async function underLimit(env, uid, kind){
+  const key = 'ai:' + kind + ':' + uid + ':' + cairoDate();
+  const n = Number(await env.PUSH.get(key) || 0);
+  if(n >= DAILY_LIMIT) return false;
+  await env.PUSH.put(key, String(n + 1), {expirationTtl: 172800});
+  return true;
+}
+
+/* ---- تحويل base64/DataURL لبايتس ---- */
+function toBytes(image){
+  let s = String(image || '');
+  const m = /^data:([^;,]+)?(;base64)?,(.*)$/.exec(s);
+  if(m){ s = m[3]; }
+  s = s.replace(/-/g, '+').replace(/_/g, '/').replace(/\s+/g, '');
+  while(s.length % 4) s += '=';
+  if(!/^[A-Za-z0-9+/=]+$/.test(s)) return null;
+  if(s.length * 0.75 > MAX_IMG_BYTES) return {tooBig:true};
+  let bin;
+  try { bin = atob(s); } catch(e){ return null }
+  const u = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return u;
+}
+
+/* ---- استخراج JSON صالح من كلام الموديل ---- */
+function parseJson(txt){
+  let t = String(txt || '').trim();
+  t = t.replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if(a < 0 || b <= a) return null;
+  try { return JSON.parse(t.slice(a, b + 1)); } catch(e){ return null }
+}
+function num(x, max){
+  const n = Number(String(x == null ? '' : x).replace(/[^\d.]/g, ''));
+  if(!isFinite(n) || n < 0) return 0;
+  return Math.min(Math.round(n), max);
+}
+
+/* ---- مكتبة التمارين: نسخة واحدة في KV، وبناخد الجزء اللي فيه اسم التمرين ---- */
+async function exerciseContext(env, question){
+  try{
+    let lib = await env.PUSH.get('exlib');
+    if(!lib){
+      const r = await fetch(EXLIB_URL, {headers:{accept:'text/plain'}});
+      if(!r.ok) return '';
+      lib = (await r.text()).slice(0, 400000);
+      await env.PUSH.put('exlib', lib, {expirationTtl: 86400});
+    }
+    const words = String(question || '').replace(/[؟?،,.:]/g, ' ').split(/\s+/).filter(w => w.length >= 3);
+    let best = -1, hit = '';
+    for(const w of words){
+      const i = lib.indexOf(w);
+      if(i >= 0 && (best < 0 || w.length > hit.length)){ best = i; hit = w; }
+    }
+    if(best < 0) return '';
+    return lib.slice(Math.max(0, best - 600), best + 1800);
+  }catch(e){ return '' }
+}
+
+const FOOD_PROMPT = `أنت خبير تغذية مصري. حلّل صورة الأكل دي.
+رجّع JSON بس، من غير أي كلام قبله أو بعده، بالشكل ده بالظبط:
+{"is_food":true,"name":"اسم الأكل بالعربي","items":[{"name":"مكوّن","qty":"تقدير الكمية"}],"kcal":0,"protein_g":0,"carbs_g":0,"fat_g":0,"confidence":"low|medium|high"}
+قواعد:
+- لو الصورة مش أكل أو مش واضحة: {"is_food":false}
+- الأكل المصري زي الكشري والملوخية والفول والطعمية والفتة والمحشي: استخدم أسماءه المصرية.
+- الأرقام تقديرات واقعية للطبق اللي في الصورة، مش لكل ١٠٠ جرام.
+- متكتبش أي شرح خارج الـJSON.`;
+
+const CHAT_SYSTEM = `أنت مساعد تدريب وتغذية في تطبيق الكابتن ششتاوي. بترد بالمصري البسيط.
+قواعد صارمة:
+- الرد ٤ إلى ٦ سطور بالكتير. من غير مصطلحات إنجليزي.
+- أي كلام عن ألم أو إصابة أو دوخة أو أي عرض جسماني: متديش تشخيص ولا نصيحة علاجية. قول: "ده كلم الكابتن" وسبب مختصر في سطر واحد.
+- لو فيه شرح من مكتبة التمارين بتاعة الكابتن في السياق، اعتمد عليه ومتخترعش.
+- متوصفش أدوية أو مكملات بجرعات.
+- لو السؤال مش عن تمرين أو تغذية أو راحة، رجّعه للكابتن بلطف.`;
+
+export async function handleAI(req, env, url, deps){
+  const {verifyAppToken} = deps || {};
+  if(url.pathname !== '/meal' && url.pathname !== '/ai') return null;
+  if(req.method !== 'POST') return json({ok:false, err:'method'}, 405);
+  if(!env || !env.AI) return json({ok:false, err:'ai-unavailable'}, 503);
+
+  const who = await verifyAppToken(String(req.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''));
+  if(!who) return json({ok:false, err:'auth'}, 401);
+
+  let b = {};
+  try { b = await req.json(); } catch(e){ return json({ok:false, err:'bad-json'}, 400); }
+
+  /* ===== صورة وجبة ===== */
+  if(url.pathname === '/meal'){
+    const bytes = toBytes(b && b.image);
+    if(!bytes) return json({ok:false, err:'bad-image'}, 400);
+    if(bytes.tooBig) return json({ok:false, err:'too-big', max:MAX_IMG_BYTES}, 413);
+    /* لازم يبقى صورة فعلًا (JPEG/PNG/WEBP) — مش أي بايتس */
+    const isJpg = bytes[0] === 0xFF && bytes[1] === 0xD8;
+    const isPng = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47;
+    const isWebp = bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46;
+    if(!isJpg && !isPng && !isWebp) return json({ok:false, err:'bad-image'}, 400);
+    if(!(await underLimit(env, who.sub, 'meal'))) return json({ok:false, err:'limit'}, 429);
+
+    let out = null, lastErr = '', usedModel = '';
+    for(const model of VISION_MODELS){
+      for(let attempt = 0; attempt < 2 && !out; attempt++){
+        try{
+          const r = await env.AI.run(model, {
+            image: [...bytes],
+            prompt: FOOD_PROMPT + (attempt ? '\nرجّع JSON صالح بس، من غير أي كلام.' : ''),
+            max_tokens: 400
+          });
+          out = parseJson(r && (r.response || r.description || r.text));
+          if(out) usedModel = model;
+        }catch(e){ lastErr = String((e && e.message) || e).slice(0,180); out = null }
+      }
+      if(out) break;
+    }
+    if(!out) return json({ok:false, err:'ai-failed', detail:lastErr}, 502);
+    if(out.is_food === false) return json({ok:false, err:'not-food'}, 200);
+    const items = Array.isArray(out.items)
+      ? out.items.slice(0, 12).map(x => ({name:String((x && x.name) || '').slice(0, 60), qty:String((x && x.qty) || '').slice(0, 30)}))
+      : [];
+    return json({
+      ok: true,
+      name: String(out.name || '').slice(0, 80) || 'وجبة',
+      items: items,
+      kcal: num(out.kcal, 5000),
+      protein_g: num(out.protein_g, 500),
+      carbs_g: num(out.carbs_g, 900),
+      fat_g: num(out.fat_g, 400),
+      confidence: ['low','medium','high'].indexOf(out.confidence) >= 0 ? out.confidence : 'low',
+      estimate: true
+    });
+  }
+
+  /* ===== سؤال نصي ===== */
+  const q = String((b && b.q) || '').trim().slice(0, 600);
+  if(!q) return json({ok:false, err:'empty'}, 400);
+  if(!(await underLimit(env, who.sub, 'ai'))) return json({ok:false, err:'limit'}, 429);
+
+  /* حاجز أمان قبل ما السؤال يروح للموديل خالص */
+  if(looksMedical(q)){
+    return json({ok:true, answer:'الكلام ده عن وجع أو إصابة، وأنا مش بدي تشخيص. كلم الكابتن وهو اللي يقولك تكمل ولا تستريح.', refer:'coach', estimate:false});
+  }
+
+  const ctx = await exerciseContext(env, q);
+  const history = Array.isArray(b && b.history) ? b.history.slice(-6) : [];
+  const messages = [{role:'system', content: CHAT_SYSTEM + (ctx ? ('\n\nمن مكتبة تمارين الكابتن (مقتطف):\n' + ctx) : '')}];
+  for(const h of history){
+    const role = h && h.role === 'assistant' ? 'assistant' : 'user';
+    const content = String((h && h.content) || '').slice(0, 600);
+    if(content) messages.push({role, content});
+  }
+  messages.push({role:'user', content: q});
+
+  let lastErr = '';
+  for(const model of TEXT_MODELS){
+    try{
+      const r = await env.AI.run(model, {messages, max_tokens: 350});
+      const answer = String((r && (r.response || r.text)) || '').trim().slice(0, 1200);
+      if(answer) return json({ok:true, answer: answer, model: model, usedLibrary: !!ctx, estimate:false});
+    }catch(e){ lastErr = String((e && e.message) || e).slice(0,180); }
+  }
+  return json({ok:false, err:'ai-failed', detail:lastErr}, 502);
+}
