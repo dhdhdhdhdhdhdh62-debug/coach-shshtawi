@@ -199,14 +199,19 @@ function printHtml(p){
   +'</div></div></div></div>'
   +'<div class="ps-foot">COACH SHSHTAWI • Train Smart .. Get Stronger • <a class="ps-ig" href="https://www.instagram.com/coach_shshtawy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@coach_shshtawy</a>'+(String(window.CSH_WA||'').replace(/\D/g,'').length>=8?' • <a class="ps-ig" href="https://wa.me/'+String(window.CSH_WA).replace(/\D/g,'')+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6L3 21z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1.5-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2L9 8.5z"/></svg>WhatsApp</a>':'')+'</div>';
 }
-function printProgramSheet(p){
- if(!p||!p.items||!p.items.length){say('أضف تمارين قبل الطباعة');return}
+/* ورقة الطباعة الوحيدة في التطبيق (#cshPrintSheet): البرنامج والنظام الغذائي وقايمة المشتريات كلهم بيطبعوا من هنا */
+window.cshPrintSheet=function(html,title,cls){
  var d=$('cshPrintSheet');if(!d){d=document.createElement('div');d.id='cshPrintSheet';document.body.appendChild(d)}
- d.innerHTML=printHtml(p);document.body.classList.add('csh-printing');document.documentElement.classList.add('csh-printing');
- var t=document.title;document.title='COACH SHSHTAWI - '+(p.name||'برنامج');
- var done=function(){document.body.classList.remove('csh-printing');document.documentElement.classList.remove('csh-printing');document.title=t;window.removeEventListener('afterprint',done)};
+ d.className=cls||'';d.innerHTML=html;
+ document.body.classList.add('csh-printing');document.documentElement.classList.add('csh-printing');
+ var t=document.title;if(title)document.title=title;
+ var done=function(){document.body.classList.remove('csh-printing');document.documentElement.classList.remove('csh-printing');document.title=t;d.className='';window.removeEventListener('afterprint',done)};
  window.addEventListener('afterprint',done);setTimeout(done,120000);
  setTimeout(function(){window.print()},80);
+};
+function printProgramSheet(p){
+ if(!p||!p.items||!p.items.length){say('أضف تمارين قبل الطباعة');return}
+ window.cshPrintSheet(printHtml(p),'COACH SHSHTAWI - '+(p.name||'برنامج'),'');
 }
 window.printProgram=function(){printProgramSheet(builderProgram())};
 
