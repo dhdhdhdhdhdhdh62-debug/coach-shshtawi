@@ -58,6 +58,7 @@
     sheet.classList.add('open');
     card.scrollIntoView({ block: 'center' });
   }
+  window.cshOpenDataCard = openDataCard;
   var lastSig = null;
   function sysLine() {
     var home = $('chHome'); if (!home) return;

@@ -74,6 +74,11 @@ function css(){
    +'html:root body nav.nav:not(#_):not(#__):not(#___){display:none!important}'
    +'html:root body #'+BAR+'{grid-template-columns:repeat(5,minmax(0,1fr))!important}'
    +'html:root body #cshMiniBtn{display:none!important}'
+   /* الإشعارات و«شغل النهاردة» في الرئيسية بس */
+   +'body:has(#page-home.hidden) #cshNotifyCard,body:has(#page-home.hidden) #cshToday{display:none!important}'
+   /* صف التبويبات سطر واحد بيتسحب بالصابع */
+   +'html:root body #cshDoorStrip:not(#_){flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none}'
+   +'html:root body #cshDoorStrip:not(#_)>*{flex:0 0 auto!important;white-space:nowrap}'
    +'}';
   document.head.appendChild(m);
 }
@@ -143,7 +148,7 @@ function build(){
       var b=e.target.closest('button[data-p]');
       if(b){togglePanel(false);press(b.dataset.p);paint();return}
       var a=e.target.closest('button[data-act]');
-      if(a){togglePanel(false);var o=document.getElementById(a.dataset.act);if(o){try{o.click()}catch(err){}}}
+      if(a){togglePanel(false);e.stopPropagation();if(special(a.dataset.act))return;var o=document.getElementById(a.dataset.act);if(o){try{o.click()}catch(err){}}}
     });
     document.addEventListener('click',function(e){if(!wrap.contains(e.target))togglePanel(false)});
   }
@@ -155,6 +160,24 @@ function togglePanel(on){
   var t=$('cshMiniBtn');if(t)t.setAttribute('aria-expanded',open?'true':'false');
 }
 function openSheet(){togglePanel(true)}
+/* أزرار الهيدر: أيقونة واسم ثابتين بدل ما يتقروا من محتوى الزرار */
+var ACTS={cshSafetyTools:['💾','نسخة احتياطية'],cshAudioTools:['🔊','الصوت'],cshAiFab:['✨','ملخصات AI'],
+  cshLinksBtn:['🔗','روابط المتدربين'],cshSocialBtn:['🏆','الإحالات والترتيب']};
+/* دول صناديق مش أزرار، والضغط على الصندوق نفسه مكانش بيعمل حاجة */
+function special(id){
+  if(id==='cshSafetyTools'&&window.cshOpenDataCard){window.cshOpenDataCard();return true}
+  if(id==='cshAudioTools'){
+    var box=$('cshAudioTools'),pn=$('cshAudioPanel');if(!box||!pn)return false;
+    var home=box.parentNode;document.body.appendChild(box);pn.classList.add('open');
+    var close=function(e){
+      if(box.contains(e.target)&&e.target.id!=='cshAudioToggle')return;
+      pn.classList.remove('open');home.appendChild(box);document.removeEventListener('click',close,true);
+    };
+    setTimeout(function(){document.addEventListener('click',close,true)},0);
+    return true;
+  }
+  return false;
+}
 /* كل زرار في الهيدر بيتحوّل صف جوه «أدوات» بدل ما يفضل عايم */
 function foldHeaderActions(){
   var row=document.getElementById('cshTopActions');if(!row)return;
@@ -165,6 +188,13 @@ function foldHeaderActions(){
     if(el.id==='cshFeaturesBtn')return; /* التواصل في «أدوات» هو اللي بيفتح الشات */
     var id=el.id;if(!id){id='cshAct'+Math.random().toString(36).slice(2,8);try{el.id=id}catch(e){return}}
     if(seen[id])return;seen[id]=1;
+    var known=ACTS[id];
+    if(known){
+      if(box.querySelector('[data-act="'+id+'"]'))return;
+      var k=document.createElement('button');k.type='button';k.dataset.act=id;
+      k.innerHTML='<i>'+known[0]+'</i><span>'+known[1]+'</span>';
+      box.appendChild(k);return;
+    }
     var label=(el.getAttribute('aria-label')||el.getAttribute('title')||el.textContent||'').replace(/\s+/g,' ').trim().slice(0,24)||'زر';
     var ico=(el.textContent||'').replace(/[\u0600-\u06FF\s]/g,'').slice(0,2)||'\u2022';
     if(box.querySelector('[data-act="'+id+'"]'))return;
@@ -177,9 +207,15 @@ function paint(){
   var active=null;
   var a=document.querySelector('nav.nav button.active');
   if(a&&a.dataset)active=a.dataset.page;
+  /* الشريط القديم بيتعاد بناؤه من غير data-page، فبنعرف الصفحة من القسم الظاهر نفسه */
+  var sec=[].filter.call(document.querySelectorAll('[id^="page-"]'),function(e){return e.offsetParent})[0];
+  if(sec)active=sec.id.slice(5);
   if(location.pathname.indexOf('requests.html')>=0)active='requests';
   var bar=$(BAR);if(!bar)return;
-  [].forEach.call(bar.children,function(b){b.classList.toggle('on',b.dataset.p===active)});
+  [].forEach.call(bar.children,function(b){var p=b.dataset.p;
+    if(p){b.classList.toggle('on',p===active);return}
+    /* خانة «أدوات» تنوّر بس لما تكون في صفحة من صفحاتها */
+    b.classList.toggle('on',TOOLS.some(function(t){return t[0]===active}))});
   var side=$('cshSide');if(side){[].forEach.call(side.querySelectorAll('button[data-p]'),function(b){b.classList.toggle('on',b.dataset.p===active)})}
 }
 function boot(){build();foldHeaderActions();setInterval(function(){build();foldHeaderActions();paint()},1500);}

@@ -1925,7 +1925,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
 <div id="sugPick" role="dialog" aria-modal="true" aria-label="اقتراح نظام"><div class="fp"><div class="fph"><strong>اقترح نظام</strong><button type="button" onclick="CSH_DIET.closeSug()" style="background:transparent;border:0;color:var(--red);font-size:22px;cursor:pointer">✕</button></div><div class="muted">وزّع الماكروز على الوجبات بالنسب دي، وهيرشح أصناف من المكتبة بكميات محسوبة. بعدها عدّل زي ما تحب.</div><div id="sugRows"></div><div id="sugTot" class="dstat"></div><button class="btn primary" type="button" onclick="CSH_DIET.runSug()" style="width:100%;padding:12px;font-size:15px;margin-top:10px">ولّد النظام</button></div></div>
 <div id="foodPick" role="dialog" aria-modal="true" aria-label="اختيار صنف"><div class="fp"><div class="fph"><strong id="fpTitle">إضافة صنف</strong><button class="x" type="button" onclick="CSH_DIET.closePick()" style="background:transparent;border:0;color:var(--red);font-size:22px;cursor:pointer">✕</button></div><input id="fpQ" type="search" placeholder="ابحث عن صنف…" autocomplete="off"><div class="fc" id="fpCats"></div><div class="fl" id="fpList"></div></div></div>
 </section>
-</main><footer class="foot">COACH SHSHTAWI • COMPLETE EXERCISE & TRAINING SYSTEM<br>نسخة أولية قابلة للتطوير — المحتوى الأصلي محفوظ داخل مكتبة التمارين.</footer></div><div id="toast" class="toast hidden"></div>
+</main></div><div id="toast" class="toast hidden"></div>
 
 <script id="csh-offline-ui-js">
 (function(){
@@ -3632,7 +3632,7 @@ draw();setInterval(()=>{if(!document.hidden)draw()},5000);
 <link rel="stylesheet" href="coach-home-v3.css?v=10">
 <link rel="stylesheet" href="coach-workbench-v1.css?v=2">
 <script src="./coach-home-v3.js?v=8"></script>
-<script id="coach-home-tidy-v1" src="./js/coach-home-tidy-v1.js?v=3"></script>
+<script id="coach-home-tidy-v1" src="./js/coach-home-tidy-v1.js?v=4"></script>
 <script src="./js/coach-client-workbench-v1.js?v=6"></script>
 <script src="js/trainee-progress-v1.js?v=6"></script>
 <script src="js/csh-growth-v1.js?v=5"></script>
@@ -3811,7 +3811,7 @@ window.go=function(page){
   window.__cshCurPage=page;
   return g.apply(this,arguments);
 };})();</script>
-<script src="coach-nav-v2.js?v=16"></script>
+<script src="coach-nav-v2.js?v=18"></script>
 <script src="push-config.js?v=2"></script>
 <script src="push-web.js?v=10"></script>
 <script src="js/csh-clients-cloud-v1.js?v=3"></script>
