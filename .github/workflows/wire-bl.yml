@@ -1,0 +1,46 @@
+name: wire library groups
+on:
+  push:
+    paths:
+      - '.github/workflows/wire-bl.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  wire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy js + wire html + cache
+        run: |
+          python3 - <<'PY'
+          import hashlib,pathlib,shutil,sys
+          def take(pat,dest,want):
+              c=sorted(pathlib.Path('.incoming-bl').glob(pat))
+              if not c: sys.exit('missing '+pat)
+              if hashlib.sha256(c[0].read_bytes()).hexdigest()!=want: sys.exit('sha mismatch '+pat)
+              shutil.copyfile(c[0],dest); print('copied',dest)
+          take('csh-library-groups*.js','coach-app/js/csh-library-groups-v1.js','420c5d031fc39f3420aeff240ecb5475c60bf8afbd250599d751c8515123aac3')
+          take('csh-pages-fold*.js','coach-app/js/csh-pages-fold-v1.js','e60f78276aa6fc1341bc2122201ec14ad4c4ab178ae0e13ff600319169e29c11')
+          p=pathlib.Path('coach-app/index.html'); t=p.read_text(encoding='utf-8')
+          tag='<script src="js/csh-library-groups-v1.js?v=1"></script>'
+          if tag in t: print('already wired')
+          else:
+              anchor='\n</body></html>'
+              if anchor not in t: sys.exit('anchor missing')
+              t=t.replace(anchor,'\n'+tag+anchor,1); p.write_text(t,encoding='utf-8'); print('wired')
+          s=pathlib.Path('coach-app/sw.js'); st=s.read_text(encoding='utf-8')
+          done=False
+          for a in ('csh-coach-v322-saveflow2','csh-coach-v321-foldpages3'):
+              if a in st:
+                  st=st.replace(a,'csh-coach-v323-libgroups'); s.write_text(st,encoding='utf-8'); print('sw',a,'-> v323'); done=True; break
+          if not done: print('sw state unknown')
+          PY
+      - name: commit
+        run: |
+          git rm -r --quiet .incoming-bl
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "library: show/hide buttons per muscle group next to the search; drop trials/trprog/membership from the fold list (coach sw v323)"
+          git push
