@@ -941,9 +941,11 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
           var auth=Au.getAuth(app);
           if(!auth.currentUser)await Au.signInAnonymously(auth);
           var db=window.cshDb?window.cshDb(F,app):F.getFirestore(app);
+          /* قواعد joinRequests بتقبل الحقول المسموحة بس، وبتطلب status وcreatedAt رقم */
           await F.setDoc(F.doc(db,'joinRequests',auth.currentUser.uid),{
-            name:name, phone:phone, goal:goal, src:'trial', trial:true,
-            at:Date.now(), createdAt:new Date().toISOString(), page:'offer'
+            name:name, phone:phone, goal:goal,
+            plan:'تجربة ٧ أيام — صفحة العرض',
+            status:'new', createdAt:Date.now()
           });
           saved=true; busy=false;
           var t=encodeURIComponent('عايز أجرّب الكابتن ٧ أيام مجانًا يا كابتن\nالاسم: '+name+'\nهدفي: '+(goal||'لسه مش محدد')+'\n(جاي من التجربة)');
