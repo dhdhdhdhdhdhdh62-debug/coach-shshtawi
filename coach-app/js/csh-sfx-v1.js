@@ -137,6 +137,7 @@ window.addEventListener('pointerdown',function(){var k='csh_zap_gest';try{if(ses
  if(window.__zapTry||!window.cshZap||!fxOn()||!lgOn())return;window.cshZap()},{once:true,capture:true});
 var last=0;
 function cls(m){
+ if(/^\uD83D\uDD14/.test(m))return '';
  if(/^تم حذف/.test(m))return 'del';
  if(/مش جاهز/.test(m))return 'ok';
  if(/^(اكتب|أضف|اختار|راجع|افتح برنامج)|تعذّر|تعذر|ممتلئة/.test(m))return 'warn';
