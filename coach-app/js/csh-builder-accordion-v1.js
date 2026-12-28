@@ -141,6 +141,13 @@
       'html:not([data-theme=light]) body details.csh-acc{background:#0f1720!important;border-color:#26313f!important}'+
       'html:not([data-theme=light]) details.csh-acc>summary.csh-acc-h{color:#e2bd58}'+
       'html:not([data-theme=light]) details.csh-acc>summary.csh-acc-h .csh-acc-f{color:#9fb0c4}'+
+      '#cshSaveBar{position:fixed;z-index:9995;display:none;gap:8px;padding:8px 10px;border-radius:14px;background:rgba(255,252,244,.96);border:1px solid rgb(216,188,152);box-shadow:0 8px 22px #0002;inset-inline-start:12px;inset-inline-end:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 74px)}'+
+      '#cshSaveBar button{flex:1;border:1px solid #d8a84e;background:#f3c978;color:#3b2108;border-radius:11px;padding:11px 8px;font:800 13px inherit;cursor:pointer}'+
+      '#cshSaveBar button:last-child{background:#fff8ea}'+
+      '@media(min-width:900px){#cshSaveBar{inset-inline-start:auto;inset-inline-end:24px;bottom:auto;top:104px;width:auto}#cshSaveBar button{flex:0 0 auto;padding:9px 14px}}'+
+      'html:not([data-theme=light]) #cshSaveBar{background:#101a29;border-color:#26313f}'+
+      'html:not([data-theme=light]) #cshSaveBar button{background:#d8a84e;color:#191308}'+
+      'html:not([data-theme=light]) #cshSaveBar button:last-child{background:#1b2836;color:#e2bd58;border-color:#3a4a5e}'+
       'html:not([data-theme=light]) body details.csh-acc[open]{background:#121c27!important;border-color:#3a4a5e!important;border-inline-start:3px solid #d8a84e!important}'+
       'html:not([data-theme=light]) details.csh-acc[open]>summary.csh-acc-h{border-bottom-color:#26313f}'+
       'details.csh-acc>h3,details.csh-acc>.panel>h3,details.csh-acc>section>h3{display:none}'+
@@ -149,12 +156,33 @@
       '@media(max-width:640px){details.csh-acc>summary.csh-acc-h{font-size:14px;padding:15px 12px}details.csh-acc>summary.csh-acc-h .csh-acc-f{max-width:46%;font-size:12px}details.csh-acc[open]>summary.csh-acc-h~*{padding-inline:6px}}';
     document.head.appendChild(s);
   }
+  /* شريط حفظ ثابت: بيضغط نفس أزرار الحفظ الأصلية، وبيختفي لما قسم المحتوى يكون مفتوح */
+  function realBtn(re){var all=[].slice.call(document.querySelectorAll('#page-builder .actions button'));for(var i=0;i<all.length;i++){if(re.test(all[i].textContent||''))return all[i]}return null}
+  function buildBar(){
+    if(document.getElementById('cshSaveBar'))return;
+    var bar=document.createElement('div');bar.id='cshSaveBar';
+    var b1=document.createElement('button');b1.type='button';b1.textContent='💾 حفظ البرنامج';
+    var b2=document.createElement('button');b2.type='button';b2.textContent='📤 حفظ وإرسال';
+    bar.appendChild(b1);bar.appendChild(b2);
+    b1.onclick=function(){var r=realBtn(/حفظ البرنامج/);if(r)r.click();};
+    b2.onclick=function(){var r=realBtn(/حفظ وإرسال/);if(r)r.click();};
+    document.body.appendChild(bar);
+  }
+  function barVisible(){
+    var bar=document.getElementById('cshSaveBar');if(!bar)return;
+    var wk=document.querySelector('details.csh-acc[data-k="week"]');
+    var pg=document.getElementById('page-builder');
+    var on=pg&&pg.offsetParent!==null&&!(wk&&wk.open)&&!!realBtn(/حفظ البرنامج/);
+    bar.style.display=on?'flex':'none';
+  }
   function boot(){
     css();build();
     document.addEventListener('input',paint,true);
     document.addEventListener('change',paint,true);
     document.addEventListener('click',function(){setTimeout(paint,250)},true);
-    setInterval(paint,2500);
+    buildBar();
+    setInterval(function(){paint();barVisible()},1200);
+    document.addEventListener('toggle',function(){setTimeout(barVisible,60)},true);
     var pg=el('page-builder');
     if(pg&&window.MutationObserver){
       var tmr=0;
