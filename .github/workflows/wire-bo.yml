@@ -1,0 +1,40 @@
+name: wire library groups v4
+on:
+  push:
+    paths:
+      - '.github/workflows/wire-bo.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  wire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy js + bump query + cache
+        run: |
+          python3 - <<'PY'
+          import hashlib,pathlib,shutil,sys
+          cand=[p for p in sorted(pathlib.Path('.incoming-bo').glob('*')) if p.suffix=='.js']
+          if not cand: sys.exit('missing upload')
+          print('sha',hashlib.sha256(cand[0].read_bytes()).hexdigest())
+          shutil.copyfile(cand[0],'coach-app/js/csh-library-groups-v1.js')
+          p=pathlib.Path('coach-app/index.html'); t=p.read_text(encoding='utf-8')
+          for v in ('?v=3','?v=2','?v=1'):
+              if 'csh-library-groups-v1.js'+v in t:
+                  t=t.replace('csh-library-groups-v1.js'+v,'csh-library-groups-v1.js?v=4'); break
+          p.write_text(t,encoding='utf-8'); print('html bumped')
+          s=pathlib.Path('coach-app/sw.js'); st=s.read_text(encoding='utf-8')
+          for a in ('csh-coach-v325-libgroups3','csh-coach-v324-libgroups2'):
+              if a in st:
+                  st=st.replace(a,'csh-coach-v326-libgroups4'); s.write_text(st,encoding='utf-8'); print('sw',a,'-> v326'); break
+          else: print('sw state unknown')
+          PY
+      - name: commit
+        run: |
+          git rm -r --quiet .incoming-bo
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "library groups v4: chips go below the filter row instead of inside the search field (coach sw v326)"
+          git push
