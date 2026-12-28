@@ -884,7 +884,7 @@ async function pull0(cid,opt){
     const PK='csh_progress_photos_v1',lastK='csh_photo_pull_'+l.tid,last=Number(localStorage.getItem(lastK))||0,{where,limit}=S.api;
     /* استعلام ثابت (بدون where على وقت متغيّر): بنجيب الأحدث ونفلتر الجديد في الكلاينت،
        عشان Firestore يعمل target واحد ثابت بدل target جديد كل ما الوقت يتغيّر */
-    const _psAll=await getDocs(query(collection(S.db,'trainees',l.tid,'photos'),orderBy('createdAt','desc'),limit(30)));
+    const _psAll=await getDocs(query(collection(S.db,'trainees',l.tid,'photos'),orderBy('createdAt','desc'),limit(100)));
     const ps={empty:true,docs:_psAll.docs.filter(d=>{const t=Number((d.data()||{}).createdAt)||0;return t>last;}).sort((a,b)=>(Number(a.data().createdAt)||0)-(Number(b.data().createdAt)||0))};
     ps.empty=!ps.docs.length;
     if(!ps.empty){
