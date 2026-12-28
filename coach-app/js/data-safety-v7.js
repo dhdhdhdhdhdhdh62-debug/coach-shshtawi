@@ -245,8 +245,8 @@ document.addEventListener('click',function(e){
 document.addEventListener('mousedown',function(e){if(e.target.id==='cshShare')closeShare()});
 
 var _go=window.go;
-window.go=function(pg){var r=_go.apply(this,arguments);
- if(pg==='home')setTimeout(refreshCard,30);if(pg==='saved')decorateSaved();if(pg==='builder')decorateBuilder();return r};
+if(typeof _go==='function'&&!_go.__ds){window.go=function(pg){var r=_go.apply(this,arguments);
+ if(pg==='home')setTimeout(refreshCard,30);if(pg==='saved')decorateSaved();if(pg==='builder')decorateBuilder();return r};window.go.__ds=1;}
 var _rs=window.renderSaved;
 if(typeof _rs==='function')window.renderSaved=function(){var r=_rs.apply(this,arguments);decorateSaved();return r};
 
