@@ -252,8 +252,11 @@ const codeCache={};
 
 /* إشعار الكابتن على الموبايل — بعد ما التسجيل ينجح بس. فشل الإشعار مبيأثرش على التسجيل، وبيتسجل في الكونسول وlocalStorage */
 var CSH_PUSH_WORKER='https://csh-push.cshcoach.workers.dev';
-var CSH_PUSH_TOKEN='Dbz7ESvfNIYjy3QHVZMBpgyC0i1gV8iC';
-function cshNotify(data){
+/* مفيش أي سر هنا: بناخد توكن دخول المستخدم نفسه (مجهول) والوركر بيتحقق منه */
+async function cshNotify(data){
+  var tk='';
+  try{ if(AUTH&&AUTH.currentUser) tk=await AUTH.currentUser.getIdToken(); }catch(e){}
+  if(!tk){ try{console.warn('notify: مفيش توكن دخول')}catch(_){} return; }
   try{
     var amount = Number(String(data.pkgPrice||'').replace(/[^\d]/g,''));
     if(!amount){
@@ -265,8 +268,8 @@ function cshNotify(data){
     }
     if(!amount && data.split) amount=150;
     var program = data.pkg ? ('باقة '+data.pkg+(data.pkgLen?' — '+data.pkgLen:'')) : (data.split?('نظام تمرين — '+data.split):(data.plan||'طلب جديد'));
-    fetch(CSH_PUSH_WORKER+'/notify',{method:'POST',headers:{'content-type':'application/json'},
-      body:JSON.stringify({token:CSH_PUSH_TOKEN,name:data.name,program:program,amount:amount?String(amount):''})})
+    fetch(CSH_PUSH_WORKER+'/notify',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tk},
+      body:JSON.stringify({name:data.name,program:program,amount:amount?String(amount):''})})
       .then(function(r){return r.json().catch(function(){return {ok:false,err:'bad-json'}}).then(function(j){return {s:r.status,j:j}})})
       .then(function(o){
         try{localStorage.setItem('csh_last_notify',JSON.stringify({at:Date.now(),status:o.s,res:o.j}))}catch(e){}
