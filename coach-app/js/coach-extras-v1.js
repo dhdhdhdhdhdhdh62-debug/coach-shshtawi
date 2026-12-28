@@ -101,7 +101,7 @@ function act(e){
 }
 
 const go=window.go;
-window.go=function(p){const r=go.apply(this,arguments);if(p==='home')setTimeout(paint,50);if(p==='nutrition')reportPanel();return r};
+if(typeof go==='function'&&!go.__ce){window.go=function(p){const r=go.apply(this,arguments);if(p==='home')setTimeout(paint,50);if(p==='nutrition')reportPanel();return r};window.go.__ce=1;}
 const style=document.createElement('style');
 style.textContent=`#cshMonth{position:fixed;inset:0;z-index:10060;background:#000b;overflow:auto;padding:14px;direction:rtl}
 #cshMonth .sheet{max-width:640px;margin:auto;background:#fff;color:#1d1408;border-radius:16px;padding:18px;line-height:1.8}
