@@ -121,13 +121,17 @@
     paint();
   }
   /* صف أزرار الحفظ الرئيسي يفضل ظاهر تحت الأقسام دايمًا، حتى لو الصفحة أعادت الرسم */
+  var parkTries=0;
   function parkActions(){
+    if(parkTries>3)return;
     var pg=document.getElementById('page-builder');if(!pg)return;
     var b=pg.querySelector('.builder');if(!b)return;
+    var moved=false;
     [].slice.call(pg.querySelectorAll('.actions')).forEach(function(a){
       if(!/حفظ البرنامج|حفظ وإرسال/.test(a.textContent||''))return;
-      if(a.parentElement!==b)b.appendChild(a);
+      if(a.parentElement!==b){b.appendChild(a);moved=true}
     });
+    if(moved)parkTries++;
   }
   function paint(){
     var pg=el('page-builder');
@@ -162,10 +166,11 @@
     document.addEventListener('input',paint,true);
     document.addEventListener('change',paint,true);
     document.addEventListener('click',function(){setTimeout(paint,250)},true);
-    setInterval(function(){parkActions();paint()},1500);
+    setInterval(function(){paint();if(parkTries<2)parkActions()},3000);
     var pg=el('page-builder');
     if(pg&&window.MutationObserver){
-      new MutationObserver(function(){if(pg.dataset.acc!=='1')build();else{parkActions();paint()}}).observe(pg,{childList:true,subtree:true});
+      var tmr=0;
+      new MutationObserver(function(){if(pg.dataset.acc!=='1'){build();return}clearTimeout(tmr);tmr=setTimeout(function(){paint();if(parkTries<2)parkActions()},400)}).observe(pg,{childList:true});
     }
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
