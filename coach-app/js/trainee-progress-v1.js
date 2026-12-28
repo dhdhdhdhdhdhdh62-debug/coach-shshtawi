@@ -30,6 +30,9 @@ function weekStats(logs,ws){const e=endOf(ws),W=logs.filter(l=>l.date>=ws&&l.dat
  W.forEach(l=>{const n=l.perSet&&l.perSet.length?l.perSet.length:(Number(l.sets)||0);sets+=n;vol+=Number(l.volume)||0;const m=String(l.primary||l.section||'أخرى').split(' / ')[0].split('/')[0].trim();mus[m]=(mus[m]||0)+n;const t=Math.max(0,...wts(l)),o=ex[l.exercise]||(ex[l.exercise]={n:l.exercise,id:l.exerciseId,top:0});if(t>o.top)o.top=t});
  const rows=Object.values(ex).map(o=>{const prior=Math.max(0,...logs.filter(l=>l.date<ws&&(l.exerciseId&&o.id?l.exerciseId===o.id:l.exercise===o.n)).flatMap(wts));return {...o,prior,pr:prior>0&&o.top>prior}});
  return {days:new Set(W.map(l=>l.date)).size,sets,vol:Math.round(vol),top:Object.entries(mus).sort((a,b)=>b[1]-a[1])[0],rows,heavy:rows.slice().sort((a,b)=>b.top-a.top)[0]}}
+/* صيغ العدد بالعربي: ١ يوم، ٢ يومين، ٣-١٠ أيام، ١١+ يوم */
+function arDays(n){n=Number(n)||0;return n===1?'يوم تمرين':n===2?'يومين تمرين':(n>=3&&n<=10?n+' أيام تمرين':n+' يوم تمرين')}
+function arSets(n){n=Number(n)||0;return n===1?'جولة واحدة':n===2?'جولتين':(n>=3&&n<=10?n+' جولات':n+' جولة')}
 function weekSum(){
  const logs=get('csh_logs_v1').filter(l=>l.clientId===S.c&&l.exercise&&/^\d{4}-\d\d-\d\d$/.test(l.date));
  if(!logs.length)return '';
@@ -38,7 +41,7 @@ function weekSum(){
  const a=weekStats(logs,S.ws),pv=weeks[weeks.indexOf(S.ws)+1],b=pv?weekStats(logs,pv):null,prs=a.rows.filter(r=>r.pr);
  const cmp=b&&b.vol?(a.vol>=b.vol?'▲ ':'▼ ')+Math.abs(Math.round((a.vol-b.vol)/b.vol*100))+'٪ في الحجم عن الأسبوع اللي قبله':'';
  const c=get('csh_clients_v1').find(x=>x.id===S.c)||{};
- S.wmsg='ملخص أسبوعك يا '+(c.name||'بطل')+' 💪\n✅ '+a.days+' أيام تمرين • '+a.sets+' جولة\n'+(a.heavy&&a.heavy.top?'🏆 أعلى وزن: '+a.heavy.top+' كجم — '+a.heavy.n+'\n':'')+(prs.length?'⭐ أرقام قياسية: '+prs.map(r=>r.n+' '+r.top+' كجم (كان '+r.prior+')').join('، ')+'\n':'')+(a.top?'🔥 أكتر عضلة اشتغلت: '+a.top[0]+' ('+a.top[1]+' جولة)\n':'')+(cmp?cmp+'\n':'')+'كمّل كده! \n— الكابتن ششتاوي';
+ S.wmsg='ملخص أسبوعك يا '+(c.name||'بطل')+' 💪\n✅ '+arDays(a.days)+' • '+arSets(a.sets)+'\n'+(a.heavy&&a.heavy.top?'🏆 أعلى وزن: '+a.heavy.top+' كجم — '+a.heavy.n+'\n':'')+(prs.length?'⭐ أرقام قياسية: '+prs.map(r=>r.n+' '+r.top+' كجم (كان '+r.prior+')').join('، ')+'\n':'')+(a.top?'🔥 أكتر عضلة اشتغلت: '+a.top[0]+' ('+a.top[1]+' جولة)\n':'')+(cmp?cmp+'\n':'')+'كمّل كده! \n— الكابتن ششتاوي';
  S.pdfCache=null;
  S.wpdf={name:(c.name||'بطل'),week:S.ws,end:endOf(S.ws),days:a.days,sets:a.sets,vol:a.vol,muscle:a.top,heavy:a.heavy,cmp:cmp,prs:prs.map(function(r){return r.n+' '+r.top+' كجم (كان '+r.prior+')'})};
  const stat=(t,v)=>'<div style="flex:1;min-width:90px;text-align:center;padding:8px;border-radius:10px;background:#8881"><b style="font-size:18px">'+v+'</b><br><small>'+t+'</small></div>';
@@ -86,7 +89,9 @@ function weekCanvas(){
  x.direction='ltr';T(d.week+'   \u2190   '+d.end,R,326,{s:30,c:'#93a1b8'});x.direction='rtl';
  x.fillStyle='#22304a';x.fillRect(M,366,W-2*M,3);
  var bw=(W-2*M-2*26)/3,y=422;
- [[String(d.days),'أيام تمرين'],[String(d.sets),'جولة'],[Number(d.vol||0).toLocaleString('en'),'حجم كجم']].forEach(function(b,i){
+ var dayL=(d.days===1)?'يوم تمرين':(d.days===2)?'يومين تمرين':(d.days>=3&&d.days<=10)?'أيام تمرين':'يوم تمرين';
+ var setL=(d.sets===1)?'جولة واحدة':(d.sets===2)?'جولتين':(d.sets>=3&&d.sets<=10)?'جولات':'جولة';
+ [[String(d.days),dayL],[String(d.sets),setL],[Number(d.vol||0).toLocaleString('en'),'حجم كجم']].forEach(function(b,i){
   var bx=R-(i+1)*bw-i*26;rr(bx,y,bw,214,28,'#13203a');
   T(fit(b[0],bw-24,62,800),bx+bw/2,y+128,{a:'center',w:800,s:62,c:'#f0c97a'});
   T(b[1],bx+bw/2,y+178,{a:'center',s:28,c:'#93a1b8'});

@@ -141,13 +141,10 @@
       'html:not([data-theme=light]) body details.csh-acc{background:#0f1720!important;border-color:#26313f!important}'+
       'html:not([data-theme=light]) details.csh-acc>summary.csh-acc-h{color:#e2bd58}'+
       'html:not([data-theme=light]) details.csh-acc>summary.csh-acc-h .csh-acc-f{color:#9fb0c4}'+
-      '#cshSaveBar.csh-save-inflow{position:static!important;inset:auto!important;display:flex!important;width:100%!important;max-width:520px!important;margin:16px 0 22px!important;box-shadow:none!important;background:transparent!important;border:0!important;padding:0!important}'+
-      '#cshSaveBar.csh-save-inflow button{padding:11px 16px!important}'+
-      '#cshSaveBar{position:fixed;z-index:9995;display:none;gap:8px;padding:8px 10px;border-radius:14px;background:rgba(255,252,244,.96);border:1px solid rgb(216,188,152);box-shadow:0 8px 22px #0002;inset-inline-start:12px;inset-inline-end:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 74px)}'+
+      /* شريط الحفظ في مسار الصفحة نفسه دايمًا — مفيش أي حالة يطفو فيها فوق المحتوى */
+      '#cshSaveBar{position:static!important;inset:auto!important;z-index:auto!important;display:none;gap:8px;width:100%;max-width:520px;margin:16px 0 22px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}'+
       '#cshSaveBar button{flex:1;border:1px solid #d8a84e;background:#f3c978;color:#3b2108;border-radius:11px;padding:11px 8px;font:800 13px inherit;cursor:pointer}'+
       '#cshSaveBar button:last-child{background:#fff8ea}'+
-      '@media(min-width:900px){#cshSaveBar{inset-inline-start:auto;inset-inline-end:24px;bottom:auto;top:104px;width:auto}#cshSaveBar button{flex:0 0 auto;padding:9px 14px}}'+
-      'html:not([data-theme=light]) #cshSaveBar{background:#101a29;border-color:#26313f}'+
       'html:not([data-theme=light]) #cshSaveBar button{background:#d8a84e;color:#191308}'+
       'html:not([data-theme=light]) #cshSaveBar button:last-child{background:#1b2836;color:#e2bd58;border-color:#3a4a5e}'+
       'html:not([data-theme=light]) body details.csh-acc[open]{background:#121c27!important;border-color:#3a4a5e!important;border-inline-start:3px solid #d8a84e!important}'+
@@ -179,14 +176,13 @@
   }
   function placeBar(){
     var bar=document.getElementById('cshSaveBar');if(!bar)return;
+    /* مسار الصفحة على طول: جوه حاوية البرنامج لو موجودة، وإلا آخر الصفحة.
+       وبنثبّت static بالستايل نفسه كمان عشان مفيش قاعدة تقدر ترجّعه يطفو. */
+    bar.style.position='static';
+    bar.style.inset='auto';
     var b=document.querySelector('#page-builder .builder');
-    if(b){
-      if(bar.parentElement!==b)b.appendChild(bar);
-      bar.classList.add('csh-save-inflow');
-    }else{
-      if(bar.parentElement!==document.body)document.body.appendChild(bar);
-      bar.classList.remove('csh-save-inflow');
-    }
+    var host=b||document.body;
+    if(bar.parentElement!==host)host.appendChild(bar);
   }
   function barVisible(){
     var bar=document.getElementById('cshSaveBar');if(!bar)return;
