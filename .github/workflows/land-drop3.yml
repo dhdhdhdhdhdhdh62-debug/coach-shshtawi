@@ -1,0 +1,51 @@
+name: land his third drop
+on:
+  push:
+    paths:
+      - '.github/workflows/land-drop3.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  land:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy sixteen with sha check
+        run: |
+          python3 - <<'PY'
+          import hashlib,pathlib,shutil,sys
+          steps=[
+            ('.incoming10/d3-01-coach-nav-v2.js','coach-app/coach-nav-v2.js','c1ca57aa0826d61d515653e7e41804ccc9d1501661ce3c241378bba3965a5d86'),
+            ('.incoming10/d3-02-features.js','coach-app/features.js','c2b03b8c99a1fa0b8842aaf14326553cb729efccf8600c3b5bfe1a5ddbace5c3'),
+            ('.incoming10/d3-03-index.html','coach-app/index.html','a12e32ae141c148178990b0ed773be3d085a8462e714fe84b0caf81ef5d627e4'),
+            ('.incoming10/d3-04-app-main.js','coach-app/js/app-main.js','a27d91d301b9b996ec70749605ffe0ba64930ee99b03efcc26e7210bb15065bd'),
+            ('.incoming10/d3-05-coach-home-tidy-v1.js','coach-app/js/coach-home-tidy-v1.js','e7954945b43da53ecdcc56f85b4d0d8f3f76c52cde1b4a153a8d699ee2a131f3'),
+            ('.incoming10/d3-06-csh-photo-shrink.js','coach-app/js/csh-photo-shrink.js','d252431207cf4aec31a8bc9f308ec008877ae75667969ce64a384b7cfbe8cbe4'),
+            ('.incoming10/d3-07-data-safety-v7.js','coach-app/js/data-safety-v7.js','7393bb5d1130b01180163206f3f8185ca0e325a9af1bf64c800f46036fabf0ed'),
+            ('.incoming10/d3-08-push-state-v1.js','coach-app/push-state-v1.js','c7e5a9f4f7272a78fcb217c6772e365a82a419de3c00428c0fb0a450283cc187'),
+            ('.incoming10/d3-09-requests.html','coach-app/requests.html','2b2ec80f5eebefd9c7f007c28706858c3e09b592c5bbdefe5dfc09648ba9d078'),
+            ('.incoming10/d3-10-sw.js','coach-app/sw.js','30ee6e2c8796598dd6b44f993963977332babd543a679269b5025369a4a7ef08'),
+            ('.incoming10/d3-11-index.html','index.html','0f6dcb71ba50a4d263e387d0f95987e8f22a8a3584adb599d88c6c2edfb7961b'),
+            ('.incoming10/d3-12-index.html','offer/index.html','b33c31d4473906647bea828438b2ff6eb928829ccabc0892140196caaf2c300d'),
+            ('.incoming10/d3-13-index.html','trainee-app/index.html','378245c889ede199986f2fd06e78b05b63018437c39042661e140e2a0a8ab1f3'),
+            ('.incoming10/d3-14-sw.js','trainee-app/sw.js','de595c5ea9fc29ed4d0c606fede22ab2fc7894c6157f70190d0bcd34a89b693b'),
+            ('.incoming10/d3-15-trial.html','trainee-app/trial.html','0df213214ee82babc136f83b862c61afb8072982339b7c0c8dde896bae4ba6c1'),
+            ('.incoming10/d3-16-exercise-details.js','trainee-app/exercise-details.js','39518a9fdf6e7e849115451bed65be742b5399594053ced173fe00d9ed7d403e'),
+          ]
+          for src,dst,want in steps:
+              p=pathlib.Path(src)
+              if not p.exists(): sys.exit('missing '+src)
+              h=hashlib.sha256(p.read_bytes()).hexdigest()
+              if h!=want: sys.exit('sha mismatch '+src+' '+h)
+              shutil.copyfile(p,dst)
+              print('landed',dst,p.stat().st_size)
+          PY
+      - name: commit
+        run: |
+          git rm -r --quiet .incoming10 || true
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "land his third drop (15 files) + classifier fix for 695/696/697"
+          git push
