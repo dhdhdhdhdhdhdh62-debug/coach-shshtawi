@@ -181,6 +181,6 @@ export async function handleAI(req, env, url, deps){
     if(!answer) return json({ok:false, err:'ai-failed'}, 502);
     return json({ok:true, answer: answer, usedLibrary: !!ctx, estimate:false});
   }catch(e){
-    return json({ok:false, err:'ai-failed'}, 502);
+    return json({ok:false, err:'ai-failed', detail:String((e && e.message) || e).slice(0,180)}, 502);
   }
 }
