@@ -155,10 +155,12 @@ function foodText(){const a=checked('#avail'),t=val('foodLikes');return a.length
 
 const WIZ_NAMES=['بياناتك','الهدف والاشتراك','التمرين','الأكل','ملاحظات','مراجعة'];
 let wizStep=1;
+const PLAN_TXT={'تجريبي':'تجربة مجانية — الكابتن هيكلمك','جلسات':'باقة جلسات — السعر على واتساب'};
+function planTxt(p){const s=String(p||'').trim();return PLAN_TXT[s]||s}
 function reviewRows(){
  const rows=[
  ['الاسم',val('name')],['واتساب',val('phone')],['السن',val('age')],['الطول',val('height')?val('height')+' سم':''],['الوزن',val('weight')?val('weight')+' كجم':''],
- ['الهدف',val('goal')],['الاشتراك',val('plan')],['كود الخصم',codeV()],['أيام التمرين',((document.querySelector('input[name=dpw]:checked')||{}).value||'')],['المستوى',val('level')],['مكان التمرين',val('place')],
+ ['الهدف',val('goal')],['الاشتراك',planTxt(val('plan'))],['كود الخصم',codeV()],['أيام التمرين',((document.querySelector('input[name=dpw]:checked')||{}).value||'')],['المستوى',val('level')],['مكان التمرين',val('place')],
  ['الأكل المتاح',checked('#avail').join('، ')],['الأطعمة المفضلة',val('foodLikes')],['أطعمة لا تفضلها',val('foodDislikes')],['الحساسية',val('allergies')],['ملاحظات',val('notes')]
  ].filter(x=>x[1]);
  $('reviewBox').innerHTML=rows.map(x=>'<div class="rv"><span>'+x[0]+'</span><b>'+String(x[1]).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))+'</b></div>').join('')||'مفيش بيانات للمراجعة';
@@ -267,7 +269,7 @@ async function cshNotify(data){
       amount=Number(tail.replace(/[^\d]/g,''))||0;
     }
     if(!amount && data.split) amount=150;
-    var program = data.pkg ? ('باقة '+data.pkg+(data.pkgLen?' — '+data.pkgLen:'')) : (data.split?('نظام تمرين — '+data.split):(data.plan||'طلب جديد'));
+    var program = data.pkg ? ('باقة '+data.pkg+(data.pkgLen?' — '+data.pkgLen:'')) : (data.split?('نظام تمرين — '+data.split):(planTxt(data.plan)||'طلب جديد'));
     fetch(CSH_PUSH_WORKER+'/notify',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tk},
       body:JSON.stringify({name:data.name,program:program,amount:amount?String(amount):''})})
       .then(function(r){return r.json().catch(function(){return {ok:false,err:'bad-json'}}).then(function(j){return {s:r.status,j:j}})})
