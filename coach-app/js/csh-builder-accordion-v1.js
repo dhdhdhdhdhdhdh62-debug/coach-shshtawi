@@ -117,7 +117,17 @@
     }
     if(act&&act.closest('details.csh-acc'))b.appendChild(act);
     pg.dataset.acc='1';
+    parkActions();
     paint();
+  }
+  /* صف أزرار الحفظ الرئيسي يفضل ظاهر تحت الأقسام دايمًا، حتى لو الصفحة أعادت الرسم */
+  function parkActions(){
+    var pg=document.getElementById('page-builder');if(!pg)return;
+    var b=pg.querySelector('.builder');if(!b)return;
+    [].slice.call(pg.querySelectorAll('.actions')).forEach(function(a){
+      if(!/حفظ البرنامج|حفظ وإرسال/.test(a.textContent||''))return;
+      if(a.parentElement!==b)b.appendChild(a);
+    });
   }
   function paint(){
     var pg=el('page-builder');
@@ -148,13 +158,14 @@
   }
   function boot(){
     css();build();
+    parkActions();
     document.addEventListener('input',paint,true);
     document.addEventListener('change',paint,true);
     document.addEventListener('click',function(){setTimeout(paint,250)},true);
-    setInterval(paint,2000);
+    setInterval(function(){parkActions();paint()},1500);
     var pg=el('page-builder');
     if(pg&&window.MutationObserver){
-      new MutationObserver(function(){if(pg.dataset.acc!=='1')build();else paint()}).observe(pg,{childList:true});
+      new MutationObserver(function(){if(pg.dataset.acc!=='1')build();else{parkActions();paint()}}).observe(pg,{childList:true,subtree:true});
     }
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
