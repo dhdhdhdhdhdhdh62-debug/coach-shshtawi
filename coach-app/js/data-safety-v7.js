@@ -61,7 +61,9 @@ function refreshCard(){
   +'<div class="csh-row"><span class="csh-dot '+s.bk.level+'"></span><span>'+E(s.bk.text)+'</span></div>'
   +'<div class="csh-bar '+s.sl+'" role="progressbar" aria-valuenow="'+s.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="المساحة المستخدمة"><i style="width:'+Math.max(2,s.pct)+'%"></i></div>'
   +'<div class="csh-sub">المساحة المستخدمة: '+s.pct+'٪ تقريبًا ('+fmtSize(s.used)+')'+(s.top&&s.pct>=30?' • الأكبر: '+E(s.top.label):'')+(s.sl!=='ok'?' — احذف صور قديمة بعد ما تاخد نسخة':'')+'</div>'
-  +'<div class="csh-actions"><button type="button" class="btn primary" data-csh="export">نسخة احتياطية الآن</button><button type="button" class="btn" data-csh="restore">استعادة نسخة</button><button type="button" class="btn" data-csh="trash">سلة المحذوفات</button><button type="button" class="btn" data-csh="audit">سجل التغييرات</button><button type="button" class="btn" data-shrink>صغّر الصور القديمة</button></div>';
+  +'<div class="csh-row" id="cshCloudRow"><span class="csh-dot" id="cshCloudDot"></span><span id="cshCloudTxt">النسخة السحابية: بنتحقق…</span></div>'
+  +'<div class="csh-actions"><button type="button" class="btn primary" id="cshCloudBtn" data-csh="cloudauto">تشغيل النسخ التلقائي</button><button type="button" class="btn" data-csh="export">نسخة احتياطية الآن</button><button type="button" class="btn" data-csh="restore">استعادة نسخة</button><button type="button" class="btn" data-csh="trash">سلة المحذوفات</button><button type="button" class="btn" data-csh="audit">سجل التغييرات</button><button type="button" class="btn" data-shrink>صغّر الصور القديمة</button></div>';
+ try{cloudStatus()}catch(e){}
 }
 
 /* ---------- تصدير ---------- */
@@ -226,11 +228,108 @@ function decorateMenu(){
  [['export','نسخة احتياطية'],['restore','استعادة نسخة']].forEach(function(a){var b=document.createElement('button');b.type='button';b.setAttribute('data-csh',a[0]);b.textContent=a[1];m.appendChild(b)});
 }
 
+
+/* ---------- النسخة السحابية التلقائية: مفتاح مشتق من حساب الكابتن، من غير كلمة سر ----------
+   نفس مفاتيح التخزين ونفس شكل الميتا بتاع كارت "نسخة احتياطية سحابية" في coach-app/index.html
+   (cshx_bk_pass / cshx_bk_at / cshx_bk_sig / cshx_device + coachBackup/meta فيها auto و keep)،
+   فأي نسخة بتتعمل من هنا بتتفتح من هناك والعكس. */
+var FBV='https://www.gstatic.com/firebasejs/10.12.2/',BK='coachBackup',BK_PASS='cshx_bk_pass',BK_AT='cshx_bk_at',BK_SIG='cshx_bk_sig',BK_DEV='cshx_device',BK_KEEP=7*24*3600e3;
+var BK_SKIP=/^(csh_progress_photos_v1|csh_exercise_media_v1|csh_last_backup_v1|csh_online_cfg_v1|csh_online_links_v1|csh_exlib_v2_notice|csh_photo_pull_.*|csh_nudged.*)$/;
+var isBkKey=function(k){return (/^csh_/.test(k)||k==='coachShshtawyPrograms')&&!BK_SKIP.test(k)};
+var autoKey=function(uid){return 'csk1:'+uid};
+function devId(){var d=null;try{d=localStorage.getItem(BK_DEV)}catch(e){}if(!d){d=Math.random().toString(36).slice(2)+Date.now().toString(36);try{rawStore(BK_DEV,d)}catch(e){}}return d}
+var TE=new TextEncoder();
+function b64(u){var s='',i;for(i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
+async function deriveKey(pass,salt){var m=await crypto.subtle.importKey('raw',TE.encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:200000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt'])}
+async function sealText(text,pass){
+ var body=TE.encode(text),z=0;
+ if(typeof CompressionStream!=='undefined'){try{var cs=new CompressionStream('gzip'),w=cs.writable.getWriter();w.write(body);w.close();body=new Uint8Array(await new Response(cs.readable).arrayBuffer());z=1}catch(e){body=TE.encode(text);z=0}}
+ var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await deriveKey(pass,salt);
+ var ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,body));
+ return {z:z,salt:b64(salt),iv:b64(iv),data:b64(ct)};
+}
+function collectForCloud(){
+ var d={},ks=[],i;for(i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(isBkKey(k))ks.push(k)}
+ ks.sort().forEach(function(k){var v=localStorage.getItem(k);if(v==null)return;var j;
+  try{j=JSON.parse(v)}catch(e){d[k]={__raw:v};return}
+  if(k==='csh_clients_v1'&&Array.isArray(j))j=j.map(function(c){var r={};for(var q in c)if(q!=='photo')r[q]=c[q];return r});
+  d[k]=j});
+ return d;
+}
+var FBM=null;
+async function fbMods(){
+ if(FBM)return FBM;
+ var A=await import(FBV+'firebase-app.js'),Au=await import(FBV+'firebase-auth.js'),Fs=await import(FBV+'firebase-firestore.js');
+ var app=A.getApps().filter(function(a){return a.name==='[DEFAULT]'})[0]||A.initializeApp(window.FIREBASE_CONFIG||window.firebaseConfig);
+ var auth=Au.getAuth(app),db=(window.cshDb?window.cshDb(Fs,app):Fs.getFirestore(app));
+ FBM={A:A,Au:Au,Fs:Fs,app:app,auth:auth,db:db};return FBM;
+}
+function currentUser(M){return new Promise(function(res){var u=M.auth.currentUser;if(u)return res(u);var off=M.Au.onAuthStateChanged(M.auth,function(x){try{off()}catch(e){}res(x)});setTimeout(function(){try{off()}catch(e){}res(M.auth.currentUser)},7000)})}
+var CLOUD={meta:null,loaded:false,busy:false};
+async function cloudMeta(){
+ if(CLOUD.loaded)return CLOUD.meta;
+ var M=await fbMods(),d=await M.Fs.getDoc(M.Fs.doc(M.db,BK,'meta'));
+ CLOUD.meta=d.exists()?d.data():null;CLOUD.loaded=true;return CLOUD.meta;
+}
+function cloudSay(level,text){
+ var dot=$('cshCloudDot'),tx=$('cshCloudTxt'),b=$('cshCloudBtn');
+ if(dot)dot.className='csh-dot'+(level&&level!=='ok'?' '+level:'');
+ if(tx)tx.textContent=text;
+ if(b)b.style.display=level==='auto'?'none':'';
+}
+async function cloudStatus(){
+ var tx=$('cshCloudTxt');if(!tx)return;
+ try{
+  var m=await cloudMeta();
+  if(m&&m.auto===true)return cloudSay('auto','شغالة تلقائي — النسخة السحابية بتتحفظ لوحدها من غير كلمة سر');
+  if(m)return cloudSay('warn','محتاجة كلمة سر — اضغط «تشغيل النسخ التلقائي» عشان تبقى من غير كلمة سر');
+  return cloudSay('warn','لسه ما اتعملتش نسخة سحابية على الحساب ده');
+ }catch(e){
+  if(e&&e.code==='permission-denied')return cloudSay('bad','محتاجة تحديث قواعد Firebase (شوف شاشة المتدربين أونلاين)');
+  cloudSay('warn','النسخة السحابية: محتاجة تسجيل دخول الكابتن');
+ }
+}
+async function cloudAuto(){
+ if(CLOUD.busy)return;CLOUD.busy=true;
+ try{
+  var M=await fbMods(),u=await currentUser(M);
+  if(!u)throw {code:'auth'};
+  if(!hasData()){say('مفيش بيانات تتحفظ لسه');return}
+  if(!confirm('هنعمل نسخة سحابية جديدة مقفولة بمفتاح حسابك (من غير كلمة سر)، وتقدر تفتحها من أي جهاز تدخل بيه بحسابك.\nالنسخة القديمة مش هتتمسح غير لما النسخة الجديدة تنجح. نكمّل؟'))return;
+  var dref=M.Fs.doc(M.db,BK,'meta'),ms=await M.Fs.getDoc(dref),cur=ms.exists()?ms.data():null;
+  if(cur&&cur.device!==devId()&&Number(cur.updatedAt)>(Number(localStorage.getItem(BK_AT))||0)){
+   var when='';try{when=new Date(Number(cur.updatedAt)).toLocaleString('ar-EG')}catch(e){}
+   if(!confirm('فيه نسخة سحابية أحدث من جهاز تاني'+(when?' ('+when+')':'')+'.\nتحب تكتب فوقها ببيانات الجهاز ده؟'))return;
+  }
+  var sealed=await sealText(JSON.stringify({v:1,data:collectForCloud()}),autoKey(u.uid));
+  var CH=600000,parts=[],i,gen=Date.now().toString(36);
+  for(i=0;i<sealed.data.length;i+=CH)parts.push(sealed.data.slice(i,i+CH));
+  for(i=0;i<parts.length;i++)await M.Fs.setDoc(M.Fs.doc(M.db,BK,'p_'+gen+'_'+i),{d:parts[i],gen:gen,i:i});
+  var at=Date.now(),cand=(cur&&Array.isArray(cur.keep))?cur.keep.slice():[],keep=[],drop=[];
+  if(cur&&cur.gen&&cur.gen!==gen)cand.push({gen:cur.gen,parts:Number(cur.parts)||0,at:Number(cur.updatedAt)||0});
+  cand.forEach(function(k){if(!k||!k.gen||k.gen===gen)return;
+   if(keep.some(function(x){return x.gen===k.gen})||drop.some(function(x){return x.gen===k.gen}))return;
+   (at-Number(k.at||0)<BK_KEEP?keep:drop).push({gen:k.gen,parts:Number(k.parts)||0,at:Number(k.at)||0})});
+  await M.Fs.setDoc(dref,{v:1,gen:gen,parts:parts.length,z:sealed.z,salt:sealed.salt,iv:sealed.iv,updatedAt:at,device:devId(),size:sealed.data.length,auto:true,keep:keep});
+  for(i=0;i<drop.length;i++){var kk=drop[i],j;for(j=0;j<kk.parts;j++){try{await M.Fs.deleteDoc(M.Fs.doc(M.db,BK,'p_'+kk.gen+'_'+j))}catch(e){}}}
+  try{rawStore(BK_AT,String(at));localStorage.removeItem(BK_SIG)}catch(e){}
+  CLOUD.loaded=false;
+  say('☁️ النسخة السحابية بقت تلقائي — مش محتاجة كلمة سر');
+  refreshCard();try{window.dispatchEvent(new Event('cshx-backup'))}catch(e){}
+ }catch(e){
+  if(e&&e.code==='auth')say('سجّل دخول الكابتن الأول من شاشة المتدربين أونلاين');
+  else if(e&&e.code==='permission-denied')say('محتاج تحديث قواعد Firebase الأول');
+  else say('حصل خطأ والنسخة القديمة زي ما هي — جرّب تاني');
+  try{console.error(e)}catch(_){}
+ }finally{CLOUD.busy=false}
+}
+window.addEventListener('cshx-backup',function(){CLOUD.loaded=false;setTimeout(function(){try{cloudStatus()}catch(e){}},400)});
+
 /* ---------- ربط الأحداث ---------- */
 document.addEventListener('click',function(e){
  var t=e.target.closest&&e.target.closest('[data-csh],.csh-share-btn,#cshShareBuilder,#cshShare [data-s],#cshShare [data-x]');if(!t)return;
  var c=t.getAttribute('data-csh');
- if(c){var m=$('coachMenu');if(m)m.classList.add('hidden');if(c==='export')exportBackup();else if(c==='restore')pickRestore();else if(c==='trash')cshOpenTrash();else if(c==='audit')cshOpenAudit();return}
+ if(c){var m=$('coachMenu');if(m)m.classList.add('hidden');if(c==='cloudauto')cloudAuto();else if(c==='export')exportBackup();else if(c==='restore')pickRestore();else if(c==='trash')cshOpenTrash();else if(c==='audit')cshOpenAudit();return}
  if(t.classList.contains('csh-share-btn')){var pid=t.getAttribute('data-pid'),p;try{p=loadPrograms().filter(function(x){return String(x.id)===pid})[0]}catch(_){}
   if(p)openShare(p);else say('تعذر فتح البرنامج');return}
  if(t.id==='cshShareBuilder'){var bp=builderProgram();if(!bp.items.length){say('أضف تمارين قبل المشاركة');return}openShare(bp);return}
