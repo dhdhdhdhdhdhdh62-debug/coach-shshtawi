@@ -50,7 +50,8 @@ function panelHtml(id){
 function videoHtml(id){
   var V=window.CSH_REAL_VIDEOS||{};
   var v=V[String(id)]||{};
-  if(!v.url)return '<div class="ccx-novid">مفيش فيديو للتمرين ده لسه</div>';
+  var poster0=v.poster||(v.url?String(v.url).replace(/\.mp4(\?.*)?$/,'.jpg'):'');
+  if(!v.url)return poster0?'<img class="ccx-still" src="'+esc(poster0)+'" alt="صورة التمرين" loading="lazy" decoding="async">':'<div class="ccx-novid">مفيش فيديو للتمرين ده لسه</div>';
   var poster=v.poster||String(v.url).replace(/\.mp4(\?.*)?$/,'.jpg');
   return '<video class="ccx-video" controls playsinline preload="metadata" poster="'+esc(poster)+'" src="'+esc(v.url)+'"></video>';
 }
@@ -62,7 +63,8 @@ function mount(){
   if(left&&!left.querySelector('.ccx-media')){
     var m=document.createElement('section');
     m.className='xc-box ccx-media';
-    m.innerHTML='<h3>🎬 الفيديو</h3>'+videoHtml(lastId);
+    var _vv=(window.CSH_REAL_VIDEOS||{})[String(lastId)]||{};
+    m.innerHTML='<h3>'+(_vv.url?'🎬 الفيديو':'🖼️ صورة التمرين')+'</h3>'+videoHtml(lastId);
     left.insertBefore(m,left.firstChild);
   }
   var body=panelHtml(lastId);
@@ -95,6 +97,7 @@ function style(){
   if(document.getElementById('ccx-style'))return;
   var s=document.createElement('style');s.id='ccx-style';
   s.textContent='.ccx-video{width:100%;max-height:340px;border-radius:12px;display:block;background:#000}'+
+    '.ccx-still{width:100%;max-height:340px;object-fit:contain;border-radius:12px;display:block;background:#0b1220;margin:auto}'+
     '.ccx-novid{padding:16px;border:1px dashed #999;border-radius:12px;text-align:center;color:#888;font-size:13px}'+
     '.ccx-row{margin:6px 0;line-height:1.7}';
   document.head.appendChild(s);

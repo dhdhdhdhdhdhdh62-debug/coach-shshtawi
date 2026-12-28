@@ -458,7 +458,12 @@ var items=[[20, "Smith Machine Flat Bench Press", "assets/videos/chest/smith-ben
 [695, "Isometric Neck Press", "assets/videos/neck/isometric-neck-press"],
 [696, "Cable Kneeling Single-Arm High Row", "assets/videos/back/cable-kneeling-single-arm-high-row"],
 [697, "Cable Single-Arm Rotational Row", "assets/videos/back/cable-single-arm-rotational-row"],
+[306, "4-Way Neck Machine", "assets/videos/neck/four-way-neck-machine", 1],
 ];
 window.CSH_REAL_VIDEOS=window.CSH_REAL_VIDEOS||{};
-items.forEach(function(x){window.CSH_REAL_VIDEOS[x[0]]={name:x[1],url:base+x[2]+'.mp4',poster:base+x[2]+'.jpg',mine:true,local:true};});
+items.forEach(function(x){
+var o={name:x[1],url:x[3]?'':base+x[2]+'.mp4',poster:base+x[2]+'.jpg',mine:true,local:true};
+if(x[3])o.still=true;
+window.CSH_REAL_VIDEOS[x[0]]=o;
+});
 })();
