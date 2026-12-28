@@ -1,0 +1,44 @@
+name: land his second drop
+on:
+  push:
+    paths:
+      - '.github/workflows/land-drop2.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  land:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy nine with sha check
+        run: |
+          python3 - <<'PY'
+          import hashlib,pathlib,shutil,sys
+          steps=[
+            ('.incoming8/drop2-features.js','coach-app/features.js','c2b03b8c99a1fa0b8842aaf14326553cb729efccf8600c3b5bfe1a5ddbace5c3'),
+            ('.incoming8/drop2-sw.js','coach-app/sw.js','4b6829f74cfb2cea02fc5b4790ed02962032fde23273535f50856a5ecaddc6aa'),
+            ('.incoming8/drop2-index.html','coach-app/index.html','a12e32ae141c148178990b0ed773be3d085a8462e714fe84b0caf81ef5d627e4'),
+            ('.incoming8/drop2-nav.js','coach-app/coach-nav-v2.js','c1ca57aa0826d61d515653e7e41804ccc9d1501661ce3c241378bba3965a5d86'),
+            ('.incoming8/drop2-appmain.js','coach-app/js/app-main.js','a27d91d301b9b996ec70749605ffe0ba64930ee99b03efcc26e7210bb15065bd'),
+            ('.incoming8/drop2-tidy.js','coach-app/js/coach-home-tidy-v1.js','e7954945b43da53ecdcc56f85b4d0d8f3f76c52cde1b4a153a8d699ee2a131f3'),
+            ('.incoming8/drop2-shrink.js','coach-app/js/csh-photo-shrink.js','d252431207cf4aec31a8bc9f308ec008877ae75667969ce64a384b7cfbe8cbe4'),
+            ('.incoming8/drop2-safety.js','coach-app/js/data-safety-v7.js','7393bb5d1130b01180163206f3f8185ca0e325a9af1bf64c800f46036fabf0ed'),
+            ('.incoming8/drop2-pushstate.js','coach-app/push-state-v1.js','c7e5a9f4f7272a78fcb217c6772e365a82a419de3c00428c0fb0a450283cc187'),
+          ]
+          for src,dst,want in steps:
+              p=pathlib.Path(src)
+              if not p.exists(): sys.exit('missing '+src)
+              h=hashlib.sha256(p.read_bytes()).hexdigest()
+              if h!=want: sys.exit('sha mismatch '+src+' '+h)
+              shutil.copyfile(p,dst)
+              print('landed',dst,p.stat().st_size)
+          PY
+      - name: commit
+        run: |
+          git rm -r --quiet .incoming8
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "coach: his second drop (nav v18, index, tidy v4, sw v296-drop2)"
+          git push
