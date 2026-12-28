@@ -287,8 +287,8 @@ async function add(r,chosen){
   const intake={};['goal','plan','daysPerWeek','trainDays','place','level','likesTrain','foodLikes','foodDislikes','allergies','injuries','mealsPerDay','notes','ref'].forEach(k=>{if(r[k])intake[k]=r[k]});
   const obj={id,name:r.name,phone:ph,age:r.age||'',height:r.height||'',weight:r.weight||'',notes:lines(r).join('\n'),
     membershipType:types.includes(r.plan)?r.plan:'شهري',membershipStatus:'معلق',membershipStart:'',membershipEnd:'',membershipFee:(function(){const d=discOf(r);return d&&afterOff(r.plan,d.pct)?String(afterOff(r.plan,d.pct)):''})(),discount:discOf(r)||undefined,photo:'',intake,source:'join',progPid:prog?prog.id:null,progName:prog?String(prog.name||''):'',progDays:prog?progDays(prog):0,updated:new Date().toISOString()};
-  all.unshift(obj);localStorage.setItem('csh_clients_v1',JSON.stringify(all));
-  const pm=LS('csh_phones_v1',{});if(ph){pm[id]=ph;localStorage.setItem('csh_phones_v1',JSON.stringify(pm))}
+  cshStore.upsertClient(obj);
+  if(ph)cshStore.setPhone(id,ph)
   try{await F.updateDoc(F.doc(db,'joinRequests',r.id),{status:'imported',importedAs:id,importedAt:Date.now()})}catch(e){console.error(e)}
   close();
   try{if(typeof window.renderClients==='function')window.renderClients();if(typeof window.refreshClientSelectors==='function')window.refreshClientSelectors()}catch(e){}
