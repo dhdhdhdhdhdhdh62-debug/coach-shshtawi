@@ -80,11 +80,13 @@ function css(){
    +'html:root body #cshDoorStrip:not(#_){flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none}'
    +'html:root body #cshDoorStrip:not(#_)>*{flex:0 0 auto!important;white-space:nowrap}'
    +'}';
+  /* صفحات ورقة النظام مكررة في «أدوات» */
+  m.textContent+='#moreSheet .more-grid,#moreSheet .more-panel>h3{display:none!important}';
   document.head.appendChild(m);
 }
 var MAIN=[['home','🏠','الرئيسية'],['requests','📥','طلبات'],['clients','👥','المتدربين'],['builder','🏋️','البرامج']];
 var TOOLS=[['communication','💬','التواصل'],['library','📚','مكتبة التمارين'],['methods','🧩','طرق التدريب'],
-  ['membership','🎟️','الحضور والاشتراكات'],['schedule','🗓️','الجدول'],['progress','📈','التطور والأداء'],
+  ['membership','🎟️','الحضور والاشتراكات'],['schedule','🗓️','الجدول'],['progress','📈','التطور والأداء'],['trprog','📉','تطور المتدرب'],
   ['nutrition','🥗','التغذية'],['trials','🎁','التجريبيين واللينكات'],['guide','📘','دليل الاستخدام'],
   ['followup','☑️','المتابعة اليومية']];
 function origBtn(page){
@@ -95,7 +97,7 @@ function origBtn(page){
 
 function press(page){
   if(page==='requests'){location.href='requests.html';return}
-  var b=origBtn(page);
+  var b=origBtn(page)||document.querySelector('#moreSheet [data-more="'+page+'"]');
   if(b){try{b.click();return}catch(e){}}
   try{ if(typeof go==='function') go(page) }catch(e){}
 }
