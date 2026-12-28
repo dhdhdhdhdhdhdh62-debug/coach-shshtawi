@@ -78,3 +78,98 @@
   document.head.appendChild(s);
   setInterval(function(){if(document.hidden)return;try{finish();calendar();program()}catch(e){console.error(e)}},1200);
 })();
+
+/* ===== csh-easy-v1: تبسيط شاشات المتدرب — ترتيب الأولويات وتقليل الزحمة، من غير تصميم جديد ولا حذف أي ميزة ===== */
+(function(){
+  if(window.__cshEasyV1)return;
+  window.__cshEasyV1=1;
+  var css=[
+   '.csh-ar{display:block;font-size:13.5px;font-weight:700;color:#d9a34a;margin:-2px 0 6px;line-height:1.4}',
+   'html[data-theme=light] .csh-ar{color:#8a5a1e}',
+   '#hada .adr{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px;text-align:center}',
+   '#tabs button span{font-size:12.5px}',
+   '#tabs button{min-height:50px}',
+   'main{padding-bottom:104px}',
+   '#igFoot{padding-bottom:104px}'
+  ].join('\n');
+  var st=document.createElement('style');st.id='csh-easy-css';st.textContent=css;document.head.appendChild(st);
+
+  var arCache=null;
+  function arMap(){
+    if(arCache)return arCache;
+    arCache={};
+    (window.CSH_EX||[]).forEach(function(x){if(x&&x.en&&x.eg)arCache[String(x.en).trim().toLowerCase()]=x.eg});
+    return arCache;
+  }
+
+  function run(){
+    try{
+      /* ١) الاسم المصري للتمرين تحت الاسم الإنجليزي */
+      var M=arMap();
+      document.querySelectorAll('#prog article.ex h3').forEach(function(h){
+        if(h.nextElementSibling&&h.nextElementSibling.className==='csh-ar')return;
+        var ar=M[String(h.textContent).trim().toLowerCase()];
+        if(!ar)return;
+        var d=document.createElement('div');d.className='csh-ar';d.textContent=ar;
+        h.insertAdjacentElement('afterend',d);
+      });
+
+      /* ٢) «سجّل أدائك» أول زرار في كارت التمرين */
+      document.querySelectorAll('#prog article.ex').forEach(function(a){
+        var log=null;
+        a.querySelectorAll('details').forEach(function(d){if(!log&&/سجّل أدائك/.test(d.textContent))log=d});
+        var pin=a.querySelector('div.pmini');
+        if(log&&pin&&pin.nextElementSibling!==log)pin.insertAdjacentElement('afterend',log);
+      });
+
+      /* ٣) شرح RIR يتكتب مرة واحدة بدل ما يتكرر في كل كارت */
+      var arts=document.querySelectorAll('#prog article.ex');
+      arts.forEach(function(a,i){
+        a.querySelectorAll('.lmx .lm-last').forEach(function(d){
+          if(/^يعني تسيب/.test(d.textContent.trim()))d.style.display=(i===0?'':'none');
+        });
+      });
+
+      /* ٤) «فاتني اليوم» وإعدادات التمرين ينزلوا بعد التمارين */
+      var host=document.getElementById('prog');
+      if(host&&arts.length){
+        var last=arts[arts.length-1];
+        ['wkSkip','setPanel'].forEach(function(id){
+          var n=document.getElementById(id);
+          if(n&&n.parentElement===host&&(last.compareDocumentPosition(n)&Node.DOCUMENT_POSITION_PRECEDING))last.insertAdjacentElement('afterend',n);
+        });
+      }
+
+      /* ٥) «تعمل إيه النهارده؟» أول حاجة في الرئيسية */
+      var t=document.getElementById('cshToday'),ui=document.getElementById('uiTop');
+      if(t&&ui&&ui.previousElementSibling!==t)ui.insertAdjacentElement('beforebegin',t);
+
+      /* ٦) اسم أوضح لكارت أيام الأسبوع */
+      document.querySelectorAll('#uiTop .ui-card').forEach(function(c){
+        for(var n=c.firstChild;n;n=n.nextSibling){
+          if(n.nodeType===3&&/أيام الأسبوع/.test(n.nodeValue)){n.nodeValue=n.nodeValue.replace('أيام الأسبوع','أيام التمرين');break}
+        }
+      });
+
+      /* ٧) نظامي: الفعل قبل رسالة «مفيش نظام» */
+      var f=document.getElementById('food');
+      if(f){
+        var empty=null,act=null;
+        [].forEach.call(f.children,function(c){
+          if(!empty&&c.classList&&c.classList.contains('empty')&&/لسه ماحطش/.test(c.textContent))empty=c;
+          if(!act&&c.tagName==='SECTION'&&/اختار أكلك/.test(c.textContent))act=c;
+        });
+        if(empty&&act&&(empty.compareDocumentPosition(act)&Node.DOCUMENT_POSITION_FOLLOWING))f.insertBefore(act,empty);
+      }
+
+      /* ٨) زرار الشات العائم ما يغطّيش الشريط السفلي (الستايل مكتوب inline بـ!important) */
+      var fab=document.getElementById('cshFeaturesBtn');
+      if(fab&&fab.style.bottom!=='calc(env(safe-area-inset-bottom, 0px) + 96px)')fab.style.setProperty('bottom','calc(env(safe-area-inset-bottom, 0px) + 96px)','important');
+    }catch(e){console.error('cshEasy',e)}
+  }
+
+  run();
+  var tmr=null;
+  try{new MutationObserver(function(){clearTimeout(tmr);tmr=setTimeout(run,400)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  setInterval(run,2000);
+})();
