@@ -733,7 +733,7 @@ function setBase(cid,sig){const m=jget(BASE_KEY,{}),h=hashOf(sig);if(m[cid]!==h)
 S.timers={};S.pend={};S.tickBusy=false;
 const normPhone=v=>{let d=String(v||'').replace(/[٠-٩]/g,x=>x.charCodeAt(0)-1632).replace(/[^\d]/g,'');if(d.indexOf('00')===0)d=d.slice(2);if(d.length===11&&d[0]==='0')d='20'+d.slice(1);return d};
 function phoneOfClient(cid){const c=clients().find(x=>x.id===cid)||{},m=jget('csh_phones_v1',{});const n=normPhone(c.phone||m[cid]||'');return n.length>=8?n:''}
-function savePhone(cid,n){const m=jget('csh_phones_v1',{});m[cid]=n;jset('csh_phones_v1',m)}
+function savePhone(cid,n){cshStore.setPhone(cid,n)}
 /* واتساب مباشرة على رقم المتدرب المحفوظ (ولو مفيش رقم بيطلبه مرة واحدة ويحفظه) */
 function openWa(cid,text){let n=phoneOfClient(cid);if(!n){const v=prompt('رقم واتساب '+nameOf(cid)+' (مثال 01012345678) — هيتحفظ:','');if(v===null)return;n=normPhone(v);if(n.length<8){say('الرقم غير صحيح');return}savePhone(cid,n)}window.open('https://wa.me/'+n+(text?'?text='+encodeURIComponent(text):''),'_blank','noopener')}
 function waBar(cid,what){const old=document.getElementById('cshWaBar');if(old)old.remove();
@@ -2368,7 +2368,6 @@ function renderPhotoCompare(photos){
 (function(){
  var PK='csh_phones_v1';
  function phones(){try{return JSON.parse(localStorage.getItem(PK)||'{}')||{}}catch(e){return {}}}
- function savePhones(m){try{localStorage.setItem(PK,JSON.stringify(m))}catch(e){}}
  function norm(v){var d=String(v||'').replace(/[^\d]/g,'');if(d.indexOf('00')===0)d=d.slice(2);if(d.length===11&&d.charAt(0)==='0')d='20'+d.slice(1);return d}
  function ask(id,name,force){
   var m=phones(),cur=m[id]||'';
@@ -2377,7 +2376,7 @@ function renderPhotoCompare(photos){
   if(v===null)return '';
   var n=norm(v);
   if(n.length<8){alert('الرقم غير صحيح');return ''}
-  m[id]=n;savePhones(m);return n;
+  cshStore.setPhone(id,n);return n;
  }
  window.cshPainDone=function(id){try{var a=JSON.parse(localStorage.getItem('csh_pain_v1')||'[]');a.forEach(function(p){if(p.id===id)p.done=true});localStorage.setItem('csh_pain_v1',JSON.stringify(a))}catch(e){}try{window.renderHomeDashboard&&window.renderHomeDashboard()}catch(e){}};
  function achv(cid){
@@ -4012,4 +4011,5 @@ html[data-theme=light] #cshHdr .thm-btn{background:rgba(255,255,255,.35);border-
 
 <script src="js/csh-lazy-v1.js?v=3"></script>
 </body></html>
+
 
