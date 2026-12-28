@@ -1,0 +1,38 @@
+name: bump script versions
+on:
+  push:
+    paths:
+      - '.github/workflows/bump-versions.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  land:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy four with sha check
+        run: |
+          python3 - <<'PY'
+          import hashlib,pathlib,shutil,sys
+          steps=[
+            ('.incoming12/s7-01-index.html','coach-app/index.html','6198f75a6f24cc3845ceea636dc33e2690e0017e77aba3057cd7ba4a49014eae'),
+            ('.incoming12/s7-02-index.html','trainee-app/index.html','bc59789d8eed954c78d28434088fe1e5a2c5dc94d0ab6b5cfda068a4f18ebc74'),
+            ('.incoming12/s7-03-sw.js','coach-app/sw.js','bf160e789ea2da4398f6a35d052cad27ed8f166d8fc0863e63fff3038f9f558e'),
+            ('.incoming12/s7-04-sw.js','trainee-app/sw.js','5ea5a1dd8ebc0ff9ad70de06ecbfced15076e14c099f308d034ecc871654b534'),
+          ]
+          for src,dst,want in steps:
+              p=pathlib.Path(src)
+              if not p.exists(): sys.exit('missing '+src)
+              h=hashlib.sha256(p.read_bytes()).hexdigest()
+              if h!=want: sys.exit('sha mismatch '+src+' '+h)
+              shutil.copyfile(p,dst); print('landed',dst,p.stat().st_size)
+          PY
+      - name: commit
+        run: |
+          git rm -r --quiet .incoming12 || true
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "bump script versions for bindings/details/explain/encyclopedia; caches v299/v217"
+          git push
