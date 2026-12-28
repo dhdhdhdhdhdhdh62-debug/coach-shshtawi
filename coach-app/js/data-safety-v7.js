@@ -54,7 +54,12 @@ window.cshStore=(function(){
 var LABELS={csh_progress_photos_v1:'صور التقدم',csh_exercise_media_v1:'صور التمارين',csh_clients_v1:'ملفات المتدربين (والصور الشخصية)',csh_custom_templates_v1:'قوالبي',csh_logs_v1:'سجل الأداء',coachShshtawyPrograms:'البرامج',csh_payments_v1:'المدفوعات',csh_measurements_v1:'القياسات',csh_attendance_v1:'الحضور'};
 function isDataKey(k){return k!==LAST&&k!==META&&(/^csh_/.test(k)||k==='coachShshtawyPrograms')}
 function allKeys(){var a=[];for(var i=0;i<localStorage.length;i++)a.push(localStorage.key(i));return a}
-function sizeOf(k){var v=localStorage.getItem(k);return k.length+(v?v.length:0)}
+/* الحجم الحقيقي اللي في localStorage — بالقراءة الأصلية مش المعدّلة.
+   المفاتيح اللي اتنقلت لـIndexedDB بيفضل مكانها في localStorage []، فبتتحسب بحجمها الحقيقي بس.
+   الكارت غرضه ينبّه قبل ما localStorage يتملى، فالرقم لازم يكون اللي بيتخزن فعلًا. */
+var rawGet=Storage.prototype.getItem;
+function storedGet(k){try{return rawGet.call(localStorage,k)}catch(e){return null}}
+function sizeOf(k){var v=storedGet(k);return k.length+(v?v.length:0)}
 function usage(){var t=0;allKeys().forEach(function(k){t+=sizeOf(k)});return t}
 function topKey(){var best=null,bs=0;allKeys().forEach(function(k){var s=sizeOf(k);if(s>bs){bs=s;best=k}});return best?{label:LABELS[best]||best,size:bs}:null}
 function hasData(){return allKeys().some(function(k){if(!isDataKey(k)||k==='csh_exercise_favorites_v1')return false;var v=localStorage.getItem(k);return !!v&&v.length>20})}
@@ -86,8 +91,8 @@ function refreshCard(){
  var pill={ok:'مطمئن',warn:'محتاج انتباه',bad:'محتاج إجراء'}[s.worst];
  c.innerHTML='<div class="home-panel-head"><div><h3>حماية بياناتك</h3><p>'+(Number(localStorage.getItem('cshx_bk_at'))?'بياناتك على الجهاز ده ومعاها نسخة سحابية مشفرة بتتحدث تلقائيًا':'بياناتك محفوظة على الجهاز ده فقط — النسخة الاحتياطية هي أمانك')+'</p></div><span class="csh-pill '+s.worst+'">'+pill+'</span></div>'
   +'<div class="csh-row"><span class="csh-dot '+s.bk.level+'"></span><span>'+E(s.bk.text)+'</span></div>'
-  +'<div class="csh-bar '+s.sl+'" role="progressbar" aria-valuenow="'+s.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="المساحة المستخدمة"><i style="width:'+Math.max(2,s.pct)+'%"></i></div>'
-  +'<div class="csh-sub">المساحة المستخدمة: '+s.pct+'٪ تقريبًا ('+fmtSize(s.used)+')'+(s.top&&s.pct>=30?' • الأكبر: '+E(s.top.label):'')+(s.sl!=='ok'?' — احذف صور قديمة بعد ما تاخد نسخة':'')+'</div>'
+  +'<div class="csh-bar '+s.sl+'" role="progressbar" aria-valuenow="'+s.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="المساحة المستخدمة في التخزين المحلي"><i style="width:'+Math.max(2,s.pct)+'%"></i></div>'
+  +'<div class="csh-sub">التخزين المحلي (localStorage): '+s.pct+'٪ — '+fmtSize(s.used)+' من 5 ميجا'+(s.top&&s.pct>=30?' • الأكبر: '+E(s.top.label):'')+(s.sl!=='ok'?' — احذف صور قديمة بعد ما تاخد نسخة':'')+' • الصور والسجلات الكبيرة محفوظة في مخزن IndexedDB على نفس الجهاز ومش محسوبة هنا</div>'
   +'<div class="csh-row" id="cshCloudRow"><span class="csh-dot" id="cshCloudDot"></span><span id="cshCloudTxt">النسخة السحابية: بنتحقق…</span></div>'
   +'<div class="csh-actions"><button type="button" class="btn primary" id="cshCloudBtn" data-csh="cloudauto">تشغيل النسخ التلقائي</button><button type="button" class="btn" data-csh="export">نسخة احتياطية الآن</button><button type="button" class="btn" data-csh="restore">استعادة نسخة</button><button type="button" class="btn" data-csh="trash">سلة المحذوفات</button><button type="button" class="btn" data-csh="audit">سجل التغييرات</button><button type="button" class="btn" data-shrink>صغّر الصور القديمة</button></div>';
  try{cloudStatus()}catch(e){}
