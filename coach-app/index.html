@@ -673,7 +673,7 @@ export function buildSnapshot(p,exById){
   return {name:p.name||'برنامج',goal:p.goal||'',level:p.level||'',notes:p.notes||'',days,items,pid:p.id==null?null:p.id,cycle:(p.cycle&&p.cycle.weeks&&p.cycle.start)?{weeks:Number(p.cycle.weeks),start:p.cycle.start}:null};
 }
 
-let S={app:null,auth:null,db:null,user:null,api:null,busy:false,msg:'',netFail:false,links:jget(LINK_KEY,{}),newCounts:jget(NEW_KEY,{}),pb:new Set(),bkMeta:null,bkErr:'',bkConflict:null,bkBusy:false,bkForce:false,autoDone:false,lastAuto:0,authReady:false,authSlow:false};
+let S={app:null,auth:null,db:null,user:null,api:null,busy:false,msg:'',netFail:false,links:jget(LINK_KEY,{}),newCounts:jget(NEW_KEY,{}),pb:new Set(),bkMeta:null,bkErr:'',bkConflict:null,bkBusy:false,bkForce:false,bkForceAuto:false,autoDone:false,lastAuto:0,authReady:false,authSlow:false};
 const isNet=e=>/network|unavailable|offline|fetch|import|timeout/i.test(String((e&&e.code)||'')+' '+String((e&&e.message)||''));
 const isOff=()=>navigator.onLine===false||S.netFail;
 function cfg(){return (window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey&&window.FIREBASE_CONFIG.apiKey!=='PASTE_HERE')?window.FIREBASE_CONFIG:jget(CFG_KEY,null)}
@@ -975,6 +975,10 @@ async function autoPull(){
 
 /* ===== v2: نسخة احتياطية سحابية مشفرة (AES-GCM بكلمة سر النسخة، قبل ما تطلع من الجهاز) ===== */
 const BK='coachBackup',BK_PASS='cshx_bk_pass',BK_AT='cshx_bk_at',BK_SIG='cshx_bk_sig',BK_DEV='cshx_device';
+/* مفتاح النسخة التلقائي: مشتق من حساب الكابتن، ثابت لكل حساب — نفس المفتاح على أي جهاز من غير كلمة سر */
+const autoKey=uid=>'csk1:'+uid;
+const BK_KEEP=7*24*3600e3;
+const bkAutoOn=()=>!!(S.bkMeta&&S.bkMeta.auto===true);
 const BK_SKIP=/^(csh_progress_photos_v1|csh_exercise_media_v1|csh_last_backup_v1|csh_online_cfg_v1|csh_online_links_v1|csh_exlib_v2_notice|csh_photo_pull_.*|csh_nudged.*)$/;
 const isBkKey=k=>(/^csh_/.test(k)||k==='coachShshtawyPrograms')&&!BK_SKIP.test(k);
 const devId=()=>{let d=LS.getItem(BK_DEV);if(!d){d=randomId();try{LS.setItem(BK_DEV,d)}catch(e){}}return d};
@@ -1011,7 +1015,7 @@ async function loadMeta(){
 }
 async function backupNow(manual){
   if(!S.user)throw new Error('سجّل دخول الكابتن الأول');
-  const pass=LS.getItem(BK_PASS);if(!pass)throw new Error('فعّل النسخة السحابية الأول (كلمة سر النسخة)');
+  const saved=LS.getItem(BK_PASS);
   const data=collect();
   if(!manual&&!(data.csh_clients_v1||[]).length)return false;
   if(!hasContent(data)){if(manual)throw new Error('مفيش بيانات تتحفظ لسه');return false}
@@ -1020,23 +1024,36 @@ async function backupNow(manual){
   const {doc,getDoc,setDoc,deleteDoc}=S.api;
   try{
     const mref=doc(S.db,BK,'meta'),ms=await getDoc(mref),cur=ms.exists()?ms.data():null;
+    /* المفتاح: التلقائي لو الحساب متظبط عليه أو لو مفيش كلمة سر على الجهاز ده — غير كده كلمة السر زي الأول */
+    const useAuto=!!S.bkForceAuto||!!(cur&&cur.auto===true)||!saved;
+    const pass=useAuto?autoKey(S.user.uid):saved;
     if(cur&&cur.device!==devId()&&Number(cur.updatedAt)>(Number(LS.getItem(BK_AT))||0)&&!S.bkForce){S.bkConflict=cur;throw new Error('conflict')}
     const sealed=await seal(txt,pass),CH=600000,parts=[];
     for(let i=0;i<sealed.data.length;i+=CH)parts.push(sealed.data.slice(i,i+CH));
     const gen=Date.now().toString(36);
+    /* النسخة الجديدة بتتكتب الأول في gen جديد، ومفيش أي نسخة قديمة بتتمسح في نفس اللحظة */
     for(let i=0;i<parts.length;i++)await setDoc(doc(S.db,BK,'p_'+gen+'_'+i),{d:parts[i],gen,i});
     const at=Date.now();
-    await setDoc(mref,{v:1,gen,parts:parts.length,z:sealed.z,salt:sealed.salt,iv:sealed.iv,updatedAt:at,device:devId(),size:sealed.data.length});
-    if(cur&&cur.gen&&cur.gen!==gen){for(let i=0;i<(Number(cur.parts)||0);i++){try{await deleteDoc(doc(S.db,BK,'p_'+cur.gen+'_'+i))}catch(e){}}}
+    /* بنسيب النسخ القديمة ٧ أيام، وبعد كده بس بنمسحها — ولو أجزاءها ناقصة بنتخطاها من غير ما نرمي خطأ */
+    const cand=(Array.isArray(cur&&cur.keep)?cur.keep:[]).slice();
+    if(cur&&cur.gen&&cur.gen!==gen)cand.push({gen:cur.gen,parts:Number(cur.parts)||0,at:Number(cur.updatedAt)||0});
+    const keep=[],drop=[];
+    for(const k of cand){if(!k||!k.gen||k.gen===gen)continue;if(keep.some(x=>x.gen===k.gen)||drop.some(x=>x.gen===k.gen))continue;
+      (at-Number(k.at||0)<BK_KEEP?keep:drop).push({gen:k.gen,parts:Number(k.parts)||0,at:Number(k.at)||0})}
+    await setDoc(mref,{v:1,gen,parts:parts.length,z:sealed.z,salt:sealed.salt,iv:sealed.iv,updatedAt:at,device:devId(),size:sealed.data.length,auto:!!useAuto,keep});
+    for(const k of drop){for(let i=0;i<k.parts;i++){try{await deleteDoc(doc(S.db,BK,'p_'+k.gen+'_'+i))}catch(e){}}}
     try{LS.setItem(BK_AT,String(at));LS.setItem(BK_SIG,sg)}catch(e){}
-    S.bkConflict=null;S.bkErr='';S.bkMeta={updatedAt:at,device:devId()};
+    S.bkConflict=null;S.bkErr='';S.bkMeta={updatedAt:at,device:devId(),auto:!!useAuto};
     return true;
   }catch(e){if(e&&e.code==='permission-denied')S.bkErr='rules';throw e}
 }
 async function restoreCloud(pass){
   const {doc,getDoc}=S.api,ms=await getDoc(doc(S.db,BK,'meta'));
   if(!ms.exists())throw new Error('مفيش نسخة سحابية على الحساب ده');
-  const m=ms.data();let b='';
+  const m=ms.data(),auto=m.auto===true;
+  if(auto){if(!S.user)throw new Error('سجّل دخول الكابتن الأول');pass=autoKey(S.user.uid)}
+  else if(!pass)throw new Error('اكتب كلمة سر النسخة');
+  let b='';
   for(let i=0;i<m.parts;i++){const p=await getDoc(doc(S.db,BK,'p_'+m.gen+'_'+i));if(!p.exists())throw new Error('النسخة السحابية ناقصة — جرّب تاني');b+=p.data().d}
   let txt;try{txt=await unseal(m,b,pass)}catch(e){throw new Error('كلمة سر النسخة غلط (أو النسخة تالفة)')}
   const d=(JSON.parse(txt)||{}).data||{},keys=Object.keys(d).filter(isBkKey);
@@ -1052,14 +1069,15 @@ async function restoreCloud(pass){
     keys.forEach(k=>{try{if(snap[k]===null)LS.removeItem(k);else LS.setItem(k,snap[k])}catch(_){}});
     throw new Error('المساحة على الجهاز مش كفاية — بياناتك الحالية ما اتغيرتش');
   }
-  try{LS.setItem(BK_PASS,pass);LS.setItem(BK_AT,String(m.updatedAt));LS.removeItem(BK_SIG)}catch(e){}
+  try{if(!auto)LS.setItem(BK_PASS,pass);LS.setItem(BK_AT,String(m.updatedAt));LS.removeItem(BK_SIG)}catch(e){}
   S.bkConflict=null;S.links=jget(LINK_KEY,{});
   try{await syncLinks();for(const c of jget('csh_clients_v1',[])){if(S.links[c.id]){try{await pull(c.id)}catch(e){console.error(e)}}}}catch(e){console.error(e)}
   const n=k=>Array.isArray(d[k])?d[k].length:0;
   return {clients:n('csh_clients_v1'),programs:n('coachShshtawyPrograms'),payments:n('csh_payments_v1')};
 }
 async function autoBackup(){
-  if(!S.user||isOff()||S.bkBusy||S.bkConflict||S.bkErr==='rules'||!LS.getItem(BK_PASS))return;
+  if(!S.user||isOff()||S.bkBusy||S.bkConflict||S.bkErr==='rules')return;
+  if(!(bkAutoOn()||LS.getItem(BK_PASS)))return;
   S.bkBusy=true;
   try{if(await backupNow(false)){try{window.dispatchEvent(new Event('cshx-backup'))}catch(e){}}}
   catch(e){if(e&&e.message==='conflict')say('⚠️ فيه نسخة سحابية أحدث من جهاز تاني — افتح "المتدربين أونلاين" واختار استرجاعها أو الكتابة فوقها');else if(!(e&&e.code==='permission-denied'))console.error(e)}
@@ -1068,7 +1086,7 @@ async function autoBackup(){
 let bkTimer=null;
 function markDirty(){clearTimeout(bkTimer);bkTimer=setTimeout(autoBackup,60000)}
 const _setItem=Storage.prototype.setItem;
-Storage.prototype.setItem=function(k){const r=_setItem.apply(this,arguments);try{if(this===LS&&S.user&&isBkKey(k)&&LS.getItem(BK_PASS))markDirty()}catch(e){}return r};
+Storage.prototype.setItem=function(k){const r=_setItem.apply(this,arguments);try{if(this===LS&&S.user&&isBkKey(k)&&(bkAutoOn()||LS.getItem(BK_PASS)))markDirty()}catch(e){}return r};
 async function autoRun(){
   if(S.autoDone||isOff())return;S.autoDone=true;S.lastAuto=Date.now();
   await loadMeta();
@@ -1092,7 +1110,6 @@ async function liveNotify(title,body,tag){
   }catch(e){}
 }
 function liveAlert(title,body,tag){
- try{var _k=String(tag||'x').split('-').slice(1).join('-')||'x',_n=Date.now(),_t=liveAlert._t=liveAlert._t||{};if(_t[_k]&&_n-_t[_k]<1500)return;_t[_k]=_n}catch(e){}
   try{
     if(document.visibilityState==='visible'){
       try{window.cshSfx&&window.cshSfx.play&&window.cshSfx.play('notification')}catch(e){}
@@ -1179,21 +1196,30 @@ setInterval(sweepExpiredChatMessages,60000);
 window.addEventListener('online',sweepExpiredChatMessages);
 const fmtT=ts=>{try{return new Date(Number(ts)).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'})}catch(e){return ''}};
 function bkCard(){
-  const pass=LS.getItem(BK_PASS),at=Number(LS.getItem(BK_AT))||0,m=S.bkMeta;
+  const pass=LS.getItem(BK_PASS),at=Number(LS.getItem(BK_AT))||0,m=S.bkMeta,autoOn=!!(m&&m.auto===true);
   let h='<div class="ol-c"><b>☁️ نسخة احتياطية سحابية مشفرة</b>';
   if(S.bkErr==='rules')return h+'<div class="ol-s">لازم تحدّث قواعد Firebase: انسخ ملف firestore.rules الجديد في Firebase ← Firestore Database ← Rules واضغط Publish، وبعدين افتح الشاشة دي تاني.</div></div>';
-  const c=S.bkConflict||((!pass&&m)?m:null);
+  const last=at?'آخر نسخة: '+esc(fmtT(at)):'لسه ما اتعملتش نسخة';
+  const autoBtn=`<button class="ol-b ol-g" data-a="bk_auto" ${S.busy?'disabled':''}>تشغيل النسخ التلقائي</button>`;
+  const c=S.bkConflict;
   if(c){
-    return h+`<div class="ol-s">⚠️ فيه نسخة سحابية من جهاز تاني (${esc(fmtT(c.updatedAt))}). مش هنكتب فوقها من غير ما تختار.</div>
-      <input id="olBkPw" type="password" placeholder="كلمة سر النسخة" dir="ltr" autocomplete="off">
-      <div class="ol-r"><button class="ol-b" data-a="bk_restore" ${S.busy?'disabled':''}>استرجاع النسخة السحابية</button><button class="ol-b ol-g" data-a="bk_over" ${S.busy?'disabled':''}>اكتب فوقها ببيانات الجهاز ده</button></div></div>`;
+    const canAuto=!!(c.auto===true||autoOn);
+    return h+`<div class="ol-s">⚠️ فيه نسخة أحدث من جهاز تاني (${esc(fmtT(c.updatedAt))}). مش هنكتب فوقها من غير ما تختار.</div>`+
+      (canAuto?'':`<input id="olBkPw" type="password" placeholder="كلمة سر النسخة" dir="ltr" autocomplete="off">`)+
+      `<div class="ol-r"><button class="ol-b" data-a="bk_restore" ${S.busy?'disabled':''}>استرجاع النسخة السحابية</button><button class="ol-b ol-g" data-a="bk_over" ${S.busy?'disabled':''}>اكتب فوقها ببيانات الجهاز ده</button></div></div>`;
   }
-  if(!pass)return h+`<div class="ol-s">بتتحفظ كل بياناتك (المتدربين، البرامج، المدفوعات، الحضور، الجدول، السجلات) مشفرة على جهازك قبل ما تتبعت. اختار كلمة سر للنسخة غير كلمة دخولك — <b>لو نسيتها النسخة مش هتتفتح</b>. بتتخزن على الجهاز ده عشان النسخ يبقى تلقائي.</div>
+  if(autoOn)return h+`<div class="ol-s">✅ شغالة تلقائي — بتتحفظ لوحدها من غير كلمة سر، وأي جهاز تدخل بيه بحسابك بيلاقيها. ${last}. الصور (التقدم والصور الشخصية) مش جواها.</div>
+      <div class="ol-r"><button class="ol-b" data-a="bk_now" ${S.busy?'disabled':''}>نسخ الآن</button><button class="ol-b ol-g" data-a="bk_restore" ${S.busy?'disabled':''}>استرجاع من النسخة</button></div></div>`;
+  if(pass)return h+`<div class="ol-s">🔑 شغالة بكلمة سر — ${last}. الصور مش جواها. عايز تنسى كلمة السر؟ اضغط «تشغيل النسخ التلقائي».</div>
+      <div class="ol-r"><button class="ol-b" data-a="bk_now" ${S.busy?'disabled':''}>نسخ الآن</button><button class="ol-b ol-g" data-a="bk_restore" ${S.busy?'disabled':''}>استرجاع من النسخة</button>${autoBtn}</div></div>`;
+  if(m)return h+`<div class="ol-s">🔑 محتاجة كلمة سر — فيه نسخة سحابية على حسابك متقفلة بكلمة السر اللي عملتها قبل كده. اكتبها تحت عشان ترجّعها، أو اضغط «تشغيل النسخ التلقائي» عشان تبقى من غير كلمة سر.</div>
+      <input id="olBkPw" type="password" placeholder="كلمة سر النسخة" dir="ltr" autocomplete="off">
+      <div class="ol-r"><button class="ol-b" data-a="bk_restore" ${S.busy?'disabled':''}>استرجاع النسخة السحابية</button>${autoBtn}</div></div>`;
+  return h+`<div class="ol-s">🔑 محتاجة كلمة سر — لسه ما اتعملتش نسخة سحابية على الحساب ده. اختار نسخة تلقائي من غير كلمة سر، أو نسخة بكلمة سر انت اللي تفتكرها — <b>لو نسيتها النسخة مش هتتفتح</b>.</div>
+      <div class="ol-r">${autoBtn}</div>
       <input id="olBkPw" type="password" placeholder="كلمة سر النسخة (٦ حروف أو أكتر)" dir="ltr" autocomplete="new-password">
       <input id="olBkPw2" type="password" placeholder="اكتبها تاني" dir="ltr" autocomplete="new-password">
-      <button class="ol-b" data-a="bk_setup" ${S.busy?'disabled':''}>تفعيل النسخ التلقائي</button></div>`;
-  return h+`<div class="ol-s">${at?'آخر نسخة: '+esc(fmtT(at)):'لسه ما اتعملتش نسخة'} • بتتحدث تلقائيًا بعد أي تعديل. الصور (التقدم والصور الشخصية) مش جواها.</div>
-      <div class="ol-r"><button class="ol-b" data-a="bk_now" ${S.busy?'disabled':''}>نسخ الآن</button><button class="ol-b ol-g" data-a="bk_restore" ${S.busy?'disabled':''}>استرجاع من النسخة</button></div></div>`;
+      <button class="ol-b" data-a="bk_setup" ${S.busy?'disabled':''}>تفعيل النسخ بكلمة سر</button></div>`;
 }
 document.addEventListener('click',async e=>{
   const b=e.target.closest('#onlineSheet [data-a]');if(!b)return;const a=b.dataset.a,cid=b.dataset.c;
@@ -1205,20 +1231,29 @@ document.addEventListener('click',async e=>{
     return act(async()=>{LS.setItem(BK_PASS,p1);try{await backupNow(true)}catch(err){LS.removeItem(BK_PASS);throw err}},()=>'☁️ اتفعّلت النسخة السحابية واتعملت أول نسخة');
   }
   if(a==='bk_now')return act(()=>backupNow(true),()=>'☁️ اتعملت نسخة جديدة');
+  if(a==='bk_auto'){
+    if(!S.user){S.msg='سجّل دخول الكابتن الأول';return render()}
+    if(!confirm('هنعمل نسخة جديدة على السحابة من غير كلمة سر، وأي جهاز تدخل بيه بحسابك هيلاقيها. النسخة القديمة مش هتتمسح غير لما النسخة الجديدة تنجح. نكمّل؟'))return;
+    return act(async()=>{S.bkForceAuto=true;LS.removeItem(BK_SIG);try{return await backupNow(true)}finally{S.bkForceAuto=false}},()=>'☁️ النسخة السحابية بقت تلقائي — مش محتاجة كلمة سر');
+  }
   if(a==='bk_restore'){
+    const mt=S.bkConflict||S.bkMeta,autoOn=!!(mt&&mt.auto===true);
     const pass=(($('olBkPw')||{}).value||'')||LS.getItem(BK_PASS)||'';
-    if(!pass){S.msg='اكتب كلمة سر النسخة';return render()}
-    const mt=S.bkConflict||S.bkMeta;
+    if(!autoOn&&!pass){S.msg='اكتب كلمة سر النسخة';return render()}
     if(!confirm('هيتبدّل محتوى التطبيق على الجهاز ده بالنسخة السحابية'+(mt?' (بتاريخ '+fmtT(mt.updatedAt)+')':'')+'. متأكد؟'))return;
     await act(()=>restoreCloud(pass),r=>`اتسترجع ${r.clients} متدرب و${r.programs} برنامج و${r.payments} دفعة — التطبيق هيتحدث دلوقتي`);
     if(/اتسترجع/.test(S.msg))setTimeout(()=>location.reload(),2500);
     return;
   }
   if(a==='bk_over'){
-    const typed=($('olBkPw')||{}).value||'',pass=typed||LS.getItem(BK_PASS)||'';
-    if(pass.length<6){S.msg='اكتب كلمة سر جديدة للنسخة (٦ حروف على الأقل) — هتتحط على النسخة الجديدة';return render()}
+    const mt=S.bkConflict||S.bkMeta,autoOn=!!(mt&&mt.auto===true);
+    let pass=null;
+    if(!autoOn){
+      const typed=($('olBkPw')||{}).value||'';pass=typed||LS.getItem(BK_PASS)||'';
+      if(pass.length<6){S.msg='اكتب كلمة سر جديدة للنسخة (٦ حروف على الأقل) — هتتحط على النسخة الجديدة';return render()}
+    }
     if(!confirm('النسخة السحابية القديمة هتتمسح وتتبدل ببيانات الجهاز ده. متأكد؟'))return;
-    return act(async()=>{LS.setItem(BK_PASS,pass);S.bkForce=true;try{await backupNow(true)}finally{S.bkForce=false}},()=>'☁️ اتكتبت النسخة الجديدة فوق القديمة');
+    return act(async()=>{if(pass)LS.setItem(BK_PASS,pass);S.bkForce=true;try{await backupNow(true)}finally{S.bkForce=false}},()=>'☁️ اتكتبت النسخة الجديدة فوق القديمة');
   }
 });
 
