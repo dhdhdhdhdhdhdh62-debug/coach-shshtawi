@@ -1,0 +1,50 @@
+name: wire builder accordion
+on:
+  push:
+    paths:
+      - '.github/workflows/wire-builder-accordion.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  wire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy js + wire html + cache bump
+        run: |
+          python3 - <<'PY'
+          import hashlib,pathlib,shutil,sys
+          src=pathlib.Path('.incoming-ba/csh-builder-accordion-v1.js')
+          if not src.exists(): sys.exit('missing upload')
+          want='e8de84a69a3e26438a7af888bd9aa68ff1593cd21c28cda36a8f029a55ed13f8'
+          h=hashlib.sha256(src.read_bytes()).hexdigest()
+          if h!=want: sys.exit('sha mismatch '+h)
+          shutil.copyfile(src,'coach-app/js/csh-builder-accordion-v1.js')
+          print('js copied',src.stat().st_size)
+          p=pathlib.Path('coach-app/index.html')
+          t=p.read_text(encoding='utf-8')
+          tag='<script src="js/csh-builder-accordion-v1.js?v=1"></script>'
+          if tag in t:
+              print('html already wired')
+          else:
+              anchor='\n</body></html>'
+              if anchor not in t: sys.exit('anchor not found')
+              t=t.replace(anchor,'\n'+tag+anchor,1)
+              p.write_text(t,encoding='utf-8'); print('html wired')
+          s=pathlib.Path('coach-app/sw.js')
+          st=s.read_text(encoding='utf-8')
+          if 'csh-coach-v304-types' in st:
+              st=st.replace('csh-coach-v304-types','csh-coach-v305-fold')
+              s.write_text(st,encoding='utf-8'); print('sw -> v305-fold')
+          elif 'csh-coach-v305-fold' in st: print('sw already v305-fold')
+          else: print('WARN cache name not found')
+          PY
+      - name: commit
+        run: |
+          git rm -r --quiet .incoming-ba
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "builder: collapsible sections on the program designer page (coach sw v305)"
+          git push
