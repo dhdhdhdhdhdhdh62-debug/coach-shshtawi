@@ -10,6 +10,8 @@
    - scheduled()                                  → بيبعت الملخص المخزّن لكل الأجهزة في الميعاد (cron)
    مفيش حمولة في الإشعار نفسه: مفيش تشفير، ومفيش بيانات على السيرفر غير الاسم والبرنامج والمبلغ. */
 
+import { handleAI } from './ai.js';
+
 const enc = new TextEncoder();
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64uStr = (s) => b64u(enc.encode(s));
@@ -498,6 +500,12 @@ export default {
       }
       return json({ ok: true, count: items.length, items: items });
     }
+
+    /* ===== طبقة الـAI (كل منطقها في worker/ai.js) ===== */
+    try{
+      const aiRes = await handleAI(req, env, url, {verifyAppToken: verifyAppToken});
+      if(aiRes) return aiRes;
+    }catch(e){ return json({ok:false,err:'ai-failed'},502); }
 
     return json({ok:false,err:'not-found'},404);
   },
