@@ -14,7 +14,7 @@
   ];
   function state(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){return {}}}
   function remember(k,v){try{var s=state();s[k]=v;localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
-  function txt(el){return el?(el.innerText||'').replace(/\s+/g,' ').trim():''}
+  function txt(el){return el?((el.textContent||'')+' '+(el.innerText||'')).replace(/\s+/g,' ').trim():''}
   function el(id){return document.getElementById(id)}
   function pick(id){var e=el(id);if(!e)return '';var o=e.options?e.options[e.selectedIndex]:null;return o?txt2(o.text):''}
   function txt2(s){return (s||'').replace(/\s+/g,' ').trim()}
@@ -43,8 +43,7 @@
     var s=document.querySelector('details.csh-acc[data-k="week"]');
     var m=txt(s).match(/(\d+)\s*تمارين/);
     if(m)return m[1]+' تمرين';
-    var d=s?s.querySelectorAll('.pb-day').length:0;
-    return d?d+' يوم':'قوالب ومحتوى';
+    return 'قوالب وأيام';
   }
   function factVol(){
     var v=el('encProgramVolume');var t=txt(v);
@@ -110,7 +109,7 @@
       d3.appendChild(rp);
     }
     var dv=el('encProgramVolume');
-    if(dv&&!dv.closest('details.csh-acc')){
+    if(dv){
       var defV=DEFS.filter(function(d){return d.k==='vol'})[0];
       var d4=mkDetails(defV);
       dv.parentNode.insertBefore(d4,dv);
@@ -140,6 +139,8 @@
       'details.csh-acc>summary.csh-acc-h .csh-acc-i{font-style:normal;opacity:.75;transition:transform .18s}'+
       'details.csh-acc[open]>summary.csh-acc-h .csh-acc-i{transform:rotate(180deg)}'+
       'details.csh-acc[open]>summary.csh-acc-h{border-bottom:1px solid var(--line,#26313f)}'+
+      'details.csh-acc>h3,details.csh-acc>.panel>h3,details.csh-acc>section>h3{display:none}'+
+      'details.csh-acc>details.csh-acc{margin:8px}'+
       'details.csh-acc[open]>summary.csh-acc-h~*{padding-inline:8px}'+
       '@media(max-width:640px){details.csh-acc>summary.csh-acc-h{font-size:14px;padding:15px 12px}details.csh-acc>summary.csh-acc-h .csh-acc-f{max-width:48%;font-size:12px}details.csh-acc[open]>summary.csh-acc-h~*{padding-inline:6px}}';
     document.head.appendChild(s);
