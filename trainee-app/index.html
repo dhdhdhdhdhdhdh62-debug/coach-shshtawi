@@ -462,6 +462,8 @@ function sy(t,p){var s=document.getElementById('sync');if(s){s.textContent=t;s.c
 function stuck(){var m=document.getElementById('msg');return !window.__cshStarted&&m&&!m.classList.contains('hidden')&&!!m.querySelector('.sk,#slowHint,.empty.err')}
 setTimeout(function(){if(!stuck())return;sy('بنعيد المحاولة…',true);var m=document.getElementById('msg');if(m&&!document.getElementById('slowHint')){var h=document.createElement('div');h.id='slowHint';h.className='empty';h.textContent='جاري التحقق من جلسة المتدرب والبيانات…';m.insertBefore(h,m.firstChild)}},7000);
 setTimeout(function(){if(!stuck())return;var m=document.getElementById('msg');var h=document.getElementById('slowHint');if(h)h.textContent='التحقق لسه مستني رد خدمة تسجيل الدخول أو قاعدة البيانات. مش هنعتبر ده بطء في الإنترنت ومش هنعمل Refresh تلقائي.';if(!document.getElementById('cshManualRetry')){var b=document.createElement('button');b.className='btn';b.id='cshManualRetry';b.type='button';b.textContent='إعادة المحاولة يدويًا';b.onclick=function(){b.disabled=true;b.textContent='جاري إعادة المحاولة…';location.reload()};m.appendChild(b)}sy('الاتصال متأخر — مستنيين رد السيرفر',true)},32000);
+setTimeout(function(){if(!stuck())return;var h=document.getElementById('slowHint');if(h)h.textContent='مش قادر أتحقق من جلسة المتدرب — جرّب تاني. مفيش رد من خدمة تسجيل الدخول أو قاعدة البيانات.';var m=document.getElementById('msg');if(m&&!document.getElementById('cshManualRetry')){var b=document.createElement('button');b.className='btn';b.id='cshManualRetry';b.type='button';b.textContent='إعادة المحاولة يدويًا';b.onclick=function(){b.disabled=true;b.textContent='جاري إعادة المحاولة…';location.reload()};m.appendChild(b)}sy('مش قادر أتحقق — جرّب تاني',true)},45000);
+setTimeout(function(){if(!window.__cshStarted)return;var m=document.getElementById('msg');if(!m||m.classList.contains('hidden'))return;if(!m.querySelector('.sk')||m.querySelector('.empty'))return;if(document.getElementById('cshDataLate'))return;var h=document.createElement('div');h.id='cshDataLate';h.className='empty';h.textContent='البيانات لسه ماجاتش من السيرفر — جرّب تحديث الصفحة.';m.appendChild(h);var b=document.createElement('button');b.className='btn';b.type='button';b.textContent='تحديث الصفحة';b.onclick=function(){b.disabled=true;b.textContent='جاري التحديث…';location.reload()};m.appendChild(b)},25000);
 addEventListener('online',function(){if(stuck()){sy('رجع الإنترنت — جاري استكمال الاتصال',true);var h=document.getElementById('slowHint');if(h)h.textContent='رجع الإنترنت. جاري استكمال الاتصال؛ مش محتاجين نعيد تحميل الصفحة تلقائيًا.'}});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&stuck()&&navigator.onLine!==false)sy('جاري استكمال التحميل…',true)});
 window.__cshT0=Date.now();
@@ -469,9 +471,21 @@ window.__cshT0=Date.now();
 <script src="gifd.js?v=999" async></script>
 <script src="exercise-animations.js" defer></script>
 <script type="module">
-import {initializeApp,getApps} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import {getAuth,signInAnonymously,setPersistence,browserLocalPersistence} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
- import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,onSnapshot,addDoc,setDoc,updateDoc,deleteDoc,getDoc,getDocFromCache,getDocFromServer,getDocs,query,where,orderBy,limit,startAfter,waitForPendingWrites} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+/* تحميل Firebase متأخر: الصفحة والقشرة وآخر داتا محفوظة تترسم قبل أي طلب شبكة. */
+let initializeApp,getApps,getAuth,signInAnonymously,setPersistence,browserLocalPersistence,initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,onSnapshot,addDoc,setDoc,updateDoc,deleteDoc,getDoc,getDocFromCache,getDocFromServer,getDocs,query,where,orderBy,limit,startAfter,waitForPendingWrites;
+async function loadFB(){
+ if(window.__cshFB)return;
+ const a=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+ const b=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+ const c=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+ initializeApp=a.initializeApp;getApps=a.getApps;
+ getAuth=b.getAuth;signInAnonymously=b.signInAnonymously;setPersistence=b.setPersistence;browserLocalPersistence=b.browserLocalPersistence;
+ initializeFirestore=c.initializeFirestore;getFirestore=c.getFirestore;persistentLocalCache=c.persistentLocalCache;persistentMultipleTabManager=c.persistentMultipleTabManager;
+ doc=c.doc;collection=c.collection;onSnapshot=c.onSnapshot;addDoc=c.addDoc;setDoc=c.setDoc;updateDoc=c.updateDoc;deleteDoc=c.deleteDoc;
+ getDoc=c.getDoc;getDocFromCache=c.getDocFromCache;getDocFromServer=c.getDocFromServer;getDocs=c.getDocs;
+ query=c.query;where=c.where;orderBy=c.orderBy;limit=c.limit;startAfter=c.startAfter;waitForPendingWrites=c.waitForPendingWrites;
+ window.__cshFB=1;
+}
 const waitFor=(promise,ms,label)=>Promise.race([Promise.resolve(promise),new Promise((_,reject)=>setTimeout(()=>reject(new Error(label)),ms))]);
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -524,7 +538,11 @@ if(!/^[a-z0-9]{16,40}$/.test(tid)){msg('<div class="empty">الرابط ناقص
 else if(!CFG||!CFG.apiKey){msg('<div class="empty">الصفحة لسه غير مُعدّة (ملف firebase-config.js ناقص). كلّم الكابتن.</div>')}
 else start();
 
-let T=null,LOGS=[],day=0,tab='prog';window.__CSH={get T(){return T},get LOGS(){return LOGS},get day(){return day},today:()=>today()};
+let T=null,LOGS=[],day=0,tab='prog';
+/* كاش محلي للبيانات: يترسم فورًا عند الفتح قبل أي شبكة */
+function ckey(){return 'csh_cache_v1_'+tid}
+function saveCache(){try{if(!T)return;localStorage.setItem(ckey(),JSON.stringify({t:T,logs:(LOGS||[]).slice(0,150),at:Date.now()}))}catch(_){}}
+function loadCache(){try{const r=localStorage.getItem(ckey());if(!r)return null;const o=JSON.parse(r);return o&&o.t?o:null}catch(_){return null}}window.__CSH={get T(){return T},get LOGS(){return LOGS},get day(){return day},today:()=>today()};
 /* تقليل التعليق: كل تسجيل بيطلّع لقطتين من Firestore — ما نعيدش رسم السجل والقياسات (تقيلين) إلا لو بياناتهم اتغيرت فعلًا. تسجيل عادة/أكل بس بيحدّث كارت العادات وكارت الالتزام. */
 let _sH='',_sHb='';
 function logsChanged(){
@@ -532,7 +550,18 @@ function logsChanged(){
  const sh=JSON.stringify(LOGS.filter(l=>l.kind!=='habit')),hb=JSON.stringify(LOGS.filter(l=>l.kind==='habit'));
  const hc=sh!==_sH,bc=hb!==_sHb;_sH=sh;_sHb=hb;
  if(hc){renderHist();renderBody();renderHabits()}else if(bc){habRender();renderFood()}}
- function start(){
+ async function start(){
+  /* ١) ارسم آخر نسخة محفوظة فورًا — قبل أي طلب شبكة */
+  await new Promise(function(r){setTimeout(r,0)});
+  try{const _c=loadCache();if(_c){T=_c.t;LOGS=Array.isArray(_c.logs)?_c.logs:[];renderAll();window.__cshPaint='cache';window.__cshStarted=1}}catch(_pe){console.warn('cache paint',_pe)}
+  /* ٢) حمّل Firebase في الخلفية؛ لو مفيش نت والكاش موجود، التطبيق يفضل شغال على الكاش */
+  try{await loadFB()}catch(fbError){
+   window.__cshNoFB=1;
+   if(!T){try{msg('<div class="empty"><b>محتاج نت مرة واحدة</b><br>أول فتح على الجهاز ده محتاج إنترنت عشان ينزّل بياناتك. بعد كده هيفتح من غير نت.');window.__cshStarted=1}catch(_){}}
+   else{try{const _s=document.getElementById('sync');_s.textContent='من آخر نسخة — في انتظار الاتصال';_s.className='status pend'}catch(_){}}
+   addEventListener('online',function(){if(window.__cshNoFB&&!window.__cshFB){try{location.reload()}catch(_){}}},{once:true});
+   return;
+  }
   const app=getApps().find(a=>a.name==='[DEFAULT]')||initializeApp(CFG);
   /*
    * Android WebAPK/Chrome قد يرفض تفعيل IndexedDB إذا كان هناك تبويب قديم
@@ -557,7 +586,7 @@ function logsChanged(){
   chatSweepBusy=true;
   try{
    /* تنظيف دفعة صغيرة فقط في الخلفية؛ لا نسمح لفتح التطبيق بحذف آلاف الرسائل دفعة واحدة. */
-   const expired=await getDocs(query(collection(db,'trainees',tid,'messages'),where('createdAt','<=',Date.now()-300000),limit(40)));
+   const expired=await waitFor(getDocs(query(collection(db,'trainees',tid,'messages'),where('createdAt','<=',Date.now()-300000),limit(40))),10000,'sweep-timeout');
    if(!expired.empty)await Promise.allSettled(expired.docs.map(d=>deleteDoc(d.ref)));
   }catch(e){console.warn('chat expiry cleanup',e)}finally{chatSweepBusy=false}
  }
@@ -567,7 +596,7 @@ function logsChanged(){
   if(logsLoading||!logsHasMore||!logsCursor)return;
   logsLoading=true;window.__CSH_LOGS_BUSY=true;renderHist();
   try{
-   const snap=await getDocs(query(collection(db,'trainees',tid,'logs'),orderBy('createdAt','desc'),startAfter(logsCursor),limit(50)));
+   const snap=await waitFor(getDocs(query(collection(db,'trainees',tid,'logs'),orderBy('createdAt','desc'),startAfter(logsCursor),limit(50))),10000,'logs-timeout');
    if(!snap.empty){
     const extra=snap.docs.map(d=>({id:d.id,...d.data(),pending:d.metadata.hasPendingWrites})).filter(l=>!l.deleted);
     const have=new Set(LOGS.map(l=>l.id));LOGS=LOGS.concat(extra.filter(l=>!have.has(l.id)));
@@ -618,14 +647,10 @@ function logsChanged(){
  }finally{authBusy=false}};
  addEventListener('online',()=>{if(!auth.currentUser)restoreAuth()});
  (async()=>{await Promise.resolve();
-  /* افتح فورًا: لو الجهاز اتفعّل قبل كده أو البيانات متخزّنة، ما نستناش لا Auth ولا نت — أونلاين أو أوفلاين نفس الحكاية. */
-  let okLocal=false,cached=false;try{okLocal=localStorage.getItem('csh_ok_'+tid)==='1'}catch(_){}
-  if(!okLocal){try{const cs=await waitFor(getDocFromCache(doc(db,'trainees',tid)),1800,'cache-read-timeout');cached=cs.exists()}catch(_){}}
-  if(okLocal||cached){
-   go();restoreAuth();
-   setTimeout(()=>{if(!T&&!cached)msg('<div class="empty"><b>بياناتك محفوظة لكن السيرفر متأخر</b><br>هنعرض النسخة المخزنة ونستكمل المزامنة لما الاتصال يستقر.</div>')},10000);
-   return;
-  }
+  /* مفيش بوابة: القشرة وآخر داتا محفوظة اترسموا فوق. نربط المستمعات فورًا والمزامنة في الخلفية. */
+  go();restoreAuth();
+  if(T)return; /* عندنا داتا معروضة من الكاش — مفيش أي شاشة تمنع المحتوى */
+  if(!navigator.onLine){try{msg('<div class="empty"><b>محتاج نت مرة واحدة</b><br>أول فتح على الجهاز ده محتاج إنترنت عشان ينزّل بياناتك. بعد كده هيفتح من غير نت.');window.__cshStarted=1}catch(_){}return}
   await restoreAuth();
   try {
    if(!auth.currentUser) await waitFor(signInAnonymously(auth),8000,'auth-signin-timeout');
@@ -870,7 +895,7 @@ function renderAll(){window.__cshRendered=true;
  $('msg').classList.add('hidden');$('tabs').classList.remove('hidden');try{const _t=localStorage.getItem('csh_tab_'+tid);if(_t&&TABN[_t])tab=_t}catch(e){}b4Go();showTab();
  $('hello').textContent='أهلًا '+(T.name||'');
  const p=T.program;$('progName').textContent=p?p.name+(p.goal?' • '+p.goal:''):'';
- {const k=JSON.stringify([T.program,T.feedback,T.goal,T.challenge,T.sub]);if(k!==progKey){progKey=k;renderProg()}}renderHist();renderBody();renderPhotos();renderFood();renderHabits();updBadges();
+ {const k=JSON.stringify([T.program,T.feedback,T.goal,T.challenge,T.sub]);if(k!==progKey){progKey=k;renderProg()}}renderHist();renderBody();renderPhotos();renderFood();renderHabits();updBadges();try{saveCache()}catch(_){}
 }
 let SETOPEN=false;
 function renderProg(){
@@ -2968,7 +2993,7 @@ header.top-v3 #cshTopActions{order:6!important;margin:0 0 0 8px!important}
 })();
 </script>
 
-<script src="ai-coach.js?v=2"></script>
+<script src="ai-coach.js?v=3"></script>
 <script src="extras.js?v=1"></script>
 <style id="csh-trainee-header-v2">
 /* هيدر المتدرب: شريط رفيع ثابت زي شريط المدرب، و«أهلًا» بحجم صغير */
