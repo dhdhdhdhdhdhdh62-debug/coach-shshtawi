@@ -5,9 +5,9 @@
    السياسة الجديدة:
    1) آخر ٧ نسخ بتتحفظ كلها. النسخة الجديدة بتمسح الأقدم بس لما يكون فيه ٧ قبلها.
    2) نسخة واحدة لكل شهر ميلادي بتتحفظ للأبد (أحدث نسخة في الشهر).
-   3) نسخة عدد المتدربين أو الخطط فيها صفر = مرفوضة.
-   4) نسخة عددها أقل من النسخة اللي قبلها = مرفوضة (النسخ التلقائي)،
-      والنسخ اليدوي بيسأل الكابتن قبل ما يكمل.
+   3) الحماية مش بوقف النسخ: النسخ التلقائي بيكمل دايمًا. لو عدد المتدربين أو الخطط
+      قل عن النسخة اللي قبلها، النسخة اللي قبلها بتتثبت (pinned) فمش بتتمسح أبدًا،
+      والكارت بيقول إن النسخة الجديدة فيها أقل. النسخ اليدوي بيسأل الكابتن قبل ما يكمل.
 
    الدوال هنا نقيّة (مفيش Firestore ولا localStorage) عشان تتختبر لوحدها.
    بتستخدمها index.html و data-safety-v7.js عشان السياسة تبقى واحدة في المكانين.
@@ -40,20 +40,24 @@
     };
   }
 
-  /* الحارس: هل نسمح بحفظ النسخة دي؟ */
-  function guard(prev, counts) {
+  /* تقييم النسخة الجديدة مقابل اللي قبلها: هل الأعداد قلت؟ (مش رفض — تقييم) */
+  function assess(prev, counts) {
     counts = counts || {};
     var c = Number(counts.clients) || 0, p = Number(counts.programs) || 0;
-    if (c <= 0) return { ok: false, reason: 'empty', field: 'clients', msg: 'مفيش متدربين في البيانات الحالية — النسخة اترفضت ونسخك القديمة زي ما هي' };
-    if (p <= 0) return { ok: false, reason: 'empty', field: 'programs', msg: 'مفيش خطط/برامج في البيانات الحالية — النسخة اترفضت ونسخك القديمة زي ما هي' };
     var pc = Number(prev && prev.clients), pp = Number(prev && prev.programs);
     if (isFinite(pc) && pc > 0 && c < pc) {
-      return { ok: false, reason: 'lower', field: 'clients', msg: 'عدد المتدربين أقل من آخر نسخة (' + c + ' مقابل ' + pc + ') — النسخة اترفضت', prev: { clients: pc, programs: isFinite(pp) ? pp : null } };
+      return { dropped: true, field: 'clients', prev: pc, now: c,
+        msg: 'النسخة دي فيها ' + c + ' متدرب بدل ' + pc + ' — النسخة اللي قبلها اتثبتت ومش هتتمسح' };
     }
     if (isFinite(pp) && pp > 0 && p < pp) {
-      return { ok: false, reason: 'lower', field: 'programs', msg: 'عدد الخطط أقل من آخر نسخة (' + p + ' مقابل ' + pp + ') — النسخة اترفضت', prev: { clients: isFinite(pc) ? pc : null, programs: pp } };
+      return { dropped: true, field: 'programs', prev: pp, now: p,
+        msg: 'النسخة دي فيها ' + p + ' خطة بدل ' + pp + ' — النسخة اللي قبلها اتثبتت ومش هتتمسح' };
     }
-    return { ok: true };
+    if (c <= 0 || p <= 0) {
+      return { dropped: false, empty: true,
+        msg: 'النسخة دي فيها ' + (c <= 0 ? 'صفر متدربين' : 'صفر خطط') + ' — النسخ القديمة محفوظة زي ما هي' };
+    }
+    return { dropped: false };
   }
 
   function norm(e) {
@@ -62,7 +66,8 @@
       gen: String(e.gen),
       parts: Number(e.parts) || 0,
       at: Number(e.at || e.updatedAt || 0) || 0,
-      counts: (e.counts && typeof e.counts === 'object') ? e.counts : null
+      counts: (e.counts && typeof e.counts === 'object') ? e.counts : null,
+      pinned: !!e.pinned
     };
   }
 
@@ -81,21 +86,27 @@
     all.forEach(function (e) { var m = monthKey(e.at); if (!monthly[m]) monthly[m] = e.gen });
     Object.keys(monthly).forEach(function (m) { keepBy[monthly[m]] = 1 });
 
+    /* المثبتة بتفضل للأبد — دي النسخة اللي قبل نسخة فيها أعداد أقل */
+    all.forEach(function (e) { if (e.pinned) keepBy[e.gen] = 1 });
+
     var keep = [], drop = [];
     all.forEach(function (e) { (keepBy[e.gen] ? keep : drop).push(e) });
     return { keep: keep, drop: drop };
   }
 
-  /* خطة كاملة لحفظ نسخة: الحارس + المين يفضل */
+  /* خطة كاملة لحفظ نسخة: تقييم + تثبيت + مين يفضل */
   function plan(prevMeta, newEntry, counts) {
-    var g = guard(prevMeta && prevMeta.counts, counts);
-    if (!g.ok) return { ok: false, guard: g, keep: [], drop: [] };
-    /* النسخة الحالية (meta.gen) جزء من القايمة، مش بس keep */
+    var a = assess(prevMeta && prevMeta.counts, counts);
+    /* النسخة الحالية (meta.gen) جزء من القايمة، مش بس keep.
+       ولو الأعداد قلت، هي اللي بتتثبت عشان ما تتمسحش في أي دورة. */
     var prev = (prevMeta && Array.isArray(prevMeta.keep)) ? prevMeta.keep.slice() : [];
-    if (prevMeta && prevMeta.gen) prev.push({ gen: prevMeta.gen, parts: prevMeta.parts, at: prevMeta.updatedAt, counts: prevMeta.counts });
+    if (prevMeta && prevMeta.gen) {
+      prev.push({ gen: prevMeta.gen, parts: prevMeta.parts, at: prevMeta.updatedAt,
+        counts: prevMeta.counts, pinned: !!a.dropped || false });
+    }
     var r = retain(prev, newEntry);
     var keepOlder = r.keep.filter(function (e) { return e.gen !== String(newEntry && newEntry.gen) });
-    return { ok: true, guard: g, keep: keepOlder, drop: r.drop };
+    return { ok: true, dropped: !!a.dropped, empty: !!a.empty, note: a.msg || '', keep: keepOlder, drop: r.drop };
   }
 
   /* قايمة للعرض: الأحدث الأول + علامة النسخة الشهرية */
@@ -110,6 +121,7 @@
     out.forEach(function (e) {
       e.monthly = (byMonth[monthKey(e.at)] === e.gen);
       e.current = (String(meta.gen) === e.gen);
+      e.pinned = !!e.pinned;
     });
     return out;
   }
@@ -118,7 +130,7 @@
     KEEP: KEEP,
     monthKey: monthKey,
     countsOf: countsOf,
-    guard: guard,
+    assess: assess,
     retain: retain,
     plan: plan,
     list: list

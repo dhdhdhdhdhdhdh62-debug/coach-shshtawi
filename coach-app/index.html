@@ -1130,17 +1130,14 @@ async function backupNow(manual){
   const {doc,getDoc,setDoc,deleteDoc}=S.api;
   try{
     const mref=doc(S.db,BK,'meta'),ms=await getDoc(mref),cur=ms.exists()?ms.data():null;
-    /* حارس النسخ: مفيش نسخة بعدد متدربين أو خطط صفر، ولا نسخة أقل من اللي قبلها.
-       التلقائي بيرفض ويسيب النسخ القديمة زي ما هي؛ اليدوي بيسأل الكابتن قبل ما يكمّل. */
+    /* الحماية مش بوقف النسخ: التلقائي بيكمل دايمًا. لو عدد المتدربين أو الخطط قل،
+       النسخة اللي قبلها بتتثبت في التخطيط اللي تحت فمش بتتمسح أبدًا، والكارت بيوضّح الفرق.
+       النسخ اليدوي بيسأل الكابتن صراحةً قبل ما يكمّل. */
     if(counts&&window.CSHBkPolicy){
-      const g=window.CSHBkPolicy.guard(cur&&cur.counts,counts);
-      if(!g.ok){
-        S.bkRefused={at:Date.now(),msg:g.msg};
-        if(g.reason==='lower'&&manual){
-          if(!confirm(g.msg+'\n\nالنسخة القديمة مش هتتمسح. تحب تحفظ النسخة الجديدة بأقل من اللي قبلها؟'))throw new Error('refused:'+g.msg);
-        }else{
-          throw new Error('refused:'+g.msg);
-        }
+      const a=window.CSHBkPolicy.assess(cur&&cur.counts,counts);
+      if(a.dropped){
+        S.bkRefused={at:Date.now(),msg:a.msg};
+        if(manual&&!confirm(a.msg+'\n\nالنسخة اللي قبلها هتتثبت ومش هتتمسح. تحب تحفظ النسخة الجديدة؟'))throw new Error('refused:'+a.msg);
       }else{S.bkRefused=null}
     }
     /* المفتاح: التلقائي لو الحساب متظبط عليه أو لو مفيش كلمة سر على الجهاز ده — غير كده كلمة السر زي الأول */
@@ -1155,22 +1152,22 @@ async function backupNow(manual){
     const at=Date.now();
     /* آخر ٧ نسخ بتتحفظ، والنسخة الجديدة بتمسح الأقدم بس لما يكون فيه ٧ قبلها،
        ونسخة واحدة لكل شهر بتفضل للأبد — الحساب كله في csh-backup-policy-v1.js */
-    let keep=[],drop=[];
+    let keep=[],drop=[],dropNote='';
     if(window.CSHBkPolicy){
       const pl=window.CSHBkPolicy.plan(cur,{gen,parts:parts.length,at,counts},counts);
-      keep=pl.keep.map(x=>({gen:x.gen,parts:x.parts,at:x.at,counts:x.counts}));
-      drop=pl.drop;
+      keep=pl.keep.map(x=>({gen:x.gen,parts:x.parts,at:x.at,counts:x.counts,pinned:!!x.pinned}));
+      drop=pl.drop;dropNote=pl.note||'';
     }else{
       const cand=(Array.isArray(cur&&cur.keep)?cur.keep:[]).slice();
       if(cur&&cur.gen&&cur.gen!==gen)cand.push({gen:cur.gen,parts:Number(cur.parts)||0,at:Number(cur.updatedAt)||0});
       for(const k of cand){if(!k||!k.gen||k.gen===gen)continue;if(keep.some(x=>x.gen===k.gen)||drop.some(x=>x.gen===k.gen))continue;
         (at-Number(k.at||0)<BK_KEEP?keep:drop).push({gen:k.gen,parts:Number(k.parts)||0,at:Number(k.at)||0})}
     }
-    await setDoc(mref,{v:1,gen,parts:parts.length,z:sealed.z,salt:sealed.salt,iv:sealed.iv,updatedAt:at,device:devId(),size:sealed.data.length,auto:!!useAuto,counts,keep});
+    await setDoc(mref,{v:1,gen,parts:parts.length,z:sealed.z,salt:sealed.salt,iv:sealed.iv,updatedAt:at,device:devId(),size:sealed.data.length,auto:!!useAuto,counts,dropNote,keep});
     /* بنحاول عدد الأجزاء + ٣: أجزاء ناقصة أو مسجّلة غلط في النسخ القديمة بتتمسح كمان، والحذف لمستند مش موجود مش مشكلة */
     for(const k of drop){const n=(Number(k.parts)||0)+3;for(let i=0;i<n;i++){try{await deleteDoc(doc(S.db,BK,'p_'+k.gen+'_'+i))}catch(e){}}}
     try{LS.setItem(BK_AT,String(at));LS.setItem(BK_SIG,sg)}catch(e){}
-    S.bkConflict=null;S.bkErr='';S.bkMeta={gen,parts:parts.length,updatedAt:at,device:devId(),auto:!!useAuto,counts,keep};
+    S.bkConflict=null;S.bkErr='';S.bkMeta={gen,parts:parts.length,updatedAt:at,device:devId(),auto:!!useAuto,counts,dropNote,keep};
     return true;
   }catch(e){if(e&&e.code==='permission-denied')S.bkErr='rules';throw e}
 }
@@ -1357,13 +1354,14 @@ function bkCard(){
 function bkExtraHtml(){
   let h='';
   if(S.bkRefused&&Date.now()-S.bkRefused.at<36e5)h+='<div class="ol-s" style="color:#ffb4a8">⛔ '+esc(S.bkRefused.msg)+'</div>';
+  if(S.bkMeta&&S.bkMeta.dropNote)h+='<div class="ol-s" style="color:#ffcf8a">⚠️ '+esc(S.bkMeta.dropNote)+'</div>';
   const P=window.CSHBkPolicy;if(!P||!S.bkMeta)return h;
   const rows=P.list(S.bkMeta);if(!rows.length)return h;
   const cnt=c=>c?((Number(c.clients)||0)+' متدرب • '+(Number(c.programs)||0)+' خطة'):'—';
   h+='<div style="margin-top:10px;border-top:1px solid #ffffff22;padding-top:7px">'
     +'<div class="ol-s" style="margin:0 0 5px;font-weight:700">النسخ المحفوظة ('+rows.length+') — آخر ٧ + نسخة لكل شهر</div>'
     +rows.slice(0,12).map(r=>'<div class="ol-s" style="display:flex;gap:8px;justify-content:space-between;margin:2px 0;font-size:12px">'
-      +'<span>'+esc(fmtT(r.at))+'</span><span>'+cnt(r.counts)+'</span><span>'+(r.current?'<b>الأحدث</b> ':'')+(r.monthly?'🗓 شهري':'')+'</span></div>').join('')
+      +'<span>'+esc(fmtT(r.at))+'</span><span>'+cnt(r.counts)+'</span><span>'+(r.current?'<b>الأحدث</b> ':'')+(r.pinned?'📌 مثبتة ':'')+(r.monthly?'🗓 شهري':'')+'</span></div>').join('')
     +(rows.length>12?'<div class="ol-s">… و'+(rows.length-12)+' نسخة أقدم</div>':'')
     +'</div>';
   return h;
