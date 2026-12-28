@@ -226,7 +226,7 @@ if(TRAINMODE){
   this.dataset.waOpened='1';
   var msg='عايز أشترك في نظام تمرين بس'+(SPLITNAME?' بتقسيم: '+SPLITNAME:'')+
    ' يا كابتن. الاسم: '+nm+' — واتساب: '+ph+' — بتمرن '+dp+' أيام في الأسبوع.';
-  window.open('https://wa.me/201066382935?text='+encodeURIComponent(msg),'_blank','noopener');
+  window.open('https://wa.me/201211066612?text='+encodeURIComponent(msg),'_blank','noopener');
  },true);
 }
 /* الباقة اللي الزائر جاي منها: تظهر فوق الحقول وتتحفظ مع الطلب */
@@ -303,7 +303,7 @@ const val=id=>String($(id).value||'').trim();
 const checked=sel=>[...document.querySelectorAll(sel+' input:checked')].map(i=>i.value);
 function say(t,k){const m=$('msg');m.className='msg '+(k||'bad');m.textContent=t;if(t)m.scrollIntoView({block:'center',behavior:'smooth'});else m.className='msg'}
 let A,db,uid,old=null,Fs,AUTH=null,NEWPERSON=false;
-const PAY={ip:'',vc:''};const COACH_WA='201066382935';
+const PAY={ip:'',vc:''};const COACH_WA='201211066612';
 const esc2=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function loadPay(){try{const s=await Fs.getDoc(Fs.doc(db,'appConfig','pay'));if(s.exists()){const d=s.data()||{};PAY.ip=String(d.ip||'');PAY.vc=String(d.vc||'')}}catch(e){}}
 async function boot(){
