@@ -28,8 +28,10 @@
   function fold(page){
     var sec=document.getElementById('page-'+page);
     if(!sec||sec.dataset.folded==='1')return;
-    var panels=[].slice.call(sec.children).filter(function(n){
-      return n.classList&&n.classList.contains('panel')&&n.firstElementChild&&/^H3$/i.test(n.firstElementChild.tagName);
+    var panels=[].slice.call(sec.querySelectorAll('.panel')).filter(function(p){
+      if(!p.firstElementChild||!/^H3$/i.test(p.firstElementChild.tagName))return false;
+      var par=p.parentElement;
+      return !(par&&par.classList&&par.classList.contains('panel'));
     });
     if(!panels.length)return;
     panels.forEach(function(p,idx){
