@@ -1554,10 +1554,10 @@ function wrap(){
  // Library: replace renderer (same name → every existing inline handler keeps working)
  window.renderExercises=()=>Lib.render();
  const _go=window.go;
- window.go=function(page){_go(page);Anatomy.ensureDefs();
+ if(typeof _go==='function'&&!_go.__ev){window.go=function(page){_go(page);Anatomy.ensureDefs();
   if(page==='trainee')Trainee.render();
   if(page==='intelligence'){if($('inFreq')&&!$('inFreq').dataset.init){$('inFreq').dataset.init='1'}Intel.render()}
-  if(page==='builder')Prog.decorate()};
+  if(page==='builder')Prog.decorate()};window.go.__ev=1;}
  const _ri=window.renderProgramItems;
  if(typeof _ri==='function')window.renderProgramItems=function(){_ri.apply(this,arguments);Prog.decorate()};
  const _ui=window.updateItem;
