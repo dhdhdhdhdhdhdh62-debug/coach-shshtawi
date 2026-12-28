@@ -45,7 +45,7 @@ function trial(){
  if(!over){if(o)o.remove();return}
  if(o)return;
  o=document.createElement('div');o.id='pvLock';o.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#0d1526;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center';
- o.innerHTML='<h2>التجربة المجانية خلصت</h2><p>عجبك التمرين؟ اشترك وكمّل، وسجلاتك زي ما هي.</p><a href="https://wa.me/201066382935?text='+encodeURIComponent('خلصت التجربة وعايز أشترك يا كابتن')+'" style="background:#d4a443;color:#111;padding:14px 28px;border-radius:12px;font-weight:700;text-decoration:none">اشترك على واتساب</a>';
+ o.innerHTML='<h2>التجربة المجانية خلصت</h2><p>عجبك التمرين؟ اشترك وكمّل، وسجلاتك زي ما هي.</p><a href="https://wa.me/201211066612?text='+encodeURIComponent('خلصت التجربة وعايز أشترك يا كابتن')+'" style="background:#d4a443;color:#111;padding:14px 28px;border-radius:12px;font-weight:700;text-decoration:none">اشترك على واتساب</a>';
  document.body.append(o);
 }
 setInterval(trial,2000);
