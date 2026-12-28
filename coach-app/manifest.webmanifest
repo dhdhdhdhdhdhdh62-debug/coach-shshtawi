@@ -6,8 +6,8 @@
   "dir": "rtl",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#05060a",
-  "theme_color": "#05060a",
+  "background_color": "#0c0b09",
+  "theme_color": "#0c0b09",
   "start_url": "./?app=coach",
   "scope": "./",
   "icons": [
