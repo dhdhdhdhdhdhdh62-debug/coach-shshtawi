@@ -277,9 +277,12 @@ export default {
       if(!pay) return json({ok:false,err:'auth'},401);
       const rec = {title:'تجربة — الإشعارات شغالة ✓', body:'ده اختبار بس، مفيش طلب جديد.', url:'/coach-shshtawi/coach-app/', at:Date.now()};
       const list = await env.PUSH.list({prefix:'s:'});
-      let sent=0, gone=0, failed=0, codes=[];
+      let sent=0, gone=0, failed=0, skipped=0, codes=[];
       for(const it of list.keys){
         const tail = it.name.slice(2);
+        /* التجربة للكابتن بس: جهاز المتدرب عمره ما ياخد إشعار تجربة */
+        const meta = await metaOf(env, tail);
+        if(meta && meta.role === 'trainee'){ skipped++; continue; }
         const raw = await env.PUSH.get(it.name);
         if(!raw) continue;
         let sub; try{ sub = JSON.parse(raw); }catch(e){ continue; }
@@ -291,7 +294,7 @@ export default {
           else failed++;
         }catch(e){ failed++; codes.push('err'); }
       }
-      return json({ok:true, sent, gone, failed, codes});
+      return json({ok:true, sent, gone, failed, skipped, codes});
     }
 
     if(url.pathname === '/notify' && req.method === 'POST'){
