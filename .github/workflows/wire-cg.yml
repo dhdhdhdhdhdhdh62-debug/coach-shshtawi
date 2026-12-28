@@ -1,0 +1,32 @@
+name: delete reaches every device
+on:
+  push:
+    paths:
+      - '.github/workflows/wire-cg.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  wire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy and bump
+        run: |
+          set -e
+          src=$(ls .incoming-cg/clients-cloud-v1*.js | head -1)
+          echo "source: $src"
+          sha256sum "$src"
+          cp "$src" coach-app/js/csh-clients-cloud-v1.js
+          sha256sum coach-app/js/csh-clients-cloud-v1.js
+          sed -i 's#js/csh-clients-cloud-v1\.js?v=[0-9]*#js/csh-clients-cloud-v1.js?v=4#' coach-app/index.html
+          grep -n "csh-clients-cloud-v1.js" coach-app/index.html
+          sed -i "s#^const CACHE_NAME = 'csh-coach-[^']*';#const CACHE_NAME = 'csh-coach-v341-deletewins';#" coach-app/sw.js
+          grep -n "^const CACHE_NAME" coach-app/sw.js
+      - name: commit
+        run: |
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "clients sync: the delete marker always wins, so a deleted trainee disappears on every device" || echo "nothing to commit"
+          git push
