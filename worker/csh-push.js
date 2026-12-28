@@ -2,9 +2,11 @@
    - POST /subscribe  {sub}                      → يخزن اشتراك الجهاز
    - GET  /health?k=tail                          → {ok,known}
    - POST /test {token}                         → إشعار تجربة
-   - POST /notify {token,name,program,amount}     → يبعت «طرقة» لكل الأجهزة ويحفظ آخر طلب
+   - POST /notify {name,program,amount}          → يبعت «طرقة» لكل أجهزة الكابتن (توثيق بتوكن Firebase ID)
+   - POST /send {tid?,title,body,url?}           → الكابتن يبعت لمتدرب واحد أو لكل المتدربين (توثيق بتوكن Firebase)
+   - GET  /subs                                  → عدّادات الأجهزة المسجلة (كابتن/متدربين) للكابتن بس
    - GET  /last?k=tail                            → آخر طلب للجهاز ده (يقرأه الـservice worker)
-   - POST /digest {token,text}                    → يخزّن ملخص «شغل النهاردة» اللي التطبيق بيبعته وهو مفتوح
+   - POST /digest {text}                          → يخزّن ملخص «شغل النهاردة» (كابتن بس) اللي التطبيق بيبعته وهو مفتوح
    - GET  /digest?token=                          → يشوف الملخص المخزّن (للمراجعة)
    - scheduled()                                  → بيبعت الملخص المخزّن لكل الأجهزة في الميعاد (cron)
    مفيش حمولة في الإشعار نفسه: مفيش تشفير، ومفيش بيانات على السيرفر غير الاسم والبرنامج والمبلغ. */
@@ -82,6 +84,30 @@ async function verifyCoach(tok){
     if(pay.iss !== 'https://securetoken.google.com/'+FS_PROJECT) return null;
     if(!pay.sub) return null;
     if(String(pay.email||'').toLowerCase() !== COACH_EMAIL) return null;
+    return pay;
+  }catch(e){ return null }
+}
+
+/* توكن Firebase ID من نفس المشروع، أي مستخدم (حتى مجهول): التوقيع والـaud والـiss والـexp بس.
+   الغرض: الكلاينت مبيشيلش أي سر مشترك. ده بيثبت إن الطلب جاي من مستخدم حقيقي في التطبيق. */
+async function verifyAppToken(tok){
+  try{
+    const parts = String(tok||'').split('.');
+    if(parts.length !== 3) return null;
+    const head = JSON.parse(new TextDecoder().decode(b64d(parts[0])));
+    const pay  = JSON.parse(new TextDecoder().decode(b64d(parts[1])));
+    if(head.alg !== 'RS256') return null;
+    const keys = await jwks();
+    const jwk = (keys||[]).filter(function(k){return k.kid === head.kid})[0];
+    if(!jwk) return null;
+    const key = await crypto.subtle.importKey('jwk', jwk, {name:'RSASSA-PKCS1-v1_5', hash:'SHA-256'}, false, ['verify']);
+    const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64d(parts[2]), new TextEncoder().encode(parts[0]+'.'+parts[1]));
+    if(!ok) return null;
+    const now = Math.floor(Date.now()/1000);
+    if(!pay.exp || pay.exp < now) return null;
+    if(pay.aud !== FS_PROJECT) return null;
+    if(pay.iss !== 'https://securetoken.google.com/'+FS_PROJECT) return null;
+    if(!pay.sub) return null;
     return pay;
   }catch(e){ return null }
 }
@@ -272,8 +298,13 @@ export default {
     if(url.pathname === '/notify' && req.method === 'POST'){
       const ip = req.headers.get('cf-connecting-ip') || 'x';
       if(!(await rateOk(env, ip))) return json({ok:false,err:'slow-down'},429);
+      const who = await verifyAppToken(String(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,''));
+      if(!who) return json({ok:false,err:'auth'},401);
       let b; try{ b = await req.json(); }catch(e){ return json({ok:false,err:'bad-json'},400); }
-      if(env.PAGE_TOKEN && String(b.token||'') !== String(env.PAGE_TOKEN)) return json({ok:false,err:'token'},403);
+      /* حد لكل مستخدم: ٣ طلبات كل ١٠ دقايق */
+      const rlU = 'rnu:'+String(who.sub||'')+':'+Math.floor(Date.now()/600000);
+      if(Number(await env.PUSH.get(rlU) || 0) >= 3) return json({ok:false,err:'slow-down'},429);
+      await env.PUSH.put(rlU,'1',{expirationTtl:660});
       const name = String(b.name||'').slice(0,60).trim();
       const program = String(b.program||'').slice(0,80).trim();
       const amount = String(b.amount||'').slice(0,20).trim();
@@ -304,11 +335,67 @@ export default {
       return json({ok:true, sent, gone, failed});
     }
 
+    /* ===== إرسال من الكابتن لمتدرب واحد أو لكل المتدربين =====
+       التوثيق بتوكن Firebase ID بتاع الكابتن (نفس اللي بيستخدمه /showcase/set).
+       مفيش أي توكن أو مفتاح في الكلاينت. المتدرب عمره ما يستقبل هنا: الشرط role==='trainee'. */
+    if(url.pathname === '/send' && req.method === 'POST'){
+      const auth = req.headers.get('authorization') || '';
+      const pay = await verifyCoach(auth.replace(/^Bearer\s+/i,''));
+      if(!pay) return json({ok:false,err:'auth'},401);
+      const rl = 'rl3:'+String(pay.sub||'')+':'+Math.floor(Date.now()/60000);
+      if(Number(await env.PUSH.get(rl) || 0) >= 20) return json({ok:false,err:'slow-down'},429);
+      await env.PUSH.put(rl,'1',{expirationTtl:120});
+      let b; try{ b = await req.json(); }catch(e){ return json({ok:false,err:'bad-json'},400); }
+      const title = String((b&&b.title)||'').slice(0,80).trim();
+      if(!title) return json({ok:false,err:'no-title'},400);
+      const bodyTxt = String((b&&b.body)||'').slice(0,240).trim();
+      const tid = String((b&&b.tid)||'').slice(0,40);
+      if(tid && !/^[a-z0-9]{8,40}$/i.test(tid)) return json({ok:false,err:'tid'},400);
+      const target = String((b&&b.url)|| (tid ? ('/coach-shshtawi/trainee-app/#'+tid) : '/coach-shshtawi/trainee-app/')).slice(0,200);
+      const rec = {title:title, body:bodyTxt, url:target, at:Date.now()};
+      const list = await env.PUSH.list({prefix:'s:'});
+      let sent=0, gone=0, failed=0, skipped=0, matched=0;
+      for(const it of list.keys){
+        const tail = it.name.slice(2);
+        const meta = await metaOf(env, tail);
+        if(!meta || meta.role !== 'trainee'){ skipped++; continue; }
+        if(tid && String(meta.tid||'') !== tid){ skipped++; continue; }
+        matched++;
+        const raw = await env.PUSH.get(it.name);
+        if(!raw) continue;
+        let sub; try{ sub = JSON.parse(raw) }catch(e){ continue }
+        await env.PUSH.put('last:'+tail, JSON.stringify(rec), {expirationTtl:86400});
+        try{
+          const r = await sendPush(env, sub);
+          if(r.ok) sent++;
+          else if(r.gone){ gone++; await env.PUSH.delete(it.name); }
+          else failed++;
+        }catch(e){ failed++; }
+      }
+      return json({ok:true, sent:sent, gone:gone, failed:failed, skipped:skipped, matched:matched, tid: tid||'all'});
+    }
+
+    /* عدّادات الأجهزة المسجلة — للكابتن بس، ومن غير أي endpoint أو بيانات شخصية */
+    if(url.pathname === '/subs' && req.method === 'GET'){
+      const auth = req.headers.get('authorization') || '';
+      const pay = await verifyCoach(auth.replace(/^Bearer\s+/i,''));
+      if(!pay) return json({ok:false,err:'auth'},401);
+      const list = await env.PUSH.list({prefix:'s:'});
+      const trainees = {}, coaches = [];
+      for(const it of list.keys){
+        const meta = await metaOf(env, it.name.slice(2));
+        if(meta && meta.role === 'trainee'){ const t=String(meta.tid||''); trainees[t]=(trainees[t]||0)+1; }
+        else coaches.push(Number(meta&&meta.at)||0);
+      }
+      return json({ok:true, coachDevices:coaches.length, traineeDevices:Object.keys(trainees).reduce(function(n,k){return n+trainees[k]},0), trainees:trainees});
+    }
+
     if(url.pathname === '/digest' && req.method === 'POST'){
       const ip = req.headers.get('cf-connecting-ip') || 'x';
       if(!(await rateOk(env, ip))) return json({ok:false,err:'slow-down'},429);
+      const pay = await verifyCoach(String(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,''));
+      if(!pay) return json({ok:false,err:'auth'},401);
       let b; try{ b = await req.json(); }catch(e){ return json({ok:false,err:'bad-json'},400); }
-      if(env.PAGE_TOKEN && String((b&&b.token)||'') !== String(env.PAGE_TOKEN)) return json({ok:false,err:'token'},403);
       const text = String((b&&b.text)||'').replace(/\s+/g,' ').trim().slice(0,300);
       if(!text) return json({ok:false,err:'empty'},400);
       const rec = {text, at: Date.now()};
@@ -367,8 +454,9 @@ export default {
 
     /* خطة التذكير بتاعة المتدرب: التطبيق بيبعتها كل مرة يتفتح */
     if(url.pathname === '/plan' && req.method === 'POST'){
+      const who = await verifyAppToken(String(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,''));
+      if(!who) return json({ok:false,err:'auth'},401);
       let b; try{ b = await req.json(); }catch(e){ return json({ok:false,err:'bad-json'},400); }
-      if(env.PAGE_TOKEN && String((b&&b.token)||'') !== String(env.PAGE_TOKEN)) return json({ok:false,err:'token'},403);
       const tid = String((b&&b.tid)||'').slice(0,40);
       if(!/^[a-z0-9]{8,40}$/i.test(tid)) return json({ok:false,err:'tid'},400);
       const p = (b&&b.plan)||{};
