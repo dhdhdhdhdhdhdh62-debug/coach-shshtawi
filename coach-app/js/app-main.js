@@ -109,13 +109,13 @@ function saveClient(){
   let all=loadClients(),id=$('clientEditId').value||('cl_'+Date.now()),old=all.find(x=>x.id===id)||{};
   let ph=String($('clientPhone')?.value||'').replace(/[٠-٩]/g,x=>x.charCodeAt(0)-1632).replace(/[^\d]/g,'');if(ph.indexOf('00')===0)ph=ph.slice(2);if(ph.length===11&&ph.charAt(0)==='0')ph='20'+ph.slice(1);
   if(ph&&ph.length<8){toast('رقم الواتساب غير صحيح');return}
-  try{let pm=JSON.parse(localStorage.getItem('csh_phones_v1')||'{}')||{};if(ph)pm[id]=ph;else delete pm[id];localStorage.setItem('csh_phones_v1',JSON.stringify(pm))}catch(e){}
+  try{cshStore.setPhone(id,ph)}catch(e){}
   let obj={...old,id,name,phone:ph,age:$('clientAge').value,height:$('clientHeight').value,weight:$('clientWeight').value,notes:$('clientNotes').value,
    membershipType:$('clientMembershipType')?.value||old.membershipType||'شهري',membershipStatus:$('clientMembershipStatus')?.value||old.membershipStatus||'نشط',
    membershipStart:$('clientMembershipStart')?.value||'',membershipEnd:$('clientMembershipEnd')?.value||'',membershipFee:$('clientMembershipFee')?.value||'',
    photo:photoData||old.photo||'',updated:new Date().toISOString()};
-  let i=all.findIndex(x=>x.id===id),auditAction=i>=0?'edit':'create';if(i>=0)all[i]=obj;else all.unshift(obj);
-  writeStore(STORE.clients,all);cshRecord(auditAction,'trainee',obj,obj.name);clearClientForm();renderClients();refreshClientSelectors();toast('تم حفظ ملف المتدرب وبيانات اشتراكه');
+  let i=all.findIndex(x=>x.id===id),auditAction=i>=0?'edit':'create';
+  cshStore.upsertClient(obj);cshRecord(auditAction,'trainee',obj,obj.name);clearClientForm();renderClients();refreshClientSelectors();toast('تم حفظ ملف المتدرب وبيانات اشتراكه');
  };
  const file=$('clientPhoto')?.files?.[0];
  if(file){if(!file.type.startsWith('image/')){toast('اختار ملف صورة صحيح');return}let reader=new FileReader();reader.onload=()=>{let im=new Image();im.onload=()=>{let scale=Math.min(1,480/Math.max(im.width,im.height)),canvas=document.createElement('canvas');canvas.width=Math.round(im.width*scale);canvas.height=Math.round(im.height*scale);canvas.getContext('2d').drawImage(im,0,0,canvas.width,canvas.height);commit(canvas.toDataURL('image/jpeg',.78))};im.src=reader.result};reader.readAsDataURL(file)}
@@ -123,7 +123,7 @@ function saveClient(){
 }
 function editClient(id){let c=loadClients().find(x=>x.id===id);if(!c)return;$('clientEditId').value=c.id;$('clientName').value=c.name;if($('clientPhone')){let pm={};try{pm=JSON.parse(localStorage.getItem('csh_phones_v1')||'{}')||{}}catch(e){}$('clientPhone').value=c.phone||pm[c.id]||''}$('clientAge').value=c.age||'';$('clientHeight').value=c.height||'';$('clientWeight').value=c.weight||'';$('clientNotes').value=c.notes||'';if($('clientMembershipType'))$('clientMembershipType').value=c.membershipType||'شهري';if($('clientMembershipStatus'))$('clientMembershipStatus').value=c.membershipStatus||'نشط';if($('clientMembershipStart'))$('clientMembershipStart').value=c.membershipStart||'';if($('clientMembershipEnd'))$('clientMembershipEnd').value=c.membershipEnd||'';if($('clientMembershipFee'))$('clientMembershipFee').value=c.membershipFee||'';window.scrollTo({top:0,behavior:'auto'})}
 function cshWaClient(id){let c=loadClients().find(x=>x.id===id);if(!c)return;let pm={};try{pm=JSON.parse(localStorage.getItem('csh_phones_v1')||'{}')||{}}catch(e){}let p=String(c.phone||pm[id]||'').replace(/[^\d]/g,'');if(!p){toast('مفيش رقم واتساب — اضغط تعديل وضيفه');return}window.open('https://wa.me/'+p,'_blank','noopener')}
-function deleteClient(id){let item=loadClients().find(c=>String(c.id)===String(id));if(!item)return;if(!confirm('ملف المتدرب هيروح لسلة المحذوفات لمدة ٣٠ يومًا. سجلاته وبرامجه مش هتتمسح. متأكد؟'))return;if(!cshStageDelete('trainee','csh_clients_v1',item))return;writeStore(STORE.clients,loadClients().filter(c=>String(c.id)!==String(id)));renderClients();refreshClientSelectors();toast('اتنقل ملف المتدرب لسلة المحذوفات')}
+function deleteClient(id){let item=loadClients().find(c=>String(c.id)===String(id));if(!item)return;if(!confirm('ملف المتدرب هيروح لسلة المحذوفات لمدة ٣٠ يومًا. سجلاته وبرامجه مش هتتمسح. متأكد؟'))return;if(!cshStageDelete('trainee','csh_clients_v1',item))return;cshStore.removeClient(id);renderClients();refreshClientSelectors();toast('اتنقل ملف المتدرب لسلة المحذوفات')}
 
 function dietPlanLine(id){
  try{
@@ -375,3 +375,4 @@ function homeStartLog(id){go('progress');const s=document.getElementById('logCli
 
 // Save original app and initialize the added modules
 window.cshOnExercises(function(){init();refreshClientSelectors();renderHomeDashboard();if($('measureDate'))$('measureDate').value=cairoToday()});
+
