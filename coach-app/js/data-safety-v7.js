@@ -115,7 +115,8 @@ function pickRestore(){
 window.cshOpenTrash=cshOpenTrash;window.cshOpenAudit=cshOpenAudit;
 /* الدالة الوحيدة للتصدير في التطبيق — الباقي بينادي عليها */
 window.cshExportAll=exportBackup;window.coachExportBackup=exportBackup;
-window.coachImportBackup=pickRestore;
+/* الدالة الوحيدة للاستعادة — الباقي بينادي عليها */
+window.cshRestoreAll=pickRestore;window.coachImportBackup=pickRestore;
 window.addEventListener('cshx-backup',function(){try{refreshCard()}catch(e){}});
 
 /* ---------- مشاركة البرنامج ---------- */
