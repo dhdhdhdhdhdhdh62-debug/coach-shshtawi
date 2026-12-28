@@ -52,10 +52,9 @@
       const end = /^\d{4}-\d{2}-\d{2}$/.test(c.membershipEnd || '') ? c.membershipEnd : '';
       const ne = addMonthsIso(end && end >= today ? end : today, months);
       if (dry) return ne;
-      c.membershipEnd = ne; c.membershipStatus = 'نشط';
-      if (!c.membershipStart) c.membershipStart = today;
-      c.updated = new Date().toISOString();
-      ls.set('csh_clients_v1', JSON.stringify(all));
+      const patch = { membershipEnd: ne, membershipStatus: 'نشط', updated: new Date().toISOString() };
+      if (!c.membershipStart) patch.membershipStart = today;
+      cshStore.patchClient(clientId, patch);
       try { if (typeof window.renderClients === 'function') window.renderClients(); } catch (_) {}
       return ne;
     } catch (_) { return null; }
