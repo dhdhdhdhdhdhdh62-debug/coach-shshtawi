@@ -5,7 +5,7 @@ var $=function(id){return document.getElementById(id)};
 var FIX='csh_fixture_board_v1';
 /* كاش نتيجة السحابة: نفس الحساب بالحرف، بس مش بنقرا كل حصص كل متدرب في كل فتحة.
    ٣٠ دقيقة صلاحية، وبعدها بنجيب في الخلفية ونعيد الرسم. */
-var CACHE='csh_board_cache_v1', TTL=30*60*1000;
+var CACHE='csh_board_cache_v2', TTL=30*60*1000;
 function cached(){try{var o=JSON.parse(localStorage.getItem(CACHE)||'null');return (o&&Array.isArray(o.rows)&&o.rows.length)?o:null}catch(e){return null}}
 function saveCache(rows){try{localStorage.setItem(CACHE,JSON.stringify({at:Date.now(),rows:rows}))}catch(e){}}
 function say(m){try{typeof toast==='function'?toast(m):alert(m)}catch(e){}}
@@ -37,7 +37,7 @@ function realData(){
     return Promise.all(out.map(function(c){
      return Fs.getDocs(Fs.collection(db,'trainees',c.id,'logs')).then(function(ls){
       var dates=[];ls.forEach(function(l){var d=logDate(l.data()||{});if(d)dates.push(d)});
-      return {id:c.id,name:c.name,dates:dates};
+      return {id:c.id,name:c.name,phone:c.phone||'',dates:dates};
      }).catch(function(){return {id:c.id,name:c.name,dates:[]}});
     }));
    });
@@ -77,8 +77,31 @@ function waLink(phone,txt){
  if(d.indexOf('20')!==0){if(d.charAt(0)==='0')d='20'+d.slice(1)}
  return 'https://wa.me/'+d+'?text='+encodeURIComponent(txt);
 }
+/* نفس الرقم بعد تنضيفه = نفس الشخص. الأحدث نشاطاً (أحدث حصة) هو اللي يفضل.
+   اللي ملوش رقم مابيتشالش ومابيتدمجش. */
+function phoneKey(p){return String(p==null?'':p).replace(/\D/g,'')}
+function newestDate(r){
+ var best=0,ds=(r&&r.dates)||[];
+ for(var i=0;i<ds.length;i++){var d=dayOf(ds[i]);if(d&&d.getTime()>best)best=d.getTime()}
+ return best;
+}
+function dedupeByPhone(rows){
+ var byKey={},noPhone=[],out=[],dropped=[];
+ rows.forEach(function(r){
+  var k=phoneKey(r&&r.phone);
+  if(!k){noPhone.push(r);return}
+  var cur=byKey[k];
+  if(!cur){byKey[k]=r;return}
+  if(newestDate(r)>newestDate(cur)){dropped.push(cur.name);byKey[k]=r}
+  else dropped.push(r.name);
+ });
+ Object.keys(byKey).forEach(function(k){out.push(byKey[k])});
+ window.cshBoardDedup={dropped:dropped,groups:Object.keys(byKey).length};
+ return out.concat(noPhone);
+}
 function render(host,rows,isFix){
  rows=(rows||[]).filter(function(r){return r&&!isTestName(r.name)});
+ rows=dedupeByPhone(rows);
  rows=rows.map(score).sort(function(a,b){
   if(a.absent!==b.absent)return a.absent?-1:1;
   if(a.thisWeek!==b.thisWeek)return a.thisWeek-b.thisWeek;
