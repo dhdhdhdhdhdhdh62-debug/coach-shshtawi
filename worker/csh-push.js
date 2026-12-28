@@ -1,13 +1,12 @@
 /* Coach Shshtawy — push sender (Cloudflare Worker, module syntax)
    - POST /subscribe  {sub}                      → يخزن اشتراك الجهاز
    - GET  /health?k=tail                          → {ok,known}
-   - POST /test {token}                         → إشعار تجربة
+   - POST /test                                  → إشعار تجربة (توكن كابتن بس)
    - POST /notify {name,program,amount}          → يبعت «طرقة» لكل أجهزة الكابتن (توثيق بتوكن Firebase ID)
    - POST /send {tid?,title,body,url?}           → الكابتن يبعت لمتدرب واحد أو لكل المتدربين (توثيق بتوكن Firebase)
    - GET  /subs                                  → عدّادات الأجهزة المسجلة (كابتن/متدربين) للكابتن بس
    - GET  /last?k=tail                            → آخر طلب للجهاز ده (يقرأه الـservice worker)
    - POST /digest {text}                          → يخزّن ملخص «شغل النهاردة» (كابتن بس) اللي التطبيق بيبعته وهو مفتوح
-   - GET  /digest?token=                          → يشوف الملخص المخزّن (للمراجعة)
    - scheduled()                                  → بيبعت الملخص المخزّن لكل الأجهزة في الميعاد (cron)
    مفيش حمولة في الإشعار نفسه: مفيش تشفير، ومفيش بيانات على السيرفر غير الاسم والبرنامج والمبلغ. */
 
@@ -274,8 +273,8 @@ export default {
     if(url.pathname === '/test' && req.method === 'POST'){
       const ip = req.headers.get('cf-connecting-ip') || 'x';
       if(!(await rateOk(env, ip))) return json({ok:false,err:'slow-down'},429);
-      let b; try{ b = await req.json(); }catch(e){ b = {}; }
-      if(env.PAGE_TOKEN && String((b&&b.token)||'') !== String(env.PAGE_TOKEN)) return json({ok:false,err:'token'},403);
+      const pay = await verifyCoach(String(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,''));
+      if(!pay) return json({ok:false,err:'auth'},401);
       const rec = {title:'تجربة — الإشعارات شغالة ✓', body:'ده اختبار بس، مفيش طلب جديد.', url:'/coach-shshtawi/coach-app/', at:Date.now()};
       const list = await env.PUSH.list({prefix:'s:'});
       let sent=0, gone=0, failed=0, codes=[];
@@ -403,13 +402,6 @@ export default {
       return json({ok:true, at: rec.at, text});
     }
 
-    if(url.pathname === '/digest' && req.method === 'GET'){
-      const t = url.searchParams.get('token') || '';
-      if(env.PAGE_TOKEN && t !== String(env.PAGE_TOKEN)) return json({ok:false,err:'token'},403);
-      const raw = await env.PUSH.get('digest');
-      if(!raw) return json({ok:false,err:'none'},404);
-      return json(Object.assign({ok:true}, JSON.parse(raw)));
-    }
 
 
     /* رفع قائمة البرامج من التطبيق المسجل — بدل ما العامل يقرا Firestore (الـREST بيرجع 429) */
@@ -440,12 +432,6 @@ export default {
     }
 
     if(url.pathname === '/showcase' && req.method === 'GET'){
-      if(url.searchParams.get('refresh')){
-        const k = url.searchParams.get('k') || '';
-        if(!env.PAGE_TOKEN || k !== String(env.PAGE_TOKEN)) return json({ok:false,err:'token'},403);
-        const r = await refreshShowcase(env);
-        if(!r.ok) return json(Object.assign({ok:false},r),502);
-      }
       const raw = await env.PUSH.get('showcase');
       if(!raw) return new Response(JSON.stringify({ok:false,err:'none'}), {status:404, headers:{'content-type':'application/json','access-control-allow-origin':'*','cache-control':'no-store'}});
       const at = Number(await env.PUSH.get('showcase_at') || 0);
@@ -477,14 +463,6 @@ export default {
       return json({ok:true, plan:clean});
     }
 
-    if(url.pathname === '/plan' && req.method === 'GET'){
-      const t = url.searchParams.get('token') || '';
-      if(env.PAGE_TOKEN && t !== String(env.PAGE_TOKEN)) return json({ok:false,err:'token'},403);
-      const tid = String(url.searchParams.get('tid')||'').slice(0,40);
-      const raw = tid ? await env.PUSH.get('plan:'+tid) : null;
-      if(!raw) return json({ok:false,err:'none'},404);
-      return json({ok:true, plan:JSON.parse(raw)});
-    }
 
     /* سجل الأخطاء: POST كتابة بدون توكن (مفيش أي داتا متدربين)، GET قراءة بتوكن */
     if(url.pathname === '/err' && req.method === 'POST'){
