@@ -4,7 +4,7 @@
   'use strict';
   var W='https://csh-push.cshcoach.workers.dev';
   var VAPID='BAcnetzDcwj9Zt1bMiFKUb5lQU0ASjgdglhpBzXY0jDhclXqNapzFSpOF1POPErBLK1jGhy1YOmvem-SMCR_P1o';
-  var TOKEN='Dbz7ESvfNIYjy3QHVZMBpgyC0i1gV8iC';
+  /* مفيش سر هنا: بناخد توكن دخول المستخدم (مجهول) والوركر بيتحقق منه */
   var B='https://www.gstatic.com/firebasejs/10.12.2/';
   function tidOf(){
     try{
@@ -51,8 +51,9 @@
     try{ app=A.getApps().filter(function(x){return x.name==='cshReminder'})[0]||null }catch(e){}
     if(!app) app=A.initializeApp(cfg,'cshReminder');
     var db=F.getFirestore(app);
-    try{ await Au.signInAnonymously(Au.getAuth(app)) }catch(e){}
-    FS={F:F,db:db}; return FS;
+    var auth=Au.getAuth(app);
+    try{ await Au.signInAnonymously(auth) }catch(e){}
+    FS={F:F,db:db,auth:auth}; return FS;
   }
 
   function priceOf(sub){
@@ -109,8 +110,11 @@
       };
       var sig=JSON.stringify(plan);
       if(sig===lastSent) return true;
-      var r=await fetch(W+'/plan',{method:'POST',headers:{'content-type':'application/json'},
-        body:JSON.stringify({token:TOKEN,tid:TID,plan:plan})});
+      var tk='';
+      try{ if(S.auth&&S.auth.currentUser) tk=await S.auth.currentUser.getIdToken(); }catch(e){}
+      if(!tk) return false;
+      var r=await fetch(W+'/plan',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tk},
+        body:JSON.stringify({tid:TID,plan:plan})});
       if(!r.ok) return false;
       lastSent=sig;
       return true;
