@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><script>/* تنضيف كاش Firestore مرة واحدة على كل جهاز — مفاتيح firestore_* بس، مش بيانات التطبيق */
-try{if(!localStorage.getItem('csh_fs_clean_v1')){var _fsk=[];for(var _fsi=0;_fsi<localStorage.length;_fsi++){var _fkk=localStorage.key(_fsi);if(_fkk&&_fkk.indexOf('firestore')===0)_fsk.push(_fkk);}for(var _fsj=0;_fsj<_fsk.length;_fsj++){try{localStorage.removeItem(_fsk[_fsj])}catch(_e){}}localStorage.setItem('csh_fs_clean_v1',String(Date.now()));}}catch(_e){}</script><script src="js/csh-idb-store-v1.js?v=1"></script><script>window.cshAuto=function(){var s=null,u=null;try{s=localStorage.getItem("csh_theme");u=localStorage.getItem("csh_theme_user")}catch(e){}if(u&&s)return s;return "light"};if(cshAuto()==="light")document.documentElement.dataset.theme="light"</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080b12"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png"><link rel="manifest" href="manifest.webmanifest"><meta name="description" content="Coach Shshtawi — صفحة المتدرب"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link id="csh-font" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap"><style id="csh-splash-css">
+try{if(!localStorage.getItem('csh_fs_clean_v1')){var _fsk=[];for(var _fsi=0;_fsi<localStorage.length;_fsi++){var _fkk=localStorage.key(_fsi);if(_fkk&&_fkk.indexOf('firestore')===0)_fsk.push(_fkk);}for(var _fsj=0;_fsj<_fsk.length;_fsj++){try{localStorage.removeItem(_fsk[_fsj])}catch(_e){}}localStorage.setItem('csh_fs_clean_v1',String(Date.now()));}}catch(_e){}</script><script src="js/csh-idb-store-v1.js?v=2"></script><script>window.cshAuto=function(){var s=null,u=null;try{s=localStorage.getItem("csh_theme");u=localStorage.getItem("csh_theme_user")}catch(e){}if(u&&s)return s;return "light"};if(cshAuto()==="light")document.documentElement.dataset.theme="light"</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080b12"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png"><link rel="manifest" href="manifest.webmanifest"><meta name="description" content="Coach Shshtawi — صفحة المتدرب"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link id="csh-font" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap"><style id="csh-splash-css">
 #cshSplash{--sb:#070d18;--sg:#e2b04e;--sg2:#f0c97a;--st:#eef2f8;--sm:#93a1b8;position:fixed;inset:0;z-index:100000;background:var(--sb);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:env(safe-area-inset-top) 24px env(safe-area-inset-bottom);opacity:1;visibility:visible;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;direction:rtl;text-align:center;-webkit-tap-highlight-color:transparent}
 html[data-theme=light] #cshSplash{--sb:#e4cdb1;--sg:#b8651a;--sg2:#5c3a18;--st:#3b2108;--sm:#7a5a3a}
 #cshSplash.cs-out{opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s linear .4s}
@@ -1126,9 +1126,23 @@ async function backupNow(manual){
   if(!hasContent(data)){if(manual)throw new Error('مفيش بيانات تتحفظ لسه');return false}
   const txt=JSON.stringify({v:1,data}),sg=sig(txt);
   if(!manual&&sg===LS.getItem(BK_SIG))return false;
+  const counts=window.CSHBkPolicy?window.CSHBkPolicy.countsOf(data):null;
   const {doc,getDoc,setDoc,deleteDoc}=S.api;
   try{
     const mref=doc(S.db,BK,'meta'),ms=await getDoc(mref),cur=ms.exists()?ms.data():null;
+    /* حارس النسخ: مفيش نسخة بعدد متدربين أو خطط صفر، ولا نسخة أقل من اللي قبلها.
+       التلقائي بيرفض ويسيب النسخ القديمة زي ما هي؛ اليدوي بيسأل الكابتن قبل ما يكمّل. */
+    if(counts&&window.CSHBkPolicy){
+      const g=window.CSHBkPolicy.guard(cur&&cur.counts,counts);
+      if(!g.ok){
+        S.bkRefused={at:Date.now(),msg:g.msg};
+        if(g.reason==='lower'&&manual){
+          if(!confirm(g.msg+'\n\nالنسخة القديمة مش هتتمسح. تحب تحفظ النسخة الجديدة بأقل من اللي قبلها؟'))return false;
+        }else{
+          throw new Error('refused:'+g.msg);
+        }
+      }else{S.bkRefused=null}
+    }
     /* المفتاح: التلقائي لو الحساب متظبط عليه أو لو مفيش كلمة سر على الجهاز ده — غير كده كلمة السر زي الأول */
     const useAuto=!!S.bkForceAuto||!!(cur&&cur.auto===true)||!saved;
     const pass=useAuto?autoKey(S.user.uid):saved;
@@ -1139,16 +1153,23 @@ async function backupNow(manual){
     /* النسخة الجديدة بتتكتب الأول في gen جديد، ومفيش أي نسخة قديمة بتتمسح في نفس اللحظة */
     for(let i=0;i<parts.length;i++)await setDoc(doc(S.db,BK,'p_'+gen+'_'+i),{d:parts[i],gen,i});
     const at=Date.now();
-    /* بنسيب النسخ القديمة ٧ أيام، وبعد كده بس بنمسحها — ولو أجزاءها ناقصة بنتخطاها من غير ما نرمي خطأ */
-    const cand=(Array.isArray(cur&&cur.keep)?cur.keep:[]).slice();
-    if(cur&&cur.gen&&cur.gen!==gen)cand.push({gen:cur.gen,parts:Number(cur.parts)||0,at:Number(cur.updatedAt)||0});
-    const keep=[],drop=[];
-    for(const k of cand){if(!k||!k.gen||k.gen===gen)continue;if(keep.some(x=>x.gen===k.gen)||drop.some(x=>x.gen===k.gen))continue;
-      (at-Number(k.at||0)<BK_KEEP?keep:drop).push({gen:k.gen,parts:Number(k.parts)||0,at:Number(k.at)||0})}
-    await setDoc(mref,{v:1,gen,parts:parts.length,z:sealed.z,salt:sealed.salt,iv:sealed.iv,updatedAt:at,device:devId(),size:sealed.data.length,auto:!!useAuto,keep});
+    /* آخر ٧ نسخ بتتحفظ، والنسخة الجديدة بتمسح الأقدم بس لما يكون فيه ٧ قبلها،
+       ونسخة واحدة لكل شهر بتفضل للأبد — الحساب كله في csh-backup-policy-v1.js */
+    let keep=[],drop=[];
+    if(window.CSHBkPolicy){
+      const pl=window.CSHBkPolicy.plan(cur,{gen,parts:parts.length,at,counts},counts);
+      keep=pl.keep.map(x=>({gen:x.gen,parts:x.parts,at:x.at,counts:x.counts}));
+      drop=pl.drop;
+    }else{
+      const cand=(Array.isArray(cur&&cur.keep)?cur.keep:[]).slice();
+      if(cur&&cur.gen&&cur.gen!==gen)cand.push({gen:cur.gen,parts:Number(cur.parts)||0,at:Number(cur.updatedAt)||0});
+      for(const k of cand){if(!k||!k.gen||k.gen===gen)continue;if(keep.some(x=>x.gen===k.gen)||drop.some(x=>x.gen===k.gen))continue;
+        (at-Number(k.at||0)<BK_KEEP?keep:drop).push({gen:k.gen,parts:Number(k.parts)||0,at:Number(k.at)||0})}
+    }
+    await setDoc(mref,{v:1,gen,parts:parts.length,z:sealed.z,salt:sealed.salt,iv:sealed.iv,updatedAt:at,device:devId(),size:sealed.data.length,auto:!!useAuto,counts,keep});
     for(const k of drop){for(let i=0;i<k.parts;i++){try{await deleteDoc(doc(S.db,BK,'p_'+k.gen+'_'+i))}catch(e){}}}
     try{LS.setItem(BK_AT,String(at));LS.setItem(BK_SIG,sg)}catch(e){}
-    S.bkConflict=null;S.bkErr='';S.bkMeta={updatedAt:at,device:devId(),auto:!!useAuto};
+    S.bkConflict=null;S.bkErr='';S.bkMeta={updatedAt:at,device:devId(),auto:!!useAuto,counts,keep};
     return true;
   }catch(e){if(e&&e.code==='permission-denied')S.bkErr='rules';throw e}
 }
@@ -1331,6 +1352,23 @@ function bkCard(){
       <input id="olBkPw2" type="password" placeholder="اكتبها تاني" dir="ltr" autocomplete="new-password">
       <button class="ol-b" data-a="bk_setup" ${S.busy?'disabled':''}>تفعيل النسخ بكلمة سر</button></div>`;
 }
+/* قايمة النسخ المحفوظة تحت كارت النسخة السحابية + سبب آخر رفض */
+function bkExtraHtml(){
+  let h='';
+  if(S.bkRefused&&Date.now()-S.bkRefused.at<36e5)h+='<div class="ol-s" style="color:#ffb4a8">⛔ '+esc(S.bkRefused.msg)+'</div>';
+  const P=window.CSHBkPolicy;if(!P||!S.bkMeta)return h;
+  const rows=P.list(S.bkMeta);if(!rows.length)return h;
+  const cnt=c=>c?((Number(c.clients)||0)+' متدرب • '+(Number(c.programs)||0)+' خطة'):'—';
+  h+='<div style="margin-top:10px;border-top:1px solid #ffffff22;padding-top:7px">'
+    +'<div class="ol-s" style="margin:0 0 5px;font-weight:700">النسخ المحفوظة ('+rows.length+') — آخر ٧ + نسخة لكل شهر</div>'
+    +rows.slice(0,12).map(r=>'<div class="ol-s" style="display:flex;gap:8px;justify-content:space-between;margin:2px 0;font-size:12px">'
+      +'<span>'+esc(fmtT(r.at))+'</span><span>'+cnt(r.counts)+'</span><span>'+(r.current?'<b>الأحدث</b> ':'')+(r.monthly?'🗓 شهري':'')+'</span></div>').join('')
+    +(rows.length>12?'<div class="ol-s">… و'+(rows.length-12)+' نسخة أقدم</div>':'')
+    +'</div>';
+  return h;
+}
+const _bkCardInner=bkCard;
+bkCard=function(){const h=_bkCardInner();return h.replace(/<\/div>$/,'')+bkExtraHtml()+'</div>'};
 document.addEventListener('click',async e=>{
   const b=e.target.closest('#onlineSheet [data-a]');if(!b)return;const a=b.dataset.a,cid=b.dataset.c;
   if(a==='seen'){markSeen(cid);return render()}
@@ -1444,7 +1482,7 @@ function cmPanel(cid){
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.cm){if(d.open)S.cm.add(d.dataset.cm);else S.cm.delete(d.dataset.cm)}},true);
 function sheet(){let s=$('onlineSheet');if(!s){s=document.createElement('div');s.id='onlineSheet';s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');document.body.appendChild(s)}return s}
 function close(){const s=$('onlineSheet');if(s)s.remove()}
-async function act(fn,okMsg){S.busy=true;render();try{const r=await fn();S.msg=okMsg?okMsg(r):''}catch(e){console.error(e);if(e&&e.message==='slow'){S.msg='الاتصال بطيء أو واقف — جرّب تاني بعد شوية.'}else if(e&&/^auth\/(invalid-credential|wrong-password|user-not-found|invalid-email)$/.test(e.code||'')){S.msg='الإيميل أو كلمة السر غلط.'}else if(e&&e.code==='auth/too-many-requests'){S.msg='محاولات كتير — استنى شوية وجرّب تاني.'}else if(isNet(e)){S.netFail=true;S.msg='مفيش اتصال بالإنترنت دلوقتي — اتحوّلت لوضع الأوفلاين.'}else if(e&&e.message==='conflict')S.msg='فيه نسخة سحابية من جهاز تاني — اختار استرجاعها أو الكتابة فوقها';else if(e&&e.code==='permission-denied'&&S.bkErr==='rules')S.msg='محتاج تحدّث قواعد Firebase الأول (شوف كارت النسخة السحابية)';else S.msg='حصل خطأ: '+(e&&e.code?e.code:(e&&e.message)||e)}S.busy=false;render()}
+async function act(fn,okMsg){S.busy=true;render();try{const r=await fn();S.msg=okMsg?okMsg(r):''}catch(e){console.error(e);if(e&&e.message==='slow'){S.msg='الاتصال بطيء أو واقف — جرّب تاني بعد شوية.'}else if(e&&/^auth\/(invalid-credential|wrong-password|user-not-found|invalid-email)$/.test(e.code||'')){S.msg='الإيميل أو كلمة السر غلط.'}else if(e&&e.code==='auth/too-many-requests'){S.msg='محاولات كتير — استنى شوية وجرّب تاني.'}else if(isNet(e)){S.netFail=true;S.msg='مفيش اتصال بالإنترنت دلوقتي — اتحوّلت لوضع الأوفلاين.'}else if(e&&/^refused:/.test(e.message))S.msg=e.message.slice(8);else if(e&&e.message==='conflict')S.msg='فيه نسخة سحابية من جهاز تاني — اختار استرجاعها أو الكتابة فوقها';else if(e&&e.code==='permission-denied'&&S.bkErr==='rules')S.msg='محتاج تحدّث قواعد Firebase الأول (شوف كارت النسخة السحابية)';else S.msg='حصل خطأ: '+(e&&e.code?e.code:(e&&e.message)||e)}S.busy=false;render()}
 function render(){
   try{decorateClients()}catch(e){console.error(e)}
   const s=$('onlineSheet');if(!s)return;const c=cfg();let h=`<div class="ol-box"><div class="ol-head"><b>المتدربين أونلاين</b><button class="ol-x" data-a="close" aria-label="إغلاق">✕</button></div>`;
@@ -2323,7 +2361,7 @@ var GL={'Hypertrophy':'تضخيم','Strength':'قوة','Endurance':'تحمل','C
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
-<script src="js/csh-photo-shrink.js?v=1"></script><script id="data-safety-v7" src="js/data-safety-v7.js?v=6"></script>
+<script src="js/csh-backup-policy-v1.js?v=1"></script><script src="js/csh-photo-shrink.js?v=1"></script><script id="data-safety-v7" src="js/data-safety-v7.js?v=7"></script>
 
 <style id="csh-v10-style">
 .hero-time{display:flex;flex-direction:column;align-items:flex-end;gap:6px}

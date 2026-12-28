@@ -331,16 +331,24 @@ async function cloudAuto(){
    var when='';try{when=new Date(Number(cur.updatedAt)).toLocaleString('ar-EG')}catch(e){}
    if(!confirm('فيه نسخة سحابية أحدث من جهاز تاني'+(when?' ('+when+')':'')+'.\nتحب تكتب فوقها ببيانات الجهاز ده؟'))return;
   }
-  var sealed=await sealText(JSON.stringify({v:1,data:collectForCloud()}),autoKey(u.uid));
+  var dataObj=collectForCloud(),counts=window.CSHBkPolicy?window.CSHBkPolicy.countsOf(dataObj):null;
+  /* نفس حارس النسخ اللي في index.html: صفر متدربين/خطط أو أقل من النسخة اللي قبلها = مفيش حفظ */
+  if(counts&&window.CSHBkPolicy){var g=window.CSHBkPolicy.guard(cur&&cur.counts,counts);
+   if(!g.ok){say('⛔ '+g.msg);return}}
+  var sealed=await sealText(JSON.stringify({v:1,data:dataObj}),autoKey(u.uid));
   var CH=600000,parts=[],i,gen=Date.now().toString(36);
   for(i=0;i<sealed.data.length;i+=CH)parts.push(sealed.data.slice(i,i+CH));
   for(i=0;i<parts.length;i++)await M.Fs.setDoc(M.Fs.doc(M.db,BK,'p_'+gen+'_'+i),{d:parts[i],gen:gen,i:i});
-  var at=Date.now(),cand=(cur&&Array.isArray(cur.keep))?cur.keep.slice():[],keep=[],drop=[];
-  if(cur&&cur.gen&&cur.gen!==gen)cand.push({gen:cur.gen,parts:Number(cur.parts)||0,at:Number(cur.updatedAt)||0});
-  cand.forEach(function(k){if(!k||!k.gen||k.gen===gen)return;
-   if(keep.some(function(x){return x.gen===k.gen})||drop.some(function(x){return x.gen===k.gen}))return;
-   (at-Number(k.at||0)<BK_KEEP?keep:drop).push({gen:k.gen,parts:Number(k.parts)||0,at:Number(k.at)||0})});
-  await M.Fs.setDoc(dref,{v:1,gen:gen,parts:parts.length,z:sealed.z,salt:sealed.salt,iv:sealed.iv,updatedAt:at,device:devId(),size:sealed.data.length,auto:true,keep:keep});
+  var at=Date.now(),keep=[],drop=[];
+  /* آخر ٧ نسخ + نسخة لكل شهر للأبد — نفس السياسة المشتركة */
+  if(window.CSHBkPolicy){var pl=window.CSHBkPolicy.plan(cur,{gen:gen,parts:parts.length,at:at,counts:counts},counts);
+   keep=pl.keep.map(function(x){return {gen:x.gen,parts:x.parts,at:x.at,counts:x.counts}});drop=pl.drop;}
+  else{var cand=(cur&&Array.isArray(cur.keep))?cur.keep.slice():[];
+   if(cur&&cur.gen&&cur.gen!==gen)cand.push({gen:cur.gen,parts:Number(cur.parts)||0,at:Number(cur.updatedAt)||0});
+   cand.forEach(function(k){if(!k||!k.gen||k.gen===gen)return;
+    if(keep.some(function(x){return x.gen===k.gen})||drop.some(function(x){return x.gen===k.gen}))return;
+    (at-Number(k.at||0)<BK_KEEP?keep:drop).push({gen:k.gen,parts:Number(k.parts)||0,at:Number(k.at)||0})});}
+  await M.Fs.setDoc(dref,{v:1,gen:gen,parts:parts.length,z:sealed.z,salt:sealed.salt,iv:sealed.iv,updatedAt:at,device:devId(),size:sealed.data.length,auto:true,counts:counts,keep:keep});
   for(i=0;i<drop.length;i++){var kk=drop[i],j;for(j=0;j<kk.parts;j++){try{await M.Fs.deleteDoc(M.Fs.doc(M.db,BK,'p_'+kk.gen+'_'+j))}catch(e){}}}
   try{rawStore(BK_AT,String(at));localStorage.removeItem(BK_SIG)}catch(e){}
   CLOUD.loaded=false;

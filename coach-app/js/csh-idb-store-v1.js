@@ -1,5 +1,5 @@
 /* ===== مخزن IndexedDB للصور والملفات الثقيلة =====
-   الفكرة: localStorage سقفه ~5 ميجا وبيمتلّي بسرعة. الصور بتتخزن هنا في IndexedDB،
+   الفكرة: localStorage سقفه ~5 ميجا وبيمتلّي بسرعة. البيانات التقيلة بتتخزن هنا في IndexedDB،
    وفي localStorage بيفضل مكانها بس (قيمة فاضية []).
 
    أهم شرط: الكود القديم مايتغيرش. أي حد بيعمل localStorage.getItem للمفتاح
@@ -7,16 +7,38 @@
    شغالين زي ما هما بالظبط.
 
    أمان البيانات:
-   1) بنكتب الصور في IndexedDB الأول.
+   1) بنكتب القيمة في IndexedDB الأول.
    2) بنقراها تاني ونقارنها حرف بحرف بالقيمة الأصلية.
    3) لو متطابقة 100% بس، ساعتها بنستبدل اللي في localStorage بـ [].
    أي فشل في أي خطوة = localStorage بيفضل زي ما هو، والتطبيق بيكمل عادي.
    لو IndexedDB مش متاح (متصفح قديم/وضع خاص) = مفيش نقل خالص، كل حاجة زي دلوقتي.
+
+   المفاتيح: KEYS بالمفتاح الكامل، و PREFIXES لمفاتيح بتتولد بالكود (زي cshx_replies_<id>).
+   أي مفتاح هنا لازم يكون بيتقرا من صفحات فيها الملف ده بس (index.html)،
+   لأن أي صفحة تانية على نفس الدومين بتقرا المفتاح ده هتلاقيه [] من غير الشيم.
 */
 (function () {
   'use strict';
 
-  var KEYS = ['csh_progress_photos_v1'];
+  /* بيانات الكابتن اللي بتتقرا من index.html بس */
+  var KEYS = [
+    'csh_progress_photos_v1',      /* صور التقدم (كانت أول مفتاح اتنقل) */
+    'csh_board_cache_v2',          /* كاش لوحة المتابعة */
+    'csh_prnew_v1',                /* متابعة التمارين الجديدة */
+    'csh_err_v1',                  /* سجل الأخطاء */
+    'csh_clients_tomb_v1',         /* شواهد الحذف للمزامنة */
+    'csh_habits_v1',               /* عادات المتدربين */
+    'csh_encyclopedia_meta_v1',    /* ميتا موسوعة التمارين */
+    'csh_exercise_overrides_v1',   /* تعديلات التمارين */
+    'csh_exercise_media_v1',       /* صور/فيديوهات التمارين */
+    'csh_diets_v1',                /* الأنظمة الغذائية */
+    'csh_nutrition_v1',            /* التغذية */
+    'csh_payments_v1',             /* المدفوعات */
+    'csh_attendance_v1',           /* الحضور */
+    'csh_custom_templates_v1'      /* القوالب */
+  ];
+  var PREFIXES = ['cshx_replies_'];   /* ردود المتدربين لكل ملف */
+
   var DB = 'csh_coach_store';
   var STORE = 'kv';
   var VER = 1;
@@ -29,6 +51,23 @@
 
   var origGet = Storage.prototype.getItem;
   var origSet = Storage.prototype.setItem;
+
+  function managed(k) {
+    if (KEYS.indexOf(k) >= 0) return true;
+    for (var i = 0; i < PREFIXES.length; i++) if (k.indexOf(PREFIXES[i]) === 0) return true;
+    return false;
+  }
+  /* كل المفاتيح اللي الشيم مسؤول عنها: الثابتة اللي ليها قيمة + اللي بتتولد بالكود */
+  function managedKeys() {
+    var out = KEYS.slice();
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && managed(k) && out.indexOf(k) < 0) out.push(k);
+      }
+    } catch (e) {}
+    return out;
+  }
 
   function rawGet(k) { try { return origGet.call(localStorage, k); } catch (e) { return null; } }
   function rawSet(k, v) { try { origSet.call(localStorage, k, v); return true; } catch (e) { return false; } }
@@ -80,16 +119,29 @@
     });
   }
 
+  function idbDel(k) {
+    return openDb().then(function (db) {
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).delete(k);
+          tx.oncomplete = function () { resolve(true); };
+          tx.onerror = function () { resolve(false); };
+        } catch (e) { resolve(false); }
+      });
+    }).catch(function () { return false; });
+  }
+
   /* 1) الذاكرة بتتغذّى فورًا من localStorage لو لسه فيه القيمة الكاملة.
          كده أول قراءة في التطبيق مش بتستنى حاجة. */
-  KEYS.forEach(function (k) {
+  managedKeys().forEach(function (k) {
     var lv = rawGet(k);
     if (!isStub(lv)) mem[k] = lv;
   });
 
   /* 2) لو localStorage بقى فيه المكان الفاضي، بنجيب القيمة الكاملة من IndexedDB. */
   function hydrate() {
-    var jobs = KEYS.filter(function (k) { return mem[k] === undefined; }).map(function (k) {
+    var jobs = managedKeys().filter(function (k) { return mem[k] === undefined; }).map(function (k) {
       return idbGet('blob:' + k).then(function (v) {
         if (typeof v === 'string' && v.length) {
           mem[k] = v;
@@ -117,7 +169,7 @@
   function migrate() {
     if (migrating) return Promise.resolve(stats);
     migrating = true;
-    var jobs = KEYS.map(function (k) {
+    var jobs = managedKeys().map(function (k) {
       return migrateOne(k).then(function (r) {
         if (r === 'already') stats.skipped[k] = 1;
       }).catch(function (e) {
@@ -134,14 +186,14 @@
     });
   }
 
-  /* 4) تعويض القراءة والكتابة على localStorage لهذه المفاتيح بس. */
+  /* 4) تعويض القراءة والكتابة والحذف على localStorage للمفاتيح دي بس. */
   try {
     localStorage.getItem = function (k) {
-      if (mem[k] !== undefined && KEYS.indexOf(k) >= 0) return mem[k];
+      if (mem[k] !== undefined && managed(k)) return mem[k];
       return origGet.call(localStorage, k);
     };
     localStorage.setItem = function (k, v) {
-      if (KEYS.indexOf(k) >= 0) {
+      if (managed(k)) {
         try { mem[k] = String(v); } catch (e) {}
         var ok = rawSet(k, String(v));
         setTimeout(function () { migrateOne(k).catch(function () {}); }, 0);
@@ -149,17 +201,28 @@
       }
       return origSet.call(localStorage, k, v);
     };
+    /* الحذف: لازم الذاكرة والـIndexedDB يتمسحوا كمان، وإلا القيمة بترجع من الذاكرة.
+       بننادي على النسخة اللي على prototype وقت الحذف (مش نسخة محفوظة) عشان أي حد
+       بيلفّ removeItem (زي زرار التراجع في طبقة الأمان) يشتغل عادي. */
+    localStorage.removeItem = function (k) {
+      if (managed(k)) {
+        try { delete mem[k]; } catch (e) {}
+        idbDel('blob:' + k);
+      }
+      return Storage.prototype.removeItem.call(localStorage, k);
+    };
   } catch (e) { stats.errors.push('patch: ' + (e && e.message)); }
 
-  /* 5) التشغيل: hydration الأول (مفيش أي فقدان)، وبعدين النقل. */
+  /* 5) التشغيل: hydration الأول (مفيش أي فقدان)، وبعدين النقل.
+         بنبدأ فورًا وقت تحميل السكربت (هو أول سكربت في الصفحة) عشان الـhydration
+         تخلص قبل ما السكربتات التانية تقرا المفاتيح. */
   var boot = function () {
     hydrate().then(function () { return migrate(); }).catch(function () {});
   };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-  else boot();
+  boot();
 
   window.CSHStore = {
-    keys: KEYS.slice(),
+    keys: function () { return managedKeys(); },
     status: function () { return { ok: stats.ok, moved: stats.moved, skipped: stats.skipped, errors: stats.errors.slice(), mem: Object.keys(mem) }; },
     migrate: migrate,
     hydrate: hydrate,
