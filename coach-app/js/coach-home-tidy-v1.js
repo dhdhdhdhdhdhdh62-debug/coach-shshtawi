@@ -3,6 +3,12 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
+  (function css() {
+    if (document.getElementById('chTidyCss')) return;
+    var s = document.createElement('style'); s.id = 'chTidyCss';
+    s.textContent = '.ch-sys-num{font-family:Tahoma,Arial,"Segoe UI",sans-serif;font-weight:700;unicode-bidi:isolate;letter-spacing:.2px}';
+    document.head.appendChild(s);
+  })();
   var ORDER = ['chHero', 'chStart', 'chKpis', 'chAlertStrip', 'chSysLine', 'cshNeeds', 'cshAbsent', 'chToday', 'cshBoard', 'chQuick', 'chActivity', 'chMoreKpis'];
 
   /* 1) ترتيب الكروت: اللي محتاج تتصرف فيه الأول، وبعدين الإحصاءات */
@@ -38,17 +44,41 @@
     }
   }
 
-  /* 3) سطر واحد في الرئيسية، بيظهر بس لما في مشكلة */
-  function problems() {
+  /* 3) سطر واحد في الرئيسية، بيظهر بس لما في حاجة حقيقية تتعمل.
+     المساحة ماتبقاش مشكلة قبل ٧٠٪، والنسخة الاحتياطية بتتنبّه مرة واحدة بس،
+     ولو في نسخة معروفة على الجهاز مايتكلمش خالص. */
+  var NUDGE = 'csh_bk_nudge_v1';
+  function mb(n) { return String(Math.round(Number(n) / 1e5) / 10) }
+  function mbs(n) { var v = mb(n); return (v.indexOf('.') < 0 ? v + '.0' : v) }
+  function lineFor(st) {
     var out = [];
-    var dc = $('cshDataCard'), pill = dc && dc.querySelector('.csh-pill');
-    if (pill && /\b(bad|warn)\b/.test(pill.className)) {
-      var dot = dc.querySelector('.csh-dot'), row = dc.querySelector('.csh-row span:last-child'), sub = dc.querySelector('.csh-sub');
-      var backupOk = dot && dot.classList.contains('ok');
-      out.push({ k: /\bbad\b/.test(pill.className) ? 'bad' : 'warn', run: 'backup', act: backupOk ? 'افتح' : 'نسخة الآن',
-        txt: backupOk ? (sub ? sub.textContent.split(' • ')[0].split(' — ')[0] : 'مساحة التخزين قربت تخلص') : (row ? row.textContent : 'النسخة الاحتياطية تحتاج انتباه') });
+    if (st.pct >= 70) {
+      out.push({ k: st.pct >= 90 ? 'bad' : 'warn', run: 'data', act: 'نظّف صور قديمة',
+        a: 'المساحة المستخدمة ', n: st.pct + '٪', b: ' (' + mb(st.used) + ' من ' + mb(st.quota) + ' ميجا)' });
+    }
+    if (st.bk === 'bad' && st.has && !st.nudged) {
+      out.push({ k: 'warn', run: 'backup', act: 'خد نسخة الآن', a: 'لسه مفيش نسخة احتياطية', n: '', b: '' });
     }
     return out;
+  }
+  function nudged() { try { return !!localStorage.getItem(NUDGE) } catch (e) { return false } }
+  function problems() {
+    var dc = $('cshDataCard'); if (!dc || !dc.dataset || dc.dataset.pct === undefined) return [];
+    var st = { pct: Number(dc.dataset.pct) || 0, used: Number(dc.dataset.used) || 0, quota: Number(dc.dataset.quota) || 5000000,
+      bk: dc.dataset.bk || 'ok', has: dc.dataset.has === '1', nudged: nudged() };
+    var list = lineFor(st);
+    if (list.length && list[0].run === 'backup') { try { localStorage.setItem(NUDGE, String(Date.now())) } catch (e) { } }
+    return list;
+  }
+  /* الأرقام بخط عادي مقروء، عشان الخط المزوّق ما يخلّيش ٧٥ تبان ٧٠ ولا ٥ تبان ٠ */
+  function chipEl(p) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'ch-sys-chip is-' + p.k; b.dataset.run = p.run; b.dataset.act = p.act;
+    var i = document.createElement('i'), s = document.createElement('span'), u = document.createElement('u');
+    if (p.a) s.appendChild(document.createTextNode(p.a));
+    if (p.n) { var bd = document.createElement('bdi'); bd.className = 'ch-sys-num'; bd.setAttribute('dir', 'ltr'); bd.textContent = p.n; s.appendChild(bd) }
+    if (p.b) s.appendChild(document.createTextNode(p.b));
+    u.textContent = p.act; b.appendChild(i); b.appendChild(s); b.appendChild(u);
+    return b;
   }
   /* بيفتح ورقة النظام على كارت حماية البيانات مباشرة، من غير الاعتماد على زرار «المزيد» */
   function openDataCard() {
@@ -68,9 +98,10 @@
       el.addEventListener('click', function (e) {
         var b = e.target.closest('[data-run]'); if (!b) return;
         var run = b.dataset.run;
-        if (run === 'backup') {
+        if (run === 'data') { openDataCard(); }
+        else if (run === 'backup') {
           var ex = document.querySelector('#cshDataCard [data-csh="export"]');
-          if (b.dataset.act === 'افتح') { openDataCard(); } else if (ex) ex.click();
+          if (ex) ex.click(); else openDataCard();
         } else {
           var pb = $('cshPushBtn');
           if (pb && !pb.disabled) pb.click(); else { var m2 = document.querySelector('nav.nav .nav-more'); if (m2) m2.click(); }
@@ -80,11 +111,7 @@
     var list = problems(), sig = JSON.stringify(list);
     if (sig === lastSig) return; lastSig = sig;
     el.textContent = '';
-    list.forEach(function (p) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'ch-sys-chip is-' + p.k; b.dataset.run = p.run; b.dataset.act = p.act;
-      var i = document.createElement('i'), s = document.createElement('span'), u = document.createElement('u');
-      s.textContent = p.txt; u.textContent = p.act; b.appendChild(i); b.appendChild(s); b.appendChild(u); el.appendChild(b);
-    });
+    list.forEach(function (p) { el.appendChild(chipEl(p)) });
     el.hidden = !list.length;
   }
 

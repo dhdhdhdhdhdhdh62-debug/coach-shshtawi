@@ -42,7 +42,7 @@ function status(){
  else{var d=daysSince(lb),nm=cloud?'آخر نسخة سحابية':'آخر نسخة احتياطية';bk={level:d>=7?'warn':'ok',text:d<=0?nm+': النهارده':nm+' من '+d+' يوم'}}
  var sl=pct>=90?'bad':pct>=70?'warn':'ok';
  var worst=(bk.level==='bad'||sl==='bad')?'bad':(bk.level==='warn'||sl==='warn')?'warn':'ok';
- return {used:used,pct:pct,bk:bk,sl:sl,worst:worst,top:topKey()};
+ return {used:used,pct:pct,bk:bk,sl:sl,worst:worst,top:topKey(),has:has,quota:QUOTA};
 }
 
 /* ---------- كارت "حماية بياناتك" في الرئيسية ---------- */
@@ -55,6 +55,7 @@ function ensureCard(){
 }
 function refreshCard(){
  var c=ensureCard();if(!c)return;var s=status();
+ try{c.dataset.pct=String(s.pct);c.dataset.used=String(s.used);c.dataset.quota=String(s.quota);c.dataset.bk=s.bk.level;c.dataset.has=s.has?'1':'0'}catch(e){}
  var pill={ok:'مطمئن',warn:'محتاج انتباه',bad:'محتاج إجراء'}[s.worst];
  c.innerHTML='<div class="home-panel-head"><div><h3>حماية بياناتك</h3><p>'+(Number(localStorage.getItem('cshx_bk_at'))?'بياناتك على الجهاز ده ومعاها نسخة سحابية مشفرة بتتحدث تلقائيًا':'بياناتك محفوظة على الجهاز ده فقط — النسخة الاحتياطية هي أمانك')+'</p></div><span class="csh-pill '+s.worst+'">'+pill+'</span></div>'
   +'<div class="csh-row"><span class="csh-dot '+s.bk.level+'"></span><span>'+E(s.bk.text)+'</span></div>'
@@ -66,7 +67,7 @@ function refreshCard(){
 /* ---------- تصدير ---------- */
 function ymd(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function exportBackup(){
- var data={app:'Coach Shshtawi Training System',version:3,schema:2,createdAt:new Date().toISOString(),data:{},raw:[]};
+ var data={app:'Coach Shshtawi Training System',version:3,schema:2,createdAt:new Date().toISOString(),lastBackup:new Date().toISOString(),data:{},raw:[]};
  allKeys().filter(isDataKey).sort().forEach(function(k){var v=localStorage.getItem(k);if(v===null)return;
   try{data.data[k]=JSON.parse(v)}catch(e){data.data[k]=v;data.raw.push(k)}});
  var n=Object.keys(data.data).length;
@@ -99,6 +100,8 @@ function restoreFromFile(file){
    keys.forEach(function(k){try{if(snap[k]===null)localStorage.removeItem(k);else rawStore(k,snap[k])}catch(_){}});
    return fail('المساحة مش كفاية لاستعادة النسخة — بياناتك الحالية ما اتغيرتش');
   }
+  /* ختم النسخة بييجي مع الملف نفسه، فجهاز تاني مايفضلش فاكر إن مفيش نسخة */
+  try{if(obj.lastBackup){var lbd=new Date(obj.lastBackup);if(!isNaN(lbd))rawStore(LAST,lbd.toISOString())}}catch(e){}
   say('تمت استعادة البيانات — جاري تحديث التطبيق');setTimeout(function(){location.reload()},700);
  };
  r.readAsText(file);
