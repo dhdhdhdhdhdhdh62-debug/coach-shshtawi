@@ -1,0 +1,32 @@
+name: revert published programs change
+on:
+  push:
+    paths:
+      - '.github/workflows/revert-programs.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  land:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: restore offer page exactly as before
+        run: |
+          python3 - <<'PY'
+          import hashlib,pathlib,shutil,sys
+          src,dst,want='.incoming23/sI-01-index.html','offer/index.html','8f081df8533642e97802fffa5f61b99391ccfee2be4022c8ef5ef9dfc644596d'
+          p=pathlib.Path(src)
+          if not p.exists(): sys.exit('missing '+src)
+          h=hashlib.sha256(p.read_bytes()).hexdigest()
+          if h!=want: sys.exit('sha mismatch '+h)
+          shutil.copyfile(p,dst); print('restored',dst,p.stat().st_size)
+          PY
+      - name: commit
+        run: |
+          git rm -r --quiet .incoming23 || true
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "revert: offer page back to exactly its previous state (coach asked to leave the program list as is)"
+          git push
