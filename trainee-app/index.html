@@ -422,7 +422,7 @@ header .clock{display:none!important}
     box-shadow:0 0 8px rgba(255,220,150,.95)}
 }
 </style><div id="cshSplash" aria-hidden="true">
-<div class="cs-stage"><img class="cs-shot cs-lap" src="assets/splash-laptop.jpg" alt=""><img class="cs-shot cs-ph" src="assets/splash-phone.jpg" alt=""><span class="cs-tag"><b>لوحة المتدرب</b><i class="cs-dot"></i></span></div>
+<div class="cs-stage"><img class="cs-shot cs-lap" src="assets/splash-laptop.jpg" alt="" loading="lazy" decoding="async"><img class="cs-shot cs-ph" src="assets/splash-phone.jpg" alt="" loading="lazy" decoding="async"><span class="cs-tag"><b>لوحة المتدرب</b><i class="cs-dot"></i></span></div>
 </div>
 <p class="cs-name" id="cshSplashName">Coach Shshtawi</p>
 <p class="cs-sub" id="cshSplashSub">صفحتك مع الكابتن</p>
@@ -3007,8 +3007,8 @@ header.top-v3 #cshTopActions{order:6!important;margin:0 0 0 8px!important}
 })();
 </script>
 
-<script src="ai-coach.js?v=3"></script>
-<script src="extras.js?v=1"></script>
+<script defer src="ai-coach.js?v=3"></script>
+<script defer src="extras.js?v=1"></script>
 <style id="csh-trainee-header-v2">
 /* هيدر المتدرب: شريط رفيع ثابت زي شريط المدرب، و«أهلًا» بحجم صغير */
 html body header{position:sticky;top:0;z-index:30;max-width:none!important;margin:0!important;padding:env(safe-area-inset-top) 0 0!important;background:rgba(7,13,24,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid #1d2a40}
@@ -3583,4 +3583,5 @@ setTimeout(boot,1500);setTimeout(boot,4000);})();</script>
 })();
 </script><style id="csh-tr-tools-panel">html body #cshMiniPanel{display:none;position:fixed!important;left:10px!important;right:10px!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 136px)!important;z-index:9995!important;max-height:70vh!important;height:auto!important;overflow:auto!important;padding:10px!important;border-radius:16px!important;border:1px solid rgba(200,150,70,.5)!important;background:#fff!important;color:#5c3a18!important;box-shadow:0 14px 34px #0005!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;align-content:start!important}html body.cshToolsOpen #cshMiniPanel{display:grid!important}html[data-theme=dark] body #cshMiniPanel{background:#141310!important;color:#ffe6ad!important;border-color:rgba(240,192,99,.45)!important}html body #cshMiniPanel button{color:inherit!important;min-height:44px!important}</style>
 </body></html>
+
 
