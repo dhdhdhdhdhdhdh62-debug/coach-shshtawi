@@ -455,6 +455,9 @@ var items=[[20, "Smith Machine Flat Bench Press", "assets/videos/chest/smith-ben
 [440, "Single-Arm Iliac Pulldown", "assets/videos/back/cable-single-arm-lat-pulldown"],
 [441, "Iliac Cable Row", "assets/videos/back/cable-seated-single-arm-row"],
 [304, "Lateral Neck Flexion", "assets/videos/neck/lateral-neck-stretch"],
+[695, "Isometric Neck Press", "assets/videos/neck/isometric-neck-press"],
+[696, "Cable Kneeling Single-Arm High Row", "assets/videos/back/cable-kneeling-single-arm-high-row"],
+[697, "Cable Single-Arm Rotational Row", "assets/videos/back/cable-single-arm-rotational-row"],
 ];
 window.CSH_REAL_VIDEOS=window.CSH_REAL_VIDEOS||{};
 items.forEach(function(x){window.CSH_REAL_VIDEOS[x[0]]={name:x[1],url:base+x[2]+'.mp4',poster:base+x[2]+'.jpg',mine:true,local:true};});
