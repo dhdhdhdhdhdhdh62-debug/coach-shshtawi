@@ -1,0 +1,35 @@
+name: wire how-full v2 secondary fallback
+on:
+  push:
+    paths:
+      - '.github/workflows/wire-how-full-v2.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  wire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: import v2 + cache bump
+        run: |
+          python3 - <<'PY'
+          import pathlib,sys
+          if not pathlib.Path('trainee-app/csh-how-full-v2.js').exists(): sys.exit('missing v2')
+          f=pathlib.Path('trainee-app/features.js'); t=f.read_text(encoding='utf-8')
+          t=t.replace("try{import('./csh-how-full-v1.js')}catch(e){}","try{import('./csh-how-full-v2.js')}catch(e){}")
+          if 'csh-how-full-v2.js' not in t:
+              t=t.rstrip()+"\n\ntry{import('./csh-how-full-v2.js')}catch(e){}\n"
+          f.write_text(t,encoding='utf-8'); print('import -> v2')
+          s=pathlib.Path('trainee-app/sw.js'); st=s.read_text(encoding='utf-8')
+          if 'csh-trainee-v211-video-304' in st:
+              st=st.replace('csh-trainee-v211-video-304','csh-trainee-v212-sec-fallback'); s.write_text(st,encoding='utf-8'); print('sw -> v212')
+          else: print('WARN cache')
+          PY
+      - name: commit
+        run: |
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "trainee: secondary-muscle fallback line in the شرح box (sw v212)"
+          git push
