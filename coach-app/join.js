@@ -2,7 +2,8 @@
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';
 const $=id=>document.getElementById(id);
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let db=null,F=null,unsub=null,items=[],first=true,showAll=false,signed=false;
+let db=null,F=null,unsub=null,items=[],first=true,showAll=false,signed=false,authReady=false;
+const BOOT_AT=Date.now();
 const say=m=>{try{if(typeof window.toast==='function')return window.toast(m)}catch(e){}alert(m)};
 const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'')||d}catch(e){return d}};
 function joinLink(){return new URL(location.pathname.indexOf('/coach-app/')>=0?'../trainee-app/join.html':'./trainee-app/join.html',location.href).href}
@@ -14,6 +15,9 @@ const PRICE=new Proxy(PRICE_DEF,{get(t,k){try{const nm={1:'شهري',3:'ربع �
 const DISC_RE=/كود خصم ([A-Z0-9]{2,12}) \((\d{1,2})%\)/;
 function discOf(r){const m=String((r&&r.notes)||'').match(DISC_RE);return m?{code:m[1],pct:Number(m[2])}:null}
 function afterOff(plan,pct){const p=PRICE[plan];return p?Math.round(p*(100-pct)/100):0}
+/* نص الخطة للعرض: القيمة «تجريبي» تظهر للكابتن والمتدرب بالنص الكامل */
+const PLAN_TXT={'تجريبي':'تجربة مجانية — الكابتن هيكلمك','جلسات':'باقة جلسات — السعر على واتساب'};
+const planTxt=p=>PLAN_TXT[String(p||'').trim()]||String(p||'');
 let codes=[],unsubCodes=null,codesOpen=false;
 const mTxt=n=>n===1?'شهر':n===2?'شهرين':n+' شهور';
 async function findReferrer(code){
@@ -41,7 +45,7 @@ function lines(r){
   if(r.daysPerWeek)L.push('أيام التمرين: '+r.daysPerWeek+' أيام في الأسبوع'+(r.trainDays?' ('+r.trainDays+')':''));else add('الأيام المناسبة',r.trainDays);
   add('المستوى',r.level);add('مكان التمرين',r.place);add('بيحب يتمرن',r.likesTrain);add('إصابات / ظروف صحية',r.injuries);
   add('بيحب ياكل',r.foodLikes);add('مبياكلش',r.foodDislikes);add('حساسية أكل',r.allergies);add('عدد الوجبات',r.mealsPerDay);
-  add('الاشتراك المطلوب',r.plan);
+  add('الاشتراك المطلوب',planTxt(r.plan));
   {const d=discOf(r);if(d){const a=afterOff(r.plan,d.pct);L.push('🏷️ كود الخصم: '+d.code+' ('+d.pct+'%)'+(a?' — السعر بعد الخصم: '+a+' جنيه بدل '+PRICE[r.plan]:''))}}
   add('ملاحظات المتدرب',r.notes);add('جاي من كود إحالة',r.ref);
   return L;
@@ -80,7 +84,7 @@ function buyOf(r){
   if(p){const a=p[1].split('—').map(x=>x.trim());pkg={name:a[0]||'',len:a[1]||'',price:num(a[2]||'')}}
   const split=sp?sp[1].trim():'';
   const amt=pkg&&pkg.price?pkg.price:(PRICE[r.plan]||(split?150:0));
-  const label=pkg?('باقة '+pkg.name+(pkg.len?' — '+pkg.len:'')):(split?('نظام تمرين — '+tidySplit(split)):(r.plan||'من غير باقة'));
+  const label=pkg?('باقة '+pkg.name+(pkg.len?' — '+pkg.len:'')):(split?('نظام تمرين — '+tidySplit(split)):(planTxt(r.plan)||'من غير باقة'));
   return {pkg,split,amt,label};
 }
 function payState(r){
@@ -136,7 +140,8 @@ function render(){
   const sec=(t,n,rows)=>rows.length?'<div style="margin-top:12px"><h4 style="margin:0 0 2px;font-size:14px">'+t+(n?' <span class="jb">'+n+'</span>':'')+'</h4>'+rows.map(rowHtml).join('')+'</div>':'';
   let h='<h3 style="margin:0 0 4px">📥 طلبات المتدربين'+(pend.length?' <span class="jb">'+pend.length+'</span>':'')+'</h3>'
    +'<div class="muted" style="margin-bottom:8px">الطلب بيفضل «في انتظار تأكيدك» لحد ما أنت تأكده بنفسك بعد ما تشوف التحويل على واتساب.</div>';
-  if(!signed)h+='<div class="muted" style="margin-top:10px">سجّل دخول الكابتن فوق عشان تظهر الطلبات.</div>';
+  if(!authReady)h+='<div class="muted" style="margin-top:10px">بنتأكد من جلسة الكابتن…</div>';
+  else if(!signed)h+='<div class="muted" style="margin-top:10px">سجّل دخول الكابتن فوق عشان تظهر الطلبات.</div>';
   else if(!pend.length)h+='<div class="muted" style="margin-top:10px">مفيش طلبات جديدة دلوقتي.</div>';
   h+=sec('⏳ في انتظار تأكيدك',wait.length,wait);
   h+=sec('✅ مدفوع',paid.length,paid);
@@ -167,7 +172,7 @@ function renderMini(c){
   c.innerHTML=(pend.length?'<h3 style="margin:0 0 6px"><span class="jb">'+pend.length+'</span> في انتظار تأكيدك</h3>':'')
    +'<div class="muted" style="margin-bottom:8px">الطلبات بقت في صفحة لوحدها: كل طلب، اللي اشتراه، وحالة الدفع.</div>'
    +'<div class="actions"><button class="btn primary" type="button" id="jnOpen">افتح طلبات'+(pend.length?' ('+pend.length+')':'')+'</button><button class="btn" type="button" id="jnWa">📤 ابعت الرابط واتساب</button><button class="btn" type="button" id="jnCp">📋 نسخ الرابط</button></div>'
-   +(signed?'':'<div class="muted" style="margin-top:10px">سجّل دخول الكابتن من القايمة عشان تظهر الطلبات.</div>')
+   +(authReady&&!signed?'<div class="muted" style="margin-top:10px">سجّل دخول الكابتن من القايمة عشان تظهر الطلبات.</div>':'')
    +codesPanel();
   $('jnOpen').onclick=()=>{location.href='requests.html'};
   $('jnWa').onclick=()=>window.open(waLink(),'_blank','noopener');
@@ -189,7 +194,7 @@ function codesPanel(){
   all.forEach(c=>{h+='<div class="jr"><div><b>'+E(c.id)+' — '+E(c.pct)+'%'+(c.active===false?' (موقوف)':'')+'</b><small>'+(()=>{const g=agg(use.filter(u=>u.code===c.id));return g.n+' استخدام'+(g.n?' • خصم '+fm(g.off)+' ج • إيراد '+fm(g.net)+' ج':'')})()+(c.builtin?' • أساسي':'')+'</small></div>'
     +(c.builtin?'':'<div><button class="btn" type="button" data-dct="'+E(c.id)+'">'+(c.active===false?'تفعيل':'إيقاف')+'</button> <button class="btn" type="button" data-dcd="'+E(c.id)+'">حذف</button></div>')+'</div>'});
   h+='<div class="jr"><div style="display:flex;gap:6px;flex-wrap:wrap;width:100%"><input id="dcCode" maxlength="12" dir="ltr" placeholder="الكود (حروف وأرقام)" style="flex:2;min-width:120px"><input id="dcPct" type="number" min="1" max="90" inputmode="numeric" placeholder="الخصم %" style="flex:1;min-width:80px"><button class="btn primary" type="button" id="dcAdd">➕ إضافة كود</button></div></div>';
-  if(!signed)h+='<div class="muted">سجّل دخول الكابتن عشان تضيف أكواد جديدة.</div>';
+  if(authReady&&!signed)h+='<div class="muted">سجّل دخول الكابتن عشان تضيف أكواد جديدة.</div>';
   h+='<div style="margin-top:8px"><b>مين استخدم كود؟</b></div>';
   h+=use.length?use.map(u=>'<div class="jr"><div><b>'+E(u.name)+'</b><small>'+E(u.code)+' ('+u.pct+'%) • '+E(u.src)+(u.at?' • '+new Date(u.at).toLocaleDateString('ar-EG'):'')+'</small></div></div>').join(''):'<div class="muted">لسه محدش استخدم كود.</div>';
   return h+'</details>'}
@@ -225,19 +230,25 @@ function open(id){
 }
 function progList(){try{var a=JSON.parse(localStorage.getItem('coachShshtawyPrograms')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
 function progDays(p){return Array.isArray(p&&p.days)?p.days.length:0}
-/* البرنامج بيتحدد بمستوى المتدرب اللي اختاره وقت التسجيل — مش باسم البرنامج */
-/* البرنامج بيتحدد بتلاتة مع بعض: الشكل اللي اختاره المتدرب (اسم أو رقم) + عدد الأيام + المستوى */
+/* عدد الأيام اللي المتدرب اختارها فعلاً: تقسيم جاهز، وإلا عدد أيام الأسبوع، وإلا أيام التمرين المختارة */
+function daysOf(r){
+  var sd=Number((r&&r.splitDays)||0)||0;
+  if(sd)return sd;
+  var dpw=Number((r&&r.daysPerWeek)||0)||0;
+  if(dpw)return dpw;
+  return String((r&&r.trainDays)||'').split(/[،,\/|]/).map(function(x){return x.trim()}).filter(Boolean).length;
+}
+/* البرنامج بيتحدد بالمستوى + عدد الأيام اللي المتدرب اختارها، والشكل بيرجّح الاختيار لو موجود */
 function resolveProg(r){
   var all=progList();
   var lv=String((r&&r.level)||'').trim();
   var pid=String((r&&r.splitPid)||'').trim();
   var snm=String((r&&r.splitName)||'').trim();
-  var sd=Number((r&&r.splitDays)||0)||0;
+  var sd=daysOf(r);
   var miss=[];
-  if(!lv)miss.push('المستوى');
   if(!sd)miss.push('عدد الأيام');
-  if(!pid&&!snm)miss.push('الشكل (فل بدي مثلًا)');
-  if(miss.length)return {none:true,missing:miss,level:lv,list:all};
+  if(!lv)miss.push('المستوى');
+  if(miss.length)return {none:true,missing:miss,level:lv,sd:sd,list:all};
   var same=all.filter(function(p){return String(p.level||'').trim()===lv&&progDays(p)===sd});
   var byId=pid?same.filter(function(p){return String(p.id)===pid}):[];
   if(byId.length===1)return {p:byId[0],level:lv,sd:sd};
@@ -245,6 +256,8 @@ function resolveProg(r){
   var byName=snm?same.filter(function(p){return String(p.name||'').trim()===snm}):[];
   if(byName.length===1)return {p:byName[0],level:lv,sd:sd};
   if(byName.length>1)return {many:byName,level:lv,sd:sd};
+  if(same.length===1)return {p:same[0],level:lv,sd:sd};
+  if(same.length>1)return {many:same,level:lv,sd:sd};
   return {none:true,level:lv,sd:sd,list:all};
 }
 function pickProgram(r,res){
@@ -265,7 +278,7 @@ function pickProgram(r,res){
 }
 async function add(r,chosen){
   const res=resolveProg(r);
-  if(chosen===undefined&&(res.many||res.none)){pickProgram(r,res);return}
+  if(chosen===undefined&&res.many){pickProgram(r,res);return}
   const prog=(chosen&&chosen!=='__none__')?progList().find(function(p){return String(p.id)===String(chosen)}):(chosen==='__none__'?null:(res.p||null));
   const ph=normPhone(r.phone),all=LS('csh_clients_v1',[]);
   const dup=ph&&all.find(c=>normPhone(c.phone)===ph);
@@ -282,7 +295,8 @@ async function add(r,chosen){
   let extra='';
   if(r.ref){const cr=await creditReferral(r,id);if(cr)extra=cr.err?'\n⚠️ '+cr.err:cr.dup?'\n🎁 الإحالة متسجّلة قبل كده لـ '+cr.name:'\n🎁 اتسجّلت إحالة لـ '+cr.name+(cr.months?' — هديته '+mTxt(cr.months)+' مجانًا':'')}
   {const d=discOf(r),a=d?afterOff(r.plan,d.pct):0;if(d)extra+='\n🏷️ استخدم كود خصم '+d.code+' ('+d.pct+'%)'+(a?' — الاشتراك بعد الخصم '+a+' جنيه (اتسجّل في خانة السعر)':'')}
-  var progMsg=prog?('\n📋 هيتنسخ برنامج «'+String(prog.name||'')+'» ('+progDays(prog)+' أيام) أول ما تعمل رابطه'):'\n⚠️ مفيش برنامج اتحدد — اختار واحد من «البرامج» بعدين';
+  var progMsg=prog?('\n📋 هيتنسخ برنامج «'+String(prog.name||'')+'» ('+progDays(prog)+' أيام) أول ما تعمل رابطه')
+    :('\n📋 اتسجّل من غير برنامج'+(res.sd?(' — الأيام اللي اختارها: '+res.sd):'')+' — اعمله برنامج من «البرامج» بعدين');
   say('اتضاف '+r.name+' لقايمة المتدربين (الاشتراك معلّق لحد ما تجدده)'+progMsg+extra);
 }
 async function del(id){
@@ -293,8 +307,8 @@ function stop(){if(unsub){unsub();unsub=null}items=[];first=true;render()}
 function listen(){
   if(unsub)return;
   unsub=F.onSnapshot(F.query(F.collection(db,'joinRequests'),F.orderBy('createdAt','desc'),F.limit(100)),snap=>{
-    const fresh=[];
-    snap.docChanges().forEach(ch=>{if(!first&&ch.type==='added'&&ch.doc.data().status!=='imported')fresh.push(ch.doc.data().name+(discOf(ch.doc.data())?' 🏷️ (كود خصم '+discOf(ch.doc.data()).code+')':''))});
+    const fresh=[],cache=!!(snap.metadata&&snap.metadata.fromCache);
+    snap.docChanges().forEach(ch=>{const d=ch.doc.data()||{};if(!first&&!cache&&ch.type==='added'&&d.status!=='imported'&&(Number(d.createdAt)||0)>=BOOT_AT)fresh.push(d.name+(discOf(d)?' 🏷️ (كود خصم '+discOf(d).code+')':''))});
     items=snap.docs.map(d=>({id:d.id,...d.data()}));first=false;render();
     if(fresh.length)say('🔔 طلب انضمام جديد: '+fresh.join('، '));
   },e=>console.error('joinRequests',e));
@@ -306,6 +320,7 @@ async function boot(){
   const [A,Au,Fs]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
   const app=A.getApps().find(a=>a.name==='[DEFAULT]')||A.initializeApp(c);
   F=Fs;const auth=Au.getAuth(app);db=(window.cshDb?window.cshDb(Fs,app):Fs.getFirestore(app));
-  Au.onAuthStateChanged(auth,u=>{signed=!!(u&&!u.isAnonymous);if(signed){listen();listenCodes()}else{stop();if(unsubCodes){unsubCodes();unsubCodes=null}codes=[]}});
+  try{if(typeof Au.authStateReady==='function')await Au.authStateReady(auth)}catch(e){}
+  Au.onAuthStateChanged(auth,u=>{signed=!!(u&&!u.isAnonymous);authReady=true;if(signed){listen();listenCodes()}else{stop();if(unsubCodes){unsubCodes();unsubCodes=null}codes=[]}render()});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>boot().catch(console.error));else boot().catch(console.error);
