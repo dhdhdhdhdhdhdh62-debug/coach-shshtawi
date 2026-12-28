@@ -139,6 +139,13 @@ export async function handleAI(req, env, url, deps){
 
     let out = null, usedModel = '';
     const tries = [];
+    /* بعض موديلات Vision من Meta محتاجة موافقة مرة واحدة على الترخيص: بنبعت 'agree' مرة وبنعيد */
+    let agreed = false;
+    async function agreeOnce(model){
+      if(agreed) return;
+      agreed = true;
+      try{ await env.AI.run(model, {prompt: 'agree', max_tokens: 8}); }catch(e){}
+    }
     for(const model of VISION_MODELS){
       for(let attempt = 0; attempt < 2 && !out; attempt++){
         try{
@@ -151,7 +158,19 @@ export async function handleAI(req, env, url, deps){
           out = parseJson(raw);
           if(out) usedModel = model;
           else tries.push(model + ':not-json:' + raw.slice(0, 60));
-        }catch(e){ tries.push(model + ':' + String((e && e.message) || e).slice(0, 90)); out = null }
+        }catch(e){
+          const msg = String((e && e.message) || e).slice(0, 120);
+          tries.push(model + ':' + msg);
+          out = null;
+          if(/agree|5016/i.test(msg)){
+            await agreeOnce(model);
+            try{
+              const r2 = await env.AI.run(model, {image: [...bytes], prompt: FOOD_PROMPT, max_tokens: 400});
+              out = parseJson(r2 && (r2.response || r2.description || r2.text));
+              if(out) usedModel = model;
+            }catch(e2){ tries.push(model + ':after-agree:' + String((e2 && e2.message) || e2).slice(0, 90)); }
+          }
+        }
       }
       if(out) break;
     }
