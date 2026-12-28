@@ -1,0 +1,39 @@
+name: names font and ready programs
+on:
+  push:
+    paths:
+      - '.github/workflows/names-ready.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  land:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy five with sha check
+        run: |
+          python3 - <<'PY'
+          import hashlib,pathlib,shutil,sys
+          steps=[
+            ('.incoming15/sA-01-csh-look.css','coach-app/csh-look.css','2513389dd037bc9662d2dd265c853654cf97822943569ea7b3a6115aad4021a4'),
+            ('.incoming15/sA-02-index.html','coach-app/index.html','7c4830dd53024663ef762b263e99cebf72c95a35f80c54f10d3c202b6afdd025'),
+            ('.incoming15/sA-03-showcase-v1.js','coach-app/js/showcase-v1.js','005ccdb26a0fd3b3d008aef4ffca892f4f63b2517544aa9620bea8ed9c49eb76'),
+            ('.incoming15/sA-04-index.html','offer/index.html','e5bdc306af85f6a55ab1f7bf1bea46c612662c9bd3ea14f11c1f401e72f1dca0'),
+            ('.incoming15/sA-05-sw.js','coach-app/sw.js','9e10b00c85c9c315229e2ffcf2072b23de6338bf4acfc6542f6f6402b3060ae5'),
+          ]
+          for src,dst,want in steps:
+              p=pathlib.Path(src)
+              if not p.exists(): sys.exit('missing '+src)
+              h=hashlib.sha256(p.read_bytes()).hexdigest()
+              if h!=want: sys.exit('sha mismatch '+src+' '+h)
+              shutil.copyfile(p,dst); print('landed',dst,p.stat().st_size)
+          PY
+      - name: commit
+        run: |
+          git rm -r --quiet .incoming15 || true
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "names: no Arabic-Indic digit face on Latin names; offer: ready programs render when no chooser hosts them; coach cache v302"
+          git push
