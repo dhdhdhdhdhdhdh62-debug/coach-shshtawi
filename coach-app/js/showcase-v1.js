@@ -12,7 +12,7 @@ S.saveLocal=function(items){try{localStorage.setItem(LKEY,JSON.stringify({v:1,at
 S.base=function(){var l=S.local();if(l)return l;var h=S.hidden();return SEED.filter(function(p){return h.indexOf(p.id)<0})};
 S.remote=function(){
  var u='https://firestore.googleapis.com/v1/projects/'+PID+'/databases/(default)/documents/'+DOCP+'?key='+KEY;
- return fetch(u).then(function(r){return r.ok?r.json():null}).then(function(j){
+ return fetch(u,{signal:(window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(10000):undefined)}).then(function(r){return r.ok?r.json():null}).then(function(j){
   if(!j||!j.fields||!j.fields.items||!j.fields.items.stringValue)return null;
   var a=JSON.parse(j.fields.items.stringValue);return Array.isArray(a)&&a.length?a:null;
  }).catch(function(){return null});
