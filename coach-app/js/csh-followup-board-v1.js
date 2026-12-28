@@ -3,6 +3,11 @@
 'use strict';
 var $=function(id){return document.getElementById(id)};
 var FIX='csh_fixture_board_v1';
+/* كاش نتيجة السحابة: نفس الحساب بالحرف، بس مش بنقرا كل حصص كل متدرب في كل فتحة.
+   ٣٠ دقيقة صلاحية، وبعدها بنجيب في الخلفية ونعيد الرسم. */
+var CACHE='csh_board_cache_v1', TTL=30*60*1000;
+function cached(){try{var o=JSON.parse(localStorage.getItem(CACHE)||'null');return (o&&Array.isArray(o.rows)&&o.rows.length)?o:null}catch(e){return null}}
+function saveCache(rows){try{localStorage.setItem(CACHE,JSON.stringify({at:Date.now(),rows:rows}))}catch(e){}}
 function say(m){try{typeof toast==='function'?toast(m):alert(m)}catch(e){}}
 function dayOf(v){
  if(v==null)return null;
@@ -125,10 +130,16 @@ function mount(){
  var box=document.createElement('div');box.id='cshFollowBoard';box.className='panel';box.style.cssText='margin:'+(Math.round(hh)+10)+'px 0 12px;scroll-margin-top:'+(Math.round(hh)+10)+'px';
  host.insertBefore(box,host.firstChild);
  box.innerHTML='<div class="muted">بحسب اللوحة…</div>';
+ var c=cached();
+ if(c){
+  try{render(box,c.rows,false)}catch(e){}
+  if(Date.now()-(Number(c.at)||0)<TTL)return;   /* الكاش لسه طازة — مفيش قراءات */
+ }
  realData().then(function(rows){
-  if(rows&&rows.length){render(box,rows,false);return}
+  if(rows&&rows.length){saveCache(rows);render(box,rows,false);return}
+  if(c)return;                                   /* كاش قديم أحسن من مفيش */
   fixture().then(function(f){render(box,f||[],!!f)});
- }).catch(function(){fixture().then(function(f){render(box,f||[],!!f)})});
+ }).catch(function(){if(c)return;fixture().then(function(f){render(box,f||[],!!f)})});
 }
 function boot(){mount();setTimeout(mount,1500);setInterval(mount,4000)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
