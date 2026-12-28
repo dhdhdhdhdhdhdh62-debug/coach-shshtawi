@@ -98,8 +98,8 @@ function origBtn(page){
 function press(page){
   if(page==='requests'){location.href='requests.html';return}
   var b=origBtn(page)||document.querySelector('#moreSheet [data-more="'+page+'"]');
-  if(b){try{b.click();return}catch(e){}}
-  try{ if(typeof go==='function') go(page) }catch(e){}
+  if(b){try{b.click();return}catch(e){console.error("[csh]",e)}}
+  try{ if(typeof go==='function') go(page) }catch(e){console.error("[csh]",e)}
 }
 function build(){
   if($(BAR))return;
@@ -150,7 +150,7 @@ function build(){
       var b=e.target.closest('button[data-p]');
       if(b){togglePanel(false);press(b.dataset.p);paint();return}
       var a=e.target.closest('button[data-act]');
-      if(a){togglePanel(false);e.stopPropagation();if(special(a.dataset.act))return;var o=document.getElementById(a.dataset.act);if(o){try{o.click()}catch(err){}}}
+      if(a){togglePanel(false);e.stopPropagation();if(special(a.dataset.act))return;var o=document.getElementById(a.dataset.act);if(o){try{o.click()}catch(err){console.error("[csh]",err)}}}
     });
     document.addEventListener('click',function(e){if(!wrap.contains(e.target))togglePanel(false)});
   }
@@ -397,7 +397,7 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
         var sel=document.getElementById('clientStatusFilter');
         if(sel){ sel.value=(kind==='expired'?'expired':'absent'); sel.dispatchEvent(new Event('change',{bubbles:true})); }
       },500);
-    }catch(e){}
+    }catch(e){console.error("[csh]",e)}
   }
   function weekPanel(){
     var cl=jget('csh_clients_v1',[]);
@@ -407,7 +407,7 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
     var pays=(jget('csh_payments_v1',[])||[]).filter(function(p){var v=String(p&&p.date||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(v)&&v>=sd});
     var total=pays.reduce(function(a,p){return a+(Number(p&&p.amount)||0)},0);
     var reqN=null;
-    try{var rq=$('cshReqHome');if(rq){var bq=rq.querySelector('h3 span');if(bq){var tq=String(bq.textContent).replace(/[\u0660-\u0669]/g,function(d){return '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d)});var nq=Number(tq);if(tq!==''&&!isNaN(nq))reqN=nq}}}catch(e){}
+    try{var rq=$('cshReqHome');if(rq){var bq=rq.querySelector('h3 span');if(bq){var tq=String(bq.textContent).replace(/[\u0660-\u0669]/g,function(d){return '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d)});var nq=Number(tq);if(tq!==''&&!isNaN(nq))reqN=nq}}}catch(e){console.error("[csh]",e)}
     var line=function(k,v){return '<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px dashed #d4a44333"><span style="font:600 12.5px Cairo,system-ui">'+k+'</span><b style="font:800 13px Cairo,system-ui;text-align:end">'+v+'</b></div>'};
     var money=total?total.toLocaleString('ar-EG')+' جنيه':'';
     return '<details style="border-top:1px solid #d4a44333">'
@@ -431,7 +431,7 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
       var g=lastGap(c.id,logs,habs,att);
       if(g!=null&&g>=7&&!st.expired)follow.push(c);
     });
-    try{if(window.cshAbsent&&typeof window.cshAbsent.list==='function'){var ab=window.cshAbsent.list();if(ab&&ab.length)follow=ab.filter(function(r){return !expired.some(function(c){return String(c.id)===String(r.id)})}).map(function(r){return {id:r.id,name:r.name,days:r.days}})}}catch(e){}
+    try{if(window.cshAbsent&&typeof window.cshAbsent.list==='function'){var ab=window.cshAbsent.list();if(ab&&ab.length)follow=ab.filter(function(r){return !expired.some(function(c){return String(c.id)===String(r.id)})}).map(function(r){return {id:r.id,name:r.name,days:r.days}})}}catch(e){console.error("[csh]",e)}
     var el=$('cshToday');
     if(!el){
       el=document.createElement('section');
@@ -468,7 +468,7 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
       var body=$('cshTodayBody');if(!body)return;
       var show=body.style.display==='none';
       body.style.display=show?'':'none';
-      try{localStorage.setItem('csh_today_open',show?'1':'0')}catch(e){}
+      try{localStorage.setItem('csh_today_open',show?'1':'0')}catch(e){console.error("[csh]",e)}
       headToday.setAttribute('aria-expanded',show?'true':'false');
       var ch=$('cshTodayChev');if(ch)ch.textContent=show?'▲':'▼';
     };
@@ -557,7 +557,7 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
       if(expired)dead.push(c);
       else if(hasDate){var l=daysTo(end);if(l!=null&&l>=0&&l<=3)soon.push(c)}
     });
-    try{if(window.cshAbsent&&typeof window.cshAbsent.list==='function'){var ab=window.cshAbsent.list()||[];follow=ab.filter(function(r){return !dead.some(function(c){return String(c.id)===String(r.id)})})}}catch(e){}
+    try{if(window.cshAbsent&&typeof window.cshAbsent.list==='function'){var ab=window.cshAbsent.list()||[];follow=ab.filter(function(r){return !dead.some(function(c){return String(c.id)===String(r.id)})})}}catch(e){console.error("[csh]",e)}
     if(!soon.length&&!dead.length&&!follow.length)return 'مفيش حاجة مستنياك النهاردة';
     var parts=[];
     if(follow.length)parts.push('متابعة '+follow.length+(follow[0]?' — '+String(follow[0].name||''):''));
@@ -566,8 +566,8 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
     return parts.join(' · ');
   }
   function note(msg,bad){
-    try{var el=document.getElementById('cshSyncStrip');if(el&&bad){el.textContent=msg;el.style.background='#fdeceb';el.style.color='#9b2c22'}}catch(e){}
-    try{console.warn('digest',msg)}catch(e){}
+    try{var el=document.getElementById('cshSyncStrip');if(el&&bad){el.textContent=msg;el.style.background='#fdeceb';el.style.color='#9b2c22'}}catch(e){console.error("[csh]",e)}
+    try{console.warn('digest',msg)}catch(e){console.error("[csh]",e)}
   }
   function send(){
     var text=build();if(!text)return;
@@ -575,7 +575,7 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
     fetch(WORKER+'/digest',{signal:(window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(10000):undefined),method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:TOKEN,text:text})})
       .then(function(r){return r.json().catch(function(){return {ok:false,err:'bad-json'}}).then(function(j){return {s:r.status,j:j}})})
       .then(function(o){
-        if(o.j&&o.j.ok){try{localStorage.setItem(LAST,JSON.stringify({text:text,at:Date.now(),status:o.s}))}catch(e){}}
+        if(o.j&&o.j.ok){try{localStorage.setItem(LAST,JSON.stringify({text:text,at:Date.now(),status:o.s}))}catch(e){console.error("[csh]",e)}}
         else note('الإشعار اليومي مش بيتبعت — '+(o.j&&(o.j.err||o.j.error)||o.s),true);
       })
       .catch(function(e){note('الإشعار اليومي مش بيتبعت — الشبكة',true)});

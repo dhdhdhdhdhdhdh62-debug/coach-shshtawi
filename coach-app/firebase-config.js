@@ -35,7 +35,7 @@ window.CSH_VAPID_KEY = 'BPLB9skhXt8u3EVNPMF64z49I77VdUVfuNDtqQ3u84kzMcx5qKRU4Or-
 (function () {
   var VURL = '../version.json', KEY = 'csh_build_seen', SKEY = 'csh_auto_reload_for';
   var lastInput = 0;
-  try { ['keydown', 'input', 'paste', 'change'].forEach(function (ev) { document.addEventListener(ev, function () { lastInput = Date.now() }, true) }) } catch (e) { }
+  try { ['keydown', 'input', 'paste', 'change'].forEach(function (ev) { document.addEventListener(ev, function () { lastInput = Date.now() }, true) }) } catch(e){console.error("[csh]",e)}
   function busy() {
     try {
       var a = document.activeElement;
@@ -50,7 +50,7 @@ window.CSH_VAPID_KEY = 'BPLB9skhXt8u3EVNPMF64z49I77VdUVfuNDtqQ3u84kzMcx5qKRU4Or-
         var r = d.getBoundingClientRect(), cs = getComputedStyle(d);
         if (r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden') return true;
       }
-    } catch (e) { }
+    } catch(e){console.error("[csh]",e)}
     return (Date.now() - lastInput) < 60000;
   }
   /* الكاش بتاع الأبلكيشن (مش كاش الفيديوهات والخطوط) بيتفضّى قبل إعادة التحميل،
@@ -83,11 +83,11 @@ window.CSH_VAPID_KEY = 'BPLB9skhXt8u3EVNPMF64z49I77VdUVfuNDtqQ3u84kzMcx5qKRU4Or-
     var attempt = 0;
     try { attempt = Number(sessionStorage.getItem('csh_upd_try') || 0) } catch (e) { attempt = 0 }
     attempt = attempt + 1;
-    try { sessionStorage.setItem('csh_upd_try', String(attempt)) } catch (e) { }
+    try { sessionStorage.setItem('csh_upd_try', String(attempt)) } catch(e){console.error("[csh]",e)}
     var p; try { p = new URLSearchParams(location.search) } catch (e) { return }
     p.set('v', id); p.set('t', String(Date.now()));
     var url = location.pathname + '?' + p.toString() + location.hash, done = false;
-    function nav() { if (done) return; done = true; try { location.replace(url) } catch (e) { } }
+    function nav() { if (done) return; done = true; try { location.replace(url) } catch(e){console.error("[csh]",e)} }
     var t = setTimeout(nav, 2500);
     var work = attempt >= 2 ? hardReset() : clearShell();
     work.then(function () { clearTimeout(t); nav() }, function () { clearTimeout(t); nav() });
@@ -100,17 +100,17 @@ window.CSH_VAPID_KEY = 'BPLB9skhXt8u3EVNPMF64z49I77VdUVfuNDtqQ3u84kzMcx5qKRU4Or-
       var id = String(j.coach || '');
       if (!id) return;
       /* لو الصفحة اللي شغالة دلوقتي هي النسخة الجديدة فعلاً، سجّلها خلاص */
-      if (currentV() === id) { try { localStorage.setItem(KEY, id); sessionStorage.removeItem('csh_upd_try') } catch (e) { } return }
+      if (currentV() === id) { try { localStorage.setItem(KEY, id); sessionStorage.removeItem('csh_upd_try') } catch(e){console.error("[csh]",e)} return }
       var seen = null; try { seen = localStorage.getItem(KEY) } catch (e) { seen = null }
       if (seen === id && currentV() === id) return;
       /* مش بنسجّل إننا شفنا النسخة الجديدة غير لما نكون فعلاً عليها — عشان ما نعلقش على نسخة قديمة */
       var waits = 0; try { waits = Number(sessionStorage.getItem('csh_upd_wait') || 0) } catch (e) { waits = 0 }
       if (busy() && waits < 3) {
-        try { sessionStorage.setItem('csh_upd_wait', String(waits + 1)) } catch (e) { }
+        try { sessionStorage.setItem('csh_upd_wait', String(waits + 1)) } catch(e){console.error("[csh]",e)}
         if (!retry) retry = setTimeout(function () { retry = null; check() }, 20000);
         return;
       }
-      try { sessionStorage.setItem('csh_upd_wait', '0') } catch (e) { }
+      try { sessionStorage.setItem('csh_upd_wait', '0') } catch(e){console.error("[csh]",e)}
       go(id);
     }).catch(function () { });
   }

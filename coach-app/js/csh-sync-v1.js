@@ -11,7 +11,7 @@ var COL='coachData', MAXDOC=900000;
 var timer=null, dirty=false, busy=false, ready=false, db=null, uid=null, lastPush=0, lastErr='';
 
 function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
-function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function set(k,v){try{localStorage.setItem(k,v)}catch(e){console.error("[csh]",e)}}
 function isEmpty(v){return v==null||v===''||v==='[]'||v==='{}'||v==='null'}
 
 /* نلتقط أي كتابة على المفاتيح دي */

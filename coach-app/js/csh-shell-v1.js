@@ -53,15 +53,15 @@ function strip(){
 var S=window.CSH_SHELL={};
 S.door=function(k){
  var d=DOORS.filter(function(x){return x.k===k})[0];if(!d)return;
- try{localStorage.setItem(KEY,k)}catch(e){}
+ try{localStorage.setItem(KEY,k)}catch(e){console.error("[csh]",e)}
  var p=curPage();
- if(!d.screens.some(function(s){return s===p})){try{go(d.screens[0])}catch(e){}}
+ if(!d.screens.some(function(s){return s===p})){try{go(d.screens[0])}catch(e){console.error("[csh]",e)}}
  buildNav();setTimeout(strip,60);
 };
 S.doorOf=doorOf;S.curPage=curPage;
 function boot(){
  if(!buildNav()){setTimeout(boot,600);return}
- try{var saved=localStorage.getItem(KEY);if(saved&&curPage()==='home'){var d=DOORS.filter(function(x){return x.k===saved})[0];if(d&&d.k!=='home'){/* keep home on load */}}}catch(e){}
+ try{var saved=localStorage.getItem(KEY);if(saved&&curPage()==='home'){var d=DOORS.filter(function(x){return x.k===saved})[0];if(d&&d.k!=='home'){/* keep home on load */}}}catch(e){console.error("[csh]",e)}
  strip();
  var g=window.go;
  if(typeof g==='function'&&!g.__cshShell){
@@ -78,5 +78,5 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   var cs=document.currentScript&&document.currentScript.src;
   var u=cs?cs.replace(/[^\/]*$/,'')+'csh-client-tabs-v1.js?v=1':'js/csh-client-tabs-v1.js?v=1';
   var s=document.createElement('script');s.id='cshClientTabsJs';s.src=u;document.head.appendChild(s);
-}catch(e){}})();
+}catch(e){console.error("[csh]",e)}})();
 })();
