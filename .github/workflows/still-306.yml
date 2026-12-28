@@ -1,0 +1,43 @@
+name: still for 306
+on:
+  push:
+    paths:
+      - '.github/workflows/still-306.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  land:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy seven with sha check
+        run: |
+          python3 - <<'PY'
+          import hashlib,pathlib,shutil,sys
+          steps=[
+            ('.incoming11/s6-01-local-video-bindings.js','trainee-app/local-video-bindings.js','392fc0767cfddf114f0fc23a8aca7d33b8fba4a81869fea707da5c8634d4d983'),
+            ('.incoming11/s6-02-csh-coach-explain-v1.js','coach-app/js/csh-coach-explain-v1.js','d3751c1cc185c61b54a4849304d225bfbec8999994516e99523ca8b07a66bb5c'),
+            ('.incoming11/s6-03-encyclopedia-v2.js','coach-app/js/encyclopedia-v2.js','7a094981e5e1e65b3c11ef37ba9cec147ceaf81fd6ce6ccad2ef9ca7b4f88081'),
+            ('.incoming11/s6-04-index.html','trainee-app/index.html','6834c00abe3d8227e1e7fbf2f5aa94b17f56f8bd81a04e9ff982bcef4650ebe6'),
+            ('.incoming11/s6-05-sw.js','coach-app/sw.js','814ed02c19129214262e820cec83c023e364c9d5421693c536a4b42ad65c7852'),
+            ('.incoming11/s6-06-sw.js','trainee-app/sw.js','43b253f1f35a1fd4e2d6bbb6e054b8a4f4380effe22ae0610b84cb54b77cd5b5'),
+            ('.incoming11/s6-07-four-way-neck-machine.jpg','trainee-app/assets/videos/neck/four-way-neck-machine.jpg','0447915e688381fa366cca40b767627a9cf04c810da5ef3dd193457b7c42fcf3'),
+          ]
+          for src,dst,want in steps:
+              p=pathlib.Path(src)
+              if not p.exists(): sys.exit('missing '+src)
+              h=hashlib.sha256(p.read_bytes()).hexdigest()
+              if h!=want: sys.exit('sha mismatch '+src+' '+h)
+              pathlib.Path(dst).parent.mkdir(parents=True,exist_ok=True)
+              shutil.copyfile(p,dst)
+              print('landed',dst,p.stat().st_size)
+          PY
+      - name: commit
+        run: |
+          git rm -r --quiet .incoming11 || true
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "306: still-only cover + poster fallback in coach card, trainee card and encyclopedia; caches bumped"
+          git push
