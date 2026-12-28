@@ -12,7 +12,7 @@
     if(document.getElementById('cshLibCss'))return;
     var st=document.createElement('style');st.id='cshLibCss';
     st.textContent=
-      '#cshLibGroups{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}'+
+      '#cshLibGroups{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px;width:100%;grid-column:1/-1}'+
       '#cshLibGroups button{border:1px solid rgb(216,188,152);background:rgba(255,252,244,.85);color:#7d4a12;border-radius:999px;padding:7px 11px;font:700 12.5px inherit;cursor:pointer;min-height:34px}'+
       '#cshLibGroups button[aria-pressed="false"]{background:#efe2cb;color:#8a7a63;text-decoration:line-through}'+
       '#cshLibGroups button[aria-pressed="true"]{border-color:#d8a84e;background:#f7e3bb;color:#5c3208}'+
@@ -63,9 +63,11 @@
       box.appendChild(b);
     });
     var hint=document.createElement('p');hint.id='cshLibHint';
-    var anchor=s.parentElement||s;
-    anchor.insertBefore(box,anchor.firstChild);
-    anchor.insertBefore(hint,box.nextSibling);
+    var field=s.parentElement||s;              /* بلوك البحث نفسه */
+    var host=field.parentElement||field;        /* صف الفلاتر كله */
+    if(field.parentElement){field.parentElement.insertBefore(box,field.nextSibling);}
+    else field.appendChild(box);
+    if(box.parentElement)box.parentElement.insertBefore(hint,box.nextSibling);
     apply();
   }
   function boot(){
