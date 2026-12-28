@@ -540,7 +540,7 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
 (function(){
   var ON=true;                                   /* المفتاح — اتفتح بعد نشر العامل */
   if(!ON)return;
-  var WORKER='https://csh-push.cshcoach.workers.dev', TOKEN='Dbz7ESvfNIYjy3QHVZMBpgyC0i1gV8iC';
+  var WORKER='https://csh-push.cshcoach.workers.dev';   /* مفيش سر هنا: توكن دخول الكابتن من Firebase */
   var LAST='csh_digest_last', MIN=30*60000;
   function jget(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
   function pad(n){return String(n).padStart(2,'0')}
@@ -568,10 +568,13 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
     try{var el=document.getElementById('cshSyncStrip');if(el&&bad){el.textContent=msg;el.style.background='#fdeceb';el.style.color='#9b2c22'}}catch(e){console.error("[csh]",e)}
     try{console.warn('digest',msg)}catch(e){console.error("[csh]",e)}
   }
-  function send(){
+  async function send(){
     var text=build();if(!text)return;
     var last=jget(LAST,{});if(last.text===text&&(Date.now()-Number(last.at||0))<MIN)return;
-    fetch(WORKER+'/digest',{signal:(window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(10000):undefined),method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:TOKEN,text:text})})
+    var tk='';
+    try{ if(window.cshAiGetToken) tk=await window.cshAiGetToken(); }catch(e){ tk=''; }
+    if(!tk){ note('الإشعار اليومي مش بيتبعت — مفيش تسجيل دخول',true); return }
+    fetch(WORKER+'/digest',{signal:(window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(10000):undefined),method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tk},body:JSON.stringify({text:text})})
       .then(function(r){return r.json().catch(function(){return {ok:false,err:'bad-json'}}).then(function(j){return {s:r.status,j:j}})})
       .then(function(o){
         if(o.j&&o.j.ok){try{localStorage.setItem(LAST,JSON.stringify({text:text,at:Date.now(),status:o.s}))}catch(e){console.error("[csh]",e)}}
