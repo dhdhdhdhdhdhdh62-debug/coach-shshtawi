@@ -462,7 +462,7 @@ if(document.readyState!=='loading')ready();else document.addEventListener('DOMCo
 setTimeout(out,4000);el.addEventListener('click',out);
 })();</script>
 
-<header id="cshHdr"><img class="hdr-art dk" src="assets/hdr-bar.jpg" alt=""><img class="hdr-art lt" src="assets/hdr-bar-light.jpg" alt=""><div class="hrow"><img class="logo" src="icon-192.png" alt="Coach Shshtawi" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo mono',textContent:'CS'}))"><div class="hmain"><h1 id="hello">أهلًا بيك</h1><div class="sub" id="progName"></div></div><div class="clock"><b id="clockT"></b><small id="clockD"></small></div><span class="hbtns"><button type="button" class="mini hidden" id="inst">📲 ثبّت تطبيق المتدرب</button><button type="button" class="mini" id="lng" aria-label="تغيير لغة التمارين">🌐 EN</button><button type="button" class="mini" id="thm" aria-label="تبديل الوضع الليلي/النهاري">☀️</button></span></div><span class="status pend" id="sync">جاري الاتصال…</span><img id="cshBanner" src="banner-900.jpg" alt="Coach Shshtawy" loading="lazy" style="display:block;width:100%;grid-column:1/-1;justify-self:stretch;aspect-ratio:8/3;object-fit:cover;border-radius:16px;margin:10px 0 0;box-shadow:0 6px 18px rgba(60,30,0,.16)"></header>
+<header id="cshHdr"><img class="hdr-art dk" src="assets/hdr-bar.jpg" alt=""><img class="hdr-art lt" src="assets/hdr-bar-light.jpg" alt=""><div id="cshHdrKeep" style="display:none!important"><img class="logo" src="icon-192.png" alt="Coach Shshtawi"><div class="hmain"><h1 id="hello">أهلًا بيك</h1><div class="sub" id="progName"></div></div><div class="clock"><b id="clockT"></b><small id="clockD"></small></div><span class="status pend" id="sync">جاري الاتصال…</span><img id="cshBanner" src="banner-900.jpg" alt="Coach Shshtawy"><button type="button" class="mini hidden" id="inst">📲 ثبّت تطبيق المتدرب</button></div><div class="hdr-ctl" style="left:5.2%;width:6.4%"><button type="button" class="mini" id="thm" aria-label="تبديل الوضع الليلي/النهاري">☀️</button></div><div class="hdr-ctl" style="left:17.6%;width:6.4%"><button type="button" class="mini" id="lng" aria-label="تغيير لغة التمارين">🌐 EN</button></div></header>
 <nav id="tabs" class="hidden">
 <button class="on" data-t="prog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>برنامجي</span></button><button data-t="food"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7a2.5 2.5 0 0 0 2.5 2.5V21M12 3v7M7 3v7M17 21V3c-2.2 1.6-3 4-3 7h3"/></svg><span>نظامي</span></button><button data-t="habits"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg><span>عاداتي</span></button><button data-t="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>سجلّي</span></button><button data-t="body"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M8 11h8M9.5 21l2.5-6 2.5 6"/></svg><span>قياساتي</span></button><button data-t="photos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>صوري</span></button>
 </nav>
@@ -3494,17 +3494,7 @@ html body #cshHdr .coach-av{font-size:0!important;color:transparent!important;ba
 html[data-theme=light] #cshHdr .thm-btn{background:rgba(255,255,255,.35);border-color:rgba(150,90,20,.45);color:#5c3a18!important}
 #cshHdr .coach-menu{z-index:60}
 </style>
-<style id="csh-hdr-v4t">
-#cshHdr{position:relative;padding:0!important;overflow:visible}
-#cshHdr .hrow{position:absolute;top:0;left:0;right:0;height:100%;margin:0!important;padding:0!important;pointer-events:none;display:block!important}
-html body #cshHdr .hrow .logo,html body #cshHdr .hrow .hmain,html body #cshHdr .hrow .clock,html body #cshHdr #hello,html body #cshHdr #progName{display:none!important}
-#cshHdr .hrow .hbtns{position:absolute!important;top:0;left:0;right:0;width:100%;height:100%;pointer-events:auto;background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;display:block!important;margin:0!important}
-#cshHdr .hrow .hbtns .mini{position:absolute;top:50%;transform:translate(-50%,-50%)}
-#cshHdr .hrow .hbtns #thm{left:8.4%}
-#cshHdr .hrow .hbtns #lng{left:20.8%}
-#cshHdr .hrow .hbtns #inst{display:none!important}
-#cshHdr .hrow .hbtns .mini{background:rgba(10,8,4,.30)!important;border:1px solid rgba(240,192,99,.55)!important;color:#ffe6ad!important;border-radius:999px;width:clamp(26px,2.9vw,46px);height:clamp(26px,2.9vw,46px);font-size:clamp(11px,1.3vw,18px);display:grid;place-items:center;padding:0!important}
-html[data-theme=light] #cshHdr .hrow .hbtns .mini{background:rgba(255,255,255,.4)!important;border-color:rgba(150,90,20,.45)!important;color:#5c3a18!important}
-html body #cshHdr #sync,html body #cshHdr #cshBanner{display:none!important}
-</style>
+
+<style id="csh-hdr-v4t">html body #cshHdr .hdr-ctl{position:absolute;top:0;height:100%;display:flex;align-items:center;justify-content:center;line-height:1}html body #cshHdr .mini{background:rgba(10,8,4,.34)!important;border:1px solid rgba(240,192,99,.6)!important;color:#ffe6ad!important;border-radius:999px;width:clamp(26px,2.9vw,46px);height:clamp(26px,2.9vw,46px);font-size:clamp(10px,1.2vw,16px);display:grid;place-items:center;padding:0!important;margin:0!important}html[data-theme=light] #cshHdr .mini{background:rgba(255,255,255,.45)!important;border-color:rgba(150,90,20,.45)!important;color:#5c3a18!important}html body #cshHdr #cshHdrKeep{display:none!important}</style>
+<style id="csh-splash-name-off">html body #cshSplashName,html body #cshSplashSub{display:none!important}</style>
 </body></html>
