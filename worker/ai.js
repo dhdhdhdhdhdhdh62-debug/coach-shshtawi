@@ -6,8 +6,9 @@
 
 /* الموديلات دي متأخدة من كتالوج Cloudflare الرسمي (developers.cloudflare.com/workers-ai/llms.txt).
    بنجربها بالترتيب: أي موديل يتوقف أو يفشل، اللي بعده بيشتغل. */
+/* اتجرب موديل أكبر (llama-4-scout) على ٣ صور: بيرجع رد فاضي في ٢ من ٣، وفي التالتة
+   قال «كشري» على صورة فراخ. فاتشال، و11b-vision هو اللي بيرد صح وبسرعة (٢–٥ ثانية). */
 const VISION_MODELS = [
-  '@cf/meta/llama-4-scout-17b-16e-instruct',
   '@cf/meta/llama-3.2-11b-vision-instruct'
 ];
 const TEXT_MODELS = [
