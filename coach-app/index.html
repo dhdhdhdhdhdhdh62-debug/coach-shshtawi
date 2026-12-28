@@ -1110,6 +1110,7 @@ async function liveNotify(title,body,tag){
   }catch(e){}
 }
 function liveAlert(title,body,tag){
+ try{var _k=String(tag||'x').split('-').slice(1).join('-')||'x',_n=Date.now(),_t=liveAlert._t=liveAlert._t||{};if(_t[_k]&&_n-_t[_k]<1500)return;_t[_k]=_n}catch(e){}
   try{
     if(document.visibilityState==='visible'){
       try{window.cshSfx&&window.cshSfx.play&&window.cshSfx.play('notification')}catch(e){}
