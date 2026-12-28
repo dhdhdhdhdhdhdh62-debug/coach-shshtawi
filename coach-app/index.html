@@ -1137,7 +1137,7 @@ async function backupNow(manual){
       if(!g.ok){
         S.bkRefused={at:Date.now(),msg:g.msg};
         if(g.reason==='lower'&&manual){
-          if(!confirm(g.msg+'\n\nالنسخة القديمة مش هتتمسح. تحب تحفظ النسخة الجديدة بأقل من اللي قبلها؟'))return false;
+          if(!confirm(g.msg+'\n\nالنسخة القديمة مش هتتمسح. تحب تحفظ النسخة الجديدة بأقل من اللي قبلها؟'))throw new Error('refused:'+g.msg);
         }else{
           throw new Error('refused:'+g.msg);
         }
