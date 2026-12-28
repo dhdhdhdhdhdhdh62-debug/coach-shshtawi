@@ -92,7 +92,7 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
     try{
       const r=await fetch(WORKER+path,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(body),signal:AbortSignal.timeout(55000)});
       const d=await r.json().catch(()=>({}));
-      if(r.ok&&d&&d.ok) return toLegacyShape(d);
+      if(r.ok&&d&&d.ok) return (type==='meal_image'||type==='meal_text') ? toLegacyShape(d) : d;
       throw new Error(aiMessage(d&&d.err));
     }catch(err){
       /* احتياطي: العنوان القديم لو رجع اشتغل يومًا. لو فشل، رسالة واضحة للمتدرب. */
@@ -127,9 +127,10 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
     launcher('اسأل الكابتن الذكي');
     let user=null,unsubRequests=null,requests=[];
     const pendingDraft={};
+    const aiChat=[];
     function renderTrainee(){
       const active=sheet.dataset.view==='assistant'; if(!modal.classList.contains('open')||!active)return;
-      sheet.innerHTML=head('مساعدك الذكي')+`<p class="ai-muted">اسأل عن تمرين أو أكلة أو نظام. الرد من ملفات التطبيق.</p><div class="ai-card"><h3>اسأل عن التدريب أو التغذية</h3><div class="ai-row"><button type="button" data-chip="بديل ">بديل تمرين</button><button type="button" data-chip="تمارين ">تمارين عضلة</button><button type="button" data-chip="100 جرام ">سعرات أكلة</button><button type="button" data-chip="نظام">الأنظمة الجاهزة</button></div><textarea id="cshAiQuestion" maxlength="800" placeholder="مثال: فاتني تمرين امبارح، أعمل إيه؟"></textarea><div class="ai-actions"><button id="cshAiAsk">اسأل</button></div><div id="cshAiDraft"></div></div><div class="ai-card"><h3>📷 صوّر أكلة واحسب سعراتها</h3><p class="ai-muted">صوّر الطبق وأنا أقدّر السعرات والبروتين. التقدير تقريبي وتقدر تصححه.</p><input id="cshAiMealFile" type="file" accept="image/*" capture="environment" style="display:none"><div class="ai-row"><button type="button" id="cshAiMealPick">اختار صورة الأكل</button></div><div id="cshAiMealPreview"></div></div><div class="ai-card"><h3>طلباتي وردود الكابتن</h3><div id="cshAiRequests">تحميل…</div></div>`;
+      sheet.innerHTML=head('مساعدك الذكي')+`<p class="ai-muted">اسأل عن تمرين أو أكلة أو نظام. الرد من ملفات التطبيق.</p><div class="ai-card"><h3>اسأل عن التدريب أو التغذية</h3><div class="ai-row"><button type="button" data-chip="بديل ">بديل تمرين</button><button type="button" data-chip="تمارين ">تمارين عضلة</button><button type="button" data-chip="100 جرام ">سعرات أكلة</button><button type="button" data-chip="نظام">الأنظمة الجاهزة</button></div><textarea id="cshAiQuestion" maxlength="800" placeholder="مثال: فاتني تمرين امبارح، أعمل إيه؟"></textarea><div class="ai-actions"><button id="cshAiAsk">اسأل</button></div><div id="cshAiDraft"></div><div id="cshAiHistory"></div></div><div class="ai-card"><h3>📷 صوّر أكلة واحسب سعراتها</h3><p class="ai-muted">صوّر الطبق وأنا أقدّر السعرات والبروتين. التقدير تقريبي وتقدر تصححه.</p><input id="cshAiMealFile" type="file" accept="image/*" capture="environment" style="display:none"><div class="ai-row"><button type="button" id="cshAiMealPick">اختار صورة الأكل</button></div><div id="cshAiMealPreview"></div></div><div class="ai-card"><h3>طلباتي وردود الكابتن</h3><div id="cshAiRequests">تحميل…</div></div>`;
       sheet.dataset.view='assistant';
       sheet.querySelector('[data-ai-close]').onclick=close;
       sheet.querySelector('#cshAiAsk').onclick=askQuestion;
@@ -170,14 +171,28 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
     }
     /*LOCAL-END*/
     const loadExercises=()=>typeof EXERCISES!=='undefined'?Promise.resolve():new Promise((ok,no)=>{const t=document.createElement('script');t.src='exercises.js';t.onload=ok;t.onerror=()=>{t.remove();no(new Error('ملف التمارين ما اتحملش'))};document.head.appendChild(t);});
+    function renderChat(){
+      const h=sheet.querySelector('#cshAiHistory'); if(!h)return;
+      h.innerHTML=aiChat.slice(-5).map(m=>`<div class="ai-card"><p class="ai-muted">${esc(m.q)}</p><p>${esc(m.a).replace(/\n/g,'<br>')}</p></div>`).join('');
+    }
     async function askQuestion(){
       const q=sheet.querySelector('#cshAiQuestion').value.trim();if(!q)return notify('اكتب سؤالك الأول.');
-      const out=sheet.querySelector('#cshAiDraft');out.textContent='بدوّر…';
-      try{await loadExercises();const answer=localAnswer(q,typeof FOODS!=='undefined'?FOODS:[],EXERCISES,window.CSH_PLANS||[]);
-        pendingDraft.question={question:q,draft:answer.slice(0,600)};
-        out.innerHTML=`<div class="ai-card"><p>${esc(answer).replace(/\n/g,'<br>')}</p><button id="cshAiSendQuestion">ابعت السؤال للكابتن</button></div>`;
-        sheet.querySelector('#cshAiSendQuestion').onclick=async()=>{try{if(!user)user=await readyUser();await submitRequest('question',pendingDraft.question);}catch(e){notify('الإرسال فشل، جرّب تاني.');}};
-      }catch(e){out.innerHTML=`<p class="ai-bad">${esc(e.message)}</p>`;}
+      const out=sheet.querySelector('#cshAiDraft');out.innerHTML='<p class="ai-muted">بدوّر…</p>';
+      let answer='',refer='';
+      try{
+        if(!user)user=await readyUser();
+        const r=await callAI({type:'question',q:q.slice(0,800)},user);
+        answer=String((r&&r.answer)||'').trim();refer=String((r&&r.refer)||'');
+        if(!answer)throw new Error('empty');
+      }catch(e){
+        try{await loadExercises();answer=localAnswer(q,typeof FOODS!=='undefined'?FOODS:[],EXERCISES,window.CSH_PLANS||[]);}catch(_){answer='';}
+      }
+      if(!answer){out.innerHTML='<p class="ai-bad">مش قادر أجاوب دلوقتي. جرّب تاني أو ابعت سؤالك للكابتن.</p>';return;}
+      aiChat.push({q:q,a:answer});
+      pendingDraft.question={question:q,draft:answer.slice(0,600)};
+      out.innerHTML=`<div class="ai-card"><p>${esc(answer).replace(/\n/g,'<br>')}</p>${refer==='coach'?'<p class="ai-muted">الحالة دي الأفضل الكابتن يرد عليها بنفسه.</p>':''}<button id="cshAiSendQuestion">ابعت السؤال للكابتن</button></div>`;
+      sheet.querySelector('#cshAiSendQuestion').onclick=async()=>{try{if(!user)user=await readyUser();await submitRequest('question',pendingDraft.question);}catch(e){notify('الإرسال فشل، جرّب تاني.');}};
+      renderChat();
     }
     async function imageData(file){
       const src=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});
@@ -187,7 +202,8 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
     async function analyzePhoto(e){
       const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith('image/'))return notify('اختار صورة فقط.');
       const host=sheet.querySelector('#cshAiMealPreview');host.textContent='بحلل الصورة…';
-      try{if(!user)user=await readyUser();const image=await imageData(file);const result=await callAI({type:'meal_image',tid:traineeId,image},user);const items=(Array.isArray(result.items)?result.items:[]).map(x=>({name:String(x.name||'').slice(0,70),grams:Number(x.grams)||0,kcal:Number(x.kcal)||0,p:Number(x.p)||0,c:Number(x.c)||0,f:Number(x.f)||0})).filter(x=>x.name&&(Number(x.kcal)>=0));if(!items.length)throw new Error('الصورة غير واضحة كفاية لتقدير الوجبة.');pendingDraft.meal={items,note:String(result.note||'تقدير بصري تقريبي')};const total=items.reduce((n,x)=>n+x.kcal,0);host.innerHTML=`<div class="ai-card"><b>التقدير التقريبي: <span class="ai-cal">${Math.round(total)} سعرة</span></b><p>${items.map(x=>{const g=Math.round(x.grams);const k=Math.round(x.kcal);return g>0?`${esc(x.name)} (${g} جم، ${k} سعرة)`:k>0?`${esc(x.name)} (${k} سعرة)`:esc(x.name);}).join('<br>')}</p><p class="ai-muted">${esc(result.note||'التقدير تقريبي وقد يختلف حسب المكونات والكمية.')}</p><div class="ai-row"><button id="cshAiSaveMeal">سجّلها في يومي</button><button id="cshAiFixMeal">مش ده؟ صحّحه</button></div><button id="cshAiSendMeal">أرسل التقدير للكابتن للتصحيح</button></div>`;sheet.querySelector('#cshAiSendMeal').onclick=()=>submitRequest('meal',pendingDraft.meal);
+      try{if(!user)user=await readyUser();const image=await imageData(file);const result=await callAI({type:'meal_image',tid:traineeId,image},user);const items=(Array.isArray(result.items)?result.items:[]).map(x=>({name:String(x.name||'').slice(0,70),grams:Number(x.grams)||0,kcal:Number(x.kcal)||0,p:Number(x.p)||0,c:Number(x.c)||0,f:Number(x.f)||0})).filter(x=>x.name&&(Number(x.kcal)>=0));if(!items.length)throw new Error('الصورة غير واضحة كفاية لتقدير الوجبة.');pendingDraft.meal={items,note:String(result.note||'تقدير بصري تقريبي')};const total=items.reduce((n,x)=>n+x.kcal,0);const main=items[0]||{name:'وجبة',kcal:0,grams:0};const mg=Math.round(main.grams||0), mk=Math.round(main.kcal||0);
+        host.innerHTML=`<div class="ai-card"><b>التقدير التقريبي: <span class="ai-cal">${Math.round(total)} سعرة</span></b><p>${esc(main.name)}${mg>0?' ('+mg+' جم)':''} — ${mk} سعرة</p><p class="ai-muted">${esc(result.note||'التقدير تقريبي وقد يختلف حسب المكونات والكمية.')}</p><div class="ai-row"><button id="cshAiSaveMeal">سجّلها في يومي</button><button id="cshAiFixMeal">مش ده؟ صحّحه</button></div><button id="cshAiSendMeal">أرسل التقدير للكابتن للتصحيح</button></div>`;sheet.querySelector('#cshAiSendMeal').onclick=()=>submitRequest('meal',pendingDraft.meal);
         sheet.querySelector('#cshAiSaveMeal').onclick=()=>{const ok=saveMealEstimate(items);notify(ok?'اتسجلت في يومك (تقدير).':'مش قادر أسجل دلوقتي.');if(ok)close();};
         sheet.querySelector('#cshAiFixMeal').onclick=()=>{const v=prompt('اكتب الأكل والكمية (مثال: فراخ مشوية، طبق متوسط)');if(v)analyzeText(v);};}
       catch(err){host.innerHTML=`<p class="ai-bad">${esc(err.message||'تعذر تحليل الصورة.')}</p>`}
