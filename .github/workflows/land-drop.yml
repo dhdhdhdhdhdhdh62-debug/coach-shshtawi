@@ -1,0 +1,44 @@
+name: land his nine files
+on:
+  push:
+    paths:
+      - '.github/workflows/land-drop.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  land:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy nine with sha check
+        run: |
+          python3 - <<'PY'
+          import hashlib,pathlib,shutil,sys
+          steps=[
+            ('.incoming7/drop-features.js','coach-app/features.js','c2b03b8c99a1fa0b8842aaf14326553cb729efccf8600c3b5bfe1a5ddbace5c3'),
+            ('.incoming7/drop-sw.js','coach-app/sw.js','4ec1a57479f96cf62cab9703d01fa266ba06637b0bfb5218c95266982fc7673d'),
+            ('.incoming7/drop-index.html','coach-app/index.html','646d700868a753806bc4627b5ccc4da777844b6dd37f794f6f5684e19e145301'),
+            ('.incoming7/drop-nav.js','coach-app/coach-nav-v2.js','66024bb071c1616c9ea6b884b82091096c3d43625ae5d0edb80129777b15bf6b'),
+            ('.incoming7/drop-appmain.js','coach-app/js/app-main.js','a27d91d301b9b996ec70749605ffe0ba64930ee99b03efcc26e7210bb15065bd'),
+            ('.incoming7/drop-shrink.js','coach-app/js/csh-photo-shrink.js','d252431207cf4aec31a8bc9f308ec008877ae75667969ce64a384b7cfbe8cbe4'),
+            ('.incoming7/drop-safety.js','coach-app/js/data-safety-v7.js','7393bb5d1130b01180163206f3f8185ca0e325a9af1bf64c800f46036fabf0ed'),
+            ('.incoming7/drop-pushstate.js','coach-app/push-state-v1.js','c7e5a9f4f7272a78fcb217c6772e365a82a419de3c00428c0fb0a450283cc187'),
+            ('.incoming7/drop-tidy.js','coach-app/js/coach-home-tidy-v1.js','a568dfc21fd9f8c44bbfd2aa7be242d510c45769620e13538e3fa32a5ef40810'),
+          ]
+          for src,dst,want in steps:
+              p=pathlib.Path(src)
+              if not p.exists(): sys.exit('missing '+src)
+              h=hashlib.sha256(p.read_bytes()).hexdigest()
+              if h!=want: sys.exit('sha mismatch '+src+' '+h)
+              shutil.copyfile(p,dst)
+              print('landed',dst,p.stat().st_size)
+          PY
+      - name: commit
+        run: |
+          git rm -r --quiet .incoming7
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "coach: his nine files (nav v2, index v16, app-main, features, sw v295-hisdrop)"
+          git push
