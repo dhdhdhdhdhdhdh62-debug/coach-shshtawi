@@ -1,0 +1,33 @@
+name: fix sound file names
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: move the "(2)" copies onto the real paths
+        run: |
+          set -e
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          mv_one() {
+            src="$1"; dst="$2"
+            if [ -f "$src" ]; then
+              git mv -f "$src" "$dst" && echo "moved $src -> $dst"
+            else
+              echo "missing $src"
+            fi
+          }
+          mv_one "coach-app/js/csh-sfx-v1 (2).js" "coach-app/js/csh-sfx-v1.js"
+          mv_one "coach-app/js/csh-embedded-sfx (2).js" "coach-app/js/csh-embedded-sfx.js"
+          mv_one "coach-app/index (3).html" "coach-app/index.html"
+          mv_one "coach-app/sw (4).js" "coach-app/sw.js"
+          mv_one "trainee-app/index (4).html" "trainee-app/index.html"
+          mv_one "trainee-app/sw (5).js" "trainee-app/sw.js"
+          mv_one "trainee-app/assets/sfx (2).js" "trainee-app/assets/sfx.js"
+          git status --short
+          git commit -m "sounds: apply the real files (the upload page had saved them as \"name (2)\")" || echo "nothing to commit"
+          git push
