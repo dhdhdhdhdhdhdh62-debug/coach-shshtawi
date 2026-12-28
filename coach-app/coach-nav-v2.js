@@ -583,12 +583,3 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
   setTimeout(send,8000);
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(send,4000)});
 })();
-/* csh-tools-bind: مالك واحد لزرار «أدوات» — يربط أي #cshMiniBtn موجود، مرة واحدة، ويعيد الربط لو الصفحة أعادت بناء البار */
-;(function(){function bind(){var t=document.getElementById('cshMiniBtn');if(!t||t.__cshBound)return;t.__cshBound=1;
-t.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();
-var on=!document.body.classList.contains('cshToolsOpen');
-document.body.classList.toggle('cshToolsOpen',on);
-t.setAttribute('aria-expanded',on?'true':'false');},true);}
-function boot(){bind();setTimeout(bind,1200);setTimeout(bind,3000);}
-if(document.readyState!=='loading')boot();else document.addEventListener('DOMContentLoaded',boot);
-try{new MutationObserver(bind).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}})();
