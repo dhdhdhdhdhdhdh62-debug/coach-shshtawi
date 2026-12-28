@@ -659,6 +659,6 @@
   reset:function(){if(!confirm('مسح وجبات '+(st.dt==='rest'?'يوم الراحة':'يوم التمرين')+' والرجوع للوجبات الافتراضية؟'))return;clearWeek();st.meals=fresh();render();save()},
   payloadFor:payloadFor,wasSent:wasSent,pending:pending,markSent:markSent,
   copy:copyTxt,send:send,closePick:closePick,load:load,suggest:openSug,pdf:printDiet,adjust:runAdjust,undoAdj:undoAdj,shop:openShop,closeShop:closeShop,shopCopy:shopCopy,shopPdf:shopPdf,closeSug:closeSug,runSug:runSug};
- var _g=window.go;window.go=function(p){var r=_g.apply(this,arguments);if(p==='nutrition')setTimeout(load,0);return r};
+ var _g=window.go;if(typeof _g==='function'&&!_g.__cd){window.go=function(p){var r=_g.apply(this,arguments);if(p==='nutrition')setTimeout(load,0);return r};window.go.__cd=1;}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
