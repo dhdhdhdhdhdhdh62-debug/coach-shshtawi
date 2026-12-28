@@ -3513,4 +3513,11 @@ html[data-theme=light] #cshHdr .thm-btn{background:rgba(255,255,255,.35);border-
  function sync(){var lt=document.documentElement.dataset.theme==='light';bt.textContent=lt?'\ud83c\udf19 \u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0644\u064a\u0644\u064a':'\u2600\ufe0f \u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0646\u0647\u0627\u0631\u064a';bl.textContent=l.textContent.trim()}
  sync();new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 }if(document.readyState!=='loading')go();else document.addEventListener('DOMContentLoaded',go);})();</script>
+<style id="csh-hdr-fix8">html body #cshHdr .hdr-art.lt{display:none!important}html body #cshHdr .hdr-art.dk{display:block!important}</style>
+<script id="csh-tools-shim">(function(){function go(){
+ var b=document.getElementById('cshMiniBtn');if(!b||b.__cshShim)return;b.__cshShim=1;
+ b.addEventListener('click',function(ev){ev.preventDefault();ev.stopImmediatePropagation();
+  var on=document.body.classList.toggle('cshToolsOpen');b.setAttribute('aria-expanded',on?'true':'false');},true);
+}if(document.readyState!=='loading')go();else document.addEventListener('DOMContentLoaded',go);
+setTimeout(go,1200);setTimeout(go,3000);})();</script>
 </body></html>
