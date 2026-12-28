@@ -173,3 +173,146 @@
   try{new MutationObserver(function(){clearTimeout(tmr);tmr=setTimeout(run,400)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
   setInterval(run,2000);
 })();
+
+/* ===== csh-easy-v2: ترتيب درج الأدوات بمجموعات، كارت تنبيهات التمرين تحت التمارين، آخر قياس في قياساتي ===== */
+(function(){
+  if(window.__cshEasyV2)return;
+  window.__cshEasyV2=1;
+
+  var CSS=[
+    '#cshMiniPanel .csh-grp{grid-column:1/-1;margin:8px 2px 0;font:800 10.5px/1.4 Cairo,system-ui,sans-serif;color:var(--mut,#9a7b52);text-align:start;letter-spacing:.2px}',
+    '#cshMiniPanel .csh-grp:first-child{margin-top:0}',
+    '#cshMiniPanel .mrow.csh-top{border-color:#c99535!important;box-shadow:0 0 0 1.5px #c99535 inset!important}',
+    '.csh-lastm .csh-lm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:6px;margin-top:10px}',
+    '.csh-lastm .csh-lm-grid>div{background:var(--panel2,#efd8b8);border:1px solid var(--line,#d4b48a);border-radius:12px;padding:7px 3px;text-align:center;min-width:0}',
+    '.csh-lastm .csh-lm-grid small{display:block;font-size:10px;line-height:1.4;color:var(--mut,#9a7b52);margin-bottom:2px}',
+    '.csh-lastm .csh-lm-grid b{font-size:12.5px;white-space:nowrap}',
+    '.csh-lastm .csh-lm-note{margin:8px 0 0;font-size:12px;color:var(--mut,#9a7b52)}',
+    'html[data-theme=light] .csh-lastm .csh-lm-grid>div{background:#f6e8d2;border-color:#d9bd94}'
+  ].join('\n');
+  var st=document.getElementById('csh-easy-v2-css');
+  if(!st){st=document.createElement('style');st.id='csh-easy-v2-css';document.head.appendChild(st)}
+  st.textContent=CSS;
+
+  /* ---------- ١) درج الأدوات: أهم ٣ فوق، والباقي في مجموعات مسمّاة ---------- */
+  var GROUPS=[
+    ['الأكثر استخدامًا',[['ciFab'],['cshAiFab'],['سعراتي']]],
+    ['متابعة تقدمك',[['تقريري'],['cshSocialBtn'],['الصور']]],
+    ['إعداداتك',[['cshAudioToggle'],['lng'],['thm']]],
+    ['التطبيق والمساعدة',[['inst'],['cshHelpBtn'],['ادع']]]
+  ];
+  function norm(s){return String(s||'').replace(/\s+/g,'')}
+  function matchTile(tiles,key){
+    var i,t,k;
+    for(i=0;i<tiles.length;i++){
+      t=tiles[i];
+      if(t.getAttribute('data-for')===key)return t;
+      if(t.id===key)return t;
+      if(t.classList&&t.classList.contains(key))return t;
+      if(t.querySelector('#'+key))return t;
+      if(t.querySelector('.'+key))return t;
+    }
+    for(i=0;i<tiles.length;i++){
+      t=tiles[i];
+      if(norm(t.textContent).indexOf(key)>=0)return t;
+      var q=t.querySelector('[data-for="'+key+'"]');
+      if(q)return t;
+    }
+    for(i=0;i<tiles.length;i++){t=tiles[i];if(t.querySelector('[class*="'+key+'"]'))return t}
+    return null;
+  }
+  function drawer(){
+    var p=document.getElementById('cshMiniPanel');
+    if(!p)return;
+    var tiles=[].slice.call(p.querySelectorAll(':scope > .mrow'));
+    if(tiles.length<6)return;
+    var used=[],order=[],n=0;
+    GROUPS.forEach(function(g){
+      var got=[];
+      g[1].forEach(function(it){
+        var t=matchTile(tiles,it[0]);
+        if(t&&used.indexOf(t)<0&&got.indexOf(t)<0){used.push(t);got.push(t)}
+      });
+      if(!got.length)return;
+      order.push({h:g[0]});
+      got.forEach(function(t){order.push({t:t,top:n<3});n++});
+    });
+    tiles.forEach(function(t){if(used.indexOf(t)<0)order.push({t:t,top:false})});
+    var sig=order.map(function(o){return o.h?'#'+o.h:(o.t.getAttribute('data-for')||o.t.id||norm(o.t.textContent).slice(0,12))}).join('|');
+    if(p.getAttribute('data-csh-order')===sig)return;
+    p.setAttribute('data-csh-order',sig);
+    [].forEach.call(p.querySelectorAll('.csh-grp'),function(h){h.parentNode.removeChild(h)});
+    order.forEach(function(o){
+      if(o.h){var h=document.createElement('div');h.className='csh-grp';h.textContent=o.h;p.appendChild(h);return}
+      if(o.top)o.t.classList.add('csh-top');else o.t.classList.remove('csh-top');
+      p.appendChild(o.t);
+    });
+  }
+
+  /* ---------- ٢) كارت تنبيهات التمرين تحت التمارين ---------- */
+  var pushRef=null;
+  function pushDown(){
+    var c=document.getElementById('cshPushCard');
+    if(c)pushRef=c;
+    c=pushRef;
+    if(!c||!c.isConnected)return;
+    var prog=document.getElementById('prog');
+    if(!prog||!prog.parentElement)return;
+    if(c.parentElement!==prog.parentElement||c.previousElementSibling!==prog){
+      prog.parentElement.insertBefore(c,prog.nextSibling);
+    }
+    var hidden=prog.classList.contains('hidden')||prog.offsetParent===null;
+    if(hidden){if(c.style.display!=='none')c.style.display='none'}
+    else if(c.style.display==='none')c.style.display='';
+  }
+
+  /* ---------- ٣) قياساتي: آخر قياس مسجّل فوق الفورم ---------- */
+  function pretty(d){
+    try{return new Date(String(d)+'T12:00:00').toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})}
+    catch(e){return String(d)}
+  }
+  function lastMeas(){
+    var host=document.getElementById('body');
+    if(!host)return;
+    var logs=(window.__CSH&&window.__CSH.LOGS)||[];
+    var bs=logs.filter(function(l){return l&&l.kind==='body'&&l.date&&!l.deleted});
+    var card=document.getElementById('cshLastMeas');
+    if(!bs.length){if(card)card.remove();return}
+    bs.sort(function(a,b){return String(a.date)<String(b.date)?-1:1});
+    var l=bs[bs.length-1];
+    var sig=[l.date,l.weight,l.waist,l.chest,l.arm,l.thigh,l.notes].join('|');
+    if(card&&card.getAttribute('data-s')===sig){
+      if(host.firstElementChild!==card)host.insertBefore(card,host.firstElementChild);
+      return;
+    }
+    if(card)card.remove();
+    card=document.createElement('section');
+    card.className='ex csh-lastm';card.id='cshLastMeas';card.setAttribute('data-s',sig);
+    var h=document.createElement('h3');h.textContent='آخر قياس سجّلته';card.appendChild(h);
+    var hl=document.createElement('div');hl.className='hl';
+    var b1=document.createElement('b');b1.textContent=pretty(l.date);hl.appendChild(b1);
+    var sp=document.createElement('span');sp.className='hmut';sp.textContent='لو عايز تحدّثه، الفورم تحت';hl.appendChild(sp);
+    card.appendChild(hl);
+    var g=document.createElement('div');g.className='csh-lm-grid';
+    [['الوزن',l.weight,'كجم'],['الوسط',l.waist,'سم'],['الصدر',l.chest,'سم'],['الذراع',l.arm,'سم'],['الفخذ',l.thigh,'سم']].forEach(function(x){
+      if(x[1]==null||x[1]==='')return;
+      var d=document.createElement('div');
+      var s=document.createElement('small');s.textContent=x[0];
+      var bb=document.createElement('b');bb.textContent=x[1]+' '+x[2];
+      d.appendChild(s);d.appendChild(bb);g.appendChild(d);
+    });
+    if(g.children.length)card.appendChild(g);
+    if(l.notes){var p=document.createElement('p');p.className='csh-lm-note';p.textContent=l.notes;card.appendChild(p)}
+    host.insertBefore(card,host.firstElementChild);
+  }
+
+  function run(){
+    try{drawer()}catch(e){console.error('cshEasy2-drawer',e)}
+    try{pushDown()}catch(e){console.error('cshEasy2-push',e)}
+    try{lastMeas()}catch(e){console.error('cshEasy2-meas',e)}
+  }
+  run();
+  var tmr=null;
+  try{new MutationObserver(function(){clearTimeout(tmr);tmr=setTimeout(run,350)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  setInterval(run,2000);
+})();
