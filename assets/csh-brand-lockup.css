@@ -3,11 +3,11 @@
    One mark, one wordmark, reusable on every surface.
    The mark is assets/logo/logo-mark.png (square artwork, optimised).
    ============================================================ */
-:root{ --csh-bar-h: 124px; }
+:root{ --csh-bar-h: 104px; }
 
 .cshBrand{
-  --csh-mark: 96px;
-  --csh-gap: 11px;
+  --csh-mark: 72px;
+  --csh-gap: 9px;
   --csh-gold-1:#fff6d8;
   --csh-gold-2:#f3cf7c;
   --csh-gold-3:#d79f35;
@@ -22,9 +22,9 @@
   box-shadow:0 6px 18px rgba(0,0,0,.55), 0 0 16px rgba(224,176,85,.35);
 }
 .cshBrand-word{
-  display:flex; flex-direction:column; line-height:.92; font-size:15px;
+  display:flex; flex-direction:column; line-height:.92; font-size:11.5px;
   font-family:"Arial Black",Impact,system-ui,sans-serif; font-weight:900;
-  letter-spacing:.04em; text-transform:uppercase; white-space:nowrap;
+  letter-spacing:.035em; text-transform:uppercase; white-space:nowrap;
   background:linear-gradient(180deg,var(--csh-gold-1) 0%,var(--csh-gold-2) 38%,var(--csh-gold-3) 62%,var(--csh-gold-4) 100%);
   -webkit-background-clip:text; background-clip:text; color:transparent;
   filter:drop-shadow(0 1px 0 rgba(0,0,0,.65));
@@ -65,7 +65,7 @@ html body header#cshHdr::after{
     radial-gradient(circle at 88% 50%, rgba(224,176,85,.10), transparent 40%);
 }
 html body header#cshHdr .cshBrand{
-  position:absolute; left:25%; top:50%; transform:translateY(-50%); z-index:3;
+  position:absolute; left:27%; top:50%; transform:translateY(-50%); z-index:3;
 }
 html body header#cshHdr .cshBar-ui{position:absolute; inset:0; z-index:2; pointer-events:none}
 
