@@ -1,12 +1,13 @@
-/* csh-errcatch-v1: بيسجّل أي خطأ JavaScript بيحصل في التطبيق
+/* csh-errcatch-v1 (v3): بيسجّل أي خطأ JavaScript في التطبيق
    - محلياً في localStorage تحت csh_err_v1 (آخر ٢٠)
-   - وبيرفع أول ١٠ أخطاء في الجلسة لمستند في coachBackup باسم err_<time>
+   - وبيرفع لحد ١٠ أخطاء في الجلسة لمستند في coachBackup باسم err_<time>
    مفيش أي داتا متدربين ولا محتوى من التطبيق: الرسالة، الملف، السطر، العمود، الـstack، الوقت، الصفحة، نوع المتصفح.
-   تشخيص مؤقت. */
+   v3: لو الكتابة فشلت (زي permission-denied قبل ما الجلسة ترجع) الخطأ يفضل في الطابور ويتعاد إرساله
+   لما الجلسة تبقى موجودة أو لما النت يرجع أو لما الصفحة ترجع للواجهة — بدل ما الرصد يقفل خالص. */
 (function(){
   'use strict';
-  var KEY='csh_err_v1', MAX=20, CAP=10;
-  var sent=0, dead=false;
+  var KEY='csh_err_v1', MAX=20, CAP=10, MAX_TRY=6;
+  var queue=[], sent=0, tries=0, busy=false, dead=false, authWaitUntil=0;
   function save(o){
     try{
       var a=[];
@@ -15,33 +16,71 @@
       localStorage.setItem(KEY,JSON.stringify(a));
     }catch(e){}
   }
-  function send(o){
-    if(dead||sent>=CAP)return;
-    sent++;
-    try{
-      var p1=import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
-      p1.then(function(A){
-        return import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js').then(function(Fs){
+  function schedule(ms){
+    try{setTimeout(flush,ms||4000)}catch(e){}
+  }
+  function flush(){
+    if(busy||dead||!queue.length)return;
+    if(sent>=CAP){queue=[];return}
+    if(tries>=MAX_TRY){return}
+    if(!navigator.onLine){schedule(8000);return}
+    busy=true;
+    var o=queue[0];
+    var p1=import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+    p1.then(function(A){
+      return import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js').then(function(Fs){
+        return import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js').then(function(AU){
           var cfg=window.FIREBASE_CONFIG||window.firebaseConfig;
-          if(!cfg){dead=true;return null}
+          if(!cfg){dead=true;busy=false;return null}
           var app=A.getApps().length?A.getApps()[0]:A.initializeApp(cfg);
-          var db=(typeof window.cshDb==='function')?window.cshDb(Fs,app):Fs.getFirestore(app);
-          var id='err_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
-          return Fs.setDoc(Fs.doc(db,'coachBackup',id),{
-            kind:'error',
-            at:String(o.t||''),
-            msg:String(o.msg||'').slice(0,400),
-            file:String(o.file||'').slice(0,200),
-            line:Number(o.line)||0,
-            col:Number(o.col)||0,
-            stack:String(o.stack||'').slice(0,1500),
-            page:String(o.page||'').slice(0,120),
-            ua:String(navigator.userAgent||'').slice(0,200),
-            src:'coach'
+          var auth=AU.getAuth(app);
+          var ready=auth.currentUser?Promise.resolve(true):(auth.authStateReady?auth.authStateReady().then(function(){return !!auth.currentUser}):Promise.resolve(!!auth.currentUser));
+          return ready.then(function(ok){
+            if(!ok){
+              /* مفيش جلسة لسه: مانعتبرهاش فشل — نستنى ونعيد المحاولة */
+              busy=false;tries++;schedule(tries<MAX_TRY?Math.min(60000,5000*tries):60000);
+              return null;
+            }
+            var db=(typeof window.cshDb==='function')?window.cshDb(Fs,app):Fs.getFirestore(app);
+            var id='err_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
+            return Fs.setDoc(Fs.doc(db,'coachBackup',id),{
+              kind:'error',
+              at:String(o.t||''),
+              msg:String(o.msg||'').slice(0,400),
+              file:String(o.file||'').slice(0,200),
+              line:Number(o.line)||0,
+              col:Number(o.col)||0,
+              stack:String(o.stack||'').slice(0,1500),
+              page:String(o.page||'').slice(0,120),
+              ua:String(navigator.userAgent||'').slice(0,200),
+              src:'coach'
+            }).then(function(){
+              sent++;queue.shift();busy=false;
+              if(queue.length&&sent<CAP)schedule(1200);
+            },function(err){
+              var code=String(err&&err.code||'');
+              busy=false;tries++;
+              /* permission-denied = الجلسة لسه مش جاهزة؛ ما نقفلش الرصد */
+              if(code==='permission-denied'||code==='unavailable'||code==='deadline-exceeded'){
+                schedule(tries<MAX_TRY?Math.min(60000,5000*tries):60000);
+              }else{
+                queue.shift();tries=0;
+                if(queue.length)schedule(1500);
+              }
+            });
           });
         });
-      }).catch(function(){dead=true});
-    }catch(e){dead=true}
+      });
+    }).catch(function(){
+      /* فشل تحميل مكتبات Firebase (نت مقطوع) — نعيد لاحقًا ومش نقفل الرصد */
+      busy=false;tries++;schedule(tries<MAX_TRY?Math.min(60000,5000*tries):60000);
+    });
+  }
+  function send(o){
+    if(sent>=CAP&&!queue.length)return;
+    if(queue.length>=CAP)queue.shift();
+    queue.push(o);
+    flush();
   }
   function rec(msg,file,line,col,stack,extra){
     var o={t:new Date().toISOString(),msg:String(msg||''),file:String(file||''),line:line||0,col:col||0,
@@ -63,7 +102,11 @@
       rec('REJECT: '+((r&&(r.code||r.message))||String(r)),'','','',(r&&r.stack)||'','');
     }catch(_){}
   });
+  addEventListener('online',function(){tries=0;schedule(1500)});
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&queue.length){tries=0;schedule(1500)}});
+  setInterval(function(){if(queue.length&&sent<CAP){tries=0;flush()}},60000);
   window.cshErrRead=function(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}};
   window.cshErrClear=function(){try{localStorage.removeItem(KEY)}catch(e){}};
-  window.cshErrSent=function(){return {sent:sent,cap:CAP,dead:dead}};
+  window.cshErrSent=function(){return {sent:sent,cap:CAP,dead:dead,queued:queue.length,tries:tries}};
+  window.cshErrFlush=function(){tries=0;flush()};
 })();
