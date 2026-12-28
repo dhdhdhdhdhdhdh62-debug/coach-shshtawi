@@ -1,0 +1,32 @@
+name: apply header v4
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: move staged files
+        run: |
+          set -e
+          mv -f .incoming-hdr4/a5.html coach-app/index.html
+          mv -f .incoming-hdr4/a6.js coach-app/sw.js
+          mv -f .incoming-hdr4/b5.html trainee-app/index.html
+          mv -f .incoming-hdr4/b6.js trainee-app/sw.js
+          for app in coach-app trainee-app; do
+            cp -f .incoming-hdr4/hdr-bar.jpg "$app/assets/hdr-bar.jpg"
+            cp -f .incoming-hdr4/hdr-bar-light.jpg "$app/assets/hdr-bar-light.jpg"
+          done
+          rm -rf .incoming-hdr4
+          ls -l coach-app/assets/hdr-bar*.jpg trainee-app/assets/hdr-bar*.jpg
+      - name: commit
+        run: |
+          set -e
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git status --short | head -20
+          git commit -m "header: new artwork bar in both apps, real buttons on top, theme swap, caches v363/v229" || echo nothing
+          git push
