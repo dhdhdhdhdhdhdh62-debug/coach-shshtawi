@@ -1,0 +1,37 @@
+name: read-errlog
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch error log
+        env:
+          T1: ${{ secrets.PAGE_TOKEN }}
+          T2: ${{ secrets.CF_PAGE_TOKEN }}
+          T3: ${{ secrets.ERR_TOKEN }}
+        run: |
+          set -e
+          BASE="https://csh-push.cshcoach.workers.dev/err"
+          FOUND=""
+          for name in T1 T2 T3; do
+            tok="${!name}"
+            if [ -z "$tok" ]; then echo "$name: not set"; continue; fi
+            code=$(curl -s -o /tmp/out.json -w '%{http_code}' "$BASE?token=$tok")
+            echo "$name: HTTP $code"
+            if [ "$code" = "200" ]; then cp /tmp/out.json errlog-snapshot.json; FOUND="$name"; echo "matched: $name"; break; fi
+          done
+          if [ -z "$FOUND" ]; then printf '%s' '{"ok":false,"err":"no-secret-matched"}' > errlog-snapshot.json; fi
+          echo "----- snapshot (first 4000 bytes) -----"
+          head -c 4000 errlog-snapshot.json || true
+      - name: commit snapshot
+        run: |
+          set -e
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add errlog-snapshot.json
+          git commit -m "errlog snapshot (temporary)" || echo nothing
+          git push
