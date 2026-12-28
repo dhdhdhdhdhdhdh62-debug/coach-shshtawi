@@ -1,0 +1,33 @@
+name: apply header v13
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: move staged files
+        run: |
+          set -e
+          cd .incoming-hdr12
+          A=$(ls a*.html | head -1)
+          B=$(ls b*.html | head -1)
+          AJ=$(ls a*.js | head -1)
+          BJ=$(ls b*.js | head -1)
+          echo "moving: $A $B $AJ $BJ"
+          cd ..
+          mv -f ".incoming-hdr12/$A" coach-app/index.html
+          mv -f ".incoming-hdr12/$B" trainee-app/index.html
+          mv -f ".incoming-hdr12/$AJ" coach-app/sw.js
+          mv -f ".incoming-hdr12/$BJ" trainee-app/sw.js
+          rm -rf .incoming-hdr12 .incoming-hdr10
+      - name: commit
+        run: |
+          set -e
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "header: dark bar in both themes, hide floating bell, tools button shim, caches v370/v235" || echo nothing
+          git push
