@@ -112,7 +112,9 @@ function pickRestore(){
   fileInput.addEventListener('change',function(){var f=fileInput.files&&fileInput.files[0];fileInput.value='';restoreFromFile(f)});document.body.appendChild(fileInput)}
  fileInput.click();
 }
-window.cshOpenTrash=cshOpenTrash;window.cshOpenAudit=cshOpenAudit;window.coachExportBackup=exportBackup;
+window.cshOpenTrash=cshOpenTrash;window.cshOpenAudit=cshOpenAudit;
+/* الدالة الوحيدة للتصدير في التطبيق — الباقي بينادي عليها */
+window.cshExportAll=exportBackup;window.coachExportBackup=exportBackup;
 window.coachImportBackup=pickRestore;
 window.addEventListener('cshx-backup',function(){try{refreshCard()}catch(e){}});
 

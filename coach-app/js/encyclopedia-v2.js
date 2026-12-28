@@ -1515,7 +1515,7 @@ const Tests={
 /* ============================== INIT / API ============================== */
 const BACKUP_KEYS=[...LEGACY_KEYS,KEYS.overrides,KEYS.media,KEYS.intel];
 function installBackup(){
- window.coachExportBackup=()=>{const data={app:'Coach Shshtawi Training System',version:3,schema:2,createdAt:new Date().toISOString(),data:{}};
+ window.coachExportBackupLegacy=()=>{const data={app:'Coach Shshtawi Training System',version:3,schema:2,createdAt:new Date().toISOString(),data:{}};
   BACKUP_KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null){try{data.data[k]=JSON.parse(v)}catch(e){data.data[k]=v}}});
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Coach-Shshtawi-Backup-'+todayStr()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say('تم تصدير نسخة احتياطية تشمل تعديلات الموسوعة والوسائط')};
  window.coachImportBackup=()=>{const f=$('coachBackupFile')?.files?.[0];if(!f){say('اختار ملف النسخة الاحتياطية');return}const r=new FileReader();
