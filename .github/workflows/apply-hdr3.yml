@@ -1,0 +1,26 @@
+name: apply header v6
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: move staged files
+        run: |
+          set -e
+          mv -f .incoming-hdr6/a9.html coach-app/index.html
+          mv -f .incoming-hdr6/b9.html trainee-app/index.html
+          mv -f .incoming-hdr6/a10.js coach-app/sw.js
+          mv -f .incoming-hdr6/b10.js trainee-app/sw.js
+          rm -rf .incoming-hdr6
+      - name: commit
+        run: |
+          set -e
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "header: overlay css moved to end of document so app styles cannot override, caches v364/v230" || echo nothing
+          git push
