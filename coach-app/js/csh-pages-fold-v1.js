@@ -2,7 +2,7 @@
    أول بلوك بيفضل مفتوح، والباقي مقفول، والحالة بتتفتكر لكل صفحة. */
 (function(){
   'use strict';
-  var PAGES=['clients','nutrition','progress','trprog','trials','methods','membership'];
+  var PAGES=['clients','nutrition','progress','methods'];
   var KEY='cshPagesFold1';
   function state(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){return {}}}
   function remember(p,i,v){try{var s=state();s[p+':'+i]=v;localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
