@@ -4,8 +4,24 @@
    التوثيق: توكن Firebase ID من نفس المشروع (نفس /notify). المفتاح الخاص مش هنا خالص.
    الحدود: 20 طلب في اليوم لكل مستخدم، وصورة أقصى 1.5 ميجا بعد التصغير على الموبايل. */
 
-const VISION_MODEL = '@cf/meta/llama-3.2-11b-vision-instruct';
-const TEXT_MODEL = '@cf/meta/llama-3.1-8b-instruct';
+/* موديلات بديلة بالترتيب: Cloudflare بيوقف موديلات، فبنجرب اللي بعده بدل ما الميزة تقع.
+   أول موديل بيرد بنجاح هو اللي بنستخدمه، وبيرجع اسمه في الرد عشان نعرف شغال بإيه. */
+const VISION_MODELS = [
+  '@cf/meta/llama-3.2-11b-vision-instruct',
+  '@cf/meta/llama-4-scout-17b-16e-instruct',
+  '@cf/llava-hf/llava-1.5-7b-hf',
+  '@cf/qwen/qwen2.5-vl-7b-instruct',
+  '@cf/meta/llama-3.2-90b-vision-instruct'
+];
+const TEXT_MODELS = [
+  '@cf/meta/llama-3.1-8b-instruct-fast',
+  '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+  '@cf/qwen/qwen2.5-7b-instruct',
+  '@cf/mistralai/mistral-small-3.1-24b-instruct',
+  '@cf/meta/llama-3.1-8b-instruct',
+  '@cf/meta/llama-3.2-3b-instruct',
+  '@cf/google/gemma-3-12b-it'
+];
 const MAX_IMG_BYTES = 1_600_000;
 const DAILY_LIMIT = 20;
 const EXLIB_URL = 'https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/exercise-details.js';
@@ -126,18 +142,22 @@ export async function handleAI(req, env, url, deps){
     if(!isJpg && !isPng && !isWebp) return json({ok:false, err:'bad-image'}, 400);
     if(!(await underLimit(env, who.sub, 'meal'))) return json({ok:false, err:'limit'}, 429);
 
-    let out = null;
-    for(let attempt = 0; attempt < 2 && !out; attempt++){
-      try{
-        const r = await env.AI.run(VISION_MODEL, {
-          image: [...bytes],
-          prompt: FOOD_PROMPT + (attempt ? '\nرجّع JSON صالح بس، من غير أي كلام.' : ''),
-          max_tokens: 400
-        });
-        out = parseJson(r && (r.response || r.description || r.text));
-      }catch(e){ out = null }
+    let out = null, lastErr = '', usedModel = '';
+    for(const model of VISION_MODELS){
+      for(let attempt = 0; attempt < 2 && !out; attempt++){
+        try{
+          const r = await env.AI.run(model, {
+            image: [...bytes],
+            prompt: FOOD_PROMPT + (attempt ? '\nرجّع JSON صالح بس، من غير أي كلام.' : ''),
+            max_tokens: 400
+          });
+          out = parseJson(r && (r.response || r.description || r.text));
+          if(out) usedModel = model;
+        }catch(e){ lastErr = String((e && e.message) || e).slice(0,180); out = null }
+      }
+      if(out) break;
     }
-    if(!out) return json({ok:false, err:'ai-failed'}, 502);
+    if(!out) return json({ok:false, err:'ai-failed', detail:lastErr}, 502);
     if(out.is_food === false) return json({ok:false, err:'not-food'}, 200);
     const items = Array.isArray(out.items)
       ? out.items.slice(0, 12).map(x => ({name:String((x && x.name) || '').slice(0, 60), qty:String((x && x.qty) || '').slice(0, 30)}))
@@ -175,12 +195,13 @@ export async function handleAI(req, env, url, deps){
   }
   messages.push({role:'user', content: q});
 
-  try{
-    const r = await env.AI.run(TEXT_MODEL, {messages, max_tokens: 350});
-    const answer = String((r && (r.response || r.text)) || '').trim().slice(0, 1200);
-    if(!answer) return json({ok:false, err:'ai-failed'}, 502);
-    return json({ok:true, answer: answer, usedLibrary: !!ctx, estimate:false});
-  }catch(e){
-    return json({ok:false, err:'ai-failed', detail:String((e && e.message) || e).slice(0,180)}, 502);
+  let lastErr = '';
+  for(const model of TEXT_MODELS){
+    try{
+      const r = await env.AI.run(model, {messages, max_tokens: 350});
+      const answer = String((r && (r.response || r.text)) || '').trim().slice(0, 1200);
+      if(answer) return json({ok:true, answer: answer, model: model, usedLibrary: !!ctx, estimate:false});
+    }catch(e){ lastErr = String((e && e.message) || e).slice(0,180); }
   }
+  return json({ok:false, err:'ai-failed', detail:lastErr}, 502);
 }
