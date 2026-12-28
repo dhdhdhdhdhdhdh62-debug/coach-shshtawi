@@ -1,0 +1,44 @@
+name: apply startup screens
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: move staged files into place
+        run: |
+          set -e
+          mv_file() { if [ -f ".incoming-startup/$1" ]; then mkdir -p "$(dirname "$2")"; mv -f ".incoming-startup/$1" "$2"; echo "moved $1 -> $2"; else echo "MISSING $1"; fi }
+          mv_file a1.html coach-app/index.html
+          mv_file a2.js coach-app/sw.js
+          mv_file b1.html trainee-app/index.html
+          mv_file b2.js trainee-app/sw.js
+          mv_file m1.json manifest.webmanifest
+          mv_file m2.json trainee.webmanifest
+          mv_file m3.json coach-app/manifest.webmanifest
+          mv_file m4.json trainee-app/trainee.webmanifest
+          rmdir .incoming-startup 2>/dev/null || true
+      - name: build the iOS startup images from the new splash
+        run: |
+          set -e
+          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
+          for app in coach-app trainee-app; do
+            mkdir -p "$app/assets/startup"
+            for s in 750x1334 828x1792 1125x2436 1170x2532 1179x2556 1242x2688 1284x2778 1290x2796; do
+              w=${s%x*}; h=${s#*x}
+              convert "$app/assets/splash-phone.jpg" -resize "${w}x${h}^" -gravity center -extent "${w}x${h}" -quality 84 "$app/assets/startup/startup-$s.jpg"
+            done
+            ls -l "$app/assets/startup" | head -3
+          done
+      - name: commit
+        run: |
+          set -e
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git status --short | head -30
+          git commit -m "startup: iOS launch images from the new splash, manifest colours, caches v361/v227" || echo "nothing to commit"
+          git push
