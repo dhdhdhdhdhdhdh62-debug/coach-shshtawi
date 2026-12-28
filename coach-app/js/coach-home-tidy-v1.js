@@ -66,9 +66,8 @@
     var dc = $('cshDataCard'); if (!dc || !dc.dataset || dc.dataset.pct === undefined) return [];
     var st = { pct: Number(dc.dataset.pct) || 0, used: Number(dc.dataset.used) || 0, quota: Number(dc.dataset.quota) || 5000000,
       bk: dc.dataset.bk || 'ok', has: dc.dataset.has === '1', nudged: nudged() };
-    var list = lineFor(st);
-    if (list.length && list[0].run === 'backup') { try { localStorage.setItem(NUDGE, String(Date.now())) } catch (e) { } }
-    return list;
+    /* الختم بيتحط لما هو يتصرف (يدوس الزرار)، مش لحظة الرسم — عشان السطر ما يومضش ويختفي */
+    return lineFor(st);
   }
   /* الأرقام بخط عادي مقروء، عشان الخط المزوّق ما يخلّيش ٧٥ تبان ٧٠ ولا ٥ تبان ٠ */
   function chipEl(p) {
@@ -98,6 +97,7 @@
       el.addEventListener('click', function (e) {
         var b = e.target.closest('[data-run]'); if (!b) return;
         var run = b.dataset.run;
+        try { localStorage.setItem(NUDGE, String(Date.now())) } catch (e) { }
         if (run === 'data') { openDataCard(); }
         else if (run === 'backup') {
           var ex = document.querySelector('#cshDataCard [data-csh="export"]');
