@@ -85,15 +85,15 @@
       var kids=[].slice.call(A.children);
       var i1=kids.indexOf(h1),i2=kids.indexOf(h2),i3=kids.indexOf(h3);
       /* أزرار الحفظ تفضل ظاهرة بره أي قسم */
-      var act=A.querySelector('.actions');
-      if(act)act.parentNode.removeChild(act);
+      var act=pg.querySelector('.actions');
+      if(act&&act.parentNode)act.parentNode.removeChild(act);
       [[i1,i2,'data'],[i2,i3,'muscles'],[i3,kids.length,'ex']].forEach(function(cfg){
         var def=DEFS.filter(function(d){return d.k===cfg[2]})[0];
         var d=mkDetails(def);
         A.insertBefore(d,kids[cfg[0]]);
         kids.slice(cfg[0],cfg[1]).forEach(function(n){d.appendChild(n)});
       });
-      if(act)A.appendChild(act);
+      if(act)b.appendChild(act);
     }
     if(B){
       var def=DEFS.filter(function(d){return d.k==='week'})[0];
@@ -115,6 +115,7 @@
       dv.parentNode.insertBefore(d4,dv);
       d4.appendChild(dv);
     }
+    if(act&&act.closest('details.csh-acc'))b.appendChild(act);
     pg.dataset.acc='1';
     paint();
   }
