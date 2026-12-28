@@ -101,6 +101,7 @@ window.CSH_VAPID_KEY = 'BPLB9skhXt8u3EVNPMF64z49I77VdUVfuNDtqQ3u84kzMcx5qKRU4Or-
       if (!id) return;
       /* لو الصفحة اللي شغالة دلوقتي هي النسخة الجديدة فعلاً، سجّلها خلاص */
       if (currentV() === id) { try { localStorage.setItem(KEY, id); sessionStorage.removeItem('csh_upd_try') } catch(e){console.error("[csh]",e)} return }
+      if (!currentV()) { try { if (localStorage.getItem(KEY) === id) return } catch (e) {} }
       var seen = null; try { seen = localStorage.getItem(KEY) } catch (e) { seen = null }
       if (seen === id && currentV() === id) return;
       /* مش بنسجّل إننا شفنا النسخة الجديدة غير لما نكون فعلاً عليها — عشان ما نعلقش على نسخة قديمة */
