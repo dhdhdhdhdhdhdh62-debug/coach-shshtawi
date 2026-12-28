@@ -812,16 +812,6 @@ function openAdd(i,from){
   sh.hidden=false;document.body.classList.add('lock');box.scrollTop=0;box.querySelector('.sh-x').focus();
 }
 function close(){sh.hidden=true;document.body.classList.remove('lock');if(last)last.focus()}
-/* إعادة بناء الاختيارات بعد ما توصل برامج الكابتن من العامل */
-window.__cshRebuildSplits=function(){
-  try{
-    if(!sh||sh.hidden)return false;
-    var idx=-1;ADD.forEach(function(x,k){if(x&&x.id==='train')idx=k});
-    if(idx<0||!box||!box.querySelector('.sp-grid'))return false;
-    openAdd(idx,last);
-    return true;
-  }catch(e){return false}
-};
 sh.addEventListener('click',function(e){if(e.target.closest('[data-close]'))close()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)close()});
 })();
@@ -941,8 +931,6 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
       tr.splits.length=0;
       built.forEach(function(x){tr.splits.push(x)});
       if(keep)tr.splits.push(keep);
-      tr.__cshReady=1;
-      if(window.__cshRebuildSplits)window.__cshRebuildSplits();
     }catch(e){}
   }
   var tries=0;
