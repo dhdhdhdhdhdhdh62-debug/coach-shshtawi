@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><script>window.cshAuto=function(){var s=null,u=null;try{s=localStorage.getItem("csh_theme");u=localStorage.getItem("csh_theme_user")}catch(e){}if(u&&s)return s;return "light"};if(cshAuto()==="light")document.documentElement.dataset.theme="light"</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080b12"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png"><link rel="manifest" href="manifest.webmanifest"><meta name="description" content="Coach Shshtawi — صفحة المتدرب"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link id="csh-font" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap"><style id="csh-splash-css">
+<html lang="ar" dir="rtl"><head><script>/* تنضيف كاش Firestore مرة واحدة على كل جهاز — مفاتيح firestore_* بس، مش بيانات التطبيق */
+try{if(!localStorage.getItem('csh_fs_clean_v1')){var _fsk=[];for(var _fsi=0;_fsi<localStorage.length;_fsi++){var _fkk=localStorage.key(_fsi);if(_fkk&&_fkk.indexOf('firestore')===0)_fsk.push(_fkk);}for(var _fsj=0;_fsj<_fsk.length;_fsj++){try{localStorage.removeItem(_fsk[_fsj])}catch(_e){}}localStorage.setItem('csh_fs_clean_v1',String(Date.now()));}}catch(_e){}</script><script>window.cshAuto=function(){var s=null,u=null;try{s=localStorage.getItem("csh_theme");u=localStorage.getItem("csh_theme_user")}catch(e){}if(u&&s)return s;return "light"};if(cshAuto()==="light")document.documentElement.dataset.theme="light"</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080b12"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png"><link rel="manifest" href="manifest.webmanifest"><meta name="description" content="Coach Shshtawi — صفحة المتدرب"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link id="csh-font" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap"><style id="csh-splash-css">
 #cshSplash{--sb:#070d18;--sg:#e2b04e;--sg2:#f0c97a;--st:#eef2f8;--sm:#93a1b8;position:fixed;inset:0;z-index:100000;background:var(--sb);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:env(safe-area-inset-top) 24px env(safe-area-inset-bottom);opacity:1;visibility:visible;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;direction:rtl;text-align:center;-webkit-tap-highlight-color:transparent}
 html[data-theme=light] #cshSplash{--sb:#e4cdb1;--sg:#b8651a;--sg2:#5c3a18;--st:#3b2108;--sm:#7a5a3a}
 #cshSplash.cs-out{opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s linear .4s}
@@ -880,8 +881,12 @@ async function pull0(cid,opt){
   if(mxL>lastL){try{LS.setItem(lk,String(mxL))}catch(e){}}
   let np=0;
   try{
-    const PK='csh_progress_photos_v1',lastK='csh_photo_pull_'+l.tid,last=Number(localStorage.getItem(lastK))||0,{where}=S.api;
-    const ps=await getDocs(query(collection(S.db,'trainees',l.tid,'photos'),where('createdAt','>',last),orderBy('createdAt','asc')));
+    const PK='csh_progress_photos_v1',lastK='csh_photo_pull_'+l.tid,last=Number(localStorage.getItem(lastK))||0,{where,limit}=S.api;
+    /* استعلام ثابت (بدون where على وقت متغيّر): بنجيب الأحدث ونفلتر الجديد في الكلاينت،
+       عشان Firestore يعمل target واحد ثابت بدل target جديد كل ما الوقت يتغيّر */
+    const _psAll=await getDocs(query(collection(S.db,'trainees',l.tid,'photos'),orderBy('createdAt','desc'),limit(30)));
+    const ps={empty:true,docs:_psAll.docs.filter(d=>{const t=Number((d.data()||{}).createdAt)||0;return t>last;}).sort((a,b)=>(Number(a.data().createdAt)||0)-(Number(b.data().createdAt)||0))};
+    ps.empty=!ps.docs.length;
     if(!ps.empty){
       const arr=jget(PK,[]);let mx=last;
       for(const d of ps.docs){const x=d.data();mx=Math.max(mx,Number(x.createdAt)||0);const id='fbp_'+d.id;if(arr.some(p=>p.id===id)||typeof x.data!=='string')continue;
@@ -1252,12 +1257,13 @@ function liveEvent(tid,kind,docs){
 }
 function liveWatch(tid){
   if(LIVE.un[tid])return;
-  const {collection,query,where,orderBy,onSnapshot}=S.api,subs=['logs','photos','replies','messages'],offs=[];
+  const {collection,query,orderBy,limit,onSnapshot}=S.api,subs=['logs','photos','replies','messages'],offs=[];
   subs.forEach(kind=>{
     try{
-      const q=query(collection(S.db,'trainees',tid,kind),where('createdAt','>',LIVE.t0),orderBy('createdAt','asc'));
+      /* استعلام ثابت: الأحدث ٢٠، والجديد بس اللي بعد وقت الفتح — target واحد بدل واحد كل فتحة */
+      const q=query(collection(S.db,'trainees',tid,kind),orderBy('createdAt','desc'),limit(20));
       offs.push(onSnapshot(q,snap=>{
-        const add=snap.docChanges().filter(c=>c.type==='added').map(c=>c.doc);
+        const add=snap.docChanges().filter(c=>c.type==='added').map(c=>c.doc).filter(d=>{const t=Number((d.data()||{}).createdAt)||0;return t>LIVE.t0;});
         if(add.length)liveEvent(tid,kind,add);
       },e=>console.warn('live '+kind,e&&e.code||e)));
     }catch(e){console.warn('live attach',e)}
@@ -1281,14 +1287,17 @@ async function sweepExpiredChatMessages(){
   if(chatSweepBusy||!S.user||isOff()||!S.api||!S.db)return;
   chatSweepBusy=true;
   try{
-    const {collection,getDocs,query,where,limit,deleteDoc}=S.api;
+    const {collection,getDocs,query,orderBy,limit,deleteDoc}=S.api;
     for(const l of Object.values(S.links||{})){
       if(!l||!l.tid)continue;
       for(let pass=0;pass<10;pass++){
-        const expired=await getDocs(query(collection(S.db,'trainees',l.tid,'messages'),where('createdAt','<=',Date.now()-300000),limit(200)));
-        if(expired.empty)break;
-        const results=await Promise.allSettled(expired.docs.map(d=>deleteDoc(d.ref)));
-        if(results.every(r=>r.status==='rejected')||expired.size<200)break;
+        /* استعلام ثابت: أقدم ٢٠٠ رسالة والفلترة في الكلاينت — بدل target جديد كل دقيقة */
+        const snap=await getDocs(query(collection(S.db,'trainees',l.tid,'messages'),orderBy('createdAt','asc'),limit(200)));
+        const cutoff=Date.now()-300000;
+        const old=snap.docs.filter(d=>{const t=Number((d.data()||{}).createdAt)||0;return t&&t<=cutoff;});
+        if(!old.length)break;
+        const results=await Promise.allSettled(old.map(d=>deleteDoc(d.ref)));
+        if(results.every(r=>r.status==='rejected')||snap.size<200)break;
       }
     }
   }catch(e){console.warn('chat expiry cleanup',e)}finally{chatSweepBusy=false}

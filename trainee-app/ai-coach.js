@@ -244,7 +244,7 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
     function sampleMetrics(tid){return null;}
     async function summarizeClient(client,link){
       const {doc,getDoc,collection,getDocs,query,where,orderBy,limit}=fs;
-      const now=Date.now(),cut=now-35*86400000;let traineeDoc={};
+      const now=Date.now(),cut=Math.floor((now-35*86400000)/86400000)*86400000;/* مثبّت على بداية اليوم عشان الاستعلام مايتغيرش كل لحظة (target واحد في اليوم) */let traineeDoc={};
       try{const d=await getDoc(doc(db,'trainees',link.tid));if(d.exists())traineeDoc=d.data();}catch(_){ }
       let logs=[];try{const snap=await getDocs(query(collection(db,'trainees',link.tid,'logs'),where('createdAt','>=',cut),orderBy('createdAt','desc'),limit(250)));logs=snap.docs.map(d=>d.data());}catch(e){return {error:'تعذر قراءة السجل؛ راجع اتصال/ربط المتدرب.'};}
       const seven=now-7*86400000,twentyOne=now-21*86400000;

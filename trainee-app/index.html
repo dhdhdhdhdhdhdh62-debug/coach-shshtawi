@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<html lang="ar" dir="rtl"><head><script>/* تنضيف كاش Firestore مرة واحدة على كل جهاز — مفاتيح firestore_* بس، مش بيانات التطبيق */
+try{if(!localStorage.getItem('csh_fs_clean_v1')){var _fsk=[];for(var _fsi=0;_fsi<localStorage.length;_fsi++){var _fkk=localStorage.key(_fsi);if(_fkk&&_fkk.indexOf('firestore')===0)_fsk.push(_fkk);}for(var _fsj=0;_fsj<_fsk.length;_fsj++){try{localStorage.removeItem(_fsk[_fsj])}catch(_e){}}localStorage.setItem('csh_fs_clean_v1',String(Date.now()));}}catch(_e){}</script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c0b09">
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="dns-prefetch" href="https://securetoken.googleapis.com"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
@@ -608,8 +609,11 @@ function logsChanged(){
   chatSweepBusy=true;
   try{
    /* تنظيف دفعة صغيرة فقط في الخلفية؛ لا نسمح لفتح التطبيق بحذف آلاف الرسائل دفعة واحدة. */
-   const expired=await waitFor(getDocs(query(collection(db,'trainees',tid,'messages'),where('createdAt','<=',Date.now()-300000),limit(40))),10000,'sweep-timeout');
-   if(!expired.empty)await Promise.allSettled(expired.docs.map(d=>deleteDoc(d.ref)));
+   /* استعلام ثابت + فلترة في الكلاينت بدل where على وقت متغيّر (كان بيعمل target جديد كل مرة) */
+   const _swSnap=await waitFor(getDocs(query(collection(db,'trainees',tid,'messages'),orderBy('createdAt','asc'),limit(40))),10000,'sweep-timeout');
+   const _swCut=Date.now()-300000;
+   const _swOld=_swSnap.docs.filter(d=>{const t=Number((d.data()||{}).createdAt)||0;return t&&t<=_swCut;});
+   if(_swOld.length)await Promise.allSettled(_swOld.map(d=>deleteDoc(d.ref)));
   }catch(e){console.warn('chat expiry cleanup',e)}finally{chatSweepBusy=false}
  }
 	 let logsCursor=null,logsHasMore=false,logsLoading=false;
@@ -3184,7 +3188,7 @@ html:root body header #cshTopActions{min-width:0;max-width:100%}
 })();
 </script>
 <script src="csh-back.js?v=1"></script><script src="trial.js?v=15"></script><script id="csh-resume">/* يرجّعك لنفس المكان بعد ما تخرج للتطبيق التاني */
-(function(){const K='csh_pos'+location.search;let ready=false;
+(function(){const K='csh_pos';let ready=false;
 function save(){if(!ready)return;try{localStorage.setItem(K,JSON.stringify({t:Date.now(),y:scrollY,o:[...document.querySelectorAll('#prog details[data-ex][open],#prog details[data-xd][open]')].map(d=>d.dataset.ex!==undefined?'ex:'+d.dataset.ex:'xd:'+d.dataset.xd)}))}catch(e){}}
 let tm;addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(save,250)},{passive:true});
 document.addEventListener('click',()=>setTimeout(save,300),true);

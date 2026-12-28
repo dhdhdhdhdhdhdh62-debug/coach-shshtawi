@@ -20,11 +20,13 @@
     const [A,Au,Fs]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
     const app=A.getApps().find(a=>a.name==='[DEFAULT]')||A.initializeApp(c);
     const auth=Au.getAuth(app),db=(window.cshDb?window.cshDb(Fs,app):Fs.getFirestore(app));
+    let unsubReq=null;
     Au.onAuthStateChanged(auth,u=>{
       const el=document.getElementById('cshReqHome');
+      try{if(unsubReq){unsubReq();unsubReq=null}}catch(_){}
       if(!u||u.isAnonymous){if(el)el.remove();return}
       try{
-        Fs.onSnapshot(Fs.query(Fs.collection(db,'joinRequests'),Fs.orderBy('createdAt','desc'),Fs.limit(5)),snap=>{
+        unsubReq=Fs.onSnapshot(Fs.query(Fs.collection(db,'joinRequests'),Fs.orderBy('createdAt','desc'),Fs.limit(5)),snap=>{
           const all=snap.docs.map(d=>({id:d.id,...d.data()}));
           render(host,all.filter(r=>r.status!=='imported'));
         },e=>console.warn('reqHome',e&&e.code));
