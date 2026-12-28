@@ -7,8 +7,8 @@
 /* الموديلات دي متأخدة من كتالوج Cloudflare الرسمي (developers.cloudflare.com/workers-ai/llms.txt).
    بنجربها بالترتيب: أي موديل يتوقف أو يفشل، اللي بعده بيشتغل. */
 const VISION_MODELS = [
-  '@cf/meta/llama-3.2-11b-vision-instruct',
-  '@cf/meta/llama-4-scout-17b-16e-instruct'
+  '@cf/meta/llama-4-scout-17b-16e-instruct',
+  '@cf/meta/llama-3.2-11b-vision-instruct'
 ];
 const TEXT_MODELS = [
   '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
@@ -105,13 +105,15 @@ async function exerciseContext(env, question){
   }catch(e){ return '' }
 }
 
-const FOOD_PROMPT = `أنت خبير تغذية مصري. حلّل صورة الأكل دي.
+const FOOD_PROMPT = `أنت خبير تغذية مصري. حلّل صورة الأكل دي للمتدرب.
 رجّع JSON بس، من غير أي كلام قبله أو بعده، بالشكل ده بالظبط:
-{"is_food":true,"name":"اسم الأكل بالعربي","items":[{"name":"مكوّن","qty":"تقدير الكمية"}],"kcal":0,"protein_g":0,"carbs_g":0,"fat_g":0,"confidence":"low|medium|high"}
+{"is_food":true,"name":"اسم الأكل بالعربي","items":[{"name":"مكوّن أساسي","qty":"تقدير"}],"kcal_low":0,"kcal_high":0,"protein_g":0,"carbs_g":0,"fat_g":0}
 قواعد:
 - لو الصورة مش أكل أو مش واضحة: {"is_food":false}
-- الأكل المصري زي الكشري والملوخية والفول والطعمية والفتة والمحشي: استخدم أسماءه المصرية.
-- الأرقام تقديرات واقعية للطبق اللي في الصورة، مش لكل ١٠٠ جرام.
+- الأكل المصري (كشري، ملوخية، فول، طعمية، فتة، محشي): استخدم اسمه المصري.
+- قدّر لحصة شخص واحد بس، زي اللي في الطبق.
+- الأصناف الأساسية بس، ٥ كحد أقصى. متخترعش مكوّنات مش باينة.
+- لو مش متأكد من الكمية، وسّع المدى (kcal_low أقل وkcal_high أعلى) بدل ما تخترع.
 - متكتبش أي شرح خارج الـJSON.`;
 
 const CHAT_SYSTEM = `أنت مساعد تدريب وتغذية في تطبيق الكابتن ششتاوي. بترد بالمصري البسيط.
@@ -148,6 +150,9 @@ export async function handleAI(req, env, url, deps){
 
     let out = null, usedModel = '';
     const tries = [];
+    /* للمقارنة: تقدر تفرض موديل معين من الـbody (لازم يكون من القايمة المسموحة) */
+    const forced = String((b && b.model) || '');
+    const models = VISION_MODELS.indexOf(forced) >= 0 ? [forced] : VISION_MODELS;
     /* بعض موديلات Vision من Meta محتاجة موافقة مرة واحدة على الترخيص: بنبعت 'agree' مرة وبنعيد */
     let agreed = false;
     async function agreeOnce(model){
@@ -155,7 +160,7 @@ export async function handleAI(req, env, url, deps){
       agreed = true;
       try{ await env.AI.run(model, {prompt: 'agree', max_tokens: 8}); }catch(e){}
     }
-    for(const model of VISION_MODELS){
+    for(const model of models){
       for(let attempt = 0; attempt < 2 && !out; attempt++){
         try{
           const r = await env.AI.run(model, {
@@ -186,17 +191,24 @@ export async function handleAI(req, env, url, deps){
     if(!out) return json({ok:false, err:'ai-failed', detail: tries.join(' | ').slice(0, 600)}, 502);
     if(out.is_food === false) return json({ok:false, err:'not-food'}, 200);
     const items = Array.isArray(out.items)
-      ? out.items.slice(0, 12).map(x => ({name:String((x && x.name) || '').slice(0, 60), qty:String((x && x.qty) || '').slice(0, 30)}))
+      ? out.items.slice(0, 5).map(x => ({name:String((x && x.name) || '').slice(0, 60), qty:String((x && x.qty) || '').slice(0, 30)}))
       : [];
+    let lo = num(out.kcal_low, 5000);
+    let hi = num(out.kcal_high, 5000);
+    const single = num(out.kcal, 5000);
+    if(!lo && !hi && single){ lo = Math.round(single * 0.8); hi = Math.round(single * 1.2); }
+    if(!lo || !hi){ lo = lo || hi; hi = hi || lo; }
+    if(lo > hi){ const t = lo; lo = hi; hi = t; }
     return json({
       ok: true,
       name: String(out.name || '').slice(0, 80) || 'وجبة',
-      items: items,
-      kcal: num(out.kcal, 5000),
+      kcal_low: lo,
+      kcal_high: hi,
       protein_g: num(out.protein_g, 500),
       carbs_g: num(out.carbs_g, 900),
       fat_g: num(out.fat_g, 400),
-      confidence: ['low','medium','high'].indexOf(out.confidence) >= 0 ? out.confidence : 'low',
+      items: items,
+      model: usedModel,
       estimate: true
     });
   }
