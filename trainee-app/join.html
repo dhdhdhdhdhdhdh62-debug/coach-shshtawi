@@ -190,7 +190,7 @@ showWizard(1);
 /* ===== وضع الشراء: التسجيل للتمرين بس — اسم ورقم وكام يوم في الأسبوع ===== */
 const TRAINQ=new URLSearchParams(location.search);
 const TRAINMODE=TRAINQ.get('mode')==='train';
-const SPLITNAME=(TRAINQ.get('split')||'').slice(0,80),
+const SPLITNAME=(TRAINQ.get('split')||TRAINQ.get('program')||'').slice(0,80),
   SPLITPID=(TRAINQ.get('sp')||'').slice(0,60),
   SPLITSN=(TRAINQ.get('sn')||'').slice(0,120),
   SPLITSD=Number(TRAINQ.get('sd')||0)||0,
@@ -376,7 +376,7 @@ $('f').addEventListener('submit',async e=>{
   const now=Date.now();
   const PKGNUM=Number(String(PKGPRICE).replace(/[^\d]/g,''))||0;
   const PKGNOW=(pct&&PKGNUM)?Math.round(PKGNUM*(100-pct)/100):PKGNUM;
-  const data={name,phone,...(PKGID?{pkg:PKGID,pkgLen:PKGLEN,pkgPrice:PKGNOW}:{}),...(SPLITNAME?{split:SPLITNAME}:{}),age:val('age'),height:val('height'),weight:val('weight'),goal:val('goal'),plan:(PKGID||(TRAINMODE?'نظام تمرين بس':val('plan'))),daysPerWeek:dpw,trainDays:checked('#trainDays').join('، '),place:val('place'),level:(val('level')||SPLITLV),likesTrain:likes.join('، ').slice(0,300),foodLikes:foodText().slice(0,500),foodDislikes:val('foodDislikes'),allergies:val('allergies'),injuries:val('injuries'),mealsPerDay:val('meals'),notes:[PKGID?('الباقة: '+PKGID+(PKGLEN?' — '+PKGLEN:'')+(PKGPRICE?' — '+PKGPRICE+' جنيه':'')):(TRAINMODE&&SPLITNAME?'البرنامج: '+SPLITNAME:''),code?'كود خصم '+code+' ('+pct+'%)'+(PKGNUM&&PKGNOW!==PKGNUM?' — خصم '+(PKGNUM-PKGNOW)+' جنيه من '+PKGNUM:''):'',val('notes')].filter(Boolean).join('\n').slice(0,800),status:'new',createdAt:(old&&old.createdAt)||now,updatedAt:now};
+  const data={name,phone,...(PKGID?{pkg:PKGID,pkgLen:PKGLEN,pkgPrice:PKGNOW}:{}),...(SPLITNAME?{split:SPLITNAME}:{}),...(SPLITPID?{splitId:SPLITPID}:{}),...(SPLITSD?{splitDays:SPLITSD}:{}),age:val('age'),height:val('height'),weight:val('weight'),goal:val('goal'),plan:(PKGID||(TRAINMODE?'نظام تمرين بس':val('plan'))),daysPerWeek:dpw,trainDays:checked('#trainDays').join('، '),place:val('place'),level:(val('level')||SPLITLV),likesTrain:likes.join('، ').slice(0,300),foodLikes:foodText().slice(0,500),foodDislikes:val('foodDislikes'),allergies:val('allergies'),injuries:val('injuries'),mealsPerDay:val('meals'),notes:[PKGID?('الباقة: '+PKGID+(PKGLEN?' — '+PKGLEN:'')+(PKGPRICE?' — '+PKGPRICE+' جنيه':'')):(TRAINMODE&&SPLITNAME?'البرنامج: '+SPLITNAME:''),code?'كود خصم '+code+' ('+pct+'%)'+(PKGNUM&&PKGNOW!==PKGNUM?' — خصم '+(PKGNUM-PKGNOW)+' جنيه من '+PKGNUM:''):'',val('notes')].filter(Boolean).join('\n').slice(0,800),status:'new',createdAt:(old&&old.createdAt)||now,updatedAt:now};
   const refv=val('refc').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);
   if(refv)data.ref=refv;
   const b=$('go');b.disabled=true;b.textContent='جاري الإرسال…';

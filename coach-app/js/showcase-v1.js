@@ -78,7 +78,9 @@ S.render=function(host,items,opt){
  var lv={'مبتدئ':'#2e7d32','متوسط':'#7d420e','متقدم':'#8e2020'};
  var base=(opt.base||'../trainee-app/trial.html');
  host.innerHTML=items.map(function(p){
-  var buy=base+(base.indexOf('?')<0?'?':'&')+'program='+encodeURIComponent(p.name)+'&src=showcase';
+  var _sep=base.indexOf('?')<0?'?':'&';
+  var _nm=encodeURIComponent(p.name),_lv=encodeURIComponent(p.level||''),_sd=encodeURIComponent((p.days||[]).length),_id=encodeURIComponent(String(p.id||''));
+  var buy=base+_sep+'mode=train&split='+_nm+'&sn='+_nm+'&sp='+_id+'&sd='+_sd+'&sl='+_lv+'&program='+_nm+'&src=showcase';
   return '<article class="showcase-card" style="background:#f7e7d0;border:1px solid #d4b48a;border-radius:16px;padding:14px 15px;margin:10px 0">'
    +'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">'
    +'<h3 style="margin:0;font-size:19px;font-family:Changa,Tahoma,sans-serif">'+p.name+'</h3>'
