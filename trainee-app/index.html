@@ -396,7 +396,7 @@ header .clock{display:none!important}
 #cshSplash .cs-wrap{position:relative;width:min(70vw,300px);animation:cx-zap 1.7s ease both}
 #cshSplash .cs-wrap .cs-logo{display:block;width:100%;opacity:0;transform:scale(.5) rotate(-25deg);animation:cx-in .75s cubic-bezier(.2,1.4,.35,1) .05s forwards}
 #cshSplash .cs-wrap:before{content:"";position:absolute;left:50%;top:44%;width:90%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(.2);background:radial-gradient(closest-side,#ffd77acc,#ffb02e55 45%,transparent);opacity:0;animation:cx-flash .8s ease .75s}
-#cshSplash .cs-shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 40%,#fff 50%,transparent 60%) 150% 0/250% 100% no-repeat;-webkit-mask:url(logo-mark.webp) center/100% 100% no-repeat;mask:url(logo-mark.webp) center/100% 100% no-repeat;animation:cx-shine .8s ease 1s forwards}
+#cshSplash .cs-shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 40%,#fff 50%,transparent 60%) 150% 0/250% 100% no-repeat;-webkit-mask:url(../assets/logo/logo-mark.webp) center/100% 100% no-repeat;mask:url(../assets/logo/logo-mark.webp) center/100% 100% no-repeat;animation:cx-shine .8s ease 1s forwards}
 @keyframes cx-in{to{opacity:1;transform:none}}
 @keyframes cx-flash{30%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.35)}}
 @keyframes cx-zap{0%,44%,56%,100%{filter:none}48%{filter:brightness(1.9) drop-shadow(0 0 18px #ffc24d)}52%{filter:brightness(1)}54%{filter:brightness(1.6) drop-shadow(0 0 12px #ffc24d)}}
@@ -1074,7 +1074,7 @@ function weekPdf(ws){
  const w=weekData(ws);if(!w.rows.length){toast('مفيش تمارين متسجلة في الأسبوع ده');return}
  const top=w.muscles[0],heavy=w.rows.reduce((a,r)=>r.top>a.top?r:a,w.rows[0]),n=progDays().length;
  const tbl=(h,r)=>'<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+r.map(c=>'<tr>'+c.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</table>';
- const html='<div class="xhead"><img src="logo-mark.webp" alt="CS" onerror="this.style.display=\'none\'"><div class="xbt"><b>COACH SHSHTAWI</b><small>Train Smart .. Get Stronger</small></div><div class="xtt">تقرير أسبوعك</div></div><p>'+esc((T&&T.name)||'')+' • من '+ws+' إلى '+wkTo(ws)+'</p>'
+ const html='<div class="xhead"><img src="../assets/logo/logo-mark.webp" alt="CS" onerror="this.style.display=\'none\'"><div class="xbt"><b>COACH SHSHTAWI</b><small>Train Smart .. Get Stronger</small></div><div class="xtt">تقرير أسبوعك</div></div><p>'+esc((T&&T.name)||'')+' • من '+ws+' إلى '+wkTo(ws)+'</p>'
   +'<p class="big">قفلت '+closedCount(ws)+' من '+(n-skipCount(ws))+' أيام • '+w.sets+' جولة • إجمالي '+w.vol+' كجم</p>'
   +'<p class="big">💪 أكتر عضلة اشتغلت: '+esc(top.m)+' ('+top.sets+' جولة)<br>🏆 أعلى وزن: '+heavy.top+' كجم — '+esc(heavy.name)+'</p>'
   +(w.rows.some(r=>r.pr)?'<p class="big">🏆 أرقام قياسية: '+esc(w.rows.filter(r=>r.pr).map(r=>r.name+' '+r.top+' كجم (كان '+r.prior+')').join(' • '))+'</p>':'')+(skipCount(ws)?'<p>⏭️ أيام اتخطّيتها: '+esc(progDays().filter((_,i)=>isSkipped(i,ws)).join('، '))+'</p>':'')+'<h2>العضلات</h2>'+tbl(['العضلة','الجولات','أعلى وزن','في تمرين'],w.muscles.map(m=>[m.m,m.sets,m.top?m.top+' كجم':'وزن الجسم',m.ex||'—']))
@@ -1700,7 +1700,7 @@ function exportMyData(){
   W.forEach(l=>{wk+='<tr><td>'+(l.date!==prev?esc(l.date):'')+'</td><td>'+esc(exName(l.exerciseId,l.exercise))+'</td><td>'+esc(setTxt(l))+'</td><td>'+esc((l.coachNote&&l.coachNote.t)||'')+'</td></tr>';prev=l.date});
   const bd=B.map(l=>'<tr><td>'+esc(l.date)+'</td><td>'+esc(l.weight||'')+'</td><td>'+esc(l.waist||'')+'</td><td>'+esc(l.chest||'')+'</td><td>'+esc(l.arm||'')+'</td><td>'+esc(l.thigh||'')+'</td><td>'+esc(l.notes||'')+'</td></tr>').join('');
   const hb=H.map(l=>'<tr><td>'+esc(l.date)+'</td><td>'+esc(l.water||'')+'</td><td>'+esc(l.sleep||'')+'</td><td>'+esc(l.food==='good'?'ملتزم':l.food||'')+'</td></tr>').join('');
-  let html='<div class="xhead"><img src="logo-mark.webp" alt="CS" onerror="this.style.display=\'none\'"><div class="xbt"><b>COACH SHSHTAWI</b><small>Train Smart .. Get Stronger</small></div><div class="xtt">تقرير بياناتي</div></div><p class="xs">'+esc((T&&T.name)||'')+(p.name?' • البرنامج: '+esc(p.name):'')+(p.goal?' • الهدف: '+esc(p.goal):'')+'</p>'
+  let html='<div class="xhead"><img src="../assets/logo/logo-mark.webp" alt="CS" onerror="this.style.display=\'none\'"><div class="xbt"><b>COACH SHSHTAWI</b><small>Train Smart .. Get Stronger</small></div><div class="xtt">تقرير بياناتي</div></div><p class="xs">'+esc((T&&T.name)||'')+(p.name?' • البرنامج: '+esc(p.name):'')+(p.goal?' • الهدف: '+esc(p.goal):'')+'</p>'
    +'<p class="xs">تاريخ التصدير: '+esc(new Date().toLocaleDateString('ar-EG'))+(first?' • من '+esc(first):'')+' • أيام التمرين: '+days.size+' • عدد السجلات: '+W.length+'</p>'
    +(W.length?'<h2>التمارين</h2><table><tr><th>التاريخ</th><th>التمرين</th><th>الجولات (وزن×تكرار)</th><th>ملاحظة الكابتن</th></tr>'+wk+'</table>':'')
    +(B.length?'<h2>القياسات</h2><table><tr><th>التاريخ</th><th>الوزن</th><th>الوسط</th><th>الصدر</th><th>الذراع</th><th>الفخذ</th><th>ملاحظة</th></tr>'+bd+'</table>':'')
@@ -1729,7 +1729,7 @@ async function monthReport(btn){
  const old=btn.textContent;btn.disabled=true;btn.textContent='جاري تجهيز التقرير…';
  try{
   try{await Promise.all([document.fonts.load('800 40px Cairo'),document.fonts.load('600 30px Cairo')])}catch(e){}
-  const logo=await loadImg('logo-mark.webp').catch(()=>null),mk=today().slice(0,7);
+  const logo=await loadImg('../assets/logo/logo-mark.webp').catch(()=>null),mk=today().slice(0,7);
   const W=LOGS.filter(l=>l.kind==='workout'),M=W.filter(l=>String(l.date).startsWith(mk));
   const days=new Set(M.map(l=>l.date));
   const vol=M.reduce((n,l)=>n+(Array.isArray(l.perSet)&&l.perSet.length?l.perSet.reduce((a,q)=>a+(Number(q.weight)||0)*(Number(q.reps)||0),0):(Number(l.weight)||0)*(Number(l.reps)||0)*(Number(l.sets)||1)),0);
@@ -2476,7 +2476,7 @@ async function shareProgramImage(btn){
  const old=btn.textContent;btn.disabled=true;btn.textContent='جاري تجهيز الصورة…';
  try{
   try{await Promise.all([document.fonts.load('800 40px Cairo'),document.fonts.load('600 30px Cairo')])}catch(e){}
-  const logo=await loadImg('logo-mark.webp').catch(()=>null);
+  const logo=await loadImg('../assets/logo/logo-mark.webp').catch(()=>null);
   const blobs=await buildProgramImages(p,logo);
   const fs=blobs.map((b,i)=>new File([b],'program-'+(i+1)+'.png',{type:'image/png'}));
   if(navigator.canShare&&navigator.canShare({files:fs})){
@@ -2532,7 +2532,7 @@ renderCompare=async function(){
   if(!first){toast('مفيش صورة بنفس الوضعية من الشهر ده');return}CMP.a=first.id;CMP.b=last.id;renderCompare()};
  $('cShare').onclick=async()=>{const a=src('a'),b=src('b');if(!a||!b){toast('اختار صورتين الأول');return}
   try{try{await document.fonts.load('800 40px Cairo')}catch(e){}
-   const [ia,ib]=await Promise.all([loadImg(a),loadImg(b)]),logo=await loadImg('logo-mark.webp').catch(()=>null);
+   const [ia,ib]=await Promise.all([loadImg(a),loadImg(b)]),logo=await loadImg('../assets/logo/logo-mark.webp').catch(()=>null);
    const W2=1080,M=56,PW=480,PY=BRAND_HD+30,PH=780,H2=PY+PH+90+BRAND_FT;
    const cv=document.createElement('canvas');cv.width=W2;cv.height=H2;const c=cv.getContext('2d');
    const K=brandPage(c,W2,H2,logo,'قبل وبعد',(T&&T.name)||'');
@@ -2723,7 +2723,7 @@ window.cshRecord=function(r){
   document.body.appendChild(d)}
  var im=new Image();
  var fonts=document.fonts&&document.fonts.load?Promise.race([Promise.all([document.fonts.load('800 80px Cairo','رقم'),document.fonts.load('800 80px Cairo','A1')]),new Promise(function(ok){setTimeout(ok,1500)})]).catch(function(){}):Promise.resolve();
- im.onload=function(){fonts.then(function(){draw(im);show()})};im.onerror=function(){fonts.then(function(){draw(null);show()})};im.src='logo-mark.webp';
+ im.onload=function(){fonts.then(function(){draw(im);show()})};im.onerror=function(){fonts.then(function(){draw(null);show()})};im.src='../assets/logo/logo-mark.webp';
 };
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.days button, .days .chip');if(!b)return;var p=document.getElementById('prog');p.classList.add('cx-day');clearTimeout(p._t);p._t=setTimeout(function(){p.classList.remove('cx-day')},450)},true);
 </script><style id="csh-habits-nav">html:root body nav#tabs{padding:6px!important}html:root body nav#tabs button{padding:0 10px!important;min-width:44px!important;gap:5px!important}</style>

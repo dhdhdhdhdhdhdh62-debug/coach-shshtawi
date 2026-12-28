@@ -7,7 +7,7 @@ function say(m){try{toast(m)}catch(e){}}
 /* إصلاح: التوست الأصلي كان مؤقّته القديم بيقفل الرسالة الجديدة بدري */
 var _tt;
 /* اللوجو بيتحمّل بدري، عشان أي طباعة/PDF أول ما تدوس تلاقي الصورة جاهزة */
-try{var _cshLogo=new Image();_cshLogo.src='logo-mark.png'}catch(e){}
+try{var _cshLogo=new Image();_cshLogo.src='../assets/logo/logo-mark.png'}catch(e){}
 window.toast=function(msg){var t=$('toast');if(!t)return;t.textContent=msg;t.classList.remove('hidden');clearTimeout(_tt);_tt=setTimeout(function(){t.classList.add('hidden')},String(msg).length>60?4500:2600)};
 
 /* ---------- حارس المساحة: أي حفظ يفشل بسبب امتلاء التخزين يطلّع تحذير واضح ---------- */
@@ -220,7 +220,7 @@ function printHtml(p){
   var mm=mins(li);
   return '<section class="ps-day"><div class="ps-dh"><span>'+E(d.name)+(d.focus?' — '+E(d.focus):'')+'</span><small>'+li.length+' تمارين'+(mm?' • ≈ '+mm+' دقيقة':'')+'</small></div>'
    +'<table><thead><tr><th>#</th><th>التمرين</th><th>الجولات</th><th>التكرارات</th><th>الراحة</th><th>Tempo</th><th>RIR</th><th>الوزن (كجم)</th></tr></thead><tbody>'+rows+'</tbody></table></section>'}).join('');
- return '<div class="ps-bg"></div><div class="ps-wm"><img src="logo-mark.png" alt=""><b>COACH SHSHTAWI</b></div><div class="ps-page"><div class="ps-th"><i class="ps-sp"></i></div><div class="ps-tf"><i class="ps-sp2"></i></div><div class="ps-tb"><div class="ps-tr"><div class="ps-tc"><div class="ps-head"><img class="ps-logo" src="logo-mark.png" alt="CS"><div class="ps-bt"><b>COACH SHSHTAWI</b><small>'+(coach!=='Coach Shshtawi'?E(coach)+' • ':'')+'Train Smart .. Get Stronger</small></div><div class="ps-title">'+E(p.name||'برنامج تدريبي')+'</div></div>'
+ return '<div class="ps-bg"></div><div class="ps-wm"><img src="../assets/logo/logo-mark.png" alt=""><b>COACH SHSHTAWI</b></div><div class="ps-page"><div class="ps-th"><i class="ps-sp"></i></div><div class="ps-tf"><i class="ps-sp2"></i></div><div class="ps-tb"><div class="ps-tr"><div class="ps-tc"><div class="ps-head"><img class="ps-logo" src="../assets/logo/logo-mark.png" alt="CS"><div class="ps-bt"><b>COACH SHSHTAWI</b><small>'+(coach!=='Coach Shshtawi'?E(coach)+' • ':'')+'Train Smart .. Get Stronger</small></div><div class="ps-title">'+E(p.name||'برنامج تدريبي')+'</div></div>'
   +'<div class="ps-info">'+info+'</div>'
   +(p.notes&&String(p.notes).trim()?'<div class="ps-notes"><b>ملاحظات المدرب:</b> '+E(String(p.notes).trim()).replace(/\n/g,'<br>')+'</div>':'')
   +secs

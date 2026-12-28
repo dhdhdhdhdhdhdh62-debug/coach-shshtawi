@@ -270,7 +270,7 @@
   function header() {
     var top = document.querySelector('header.top-v3'); if (!top || $('chBell')) return;
     var w = top.querySelector('.wordmark b'); if (w) w.innerHTML = 'COACH<br>SHSHTAWI';
-    var lg = top.querySelector('.logo-svg'); if (lg) { lg.classList.add('ch-logo-img'); if (!lg.getAttribute('src')) lg.src = 'logo-mark.png'; }
+    var lg = top.querySelector('.logo-svg'); if (lg) { lg.classList.add('ch-logo-img'); if (!lg.getAttribute('src')) lg.src = '../assets/logo/logo-mark.png'; }
     var b = document.createElement('button'); b.type = 'button'; b.id = 'chBell'; b.className = 'ch-bell'; b.setAttribute('aria-label', 'التنبيهات');
     b.innerHTML = IC.bell + '<em id="chBellN" hidden>0</em>';
     b.addEventListener('click', function () { try { go('home'); } catch (e) { } setTimeout(function () { var f = $('cshNeeds'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 160); });

@@ -555,7 +555,7 @@
    var info=[['المتدرب',o.client],['الهدف',o.goal],['السعرات اليومية',multi&&isRest?'تمرين '+kc[0]+' • راحة '+kc[kc.length-1]:kc[0]+' سعر'],['الوجبات',o.days[0].meals.length+' وجبات'],['التاريخ',o.date]].filter(function(i){return i[1]})
     .map(function(i){return '<div><span>'+esc(i[0])+'</span>'+esc(i[1])+'</div>'}).join('');
    var R=function(h){return '<div class="ps-tr dtr"><div class="ps-tc">'+h+'</div></div>'},rows=[];
-   rows.push('<div class="ps-head"><img class="ps-logo" src="logo-mark.png" alt="CS"><div class="ps-bt"><b>COACH SHSHTAWI</b><small>'+(o.coach&&o.coach!=='Coach Shshtawi'?esc(o.coach)+' • ':'')+'Train Smart .. Get Stronger</small></div><div class="ps-title">'+esc(o.title)+'</div></div><div class="ps-info">'+info+'</div>');
+   rows.push('<div class="ps-head"><img class="ps-logo" src="../assets/logo/logo-mark.png" alt="CS"><div class="ps-bt"><b>COACH SHSHTAWI</b><small>'+(o.coach&&o.coach!=='Coach Shshtawi'?esc(o.coach)+' • ':'')+'Train Smart .. Get Stronger</small></div><div class="ps-title">'+esc(o.title)+'</div></div><div class="ps-info">'+info+'</div>');
    o.days.forEach(function(x,di){
     var head='<div class="ds-day'+(di>0?' ds-np':'')+'"><div class="ds-head">'+(multi?'<div class="ds-ban"><b>'+esc(x.label)+'</b>'+(x.tg?'<small>الهدف: '+pdfNum(x.tg.kcal)+' سعر • ب '+pdfNum(x.tg.protein)+' • ك '+pdfNum(x.tg.carbs)+' • د '+pdfNum(x.tg.fat)+'</small>':'')+'</div>':'')+pdfKpi(x.tot,x.tg)+pdfBar(x.tot)+'</div></div>';
     x.meals.forEach(function(m,mi){rows.push(mi===0?head+pdfMeal(m):pdfMeal(m))})});
@@ -596,7 +596,7 @@
    var info=[['المتدرب',o.client],['المدة',o.period],['الأصناف',o.count+' صنف'],['التاريخ',o.date]].filter(function(i){return i[1]})
     .map(function(i){return '<div><span>'+esc(i[0])+'</span>'+esc(i[1])+'</div>'}).join('');
    var R=function(h){return '<div class="ps-tr dtr"><div class="ps-tc">'+h+'</div></div>'},rows=[];
-   rows.push('<div class="ps-head"><img class="ps-logo" src="logo-mark.png" alt="CS"><div class="ps-bt"><b>COACH SHSHTAWI</b><small>'+(o.coach&&o.coach!=='Coach Shshtawi'?esc(o.coach)+' • ':'')+'Train Smart .. Get Stronger</small></div><div class="ps-title">'+esc(o.title)+'</div></div><div class="ps-info">'+info+'</div>');
+   rows.push('<div class="ps-head"><img class="ps-logo" src="../assets/logo/logo-mark.png" alt="CS"><div class="ps-bt"><b>COACH SHSHTAWI</b><small>'+(o.coach&&o.coach!=='Coach Shshtawi'?esc(o.coach)+' • ':'')+'Train Smart .. Get Stronger</small></div><div class="ps-title">'+esc(o.title)+'</div></div><div class="ps-info">'+info+'</div>');
    o.cats.forEach(function(c){rows.push('<section class="ps-day"><div class="ps-dh"><span>'+esc(c.cat)+'</span><small>'+c.items.length+' صنف</small></div><table class="dt"><thead><tr><th>#</th><th>الصنف</th><th>الكمية</th><th>✓</th></tr></thead><tbody>'
     +c.items.map(function(it,i){return '<tr><td class="n">'+(i+1)+'</td><td class="ex"><b>'+esc(it.n)+'</b></td><td class="sq">'+esc(it.q)+'</td><td class="w"></td></tr>'}).join('')+'</tbody></table></section>')});
    rows.push('<div class="ps-legend">الكميات تقريبية للمدة المحددة وحسب نظامك الأساسي (من غير البدائل). الأصناف المطبوخة كميتها بعد التسوية، فاشتريها خام بزيادة بسيطة.</div>');

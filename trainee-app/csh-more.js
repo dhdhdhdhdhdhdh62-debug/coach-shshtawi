@@ -26,7 +26,7 @@
         if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(e){if(e.name!=='AbortError')save()});else save();
       },'image/png');
     }
-    logo.onload=logo.onerror=draw;logo.src='logo-mark.png';
+    logo.onload=logo.onerror=draw;logo.src='../assets/logo/logo-mark.png';
   }
   function finish(){
     var box=document.querySelector('#rate .rate-box');if(!box||box.querySelector('.cm-fin'))return;

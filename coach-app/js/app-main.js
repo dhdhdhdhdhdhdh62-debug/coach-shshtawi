@@ -244,7 +244,7 @@ function printClientReport(id){
  const c=loadClients().find(x=>x.id===id);if(!c){toast('المتدرب غير موجود');return}
  const escHtml=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  const logs=readStore(STORE.logs).filter(x=>x.clientId===id).slice(0,15),att=opsRead(OPS_STORE.attendance).filter(x=>x.clientId===id).slice(0,15),pay=opsRead(OPS_STORE.payments).filter(x=>x.clientId===id),progs=clientPrograms(id),measure=readAnalytics(ANALYTICS_STORE.measurements).filter(x=>x.clientId===id).slice(0,12),paid=pay.reduce((n,x)=>n+Number(x.amount||0),0);
- const LOGO=new URL('logo-mark.png',location.href).href,WA_N=String(window.CSH_WA||'').replace(/\D/g,'').length>=8?String(window.CSH_WA).replace(/\D/g,''):'';
+ const LOGO=new URL('../assets/logo/logo-mark.png',location.href).href,WA_N=String(window.CSH_WA||'').replace(/\D/g,'').length>=8?String(window.CSH_WA).replace(/\D/g,''):'';
  const win=window.open('','_blank');if(!win){toast('اسمح بفتح نافذة التقرير لطباعة PDF');return}
  win.document.write(`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>تقرير ${escHtml(c.name)}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap"><style>
 @page{size:A4;margin:0}*{box-sizing:border-box}
