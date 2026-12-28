@@ -621,12 +621,8 @@
    $('shopRestRow').style.display=has?'':'none';$('shopDtL').textContent=has?'أيام التمرين في الأسبوع':'عدد الأيام';
    $('shopDt').value=has?4:7;$('shopDr').value=3;shopRender();$('shopPick').classList.add('open')}
   function closeShop(){var e=$('shopPick');if(e)e.classList.remove('open')}
-  function doPrint(html,title){
-   var d=$('cshPrintSheet');if(!d){d=document.createElement('div');d.id='cshPrintSheet';document.body.appendChild(d)}
-   d.className='ds-pg';d.innerHTML=html;document.body.classList.add('csh-printing');document.documentElement.classList.add('csh-printing');
-   var tt=document.title;document.title=title;
-   var done=function(){document.body.classList.remove('csh-printing');document.documentElement.classList.remove('csh-printing');document.title=tt;d.className='';window.removeEventListener('afterprint',done)};
-   window.addEventListener('afterprint',done);setTimeout(done,120000);setTimeout(function(){window.print()},80)}
+  /* الطباعة بقت في مكان واحد: window.cshPrintSheet في js/data-safety-v7.js (نفس الورقة ونفس التنضيف) */
+  function doPrint(html,title){return window.cshPrintSheet(html,title,'ds-pg')}
   function shopPdf(){
    var x=shopData();if(!x.cats.length){toast('مفيش أصناف للطباعة');return}
    var prof={};try{prof=JSON.parse(localStorage.getItem('csh_coach_profile_v1')||'{}')||{}}catch(e){}
