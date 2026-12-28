@@ -125,6 +125,31 @@ const CHAT_SYSTEM = `أنت مساعد تدريب وتغذية في تطبيق �
 - متوصفش أدوية أو مكملات بجرعات.
 - لو السؤال مش عن تمرين أو تغذية أو راحة، رجّعه للكابتن بلطف.`;
 
+/* شكل رد الوجبة الموحّد — للصورة وللتصحيح النصي */
+function mealPayload(out, model){
+  const items = Array.isArray(out && out.items)
+    ? out.items.slice(0, 5).map(x => ({name:String((x && x.name) || '').slice(0, 60), qty:String((x && x.qty) || '').slice(0, 30)}))
+    : [];
+  let lo = num(out && out.kcal_low, 5000);
+  let hi = num(out && out.kcal_high, 5000);
+  const single = num(out && out.kcal, 5000);
+  if(!lo && !hi && single){ lo = Math.round(single * 0.8); hi = Math.round(single * 1.2); }
+  if(!lo || !hi){ lo = lo || hi; hi = hi || lo; }
+  if(lo > hi){ const t = lo; lo = hi; hi = t; }
+  return {
+    ok: true,
+    name: String((out && out.name) || '').slice(0, 80) || 'وجبة',
+    kcal_low: lo,
+    kcal_high: hi,
+    protein_g: num(out && out.protein_g, 500),
+    carbs_g: num(out && out.carbs_g, 900),
+    fat_g: num(out && out.fat_g, 400),
+    items: items,
+    model: model,
+    estimate: true
+  };
+}
+
 export async function handleAI(req, env, url, deps){
   const {verifyAppToken} = deps || {};
   if(url.pathname !== '/meal' && url.pathname !== '/ai') return null;
@@ -191,27 +216,25 @@ export async function handleAI(req, env, url, deps){
     }
     if(!out) return json({ok:false, err:'ai-failed', detail: tries.join(' | ').slice(0, 600)}, 502);
     if(out.is_food === false) return json({ok:false, err:'not-food'}, 200);
-    const items = Array.isArray(out.items)
-      ? out.items.slice(0, 5).map(x => ({name:String((x && x.name) || '').slice(0, 60), qty:String((x && x.qty) || '').slice(0, 30)}))
-      : [];
-    let lo = num(out.kcal_low, 5000);
-    let hi = num(out.kcal_high, 5000);
-    const single = num(out.kcal, 5000);
-    if(!lo && !hi && single){ lo = Math.round(single * 0.8); hi = Math.round(single * 1.2); }
-    if(!lo || !hi){ lo = lo || hi; hi = hi || lo; }
-    if(lo > hi){ const t = lo; lo = hi; hi = t; }
-    return json({
-      ok: true,
-      name: String(out.name || '').slice(0, 80) || 'وجبة',
-      kcal_low: lo,
-      kcal_high: hi,
-      protein_g: num(out.protein_g, 500),
-      carbs_g: num(out.carbs_g, 900),
-      fat_g: num(out.fat_g, 400),
-      items: items,
-      model: usedModel,
-      estimate: true
-    });
+    return json(mealPayload(out, usedModel));
+  }
+
+  /* ===== تصحيح وجبة بالنص: نفس شكل JSON بتاع الصورة ===== */
+  if(url.pathname === '/ai' && b && b.mode === 'meal'){
+    const desc = String((b && b.q) || '').trim().slice(0, 300);
+    if(!desc) return json({ok:false, err:'empty'}, 400);
+    if(!(await underLimit(env, who.sub, 'meal'))) return json({ok:false, err:'limit'}, 429);
+    const prompt = FOOD_PROMPT + '\nالمتدرب قال إن الأكل: ' + desc;
+    const tries2 = [];
+    for(const model of TEXT_MODELS){
+      try{
+        const r = await env.AI.run(model, {messages:[{role:'user', content: prompt}], max_tokens: 350});
+        const out2 = parseJson(textOf(r));
+        if(out2 && out2.name) return json(mealPayload(out2, model));
+        tries2.push(model + ':not-json');
+      }catch(e){ tries2.push(model + ':' + String((e && e.message) || e).slice(0, 90)); }
+    }
+    return json({ok:false, err:'ai-failed', detail: tries2.join(' | ').slice(0, 400)}, 502);
   }
 
   /* ===== سؤال نصي ===== */
