@@ -16,7 +16,7 @@ if(!window.__CSH_MOTION_PACER__){
     img.dataset.cshPaced='loading';
     const source=img.src;
     const cachedMotion=('caches' in window?caches.match(source):Promise.resolve(null));
-    cachedMotion.then(cached=>cached||fetch(source))
+    cachedMotion.then(cached=>cached||fetch(source,{signal:(window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(10000):undefined)}))
       .then(r=>{if(!r||!r.ok)throw new Error('motion-unavailable');return r.text();})
       .then(svg=>{const blob=new Blob([svg.replace(/\.72s/g,'3.2s')],{type:'image/svg+xml'});img.src=URL.createObjectURL(blob);img.dataset.cshPaced='yes';})
       .catch(()=>{img.dataset.cshPaced='fallback';});

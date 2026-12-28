@@ -28,7 +28,7 @@ S.pushWorker=function(items){
    var u=Au.getAuth(app.getApp()).currentUser;
    if(!u)throw new Error('مش مسجل دخول');
    return u.getIdToken().then(function(tok){
-    return fetch(W.replace(/\/$/,'')+'/showcase/set',{method:'POST',cache:'no-store',
+    return fetch(W.replace(/\/$/,'')+'/showcase/set',{signal:(window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(10000):undefined),method:'POST',cache:'no-store',
      headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},
      body:JSON.stringify({items:items})}).then(function(r){
       return r.json().catch(function(){return {}}).then(function(j){
