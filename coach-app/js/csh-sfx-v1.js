@@ -2,7 +2,7 @@
 (function(){
 if(window.cshSfx)return;
 var ctx=null,nb=null,rvc={},ext={},extAudio={},extTried=false,activeAudio=null;
-var GROUP={birds:'theme',crickets:'theme',click:'ui',iron:'workout'};
+var GROUP={click:'ui',iron:'workout'};
 function S(){try{var role=location.pathname.toLowerCase().includes('trainee')?'trainee':'coach',g=JSON.parse(localStorage.getItem('csh_snd_v1_'+role)||localStorage.getItem('csh_snd_v1')||'{}')||{};var mult=g.mode==='quiet' ? .65 : g.mode==='strong' ? 1.15 : 1;return{v:Math.max(0,Math.min(1,((typeof g.v==='number'?g.v:.8)*mult))),off:g.muted?{theme:1,habit:1,ui:1,workout:1}:g.off||{}}}catch(e){return{v:.8,off:{}}}}
 function fxOn(){try{return localStorage.getItem('csh_fx')!=='0'}catch(e){return true}}
 function allowed(k){return fxOn()&&!S().off[GROUP[k]||k]}
@@ -76,11 +76,7 @@ function dove(c,b,t,pn,v){ // هديل حمامة
   vb.frequency.value=7;vd.gain.value=6;vb.connect(vd);vd.connect(o.frequency);lp.type='lowpass';lp.frequency.value=1100;
   g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(v,tt+.05);g.gain.linearRampToValueAtTime(0,tt+d);
   o.connect(lp);lp.connect(g);wire(c,g,b,.7,pn);o.start(tt);vb.start(tt);o.stop(tt+d+.05);vb.stop(tt+d+.05)});return 1.2}
-function birds(c,t){
- var b=bus(c,.5,{s:1.4,d:3,w:.22});
- sparrow(c,b,t,-.5,.16);whistle(c,b,t+.55,.45,.15);trill(c,b,t+1.45,-.2,.12);
- sparrow(c,b,t+2.15,.6,.13);whistle(c,b,t+2.8,-.6,.13);dove(c,b,t+3.35,.1,.2);sparrow(c,b,t+4.1,.35,.09);
- try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}}
+
 
 /* ===== 🦗 صراصير الليل ===== */
 function cricket(c,b,t,dur,f,pn,v,per,nP,step){
@@ -91,20 +87,14 @@ function cricket(c,b,t,dur,f,pn,v,per,nP,step){
   for(var p=0;p<nP;p++){var pt=ct+p*step;if(pt>t+dur-.1)break;var env=Math.min(1,(pt-t)/.7,(t+dur-pt)/.9);if(env<=0)continue;
    g.gain.setValueAtTime(0,pt);g.gain.linearRampToValueAtTime(v*env,pt+.006);g.gain.linearRampToValueAtTime(0,pt+step*.7)}}
  wire(c,g,b,.4,pn);o.start(t);o2.start(t);o.stop(t+dur+.1);o2.stop(t+dur+.1)}
-function crickets(c,t){
- var b=bus(c,.5,{s:1.6,d:2.5,w:.2}),dur=5;
- [[4350,-.85,.07,.46,4,.026],[4600,-.4,.06,.5,3,.03],[4850,.05,.07,.43,5,.024],[5100,.45,.055,.52,4,.027],[5350,.85,.06,.47,3,.029]]
-  .forEach(function(p,i){cricket(c,b,t+i*.12,dur,p[0]*rnd(.985,1.015),p[1],p[2],p[3]*rnd(.95,1.08),p[4],p[5])});
- cricket(c,b,t+.3,dur-.3,3900,-.15,.045,1.9,34,.0175); // جرّة مستمرة (trill)
- nz(c,b,'lowpass',380,240,.5,t,dur,.012,1.2,.2);        // نسمة هوا خفيفة
- try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
+
 
 /* ===== تنبيهات قصيرة للكابتن ===== */
 function ok(c,t){var b=bus(c,.5);osc(c,b,'sine',660,0,t,.16,.35,.012);osc(c,b,'sine',990,0,t+.07,.2,.3,.012)}
 function warn(c,t){var b=bus(c,.5);osc(c,b,'triangle',392,0,t,.16,.4,.01);osc(c,b,'triangle',294,0,t+.14,.26,.4,.01);try{navigator.vibrate&&navigator.vibrate([40,40,40])}catch(e){}}
 function send(c,t){var b=bus(c,.5,{s:1,d:2.5,w:.2});nz(c,b,'bandpass',500,3200,1.2,t,.28,.5,.1,.4);osc(c,b,'triangle',1175,0,t+.22,.35,.3,.01,.5);osc(c,b,'triangle',1568,0,t+.3,.45,.28,.01,.5)}
 function del(c,t){var b=bus(c,.5);osc(c,b,'sine',200,70,t,.22,.6,.005);nz(c,b,'lowpass',900,200,.7,t,.16,.4,.004)}
-var SYN={iron:iron,birds:birds,crickets:crickets,ok:ok,warn:warn,send:send,del:del};
+var SYN={iron:iron,ok:ok,warn:warn,send:send,del:del};
 
 /* ===== لو في تسجيلات حقيقية في فولدر sounds/ بتتستخدم بدل الصوت المُولَّد ===== */
 function loadExt(c){
