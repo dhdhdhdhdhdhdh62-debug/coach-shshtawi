@@ -5,6 +5,11 @@
   if(document.getElementById('cshDesktopCss'))return;
   var s=document.createElement('style');s.id='cshDesktopCss';
   s.textContent=
+    '@media(max-width:999px){'+
+      '#cshSavedGroups .saveditem .actions{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;align-items:center}'+
+      '#cshSavedGroups .saveditem .actions .btn{flex:1 1 0!important;min-width:0!important;padding:8px 2px!important;font-size:12px!important;white-space:nowrap}'+
+      '#cshSavedGroups .saveditem{display:flex!important;flex-direction:column;gap:8px}'+
+    '}'+
     '@media(min-width:1000px){'+
       '#page-saved,#page-builder{max-width:1120px;margin-inline:auto;padding-inline:10px}'+
       '#page-builder .builder{display:block}'+
