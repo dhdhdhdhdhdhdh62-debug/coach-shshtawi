@@ -939,14 +939,27 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
           var App=mods[0],Au=mods[1],F=mods[2];
           var app=(App.getApps&&App.getApps().length)?App.getApp():App.initializeApp(window.firebaseConfig||window.FIREBASE_CONFIG);
           var auth=Au.getAuth(app);
-          if(!auth.currentUser)await Au.signInAnonymously(auth);
+          if(!auth.currentUser){
+            await Au.signInAnonymously(auth);
+            /* التوكن بيوصل لـFirestore بعد لحظة من إنشاء المستخدم المجهول */
+            await new Promise(function(r){
+              if(auth.currentUser&&auth.currentUser.uid){var n=0,iv=setInterval(function(){if(++n>8){clearInterval(iv);r()}},120);setTimeout(function(){clearInterval(iv);r()},1100);return}
+              var off=Au.onAuthStateChanged(auth,function(u){if(u){try{off()}catch(_){};r()}});
+              setTimeout(function(){try{off()}catch(_){};r()},4000);
+            });
+          }
           var db=window.cshDb?window.cshDb(F,app):F.getFirestore(app);
-          /* قواعد joinRequests بتقبل الحقول المسموحة بس، وبتطلب status وcreatedAt رقم */
-          await F.setDoc(F.doc(db,'joinRequests',auth.currentUser.uid),{
-            name:name, phone:phone, goal:goal,
-            plan:'تجربة ٧ أيام — صفحة العرض',
-            status:'new', createdAt:Date.now()
-          });
+          /* قواعد joinRequests بتقبل الحقول المسموحة بس، وبتطلب status وcreatedAt رقم.
+             لو أول محاولة ردّت permission-denied بنستنى لحظة ونجرب تاني (التوكن لسه بيستقر) */
+          var payload={name:name, phone:phone, goal:goal,
+            plan:'تجربة ٧ أيام — صفحة العرض', status:'new', createdAt:Date.now()};
+          var ref=F.doc(db,'joinRequests',auth.currentUser.uid);
+          try{ await F.setDoc(ref,payload) }
+          catch(e1){
+            if(!/permission-denied/.test(String(e1&&e1.code)+String(e1&&e1.message)))throw e1;
+            await new Promise(function(r){setTimeout(r,1500)});
+            await F.setDoc(ref,payload);
+          }
           saved=true; busy=false;
           var t=encodeURIComponent('عايز أجرّب الكابتن ٧ أيام مجانًا يا كابتن\nالاسم: '+name+'\nهدفي: '+(goal||'لسه مش محدد')+'\n(جاي من التجربة)');
           wa.setAttribute('href','https://wa.me/'+(window.WA_NUMBER||'201211066612')+'?text='+t);
