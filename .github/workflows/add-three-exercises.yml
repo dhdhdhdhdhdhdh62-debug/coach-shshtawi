@@ -1,0 +1,50 @@
+name: add three exercises
+on:
+  push:
+    paths:
+      - '.github/workflows/add-three-exercises.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  land:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy five with sha check and bump both caches
+        run: |
+          python3 - <<'PY'
+          import hashlib,pathlib,shutil,sys
+          steps=[
+            ('.incoming9/add3-exercises.js','trainee-app/exercises.js','b0d7979e7725315ebcbf7e12054a4ff48ec28a963cc7108256b19b854594b8fa'),
+            ('.incoming9/add3-coach-exercises.js','coach-app/exercises.js','25087a407b779d31e263818594d4bc21b6d6709d518d3128b43c0fd6f58d5d6f'),
+            ('.incoming9/add3-bindings.js','trainee-app/local-video-bindings.js','d5c2bd1af9fecb2551401577cb085035ed863cd89194a5440d46c1291bcffb50'),
+            ('.incoming9/add3-explain.js','trainee-app/exercise-explain.js','55644088f43b5c3656a86b99ed083f4a2ca9b501a7b694b08a41f663b52dc22f'),
+            ('.incoming9/add3-details.js','trainee-app/exercise-details.js','8828b40824be057ff769396247f77a262439fc98718ff18034cabd8ebbc00073'),
+          ]
+          for src,dst,want in steps:
+              p=pathlib.Path(src)
+              if not p.exists(): sys.exit('missing '+src)
+              h=hashlib.sha256(p.read_bytes()).hexdigest()
+              if h!=want: sys.exit('sha mismatch '+src+' '+h)
+              shutil.copyfile(p,dst)
+              print('landed',dst,p.stat().st_size)
+          t=pathlib.Path('trainee-app/sw.js'); s=t.read_text(encoding='utf-8')
+          if 'csh-trainee-v213-secondary-content' in s:
+              s=s.replace('csh-trainee-v213-secondary-content','csh-trainee-v214-three-exercises')
+              t.write_text(s,encoding='utf-8'); print('trainee sw -> v214')
+          else: print('WARN trainee cache')
+          c=pathlib.Path('coach-app/sw.js'); s=c.read_text(encoding='utf-8')
+          if 'csh-coach-v296-drop2' in s:
+              s=s.replace('csh-coach-v296-drop2','csh-coach-v297-three-exercises')
+              c.write_text(s,encoding='utf-8'); print('coach sw -> v297')
+          else: print('WARN coach cache')
+          PY
+      - name: commit
+        run: |
+          git rm -r --quiet .incoming9
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "library: add 695 Isometric Neck Press, 696 Cable Kneeling Single-Arm High Row, 697 Cable Single-Arm Rotational Row (both caches bumped)"
+          git push
