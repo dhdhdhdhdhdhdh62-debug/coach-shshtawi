@@ -3273,9 +3273,9 @@ setTimeout(()=>{if(!touched)scrollTo(0,s.y);ready=true},600)},250)})();
     reload();
   }
   navigator.serviceWorker.addEventListener('controllerchange',function(){
-    if(!navigator.serviceWorker.controller)return;
-    pending=true;
-    setTimeout(tryReload,400);
+    /* مفيش إعادة تحميل تلقائية: العامل الجديد ياخد السيطرة ويخدم على طول من غير ما الصفحة
+       تعيد تحميل نفسها — ده كان بيخلي الصفحة تتحدث لوحدها أول ما المتدرب يسجّل ويدخل. */
+    pending=false;
   });
   setInterval(tryReload,3000);
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){tryReload();check()}});
@@ -3583,3 +3583,4 @@ setTimeout(boot,1500);setTimeout(boot,4000);})();</script>
 })();
 </script><style id="csh-tr-tools-panel">html body #cshMiniPanel{display:none;position:fixed!important;left:10px!important;right:10px!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 136px)!important;z-index:9995!important;max-height:70vh!important;height:auto!important;overflow:auto!important;padding:10px!important;border-radius:16px!important;border:1px solid rgba(200,150,70,.5)!important;background:#fff!important;color:#5c3a18!important;box-shadow:0 14px 34px #0005!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;align-content:start!important}html body.cshToolsOpen #cshMiniPanel{display:grid!important}html[data-theme=dark] body #cshMiniPanel{background:#141310!important;color:#ffe6ad!important;border-color:rgba(240,192,99,.45)!important}html body #cshMiniPanel button{color:inherit!important;min-height:44px!important}</style>
 </body></html>
+
