@@ -1,0 +1,58 @@
+name: wire latin digits everywhere
+on:
+  push:
+    paths:
+      - '.github/workflows/wire-bv.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  wire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy js + insert tag + bump cache
+        run: |
+          python3 - <<'PY'
+          import hashlib,pathlib,shutil,sys,re
+          inc=pathlib.Path('.incoming-bv')
+          cand=[p for p in sorted(inc.glob('*.js')) if p.is_file()]
+          if not cand: sys.exit('missing upload')
+          MAP={'nums':'coach-app/js/csh-latin-nums-v1.js'}
+          done={}
+          for p in cand:
+              key=p.name.split('-')[0]
+              if key not in MAP:
+                  print('skip',p.name); continue
+              print(key,'sha',hashlib.sha256(p.read_bytes()).hexdigest())
+              shutil.copyfile(p,MAP[key]); done[key]=MAP[key]
+          if set(done)!=set(MAP): sys.exit('missing files: '+str(done))
+          html=pathlib.Path('coach-app/index.html'); t=html.read_text(encoding='utf-8')
+          if 'csh-latin-nums-v1.js' not in t:
+              m=re.search(r'<body[^>]*>',t)
+              if not m: sys.exit('body tag not found')
+              tag='<script src="js/csh-latin-nums-v1.js?v=1"></script>'
+              t=t[:m.end()]+tag+t[m.end():]
+              html.write_text(t,encoding='utf-8')
+              print('inserted tag after body')
+          else:
+              m=re.search(r'csh-latin-nums-v1\.js\?v=(\d+)',t)
+              if m:
+                  n=int(m.group(1))+1
+                  t=t.replace(m.group(0),'csh-latin-nums-v1.js?v=%d'%n)
+                  html.write_text(t,encoding='utf-8'); print('query bumped to v',n)
+          sw=pathlib.Path('coach-app/sw.js'); st=sw.read_text(encoding='utf-8')
+          m2=re.search(r"const CACHE_NAME = 'csh-coach-v(\d+)-[^']*'",st)
+          if not m2: sys.exit('cache name not found')
+          newname="const CACHE_NAME = 'csh-coach-v%d-latindigits'"%(int(m2.group(1))+1)
+          st=st.replace(m2.group(0),newname); sw.write_text(st,encoding='utf-8')
+          print('sw ->',newname)
+          PY
+      - name: commit
+        run: |
+          git rm -r --quiet .incoming-bv
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "latin digits: every number in the coach app renders 0-9, one place, live for new numbers too"
+          git push
