@@ -139,7 +139,9 @@ function pickRestore(){
   fileInput.addEventListener('change',function(){var f=fileInput.files&&fileInput.files[0];fileInput.value='';restoreFromFile(f)});document.body.appendChild(fileInput)}
  fileInput.click();
 }
-window.cshOpenTrash=cshOpenTrash;window.cshOpenAudit=cshOpenAudit;
+/* المكتبة دي مابتقعش لو app-main.js ماحمّلش: سلة المحذوفات والسجل بيتربطوا لو موجودين بس */
+try{window.cshOpenTrash=cshOpenTrash}catch(e){}
+try{window.cshOpenAudit=cshOpenAudit}catch(e){}
 /* الدالة الوحيدة للتصدير في التطبيق — الباقي بينادي عليها */
 window.cshExportAll=exportBackup;window.coachExportBackup=exportBackup;
 /* الدالة الوحيدة للاستعادة — الباقي بينادي عليها */
@@ -368,7 +370,7 @@ window.addEventListener('cshx-backup',function(){CLOUD.loaded=false;setTimeout(f
 document.addEventListener('click',function(e){
  var t=e.target.closest&&e.target.closest('[data-csh],.csh-share-btn,#cshShareBuilder,#cshShare [data-s],#cshShare [data-x]');if(!t)return;
  var c=t.getAttribute('data-csh');
- if(c){var m=$('coachMenu');if(m)m.classList.add('hidden');if(c==='cloudauto')cloudAuto();else if(c==='export')exportBackup();else if(c==='restore')pickRestore();else if(c==='trash')cshOpenTrash();else if(c==='audit')cshOpenAudit();return}
+ if(c){var m=$('coachMenu');if(m)m.classList.add('hidden');if(c==='cloudauto')cloudAuto();else if(c==='export')exportBackup();else if(c==='restore')pickRestore();else if(c==='trash'){try{cshOpenTrash()}catch(e){say('سلة المحذوفات محتاجة تحديث الصفحة')}}else if(c==='audit'){try{cshOpenAudit()}catch(e){say('سجل التغييرات محتاج تحديث الصفحة')}}return}
  if(t.classList.contains('csh-share-btn')){var pid=t.getAttribute('data-pid'),p;try{p=loadPrograms().filter(function(x){return String(x.id)===pid})[0]}catch(_){}
   if(p)openShare(p);else say('تعذر فتح البرنامج');return}
  if(t.id==='cshShareBuilder'){var bp=builderProgram();if(!bp.items.length){say('أضف تمارين قبل المشاركة');return}openShare(bp);return}
