@@ -462,7 +462,7 @@ if(document.readyState!=='loading')ready();else document.addEventListener('DOMCo
 setTimeout(out,4000);el.addEventListener('click',out);
 })();</script>
 
-<header id="cshHdr"><img class="hdr-art dk" src="assets/hdr-bar.jpg" alt=""><div id="cshHdrKeep" style="display:none!important"><img class="logo" src="icon-192.png" alt="Coach Shshtawi"><div class="hmain"><h1 id="hello">أهلًا بيك</h1><div class="sub" id="progName"></div></div><div class="clock"><b id="clockT"></b><small id="clockD"></small></div><span class="status pend" id="sync">جاري الاتصال…</span><img id="cshBanner" src="banner-900.jpg" alt="Coach Shshtawy"><button type="button" class="mini hidden" id="inst">📲 ثبّت تطبيق المتدرب</button></div><div class="hdr-ctl" style="right:3.2%;width:11.5%;aspect-ratio:1;gap:6px"><button type="button" class="mini" id="thm" aria-label="تبديل الوضع الليلي/النهاري">☀️</button><button type="button" class="mini" id="lng" aria-label="تغيير لغة التمارين">EN</button></div></header>
+<header id="cshHdr"><img class="hdr-art dk" src="assets/hdr-bar.jpg" alt=""><button class="hdr-hit" type="button" style="left:4.6%;width:8%" aria-label="التنبيهات" title="التنبيهات" onclick="cshBellHit(event)"></button><div id="cshHdrKeep" style="display:none!important"><img class="logo" src="icon-192.png" alt="Coach Shshtawi"><div class="hmain"><h1 id="hello">أهلًا بيك</h1><div class="sub" id="progName"></div></div><div class="clock"><b id="clockT"></b><small id="clockD"></small></div><span class="status pend" id="sync">جاري الاتصال…</span><img id="cshBanner" src="banner-900.jpg" alt="Coach Shshtawy"><button type="button" class="mini hidden" id="inst">📲 ثبّت تطبيق المتدرب</button></div><div class="hdr-ctl" style="right:3.2%;width:11.5%;aspect-ratio:1;gap:6px"><button type="button" class="mini" id="thm" aria-label="تبديل الوضع الليلي/النهاري">☀️</button><button type="button" class="mini" id="lng" aria-label="تغيير لغة التمارين">EN</button></div></header>
 <div id="cshTraineeMenu"><p class="ttl">إعدادات العرض</p><button type="button" id="cshTrThm">🌙 الوضع الليلي</button><button type="button" id="cshTrLng">EN</button></div><button type="button" class="hdr-badge-hit" aria-label="إعدادات العرض"></button>
 <nav id="tabs" class="hidden">
 <button class="on" data-t="prog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>برنامجي</span></button><button data-t="food"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7a2.5 2.5 0 0 0 2.5 2.5V21M12 3v7M7 3v7M17 21V3c-2.2 1.6-3 4-3 7h3"/></svg><span>نظامي</span></button><button data-t="habits"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg><span>عاداتي</span></button><button data-t="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>سجلّي</span></button><button data-t="body"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M8 11h8M9.5 21l2.5-6 2.5 6"/></svg><span>قياساتي</span></button><button data-t="photos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>صوري</span></button>
@@ -3531,5 +3531,51 @@ setTimeout(go,1200);setTimeout(go,3000);})();</script>
 }
 if(document.readyState!=='loading')boot();else document.addEventListener('DOMContentLoaded',boot);
 setTimeout(boot,1500);setTimeout(boot,4000);})();</script>
-<style id="csh-tr-tools-panel">html body #cshMiniPanel{display:none;position:fixed!important;left:10px!important;right:10px!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 136px)!important;z-index:9995!important;max-height:70vh!important;height:auto!important;overflow:auto!important;padding:10px!important;border-radius:16px!important;border:1px solid rgba(200,150,70,.5)!important;background:#fff!important;color:#5c3a18!important;box-shadow:0 14px 34px #0005!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;align-content:start!important}html body.cshToolsOpen #cshMiniPanel{display:grid!important}html[data-theme=dark] body #cshMiniPanel{background:#141310!important;color:#ffe6ad!important;border-color:rgba(240,192,99,.45)!important}html body #cshMiniPanel button{color:inherit!important;min-height:44px!important}</style>
+<style id="csh-bell-fab-fix1">html body #cshHdr .hdr-hit{position:absolute!important;top:0!important;height:100%!important;background:transparent!important;border:0!important;padding:0!important;margin:0!important;cursor:pointer!important;z-index:6!important;-webkit-tap-highlight-color:transparent}html:root:root:root:root:root body header #cshTopActions #cshFeaturesBtn{position:fixed!important;inset:auto!important;left:auto!important;right:14px!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 20px)!important;width:56px!important;height:56px!important;min-width:56px!important;min-height:56px!important;max-width:56px!important;border-radius:50%!important;padding:0!important;margin:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;font-size:19px!important;line-height:1!important;overflow:hidden!important;z-index:9990!important;box-shadow:0 6px 18px rgba(0,0,0,.38)!important;border:1px solid #9b762e!important;background:#e2b04e!important;color:#17130c!important}html:root:root:root:root:root body header #cshTopActions #cshFeaturesBtn::after{display:block!important;content:attr(data-lbl)!important;font:800 9.5px/1.1 Cairo,system-ui,sans-serif!important;color:#17130c!important;margin:0!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}</style><script id="csh-bell-fab-fix1-js">
+(function(){
+  function pinFab(){
+    var b=document.getElementById('cshFeaturesBtn'); if(!b) return false;
+    if(b.getAttribute('data-cshfab')!=='1'){
+      b.setAttribute('data-cshfab','1');
+      b.textContent='\uD83D\uDCAC';
+      b.setAttribute('data-lbl','\u0627\u0644\u0634\u0627\u062a');
+      b.setAttribute('aria-label','\u0627\u0644\u0634\u0627\u062a \u0648\u0627\u0644\u0645\u0643\u0645\u0644\u0627\u062a');
+      b.title='\u0627\u0644\u0634\u0627\u062a';
+    }
+    var S=b.style, imp='important';
+    S.setProperty('position','fixed',imp); S.setProperty('inset','auto',imp);
+    S.setProperty('left','auto',imp); S.setProperty('right','14px',imp);
+    S.setProperty('top','auto',imp); S.setProperty('bottom','calc(env(safe-area-inset-bottom, 0px) + 20px)',imp);
+    S.setProperty('width','56px',imp); S.setProperty('height','56px',imp);
+    S.setProperty('min-width','56px',imp); S.setProperty('min-height','56px',imp);
+    S.setProperty('max-width','56px',imp); S.setProperty('max-height','56px',imp);
+    S.setProperty('border-radius','50%',imp); S.setProperty('padding','0',imp); S.setProperty('margin','0',imp);
+    S.setProperty('display','flex',imp); S.setProperty('align-items','center',imp); S.setProperty('justify-content','center',imp);
+    S.setProperty('font-size','23px',imp); S.setProperty('line-height','1',imp); S.setProperty('overflow','hidden',imp);
+    S.setProperty('z-index','9990',imp);
+    S.setProperty('box-shadow','0 6px 18px rgba(0,0,0,.38)',imp);
+    return true;
+  }
+  window.cshBellHit=function(ev){
+    if(ev&&ev.preventDefault) ev.preventDefault();
+    var card=document.getElementById('cshPushCard');
+    if(card){
+      try{card.scrollIntoView({behavior:'smooth',block:'center'})}catch(_){try{card.scrollIntoView()}catch(__){}}
+      var old=card.style.boxShadow; card.style.transition='box-shadow .25s';
+      card.style.boxShadow='0 0 0 3px #e2b04e, 0 10px 26px rgba(0,0,0,.25)';
+      setTimeout(function(){card.style.boxShadow=old||''},1800);
+      return;
+    }
+    var pend=document.getElementById('cshPend');
+    if(pend&&!pend.hidden){try{pend.scrollIntoView({behavior:'smooth',block:'center'})}catch(_){};return;}
+    try{window.toast&&window.toast('\u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0645\u0641\u0639\u0651\u0644\u0629 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062c\u0647\u0627\u0632')}catch(_){}
+  };
+  function boot(){
+    pinFab();
+    var tries=0,iv=setInterval(function(){ if(pinFab()||++tries>60) clearInterval(iv); },250);
+    try{new MutationObserver(function(){pinFab()}).observe(document.body,{childList:true,subtree:true})}catch(_){}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script><style id="csh-tr-tools-panel">html body #cshMiniPanel{display:none;position:fixed!important;left:10px!important;right:10px!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 136px)!important;z-index:9995!important;max-height:70vh!important;height:auto!important;overflow:auto!important;padding:10px!important;border-radius:16px!important;border:1px solid rgba(200,150,70,.5)!important;background:#fff!important;color:#5c3a18!important;box-shadow:0 14px 34px #0005!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;align-content:start!important}html body.cshToolsOpen #cshMiniPanel{display:grid!important}html[data-theme=dark] body #cshMiniPanel{background:#141310!important;color:#ffe6ad!important;border-color:rgba(240,192,99,.45)!important}html body #cshMiniPanel button{color:inherit!important;min-height:44px!important}</style>
 </body></html>
