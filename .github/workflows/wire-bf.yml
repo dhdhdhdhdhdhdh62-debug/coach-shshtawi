@@ -1,0 +1,45 @@
+name: wire desktop layout v3
+on:
+  push:
+    paths:
+      - '.github/workflows/wire-bf.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  wire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy js + bump query + cache
+        run: |
+          python3 - <<'PY'
+          import hashlib,pathlib,shutil,sys
+          cand=sorted(pathlib.Path('.incoming-bf').glob('csh-desktop-layout*.js'))
+          if not cand: sys.exit('missing upload')
+          src=cand[0]
+          if hashlib.sha256(src.read_bytes()).hexdigest()!='6d6f865421f76e06b9e242954f1c9d80f2f44df291053fe92cb79ad7d40c95ec': sys.exit('sha mismatch')
+          shutil.copyfile(src,'coach-app/js/csh-desktop-layout-v1.js'); print('copied')
+          p=pathlib.Path('coach-app/index.html'); t=p.read_text(encoding='utf-8')
+          cur=None
+          for v in ('?v=2','?v=1'):
+              if 'csh-desktop-layout-v1.js'+v in t: cur=v; break
+          if cur:
+              t=t.replace('csh-desktop-layout-v1.js'+cur,'csh-desktop-layout-v1.js?v=3'); p.write_text(t,encoding='utf-8'); print('html',cur,'-> v=3')
+          elif 'csh-desktop-layout-v1.js?v=3' in t: print('already v=3')
+          else: print('tag state unknown')
+          s=pathlib.Path('coach-app/sw.js'); st=s.read_text(encoding='utf-8')
+          bumped=False
+          for a in ('csh-coach-v316-desk2','csh-coach-v315-desk'):
+              if a in st:
+                  st=st.replace(a,'csh-coach-v317-desk3'); s.write_text(st,encoding='utf-8'); print('sw',a,'-> v317'); bumped=True; break
+          if not bumped: print('sw state unknown')
+          PY
+      - name: commit
+        run: |
+          git rm -r --quiet .incoming-bf
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "saved programs: card buttons back to one row on the phone (coach sw v317)"
+          git push
