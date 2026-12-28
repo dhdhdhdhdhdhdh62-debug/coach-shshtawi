@@ -1,0 +1,28 @@
+name: apply go guard 7
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: move staged files
+        run: |
+          set -e
+          cd .incoming-hdr26
+          E=$(ls ex*.js | head -1); S=$(ls sw*.js | head -1)
+          echo "moving: $E $S"
+          cd ..
+          mv -f ".incoming-hdr26/$E" coach-app/js/coach-extras-v1.js
+          mv -f ".incoming-hdr26/$S" coach-app/sw.js
+          rm -rf .incoming-hdr26
+      - name: commit
+        run: |
+          set -e
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "go wrapper guard in coach-extras-v1.js (__ce), cache v381" || echo nothing
+          git push
