@@ -292,4 +292,4 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
 
 try{import('./csh-reminder-plan-v1.js')}catch(e){}
 
-try{import('./csh-how-full-v1.js')}catch(e){}
+try{import('./csh-how-full-v2.js')}catch(e){}
