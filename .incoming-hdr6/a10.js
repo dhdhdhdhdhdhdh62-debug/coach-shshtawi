@@ -1,0 +1,463 @@
+/* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
+const CACHE_NAME = 'csh-coach-v364-hdr2';
+const FONT_CACHE = 'csh-trainee-fonts-v1';
+const NETWORK_TIMEOUT = 4500;
+
+// أي طلب في التخزين المسبق لازم يكون له سقف وقت — طلب واحد معلّق بيمنع التثبيت كله،
+// والعامل الجديد مايتفعّلش أبدًا (وده اللي كان بيخلي المتصفح يرجّع AbortError عند التسجيل).
+function fetchT(url, ms){
+  try{
+    const ctl = new AbortController();
+    const timer = setTimeout(() => { try { ctl.abort() } catch (_) {} }, ms || 6000);
+    return fetch(new Request(url, { cache: 'reload', signal: ctl.signal }))
+      .finally(() => { clearTimeout(timer) });
+  }catch(_){
+    return Promise.reject(new Error('fetch-timeout-unsupported'));
+  }
+}
+
+/* مفيش أي importScripts ولا أي ملف من نطاق تاني هنا.
+   العامل ده شغله حاجتين بس: يخدم ملفات الموقع، ويستقبل push من وركر Cloudflare (VAPID).
+   أي اعتماد على CDN خارجي وقت التثبيت معناه إن التثبيت ممكن يعلّق على شبكة المستخدم،
+   وده كان بيخلي register() يرجّع AbortError ومفيش عامل جديد يتفعّل خالص. */
+// الملفات الأساسية اللازمة لفتح التطبيق والصفحات الرئيسية دون اتصال.
+const APP_SHELL = [
+  './js/csh-needs-me.js?v=6','./js/csh-absent-v1.js?v=2','./js/csh-home-merge-v1.js?v=1','./js/csh-week-board.js?v=1',
+  './js/coach-home-tidy-v1.js?v=2',
+  './coach-home-v3.js?v=8',
+  './coach-home-v3.css?v=10',
+  './coach-workbench-v1.css?v=2',
+  './js/coach-client-workbench-v1.js?v=2',
+  './coach-hero.jpg',
+  './js/csh-packages-board.js?v=2',
+  './js/app-main.js?v=8',
+  './js/phase1-training-intelligence.js?v=2',
+  './js/encyclopedia-v2.js?v=18',
+  './js/coach-tweaks-v1.js?v=4',
+  './js/methods-v1.js?v=1',
+  './js/data-safety-v7.js?v=2',
+  './js/coach-ops-v2.js?v=1',
+  './js/trainee-progress-v1.js?v=6',
+  './js/coach-insights-v1.js?v=1',
+  './js/coach-insights-v2.js?v=1',
+  './js/coach-v50.js?v=1',
+  './js/csh-nutrition.js?v=2',
+  './js/csh-diet.js?v=10',
+  './js/coach-extras-v1.js?v=1',
+  './js/csh-coach-explain-v1.js?v=2',
+  './js/csh-coach-queue-v1.js?v=1',
+  './js/showcase-v1.js?v=6',
+  './js/ready-programs.js?v=11',
+  './js/csh-publish-v1.js?v=5',
+  './js/csh-followup-board-v1.js?v=9',
+  './js/csh-shell-v1.js?v=3',
+  './js/csh-sync-v1.js?v=1',
+  './js/csh-saved-tabs-v1.js?v=7',
+  './js/csh-client-tabs-v1.js?v=1',
+  './js/coach-load-nutrition.js?v=1',
+  './js/coach-stall-v1.js?v=2',
+  './js/csh-embedded-sfx.js?v=1',
+  './js/csh-sfx-v1.js?v=2',
+  './js/csh-communication-followup-js.js?v=1',
+  './js/csh-b4.js?v=2',
+  './',
+  './index.html',
+  './trainee.html',
+  './approve-device.html',
+  './exercises.js',
+  '../trainee-app/exercise-explain.js?v=13',
+  './real-exercise-videos.js',
+  './offline-exercise-videos.js',
+  './foods.js',
+  './diet-plans.js','./js/csh-ready-diets.js?v=3',
+  './firebase-config.js',
+  './manifest.webmanifest',
+  './features.js',
+  './js/csh-photo-shrink.js?v=1',
+  './load-mgmt.js',
+  './social.js',
+  './gifd.js',
+  './exercise-stills.js?v=11',
+  './ai-coach.js',
+  './manifest.webmanifest',
+  './icon-192.png',
+  './logo-mark.webp',
+  './banner-780.jpg',
+  './banner-900.jpg',
+  './banner-1600.jpg',
+  './favicon-16.png',
+  './favicon-32.png',
+  './apple-touch-icon.png',
+  './icon-512.png',
+  './logo-mark.png',
+  './assets/splash-laptop.jpg',
+  './assets/splash-phone.jpg',
+  './join.js',
+  './icon-maskable-192.png',
+  './icon-maskable-512.png'
+];
+// Cache shared exercise photos for offline coach use.
+
+// Animated exercise media shipped with the app; available without network.
+APP_SHELL.push(...[172,173,176,177,178,179,180,181,184,187,188,191,192,193,194,195,196,199,202,204,207,208,209,212,213,216,218,220,222,223,225,227,228,229,233,235,236,237,238,239,246,247,248,250,252,253,254,258,259,261,262,264,266,267,268,275,277,278,282,283,284,288,292,293,294,295,296,297,299,302,303,304,306,309,310,314,315,316,318,319,403,405,407,408,409,410,415,416,417,420,421,424,425,427,428,429,430,431,432,434].map(id => '../trainee-app/assets/motion-v2/' + id + '.svg'));
+
+const FIREBASE_ENTRY = [];  /* مفيش ملفات من نطاق تاني في التخزين المسبق */
+
+const STATIC_DESTINATIONS = new Set([
+  'document', 'script', 'style', 'image', 'font', 'manifest', 'worker', 'audio'
+]);
+
+function isSameOrigin(url) {
+  return url.origin === self.location.origin;
+}
+
+function isStaticRequest(request) {
+  return request.method === 'GET' && STATIC_DESTINATIONS.has(request.destination);
+}
+
+function withTimeout(promise, ms) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('network-timeout')), ms);
+    promise.then(
+      value => { clearTimeout(timer); resolve(value); },
+      error => { clearTimeout(timer); reject(error); }
+    );
+  });
+}
+
+async function putIfValid(cache, request, response) {
+  if (response && (response.ok || response.type === 'opaque')) {
+    await cache.put(request, response.clone());
+  }
+  return response;
+}
+
+async function cacheFirebase(cache, url, seen = new Set()) {
+  if (seen.has(url)) return;
+  seen.add(url);
+
+  try {
+    const request = new Request(url, { cache: 'reload' });
+    const response = await fetchT(url, 6000);
+    if (!response.ok) return;
+    await cache.put(request, response.clone());
+
+    // Firebase modules import ملفات أخرى من نفس النطاق؛ خزّنها أيضًا.
+    const source = await response.text();
+    const imports = [];
+    const importPattern = /(?:from|import)\s*["'](https:\/\/www\.gstatic\.com\/firebasejs\/[^"']+\.js)["']/g;
+    let match;
+    while ((match = importPattern.exec(source))) imports.push(match[1]);
+    await Promise.all(imports.map(importUrl => cacheFirebase(cache, importUrl, seen)));
+  } catch (_) {
+    // فشل تخزين مكتبة خارجية لا يجب أن يمنع تثبيت التطبيق.
+  }
+}
+
+async function precache() {
+  const cache = await caches.open(CACHE_NAME);
+  await Promise.all(APP_SHELL.map(async path => {
+    try {
+      const request = new Request(path, { cache: 'reload' });
+      const response = await fetchT(path, 6000);
+      await putIfValid(cache, request, response);
+    } catch (_) {
+      // بعض الملفات الاختيارية قد لا تكون موجودة في كل نسخة منشورة.
+    }
+  }));
+
+  const seen = new Set();
+  await Promise.all(FIREBASE_ENTRY.map(url => cacheFirebase(cache, url, seen)));
+
+  // التخزين المسبق محاولة مش شرط: أي ملف ناقص أو مش موجود مايقعدش العامل الجديد من التثبيت.
+  // (قبل كده كان بيرمي خطأ لو ملف أساسي ناقص، وده كان ممكن يوقف التثبيت كله.)
+  const core = ['./index.html', './exercises.js', './firebase-config.js', './gifd.js'];
+  const missing = [];
+  for (const url of core) {
+    try { if (!(await cache.match(url))) missing.push(url); } catch (_) { missing.push(url); }
+  }
+  if (missing.length) console.warn('precache-optional-missing', missing.join(','));
+}
+
+self.addEventListener('install', event => {
+  // خد السيطرة فورًا، والتخزين المسبق يبقى محاولة مش شرط: لو ملف فشل أو اتعلّق مايقعدش الجديد مستني
+  self.skipWaiting();
+  const cap = new Promise(resolve => setTimeout(resolve, 15000));
+  event.waitUntil(Promise.race([precache().catch(() => {}), cap]).catch(() => {}));
+});
+
+// الصفحة تعرض للمستخدم خيار التحديث؛ لذلك لا نستبدل النسخة الحالية تلقائيًا.
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (event.data && event.data.type === 'CHECK_UPDATES') event.waitUntil(checkUpdates());
+});
+
+// أي ملف صفحة أو كود اترفع من جديد يتحدّث في الكاش، حتى من غير تغيير رقم النسخة.
+let checking = null;
+function checkUpdates() {
+  if (!checking) checking = (async () => {
+    const cache = await caches.open(CACHE_NAME);
+    let changed = false;
+    for (const request of await cache.keys()) {
+      const url = new URL(request.url);
+      if (url.origin !== self.location.origin || !/(\/|\.html|\.js)$/.test(url.pathname)) continue;
+      try {
+        const fresh = await fetch(request.url, { cache: 'no-cache' });
+        if (!fresh.ok) continue;
+        const old = await cache.match(request);
+        const [a, b] = await Promise.all([old.arrayBuffer(), fresh.clone().arrayBuffer()]);
+        const x = new Uint8Array(a), y = new Uint8Array(b);
+        if (x.length === y.length && x.every((v, i) => v === y[i])) continue;
+        await cache.put(request, fresh);
+        changed = true;
+      } catch (_) {
+        // أوفلاين: سيب النسخة المحفوظة زي ما هي.
+      }
+    }
+    if (changed) {
+      const pages = await self.clients.matchAll({ type: 'window' });
+      pages.filter(c => c.url.startsWith(self.registration.scope))
+        .forEach(c => c.postMessage({ type: 'CONTENT_UPDATED' }));
+    }
+  })().finally(() => { checking = null; });
+  return checking;
+}
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    const old = keys.filter(key => key.startsWith('csh-coach-') && key !== CACHE_NAME);
+    await Promise.all(old.map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const scope = self.registration.scope;
+  const target = new URL(
+    event.notification.data && event.notification.data.url || './',
+    scope
+  ).href;
+  event.waitUntil((async () => {
+    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const targetInScope = target.startsWith(scope);
+    const existing = targetInScope ? clients.find(client => client.url.startsWith(scope)) : null;
+    if (existing) {
+      await existing.focus();
+      if ('navigate' in existing && existing.url !== target) await existing.navigate(target);
+      return;
+    }
+    await self.clients.openWindow(target);
+  })());
+});
+
+async function navigationFallback(request) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(request, { ignoreSearch: true });
+  if (cached) return cached;
+
+  const path = new URL(request.url).pathname.toLowerCase();
+  const page = './index.html';
+  return (await cache.match(page)) || Response.error();
+}
+
+async function networkFirstNavigation(request) {
+  try {
+    const response = await withTimeout(fetch(request), NETWORK_TIMEOUT);
+    if (response && response.ok) {
+      const cache = await caches.open(CACHE_NAME);
+      await cache.put(request, response.clone());
+      return response;
+    }
+    throw new Error(`navigation-${response ? response.status : 'failed'}`);
+  } catch (_) {
+    return navigationFallback(request);
+  }
+}
+
+function deferBg(event) {
+  let resolve;
+  const p = new Promise(r => { resolve = r; });
+  event.waitUntil(p);
+  return work => { Promise.resolve(work).then(resolve, resolve); };
+}
+
+async function fastNavigation(request, event) {
+  const bg = deferBg(event);
+  // افتح النسخة المخزنة فورًا وحدّثها في الخلفية (بدل انتظار تحميل 2MB من الشبكة).
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(request, { ignoreSearch: true });
+  const refresh = fetch(request).then(response => {
+    if (response && response.ok) cache.put(request, response.clone());
+    return response;
+  }).catch(() => null);
+  bg(refresh);
+  if (cached) return cached;
+  const fresh = await refresh;
+  return fresh || navigationFallback(request);
+}
+
+async function staleWhileRevalidate(request, event) {
+  const bg = deferBg(event);
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(request, { ignoreSearch: true });
+
+  const refresh = fetch(request).then(response => {
+    if (response && response.ok) return putIfValid(cache, request, response);
+    return response;
+  }).catch(() => null);
+
+  // حدّث الكاش في الخلفية، لكن أعد النسخة المخزنة فورًا إن وجدت.
+  bg(refresh);
+  return cached || (await refresh) || Response.error();
+}
+
+self.addEventListener('fetch', event => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+
+  /* صفحات HTML: الشبكة أولًا. الكاش للطوارئ وقت الأوفلاين بس — عشان مفيش نسخة قديمة تتقدم */
+  const isHtml = request.mode === 'navigate'
+    || (request.headers.get('accept') || '').indexOf('text/html') > -1
+    || /\.html$/i.test(url.pathname)
+    || url.pathname.endsWith('/');
+  if (url.origin === self.location.origin && isHtml) {
+    event.respondWith((async () => {
+      try {
+        const fresh = await fetch(request, { cache: 'no-store' });
+        try { const cache = await caches.open(CACHE_NAME); await cache.put(request, fresh.clone()) } catch (_) {}
+        return fresh;
+      } catch (_) {
+        const cache = await caches.open(CACHE_NAME);
+        const cached = await cache.match(request);
+        return cached || Response.error();
+      }
+    })());
+    return;
+  }
+
+  /* ملفات التنقل بتتغيّر كتير: الشبكة أولًا، والكاش للطوارئ بس — عشان الريفريش مايرجّعش نسخة قديمة */
+  if (url.origin === self.location.origin && /\/coach-nav-v\d+\.js$/i.test(url.pathname)) {
+    event.respondWith((async () => {
+      try {
+        const fresh = await fetch(request, { cache: 'no-store' });
+        try { const cache = await caches.open(CACHE_NAME); await cache.put(request, fresh.clone()) } catch (_) {}
+        return fresh;
+      } catch (_) {
+        const cache = await caches.open(CACHE_NAME);
+        const cached = await cache.match(request);
+        return cached || Response.error();
+      }
+    })());
+    return;
+  }
+
+  // مكتبات Firebase ثابتة الإصدار: الكاش أولًا ثم الشبكة.
+  if (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/')) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      try {
+        const response = await fetch(request);
+        return putIfValid(cache, request, response);
+      } catch (_) {
+        return Response.error();
+      }
+    })());
+    return;
+  }
+
+  // خط Cairo: يُحفظ بعد أول تحميل ويستمر حتى بعد إعادة تشغيل التطبيق.
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    event.respondWith((async () => {
+      const cache = await caches.open(FONT_CACHE);
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      try {
+        const response = await fetch(request);
+        return putIfValid(cache, request, response);
+      } catch (_) {
+        return Response.error();
+      }
+    })());
+    return;
+  }
+
+  // Exercise videos downloaded by the user are served from device storage, including Range requests.
+  if (request.destination === 'video' || /\.(mp4|webm|mov)(?:$|\?)/i.test(url.href) || url.hostname === 'ymove.app' || url.href.startsWith('https://laurentwu.github.io/open-exercises-dataset/media/')) {
+    event.respondWith((async () => {
+      const cache = await caches.open('csh-exercise-videos-v1');
+      const cached = await cache.match(request.url);
+      if (cached) {
+        const m = /bytes=(\d*)-(\d*)/.exec(request.headers.get('range') || '');
+        if (!m || (!m[1] && !m[2]) || cached.type === 'opaque') return cached;
+        const blob = await cached.blob();
+        const start = m[1] ? Number(m[1]) : Math.max(0, blob.size - Number(m[2]));
+        const end = m[1] && m[2] ? Math.min(Number(m[2]), blob.size - 1) : blob.size - 1;
+        if (start > end) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + blob.size } });
+        return new Response(blob.slice(start, end + 1), { status: 206, headers: {
+          'Content-Type': cached.headers.get('Content-Type') || 'video/mp4',
+          'Content-Range': 'bytes ' + start + '-' + end + '/' + blob.size,
+          'Content-Length': String(end - start + 1), 'Accept-Ranges': 'bytes' } });
+      }
+      return fetch(request);
+    })());
+    return;
+  }
+
+  if (!isSameOrigin(url)) return;
+
+  if (request.mode === 'navigate' || request.destination === 'document') {
+    event.respondWith(fastNavigation(request, event));
+    return;
+  }
+
+  // ملفات JavaScript/CSS والصور تُعرض من الكاش فورًا مع تحديث خلفي.
+  if (isStaticRequest(request)) {
+    event.respondWith(staleWhileRevalidate(request, event));
+  }
+});
+/* ==== Web Push من سيرفرنا (VAPID) — لازم يكون فيه مستمع push وإلا الإشعار بيتمسح بصمت ==== */
+const CSH_PUSH_WORKER = 'https://csh-push.cshcoach.workers.dev';
+self.addEventListener('push', event => {
+  event.waitUntil((async () => {
+    let d = null;
+    try { d = event.data ? event.data.json() : null; } catch (e) { d = null; }
+    if (!d || !d.title) {
+      try {
+        const sub = await self.registration.pushManager.getSubscription();
+        const k = String(sub && sub.endpoint || '').slice(-24);
+        if (k) {
+          const r = await fetch(CSH_PUSH_WORKER + '/last?k=' + encodeURIComponent(k), { cache: 'no-store' });
+          if (r.ok) d = await r.json();
+        }
+      } catch (e) {}
+    }
+    const title = (d && d.title) || 'الكابتن ششتاوي';
+    const body = (d && d.body) || 'فيه تحديث جديد على التطبيق.';
+    /* بلّغ السيرفر إن الإشعار وصل فعلًا — الكارت ما يقولش «شغالة» غير لما ده يحصل */
+    try{
+      const sub2 = await self.registration.pushManager.getSubscription();
+      const kk = String(sub2 && sub2.endpoint || '').slice(-24);
+      if(kk) await fetch(CSH_PUSH_WORKER + '/seen?k=' + encodeURIComponent(kk), {cache:'no-store'});
+    }catch(e){}
+    await self.registration.showNotification(title, {
+      body: body,
+      tag: (d && d.tag) || 'csh-push',
+      renotify: true,
+      icon: './icon-192.png',
+      badge: './icon-192.png',
+      data: { url: (d && d.url) || './' }
+    });
+    // إشعار وصل فعلًا: نسجّل «seen» عند الوركر عشان نتأكد إن الهاندلر اشتغل على التليفون
+    try {
+      const sub = await self.registration.pushManager.getSubscription();
+      const k = String((sub && sub.endpoint) || '').slice(-24);
+      if (k) await fetch(CSH_PUSH_WORKER + '/last?k=' + encodeURIComponent(k), { cache: 'no-store' });
+    } catch (e) {}
+  })());
+});
