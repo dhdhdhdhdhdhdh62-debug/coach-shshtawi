@@ -86,6 +86,12 @@
     var o={t:new Date().toISOString(),msg:String(msg||''),file:String(file||''),line:line||0,col:col||0,
       stack:String(stack||'').slice(0,1200),page:(location.hash||location.pathname||'').slice(0,80),extra:extra||''};
     save(o); send(o);
+    /* ونفس الخطأ للـWorker كمان (سجل مستقل، بيسمح بالقراءة بتوكن من غير جلسة كابتن) */
+    try{
+      var W=(window.CSH_PUSH_CFG&&window.CSH_PUSH_CFG.worker)||'https://csh-push.cshcoach.workers.dev';
+      fetch(String(W).replace(/\/$/,'')+'/err',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o),
+        signal:(window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(10000):undefined)}).catch(function(){});
+    }catch(_e){}
   }
   window.addEventListener('error',function(e){
     try{
