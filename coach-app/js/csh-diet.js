@@ -561,7 +561,7 @@
     x.meals.forEach(function(m,mi){rows.push(mi===0?head+pdfMeal(m):pdfMeal(m))})});
    rows.push('<div class="ps-legend">القيم تقديرية. الكميات بالجرام للأصناف المطبوخة بعد التسوية. <b>أو:</b> بديل بنفس السعرات تقريبًا. علّم ✓ على كل وجبة بعد ما تاكلها. لو عندك مرض مزمن أو حمل راجع دكتور قبل ما تطبّق النظام.</div>');
    var wa=String(o.wa||'').replace(/\D/g,'');
-   return '<div class="ps-bg"></div><div class="ps-wm"><img src="logo-mark.png" alt=""><b>COACH SHSHTAWI</b></div><div class="ps-page"><div class="ps-th"><i class="ps-sp"></i></div><div class="ps-tf"><i class="ps-sp2"></i></div><div class="ps-tb">'+rows.map(R).join('')+'</div></div>'
+   return '<div class="ps-bg"></div><div class="ps-page"><div class="ps-th"><i class="ps-sp"></i></div><div class="ps-tf"><i class="ps-sp2"></i></div><div class="ps-tb">'+rows.map(R).join('')+'</div></div>'
     +'<div class="ps-foot">COACH SHSHTAWI • Train Smart .. Get Stronger • <a class="ps-ig" href="https://www.instagram.com/coach_shshtawy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@coach_shshtawy</a>'
     +(wa.length>=8?' • <a class="ps-ig" href="https://wa.me/'+wa+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6L3 21z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1.5-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2L9 8.5z"/></svg>WhatsApp</a>':'')+'</div>'}
 /*PDF-END*/
@@ -601,7 +601,7 @@
     +c.items.map(function(it,i){return '<tr><td class="n">'+(i+1)+'</td><td class="ex"><b>'+esc(it.n)+'</b></td><td class="sq">'+esc(it.q)+'</td><td class="w"></td></tr>'}).join('')+'</tbody></table></section>')});
    rows.push('<div class="ps-legend">الكميات تقريبية للمدة المحددة وحسب نظامك الأساسي (من غير البدائل). الأصناف المطبوخة كميتها بعد التسوية، فاشتريها خام بزيادة بسيطة.</div>');
    var wa=String(o.wa||'').replace(/\D/g,'');
-   return '<div class="ps-bg"></div><div class="ps-wm"><img src="logo-mark.png" alt=""><b>COACH SHSHTAWI</b></div><div class="ps-page"><div class="ps-th"><i class="ps-sp"></i></div><div class="ps-tf"><i class="ps-sp2"></i></div><div class="ps-tb">'+rows.map(R).join('')+'</div></div>'
+   return '<div class="ps-bg"></div><div class="ps-page"><div class="ps-th"><i class="ps-sp"></i></div><div class="ps-tf"><i class="ps-sp2"></i></div><div class="ps-tb">'+rows.map(R).join('')+'</div></div>'
     +'<div class="ps-foot">COACH SHSHTAWI • Train Smart .. Get Stronger • <a class="ps-ig" href="https://www.instagram.com/coach_shshtawy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@coach_shshtawy</a>'
     +(wa.length>=8?' • <a class="ps-ig" href="https://wa.me/'+wa+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6L3 21z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1.5-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2L9 8.5z"/></svg>WhatsApp</a>':'')+'</div>'}
 /*SHOP-END*/
