@@ -25,7 +25,7 @@
     trialAdmin: 'trial-admin.js?v=5',
     weekBoard: 'js/csh-week-board.js?v=1',
     commFollow: 'js/csh-communication-followup-js.js?v=1',
-    clientsTotal: 'js/csh-clients-total-v1.js?v=4',
+    
     clientExport: 'js/csh-client-export.js?v=1',
     clientWorkbench: './js/coach-client-workbench-v1.js?v=6',
     sfx: 'js/csh-embedded-sfx.js?v=1'
@@ -44,8 +44,8 @@
     progress: ['phase1', 'trprog'],
     trprog: ['phase1', 'trprog'],
     dashboard: ['phase1', 'trprog'],
-    'client-profile': ['phase1', 'clientExport', 'clientWorkbench', 'trprog', 'clientsTotal'],
-    clients: ['clientExport', 'clientWorkbench', 'clientsTotal'],
+    'client-profile': ['phase1', 'clientExport', 'clientWorkbench', 'trprog'],
+    clients: ['clientExport', 'clientWorkbench'],
     loadmgmt: ['enc', 'loadmgmt'],
     intelligence: ['phase1', 'enc'],
     trainee: ['explain', 'enc'],
