@@ -12,8 +12,10 @@ async function initQ(){
   try{await AA.setPersistence(authQ,AA.browserLocalPersistence)}catch(e){}
   dbQ=(window.cshDb?window.cshDb(FF,app):FF.getFirestore(app));
   window.cshCoach={app,auth:authQ,db:dbQ,F:FF,Au:AA};
+  try{if(typeof AA.authStateReady==='function')await AA.authStateReady(authQ)}catch(e){}
   AA.onAuthStateChanged(authQ,u=>{
     userQ=u&&!u.isAnonymous?u:null;
+    const ld=qq('rqLoading');if(ld)ld.hidden=true;
     showLogin(!userQ);
     if(userQ)loadPay();
   });
