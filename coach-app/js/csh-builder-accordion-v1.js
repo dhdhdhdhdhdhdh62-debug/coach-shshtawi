@@ -151,6 +151,7 @@
       'html:not([data-theme=light]) body details.csh-acc[open]{background:#121c27!important;border-color:#3a4a5e!important;border-inline-start:3px solid #d8a84e!important}'+
       'html:not([data-theme=light]) details.csh-acc[open]>summary.csh-acc-h{border-bottom-color:#26313f}'+
       'details.csh-acc>h3,details.csh-acc>.panel>h3,details.csh-acc>section>h3{display:none}'+
+      'details.csh-acc[data-k="week"] h3{display:none!important}'+
       'details.csh-acc>details.csh-acc{margin:8px}'+
       'details.csh-acc[open]>summary.csh-acc-h~*{padding-inline:8px}'+
       '@media(max-width:640px){details.csh-acc>summary.csh-acc-h{font-size:14px;padding:15px 12px}details.csh-acc>summary.csh-acc-h .csh-acc-f{max-width:46%;font-size:12px}details.csh-acc[open]>summary.csh-acc-h~*{padding-inline:6px}}';
@@ -164,15 +165,21 @@
     var b1=document.createElement('button');b1.type='button';b1.textContent='💾 حفظ البرنامج';
     var b2=document.createElement('button');b2.type='button';b2.textContent='📤 حفظ وإرسال';
     bar.appendChild(b1);bar.appendChild(b2);
-    b1.onclick=function(){var r=realBtn(/حفظ البرنامج/);if(r)r.click();};
-    b2.onclick=function(){var r=realBtn(/حفظ وإرسال/);if(r)r.click();};
+    function fire(re){
+      var r=realBtn(re);
+      if(r){r.click();return}
+      var wk=document.querySelector('details.csh-acc[data-k="week"]');
+      if(wk){wk.open=true;setTimeout(function(){var x=realBtn(re);if(x)x.click()},700)}
+    }
+    b1.onclick=function(){fire(/حفظ البرنامج/)};
+    b2.onclick=function(){fire(/حفظ وإرسال/)};
     document.body.appendChild(bar);
   }
   function barVisible(){
     var bar=document.getElementById('cshSaveBar');if(!bar)return;
     var wk=document.querySelector('details.csh-acc[data-k="week"]');
     var pg=document.getElementById('page-builder');
-    var on=pg&&pg.offsetParent!==null&&!(wk&&wk.open)&&!!realBtn(/حفظ البرنامج/);
+    var on=pg&&pg.offsetParent!==null&&!(wk&&wk.open);
     bar.style.display=on?'flex':'none';
   }
   function boot(){
