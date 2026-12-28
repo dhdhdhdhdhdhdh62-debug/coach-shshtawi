@@ -398,6 +398,38 @@ export default {
       return json({ok:true, plan:JSON.parse(raw)});
     }
 
+    /* سجل الأخطاء: POST كتابة بدون توكن (مفيش أي داتا متدربين)، GET قراءة بتوكن */
+    if(url.pathname === '/err' && req.method === 'POST'){
+      let b = {};
+      try{ b = await req.json(); }catch(e){ b = {}; }
+      const rec = {
+        at: String(b.at || new Date().toISOString()).slice(0, 40),
+        msg: String(b.msg || '').slice(0, 400),
+        file: String(b.file || '').slice(0, 200),
+        line: Number(b.line) || 0,
+        col: Number(b.col) || 0,
+        stack: String(b.stack || '').slice(0, 1500),
+        page: String(b.page || '').slice(0, 120),
+        ua: String(b.ua || '').slice(0, 200)
+      };
+      const key = 'err:' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      await env.PUSH.put(key, JSON.stringify(rec), { expirationTtl: 60 * 60 * 24 * 30 });
+      return json({ ok: true });
+    }
+    if(url.pathname === '/err' && req.method === 'GET'){
+      const t = url.searchParams.get('token') || url.searchParams.get('t') || '';
+      if(!env.PAGE_TOKEN || t !== String(env.PAGE_TOKEN)) return json({ ok: false, err: 'token' }, 403);
+      const list = await env.PUSH.list({ prefix: 'err:' });
+      const keys = list.keys.map(k => k.name).sort().reverse().slice(0, 20);
+      const items = [];
+      for(const k of keys){
+        const raw = await env.PUSH.get(k);
+        if(!raw) continue;
+        try{ items.push(Object.assign({ key: k }, JSON.parse(raw))); }catch(e){}
+      }
+      return json({ ok: true, count: items.length, items: items });
+    }
+
     return json({ok:false,err:'not-found'},404);
   },
 
