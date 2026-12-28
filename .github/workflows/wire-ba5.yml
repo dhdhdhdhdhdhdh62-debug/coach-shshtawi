@@ -1,0 +1,41 @@
+name: wire builder accordion v4
+on:
+  push:
+    paths:
+      - '.github/workflows/wire-ba5.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  wire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: copy js + bump query + cache
+        run: |
+          python3 - <<'PY'
+          import hashlib,pathlib,shutil,sys
+          cand=sorted(pathlib.Path('.incoming-ba5').glob('csh-builder-accordion*.js'))
+          if not cand: sys.exit('missing upload')
+          src=cand[0]; print('using',src)
+          h=hashlib.sha256(src.read_bytes()).hexdigest()
+          if h!='1952649e4b13486afd1be3e0d8dc1672317184f4b81da9e22c4c59e60c72cd27': sys.exit('sha mismatch '+h)
+          shutil.copyfile(src,'coach-app/js/csh-builder-accordion-v1.js'); print('copied')
+          p=pathlib.Path('coach-app/index.html'); t=p.read_text(encoding='utf-8')
+          if 'csh-builder-accordion-v1.js?v=3' in t:
+              t=t.replace('csh-builder-accordion-v1.js?v=3','csh-builder-accordion-v1.js?v=4'); p.write_text(t,encoding='utf-8'); print('html -> v=4')
+          elif 'csh-builder-accordion-v1.js?v=4' in t: print('html already v=4')
+          else: sys.exit('tag not found')
+          s=pathlib.Path('coach-app/sw.js'); st=s.read_text(encoding='utf-8')
+          if 'csh-coach-v307-fold3' in st:
+              st=st.replace('csh-coach-v307-fold3','csh-coach-v308-fold4'); s.write_text(st,encoding='utf-8'); print('sw -> v308-fold4')
+          else: print('sw already bumped' if 'csh-coach-v308-fold4' in st else 'WARN cache name')
+          PY
+      - name: commit
+        run: |
+          git rm -r --quiet .incoming-ba5
+          git config user.name "land-bot"
+          git config user.email "land-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "builder accordion v4: keep the main save row outside the sections (coach sw v308)"
+          git push
