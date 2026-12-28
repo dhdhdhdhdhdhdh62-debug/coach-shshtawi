@@ -6,6 +6,8 @@ var LAST='csh_last_backup_v1',META='csh_encyclopedia_meta_v1',QUOTA=5000000;
 function say(m){try{toast(m)}catch(e){}}
 /* إصلاح: التوست الأصلي كان مؤقّته القديم بيقفل الرسالة الجديدة بدري */
 var _tt;
+/* اللوجو بيتحمّل بدري، عشان أي طباعة/PDF أول ما تدوس تلاقي الصورة جاهزة */
+try{var _cshLogo=new Image();_cshLogo.src='logo-mark.png'}catch(e){}
 window.toast=function(msg){var t=$('toast');if(!t)return;t.textContent=msg;t.classList.remove('hidden');clearTimeout(_tt);_tt=setTimeout(function(){t.classList.add('hidden')},String(msg).length>60?4500:2600)};
 
 /* ---------- حارس المساحة: أي حفظ يفشل بسبب امتلاء التخزين يطلّع تحذير واضح ---------- */
@@ -227,6 +229,14 @@ function printHtml(p){
   +'<div class="ps-foot">COACH SHSHTAWI • Train Smart .. Get Stronger • <a class="ps-ig" href="https://www.instagram.com/coach_shshtawy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@coach_shshtawy</a>'+(String(window.CSH_WA||'').replace(/\D/g,'').length>=8?' • <a class="ps-ig" href="https://wa.me/'+String(window.CSH_WA).replace(/\D/g,'')+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6L3 21z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1.5-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2L9 8.5z"/></svg>WhatsApp</a>':'')+'</div>';
 }
 /* ورقة الطباعة الوحيدة في التطبيق (#cshPrintSheet): البرنامج والنظام الغذائي وقايمة المشتريات كلهم بيطبعوا من هنا */
+/* مانفتحش نافذة الطباعة قبل ما صور الورقة (اللوجو) تخلص تحميل — بحد أقصى 1.5 ثانية */
+function whenPrintImagesReady(root,done){
+ var imgs=[].slice.call(root.querySelectorAll('img')),left=imgs.length,fired=false,t=setTimeout(fire,1500);
+ function fire(){if(fired)return;fired=true;clearTimeout(t);done()}
+ function tick(){if(--left<=0)fire()}
+ if(!left)return fire();
+ imgs.forEach(function(im){if(im.complete&&im.naturalWidth)return tick();im.addEventListener('load',tick,{once:true});im.addEventListener('error',tick,{once:true})});
+}
 window.cshPrintSheet=function(html,title,cls){
  var d=$('cshPrintSheet');if(!d){d=document.createElement('div');d.id='cshPrintSheet';document.body.appendChild(d)}
  d.className=cls||'';d.innerHTML=html;
@@ -234,7 +244,7 @@ window.cshPrintSheet=function(html,title,cls){
  var t=document.title;if(title)document.title=title;
  var done=function(){document.body.classList.remove('csh-printing');document.documentElement.classList.remove('csh-printing');document.title=t;d.className='';window.removeEventListener('afterprint',done)};
  window.addEventListener('afterprint',done);setTimeout(done,120000);
- setTimeout(function(){window.print()},80);
+ setTimeout(function(){whenPrintImagesReady(d,function(){window.print()})},80);
 };
 function printProgramSheet(p){
  if(!p||!p.items||!p.items.length){say('أضف تمارين قبل الطباعة');return}
