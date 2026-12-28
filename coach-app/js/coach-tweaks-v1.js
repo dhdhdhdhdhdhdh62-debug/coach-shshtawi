@@ -113,12 +113,12 @@ function addClose(page){
   b.onclick=()=>{const back=trail.pop()||'home';current=back;go(back);addClose(back);window.scrollTo(0,0)};
   s.prepend(b);
 }
-window.go=function(page){
+if(typeof go==='function'&&!go.__ct){window.go=function(page){
   go.apply(this,arguments);
   if(page==='home')trail.length=0;
   else if(page!==current)trail.push(current);
   current=page;addClose(page);
-};
+};window.go.__ct=1;}
 
 const style=document.createElement('style');
 style.textContent=`
