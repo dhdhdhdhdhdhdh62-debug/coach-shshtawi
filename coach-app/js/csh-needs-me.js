@@ -6,6 +6,7 @@
   function days(d){var t=new Date(d+'T12:00:00'),n=new Date();n.setHours(12,0,0,0);return Math.round((n-t)/864e5)}
   function memState(c){try{return typeof membershipState==='function'?membershipState(c):null}catch(e){return null}}
   function collect(){
+    remote=get(RKEY,remote);   /* أي مسحة أحدث (كارت الغياب بيسحب كمان) تظهر على طول */
     var cl=get('csh_clients_v1',[]),logs=get('csh_logs_v1',[]),ms=get('csh_measurements_v1',[]),
         pain=get('csh_pain_v1',[]),week=get('csh_weekly_v1',[]),renew=get('csh_renew_req_v1',[]),seen=get(SEEN,{}),out=[];
     cl.forEach(function(c){
@@ -30,9 +31,12 @@
     return out.sort(function(a,b){return b.why[0].w-a.why[0].w});
   }
   /* غياب حقيقي: أحدث تاريخ سجل من السحابة للمتدربين المربوطين (trainees/{tid}/logs) */
-  var RKEY='csh_needs_lastseen_v1', remote=get(RKEY,{}), rAt=0, rBusy=false;
+  /* السحب من السحابة: مسحة كل ٣ ساعات بدل كل ١٠ دقايق، والتوقيت محفوظ في المتصفح
+     عشان فتح الصفحة أو الريفريش ما يعملش قراءة لكل متدرب من الأول. */
+  var RKEY='csh_needs_lastseen_v1', RAT='csh_needs_pull_at_v1',
+      remote=get(RKEY,{}), rAt=Number(get(RAT,0))||0, rBusy=false, WIN=3*36e5;
   async function pullRemote(){
-    if(rBusy||Date.now()-rAt<6e5)return;
+    if(rBusy||Date.now()-rAt<WIN)return;
     var links=get('csh_online_links_v1',{});
     var ids=Object.keys(links).filter(function(k){return links[k]&&links[k].tid});
     if(!ids.length)return;
@@ -57,7 +61,7 @@
       }
       if(changed){try{localStorage.setItem(RKEY,JSON.stringify(remote))}catch(e){}render(true)}
     }catch(e){console.warn('needs remote',e)}
-    finally{rBusy=false;rAt=Date.now()}
+    finally{rBusy=false;rAt=Date.now();try{localStorage.setItem(RAT,String(rAt))}catch(e){}}
   }
   function late(){try{return window.cshPackages?window.cshPackages.late():{n:0,ids:[],max:0}}catch(e){return {n:0,ids:[],max:0}}}
   var all=false,sig='',lastN=-1;
