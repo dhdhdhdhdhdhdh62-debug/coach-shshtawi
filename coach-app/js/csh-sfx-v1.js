@@ -2,7 +2,7 @@
 (function(){
 if(window.cshSfx)return;
 var ctx=null,nb=null,rvc={},ext={},extAudio={},extTried=false,activeAudio=null;
-var GROUP={birds:'theme',crickets:'theme',drink:'habit',eat:'habit',click:'ui',iron:'workout'};
+var GROUP={birds:'theme',crickets:'theme',click:'ui',iron:'workout'};
 function S(){try{var role=location.pathname.toLowerCase().includes('trainee')?'trainee':'coach',g=JSON.parse(localStorage.getItem('csh_snd_v1_'+role)||localStorage.getItem('csh_snd_v1')||'{}')||{};var mult=g.mode==='quiet' ? .65 : g.mode==='strong' ? 1.15 : 1;return{v:Math.max(0,Math.min(1,((typeof g.v==='number'?g.v:.8)*mult))),off:g.muted?{theme:1,habit:1,ui:1,workout:1}:g.off||{}}}catch(e){return{v:.8,off:{}}}}
 function fxOn(){try{return localStorage.getItem('csh_fx')!=='0'}catch(e){return true}}
 function allowed(k){return fxOn()&&!S().off[GROUP[k]||k]}
@@ -135,10 +135,7 @@ window.cshSfx={play:play,ctx:AC};
 document.addEventListener('click',function(e){var l=e.target&&e.target.closest&&e.target.closest('.hrow .logo,.brand-v3 .logo-svg,.brand-v3 .wordmark');if(!l||!window.cshZap||!fxOn()||S().off.logo)return;window.cshZap()},false);
 
 /* تبديل الثيم: ليل→نهار = عصافير، نهار→ليل = صراصير */
-document.addEventListener('click',function(e){
- var b=e.target&&e.target.closest&&e.target.closest('#thm');if(!b)return;
- var toLight=document.documentElement.dataset.theme!=='light';
- play(toLight?'birds':'crickets')},true);
+/* صوت تغيير الثيم (عصافير/صراصير) اتشال بطلب المستخدم */
 })();
 
 /* ===== الكابتن: برق عند أول لمسة + مؤثرات على رسائل التطبيق + زرار تشغيل/إيقاف ===== */
