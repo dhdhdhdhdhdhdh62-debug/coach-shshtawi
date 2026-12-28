@@ -7,6 +7,9 @@ const DAY=86400000;
 let subs=null,soonOnly=false,showHidden=false,converted=null,convErr=false,db=null,F=null,unsub=null,unsubCfg=null,items=[],defDays=15,signed=false;
 const counts={}; /* tid -> {n, at} */
 const cntFail={}; /* tid -> true لو القراءة فشلت */
+/* كاش عدد المشتركين: مفيش استعلام عدّ غير لما صفحة التجريبيين تتفتح، وبحد أقصى مرة كل ١٠ دقايق */
+const CNT_KEY='csh_tr_count_v1',CNT_TTL=600000;
+function cachedCount(){const c=LS(CNT_KEY,null);if(c&&typeof c.n==='number'){converted=c.n;convErr=false;return true}return false}
 const say=m=>{try{if(typeof window.toast==='function')return window.toast(m)}catch(e){}alert(m)};
 const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'')||d}catch(e){return d}};
 
@@ -120,7 +123,7 @@ async function onClick(ev){
     try{await withTimeout(F.updateDoc(F.doc(db,'trainees',t.id),{hidden:false,hiddenAt:null}),9000);say('رجع '+String(t.name||'')+' للقايمة');}
     catch(e){say('مقدرتش أرجّعه — '+String((e&&(e.code||e.message))||'جرّب تاني'));b.disabled=false;return}
     return}
-  if(a==='recnt'){convErr=false;converted=null;render();F.getCountFromServer(F.query(F.collection(db,'trainees'),F.where('convertedAt','>',0))).then(r=>{converted=r.data().count;convErr=false;render()}).catch(()=>{convErr=true;render()});return}
+  if(a==='recnt'){convErr=false;converted=null;render();refreshCount(true);return}
   if(a==='cnt'){const id=b.dataset.id;delete cntFail[id];delete counts[id];render();countOf(id).then(n=>{if(n==null)cntFail[id]=true;render()}).catch(()=>{cntFail[id]=true;render()});return}
   if(a==='csv'){exportCsv();return}
   if(a==='notify'){if(!('Notification' in window)){say('المتصفح ده مش بيدعم التنبيهات');return}say((await Notification.requestPermission())==='granted'?'التنبيهات اتفعّلت ✅':'التنبيهات مرفوضة من المتصفح');return}
@@ -193,21 +196,31 @@ function alertNew(){
   if(window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification(msg)).catch(()=>{});
 }
 function stop(){subs=null;if(unsub){unsub();unsub=null}if(unsubCfg){unsubCfg();unsubCfg=null}items=[];render()}
+function refreshCount(force){
+  const c=LS(CNT_KEY,null)||{},age=Date.now()-(c.at||0);
+  if(!force&&typeof c.n==='number'&&age<CNT_TTL){converted=c.n;convErr=false;return}
+  F.getCountFromServer(F.query(F.collection(db,'trainees'),F.where('convertedAt','>',0))).then(r=>{
+    converted=r.data().count;convErr=false;
+    try{localStorage.setItem(CNT_KEY,JSON.stringify({n:converted,at:Date.now()}))}catch(e){}
+    render();
+  }).catch(()=>{convErr=true;render()});
+}
+function onTrialsPage(){const p=$('page-trials');return !!(p&&(p.offsetWidth||p.offsetHeight||p.getClientRects().length))}
 function listen(){
   if(unsub)return;
   unsub=F.onSnapshot(F.query(F.collection(db,'trainees'),F.where('trial','==',true)),snap=>{
     items=snap.docs.map(d=>({id:d.id,...d.data()}));if(!snap.metadata.fromCache)alertNew();render();makeCodes();
   },e=>console.error('trial list',e));
-  F.getCountFromServer(F.query(F.collection(db,'trainees'),F.where('convertedAt','>',0))).then(r=>{converted=r.data().count;convErr=false;render()}).catch(()=>{convErr=true;render()});
+  refreshCount(false);
   unsubCfg=F.onSnapshot(F.doc(db,'appConfig','trial'),s=>{if(s.exists()){const d=Number(s.data().days);if(d>=1)defDays=d;render()}},()=>{});
 }
 async function boot(){
   render();
-  try{const _g=window.go;if(typeof _g==='function'&&!_g.__tr){const w=function(pg){const r=_g.apply(this,arguments);if(pg==='trials')setTimeout(render,0);return r};w.__tr=1;window.go=w}}catch(e){}
+  try{const _g=window.go;if(typeof _g==='function'&&!_g.__tr){const w=function(pg){const r=_g.apply(this,arguments);if(pg==='trials'){setTimeout(render,0);if(signed&&db&&F)setTimeout(listen,0)}return r};w.__tr=1;window.go=w}}catch(e){}
   const c=window.FIREBASE_CONFIG;if(!c||!c.apiKey)return;
   const [A,Au,Fs]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
   const app=A.getApps().find(a=>a.name==='[DEFAULT]')||A.initializeApp(c);
   F=Fs;const auth=Au.getAuth(app);db=(window.cshDb?window.cshDb(Fs,app):Fs.getFirestore(app));
-  Au.onAuthStateChanged(auth,u=>{signed=!!(u&&!u.isAnonymous);if(signed)listen();else stop();render()});
+  Au.onAuthStateChanged(auth,u=>{signed=!!(u&&!u.isAnonymous);if(signed){cachedCount();if(onTrialsPage())listen()}else stop();render()});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>boot().catch(console.error));else boot().catch(console.error);
