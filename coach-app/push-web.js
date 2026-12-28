@@ -80,7 +80,7 @@ async function state(){
     if(j && j.ok===true && j.known!==true && sub){
       /* الاشتراك موجود على الجهاز بس السيرفر مش عارفه (اشتراك اتجدد أو اتغيّر) — بنسجّله لوحدنا */
       try{
-        var rr = await fetch(CFG.worker.replace(/\/$/,'')+'/subscribe',{signal:(window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(10000):undefined),method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sub:sub.toJSON()})});
+        var rr = await fetch(CFG.worker.replace(/\/$/,'')+'/subscribe',{signal:(window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(10000):undefined),method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sub:sub.toJSON(), role:'coach'})});
         if(rr.ok){
           var r2h = await fetch(CFG.worker.replace(/\/$/,'')+'/health?k='+encodeURIComponent(sub.endpoint.slice(-24)),{cache:'no-store', signal:(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)?AbortSignal.timeout(5000):undefined});
           var j2 = await r2h.json().catch(function(){return {}});
@@ -129,7 +129,7 @@ async function enable(){
   }
   var res = await fetch(CFG.worker.replace(/\/$/,'')+'/subscribe', {signal:(window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(10000):undefined),
     method:'POST', headers:{'content-type':'application/json'},
-    body: JSON.stringify({sub: sub.toJSON()})
+    body: JSON.stringify({sub: sub.toJSON(), role: 'coach'})
   });
   if(!res.ok){ try{ await sub.unsubscribe(); }catch(e){} throw new Error('السيرفر رد '+res.status+' — جرّب تاني'); }
   save({at:Date.now(), ep: sub.endpoint.slice(-24)});
