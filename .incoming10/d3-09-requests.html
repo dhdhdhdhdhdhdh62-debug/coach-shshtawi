@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b12">
+<title>طلبات المتدربين | الكابتن ششتاوي</title>
+<style>
+:root{--bg:#e4cdb1;--panel:#f7e7d0;--panel2:#efd8b8;--line:#d4b48a;--txt:#3b2108;--muted:#7a5a3a;--gold:#ffa552;--gold2:#8a4a12;--green:#2f7a48;--red:#b5382b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 80% -15%,#f7e7d0 0,transparent 42%),var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.65}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 60px}
+.top{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
+.top h1{font-size:19px;margin:0}
+.top .sub{font-size:12px;color:var(--muted)}
+.back{margin-inline-start:auto;text-decoration:none;color:#8a4a12;background:#fff7ea;border:1px solid var(--line);border-radius:11px;padding:7px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 12px}
+.card h2{font-size:15px;margin:0 0 8px}
+.muted{color:var(--muted);font-size:12.5px}
+input{width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:#fffdf8;color:var(--txt);font:inherit;margin:6px 0}
+button,.btn{font:inherit;cursor:pointer;border-radius:11px;border:1px solid var(--line);background:#fff7ea;color:var(--txt);padding:9px 13px;font-weight:700;text-decoration:none;display:inline-block}
+button:active,.btn:active{transform:scale(.98)}
+button.p,.btn.primary{background:#b8651a;border-color:#8a4a12;color:#fff}
+.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pay-grid>div{min-width:0;overflow:hidden}
+#payCard{padding-inline:16px}
+.pay-grid label{display:block;margin:0 2px 2px}
+.pay-grid input{max-width:100%;margin:0}
+@media(max-width:520px){.pay-grid{grid-template-columns:1fr}}
+</style>
+<script>document.documentElement.dataset.theme="light";try{localStorage.setItem("csh_theme","light")}catch(e){}</script>
+<style>#cshJoinCard>h3:first-of-type{display:none!important}</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div><h1>📥 طلبات المتدربين</h1><div class="sub">كل طلب جديد، والدفع مش بيتأكد غير لما أنت تأكده.</div></div><a class="back" href="index.html">رجوع</a></div>
+
+  <div id="rqLogin" class="card" hidden>
+    <h2>دخول الكابتن</h2>
+    <input id="rqEm" type="email" autocomplete="username" placeholder="الإيميل" dir="ltr">
+    <input id="rqPw" type="password" autocomplete="current-password" placeholder="كلمة السر" dir="ltr">
+    <button class="p" id="rqGo" type="button">دخول</button>
+    <div id="rqMsg" class="muted" style="margin-top:8px"></div>
+  </div>
+
+  <div id="reqRoot"></div>
+  <div id="payCard" class="card" hidden>
+    <h2>💳 بيانات التحويل</h2>
+    <div class="muted">الأرقام دي هي اللي بتظهر للمتدرب في خطوة الدفع. لو غيّرتها بتتحدّث عند كل المتدربين.</div>
+    <div class="pay-grid">
+      <div><label class="muted">إنستا باي</label><input id="payIp" dir="ltr" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+      <div><label class="muted">فودافون كاش</label><input id="payVc" dir="ltr" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+    </div>
+    <button class="p" id="paySave" type="button">حفظ الأرقام</button>
+    <span id="payMsg" class="muted" style="margin-inline-start:8px"></span>
+  </div>
+
+</div>
+<script src="firebase-config.js"></script>
+<script type="module" src="requests.js?v=4"></script>
+<script type="module" src="join.js?v=7"></script>
+</body></html>
