@@ -91,12 +91,31 @@ S.render=function(host,items,opt){
 };
 
 /* ===== داخل صفحة العرض: البرامج الجاهزة بقت اختيارات جوه نظام التمرين، ومفيش قسم لوحده ===== */
+S.renderReady=function(){
+ var host=document.getElementById('showList'),sec=document.getElementById('readyShow');
+ if(!host||!sec)return false;
+ S.list().then(function(items){
+  if(!items||!items.length)return;
+  S.render(host,items,{base:'../trainee-app/join.html?mode=train&src=offer'});
+  var tile=window.tileOf;
+  if(typeof tile==='function'){[].slice.call(host.querySelectorAll('.showcase-card')).forEach(function(c,i){
+   var nm=c.querySelector('h3');if(!nm)return;
+   var src=tile(nm.textContent.trim(),i);if(!src)return;
+   var im=document.createElement('img');im.src=src;im.alt=nm.textContent.trim();im.loading='lazy';
+   im.style.cssText='display:block;width:100%;max-width:260px;margin:0 auto 8px;border-radius:12px';
+   c.insertBefore(im,c.firstChild);
+  });}
+  sec.style.display='block';
+ });
+ return true;
+};
 S.injectSplits=function(){
  try{
-  var rm=document.getElementById('readyShow');if(rm)rm.remove();
-  var ADD=window.ADD;if(!ADD||!ADD.length)return false;
+  var rm=document.getElementById('readyShow');
+  var ADD=window.ADD;if(!ADD||!ADD.length){S.renderReady();return false}
   var tr=null;for(var i=0;i<ADD.length;i++){if(ADD[i]&&ADD[i].id==='train'){tr=ADD[i];break}}
-  if(!tr||!Array.isArray(tr.splits))return false;
+  if(!tr||!Array.isArray(tr.splits)){S.renderReady();return false}
+  if(rm)rm.remove();
   if(tr.__cshReady)return true;
   var keep=null;
   tr.splits.forEach(function(x){if(x&&/مش عارف/.test(String(x[0]||'')))keep=x});
