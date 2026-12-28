@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f6ecdd">
+<title>سجّل بياناتك | الكابتن ششتاوي</title>
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070d18;--card:#101a2c;--line:#1d2a40;--txt:#eef2f8;--mut:#93a1b8;--gold:#e2b04e;--ink:#1a1405;--in:#0b1424;--ok:#25d366;--bad:#ff6b6b}
+@media all{:root{--bg:#f6ecdd;--card:#fff7ea;--line:#e6d2b3;--txt:#3b2108;--mut:#7a5a3a;--gold:#c9852b;--ink:#fff;--in:#fffdf8}}
+*{box-sizing:border-box}html,body{margin:0;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y;background:var(--bg);color:var(--txt);font-family:Cairo,system-ui,sans-serif}
+body{position:relative;width:100%;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 30px);max-width:560px;margin:auto;line-height:1.6}
+.hd{display:flex;align-items:center;gap:12px;margin:6px 0 14px}.hd img{width:52px;height:52px;border-radius:15px}
+.hd h1{font-size:20px;margin:0;font-weight:800}.hd p{margin:0;color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 10px;color:#8a4a12;font-weight:800}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
+label small{color:var(--mut);font-weight:400}
+input,select,textarea{width:100%;font:inherit;font-size:15px;color:var(--txt);background:var(--in);border:1px solid var(--line);border-radius:12px;padding:11px 12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+textarea{min-height:76px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.row label{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:7px}.chips label{margin:0;font-weight:600}
+.chips input{position:absolute;opacity:0;pointer-events:none;width:0;height:0}
+.chips span{display:inline-block;padding:7px 13px;border-radius:99px;border:1px solid var(--line);background:var(--in);font-size:13.5px;cursor:pointer;user-select:none}
+.chips input:checked+span{background:var(--gold);color:var(--ink);border-color:var(--gold);font-weight:800}
+.chips input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+button.go{width:100%;padding:14px;border:0;border-radius:14px;background:var(--gold);color:var(--ink);font:800 17px Cairo,sans-serif;cursor:pointer;margin-top:4px}
+button.go:disabled{opacity:.6}
+.msg{padding:11px 13px;border-radius:12px;font-size:14px;margin-bottom:12px;display:none}
+.msg.ok{display:block;background:#25d36622;border:1px solid #25d36666}.msg.bad{display:block;background:#ff6b6b22;border:1px solid #ff6b6b77}
+.hp{position:absolute;top:0;left:0;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.done{text-align:center;padding:26px 10px}.done b{font-size:44px;display:block}
+.note{font-size:12px;color:var(--mut);text-align:center;margin-top:10px}
+
+/* Registration wizard */
+.wiz-head{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 12px}
+.wiz-top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;font-weight:800}
+.wiz-track{height:7px;background:var(--line);border-radius:20px;overflow:hidden;margin-top:9px}
+.wiz-track i{display:block;height:100%;width:16.66%;background:var(--gold);border-radius:20px;transition:width .2s}
+.wiz-dots{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}
+.wiz-dots span{font-size:10px;color:var(--mut);padding:3px 7px;border:1px solid var(--line);border-radius:20px}
+.wiz-dots span.on{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:800}
+.wiz-nav{display:flex;gap:9px;margin:10px 0 14px}
+.wiz-nav button{flex:1;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);color:var(--txt);font:700 15px Cairo,sans-serif}
+.wiz-nav button.primary{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.wiz-nav button:disabled{opacity:.35}
+.wiz-step{animation:wizIn .18s ease}
+.wiz-step[hidden]{display:none!important}
+@keyframes wizIn{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
+#reviewBox{font-size:13px;line-height:1.9}
+#reviewBox .rv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+#reviewBox .rv span{color:var(--mut)}
+#reviewBox .rv b{text-align:left;overflow-wrap:anywhere}
+@media(max-width:390px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}.row>div:last-child{grid-column:1/-1}}
+/* نفس ألوان المدرب والمتدرب */
+:root{--bg:#E4CDB1;--card:#F7E7D0;--line:#D4B48A;--txt:#3B2108;--mut:#7A5A3A;--gold:#B8651A;--in:#FFF7EA}html,body{background:radial-gradient(ellipse at 88% -10%,#fff3df 0,transparent 43%),linear-gradient(180deg,#E4CDB1,#EBD8BF 48%,#E4CDB1)}
+</style>
+<link rel="stylesheet" href="csh-look.css?v=1">
+</head>
+<body>
+<div class="hd"><img src="icon-192.png" alt="CS"><div><h1>أهلًا بيك مع الكابتن ششتاوي 💪</h1><p>املا بياناتك مرة واحدة وهتوصل للكابتن على طول</p></div></div>
+<div id="msg" class="msg"></div>
+<form id="f" novalidate autocomplete="off">
+<input class="hp" name="website" tabindex="-1" aria-hidden="true">
+<div class="wiz-head" id="wizHead" aria-live="polite">
+ <div class="wiz-top"><span id="wizTitle">الخطوة 1 من 6</span><span id="wizPercent">17%</span></div>
+ <div class="wiz-track"><i id="wizBar"></i></div>
+ <div class="wiz-dots" id="wizDots"><span class="on">بياناتك</span><span>الهدف</span><span>التمرين</span><span>الأكل</span><span>ملاحظات</span><span>مراجعة</span></div>
+</div>
+
+<div class="card wiz-step" data-wiz-step="1"><h2>👤 بياناتك</h2>
+<label for="name">الاسم بالكامل *</label><input id="name" maxlength="80" required>
+<label for="phone">رقم الواتساب *</label><input id="phone" type="tel" inputmode="tel" maxlength="20" placeholder="01xxxxxxxxx" required>
+<div class="row" style="margin-top:10px">
+<div><label for="age">السن</label><input id="age" type="number" inputmode="numeric" min="8" max="90"></div>
+<div><label for="height">الطول (سم)</label><input id="height" type="number" inputmode="numeric" min="100" max="230"></div>
+<div><label for="weight">الوزن (كجم)</label><input id="weight" type="number" inputmode="decimal" min="25" max="300" step="0.1"></div>
+</div></div>
+
+<div class="card wiz-step" data-wiz-step="2"><h2>🎯 الهدف والاشتراك</h2>
+<label for="goal">هدفك إيه؟</label>
+<select id="goal"><option value="">اختار</option><option>تخفيض</option><option>تضخيم</option><option>قوة</option><option>خسارة وزن</option><option>زيادة عضلات</option><option>تضخيم وتنشيف</option><option>لياقة وصحة عامة</option><option>تأهيل بعد إصابة</option><option>حاجة تانية</option></select>
+<label for="plan">طريقة الاشتراك</label>
+<select id="plan"><option value="">اختار</option><option value="شهري">شهري — 250 جنيه</option><option value="ربع سنوي">ربع سنوي (3 شهور) — 500 جنيه</option><option value="نصف سنوي">نصف سنوي (6 شهور) — 750 جنيه</option><option value="سنوي">سنوي (سنة كاملة) — 1000 جنيه</option><option value="جلسات">باقة جلسات — السعر على واتساب</option><option value="تجريبي">تجربة مجانية — الكابتن هيكلمك</option></select>
+<label for="disc">كود الخصم <span style="font-weight:600;opacity:.7">(اختياري)</span></label>
+<input id="disc" maxlength="12" placeholder="اكتب الكود لو معاك" dir="ltr" autocapitalize="characters" autocomplete="off">
+<div id="discMsg" style="font-size:13px;font-weight:700;margin-top:4px" aria-live="polite"></div>
+<label for="refc">كود الإحالة <span style="font-weight:600;opacity:.7">(لو جاي من طرف صاحب — اختياري)</span></label>
+<input id="refc" maxlength="20" placeholder="مثال: CSAB12CD" dir="ltr" autocapitalize="characters" autocomplete="off">
+</div>
+
+<div class="card wiz-step" data-wiz-step="3"><h2>🏋️ التمرين</h2>
+<label>كام يوم في الأسبوع تقدر تتمرن؟</label>
+<div class="chips" id="daysPerWeek"><label><input type="radio" name="dpw" value="2"><span>2</span></label><label><input type="radio" name="dpw" value="3"><span>3</span></label><label><input type="radio" name="dpw" value="4"><span>4</span></label><label><input type="radio" name="dpw" value="5"><span>5</span></label><label><input type="radio" name="dpw" value="6"><span>6</span></label></div>
+<label>الأيام المناسبة ليك <small>(اختياري)</small></label>
+<div class="chips" id="trainDays"></div>
+<label for="level">مستواك</label>
+<select id="level"><option value="">اختار</option><option>مبتدئ</option><option>متوسط</option><option>متقدم</option></select>
+<label for="place">بتتمرن فين؟</label>
+<select id="place"><option value="">اختار</option><option>جيم</option><option>في البيت</option><option>الاتنين</option></select>
+<label>بتحب تتمرن إيه؟</label>
+<div class="chips" id="likes"></div>
+<label for="likesTxt">حاجة تانية بتحبها <small>(اختياري)</small></label><input id="likesTxt" maxlength="150">
+<label for="injuries">عندك إصابات أو ظروف صحية؟ <small>(اختياري)</small></label><textarea id="injuries" maxlength="500" placeholder="مثلًا: ألم في الركبة، ضغط..."></textarea>
+</div>
+
+<div class="card wiz-step" data-wiz-step="4"><h2>🍽 الأكل</h2>
+<label>إيه الأكل المتاح عندك؟ <small>(علّم عليه عشان الكابتن يعمل نظامك منه)</small></label>
+<div id="avail"></div>
+<label for="foodLikes">بتحب تاكل إيه؟</label><textarea id="foodLikes" maxlength="500" placeholder="مثلًا: فراخ، رز، بيض، فول..."></textarea>
+<label for="foodDislikes">مبتحبش أو مبتاكلش إيه؟</label><textarea id="foodDislikes" maxlength="500"></textarea>
+<label for="allergies">عندك حساسية من أكل؟ <small>(اختياري)</small></label><input id="allergies" maxlength="300">
+<label for="meals">كام وجبة في اليوم تفضّل؟</label>
+<select id="meals"><option value="">اختار</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+</div>
+
+<div class="card wiz-step" data-wiz-step="5"><h2>📝 حاجة تانية</h2>
+<label for="notes">أي ملاحظات للكابتن <small>(اختياري)</small></label><textarea id="notes" maxlength="800"></textarea></div>
+
+
+<div class="card wiz-step" data-wiz-step="6" hidden>
+ <h2>🔎 راجع بياناتك</h2>
+ <p style="font-size:13px;color:var(--mut);margin:0 0 10px">اتأكد إن البيانات صحيحة قبل ما تبعتها للكابتن.</p>
+ <div id="reviewBox"></div>
+</div>
+<div class="wiz-nav" id="wizNav">
+ <button type="button" id="wizBack" disabled>رجوع</button>
+ <button type="button" class="primary" id="wizNext">التالي</button>
+</div>
+<button class="go" id="go" type="submit" hidden>ابعت بياناتي للكابتن</button>
+<p class="note">بياناتك بتوصل للكابتن بس.</p>
+</form>
+
+<div id="done" class="card done" style="display:none"><b>✅</b><h2 id="doneT">وصلت بياناتك للكابتن</h2><p id="doneP" style="color:var(--mut);margin:0">هيتواصل معاك على الواتساب قريبًا.</p><div id="payBox"></div>
+<button class="go" id="again" type="button" style="margin-top:14px;background:transparent;color:var(--gold);border:1px solid var(--gold)">تعديل بياناتي</button></div>
+
+<script src="foods.js"></script>
+<script src="firebase-config.js"></script>
+<script type="module">
+const FB='https://www.gstatic.com/firebasejs/10.12.2/',$=id=>document.getElementById(id);
+const DAYS=['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
+const LIKES=['حديد','كارديو','جري','كروس فيت','يوجا / مرونة','كمال أجسام','سباحة','كرة','تمارين بوزن الجسم'];
+$('trainDays').innerHTML=DAYS.map(d=>`<label><input type="checkbox" value="${d}"><span>${d}</span></label>`).join('');
+$('likes').innerHTML=LIKES.map(d=>`<label><input type="checkbox" value="${d}"><span>${d}</span></label>`).join('');
+const catNames=typeof FOOD_CATS!=='undefined'?FOOD_CATS.filter(c=>c!=='مكملات'&&c!=='حلويات ومشروبات'):[];
+$('avail').innerHTML=catNames.map((c,i)=>`<details${i<1?' open':''}><summary style="cursor:pointer;font-weight:700;padding:6px 0">${c}</summary><div class="chips" style="padding-bottom:8px">${FOODS.filter(f=>f.cat===c).map(f=>`<label><input type="checkbox" value="${f.name}"><span>${f.name}</span></label>`).join('')}</div></details>`).join('');
+/* بتتحفظ جوه خانة "بتحب تاكل" (حدها ٥٠٠ حرف) */
+$('avail').addEventListener('change',e=>{if(foodText().length>500){e.target.checked=false;say('اخترت أصناف كتير — اكتفي بالأساسي')}});
+function foodText(){const a=checked('#avail'),t=val('foodLikes');return a.length?'المتاح: '+a.join('، ')+(t?' | '+t:''):t}
+
+const WIZ_NAMES=['بياناتك','الهدف والاشتراك','التمرين','الأكل','ملاحظات','مراجعة'];
+let wizStep=1;
+function reviewRows(){
+ const rows=[
+ ['الاسم',val('name')],['واتساب',val('phone')],['السن',val('age')],['الطول',val('height')?val('height')+' سم':''],['الوزن',val('weight')?val('weight')+' كجم':''],
+ ['الهدف',val('goal')],['الاشتراك',val('plan')],['كود الخصم',codeV()],['أيام التمرين',((document.querySelector('input[name=dpw]:checked')||{}).value||'')],['المستوى',val('level')],['مكان التمرين',val('place')],
+ ['الأكل المتاح',checked('#avail').join('، ')],['الأطعمة المفضلة',val('foodLikes')],['أطعمة لا تفضلها',val('foodDislikes')],['الحساسية',val('allergies')],['ملاحظات',val('notes')]
+ ].filter(x=>x[1]);
+ $('reviewBox').innerHTML=rows.map(x=>'<div class="rv"><span>'+x[0]+'</span><b>'+String(x[1]).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))+'</b></div>').join('')||'مفيش بيانات للمراجعة';
+}
+function showWizard(n){
+ wizStep=Math.max(1,Math.min(6,n));
+ document.querySelectorAll('[data-wiz-step]').forEach(el=>{el.hidden=Number(el.dataset.wizStep)!==wizStep});
+ $('wizTitle').textContent='الخطوة '+wizStep+' من 6 — '+WIZ_NAMES[wizStep-1];
+ $('wizPercent').textContent=Math.round(wizStep/6*100)+'%';
+ $('wizBar').style.width=(wizStep/6*100)+'%';
+ [...$('wizDots').children].forEach((el,i)=>{el.classList.toggle('on',i+1===wizStep);el.setAttribute('aria-current',i+1===wizStep?'step':'false')});
+ $('wizBack').disabled=wizStep===1;
+ $('wizNext').hidden=wizStep===6;
+ $('go').hidden=wizStep!==6;
+ if(wizStep===6)reviewRows();
+ $('wizHead').scrollIntoView({block:'start',behavior:'smooth'});
+}
+$('wizNext').addEventListener('click',()=>{
+ if(wizStep===1){
+  const name=val('name'),phone=dig(val('phone'));
+  if(name.length<2){say('اكتب اسمك بالكامل');$('name').focus();return}
+  if(!/^01[0125]\d{8}$/.test(phone.replace(/\D/g,''))){say('رقم الواتساب لازم ١١ رقم ويبدأ بـ 010 أو 011 أو 012 أو 015');$('phone').focus();return}
+ }
+ showWizard(wizStep+1);
+});
+$('wizBack').addEventListener('click',()=>showWizard(wizStep-1));
+showWizard(1);
+
+/* ===== وضع الشراء: التسجيل للتمرين بس — اسم ورقم وكام يوم في الأسبوع ===== */
+const TRAINQ=new URLSearchParams(location.search);
+const TRAINMODE=TRAINQ.get('mode')==='train';
+const SPLITNAME=(TRAINQ.get('split')||TRAINQ.get('program')||'').slice(0,80),
+  SPLITPID=(TRAINQ.get('sp')||'').slice(0,60),
+  SPLITSN=(TRAINQ.get('sn')||'').slice(0,120),
+  SPLITSD=Number(TRAINQ.get('sd')||0)||0,
+  SPLITLV=(TRAINQ.get('sl')||'').slice(0,20);
+if(TRAINMODE){
+ (function(){
+  var ar=document.getElementById('age');if(ar&&ar.closest('.row'))ar.closest('.row').style.display='none';
+  var dpw=document.getElementById('daysPerWeek');
+  if(dpw){
+   var lab=dpw.previousElementSibling;
+   var box=document.getElementById('cshTrainDays');
+   if(!box){box=document.createElement('div');box.id='cshTrainDays'}
+   if(lab&&lab.parentNode)lab.parentNode.removeChild(lab);
+   if(dpw.parentNode)dpw.parentNode.removeChild(dpw);
+   box.appendChild(lab||document.createTextNode('كام يوم في الأسبوع؟'));
+   box.appendChild(dpw);
+   var c1=document.querySelector('[data-wiz-step="1"]');if(c1)c1.appendChild(box);
+   if(SPLITNAME){var sp=document.createElement('p');sp.className='note';sp.style.margin='8px 0 0';
+    sp.textContent='البرنامج اللي اخترته: '+SPLITNAME;box.appendChild(sp)}
+  }
+  var wh=document.getElementById('wizHead');if(wh)wh.style.display='none';
+  var wn=document.getElementById('wizNav');if(wn)wn.style.display='none';
+  var go=document.getElementById('go');if(go)go.hidden=false;
+ })();
+ document.getElementById('f').addEventListener('submit',function(){
+  if(this.dataset.waOpened==='1')return;
+  var nm=(document.getElementById('name').value||'').trim();
+  var ph=(document.getElementById('phone').value||'').replace(/\D/g,'');
+  var dp=(document.querySelector('input[name=dpw]:checked')||{}).value||'';
+  if(nm.length<2||ph.length<10||!dp)return;
+  this.dataset.waOpened='1';
+  var msg='عايز أشترك في نظام تمرين بس'+(SPLITNAME?' بتقسيم: '+SPLITNAME:'')+
+   ' يا كابتن. الاسم: '+nm+' — واتساب: '+ph+' — بتمرن '+dp+' أيام في الأسبوع.';
+  window.open('https://wa.me/201066382935?text='+encodeURIComponent(msg),'_blank','noopener');
+ },true);
+}
+/* الباقة اللي الزائر جاي منها: تظهر فوق الحقول وتتحفظ مع الطلب */
+const PKGQ=new URLSearchParams(location.search);
+const PKGID=(PKGQ.get('plan')||'').slice(0,30);
+const PKGLEN=(PKGQ.get('pkgLen')||'').slice(0,30);
+const PKGPRICE=String(PKGQ.get('pkgPrice')||'').replace(/[^\d٠-٩]/g,'').slice(0,10);
+if(PKGID){
+ const sel=document.getElementById('plan');
+ if(sel&&[...sel.options].some(o=>o.value===PKGID))sel.value=PKGID;
+ const c1=document.querySelector('[data-wiz-step="1"]');
+ if(c1){
+  const line=document.createElement('div');line.id='cshPkgLine';
+  line.style.cssText='margin:0 0 10px;padding:7px 11px;border-radius:11px;background:#fff1d6;border:1px solid #e3b774;color:#6b3a0c;font:800 12.5px/1.6 Cairo,system-ui,sans-serif';
+  line.textContent='الباقة اللي اخترتها: '+PKGID+(PKGLEN?' — '+PKGLEN:'')+(PKGPRICE?' — '+PKGPRICE+' جنيه':'');
+  c1.insertBefore(line,c1.firstChild);
+ }
+}
+const ref=(new URLSearchParams(location.search).get('ref')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,20);
+if(ref)$('refc').value=ref.toUpperCase();
+const CODES={CS30:30},codeV=()=>String($('disc').value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+let DISC={pct:0,code:''};
+/* أكواد الخصم: الأساسي CS30 جوه الصفحة + أي كود الكابتن يضيفه من لوحته (discountCodes/{CODE}) */
+const codeCache={};
+
+/* إشعار الكابتن على الموبايل — بعد ما التسجيل ينجح بس. فشل الإشعار مبيأثرش على التسجيل، وبيتسجل في الكونسول وlocalStorage */
+var CSH_PUSH_WORKER='https://csh-push.cshcoach.workers.dev';
+var CSH_PUSH_TOKEN='Dbz7ESvfNIYjy3QHVZMBpgyC0i1gV8iC';
+function cshNotify(data){
+  try{
+    var amount = Number(String(data.pkgPrice||'').replace(/[^\d]/g,''));
+    if(!amount){
+      /* سعر الباقة من نص الاختيار نفسه: «ربع سنوي (3 شهور) — 500 جنيه» → 500 */
+      var sel=document.getElementById('plan');
+      var txt=(sel&&sel.options&&sel.options[sel.selectedIndex])?String(sel.options[sel.selectedIndex].text):'';
+      var tail=txt.indexOf('—')>=0?txt.split('—').pop():txt;
+      amount=Number(tail.replace(/[^\d]/g,''))||0;
+    }
+    if(!amount && data.split) amount=150;
+    var program = data.pkg ? ('باقة '+data.pkg+(data.pkgLen?' — '+data.pkgLen:'')) : (data.split?('نظام تمرين — '+data.split):(data.plan||'طلب جديد'));
+    fetch(CSH_PUSH_WORKER+'/notify',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({token:CSH_PUSH_TOKEN,name:data.name,program:program,amount:amount?String(amount):''})})
+      .then(function(r){return r.json().catch(function(){return {ok:false,err:'bad-json'}}).then(function(j){return {s:r.status,j:j}})})
+      .then(function(o){
+        try{localStorage.setItem('csh_last_notify',JSON.stringify({at:Date.now(),status:o.s,res:o.j}))}catch(e){}
+        if(!(o.j&&o.j.ok)){try{console.warn('notify failed',o.s,o.j)}catch(e){}}
+      })
+      .catch(function(e){try{console.warn('notify error',e)}catch(_){}});
+  }catch(e){try{console.warn('notify',e)}catch(_){}}
+}
+async function lookupCode(c){
+ if(!c)return 0;if(CODES[c])return CODES[c];if(c in codeCache)return codeCache[c];
+ if(!db||!Fs)return 0;
+ try{const s=await Fs.getDoc(Fs.doc(db,'discountCodes',c)),d=s.exists()?s.data():null,p=d&&d.active!==false?Number(d.pct)||0:0;codeCache[c]=p>0&&p<=90?Math.round(p):0}catch(e){return 0}
+ return codeCache[c]}
+function planPrice(){const o=$('plan').selectedOptions[0],m=o&&String(o.textContent).match(/(\d+)\s*جنيه/);return m?Number(m[1]):0}
+/* الكود بيتحفظ في أول سطر من الملاحظات */
+const DISC_RE=/^كود خصم (\w+) \(\d+%\)\n?/;
+let discSeq=0;
+async function discShow(){const c=codeV(),n=++discSeq,m=$('discMsg');
+ if(!c){m.textContent='';return}
+ m.textContent='بنتأكد من الكود…';m.style.color='';
+ const o=await lookupCode(c);if(n!==discSeq)return;
+ const pr=planPrice(),after=pr?Math.round(pr*(100-o)/100):0;
+ m.textContent=!o?'الكود مش صحيح':'✅ اتفعّل خصم '+o+'% على الباقة'+(after?' — بعد الخصم '+after+' جنيه بدل '+pr:' — اختار الباقة عشان تشوف السعر بعد الخصم');
+ m.style.color=o?'var(--ok)':'var(--bad)';DISC={pct:o,code:o?c:''};try{renderPay()}catch(e){};try{const pl0=PKGPRICE?(Number(String(PKGPRICE).replace(/[^\d]/g,''))||0):planPrice();if(o&&pl0){const af=Math.round(pl0*(100-o)/100);m.textContent='✅ اتفعّل خصم '+o+'% — بعد الخصم '+af+' جنيه بدل '+pl0}}catch(e){} }
+$('disc').addEventListener('input',discShow);$('plan').addEventListener('change',()=>{if(codeV())discShow()});
+{const qc=(new URLSearchParams(location.search).get('code')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);if(qc){$('disc').value=qc;setTimeout(function(){try{discShow()}catch(e){}},400)}}
+const AR='٠١٢٣٤٥٦٧٨٩';const dig=s=>String(s||'').replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[^\d+]/g,'');
+const val=id=>String($(id).value||'').trim();
+const checked=sel=>[...document.querySelectorAll(sel+' input:checked')].map(i=>i.value);
+function say(t,k){const m=$('msg');m.className='msg '+(k||'bad');m.textContent=t;if(t)m.scrollIntoView({block:'center',behavior:'smooth'});else m.className='msg'}
+let A,db,uid,old=null,Fs,AUTH=null,NEWPERSON=false;
+const PAY={ip:'',vc:''};const COACH_WA='201066382935';
+const esc2=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function loadPay(){try{const s=await Fs.getDoc(Fs.doc(db,'appConfig','pay'));if(s.exists()){const d=s.data()||{};PAY.ip=String(d.ip||'');PAY.vc=String(d.vc||'')}}catch(e){}}
+async function boot(){
+  const c=window.FIREBASE_CONFIG;if(!c||!c.apiKey)throw new Error('config');
+  const [App,Au,F]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
+  /* المتصفح ممكن يكون فيه جلسة الكابتن. المشتري بيشتغل على تطبيق Firebase منفصل باسم buyer
+     عشان تسجيل المتدرب ما يمسحش جلسة الكابتن ولا يغيّر حساب المتصفح. */
+  const app=App.getApps().find(a=>a.name==='buyer')||App.initializeApp(c,'buyer');
+  const auth=Au.getAuth(app);Fs=F;A=Au;AUTH=auth;db=(window.cshDb?window.cshDb(F,app):F.getFirestore(app));
+  if(!auth.currentUser)await Au.signInAnonymously(auth);
+  uid=auth.currentUser.uid;
+  loadPay();
+  try{const s=await F.getDoc(F.doc(db,'joinRequests',uid));if(s.exists())old=s.data()}catch(e){}
+}
+function setChecks(sel,str){const set=new Set(String(str||'').split('،').map(x=>x.trim()));document.querySelectorAll(sel+' input').forEach(i=>{i.checked=set.has(i.value)})}
+function fill(d){
+  ['name','phone','age','height','weight','goal','plan','level','place','injuries','foodLikes','foodDislikes','allergies','notes'].forEach(k=>{if(d[k]!=null&&$(k))$(k).value=d[k]});
+  const dm=String(d.notes||'').match(DISC_RE);if(dm){$('disc').value=dm[1];$('notes').value=String(d.notes).replace(DISC_RE,'');discShow()}
+  const fm=String(d.foodLikes||'').match(/^المتاح: ([^|]*)(?:\| )?([\s\S]*)$/);
+  if(fm){setChecks('#avail',fm[1]);$('foodLikes').value=fm[2]}
+  if(d.mealsPerDay)$('meals').value=d.mealsPerDay;
+  if(d.ref&&!$('refc').value)$('refc').value=String(d.ref).toUpperCase();
+  if(d.daysPerWeek){const r=document.querySelector('input[name=dpw][value="'+d.daysPerWeek+'"]');if(r)r.checked=true}
+  setChecks('#trainDays',d.trainDays);
+  const known=new Set(LIKES),parts=String(d.likesTrain||'').split('،').map(x=>x.trim()).filter(Boolean);
+  setChecks('#likes',parts.filter(x=>known.has(x)).join('،'));$('likesTxt').value=parts.filter(x=>!known.has(x)).join('، ');
+}
+function payAmount(){let base=PKGPRICE?(Number(String(PKGPRICE).replace(/[^\d]/g,''))||0):(function(){try{return planPrice()||0}catch(e){return 0}})();if(base&&DISC.pct>0)base=Math.round(base*(100-DISC.pct)/100);return base}
+function payLabel(){if(PKGID)return PKGID+(PKGLEN?' — '+PKGLEN:'');if(TRAINMODE&&SPLITNAME)return 'نظام تمرين — '+SPLITNAME;return ''}
+function renderPay(){
+  const box=$('payBox');if(!box)return;
+  const amt=payAmount(),label=payLabel();
+  if(!amt&&!label){box.innerHTML='';return}
+  const num=PAY.ip||PAY.vc;
+  let h='<div style="margin:14px 0 0;padding:13px;border-radius:15px;background:#fff1d6;border:1px solid #e3b774;text-align:start">'
+   +'<div style="font:800 13px/1.7 Cairo,system-ui;color:#6b3a0c">خطوة الدفع</div>';
+  if(label)h+='<div style="font:700 13px/1.9 Cairo,system-ui;color:#4a2a08;margin-top:4px">'+esc2(label)+'</div>';
+  if(amt&&DISC.pct>0){const before=Math.round(amt*100/(100-DISC.pct));h+='<div style="font:700 12.5px/1.7 Cairo,system-ui;color:#7a5a3a"><s>'+before.toLocaleString('ar-EG')+' جنيه</s> — كود '+esc2(DISC.code)+' خصم '+DISC.pct+'%</div>'}
+  if(amt)h+='<div style="font:800 20px/1.5 Cairo,system-ui;color:#6b3a0c">'+amt.toLocaleString('ar-EG')+' جنيه</div>';
+  if(num)h+='<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font:700 13.5px/1.7 Cairo,system-ui;color:#3b2108"><span>حوّل على</span><b dir="ltr" style="font-size:16px;letter-spacing:.5px">'+esc2(num)+'</b><button type="button" id="payCopy" style="border:1px solid #b8843c;background:#fff;color:#6b3a0c;border-radius:9px;padding:4px 11px;font:800 12px Cairo,system-ui;cursor:pointer">نسخ</button></div>';
+  h+='<a id="payWa" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:10px;background:#25d366;color:#fff;border-radius:12px;padding:11px;font:800 14px Cairo,system-ui;text-decoration:none">ابعت صورة التحويل على واتساب</a>'
+   +'<div style="font:600 11.5px/1.7 Cairo,system-ui;color:#7a5a3a;margin-top:8px">الاشتراك بيتفعّل بعد ما الكابتن يتأكد من التحويل بنفسه.</div></div>';
+  box.innerHTML=h;
+  const cp=$('payCopy');
+  if(cp)cp.onclick=()=>{const t=num;const done=()=>{cp.textContent='اتنسخ ✓';setTimeout(()=>{cp.textContent='نسخ'},1600)};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>prompt('انسخ الرقم:',t));else prompt('انسخ الرقم:',t)};
+  const wa=$('payWa');
+  if(wa){const nm=(val('name')||'').trim(),ph=(val('phone')||'').trim();
+    const msg='عايز أأكد تحويل '+(label||'الاشتراك')+(amt?' بمبلغ '+amt+' جنيه':'')+'. الاسم: '+nm+(ph?' — رقمي: '+ph:'')+'. هبعت صورة التحويل هنا.';
+    wa.href='https://wa.me/'+COACH_WA+'?text='+encodeURIComponent(msg)}
+}
+async function freshUid(){
+  if(!AUTH||!A)return;
+  try{await A.signOut(AUTH);await A.signInAnonymously(AUTH);if(AUTH.currentUser)uid=AUTH.currentUser.uid}catch(e){console.warn('freshUid',e)}
+}
+function showDone(imported){
+  $('f').style.display='none';$('done').style.display='block';
+  const buy=(typeof PKGID!=='undefined'&&PKGID)?(' — '+PKGID+(PKGLEN?' '+PKGLEN:'')+(PKGPRICE?' '+PKGPRICE+' جنيه':'')):((typeof SPLITNAME!=='undefined'&&SPLITNAME)?(' — '+SPLITNAME):'');
+  $('doneT').textContent=(imported?'الكابتن استلم بياناتك':'وصلت بياناتك للكابتن')+buy;
+  $('doneP').textContent=imported?'اتضفت في قايمته وهيكمل معاك على الواتساب.':'هيتواصل معاك على الواتساب قريبًا.';
+  renderPay();
+  $('again').style.display=imported?'none':'';
+}
+$('again').onclick=()=>{$('done').style.display='none';$('f').style.display='';say('')};
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();say('');
+  if(document.querySelector('.hp').value)return;
+  const name=val('name'),phone=dig(val('phone'));
+  if(name.length<2){say('اكتب اسمك بالكامل');$('name').focus();return}
+  if(phone.replace(/\D/g,'').length<10){say('رقم الواتساب مش صحيح — اكتبه كامل');$('phone').focus();return}
+  if(!db){say('لسه بنجهّز الاتصال، جرّب بعد ثواني');return}
+  const code=codeV(),pct=code?await lookupCode(code):0;if(code&&!pct){say('كود الخصم مش صحيح — صححه أو امسحه');$('disc').focus();return}
+  const likes=checked('#likes'),lt=val('likesTxt');if(lt)likes.push(lt);
+  const dpw=(document.querySelector('input[name=dpw]:checked')||{}).value||'';
+  const now=Date.now();
+  const PKGNUM=Number(String(PKGPRICE).replace(/[^\d]/g,''))||0;
+  const PKGNOW=(pct&&PKGNUM)?Math.round(PKGNUM*(100-pct)/100):PKGNUM;
+  const data={name,phone,...(PKGID?{pkg:PKGID,pkgLen:PKGLEN,pkgPrice:PKGNOW}:{}),...(SPLITNAME?{split:SPLITNAME}:{}),...(SPLITPID?{splitId:SPLITPID}:{}),...(SPLITSD?{splitDays:SPLITSD}:{}),age:val('age'),height:val('height'),weight:val('weight'),goal:val('goal'),plan:(PKGID||(TRAINMODE?'نظام تمرين بس':val('plan'))),daysPerWeek:dpw,trainDays:checked('#trainDays').join('، '),place:val('place'),level:(val('level')||SPLITLV),likesTrain:likes.join('، ').slice(0,300),foodLikes:foodText().slice(0,500),foodDislikes:val('foodDislikes'),allergies:val('allergies'),injuries:val('injuries'),mealsPerDay:val('meals'),notes:[PKGID?('الباقة: '+PKGID+(PKGLEN?' — '+PKGLEN:'')+(PKGPRICE?' — '+PKGPRICE+' جنيه':'')):(TRAINMODE&&SPLITNAME?'البرنامج: '+SPLITNAME:''),code?'كود خصم '+code+' ('+pct+'%)'+(PKGNUM&&PKGNOW!==PKGNUM?' — خصم '+(PKGNUM-PKGNOW)+' جنيه من '+PKGNUM:''):'',val('notes')].filter(Boolean).join('\n').slice(0,800),status:'new',createdAt:(old&&old.createdAt)||now,updatedAt:now};
+  const refv=val('refc').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);
+  if(refv)data.ref=refv;
+  const b=$('go');b.disabled=true;b.textContent='جاري الإرسال…';
+  if(old){await freshUid()}
+  try{await Fs.setDoc(Fs.doc(db,'joinRequests',uid),data);old=data;NEWPERSON=false;showDone(false);cshNotify(data)}
+  catch(err){console.error(err);say(/permission/i.test(String(err&&err.code)+String(err&&err.message))?'مقدرناش نستلم البيانات. اتأكد إن الكابتن فعّل الصفحة وجرّب تاني.':'حصلت مشكلة في الاتصال. اتأكد من النت وجرّب تاني.')}
+  finally{b.disabled=false;b.textContent='ابعت بياناتي للكابتن'}
+});
+boot().catch(()=>say('مقدرناش نتصل دلوقتي. اتأكد من النت وافتح الرابط تاني.')).finally(()=>{if(codeV())discShow()});
+</script>
+<script>/* preselect-plan */(function(){try{var p=new URLSearchParams(location.search).get("plan"),s=document.getElementById("plan");if(p&&s&&[].some.call(s.options,function(o){return o.value===p}))s.value=p}catch(e){}})()</script>
+<script>(function(){
+ if(!/[?&]mode=train/.test(location.search))return;
+ function build(){
+  var go=document.getElementById('go');
+  if(!go||document.getElementById('cshLvWrap'))return;
+  var w=document.createElement('div');w.id='cshLvWrap';w.className='card';w.style.margin='0 0 12px';
+  w.innerHTML='<label style="font-weight:800">مستواك</label><div id="cshLv" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">'
+   +['مبتدئ','متوسط','متقدم'].map(function(v){return '<button type="button" class="btn" data-lv="'+v+'" style="min-height:38px;padding:6px 16px">'+v+'</button>'}).join('')+'</div>';
+  go.parentNode.insertBefore(w,go);
+  w.addEventListener('click',function(e){
+   var b=e.target.closest?e.target.closest('[data-lv]'):null;if(!b)return;
+   [].forEach.call(w.querySelectorAll('[data-lv]'),function(x){x.style.background='';x.style.color=''});
+   b.style.background='#d4a443';b.style.color='#191308';
+   var lv=document.getElementById('level');if(lv)lv.value=b.getAttribute('data-lv');
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(build,500)});else setTimeout(build,500);
+})();</script>
+</body>
+</html>
