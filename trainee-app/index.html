@@ -3143,7 +3143,7 @@ html:root body header #cshTopActions{min-width:0;max-width:100%}
       sm.append(pic,el('span',(e.eg?e.eg+' — ':'')+e.en));d.appendChild(sm);
       d.appendChild(el('p',e.setup));d.appendChild(el('p',e.execution));d.appendChild(el('p','تجنب: '+e.mistakes));lv.appendChild(d)})});
     box.appendChild(lv)});
-  const open=el('button','🔥 فيتنس','position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9998;padding:10px 14px;border-radius:24px;border:0;background:var(--gold);color:var(--bg);font-weight:bold');
+  const open=el('button','🔥 فيتنس','position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9998;padding:10px 14px;border-radius:24px;border:0;background:var(--gold);color:var(--bg);font-weight:bold');open.id='cshFitOpen';
   open.onclick=()=>{paintPics();showMine();box.style.display='block'};
   document.body.append(open,box);
 })();
@@ -3445,4 +3445,4 @@ setTimeout(()=>{if(!touched)scrollTo(0,s.y);ready=true},600)},250)})();
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
  window.addEventListener('load',tick);
 })();
-</script></body></html>
+</script><style>#cshBanner{display:block;max-width:720px;height:auto!important;margin-left:auto!important;margin-right:auto!important}body:has(#msg .sk) #cshFitOpen{display:none!important}@media(min-width:761px){#cshPushCard{flex-wrap:wrap}#cshPushCard .csh-push-copy{flex:1 1 320px;min-width:0}#cshPushCard .csh-push-btn{flex:0 0 auto!important;width:auto!important}}</style></body></html>

@@ -406,6 +406,7 @@ body.lock .wa-float{display:none}
 .me .shot .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:18px;
   font:800 13px/1.7 Changa,Tahoma,sans-serif;color:#8a6531}
 </style>
+<style>h1{text-wrap:balance}.bar{transition:opacity .2s}.bar.off{opacity:0;visibility:hidden}</style>
 </head>
 <body>
 
@@ -894,6 +895,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
  var t=encodeURIComponent('عايز أجرّب الكابتن ٧ أيام مجانًا يا كابتن');
  a.href='https://wa.me/'+(typeof WA_NUMBER!=='undefined'?WA_NUMBER:'201066382935')+'?text='+t;}catch(e){}})();</script>
 <style>.sp-top b{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip:auto!important;white-space:normal!important;font:800 15px/1.35 Changa,sans-serif;color:#3b2108;overflow-wrap:anywhere;display:block}</style>
+<script>/* الزرار الثابت يظهر بس لما زرار أول الصفحة يختفي */
+(function(){var b=document.querySelector('.bar'),h=document.querySelector('.hero .btn');if(!b||!h||!window.IntersectionObserver)return;new IntersectionObserver(function(e){b.classList.toggle('off',e[0].isIntersecting)}).observe(h)})();</script>
 </body>
 </html>
 
