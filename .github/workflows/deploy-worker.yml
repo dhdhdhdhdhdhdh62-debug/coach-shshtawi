@@ -14,6 +14,7 @@ on:
   push:
     paths:
       - worker/csh-push.js
+      - worker/ai.js
       - worker/snapshot-request.txt
       - .github/workflows/deploy-worker.yml
 
@@ -80,7 +81,7 @@ jobs:
           fi
           ID=$(jq -r '.result[0].id' /tmp/kv.json)
           echo "using KV namespace $(jq -r '.result[0].title' /tmp/kv.json) ($ID)"
-          printf 'name = "csh-push"\nmain = "worker/csh-push.js"\ncompatibility_date = "2024-06-01"\n[triggers]\ncrons = ["0 */3 * * *"]\n[[kv_namespaces]]\nbinding = "PUSH"\nid = "%s"\n' "$ID" > wrangler.toml
+          printf 'name = "csh-push"\nmain = "worker/csh-push.js"\ncompatibility_date = "2024-06-01"\n[ai]\nbinding = "AI"\n[triggers]\ncrons = ["0 */3 * * *"]\n[[kv_namespaces]]\nbinding = "PUSH"\nid = "%s"\n' "$ID" > wrangler.toml
           cat wrangler.toml
 
       - name: Deploy worker/csh-push.js
