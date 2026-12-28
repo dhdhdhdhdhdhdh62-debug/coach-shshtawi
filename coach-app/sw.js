@@ -1,5 +1,5 @@
 /* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-v393-backup-policy';
+const CACHE_NAME = 'csh-coach-v394-backup-policy';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const NETWORK_TIMEOUT = 4500;
 
@@ -91,7 +91,7 @@ const APP_SHELL = [
   './favicon-32.png',
   './apple-touch-icon.png',
   './icon-512.png',
-  '../assets/logo/logo-mark.png',
+  '../assets/logo/logo-mark.png','../assets/csh-brand-lockup.css',
   './assets/splash-laptop.jpg',
   './assets/splash-phone.jpg',
   './join.js',

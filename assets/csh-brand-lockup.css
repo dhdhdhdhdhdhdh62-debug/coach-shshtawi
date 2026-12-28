@@ -1,0 +1,107 @@
+/* ============================================================
+   Coach Shshtawi — brand lockup + app header bar
+   One mark, one wordmark, reusable on every surface.
+   The mark is assets/logo/logo-mark.png (square artwork, optimised).
+   ============================================================ */
+:root{ --csh-bar-h: 124px; }
+
+.cshBrand{
+  --csh-mark: 96px;
+  --csh-gap: 11px;
+  --csh-gold-1:#fff6d8;
+  --csh-gold-2:#f3cf7c;
+  --csh-gold-3:#d79f35;
+  --csh-gold-4:#8a5a12;
+  display:flex; align-items:center; gap:var(--csh-gap);
+  direction:ltr; min-width:0;
+}
+.cshBrand-mark{
+  width:var(--csh-mark); height:var(--csh-mark); flex:0 0 auto;
+  border-radius:50%; object-fit:cover; background:#0b0906;
+  border:2px solid #e0b055;
+  box-shadow:0 6px 18px rgba(0,0,0,.55), 0 0 16px rgba(224,176,85,.35);
+}
+.cshBrand-word{
+  display:flex; flex-direction:column; line-height:.92; font-size:15px;
+  font-family:"Arial Black",Impact,system-ui,sans-serif; font-weight:900;
+  letter-spacing:.04em; text-transform:uppercase; white-space:nowrap;
+  background:linear-gradient(180deg,var(--csh-gold-1) 0%,var(--csh-gold-2) 38%,var(--csh-gold-3) 62%,var(--csh-gold-4) 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 1px 0 rgba(0,0,0,.65));
+}
+.cshBrand-word b{font:inherit}
+
+/* ---------- the header bar itself ---------- */
+html body header#cshHdr{
+  position:sticky!important;
+  top:0!important;
+  z-index:45!important;
+  display:block!important;
+  height:var(--csh-bar-h)!important;
+  aspect-ratio:auto!important;
+  padding:0!important;
+  overflow:hidden!important;
+  line-height:0;
+  background:
+    radial-gradient(140% 170% at 38% 130%, #4a2f0c 0%, #1b1207 44%, #0a0704 80%),
+    #0a0704!important;
+  border-top:1px solid #6b4c16!important;
+  border-bottom:2px solid #d8a441!important;
+  box-shadow:0 6px 18px rgba(0,0,0,.45);
+  direction:ltr;
+}
+html body header#cshHdr .hdr-art{display:none!important}
+html body header#cshHdr::before{
+  content:""; position:absolute; inset:-40% -10% auto -10%; height:190%; pointer-events:none;
+  background:
+    linear-gradient(115deg,transparent 41%,rgba(216,164,65,.18) 46%,transparent 51%),
+    linear-gradient(115deg,transparent 63%,rgba(216,164,65,.10) 67%,transparent 71%),
+    linear-gradient(115deg,transparent 78%,rgba(216,164,65,.07) 82%,transparent 86%);
+}
+html body header#cshHdr::after{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:
+    radial-gradient(circle at 30% 50%, rgba(224,176,85,.16), transparent 48%),
+    radial-gradient(circle at 88% 50%, rgba(224,176,85,.10), transparent 40%);
+}
+html body header#cshHdr .cshBrand{
+  position:absolute; left:25%; top:50%; transform:translateY(-50%); z-index:3;
+}
+html body header#cshHdr .cshBar-ui{position:absolute; inset:0; z-index:2; pointer-events:none}
+
+/* drawn chrome that replaces the buttons baked into the old JPEG */
+.cshBar-btn{
+  position:absolute; top:50%; transform:translateY(-50%);
+  border:0; padding:0; border-radius:50%;
+  display:grid; place-items:center; color:#2a1a05;
+  background:radial-gradient(circle at 34% 28%,#ffe9b0,#e2b45c 42%,#a9761f 72%,#5f3f0e);
+  box-shadow:0 3px 8px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.55);
+}
+.cshBar-btn svg{fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.cshBar-bell{left:4.6%; width:8%; aspect-ratio:1}
+.cshBar-bell svg{width:22px; height:22px}
+.cshBar-chat{left:14%; width:13%; aspect-ratio:1}
+.cshBar-chat svg{width:30px; height:30px}
+.cshBar-chev{
+  position:absolute; left:80%; top:50%; transform:translate(-50%,-50%);
+  width:0; height:0; border-left:9px solid transparent; border-right:9px solid transparent;
+  border-top:12px solid #e0b055; filter:drop-shadow(0 1px 0 rgba(0,0,0,.8));
+}
+.cshBar-av{
+  position:absolute; right:3.2%; top:50%; transform:translateY(-50%);
+  width:11.5%; aspect-ratio:1; border-radius:50%; overflow:hidden;
+  border:2px solid #e0b055; background:#0b0906;
+  box-shadow:0 0 12px rgba(224,176,85,.35), 0 3px 8px rgba(0,0,0,.6);
+}
+.cshBar-av img{width:100%; height:100%; object-fit:cover; display:block}
+
+/* ---------- things that depend on the bar height ---------- */
+html{scroll-padding-top:calc(var(--csh-bar-h) + 6px)!important}
+#cshTopActions #cshAudioPanel.open,
+#cshTopActions #cshSafetyPanel.open{
+  top:calc(env(safe-area-inset-top,0px) + var(--csh-bar-h) + 8px)!important;
+}
+
+/* ---------- landing-page sizes (next phase) ---------- */
+.cshBrand--hero{--csh-mark:132px; --csh-gap:18px}
+.cshBrand--hero .cshBrand-word{font-size:34px}
