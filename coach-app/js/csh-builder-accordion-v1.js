@@ -79,7 +79,8 @@
     var A=tops[0],B=tops[1];
     if(!A||A.tagName!=='DIV')return;
     var hs=[].slice.call(A.querySelectorAll('h3'));
-    function find(t){for(var i=0;i<hs.length;i++){if(txt(hs[i]).indexOf(t)===0)return hs[i]}return null}
+    /* المطابقة بتوحّد الأرقام الأول: العناوين بقت بأرقام لاتينية من csh-latin-nums، والـDEFS مكتوبة عربي */
+    function find(t){var d=function(v){return String(v).replace(/[\u0660-\u0669]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-1632+48)})};t=d(t);for(var i=0;i<hs.length;i++){if(d(txt(hs[i])).indexOf(t)===0)return hs[i]}return null}
     var h1=find('١. بيانات'),h2=find('٢. اختار'),h3=find('٣. ابحث');
     if(h1&&h2&&h3){
       var kids=[].slice.call(A.children);
