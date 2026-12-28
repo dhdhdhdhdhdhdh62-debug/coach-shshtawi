@@ -349,7 +349,8 @@ async function cloudAuto(){
     if(keep.some(function(x){return x.gen===k.gen})||drop.some(function(x){return x.gen===k.gen}))return;
     (at-Number(k.at||0)<BK_KEEP?keep:drop).push({gen:k.gen,parts:Number(k.parts)||0,at:Number(k.at)||0})});}
   await M.Fs.setDoc(dref,{v:1,gen:gen,parts:parts.length,z:sealed.z,salt:sealed.salt,iv:sealed.iv,updatedAt:at,device:devId(),size:sealed.data.length,auto:true,counts:counts,keep:keep});
-  for(i=0;i<drop.length;i++){var kk=drop[i],j;for(j=0;j<kk.parts;j++){try{await M.Fs.deleteDoc(M.Fs.doc(M.db,BK,'p_'+kk.gen+'_'+j))}catch(e){}}}
+  /* عدد الأجزاء + ٣ عشان مايفضلش جزء يتيم من نسخة قديمة مسجّلة غلط */
+  for(i=0;i<drop.length;i++){var kk=drop[i],j,dn=(Number(kk.parts)||0)+3;for(j=0;j<dn;j++){try{await M.Fs.deleteDoc(M.Fs.doc(M.db,BK,'p_'+kk.gen+'_'+j))}catch(e){}}}
   try{rawStore(BK_AT,String(at));localStorage.removeItem(BK_SIG)}catch(e){}
   CLOUD.loaded=false;
   say('☁️ النسخة السحابية بقت تلقائي — مش محتاجة كلمة سر');

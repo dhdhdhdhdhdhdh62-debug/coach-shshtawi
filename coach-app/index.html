@@ -1167,9 +1167,10 @@ async function backupNow(manual){
         (at-Number(k.at||0)<BK_KEEP?keep:drop).push({gen:k.gen,parts:Number(k.parts)||0,at:Number(k.at)||0})}
     }
     await setDoc(mref,{v:1,gen,parts:parts.length,z:sealed.z,salt:sealed.salt,iv:sealed.iv,updatedAt:at,device:devId(),size:sealed.data.length,auto:!!useAuto,counts,keep});
-    for(const k of drop){for(let i=0;i<k.parts;i++){try{await deleteDoc(doc(S.db,BK,'p_'+k.gen+'_'+i))}catch(e){}}}
+    /* بنحاول عدد الأجزاء + ٣: أجزاء ناقصة أو مسجّلة غلط في النسخ القديمة بتتمسح كمان، والحذف لمستند مش موجود مش مشكلة */
+    for(const k of drop){const n=(Number(k.parts)||0)+3;for(let i=0;i<n;i++){try{await deleteDoc(doc(S.db,BK,'p_'+k.gen+'_'+i))}catch(e){}}}
     try{LS.setItem(BK_AT,String(at));LS.setItem(BK_SIG,sg)}catch(e){}
-    S.bkConflict=null;S.bkErr='';S.bkMeta={updatedAt:at,device:devId(),auto:!!useAuto,counts,keep};
+    S.bkConflict=null;S.bkErr='';S.bkMeta={gen,parts:parts.length,updatedAt:at,device:devId(),auto:!!useAuto,counts,keep};
     return true;
   }catch(e){if(e&&e.code==='permission-denied')S.bkErr='rules';throw e}
 }
