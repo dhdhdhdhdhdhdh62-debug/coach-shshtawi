@@ -42,11 +42,13 @@
      - صفوف الاختبار بتتفلتر بنفس قاعدة اللوحة (junkName).
      - أول تشغيل: المعرّفات الموجودة بتتسجّل في المجموعة من غير ما تزوّد الرقم، عشان الرقم ما ينطّش عند النشر. */
   function seen(){try{var o=JSON.parse(localStorage.getItem(SEEN)||'null');return (o&&typeof o==='object')?o:null}catch(e){return null}}
+  var TESTRE=/اختبار|تجرب|امسح|test/i;
   function junkName(n){
     var t=String(n==null?'':n).trim();
     if(!t)return true;
     if(/^https?:\/\//i.test(t)||/^www\./i.test(t))return true;
     if(t.replace(/[\s.\-_*·…]+/g,'').length===0)return true;
+    if(TESTRE.test(t))return true;   /* اسم فيه اختبار/تجرب/امسح = صف اختبار */
     return false;
   }
   var scanning=false;

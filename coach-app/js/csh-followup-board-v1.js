@@ -29,7 +29,11 @@ function realData(){
   return import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js').then(function(Fs){
    var a=app.getApp(),db=(window.cshDb?window.cshDb(Fs,a):Fs.getFirestore(a));
    return Fs.getDocs(Fs.collection(db,'trainees')).then(function(snap){
-    var out=[];snap.forEach(function(doc){var c=doc.data()||{};out.push({id:doc.id,name:c.name||c.contact||doc.id,phone:(c.contact||c.phone||'')})});
+    var out=[];snap.forEach(function(doc){var c=doc.data()||{};
+     if(c.hidden===true)return;                          /* حساب محذوف */
+     var nm=c.name||c.contact||doc.id;
+     if(isTestName(nm))return;                           /* صف اختبار — مش بنقرا سجله أصلاً */
+     out.push({id:doc.id,name:nm,phone:(c.contact||c.phone||'')})});
     return Promise.all(out.map(function(c){
      return Fs.getDocs(Fs.collection(db,'trainees',c.id,'logs')).then(function(ls){
       var dates=[];ls.forEach(function(l){var d=logDate(l.data()||{});if(d)dates.push(d)});
@@ -45,6 +49,9 @@ function fixture(){
  return Promise.resolve(null);
 }
 function weekStart(){var d=new Date();var wd=(d.getDay()+1)%7;d.setHours(0,0,0,0);d.setDate(d.getDate()-wd);return d}
+/* صف اختبار؟ نفس قاعدة junkName + أي اسم فيه علامة اختبار */
+var TESTRE=/اختبار|تجرب|امسح|test/i;
+function isTestName(n){return junkName(n)||TESTRE.test(String(n==null?'':n))}
 function junkName(n){
  var t=String(n==null?'':n).trim();
  if(!t)return true;
@@ -71,6 +78,7 @@ function waLink(phone,txt){
  return 'https://wa.me/'+d+'?text='+encodeURIComponent(txt);
 }
 function render(host,rows,isFix){
+ rows=(rows||[]).filter(function(r){return r&&!isTestName(r.name)});
  rows=rows.map(score).sort(function(a,b){
   if(a.absent!==b.absent)return a.absent?-1:1;
   if(a.thisWeek!==b.thisWeek)return a.thisWeek-b.thisWeek;
