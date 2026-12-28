@@ -232,6 +232,7 @@ function renderExpiring(){
   const host=$('clientList'); if(!host||!host.parentNode) return;
   let box=document.getElementById('cshExpiring');
   if(!box){box=document.createElement('div');box.id='cshExpiring';const anchor=host.closest('.panel')||host;anchor.parentNode.insertBefore(box,anchor)}
+  try{if(host&&!host.__cshExpObs){const ob=new MutationObserver(()=>{try{renderExpiring()}catch(e){}});ob.observe(host,{childList:true});host.__cshExpObs=ob}}catch(e){}
   const list=expiringSoon(7);
   box.innerHTML=list.length?('<div style="border:1px solid #e2b04e55;border-radius:14px;padding:10px 12px;margin:0 0 10px;background:#e2b04e12"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px"><strong style="font-size:14px">⏳ اشتراكات بتنتهي خلال ٧ أيام</strong><span style="font-size:12px;opacity:.75">'+list.length+'</span></div>'+list.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #ffffff14"><span style="font-size:13px;line-height:1.5"><strong>'+esc(x.c.name)+'</strong> — '+(x.left===0?'بينتهي النهاردة':'باقي '+x.left+' يوم')+' <small style="opacity:.7">('+esc(x.c.membershipEnd)+')</small></span><button type="button" class="btn" style="padding:5px 12px;white-space:nowrap" onclick="cshRenew(\''+x.c.id+'\')">تجدد</button></div>').join('')+'</div>'):'';
 }
