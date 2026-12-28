@@ -10,7 +10,7 @@ function css(){
   var s=document.createElement('style');s.id='cshBarCss';
   s.textContent=
    /* الشريط القديم بيتشال من الشاشة، أزراره بتفضل شغالة */
-   'html:root body nav.nav{display:none!important}'
+   'html:root body nav.nav:not(#_):not(#__):not(#___){display:none!important}'
   +'html:root body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 74px)!important}'
   +'#'+BAR+'{position:fixed;left:0;right:0;bottom:0;z-index:9990;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;'
   +'padding:7px 8px calc(env(safe-area-inset-bottom,0px) + 7px);background:var(--panel);border-top:1px solid var(--line);'
@@ -68,6 +68,14 @@ function css(){
   /* لوحة الأدوات */
   +'#cshMiniPanel button span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
   document.head.appendChild(s);
+  var m=document.createElement('style');m.id='cshPhoneNav';
+  m.textContent='@media(max-width:760px){'
+   /* الشريط القديم كان بيبان طرفه من ورا الجديد */
+   +'html:root body nav.nav:not(#_):not(#__):not(#___){display:none!important}'
+   +'html:root body #'+BAR+'{grid-template-columns:repeat(5,minmax(0,1fr))!important}'
+   +'html:root body #cshMiniBtn{display:none!important}'
+   +'}';
+  document.head.appendChild(m);
 }
 var MAIN=[['home','🏠','الرئيسية'],['requests','📥','طلبات'],['clients','👥','المتدربين'],['builder','🏋️','البرامج']];
 var TOOLS=[['communication','💬','التواصل'],['library','📚','مكتبة التمارين'],['methods','🧩','طرق التدريب'],
@@ -98,6 +106,11 @@ function build(){
     b.addEventListener('click',function(){press(it[0]);paint()});
     bar.appendChild(b);
   });
+  /* «أدوات» خانة خامسة في الشريط على الفون بدل الزرار العايم */
+  var tb=document.createElement('button');tb.type='button';tb.id='cshBarTools';
+  tb.innerHTML='<i>\u2630</i><span>أدوات</span>';
+  tb.addEventListener('click',function(e){e.stopPropagation();togglePanel()});
+  bar.appendChild(tb);
   document.body.appendChild(bar);
   if(!$('cshSide')){
     var side=document.createElement('div');side.id='cshSide';
