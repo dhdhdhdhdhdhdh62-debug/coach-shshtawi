@@ -17,3 +17,18 @@
     }catch(err){}
   };
 })();
+/* أحداث إضافية بمراقبة الضغط بس — من غير أي تعديل على منطق التطبيق */
+(function(){
+  function ev(s,e){try{if(window.CSHT)window.CSHT(s,e)}catch(_){}}
+  document.addEventListener('click',function(ev2){
+    var t=ev2.target&&ev2.target.closest?ev2.target.closest('#ciFab,#cshSocialBtn'):null;
+    if(!t)return;
+    if(t.id==='ciFab')ev('tool','dayRate');
+    else if(t.id==='cshSocialBtn')ev('tool','rank');
+  },true);
+  document.addEventListener('toggle',function(ev2){
+    var d=ev2.target;
+    if(!d||!d.matches||!d.matches('details[data-ex]'))return;
+    if(d.open)ev('tool','exOpen');
+  },true);
+})();
