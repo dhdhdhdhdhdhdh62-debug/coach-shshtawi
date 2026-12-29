@@ -145,6 +145,7 @@
     '.csh-sec-btn[aria-expanded="true"] .csh-sec-chev{transform:rotate(180deg)}',
     '#page-archive{padding-top:calc(env(safe-area-inset-top,0px) + 76px)!important}',
     '#page-archive .sectionhead{position:relative;z-index:1}',
+    '.csh-sec[data-csh-empty]{display:none!important}',
     '[data-csh-hide]{display:none!important}',
     '[data-csh-hdr]{display:none!important}'
   ].join('');
@@ -157,6 +158,15 @@
       document.head.appendChild(s);
     }
     if (s.textContent !== CSS) s.textContent = CSS;
+  }
+
+  function isEmpty(el, btn) {
+    var t = '';
+    Array.prototype.forEach.call(el.children, function (c) {
+      if (c === btn || c.hasAttribute('data-csh-hdr')) return;
+      t += (c.textContent || '');
+    });
+    return t.replace(/\s+/g, '').length === 0 && !el.querySelector('input,select,textarea,canvas,img,svg');
   }
 
   function apply(el, btn, open) {
@@ -221,12 +231,14 @@
       btn.appendChild(chev);
       btn.setAttribute('data-n', String(n));
     }
+    if (isEmpty(el, btn)) el.setAttribute('data-csh-empty', '1');
+    else el.removeAttribute('data-csh-empty');
     apply(el, btn, isOpen(cfg.id));
   }
 
   function run() {
     injectCss();
-    watch();
+    hookRender();
     watchNav();
     moveAll();
     ensureNav();
@@ -234,17 +246,18 @@
     HOME.forEach(build);
   }
 
-  /* بلوكات الرئيسية بيعاد تركيبها من موديولات تانية بعد التحميل، فبنراقب ونرجع نظبط الترتيب */
-  function watch() {
-    ['page-home', 'chHome'].forEach(function (id) {
-      var node = document.getElementById(id);
-      if (!node || node.__cshObs) return;
-      node.__cshObs = 1;
-      new MutationObserver(function () {
-        clearTimeout(node.__cshT);
-        node.__cshT = setTimeout(run, 150);
-      }).observe(node, { childList: true });
-    });
+  /* مفيش مراقبة DOM هنا: المراقبة كانت بتعمل حلقة (نظبط الترتيب ← موديول يعيد التركيب ← نظبط تاني)
+     وده كان سبب الهزة والوميض. بنربط بدالة الرندر نفسها بدل كده. */
+  function hookRender() {
+    var f = window.renderHomeDashboard;
+    if (typeof f === 'function' && !f.__org) {
+      window.renderHomeDashboard = function () {
+        var r = f.apply(this, arguments);
+        setTimeout(run, 80); setTimeout(run, 600);
+        return r;
+      };
+      window.renderHomeDashboard.__org = 1;
+    }
   }
 
   /* لوحة «أدوات» نفسها بتتبني من موديول التنقل، فبنرجع نضيف الخانة لو اتعملت من جديد */
@@ -259,7 +272,7 @@
   }
 
   function boot() {
-    watch();
+    hookRender();
     watchNav();
     run();
     setTimeout(run, 400);
