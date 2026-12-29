@@ -97,6 +97,8 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
       if(r.ok&&d&&d.ok) return (type==='meal_image'||type==='meal_text') ? toLegacyShape(d) : d;
       const e=new Error(aiMessage(d&&d.err));e.code=d&&d.err;e.seen=d&&d.seen;throw e;
     }catch(err){
+      /* لو الوركر رد برد واضح (مش أكل / حد يومي / صورة كبيرة) نوصّله زي ما هو */
+      if(err&&err.code)throw err;
       /* احتياطي: العنوان القديم لو رجع اشتغل يومًا. لو فشل، رسالة واضحة للمتدرب. */
       const url=endpoint();
       if(url){
