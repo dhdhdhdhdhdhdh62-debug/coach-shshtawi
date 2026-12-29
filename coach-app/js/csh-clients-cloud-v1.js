@@ -18,6 +18,16 @@
     try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; }
   }
   function jset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function setClients(list) {
+    if (window.cshStore && typeof window.cshStore.updateClients === 'function') {
+      window.cshStore.updateClients(function (a) {
+        a.length = 0;
+        for (var i = 0; i < list.length; i++) a.push(list[i]);
+      });
+      return;
+    }
+    jset(KEY, list);
+  }
   function stamp(row) {
     var t = Date.parse(String((row && row.updated) || '')) || 0;
     return t;
@@ -164,7 +174,7 @@
 
       var m = merge(local, cloud.rows, tombs, phones);
       if (m.changed) {
-        jset(KEY, m.list);
+        setClients(m.list);
         try { if (typeof window.renderClients === 'function') window.renderClients(); } catch (e) {}
       }
       var upload = {};
@@ -197,7 +207,7 @@
     var local = jget(KEY, []);
     var i = local.findIndex(function (r) { return String(r.id) === String(row.id); });
     if (i < 0) local.unshift(row); else local[i] = row;
-    jset(KEY, local);
+    setClients(local);
     try {
       var ctx = await api();
       if (!ctx) { say('اتحفظ على الجهاز — سجّل دخول عشان يتزامن', true); return { ok: false, why: 'signed-out' }; }
@@ -215,7 +225,7 @@
 
   async function removeOne(id) {
     var local = jget(KEY, []);
-    jset(KEY, local.filter(function (r) { return String(r.id) !== String(id); }));
+    setClients(local.filter(function (r) { return String(r.id) !== String(id); }));
     var tombs = jget(TOMBS, {});
     tombs[String(id)] = { deletedAt: Date.now() };
     jset(TOMBS, tombs);
