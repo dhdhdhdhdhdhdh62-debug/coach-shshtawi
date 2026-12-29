@@ -137,14 +137,20 @@ function bind(){
 /* زرار «احفظ كقالب» جنب كل برنامج في «برامجي» */
 function injectCardButtons(){
   var host=$('savedPrograms');if(!host)return;
-  var cards=host.querySelectorAll('[data-pid],[data-program],[data-id]');
+  var cards=host.querySelectorAll('article.saveditem');
   Array.prototype.forEach.call(cards,function(card){
-    var pid=card.getAttribute('data-pid')||card.getAttribute('data-program')||card.getAttribute('data-id');
-    if(!pid||card.querySelector('[data-saveastpl]'))return;
+    if(card.querySelector('[data-saveastpl]'))return;
+    var open=card.querySelector('button[onclick^="loadProgram("]');
+    var m=open?String(open.getAttribute('onclick')).match(/loadProgram\((\d+)\)/):null;
+    if(!m)return;
+    var pid=m[1];
     var b=document.createElement('button');b.type='button';b.className='btn';b.setAttribute('data-saveastpl',pid);
-    b.style.cssText='font-size:12.5px;padding:6px 10px;margin:6px 6px 0 0';b.textContent='📋 احفظ كقالب';
-    b.onclick=function(ev){ev.stopPropagation();var nm=prompt('اسم القالب:',(card.querySelector('b,h3,strong')||{}).textContent||'');if(nm==null)return;saveFrom(pid,nm)};
-    card.appendChild(b);
+    b.textContent='📋 احفظ كقالب';
+    b.onclick=function(ev){ev.stopPropagation();
+      var nm=prompt('اسم القالب:',(card.querySelector('strong')||{}).textContent||'');
+      if(nm==null)return;saveFrom(pid,nm);};
+    var acts=card.querySelector('.actions')||card;
+    acts.appendChild(b);
   });
 }
 setInterval(function(){try{injectCardButtons()}catch(e){}},4000);
