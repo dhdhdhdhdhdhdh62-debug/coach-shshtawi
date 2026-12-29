@@ -36,8 +36,11 @@ function dedupe(its){
     return its.filter(function(o){return baseName(o.name)===b}).length<2;
   });
 }
+/* شرح احتياطي للبرامج اللي جاية من الكابتن من غير وصف — سطرين بالكتير */
+var DESC_FALLBACK={'ARNOLD+UPPER':'٣ أيام أرنولد: صدر وضهر · كتف وذراع · رجل — ويوم رابع علوي.'};
+function descOf(it){var d=String(it.desc||'').trim();if(d)return d;return DESC_FALLBACK[nkey(it.name)]||''}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]})}
-var TILE_BY_NAME={'فلبادييومين':'t01','فلبادي3أيام':'t02','دفع/سحب/رجل3أيام':'t03','علوي/سفلي/فل3أيام':'t04','5×5للمبتدئين':'t05','وزنالجسم3أيام':'t06','أمامي/خلفي4أيام':'t07','علوي/سفلي4أيام':'t08','أردافورجل4أيام':'t09','PHUL4أيام':'t10','بروسبليت5أيام':'t11','دفع/سحب/رجل6أيام':'t12','أرنولد6أيام':'t13'};
+var TILE_BY_NAME={'فلبادييومين':'t01','فلبادي3أيام':'t02','دفع/سحب/رجل3أيام':'t03','علوي/سفلي/فل3أيام':'t04','5×5للمبتدئين':'t05','وزنالجسم3أيام':'t06','أمامي/خلفي4أيام':'t07','علوي/سفلي4أيام':'t08','أردافورجل4أيام':'t09','PHUL4أيام':'t10','بروسبليت5أيام':'t11','دفع/سحب/رجل6أيام':'t12','أرنولد6أيام':'t13','Arnold+upper':'t14'};
 function nkey(n){return String(n||'').replace(/[\s\u0640\u200c\u200f]/g,'').replace(/[٠-٩]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))}).toUpperCase()}
 function tileSvg(n,i){var t=String(n||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
  var svg='<svg xmlns="http://www.w3.org/2000/svg" width="388" height="217" viewBox="0 0 388 217">'
@@ -105,7 +108,7 @@ function renderReady(){
       +(it.days?'<span class="rpc-days">'+ar(it.days)+' أيام</span>':'')
       +(it.goal?'<span class="rpc-days">'+esc(it.goal)+'</span>':'')
       +'</span>'
-      +(it.desc?'<span class="rpc-desc">'+esc(it.desc)+'</span>':'')
+      +(descOf(it)?'<span class="rpc-desc">'+esc(descOf(it))+'</span>':'')
       +(it.note?'<span class="rpc-desc" style="opacity:.75">'+esc(it.note)+'</span>':'')
       +'</span>'
       +'<span class="rpc-foot"><span class="rpc-price">'+PRICE+' <i>جنيه</i></span>'
