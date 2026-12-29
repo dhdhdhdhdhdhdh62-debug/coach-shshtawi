@@ -52,6 +52,10 @@
     return i.label+': فاضل '+i.left+' يوم';
   }
   var CAP=5,open={},showAll={};
+  /* القسم كله بيتفتح ويتقفل: الحالة محفوظة عشان ما تتبوّظش مع إعادة التحميل، والافتراضي مقفول */
+  var SEC_KEY='csh_board_sec_open_v1';
+  function secOpen(){try{return localStorage.getItem(SEC_KEY)==='1'}catch(e){return false}}
+  function setSecOpen(v){try{localStorage.setItem(SEC_KEY,v?'1':'0')}catch(e){}}
   function nAr(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})}
   function lateItems(x){return x.items.filter(function(i){return i.left!=null&&i.left<0})}
   /* أهم حالة للمتدرب: أكتر حاجة متأخرة، وبعدها حاجة لسه متعملتش، وبعدها أقرب موعد */
@@ -120,14 +124,39 @@
       var ref=document.getElementById('cshNeeds')||home.querySelector('.home-priority');
       if(ref)ref.parentNode.insertBefore(box,ref.nextSibling);else home.appendChild(box)}
     box.textContent='';
-    box.appendChild(el('h3','','مواعيد التجديد حسب الباقة'));
-    group(box,'m','الاشتراك الشهري','برنامج وغذاء لمدة شهر كامل • متابعة أسبوعية',all.filter(function(x){return !x.R.daily}));
-    group(box,'d','باقات التواصل اليومي','٣ شهور كل ١٥ يوم • ٦ شهور وسنة كل ١٠ أيام',all.filter(function(x){return x.R.daily}));
-    if(!all.length)box.appendChild(el('div','pb-empty','لسه مفيش متدربين نشطين على باقات.'));
+    /* رأس القسم هو الزرار: عنوان + عدّاد إجمالي + سهم بيلف. العدّاد بيفضل ظاهر والقسم مقفول. */
+    var isOpen=secOpen();
+    var head=el('button','pb-sec');
+    head.type='button';
+    head.setAttribute('aria-expanded',isOpen?'true':'false');
+    head.setAttribute('aria-controls','cshBoardBody');
+    head.appendChild(el('span','pb-sec-t','مواعيد التجديد حسب الباقة'));
+    var badge=el('em','pb-n',nAr(all.length));
+    badge.setAttribute('aria-label','عدد المتدربين على الباقات: '+nAr(all.length));
+    head.appendChild(badge);
+    var chev=el('span','pb-sec-chev','▾');chev.setAttribute('aria-hidden','true');
+    head.appendChild(chev);
+    head.addEventListener('click',function(){
+      var v=!secOpen();setSecOpen(v);
+      head.setAttribute('aria-expanded',v?'true':'false');
+      body.hidden=!v;
+    });
+    box.appendChild(head);
+    var body=el('div','pb-sec-body');body.id='cshBoardBody';body.hidden=!isOpen;
+    box.appendChild(body);
+    group(body,'m','الاشتراك الشهري','برنامج وغذاء لمدة شهر كامل • متابعة أسبوعية',all.filter(function(x){return !x.R.daily}));
+    group(body,'d','باقات التواصل اليومي','٣ شهور كل ١٥ يوم • ٦ شهور وسنة كل ١٠ أيام',all.filter(function(x){return x.R.daily}));
+    if(!all.length)body.appendChild(el('div','pb-empty','لسه مفيش متدربين نشطين على باقات.'));
   }
   window.cshPackages={collect:collect,urgency:urgency,late:late,focus:function(){var b=document.getElementById('cshBoard');if(b)b.scrollIntoView({behavior:'smooth',block:'start'})}};
   var css=el('style');css.textContent=[
     '#cshBoard{margin:12px 0}#cshBoard h3{margin:0 0 2px;font-size:18px;font-weight:800}',
+    '.pb-sec{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin:0 0 2px;padding:4px 2px;background:none;border:0;color:inherit;font-family:inherit;font-size:18px;font-weight:800;text-align:start;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}',
+    '.pb-sec-t{flex:1;min-width:0}',
+    '.pb-sec:focus-visible{outline:3px solid #D9822B;outline-offset:3px;border-radius:10px}',
+    '.pb-sec-chev{flex:0 0 auto;font-size:14px;opacity:.75;transition:transform .18s ease;transform:rotate(0deg)}',
+    '.pb-sec[aria-expanded="true"] .pb-sec-chev{transform:rotate(180deg)}',
+    '.pb-sec-body[hidden]{display:none}',
     '#cshBoard h4{margin:14px 0 0;font-size:15px;font-weight:800;color:#8A4A12;display:flex;align-items:center;justify-content:space-between;gap:8px}',
     'html:not([data-theme=light]) #cshBoard h4{color:#F0B66E}',
     '.pb-n{font-style:normal;min-width:26px;height:26px;padding:0 8px;border-radius:99px;display:inline-grid;place-items:center;font-size:13px;background:rgba(217,130,43,.16)}',
