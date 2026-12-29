@@ -4,3 +4,9 @@
 html body,html body *{font-family:'CSHDigits','IBM Plex Sans Arabic',Cairo,system-ui,sans-serif!important}
 html body :is(h1,h2,h3,h4,b,strong,button),html body :is(h1,h2,h3,button) *{font-family:'CSHDigits','Changa',Cairo,system-ui,sans-serif!important}
 html body :is(input,textarea,[dir=ltr],[dir=ltr] *,.link){font-family:'IBM Plex Sans Arabic',system-ui,sans-serif!important}
+
+/* ==== مراجعة التطبيق: مساحة تحت المحتوى + أزرار أوضح + تباين النصوص الفاتحة ==== */
+main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
+.chips .chip{min-height:38px;min-width:46px;font-size:14px;display:inline-flex;align-items:center;justify-content:center}
+.cp .tip,.cp p.tip{color:#6b4a2f!important;opacity:1!important}
+@media (prefers-color-scheme:dark){.cp .tip,.cp p.tip{color:#e7d3b8!important}}
