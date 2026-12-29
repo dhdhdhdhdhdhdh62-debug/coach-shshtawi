@@ -19,7 +19,7 @@ const TEXT_MODELS = [
 ];
 const MAX_IMG_BYTES = 1_600_000;
 const DAILY_LIMIT = 20;
-const EXLIB_URL = 'https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/exercise-details.js';
+const EXLIB_URL = 'https://coach-shshtawy.pages.dev/trainee-app/exercise-details.js';
 
 /* كلمات الأعراض: العبارات الطويلة زي ما هي، والكلمات القصيرة بحدود كلمة
    (من غير كده «المائل» و«المستوي» كانوا بيتقروا كأنهم «ألم»). */
