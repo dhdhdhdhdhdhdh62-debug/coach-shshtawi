@@ -1,0 +1,38 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>معاينة — العضلة الفرعية</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+body{background:#f7e7d0;color:#2a1b08;font-family:Changa,Tahoma,sans-serif;margin:0;padding:14px}
+h2{font-size:17px;margin:4px 0 10px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+select{font:700 13px Changa,Tahoma,sans-serif;padding:9px 10px;border-radius:10px;border:1px solid #d4b48a;background:#fff8ea;color:#3a2508}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.card{background:#fff8ea;border:1px solid #d4b48a;border-radius:14px;padding:12px}
+.nm{font:800 15px Changa,Tahoma,sans-serif;margin:0 0 6px}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font:700 11px Changa,Tahoma,sans-serif;padding:4px 9px;border-radius:99px;border:1px solid #d9bd94;background:#f6e8d2;color:#7d420e}
+.tag.sub{background:#2f6b4518;border-color:#2f6b4566;color:#245a37;font-weight:800}
+.tag.sec{background:#7d420e14;border-color:#7d420e44}
+</style></head><body>
+<h2>معاينة: العضلة الفرعية على الكارت + الفلتر</h2>
+<div class="filters">
+  <select id="fSec"><option value="">كل العضلات</option></select>
+  <select id="fReg"><option value="">كل العضلات الفرعية</option></select>
+</div>
+<div class="grid" id="grid"></div>
+<script src="../trainee-app/exercises.js"></script>
+<script>
+const S=e=>(e.section||'').split('/')[0].trim();
+const R=e=>(e.region||'').split('/')[0].trim();
+const secs=[...new Set(EXERCISES.map(e=>e.section))];
+fSec.innerHTML='<option value="">كل العضلات</option>'+secs.map(s=>`<option value="${s}">${S({section:s})}</option>`).join('');
+function fillReg(){const s=fSec.value;const regs=[...new Set(EXERCISES.filter(e=>!s||e.section===s).map(e=>e.region))].filter(Boolean);
+ fReg.innerHTML='<option value="">كل العضلات الفرعية</option>'+regs.map(r=>`<option value="${r}">${R({region:r})}</option>`).join('');}
+fillReg();
+function draw(){
+ const s=fSec.value,r=fReg.value;
+ const list=EXERCISES.filter(e=>(!s||e.section===s)&&(!r||e.region===r)).slice(0,4);
+ grid.innerHTML=list.map(e=>`<article class="card"><p class="nm">${e.ar}</p>
+  <div class="row"><span class="tag sec">${S(e)}</span><span class="tag sub">${R(e)}</span><span class="tag">${(e.equipment||'').split('/')[0].trim()}</span></div></article>`).join('');
+}
+fSec.onchange=()=>{fillReg();draw()};fReg.onchange=draw;draw();
+</script></body></html>
