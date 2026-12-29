@@ -171,8 +171,8 @@
         var cur=e?{id:e.id,primary:e.primary,region:e.region,section:e.section,eg:e.eg,ar:e.ar,en:e.en,equipment:e.equipment,swappedFrom:it.swappedFrom}:{id:it.id,primary:it.primary,section:'',eg:it.ar,en:it.en,swappedFrom:it.swappedFrom};
         var b=document.createElement('button');b.type='button';b.className='swapbtn';b.textContent='🔄 بدّل التمرين';
         b.addEventListener('click',function(){open(cur,dnow,a)});
-        var host=a.querySelector('.meta')||a.querySelector('h3');
-        if(host&&host.parentNode)host.parentNode.insertBefore(b,host.nextSibling);else a.appendChild(b);
+        var h=a.querySelector('h3');
+        if(h&&h.parentNode===a)h.parentNode.insertBefore(b,h.nextSibling);else a.insertBefore(b,a.firstChild);
         if(it.swappedFrom&&it.swappedFrom.name){
           var s2=document.createElement('div');s2.className='swap-src';s2.textContent='↩ اتبدّل من: '+it.swappedFrom.name;
           b.parentNode.insertBefore(s2,b.nextSibling);
