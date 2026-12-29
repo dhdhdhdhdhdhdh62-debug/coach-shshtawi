@@ -1,12 +1,3 @@
-/* أرقام لاتينية في تطبيق المتدرب: بنحمّل نفس المُطبِّع اللي صفحة العرض بتستخدمه
-   (coach-app/js/csh-latin-nums-v1.js) عشان الأرقام والتواريخ تطلع 2026-12-29 مش ٢٠٢٦.
-   مؤقت: يتشال لما السطر يتضاف في <script> جوه trainee-app/index.html. */
-(function(){try{
-  if(window.cshLatinNums)return;
-  var s=document.createElement('script');
-  s.src='../coach-app/js/csh-latin-nums-v1.js?v=1';
-  document.head.appendChild(s);
-}catch(e){}})();
 /* ختام التمرينة + خريطة الالتزام + عضلات النهارده + أسئلة متكررة */
 (function(){
   var FAQ=[
@@ -256,6 +247,7 @@
       if(o.top)o.t.classList.add('csh-top');else o.t.classList.remove('csh-top');
       p.appendChild(o.t);
     });
+    var crd=p.querySelector('.csh-credit');if(crd)p.appendChild(crd);
   }
 
   /* ---------- ٢) كارت تنبيهات التمرين تحت التمارين ---------- */
