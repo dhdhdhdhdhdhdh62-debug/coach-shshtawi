@@ -1173,11 +1173,20 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
         return (ORD[a.level]||9)-(ORD[b.level]||9);
       });
       var DESC={'ARNOLD+UPPER':'٣ أيام أرنولد: صدر وضهر · كتف وذراع · رجل — ويوم رابع علوي.'};
+      /* لو الكابتن نشر نفس البرنامج مرتين (واحد باسمه وواحد مكتوب عليه «من صفحة العرض»)
+         بنسيب الأصلي ونشيل المكرر */
+      var SUF=/[\s\u0640\-\u2013\u2014]*من\s*صفحة\s*العرض\s*$/;
+      function bname(n){return String(n||'').replace(SUF,'').trim()}
       var built=list.map(function(p){
         var d=(p.days||[]).length;
         var k=String(p.name||'').replace(/[\s\u0640\u200c\u200f]/g,'').toUpperCase();
         var ds=String(p.desc||'').trim()||DESC[k]||'';
         return [p.name,(p.level||''),d+' أيام',ds,p.goal||'',p.id||'',d];
+      });
+      built=built.filter(function(x){
+        var n=String(x[0]||'').trim(),b=bname(n);
+        if(n===b)return true;
+        return !built.some(function(o){return String(o[0]||'').trim()===b});
       });
       tr.__cshReady=1;
       tr.splits.length=0;
