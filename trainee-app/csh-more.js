@@ -89,7 +89,7 @@
    '#hada .adr{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px;text-align:center}',
    '#tabs button span{font-size:12.5px}',
    '#tabs button{min-height:50px}',
-   'main{padding-bottom:104px}',
+   'main{padding-bottom:170px}',
    '#igFoot{padding-bottom:104px}'
   ].join('\n');
   var st=document.createElement('style');st.id='csh-easy-css';st.textContent=css;document.head.appendChild(st);
