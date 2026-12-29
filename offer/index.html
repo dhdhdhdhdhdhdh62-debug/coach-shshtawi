@@ -306,7 +306,8 @@ footer{padding:26px 0 110px;text-align:center;font-size:14px;color:var(--mute)}
 .hero h1{animation-delay:.12s}.hero .sub{animation-delay:.24s}.hero .btn{animation-delay:.36s}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .refsec{opacity:1!important;transform:none!important}
-.rv{opacity:0;transform:translateY(22px);transition:opacity .5s ease,transform .5s ease}
+.rv{opacity:0;transform:translateY(26px);transition:opacity 1.15s cubic-bezier(.22,.61,.36,1),transform 1.15s cubic-bezier(.22,.61,.36,1)}
+.rv.d1{transition-delay:.09s}.rv.d2{transition-delay:.18s}.rv.d3{transition-delay:.27s}.rv.d4{transition-delay:.36s}.rv.d5{transition-delay:.45s}
 .rv.in{opacity:1;transform:none}
 }
 .more summary{cursor:pointer;list-style:none;margin-top:22px;padding:13px;text-align:center;border:2px solid var(--gold);border-radius:12px;font:800 17px Changa,sans-serif;color:var(--gold)}
@@ -646,9 +647,20 @@ function fmt(n){return Number(n).toLocaleString('en-US')}
 function lat(t){return String(t==null?'':t).replace(/[٠-٩]/g,function(d){return String(d.charCodeAt(0)-1632)})}
 /* صور كروت الأنظمة - نفس تايلات الكابتن في ../coach-app/cards/ */
 var TILES={'فلبادييومين':'t01','فلبادي3أيام':'t02','دفع/سحب/رجل3أيام':'t03','علوي/سفلي/فل3أيام':'t04','5×5للمبتدئين':'t05','وزنالجسم3أيام':'t06','أمامي/خلفي4أيام':'t07','علوي/سفلي4أيام':'t08','أردافورجل4أيام':'t09','PHUL4أيام':'t10','بروسبليت5أيام':'t11','دفع/سحب/رجل6أيام':'t12','أرنولد6أيام':'t13'};
-function tileOf(n,i){var k=String(n||'').replace(/\s+/g,'');if(TILES[k])return '../coach-app/cards/'+TILES[k]+'.webp';if(typeof i==='number')return '../coach-app/cards/t'+(i<9?'0':'')+(i+1)+'.webp';return ''}
+function tileNorm(n){return String(n||'').replace(/[\s\u0640\u200c\u200f]/g,'').replace(/[٠-٩]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))}).toUpperCase()}
+function tileSvg(n,i){var t=String(n||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+ var svg='<svg xmlns="http://www.w3.org/2000/svg" width="388" height="217" viewBox="0 0 388 217">'
+  +'<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2408"/><stop offset="1" stop-color="#120a02"/></linearGradient></defs>'
+  +'<rect width="388" height="217" fill="url(#g)"/><rect x="7" y="7" width="374" height="203" rx="16" fill="none" stroke="#cf9633" stroke-width="4"/>'
+  +(typeof i==='number'&&i?'<circle cx="340" cy="36" r="21" fill="#f4a72a"/><text x="340" y="44" text-anchor="middle" font-family="Changa,Tahoma,sans-serif" font-size="21" font-weight="800" fill="#2a1504">'+(i<10?'0':'')+i+'</text>':'')
+  +'<text x="196" y="118" text-anchor="middle" font-family="Changa,Tahoma,sans-serif" font-size="29" font-weight="800" fill="#ffe6b8">'+t+'</text></svg>';
+ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
+function tileOf(n,i){var k=tileNorm(n);var hit='';Object.keys(TILES).forEach(function(t){if(tileNorm(t)===k)hit=TILES[t]});
+ if(hit)return '../coach-app/cards/'+hit+'.webp';
+ return tileSvg(n,i)}
 /* ============ عدّاد الضغطات (Firestore REST) ============ */
 var STAT_IDS={'diet':'diet','train':'train','شهري':'p1','ربع سنوي':'p3','نصف سنوي':'p6','سنوي':'p12'};
+var PKSLUG={'شهري':'monthly','ربع سنوي':'quarterly','نصف سنوي':'half-year','سنوي':'yearly'};
 function track(docId,field,once){
   try{
     var cfg=window.firebaseConfig; if(!cfg||!cfg.apiKey||!docId)return;
@@ -712,10 +724,14 @@ function open(i,from){
    +'<div class="sh-disc"><label for="shCode">عندك كود خصم؟ <small>(اختياري)</small></label><div class="sh-dr"><input id="shCode" maxlength="12" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="اكتب الكود"><button type="button" id="shApply">طبّق</button></div><div class="sh-dm" id="shMsg" aria-live="polite"></div></div>'
    +'<div class="sh-for"><b>مناسبة لمين؟</b>'+E(p.for)+'</div><dl>'+p.feat.map(function(f){return '<dt>'+E(f[0])+'</dt><dd>'+E(f[1])+'</dd>'}).join('')+'</dl>'
    +'<div class="sh-how">'+E(p.how)+'</div>'
+   +'<div style="display:flex;gap:8px;margin:2px 0 10px">'
+   +'<a class="btn alt" style="flex:1;text-decoration:none" href="'+('../offer/'+(PKSLUG[p.id]||'')+'/')+'" data-track="'+sid+':page">صفحة الباقة كاملة</a>'
+   +'<button type="button" class="btn alt" style="flex:1" data-dt="'+E(p.id)+'">تفاصيل الباقة</button></div>'
    +'<a class="btn sh-cta" href="'+PKJOIN(p)+'" data-track="'+sid+':join">اشترك في '+E(p.name)+' (سجّل بياناتك)</a>'
    +'<a class="btn alt sh-cta" target="_blank" rel="noopener" href="'+E(waLink('عايز أشترك في باقة '+p.name+' ('+p.len+' - '+p.price+' جنيه) يا كابتن'))+'" data-track="'+sid+':wa">أو كلّم الكابتن على واتساب</a>'
    +'<p class="sh-fine">التسجيل دقيقتين، وبيوصل للكابتن على طول.</p>';
   sh.hidden=false;document.body.classList.add('lock');box.scrollTop=0;box.querySelector('.sh-x').focus();
+  var dtb=box.querySelector('[data-dt]');if(dtb)dtb.onclick=function(){try{window.CSH_OPEN_DETAILS&&window.CSH_OPEN_DETAILS('pk',dtb.getAttribute('data-dt'))}catch(e){}};
   wireCode(p);
 }
 var AL=document.getElementById('addList');
@@ -869,7 +885,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
 <script>
 (function(){
   if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -40px 0px'});
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px 120px 0px',threshold:0.01});
   document.querySelectorAll('body>section:not(.calc)').forEach(function(x){if(x.getBoundingClientRect().top>window.innerHeight){x.classList.add('rv');io.observe(x)}});
   document.querySelectorAll('.pc').forEach(function(x){if(x.getBoundingClientRect().top>window.innerHeight){x.classList.add('slide');io.observe(x)}});
 })();
@@ -1108,7 +1124,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
 
 
 <script src="../coach-app/js/showcase-v1.js?v=11"></script>
-<script src="../coach-app/js/csh-offer-cards-v1.js?v=20"></script>
+<script src="../coach-app/js/csh-offer-cards-v1.js?v=21"></script><script src="offer-details.js?v=1"></script><script src="offer-detail-ui.js?v=1"></script>
 <script>(function(){
   /* البرامج الجاهزة على صفحة العرض مش قسم لوحدها — showcase-v1.js بيشيل القسم ده عن قصد
      (S.injectSplits) وبيحطها كاختيارات جوه باقة «نظام تمرين بس». اللي كان ناقص إن الاختيارات

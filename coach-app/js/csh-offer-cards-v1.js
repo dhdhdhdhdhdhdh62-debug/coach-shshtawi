@@ -37,7 +37,18 @@ function dedupe(its){
   });
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]})}
-function tile(i){return src('t'+(i<10?'0':'')+i+'.webp');}
+var TILE_BY_NAME={'فلبادييومين':'t01','فلبادي3أيام':'t02','دفع/سحب/رجل3أيام':'t03','علوي/سفلي/فل3أيام':'t04','5×5للمبتدئين':'t05','وزنالجسم3أيام':'t06','أمامي/خلفي4أيام':'t07','علوي/سفلي4أيام':'t08','أردافورجل4أيام':'t09','PHUL4أيام':'t10','بروسبليت5أيام':'t11','دفع/سحب/رجل6أيام':'t12','أرنولد6أيام':'t13'};
+function nkey(n){return String(n||'').replace(/[\s\u0640\u200c\u200f]/g,'').replace(/[٠-٩]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))}).toUpperCase()}
+function tileSvg(n,i){var t=String(n||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+ var svg='<svg xmlns="http://www.w3.org/2000/svg" width="388" height="217" viewBox="0 0 388 217">'
+  +'<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2408"/><stop offset="1" stop-color="#120a02"/></linearGradient></defs>'
+  +'<rect width="388" height="217" fill="url(#g)"/><rect x="7" y="7" width="374" height="203" rx="16" fill="none" stroke="#cf9633" stroke-width="4"/>'
+  +(i?'<circle cx="340" cy="36" r="21" fill="#f4a72a"/><text x="340" y="44" text-anchor="middle" font-family="Changa,Tahoma,sans-serif" font-size="21" font-weight="800" fill="#2a1504">'+(i<10?'0':'')+i+'</text>':'')
+  +'<text x="196" y="118" text-anchor="middle" font-family="Changa,Tahoma,sans-serif" font-size="29" font-weight="800" fill="#ffe6b8">'+t+'</text></svg>';
+ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
+function tile(i,name){var k=nkey(name);var hit='';Object.keys(TILE_BY_NAME).forEach(function(t){if(nkey(t)===k)hit=TILE_BY_NAME[t]});
+ if(hit)return src(hit+'.webp');
+ return tileSvg(name,i);}
 
 function css(){
   if(document.getElementById('cshOfferCss'))return;
@@ -88,7 +99,7 @@ function renderReady(){
   css();
   g.innerHTML=ITEMS.map(function(it,ix){
     return '<div class="rpc" data-n="'+esc(it.name)+'" role="group" aria-label="'+esc(it.name)+'">'
-      +'<img class="rpc-art" alt="'+esc(it.name)+'" src="'+tile(ix+1)+'" loading="lazy">'
+      +'<img class="rpc-art" alt="'+esc(it.name)+'" src="'+tile(ix+1,it.name)+'" loading="lazy">'
       +'<span class="rpc-body">'
       +'<span class="rpc-tags">'
       +(it.days?'<span class="rpc-days">'+ar(it.days)+' أيام</span>':'')
