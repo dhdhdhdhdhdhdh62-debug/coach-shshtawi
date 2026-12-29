@@ -288,6 +288,7 @@ function pickProgram(r,res){
   var x=m.querySelector('#pkX');if(x)x.onclick=close;
 }
 async function add(r,chosen){
+ try{
   const res=resolveProg(r);
   if(chosen===undefined&&res.many){pickProgram(r,res);return}
   const prog=(chosen&&chosen!=='__none__')?progList().find(function(p){return String(p.id)===String(chosen)}):(chosen==='__none__'?null:(res.p||null));
@@ -298,9 +299,15 @@ async function add(r,chosen){
   const intake={};['goal','plan','daysPerWeek','trainDays','place','level','likesTrain','foodLikes','foodDislikes','allergies','injuries','mealsPerDay','notes','ref'].forEach(k=>{if(r[k])intake[k]=r[k]});
   const obj={id,name:r.name,phone:ph,age:r.age||'',height:r.height||'',weight:r.weight||'',notes:lines(r).join('\n'),
     membershipType:types.includes(r.plan)?r.plan:'شهري',membershipStatus:'معلق',membershipStart:'',membershipEnd:'',membershipFee:(function(){const d=discOf(r);return d&&afterOff(r.plan,d.pct)?String(afterOff(r.plan,d.pct)):''})(),discount:discOf(r)||undefined,photo:'',intake,source:'join',progPid:prog?prog.id:null,progName:prog?String(prog.name||''):'',progDays:prog?progDays(prog):0,updated:new Date().toISOString()};
-  cshStore.upsertClient(obj);
-  if(ph)cshStore.setPhone(id,ph)
-  try{await F.updateDoc(F.doc(db,'joinRequests',r.id),{status:'imported',importedAs:id,importedAt:Date.now()})}catch(e){console.error(e)}
+  /* لو طبقة التخزين لسه ما اتحمّلتش (نسخة كاش قديمة أو سكربت متأخر) بنكتب في localStorage مباشرة
+     بدل ما العملية تفشل في صمت. */
+  const _store=(window.cshStore&&typeof window.cshStore.upsertClient==='function')?window.cshStore:null;
+  if(_store){_store.upsertClient(obj);if(ph)_store.setPhone(id,ph)}
+  else{const _a=LS('csh_clients_v1',[]);_a.push(obj);localStorage.setItem('csh_clients_v1',JSON.stringify(_a));
+    if(ph){const _m=LS('csh_phones_v1',{});_m[id]=ph;localStorage.setItem('csh_phones_v1',JSON.stringify(_m))}}
+  try{await F.updateDoc(F.doc(db,'joinRequests',r.id),{status:'imported',importedAs:id,importedAt:Date.now()})}
+  catch(e){console.error('joinRequests mark imported',e);
+    say('⚠️ المتدرب اتضاف عندك، بس الطلب مااتعلّمش مستورد ('+((e&&(e.code||e.message))||e)+') — لو لسه ظاهر في الطلبات يبقى محتاج نت لوحة الكابتن مسجّل دخول.');}
   close();
   try{if(typeof window.renderClients==='function')window.renderClients();if(typeof window.refreshClientSelectors==='function')window.refreshClientSelectors()}catch(e){}
   let extra='';
@@ -309,6 +316,12 @@ async function add(r,chosen){
   var progMsg=prog?('\n📋 هيتنسخ برنامج «'+String(prog.name||'')+'» ('+progDays(prog)+' أيام) أول ما تعمل رابطه')
     :('\n📋 اتسجّل من غير برنامج'+(res.sd?(' — الأيام اللي اختارها: '+res.sd):'')+' — اعمله برنامج من «البرامج» بعدين');
   say('اتضاف '+r.name+' لقايمة المتدربين (الاشتراك معلّق لحد ما تجدده)'+progMsg+extra);
+ }catch(err){
+  console.error('join add failed',err);
+  try{say('تعذر إضافة المتدرب: '+String((err&&(err.message||err.code))||err))}catch(e){}
+  /* نرميه كخطأ عادي كمان عشان يتحفظ في سجل أخطاء التطبيق (csh_err_v1 / coachBackup) */
+  try{setTimeout(function(){throw err},0)}catch(e){}
+ }
 }
 async function del(id){
   if(!confirm('تحذف الطلب ده؟'))return;
