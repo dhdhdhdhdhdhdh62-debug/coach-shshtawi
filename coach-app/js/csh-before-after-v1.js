@@ -46,7 +46,7 @@ function modalHTML(cid){
 }
 
 function open(cid){
-  cid=cid||window.activeProfileClientId||'';
+  cid=cid||window.activeProfileClientId||(document.getElementById('profileClient')||{}).value||'';
   if(!cid)return say('اختار متدرب الأول');
   S={cid:cid,picked:[],img:null};
   var old=$('cshBaOv');if(old)old.remove();
@@ -58,8 +58,15 @@ function open(cid){
     if(e.target.id==='cshBaAll'){
       var ps=photos(cid);
       if(ps.length<2)return say('محتاج صورتين على الأقل');
+      /* نفس الوضعية: أكتر وضعية فيها صور، وأول وآخر صورة فيها */
+      var byLabel={};
+      ps.forEach(function(p,i){var k=String(p.label||'بدون');(byLabel[k]=byLabel[k]||[]).push(i)});
+      var best=null;
+      Object.keys(byLabel).forEach(function(k){var arr=byLabel[k];if(arr.length>=2&&(!best||arr.length>best.length))best=arr});
+      var aIdx=0,bIdx=ps.length-1;
+      if(best){aIdx=best[0];bIdx=best[best.length-1]}
       ov.querySelectorAll('[data-bapick]').forEach(function(x){x.checked=false});
-      var a=ov.querySelector('[data-bapick="0"]'),b=ov.querySelector('[data-bapick="'+(ps.length-1)+'"]');
+      var a=ov.querySelector('[data-bapick="'+aIdx+'"]'),b=ov.querySelector('[data-bapick="'+bIdx+'"]');
       if(a)a.checked=true;if(b)b.checked=true;
       return;
     }
