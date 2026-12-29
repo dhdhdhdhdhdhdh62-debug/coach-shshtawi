@@ -76,7 +76,9 @@ function splitSteps(txt){
 }
 function splitList(txt){return String(txt||'').split(/[،,]\s*/).map(s=>s.trim().replace(/\.$/,'')).filter(Boolean)}
 function buildRecord(e){
- const d=(window.CSH_DERIVED_EXTRA||{})[e.id]||ENC_DERIVED[e.id]||{p:[],s:[],st:[],eq:['bodyweight'],d:'Intermediate',t:'Compound',m:'Push',loc:['gym']};
+ const d0=(window.CSH_DERIVED_EXTRA||{})[e.id]||ENC_DERIVED[e.id]||{p:[],s:[],st:[],eq:['bodyweight'],d:'Intermediate',t:'Compound',m:'Push',loc:['gym']};
+ /* المكان والأدوات من ملف التمارين (equip/loc) بدل الجدول اليدوي */
+ const d=(Array.isArray(e.equip)&&e.equip.length&&Array.isArray(e.loc)&&e.loc.length)?Object.assign({},d0,{eq:e.equip,loc:e.loc}):d0;
  const ov=overrides()[e.id]||{};
  const steps=splitSteps(e.execution);
  const media=mediaStore()[e.id]||{};
@@ -582,7 +584,7 @@ const Lib={limit:60,sig:'',
  clear(){['search','filterSection','filterSchool','filterEquipment','fMuscle','fEquip','fDiff','fType','fPat','fLoc'].forEach(i=>{if($(i))$(i).value=''});
   if($('filterFavorites'))$('filterFavorites').value='all';if($('fInclSec'))$('fInclSec').checked=false;Lib.limit=60;Lib.render()},
  more(){Lib.limit+=60;Lib.render()},
- tags(r){return `<span class="tg t-${r.exercise_type}">${L.type[r.exercise_type]}</span><span class="tg">${esc(r.movement_pattern)}</span><span class="tg d-${r.difficulty}">${L.diff[r.difficulty]}</span>${r.training_location.map(l=>`<span class="tg">${L.loc[l]}</span>`).join('')}${r.equipment.map(k=>`<span class="tg eq">${esc(eAr(k))}</span>`).join('')}`},
+ tags(r){return `<span class="tg t-${r.exercise_type}">${L.type[r.exercise_type]}</span><span class="tg">${esc(r.movement_pattern)}</span><span class="tg d-${r.difficulty}">${L.diff[r.difficulty]}</span>${r.training_location.indexOf('home')>=0?`<span class="tg tg-home">🏠 بيت</span>`:`<span class="tg">${L.loc.gym}</span>`}${r.equipment.map(k=>`<span class="tg eq">${esc(eAr(k))}</span>`).join('')}`},
  card(r,favs){
   const fav=favs.includes(r.id),stillPhoto=!!(window.CSH_STILL&&CSH_STILL.has(r.id)),customPhoto=!!(r.media&&(r.media.start_image||r.media.end_image)),hasPhoto=stillPhoto||customPhoto;
   const photo=((window.CSH_REAL_VIDEOS||{})[String(r.id)]||{}).poster||(r.media&&r.media.start_image)||(r.media&&r.media.end_image)||'';

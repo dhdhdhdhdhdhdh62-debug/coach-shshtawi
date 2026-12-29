@@ -10,6 +10,7 @@
     enc: 'js/encyclopedia-v2.js?v=22',
     coachExplain: 'js/csh-coach-explain-v1.js?v=4',
     libGroups: 'js/csh-library-groups-v1.js?v=5',
+    libLoc: 'js/csh-library-loc-v1.js?v=1',
     readyProg: 'js/ready-programs.js?v=11',
     showcase: 'js/showcase-v1.js?v=11',
     bAcc: 'js/csh-builder-accordion-v1.js?v=14',
@@ -36,7 +37,7 @@
 
   /* صفحة → الملفات اللي بتخدمها (بنفس ترتيب التحميل الأصلي) */
   var MAP = {
-    library: ['explain', 'enc', 'details', 'coachExplain', 'libGroups'],
+    library: ['explain', 'enc', 'details', 'coachExplain', 'libGroups', 'libLoc'],
     builder: ['enc', 'readyProg', 'coachTweaks', 'showcase', 'publish', 'bAcc'],
     saved: ['enc', 'readyProg', 'coachTweaks', 'showcase', 'savedTabs', 'publish'],
     methods: ['enc', 'methods'],
