@@ -1,51 +1,58 @@
-/* تنظيم الرئيسية: أقسام بتتفتح وتتقفل + نقل الحاجات غير المستعجلة لصفحة «الأدوات».
+/* تنظيم الرئيسية: أهم حاجة فوق + أقسام بتتفتح وتتقفل + نقل غير المستعجل لصفحة «أدوات وتقارير».
    مفيش حذف لأي حاجة: كل بلوك بيتنقل زي ما هو بنفس الـid والوظيفة، وكل حاجة بتتقفل بتفتح. */
 (function () {
   'use strict';
 
   var OPEN_KEY = 'csh_home_open_v1';
-  var MOVE_KEY = 'csh_home_moved_v1';
+  var ARCHIVE = 'page-archive', HOST = 'archiveHost';
 
-  /* الأقسام اللي تفضل في الرئيسية، بالترتيب. count = دالة بترجع رقم للعدّاد (أو null) */
+  /* الأقسام اللي تفضل في الرئيسية (كل واحد بيبقى زرار يفتح ويقفل، والافتراضي مقفول) */
   var HOME = [
-    { id: 'cshNeeds', title: 'محتاج انتباهك', count: fromTitle },
-    { id: 'cshAbsent', title: 'غايبين', count: fromTitle },
-    { id: 'chToday', title: 'حصص اليوم', count: countRows },
-    { id: 'cshNewJoins', title: 'طلبات جديدة', count: countRows },
+    { id: 'cshNeeds', title: 'محتاج انتباهك', count: 'paren' },
+    { id: 'cshAbsent', title: 'غايبين', count: 'paren' },
+    { id: 'cshNewJoins', title: '📝 طلبات جديدة', count: 'rows' },
+    { id: 'chToday', title: 'حصص اليوم', count: 'rows' },
     { id: 'chQuick', title: 'اختصارات سريعة', count: null }
   ];
 
-  /* البلوكات اللي بتتنقل لصفحة الأدوات (مفيش حذف، نقل بس) */
-  var MOVE = ['chActivity', 'cshFollowBoard', 'homeScore', 'homeExtra', 'homeLN',
-    'homeExtra2', 'homeExtra3', 'homeExtra4', 'cshRefs', 'cshRenew', 'homeFollow',
-    'hmMore', 'hxBar', 'chMoreKpis', 'cshStallW'];
+  /* ترتيب الرئيسية من فوق لتحت: الأرقام، ثم اللي محتاج تصرف النهاردة */
+  var HOME_ORDER = ['chKpis', 'chAlertStrip', 'cshNeeds', 'cshAbsent', 'cshNewJoins',
+    'chToday', 'cshBoard', 'chQuick'];
 
-  var ARCHIVE_ID = 'page-archive', HOST_ID = 'archiveHost';
+  /* البلوكات اللي بتتنقل لصفحة الأدوات (نقل بس، مفيش حذف). اللي بيبدأ بنقطة = كلاس */
+  var MOVE = ['hxBar', 'hmMore', 'chActivity', 'cshFollowBoard', 'homeScore', 'homeExtra',
+    'homeLN', 'homeExtra2', 'homeExtra3', 'homeExtra4', 'cshRefs', 'cshRenew', 'homeFollow',
+    'cshStallW', 'chMoreKpis', 'chStart', 'chSysLine',
+    '.home-weekpanel', '.home-main-grid', '.home-kpis', '.home-priority'];
 
-  function store(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d } }
+  function store(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v } catch (e) { return d } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } }
   function isOpen(id) { return store(OPEN_KEY, {})[id] === true }
+  function norm(s) { return String(s).replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)) }) }
 
-  function fromTitle(el) {
-    var h = el.querySelector('h3,h4');
-    if (!h) return null;
-    var m = /\(([0-9٠-٩]+)\)/.exec(h.textContent || '');
-    if (!m) return null;
-    return String(m[1]).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d) });
+  function find(sel) {
+    return sel.charAt(0) === '.' ? document.querySelector(sel) : document.getElementById(sel);
   }
-  function countRows(el) {
-    var n = el.querySelectorAll('.home-list > *, li, .ch-today-item, .ch-today-row').length;
-    return n > 0 ? n : null;
+
+  function parseCount(el, mode) {
+    if (!mode) return null;
+    var t = (el.textContent || '').replace(/\s+/g, ' ');
+    if (mode === 'paren') {
+      var m = /\(([0-9٠-٩]+)\)/.exec(t);
+      return m ? norm(m[1]) : null;
+    }
+    var rows = el.querySelectorAll('.nm-row, .ab-row, .ch-today-item, .ch-today-row, .nj-row, .home-list > *').length;
+    return String(rows);
   }
 
   /* ---------- صفحة الأدوات ---------- */
   function ensurePage() {
-    var p = document.getElementById(ARCHIVE_ID);
+    var p = document.getElementById(ARCHIVE);
     if (p) return p;
     var main = document.querySelector('main');
     if (!main) return null;
     p = document.createElement('section');
-    p.id = ARCHIVE_ID;
+    p.id = ARCHIVE;
     p.className = 'hidden';
     var head = document.createElement('div');
     head.className = 'sectionhead';
@@ -59,8 +66,13 @@
     back.onclick = function () { if (window.go) window.go('home') };
     head.appendChild(back);
     p.appendChild(head);
+    var sub = document.createElement('p');
+    sub.className = 'muted';
+    sub.style.cssText = 'margin:0 0 10px;font-size:13.5px';
+    sub.textContent = 'كل التقارير والأدوات اللي مش محتاجة تتصرف كل يوم. نفس الشكل والوظيفة زي الأول.';
+    p.appendChild(sub);
     var host = document.createElement('div');
-    host.id = HOST_ID;
+    host.id = HOST;
     p.appendChild(host);
     main.appendChild(p);
     return p;
@@ -79,57 +91,101 @@
 
   /* ---------- النقل ---------- */
   function moveAll() {
-    var page = ensurePage();
-    if (!page) return;
-    var host = document.getElementById(HOST_ID);
+    if (!ensurePage()) return;
+    var host = document.getElementById(HOST);
     if (!host) return;
-    var moved = 0;
-    MOVE.forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el && el.parentNode !== host) { host.appendChild(el); moved++; }
+    MOVE.forEach(function (sel) {
+      var el = find(sel);
+      if (el && el.parentNode !== host) host.appendChild(el);
     });
-    if (moved) save(MOVE_KEY, true);
+  }
+
+  /* ---------- ترتيب الرئيسية ---------- */
+  function orderHome() {
+    var ch = document.getElementById('chHome');
+    if (!ch) return;
+    HOME_ORDER.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && el.parentNode !== ch) ch.appendChild(el);
+    });
+    var foot = document.querySelector('#page-home > .home-footer');
+    if (foot && foot.previousElementSibling !== ch && foot.parentNode === ch.parentNode) {
+      ch.parentNode.appendChild(foot);
+    }
   }
 
   /* ---------- الأقسام القابلة للطي ---------- */
   var CSS = [
-    '.csh-sec-wrap{margin:0}',
-    '.csh-sec-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 4px;background:none;border:0;color:inherit;font-family:inherit;font-size:17px;font-weight:800;text-align:start;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}',
+    '.csh-sec-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 2px;background:none;border:0;color:inherit;font-family:inherit;font-size:17px;font-weight:800;text-align:start;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}',
     '.csh-sec-btn:focus-visible{outline:3px solid #D9822B;outline-offset:3px;border-radius:10px}',
     '.csh-sec-t{flex:1;min-width:0}',
     '.csh-sec-n{font-style:normal;min-width:28px;height:28px;padding:0 9px;border-radius:99px;display:inline-grid;place-items:center;font-size:13.5px;background:rgba(217,130,43,.16);font-weight:800}',
     '.csh-sec-chev{flex:0 0 auto;font-size:14px;opacity:.75;transition:transform .18s ease}',
     '.csh-sec-btn[aria-expanded="true"] .csh-sec-chev{transform:rotate(180deg)}',
-    '.csh-sec-body[hidden]{display:none}',
-    '.csh-sec > h3:first-child,.csh-sec > h4:first-child{display:none}',
-    '.csh-sec[hidden]{display:none!important}'
+    '[data-csh-hide]{display:none!important}',
+    '[data-csh-hdr]{display:none!important}'
   ].join('');
+
   function injectCss() {
-    if (document.getElementById('cshSecCss')) return;
-    var s = document.createElement('style');
-    s.id = 'cshSecCss';
-    s.textContent = CSS;
-    document.head.appendChild(s);
+    var s = document.getElementById('cshSecCss');
+    if (!s) {
+      s = document.createElement('style');
+      s.id = 'cshSecCss';
+      document.head.appendChild(s);
+    }
+    if (s.textContent !== CSS) s.textContent = CSS;
+  }
+
+  function apply(el, btn, open) {
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    Array.prototype.forEach.call(el.children, function (c) {
+      if (c === btn) return;
+      if (open) c.removeAttribute('data-csh-hide');
+      else c.setAttribute('data-csh-hide', '1');
+    });
+  }
+
+  function toggle(ev) {
+    var btn = ev.currentTarget;
+    var el = document.getElementById(btn.getAttribute('aria-controls'));
+    if (!el) return;
+    var open = btn.getAttribute('aria-expanded') !== 'true';
+    apply(el, btn, open);
+    var o = store(OPEN_KEY, {});
+    o[el.id] = open;
+    save(OPEN_KEY, o);
   }
 
   function build(cfg) {
     var el = document.getElementById(cfg.id);
     if (!el) return;
-    var body = el;
     el.classList.add('csh-sec');
-    /* الزرار بيتحط قبل البلوك نفسه (مفيش wrapper) عشان تخطيط الصفحة ما يتغيّرش */
-    var btn = el.previousElementSibling;
-    if (!(btn && btn.classList && btn.classList.contains('csh-sec-btn') && btn.getAttribute('data-for') === cfg.id)) {
+
+    var btn = el.querySelector(':scope > .csh-sec-btn');
+    if (!btn) {
       btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'csh-sec-btn';
-      btn.setAttribute('data-for', cfg.id);
+      btn.setAttribute('aria-controls', cfg.id);
+      el.insertBefore(btn, el.firstChild);
+    }
+    if (!btn.__cshWired) {
+      btn.__cshWired = 1;
+      btn.addEventListener('click', toggle);
+    }
+
+    /* رأس القسم الأصلي بيتخفي، والزرار بيبقى هو الرأس */
+    var hdr = el.querySelector(':scope > h3, :scope > h4, :scope > .home-panel-head, :scope > .ch-card-h, :scope > .ab-head, :scope > .sectionhead');
+    if (hdr) hdr.setAttribute('data-csh-hdr', '1');
+
+    var n = parseCount(hdr || el, cfg.count);
+    if (btn.getAttribute('data-n') !== String(n) || !btn.firstChild) {
+      btn.innerHTML = '';
       var t = document.createElement('span');
       t.className = 'csh-sec-t';
       t.textContent = cfg.title;
       btn.appendChild(t);
-      var n = cfg.count ? cfg.count(el) : null;
-      if (n) {
+      if (n !== null && n !== '') {
         var em = document.createElement('em');
         em.className = 'csh-sec-n';
         em.textContent = n;
@@ -140,40 +196,35 @@
       chev.setAttribute('aria-hidden', 'true');
       chev.textContent = '▾';
       btn.appendChild(chev);
-      btn.setAttribute('aria-controls', cfg.id);
-      el.parentNode.insertBefore(btn, el);
-      btn.addEventListener('click', function () {
-        var v = btn.getAttribute('aria-expanded') !== 'true';
-        btn.setAttribute('aria-expanded', v ? 'true' : 'false');
-        body.hidden = !v;
-        var o = store(OPEN_KEY, {});
-        o[cfg.id] = v;
-        save(OPEN_KEY, o);
-      });
+      btn.setAttribute('data-n', String(n));
     }
-    var open = isOpen(cfg.id);
-    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    body.hidden = !open;
+    apply(el, btn, isOpen(cfg.id));
   }
 
   function run() {
     injectCss();
     moveAll();
     ensureNav();
+    orderHome();
     HOME.forEach(build);
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
-  else run();
-  setTimeout(run, 1200);
-  setTimeout(run, 4000);
+  function boot() {
+    run();
+    setTimeout(run, 400);
+    setTimeout(run, 1200);
+    setTimeout(run, 4000);
+  }
 
-  /* أي تنقل للرئيسية أو ريفريش داخلي: نعيد التطبيق من غير ما نلمس حالة المستخدم */
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  /* أي تنقل للرئيسية أو للأدوات: نعيد التطبيق من غير ما نلمس حالة المستخدم */
   var oldGo = window.go;
   if (typeof oldGo === 'function' && !oldGo.__org) {
     window.go = function (p) {
       var r = oldGo.apply(this, arguments);
-      if (p === 'home' || p === 'archive') setTimeout(run, 60);
+      if (p === 'home' || p === 'archive') { setTimeout(run, 60); setTimeout(run, 500); setTimeout(run, 1500); }
       return r;
     };
     window.go.__org = 1;
