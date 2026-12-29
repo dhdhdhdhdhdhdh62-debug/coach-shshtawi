@@ -1,5 +1,5 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-2026-12-30.1';
+const CACHE_NAME = 'csh-trainee-2026-12-30.2';
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
 const FONT_CACHE = 'csh-trainee-fonts-v1';
@@ -323,12 +323,26 @@ self.addEventListener('install', event => {
   /* التخزين المسبق محاولة مش شرط: ملف ناقص أو شبكة بطيئة مايمنعوش تفعيل العامل الجديد.
      قبل كده كان throw، ولو التثبيت فشل مفيش عامل نشط يعني مفيش أي إشعارات خالص. */
   self.skipWaiting();
-  const cap = new Promise(resolve => setTimeout(resolve, 15000));
+  const cap = new Promise(resolve => setTimeout(resolve, 45000));
   event.waitUntil(Promise.race([precache().catch(() => {}), cap]).catch(() => {}));
 });
 
 // الصفحة تعرض للمستخدم خيار التحديث؛ لذلك لا نستبدل النسخة الحالية تلقائيًا.
 self.addEventListener('message', event => {
+  /* الصفحة نفسها بتطلب من العامل إنه يحفظ نسختها في الكاش بعد ما تفتح —
+     عشان الفتحة الجاية تبقى من الكاش على طول، حتى أول مرة بعد التثبيت.
+     بنقرا من كاش المتصفح (force-cache) فمفيش أي تحميل زيادة على نت المستخدم. */
+  if (event.data && event.data.type === 'STORE_PAGE') {
+    event.waitUntil((async () => {
+      try {
+        const cache = await caches.open(CACHE_NAME);
+        const url = String(event.data.url || './');
+        const res = await fetch(new Request(url, { cache: 'force-cache' }));
+        if (res && res.ok) await cache.put(new Request(url, { cache: 'reload' }), res.clone());
+      } catch (_) {}
+    })());
+  }
+
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
   if (event.data && event.data.type === 'CHECK_UPDATES') event.waitUntil(checkUpdates());
 });
