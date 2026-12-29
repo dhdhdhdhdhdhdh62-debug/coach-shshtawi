@@ -576,7 +576,7 @@ function applyFilters(st,list=allRecords()){
   if(st.diff&&r.difficulty!==st.diff)return false;
   if(st.type&&r.exercise_type!==st.type)return false;
   if(st.pat&&r.movement_pattern!==st.pat)return false;
-  if(st.loc&&!r.training_location.includes(st.loc))return false;
+  if(st.loc&&(st.loc==='gym'?r.training_location.includes('home'):!r.training_location.includes(st.loc)))return false;
   return true;
  });
 }
