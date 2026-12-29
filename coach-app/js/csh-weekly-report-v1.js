@@ -74,8 +74,9 @@ function ensurePage(){
     +'<button class="btn" type="button" id="wrRefresh">تحديث</button></div><div id="weeklyHost"></div>';
   var ref=$('page-followup');
   if(ref&&ref.parentNode)ref.parentNode.insertBefore(sec,ref.nextSibling);else main.appendChild(sec);
-  var nav=document.querySelector('nav.nav');
-  if(nav&&!nav.querySelector('[data-page="weekly"]')){
+  var anchorBtn=document.querySelector('[data-page="home"]');
+  var nav=anchorBtn&&anchorBtn.parentNode?anchorBtn.parentNode:document.querySelector('nav.nav');
+  if(nav&&!document.querySelector('[data-page="weekly"]')){
     var b=document.createElement('button');b.type='button';b.setAttribute('data-page','weekly');b.textContent='التقرير الأسبوعي';
     b.onclick=function(){try{window.go('weekly')}catch(e){var s=$('page-weekly');if(s)s.classList.remove('hidden')}setTimeout(render,120)};
     nav.appendChild(b);
