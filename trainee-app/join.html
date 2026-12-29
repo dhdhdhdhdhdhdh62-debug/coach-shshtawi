@@ -149,7 +149,7 @@ $('trainDays').innerHTML=DAYS.map(d=>`<label><input type="checkbox" value="${d}"
 $('likes').innerHTML=LIKES.map(d=>`<label><input type="checkbox" value="${d}"><span>${d}</span></label>`).join('');
 const catNames=typeof FOOD_CATS!=='undefined'?FOOD_CATS.filter(c=>c!=='مكملات'&&c!=='حلويات ومشروبات'):[];
 $('avail').innerHTML=catNames.map((c,i)=>`<details${i<1?' open':''}><summary style="cursor:pointer;font-weight:700;padding:6px 0">${c}</summary><div class="chips" style="padding-bottom:8px">${FOODS.filter(f=>f.cat===c).map(f=>`<label><input type="checkbox" value="${f.name}"><span>${f.name}</span></label>`).join('')}</div></details>`).join('');
-/* بتتحفظ جوه خانة "بتحب تاكل" (حدها ٥٠٠ حرف) */
+/* بتتحفظ جوه خانة "بتحب تاكل" (حدها 500 حرف) */
 $('avail').addEventListener('change',e=>{if(foodText().length>500){e.target.checked=false;say('اخترت أصناف كتير — اكتفي بالأساسي')}});
 function foodText(){const a=checked('#avail'),t=val('foodLikes');return a.length?'المتاح: '+a.join('، ')+(t?' | '+t:''):t}
 
@@ -182,7 +182,7 @@ $('wizNext').addEventListener('click',()=>{
  if(wizStep===1){
   const name=val('name'),phone=dig(val('phone'));
   if(name.length<2){say('اكتب اسمك بالكامل');$('name').focus();return}
-  if(!/^01[0125]\d{8}$/.test(phone.replace(/\D/g,''))){say('رقم الواتساب لازم ١١ رقم ويبدأ بـ 010 أو 011 أو 012 أو 015');$('phone').focus();return}
+  if(!/^01[0125]\d{8}$/.test(phone.replace(/\D/g,''))){say('رقم الواتساب لازم 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015');$('phone').focus();return}
  }
  showWizard(wizStep+1);
 });
@@ -233,7 +233,7 @@ if(TRAINMODE){
 const PKGQ=new URLSearchParams(location.search);
 const PKGID=(PKGQ.get('plan')||'').slice(0,30);
 const PKGLEN=(PKGQ.get('pkgLen')||'').slice(0,30);
-const PKGPRICE=String(PKGQ.get('pkgPrice')||'').replace(/[^\d٠-٩]/g,'').slice(0,10);
+const PKGPRICE=String(PKGQ.get('pkgPrice')||'').replace(/[^\d0-9]/g,'').slice(0,10);
 if(PKGID){
  const sel=document.getElementById('plan');
  if(sel&&[...sel.options].some(o=>o.value===PKGID))sel.value=PKGID;
@@ -298,7 +298,7 @@ async function discShow(){const c=codeV(),n=++discSeq,m=$('discMsg');
  m.style.color=o?'var(--ok)':'var(--bad)';DISC={pct:o,code:o?c:''};try{renderPay()}catch(e){};try{const pl0=PKGPRICE?(Number(String(PKGPRICE).replace(/[^\d]/g,''))||0):planPrice();if(o&&pl0){const af=Math.round(pl0*(100-o)/100);m.textContent='✅ اتفعّل خصم '+o+'% — بعد الخصم '+af+' جنيه بدل '+pl0}}catch(e){} }
 $('disc').addEventListener('input',discShow);$('plan').addEventListener('change',()=>{if(codeV())discShow()});
 {const qc=(new URLSearchParams(location.search).get('code')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);if(qc){$('disc').value=qc;setTimeout(function(){try{discShow()}catch(e){}},400)}}
-const AR='٠١٢٣٤٥٦٧٨٩';const dig=s=>String(s||'').replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[^\d+]/g,'');
+const AR='0123456789';const dig=s=>String(s||'').replace(/[0-9]/g,d=>AR.indexOf(d)).replace(/[^\d+]/g,'');
 const val=id=>String($(id).value||'').trim();
 const checked=sel=>[...document.querySelectorAll(sel+' input:checked')].map(i=>i.value);
 function say(t,k){const m=$('msg');m.className='msg '+(k||'bad');m.textContent=t;if(t)m.scrollIntoView({block:'center',behavior:'smooth'});else m.className='msg'}
