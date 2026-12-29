@@ -90,6 +90,32 @@ function autoOpen(){
   try{if(localStorage.getItem(key)==='1')return;localStorage.setItem(key,'1')}catch(e){}
   setTimeout(function(){try{window.go('weekly')}catch(e){};render()},2200);
 }
-setTimeout(function(){try{ensurePage();render();autoOpen()}catch(e){}},1600);
+setTimeout(function(){try{ensurePage();render();autoOpen();homeCard()}catch(e){}},1600);
+setInterval(function(){try{homeCard()}catch(e){}},5000);
+/* كارت مختصر في الرئيسية: أرقام الأسبوع + فتح التقرير */
+function homeCard(){
+  var home=$('page-home');if(!home)return;
+  var o=collect();
+  var box=$('cshWeeklyCard');
+  var sig=JSON.stringify([o.avg,o.committed.length,o.missed.length,o.ending.length,o.fresh.length,o.ws]);
+  if(box&&box.dataset.sig===sig)return;
+  if(!box){
+    box=document.createElement('article');box.className='home-panel';box.id='cshWeeklyCard';
+    var ref=$('cshNeeds')||$('cshWkBoard');
+    if(ref&&ref.parentNode)ref.parentNode.insertBefore(box,ref.nextSibling);
+    else home.insertBefore(box,home.children[1]||null);
+  }
+  box.dataset.sig=sig;
+  box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'
+    +'<h3 style="margin:0">📊 التقرير الأسبوعي</h3><span class="tag">أسبوع '+esc(o.ws)+'</span></div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:13px">'
+    +'<span class="tag">الالتزام '+o.avg+'%</span><span class="tag">التزموا '+o.committed.length+'</span>'
+    +'<span class="tag">غابوا '+o.missed.length+'</span><span class="tag">اشتراك بيخلص '+o.ending.length+'</span>'
+    +'<span class="tag">جديد '+o.fresh.length+'</span></div>'
+    +'<button class="btn primary" type="button" id="cshWeeklyOpen" style="margin-top:10px">افتح التقرير كامل</button>';
+  var b=$('cshWeeklyOpen');
+  if(b)b.onclick=function(){try{window.go('weekly')}catch(e){}setTimeout(render,150)};
+}
+
 window.CSH_WEEKLY={collect:collect,render:render};
 })();
