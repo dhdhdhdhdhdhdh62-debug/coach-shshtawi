@@ -142,7 +142,7 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
         if(pick&&fi){pick.onclick=()=>fi.click();fi.addEventListener('change',analyzePhoto);}}
       drawRequests();
     }
-    function openTrainee(){sheet.dataset.view='assistant';modal.classList.add('open');document.body.style.overflow='hidden';renderTrainee();}
+    function openTrainee(){try{if(window.CSHT)window.CSHT('tool','calc')}catch(_){}sheet.dataset.view='assistant';modal.classList.add('open');document.body.style.overflow='hidden';renderTrainee();}
     openTraineeHandler=openTrainee;
 /*LOCAL-START*/
     const norm=t=>String(t||'').toLowerCase().replace(/[\u064B-\u0652ـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^a-z0-9ء-ي]+/g,' ').trim();
@@ -211,7 +211,7 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
     async function analyzePhoto(e){
       const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith('image/'))return notify('اختار صورة فقط.');
       const host=sheet.querySelector('#cshAiMealPreview');host.textContent='بحلل الصورة…';
-      try{if(!user)user=await readyUser();const image=await imageData(file);const result=await callAI({type:'meal_image',tid:traineeId,image},user);const items=(Array.isArray(result.items)?result.items:[]).map(x=>({name:String(x.name||'').slice(0,70),grams:Number(x.grams)||0,kcal:Number(x.kcal)||0,p:Number(x.p)||0,c:Number(x.c)||0,f:Number(x.f)||0})).filter(x=>x.name&&(Number(x.kcal)>=0));if(!items.length)throw new Error('الصورة غير واضحة كفاية لتقدير الوجبة.');pendingDraft.meal={items,note:String(result.note||'تقدير بصري تقريبي')};const total=items.reduce((n,x)=>n+x.kcal,0);const main=items[0]||{name:'وجبة',kcal:0,grams:0};const mg=Math.round(main.grams||0), mk=Math.round(main.kcal||0);
+      try{if(!user)user=await readyUser();const image=await imageData(file);const result=await callAI({type:'meal_image',tid:traineeId,image},user);const items=(Array.isArray(result.items)?result.items:[]).map(x=>({name:String(x.name||'').slice(0,70),grams:Number(x.grams)||0,kcal:Number(x.kcal)||0,p:Number(x.p)||0,c:Number(x.c)||0,f:Number(x.f)||0})).filter(x=>x.name&&(Number(x.kcal)>=0));if(!items.length)throw new Error('الصورة غير واضحة كفاية لتقدير الوجبة.');try{if(window.CSHT)window.CSHT('tool','calcOk')}catch(_){}pendingDraft.meal={items,note:String(result.note||'تقدير بصري تقريبي')};const total=items.reduce((n,x)=>n+x.kcal,0);const main=items[0]||{name:'وجبة',kcal:0,grams:0};const mg=Math.round(main.grams||0), mk=Math.round(main.kcal||0);
         const raw=result._raw||{},seen=String(raw.seen||result.seen||'').slice(0,120),conf=(raw.confident!==false)&&(result.confident!==false),lo=Number(raw.kcal_low)||0,hi=Number(raw.kcal_high)||0;
         const headTxt=conf?`<span class="ai-cal">${Math.round(total)} سعرة</span>`:`<span class="ai-cal">${lo}–${hi} سعرة</span>`;
         const seenTxt=seen?`<p class="ai-muted">شايف في الصورة: ${esc(seen)}</p>`:'';
@@ -220,7 +220,7 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
         sheet.querySelector('#cshAiSaveMeal').onclick=()=>{const ok=saveMealEstimate(items);notify(ok?'اتسجلت في يومك (تقدير).':'مش قادر أسجل دلوقتي.');if(ok)close();};
         sheet.querySelector('#cshAiFixMeal').onclick=()=>{const v=prompt('اكتب الأكل والكمية (مثال: فراخ مشوية، طبق متوسط)');if(v)analyzeText(v);};}
       catch(err){
-        if(err&&err.code==='not-food'){host.innerHTML=`<div class="ai-card"><b>مش شايف أكل في الصورة</b>${err.seen?`<p class="ai-muted">اللي شايفه: ${esc(err.seen)}</p>`:''}<p class="ai-muted">جرّب صورة تانية للطبق، ومش هديك أي سعرات من غير أكل واضح.</p></div>`;return;}
+        if(err&&err.code==='not-food'){try{if(window.CSHT)window.CSHT('tool','calcNoFood')}catch(_){}host.innerHTML=`<div class="ai-card"><b>مش شايف أكل في الصورة</b>${err.seen?`<p class="ai-muted">اللي شايفه: ${esc(err.seen)}</p>`:''}<p class="ai-muted">جرّب صورة تانية للطبق، ومش هديك أي سعرات من غير أكل واضح.</p></div>`;return;}
         if(err&&err.code==='ai-failed'){host.innerHTML='<p class="ai-bad">مقدرتش أقرا الصورة، جرّب تاني.</p>';return;}
         host.innerHTML=`<p class="ai-bad">${esc(err.message||'تعذر تحليل الصورة.')}</p>`}
     }
