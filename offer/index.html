@@ -571,7 +571,7 @@ body.lock .wa-float{display:none}
 
 
 
-<section class="pk" id="plans">
+<section class="pk" id="plans" style="padding-bottom:96px">
   <div class="wrap">
     <h2>اختار باقتك</h2>
     <p class="note">كل باقة ليها شخصيتها ومميزاتها. اضغط على أي باقة تشوف كل تفاصيلها.</p>
@@ -960,7 +960,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
  a.href='https://wa.me/'+(typeof WA_NUMBER!=='undefined'?WA_NUMBER:'201211066612')+'?text='+t;}catch(e){}})();</script>
 <style>.sp-top b{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip:auto!important;white-space:normal!important;font:800 15px/1.35 Changa,sans-serif;color:#3b2108;overflow-wrap:anywhere;display:block}</style>
 <script>/* الزرار الثابت يظهر بس لما زرار أول الصفحة يختفي */
-(function(){var b=document.querySelector('.bar'),h=document.querySelector('.hero .btn');if(!b||!h||!window.IntersectionObserver)return;new IntersectionObserver(function(e){b.classList.toggle('off',e[0].isIntersecting)}).observe(h)})();</script>
+(function(){var b=document.querySelector('.bar'),h=document.querySelector('.hero .btn');if(!b||!h||!window.IntersectionObserver)return;var heroOn=false,plansOn=false;function paint(){b.classList.toggle('off',heroOn||plansOn)}new IntersectionObserver(function(e){heroOn=e[0].isIntersecting;paint()}).observe(h);var pl=document.getElementById('plans');if(pl)new IntersectionObserver(function(e){plansOn=e[0].isIntersecting;paint()},{rootMargin:'0px 0px -20% 0px'}).observe(pl);})();</script>
 <style>/* فورم التجربة داخل الصفحة — v2: نفس بالِت الصفحة (كريمي + ذهبي) */
 .rcard.trial .csh-tf{display:grid;gap:10px;margin:14px 0 10px;padding:14px;border-radius:18px;
  background:linear-gradient(160deg,#fdf6e8 0%,#f6e7cc 52%,#efdcbb 100%);
