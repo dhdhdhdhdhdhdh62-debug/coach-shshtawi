@@ -100,3 +100,34 @@ async function boot(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(boot,2500)});else setTimeout(boot,2500);
 })();
+
+/* ===== بند 3: شبكة أمان للسحب التلقائي — الكابتن مايحتاجش يدوس «سحب سجلاته» =====
+   السحب التلقائي الأصلي بيشتغل أول فتح وعند الرجوع للواجهة بعد ١٠ دقايق.
+   دي شبكة أمان كل ٣٠ دقيقة لو الصفحة فضلت مفتوحة، مع احترام وضع عدم الاتصال. */
+(function(){
+  var LAST = 0, EVERY = 30 * 60 * 1000;
+  function links(){ try{ return JSON.parse(localStorage.getItem('csh_online_links_v1') || '{}') || {}; }catch(e){ return {}; } }
+  function pullAll(force){
+    try{
+      if(!window.cshPullClient) return;
+      if(!navigator.onLine) return;
+      if(!force && document.visibilityState === 'hidden') return;
+      var now = Date.now();
+      if(!force && now - LAST < EVERY) return;
+      var l = links(), ids = Object.keys(l).filter(function(cid){ return l[cid] && l[cid].tid; });
+      if(!ids.length) return;
+      LAST = now;
+      var i = 0;
+      (function step(){
+        if(i >= ids.length) return;
+        var cid = ids[i++];
+        try{ Promise.resolve(window.cshPullClient(cid)).catch(function(){}).then(step, step); }
+        catch(e){ step(); }
+      })();
+    }catch(e){}
+  }
+  setTimeout(function(){ pullAll(true); }, 8000);
+  setInterval(function(){ pullAll(false); }, 60000);
+  addEventListener('online', function(){ pullAll(true); });
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') pullAll(false); });
+})();
