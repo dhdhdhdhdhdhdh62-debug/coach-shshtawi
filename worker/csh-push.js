@@ -20,6 +20,16 @@ function json(o, status=200){
   return new Response(JSON.stringify(o), {status, headers:{'content-type':'application/json','access-control-allow-origin':'*','cache-control':'no-store'}});
 }
 
+/* اليوم بتوقيت القاهرة كسلسلة YYYY-MM-DD (للتتبع اليومي) */
+function cairoDayStr(d){
+  const t = d ? new Date(d) : new Date();
+  let p;
+  try{ p = new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(t); }
+  catch(e){ return t.toISOString().slice(0,10); }
+  const g = k => (p.find(x=>x.type===k)||{}).value || '';
+  return g('year')+'-'+g('month')+'-'+g('day');
+}
+
 async function vapidJwt(env, aud){
   const pub = env.VAPID_PUBLIC;                       // base64url raw P-256 (65 bytes)
   const d = env.VAPID_PRIVATE;                        // base64url d (32 bytes)
@@ -232,24 +242,26 @@ export default {
 
     /* ===== تتبع الاستخدام (من غير كوكيز ومن غير بيانات شخصية) ===== */
     if(url.pathname === '/track' && req.method === 'POST'){
-      const ip = req.headers.get('cf-connecting-ip') || '0';
-      const rl = 'rl4:' + ip + ':' + Math.floor(Date.now()/60000);
-      const hits = Number(await env.PUSH.get(rl) || 0);
-      if(hits >= 90) return json({ok:false,err:'slow'},429);
-      await env.PUSH.put(rl, String(hits+1), {expirationTtl:120});
-      let b; try{ b = await req.json(); }catch(e){ return json({ok:false,err:'bad-json'},400); }
-      const clean = v => String(v||'').replace(/[^\w\u0600-\u06FF:.\- ]/g,'').trim().slice(0,48);
-      const s2 = clean(b && b.s), e2 = clean(b && b.e), v2 = String((b&&b.v)||'').replace(/[^A-Za-z0-9]/g,'').slice(0,24);
-      if(!s2 || !e2) return json({ok:false,err:'args'},400);
-      const day = cairoDayStr();
-      const key = 'tr:' + day + ':' + s2 + ':' + e2;
-      let rec = {n:0, last:0, u:[]};
-      try{ const raw = await env.PUSH.get(key); if(raw) rec = JSON.parse(raw) || rec; }catch(e){}
-      rec.n = Number(rec.n||0) + 1;
-      rec.last = Date.now();
-      if(v2){ rec.u = Array.isArray(rec.u)?rec.u:[]; if(rec.u.indexOf(v2) < 0 && rec.u.length < 1500) rec.u.push(v2); }
-      await env.PUSH.put(key, JSON.stringify(rec), {expirationTtl: 3456000});
-      return json({ok:true});
+      try{
+        const ip = req.headers.get('cf-connecting-ip') || '0';
+        const rl = 'rl4:' + ip + ':' + Math.floor(Date.now()/60000);
+        const hits = Number(await env.PUSH.get(rl) || 0);
+        if(hits >= 90) return json({ok:false,err:'slow'},429);
+        await env.PUSH.put(rl, String(hits+1), {expirationTtl:120});
+        let b; try{ b = await req.json(); }catch(e){ return json({ok:false,err:'bad-json'},400); }
+        const clean = v => String(v||'').replace(/[^\w\u0600-\u06FF:.\- ]/g,'').trim().slice(0,48);
+        const s2 = clean(b && b.s), e2 = clean(b && b.e), v2 = String((b&&b.v)||'').replace(/[^A-Za-z0-9]/g,'').slice(0,24);
+        if(!s2 || !e2) return json({ok:false,err:'args'},400);
+        const day = cairoDayStr();
+        const key = 'tr:' + day + ':' + s2 + ':' + e2;
+        let rec = {n:0, last:0, u:[]};
+        try{ const raw = await env.PUSH.get(key); if(raw) rec = JSON.parse(raw) || rec; }catch(e){}
+        rec.n = Number(rec.n||0) + 1;
+        rec.last = Date.now();
+        if(v2){ rec.u = Array.isArray(rec.u)?rec.u:[]; if(rec.u.indexOf(v2) < 0 && rec.u.length < 1500) rec.u.push(v2); }
+        await env.PUSH.put(key, JSON.stringify(rec), {expirationTtl: 3456000});
+        return json({ok:true});
+      }catch(e){ return json({ok:false,err:'track-failed',m:String((e&&e.message)||e).slice(0,140)},500); }
     }
 
     if(url.pathname === '/stats' && req.method === 'GET'){
@@ -270,7 +282,7 @@ export default {
             const sc = parts[2] || '', ev = parts.slice(3).join(':');
             const raw = await env.PUSH.get(k.name);
             let r = {n:0,last:0,u:[]}; try{ r = JSON.parse(raw) || r }catch(e){}
-            rows.push({s:sc, e:ev, n:Number(r.n||0), u:(r.u||[]).length, last:Number(r.last||0)});
+            rows.push({s:sc, e:ev, n:Number(r.n||0), un:Array.isArray(r.u)?r.u.length:0, u:Array.isArray(r.u)?r.u.slice(0,1500):[], last:Number(r.last||0)});
           }
           if(!list.list_complete){ cursor = list.cursor; } else break;
         }

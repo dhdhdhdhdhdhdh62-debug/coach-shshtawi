@@ -24,7 +24,7 @@
 <meta name="twitter:image" content="https://coach-shshtawy.pages.dev/assets/og/og-analytics-1200x630.jpg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Changa:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./analytics-ui.css?v=1">
+<link rel="stylesheet" href="./analytics-ui.css?v=2">
 </head>
 <body>
 
@@ -34,8 +34,13 @@
       <img src="../assets/logo/logo-mark.png" alt="شعار الكابتن ششتاوي" width="56" height="56">
       <div><b>الكابتن ششتاوي</b><small>لوحة الإحصائيات</small></div>
     </div>
-    <h1>إحصائيات صفحة العرض</h1>
+    <h1>الإحصائيات</h1>
     <p class="sub">أرقام حقيقية من عدّاد الصفحة — بتزيد مع كل فتح وكل ضغطة. الصفحة دي للكابتن بس.</p>
+    <div class="tabs hide" id="tabs" role="tablist">
+      <button type="button" class="on" data-d="1" role="tab" aria-selected="true">النهاردة</button>
+      <button type="button" data-d="7" role="tab" aria-selected="false">٧ أيام</button>
+      <button type="button" data-d="30" role="tab" aria-selected="false">٣٠ يوم</button>
+    </div>
   </div>
 </header>
 
@@ -57,7 +62,7 @@
   <section id="panel" class="hide">
 
     <div class="sec">
-      <div class="sec-h"><h2>نظرة عامة</h2><span>إجمالي من أول التشغيل</span></div>
+      <div class="sec-h"><h2>نظرة عامة</h2><span id="rangeLbl">النهاردة</span></div>
       <div class="kpis" id="kpis"></div>
       <div class="foot" id="stamp"></div>
     </div>
@@ -65,12 +70,13 @@
     <div class="sec">
       <div class="sec-h"><h2>الباقات</h2><span>٤ باقات</span></div>
       <div class="pkgs" id="pkCards"></div>
-      <div class="foot">«فتح الشيت» = اللي دخلوا يشوفوا تفاصيل الباقة. «اشترك» = اللي ضغطوا زرار التسجيل. «واتساب» = اللي ضغطوا لينك الواتساب. نسبة التحويل = اشترك ÷ فتح الشيت.</div>
+      <div class="foot">«مشاهدة» = اللي فتحوا تفاصيل الباقة. «دوس اشتري» = اللي ضغطوا زرار التسجيل. «واتساب» = اللي ضغطوا لينك الواتساب. نسبة التحويل = الدوس ÷ المشاهدة.</div>
     </div>
 
     <div class="sec">
-      <div class="sec-h"><h2>الأدوات والاختيارات</h2><span>استخدام</span></div>
-      <div class="tools" id="othRows"></div>
+      <div class="sec-h"><h2>استخدام الأدوات</h2><span>آخر استخدام</span></div>
+      <div class="tools" id="toolRows"></div>
+      <div class="foot">مفيش أسماء ولا رسائل ولا صور بتتسجل — رقم عشوائي لكل جلسة بس، عشان نعرف عدد الأجهزة.</div>
     </div>
 
     <button class="ghost" id="reload" type="button">تحديث الأرقام</button>
@@ -80,68 +86,114 @@
 <script src="./firebase-config.js"></script>
 <script type="module">
 import {initializeApp,getApps} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {getFirestore,doc,getDoc} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 
 const cfg=window.FIREBASE_CONFIG||window.firebaseConfig;
 const app=getApps().find(a=>a.name==='[DEFAULT]')||(cfg&&initializeApp(cfg));
-const auth=app&&getAuth(app), db=app&&getFirestore(app);
+const auth=app&&getAuth(app);
 const $=id=>document.getElementById(id);
 const COACH='taiso0n21o@gmail.com';
+const KV='https://csh-push.cshcoach.workers.dev';
 const isCoach=u=>!!u&&!u.isAnonymous&&String(u.email||'').toLowerCase()===COACH;
 
 const PKS=[['p1','شهري — الانطلاقة'],['p3','ربع سنوي — التحوّل'],['p6','نصف سنوي — الإتقان'],['p12','سنوي — النخبة']];
-const OTH=[['diet','نظام غذائي بس','🥗'],['train','نظام تمرين بس','🏋️']];
+const TOOLS=[
+  ['tool','calc','🔥','حاسبة السعرات'],
+  ['tool','calcLink','🔗','لينك الحاسبة'],
+  ['tool','calcJoin','✅','اشترك من الحاسبة'],
+  ['offer','trial','🎁','تجربة ٧ أيام'],
+  ['tool.diet','open','🥗','نظام غذائي بس'],
+  ['tool.train','open','🏋️','نظام تمرين بس']
+];
 
-function num(v){const n=Number(v||0);return n.toLocaleString('en-US')}
+let DAYS=[];           // [{day, rows:[{s,e,n,un,u,last}]}]
+let CUR=1;
+
+function num(v){return Number(v||0).toLocaleString('en-US')}
 function pct(a,b){if(!b)return '—';return Math.round(a/b*100)+'%'}
-function pctCls(a,b){if(!b)return 'mid';const p=a/b;return p>=0.2?'':'mid'}
-
-async function load(){
-  const site=(await getDoc(doc(db,'offerStats','site'))).data()||{};
-  const rows=[];
-  for(const [id,name] of PKS){
-    const d=(await getDoc(doc(db,'offerStats',id))).data()||{};
-    rows.push({id,name,open:Number(d.open||0),join:Number(d.join||0),wa:Number(d.wa||0),view:Number(d.view||0)});
-  }
-  const others=[];
-  for(const [id,name,ic] of OTH){
-    const d=(await getDoc(doc(db,'offerStats',id))).data()||{};
-    others.push({id,name,ic,open:Number(d.open||0),join:Number(d.join||0),wa:Number(d.wa||0)});
-  }
-  const openAll=rows.reduce((a,r)=>a+r.open,0), joinAll=rows.reduce((a,r)=>a+r.join,0);
-  $('kpis').innerHTML=[
-    ['فتحوا صفحة العرض',site.view||0],
-    ['استخدموا الحاسبة',site.calc||0],
-    ['دوسوا «اشتري»',joinAll],
-    ['فتحوا شيت باقة',openAll],
-    ['نسبة التحويل',pct(joinAll,openAll)]
-  ].map(([k,v])=>`<div class="kpi"><b>${typeof v==='number'?num(v):v}</b><small>${k}</small></div>`).join('');
-
-  $('pkCards').innerHTML=rows.map(r=>`
-    <article class="pkg">
-      <div class="pkg-top"><b>${r.name}</b><span class="pct ${pctCls(r.join,r.open)}">${pct(r.join,r.open)}</span></div>
-      <div class="pkg-row">
-        <div><b>${num(r.open)}</b><small>فتح الشيت</small></div>
-        <div><b>${num(r.join)}</b><small>اشترك</small></div>
-        <div><b>${num(r.wa)}</b><small>واتساب</small></div>
-      </div>
-    </article>`).join('');
-
-  $('othRows').innerHTML=others.map(r=>`
-      <div class="tool">
-        <span class="ic" aria-hidden="true">${r.ic}</span>
-        <div class="tx"><b>${r.name}</b><small>فتح ${num(r.open)} · اشترك ${num(r.join)} · واتساب ${num(r.wa)}</small></div>
-        <div class="vals">${num(r.join)}<small>اشترك</small></div>
-      </div>`).join('')
-    + `<div class="tool">
-        <span class="ic" aria-hidden="true">🔥</span>
-        <div class="tx"><b>حاسبة السعرات (من صفحة العرض)</b><small>${num(site.calcLink)} ضغط لينك · ${num(site.calcJoin)} اشترك من الحاسبة</small></div>
-        <div class="vals">${num(site.calc)}<small>استخدام</small></div>
-      </div>`;
-
-  $('stamp').textContent='آخر تحديث: '+new Date().toLocaleString('ar-EG',{timeZone:'Africa/Cairo'})+' — الأرقام إجمالية من أول ما العدّاد اتشغّل.';
+function ago(ts){
+  if(!ts)return '—';
+  const m=Math.floor((Date.now()-ts)/60000);
+  if(m<1)return 'دلوقتي';
+  if(m<60)return 'قبل '+m+' دقيقة';
+  const h=Math.floor(m/60);
+  if(h<24)return 'قبل '+h+' ساعة';
+  const d=Math.floor(h/24);
+  if(d===1)return 'امبارح';
+  if(d<30)return 'قبل '+d+' يوم';
+  return 'من زمان';
 }
+function sumRows(rows,s,e,field){
+  return rows.filter(r=>r.s===s&&r.e===e).reduce((a,r)=>a+Number(r[field]||0),0);
+}
+function uniq(rows,s,e){
+  const set=new Set();
+  rows.filter(r=>r.s===s&&r.e===e).forEach(r=>(r.u||[]).forEach(v=>set.add(v)));
+  return set.size;
+}
+function lastAt(rows,s,e){
+  return rows.filter(r=>r.s===s&&r.e===e).reduce((a,r)=>Math.max(a,Number(r.last||0)),0);
+}
+function rangeRows(){
+  const take=DAYS.slice(0,CUR);
+  return take.reduce((a,d)=>a.concat(d.rows||[]),[]);
+}
+
+function render(){
+  const rows=rangeRows();
+  const opens=sumRows(rows,'offer','view','n'), visitors=uniq(rows,'offer','view');
+  let joins=0, sheetOpens=0;
+  PKS.forEach(([id])=>{ joins+=sumRows(rows,'pk.'+id,'join','n'); sheetOpens+=sumRows(rows,'pk.'+id,'open','n'); });
+  $('kpis').innerHTML=[
+    ['فتحوا صفحة العرض',num(opens)],
+    ['زوار مختلفين',num(visitors)],
+    ['دوسوا «اشتري»',num(joins)],
+    ['فتحوا تفاصيل باقة',num(sheetOpens)],
+    ['نسبة التحويل',pct(joins,sheetOpens)]
+  ].map(([k,v])=>`<div class="kpi"><b>${v}</b><small>${k}</small></div>`).join('');
+
+  $('pkCards').innerHTML=PKS.map(([id,name])=>{
+    const o=sumRows(rows,'pk.'+id,'open','n'), j=sumRows(rows,'pk.'+id,'join','n'), w=sumRows(rows,'pk.'+id,'wa','n');
+    const p=o?(j/o):0;
+    return `<article class="pkg">
+      <div class="pkg-top"><b>${name}</b><span class="pct ${p>=0.2?'':'mid'}">${pct(j,o)}</span></div>
+      <div class="pkg-row">
+        <div><b>${num(o)}</b><small>مشاهدة</small></div>
+        <div><b>${num(j)}</b><small>دوس «اشتري»</small></div>
+        <div><b>${num(w)}</b><small>واتساب</small></div>
+      </div>
+    </article>`;
+  }).join('');
+
+  $('toolRows').innerHTML=TOOLS.map(([s,e,ic,name])=>{
+    const n=sumRows(rows,s,e,'n'), u=uniq(rows,s,e), last=lastAt(rows,s,e);
+    return `<div class="tool">
+      <span class="ic" aria-hidden="true">${ic}</span>
+      <div class="tx"><b>${name}</b><small>آخر استخدام: ${ago(last)}</small></div>
+      <div class="vals">${num(u)} / ${num(n)}<small>مستخدمين / استخدامات</small></div>
+    </div>`;
+  }).join('');
+
+  $('rangeLbl').textContent = CUR===1?'النهاردة':(CUR===7?'آخر ٧ أيام':'آخر ٣٠ يوم');
+  $('stamp').textContent='آخر تحديث: '+new Date().toLocaleString('ar-EG',{timeZone:'Africa/Cairo'})+' — الأرقام من تخزين يومي على كلاودفلير (مفيش كوكيز ولا بيانات شخصية).';
+}
+
+async function loadStats(){
+  const u=auth.currentUser; if(!u)return;
+  const tok=await u.getIdToken();
+  const r=await fetch(KV+'/stats?days=30',{headers:{Authorization:'Bearer '+tok}});
+  if(!r.ok)throw new Error('stats '+r.status);
+  const j=await r.json();
+  DAYS=(j&&j.days)||[];
+  render();
+}
+
+$('tabs').addEventListener('click',ev=>{
+  const b=ev.target.closest('button[data-d]'); if(!b)return;
+  CUR=Number(b.dataset.d)||1;
+  [...$('tabs').querySelectorAll('button')].forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b?'true':'false')});
+  render();
+});
 
 $('go').onclick=async()=>{
   const em=$('em').value.trim(), pw=$('pw').value;
@@ -150,12 +202,12 @@ $('go').onclick=async()=>{
   try{ await signInWithEmailAndPassword(auth,em,pw); }
   catch(e){ $('msg').textContent='الإيميل أو كلمة السر مش صح'; }
 };
-$('reload').onclick=()=>load().catch(e=>{$('stamp').textContent='مقدرتش أقرا الأرقام: '+e.message});
+$('reload').onclick=()=>loadStats().catch(e=>{$('stamp').textContent='مقدرتش أقرا الأرقام: '+e.message});
 
 onAuthStateChanged(auth, async u=>{
-  if(!isCoach(u)){ $('login').classList.remove('hide'); $('panel').classList.add('hide'); return; }
-  $('login').classList.add('hide'); $('panel').classList.remove('hide');
-  try{ await load(); }catch(e){ $('stamp').textContent='مقدرتش أقرا الأرقام: '+e.message }
+  if(!isCoach(u)){ $('login').classList.remove('hide'); $('panel').classList.add('hide'); $('tabs').classList.add('hide'); return; }
+  $('login').classList.add('hide'); $('panel').classList.remove('hide'); $('tabs').classList.remove('hide');
+  try{ await loadStats(); }catch(e){ $('stamp').textContent='مقدرتش أقرا الأرقام: '+e.message }
 });
 </script>
 </body>

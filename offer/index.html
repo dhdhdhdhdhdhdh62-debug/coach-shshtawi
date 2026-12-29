@@ -661,10 +661,25 @@ function tileOf(n,i){var k=tileNorm(n);var hit='';Object.keys(TILES).forEach(fun
 /* ============ عدّاد الضغطات (Firestore REST) ============ */
 var STAT_IDS={'diet':'diet','train':'train','شهري':'p1','ربع سنوي':'p3','نصف سنوي':'p6','سنوي':'p12'};
 var PKSLUG={'شهري':'monthly','ربع سنوي':'quarterly','نصف سنوي':'half-year','سنوي':'yearly'};
+var KV_BASE='https://csh-push.cshcoach.workers.dev';
+function kvId(){try{var v=sessionStorage.getItem('kvid');if(!v){v=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);sessionStorage.setItem('kvid',v)}return v}catch(e){return 'x'+Math.random().toString(36).slice(2,8)}}
+function trackKV(s,e){
+  try{ if(!s||!e)return;
+    fetch(KV_BASE+'/track',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({s:s,e:e,v:kvId()})}).catch(function(){});
+  }catch(err){}
+}
+function kvOf(docId,field){
+  if(docId==='site'){ if(field==='view')return['offer','view']; if(field==='calc')return['tool','calc']; if(field==='calcLink')return['tool','calcLink']; if(field==='calcJoin')return['tool','calcJoin']; return null }
+  if(docId==='p1'||docId==='p3'||docId==='p6'||docId==='p12')return['pk.'+docId,field];
+  if(docId==='diet'||docId==='train')return['tool.'+docId,field];
+  return null
+}
 function track(docId,field,once){
   try{
-    var cfg=window.firebaseConfig; if(!cfg||!cfg.apiKey||!docId)return;
+    var cfg=window.firebaseConfig;
     if(once){try{var k='st:'+docId+':'+field;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}}
+    var kv=kvOf(docId,field); if(kv)trackKV(kv[0],kv[1]);
+    if(!cfg||!cfg.apiKey||!docId)return;
     var name='projects/'+cfg.projectId+'/databases/(default)/documents/offerStats/'+docId;
     fetch('https://firestore.googleapis.com/v1/projects/'+cfg.projectId+'/databases/(default)/documents:commit?key='+encodeURIComponent(cfg.apiKey),{
       method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},
