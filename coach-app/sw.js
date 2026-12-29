@@ -1,5 +1,5 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-2026-12-29.103';
+const CACHE_NAME = 'csh-coach-2026-12-29.104';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const NETWORK_TIMEOUT = 4500;
 
@@ -181,7 +181,8 @@ async function precache() {
 
 const CORE_SHELL = ['./', './index.html', './exercises.js', './firebase-config.js', './gifd.js',
   './js/app-main.js?v=8', './coach-home-v3.js?v=8', './coach-home-v3.css?v=10',
-  './js/csh-shell-v1.js?v=3', './icon-192.png', '../assets/logo/logo-mark.png'];
+  './js/csh-shell-v1.js?v=3', './icon-192.png', '../assets/logo/logo-mark.png?v=2',
+  '../assets/fonts/cairo-arabic.woff2', '../assets/fonts/cairo-latin.woff2'];
 async function precacheCore() {
   const cache = await caches.open(CACHE_NAME);
   await Promise.all(CORE_SHELL.map(async path => {

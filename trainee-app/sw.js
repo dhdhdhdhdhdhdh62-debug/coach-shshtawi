@@ -1,5 +1,5 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-2026-12-29.77';
+const CACHE_NAME = 'csh-trainee-2026-12-29.78';
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
 const FONT_CACHE = 'csh-trainee-fonts-v1';
@@ -41,6 +41,8 @@ try {
 
 // الملفات الأساسية اللازمة لفتح التطبيق والصفحات الرئيسية دون اتصال.
 const APP_SHELL = [
+  '../assets/fonts/cairo-arabic.woff2',
+  '../assets/fonts/cairo-latin.woff2',
   '../coach-app/js/csh-idb-store-v1.js?v=3',
   './csh-more.js?v=1',
   './progress-v1.js?v=2',

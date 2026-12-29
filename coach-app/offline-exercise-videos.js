@@ -9,7 +9,7 @@ const ANIM=new Set([]);
 const OED='https://laurentwu.github.io/open-exercises-dataset/';
 let running=false,again=false,timer=0;
 const conn=()=>navigator.connection||{};
-const metered=()=>conn().saveData||conn().type==='cellular'||/2g/.test(conn().effectiveType||'');
+const metered=()=>{const c=conn();return !!(c.saveData||c.type==='cellular'||/2g/.test(c.effectiveType||'')||(c.downlink&&c.downlink<1.5)||(c.rtt&&c.rtt>400))};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* صور التمارين المحلية (البداية والنهاية وصورة الحركة) */
 function images(ids){

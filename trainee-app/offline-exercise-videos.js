@@ -11,7 +11,7 @@ const NO_STILL=new Set([1,2,3,4,5,6,7,8,10,11,12,13,15,16,17,18,20,21,24,25,28,2
 const OED='https://laurentwu.github.io/open-exercises-dataset/';
 let running=false,again=false,timer=0;
 const conn=()=>navigator.connection||{};
-const metered=()=>conn().saveData||conn().type==='cellular'||/2g/.test(conn().effectiveType||'');
+const metered=()=>{const c=conn();return !!(c.saveData||c.type==='cellular'||/2g/.test(c.effectiveType||'')||(c.downlink&&c.downlink<1.5)||(c.rtt&&c.rtt>400))};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* صور التمارين المحلية (البداية والنهاية وصورة الحركة) */
 function images(ids){
