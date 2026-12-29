@@ -1,5 +1,5 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-2026-12-29.102';
+const CACHE_NAME = 'csh-coach-2026-12-29.103';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const NETWORK_TIMEOUT = 4500;
 
@@ -179,11 +179,20 @@ async function precache() {
   if (missing.length) console.warn('precache-optional-missing', missing.join(','));
 }
 
+const CORE_SHELL = ['./', './index.html', './exercises.js', './firebase-config.js', './gifd.js',
+  './js/app-main.js?v=8', './coach-home-v3.js?v=8', './coach-home-v3.css?v=10',
+  './js/csh-shell-v1.js?v=3', './icon-192.png', '../assets/logo/logo-mark.png'];
+async function precacheCore() {
+  const cache = await caches.open(CACHE_NAME);
+  await Promise.all(CORE_SHELL.map(async path => {
+    try { await putIfValid(cache, new Request(path, { cache: 'reload' }), await fetchT(path, 8000)); } catch (_) {}
+  }));
+}
 self.addEventListener('install', event => {
-  // خد السيطرة فورًا، والتخزين المسبق يبقى محاولة مش شرط: لو ملف فشل أو اتعلّق مايقعدش الجديد مستني
+  // التثبيت بيخزّن الأساسيات بس بسرعة؛ الباقي بيكمل في الخلفية بعد التفعيل.
   self.skipWaiting();
-  const cap = new Promise(resolve => setTimeout(resolve, 15000));
-  event.waitUntil(Promise.race([precache().catch(() => {}), cap]).catch(() => {}));
+  const cap = new Promise(resolve => setTimeout(resolve, 20000));
+  event.waitUntil(Promise.race([precacheCore().catch(() => {}), cap]).catch(() => {}));
 });
 
 // الصفحة تعرض للمستخدم خيار التحديث؛ لذلك لا نستبدل النسخة الحالية تلقائيًا.
@@ -229,6 +238,8 @@ self.addEventListener('activate', event => {
     const old = keys.filter(key => key.startsWith('csh-coach-') && key !== CACHE_NAME);
     await Promise.all(old.map(key => caches.delete(key)));
     await self.clients.claim();
+    /* كمال التخزين في الخلفية: ملفات الأب شل والتطبيق كله، من غير ما يعلّق التثبيت */
+    try { await precache(); } catch (_) {}
   })());
 });
 
