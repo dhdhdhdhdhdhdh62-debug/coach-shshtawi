@@ -9,6 +9,11 @@
     'سنوي':{prog:10,diet:10,fu:null,daily:true}
   };
   var DAY=864e5;
+  /* الباقة الشهرية بقت 30 يوم بدل 15 من 2026-12-29 11:16 بتوقيت القاهرة.
+     اللي دورته الحالية بدأت قبل اللحظة دي يكمّلها على 15، وأول دورة جديدة ليه تبقى 30.
+     الدورات بتتحسب من آخر بصمة (prog/diet)، فمفيش أي تاريخ متخزّن بيتغيّر ولا بيتهاجر. */
+  var MONTHLY_CUTOVER=Date.UTC(2026,11,29,9,16,27); /* 11:16:27 القاهرة (+2) */
+  var MONTHLY_BEFORE=15, MONTHLY_AFTER=30;
   function get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
   function el(t,cls,txt){var e=document.createElement(t);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
   function ts(iso){var t=iso?new Date(iso+'T12:00:00').getTime():0;return isFinite(t)?t:0}
@@ -24,8 +29,13 @@
       var last={prog:mine.prog||base,diet:Math.max(mine.diet||0,dietSent)||base,fu:mine.fu||base};
       var items=[['prog','البرنامج'],['diet','الغذاء']];
       if(R.fu)items.push(['fu','المتابعة']);
+      /* الشهري: 15 للدورة اللي بدأت قبل التغيير، و30 لأي دورة جديدة. باقي الباقات زي ما هي. */
+      function limOf(k,t){
+        if(type!=='شهري'||k==='fu')return R[k];
+        return (t&&t<MONTHLY_CUTOVER)?MONTHLY_BEFORE:MONTHLY_AFTER;
+      }
       out.push({c:c,type:type,R:R,items:items.map(function(it){
-        var t=last[it[0]],d=t?daysSince(t):null,lim=R[it[0]];
+        var t=last[it[0]],d=t?daysSince(t):null,lim=limOf(it[0],t);
         return {k:it[0],label:it[1],d:d,lim:lim,left:(lim!=null&&d!=null)?lim-d:null};
       })});
     });
