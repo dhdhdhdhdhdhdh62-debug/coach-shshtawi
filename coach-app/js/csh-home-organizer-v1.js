@@ -203,13 +203,28 @@
 
   function run() {
     injectCss();
+    watch();
     moveAll();
     ensureNav();
     orderHome();
     HOME.forEach(build);
   }
 
+  /* بلوكات الرئيسية بيعاد تركيبها من موديولات تانية بعد التحميل، فبنراقب ونرجع نظبط الترتيب */
+  function watch() {
+    ['page-home', 'chHome'].forEach(function (id) {
+      var node = document.getElementById(id);
+      if (!node || node.__cshObs) return;
+      node.__cshObs = 1;
+      new MutationObserver(function () {
+        clearTimeout(node.__cshT);
+        node.__cshT = setTimeout(run, 150);
+      }).observe(node, { childList: true });
+    });
+  }
+
   function boot() {
+    watch();
     run();
     setTimeout(run, 400);
     setTimeout(run, 1200);
