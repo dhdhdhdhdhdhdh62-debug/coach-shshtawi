@@ -236,6 +236,26 @@
     apply(el, btn, isOpen(cfg.id));
   }
 
+  /* موديولات الرئيسية بتعمل render كل 4 ثواني وبتعيد بناء نفس الـHTML، فالصفحة بتهتز.
+     بنمنع الكتابة لو الناتج نفسه — مفيش وميض، والأرقام بس اللي بتتغيّر لما تتغيّر فعلًا. */
+  function guardInner(id) {
+    var el = document.getElementById(id);
+    if (!el || el.__cshGuard) return;
+    el.__cshGuard = 1;
+    var d = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+    if (!d || !d.set) return;
+    Object.defineProperty(el, 'innerHTML', {
+      configurable: true,
+      get: function () { return d.get.call(this) },
+      set: function (v) {
+        var str = String(v);
+        if (this.__cshLast === str) return;
+        this.__cshLast = str;
+        d.set.call(this, str);
+      }
+    });
+  }
+
   function run() {
     injectCss();
     hookRender();
@@ -243,6 +263,7 @@
     moveAll();
     ensureNav();
     orderHome();
+    ['cshNeeds', 'cshAbsent', 'cshToday', 'cshNewJoins', 'chQuick', 'cshBoard', 'chActivity', 'cshFollowBoard'].forEach(guardInner);
     HOME.forEach(build);
   }
 
