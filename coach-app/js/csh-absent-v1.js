@@ -69,7 +69,7 @@ function render(){
   }else{
     html+='<div style="display:flex;flex-direction:column;gap:8px">';
     rows.forEach(function(r){
-      var when=r.never?'مفيش تسجيل خالص':'آخر تسجيل: '+esc(r.last)+' · '+r.gap+' يوم';
+      var when=r.never?'مفيش تسجيل محفوظ على الجهاز':'آخر تسجيل: '+esc(r.last)+' · '+r.gap+' يوم';
       var badge=r.never?'<span class="tag">لسه مبدأش</span>':'<span class="tag">'+r.gap+' يوم غايب</span>';
       html+='<div class="absent-row" data-absent="'+esc(r.id)+'" style="border:1px solid var(--line,#e6d8c3);border-radius:12px;padding:10px 12px">'
         +'<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap">'
@@ -112,7 +112,7 @@ function renderHome(){
     +'<div class="muted" style="font-size:12.5px;margin:6px 0 8px">ماسجلوش تمرين من ٤ أيام أو أكتر — الأطول غياب الأول.</div>';
   if(!rows.length){box.innerHTML=head+'<div class="empty">تمام 👌 مفيش حد غايب ٤ أيام أو أكتر.</div>';return}
   box.innerHTML=head+'<div style="display:flex;flex-direction:column;gap:6px">'+rows.map(function(r){
-    var when=r.never?'مفيش تسجيل خالص':('آخر تسجيل: '+esc(r.last)+' · '+r.gap+' يوم');
+    var when=r.never?'مفيش تسجيل محفوظ على الجهاز':('آخر تسجيل: '+esc(r.last)+' · '+r.gap+' يوم');
     return '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--line,#e6d8c3);border-radius:10px;padding:8px 10px;flex-wrap:wrap">'
       +'<div><b style="font-size:14px">'+esc(r.name)+'</b><div class="muted" style="font-size:12px;margin-top:2px">'+when+'</div></div>'
       +(r.phone?'<button class="btn primary" data-wa="'+esc(r.id)+'" style="font-size:12.5px;padding:6px 12px">💬 رسالة</button>'
