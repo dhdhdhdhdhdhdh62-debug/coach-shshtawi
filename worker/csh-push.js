@@ -230,6 +230,55 @@ export default {
       return json({ok:true});
     }
 
+    /* ===== تتبع الاستخدام (من غير كوكيز ومن غير بيانات شخصية) ===== */
+    if(url.pathname === '/track' && req.method === 'POST'){
+      const ip = req.headers.get('cf-connecting-ip') || '0';
+      const rl = 'rl4:' + ip + ':' + Math.floor(Date.now()/60000);
+      const hits = Number(await env.PUSH.get(rl) || 0);
+      if(hits >= 90) return json({ok:false,err:'slow'},429);
+      await env.PUSH.put(rl, String(hits+1), {expirationTtl:120});
+      let b; try{ b = await req.json(); }catch(e){ return json({ok:false,err:'bad-json'},400); }
+      const clean = v => String(v||'').replace(/[^\w\u0600-\u06FF:.\- ]/g,'').trim().slice(0,48);
+      const s2 = clean(b && b.s), e2 = clean(b && b.e), v2 = String((b&&b.v)||'').replace(/[^A-Za-z0-9]/g,'').slice(0,24);
+      if(!s2 || !e2) return json({ok:false,err:'args'},400);
+      const day = cairoDayStr();
+      const key = 'tr:' + day + ':' + s2 + ':' + e2;
+      let rec = {n:0, last:0, u:[]};
+      try{ const raw = await env.PUSH.get(key); if(raw) rec = JSON.parse(raw) || rec; }catch(e){}
+      rec.n = Number(rec.n||0) + 1;
+      rec.last = Date.now();
+      if(v2){ rec.u = Array.isArray(rec.u)?rec.u:[]; if(rec.u.indexOf(v2) < 0 && rec.u.length < 1500) rec.u.push(v2); }
+      await env.PUSH.put(key, JSON.stringify(rec), {expirationTtl: 3456000});
+      return json({ok:true});
+    }
+
+    if(url.pathname === '/stats' && req.method === 'GET'){
+      const pay = await verifyCoach(String(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,''));
+      if(!pay) return json({ok:false,err:'auth'},401);
+      const days = Math.max(1, Math.min(60, Number(url.searchParams.get('days')||7)));
+      const out = [];
+      const base = new Date();
+      for(let i=0;i<days;i++){
+        const d = new Date(base.getTime() - i*86400000);
+        const day = cairoDayStr(d);
+        const rows = [];
+        let cursor;
+        for(let guard=0; guard<8; guard++){
+          const list = await env.PUSH.list({prefix:'tr:'+day+':', cursor: cursor});
+          for(const k of list.keys){
+            const parts = k.name.split(':');
+            const sc = parts[2] || '', ev = parts.slice(3).join(':');
+            const raw = await env.PUSH.get(k.name);
+            let r = {n:0,last:0,u:[]}; try{ r = JSON.parse(raw) || r }catch(e){}
+            rows.push({s:sc, e:ev, n:Number(r.n||0), u:(r.u||[]).length, last:Number(r.last||0)});
+          }
+          if(!list.list_complete){ cursor = list.cursor; } else break;
+        }
+        out.push({day:day, rows:rows});
+      }
+      return json({ok:true, days:out});
+    }
+
     if(url.pathname === '/health'){
       const k = url.searchParams.get('k') || '';
       const v = k ? await env.PUSH.get('s:'+k) : null;
