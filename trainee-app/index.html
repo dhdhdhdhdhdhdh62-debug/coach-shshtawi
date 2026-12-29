@@ -2451,6 +2451,7 @@ function restAfterSave(exId,day){
  rtTick();rtInt=setInterval(rtTick,250);
  return '';
 }
+try{window.__cshRestAfterSave=restAfterSave;window.__cshRestGoal=restGoalSecs}catch(e){}
 try{var _rtv=JSON.parse(localStorage.getItem('csh_rt_v1')||'null');
  if(_rtv&&Number(_rtv.end)>Date.now()+2000){rtBox();rtTotal=Number(_rtv.total)||(_rtv.end-Date.now());rtEnd=Number(_rtv.end);rtTick();rtInt=setInterval(rtTick,250)}
 }catch(e){}
