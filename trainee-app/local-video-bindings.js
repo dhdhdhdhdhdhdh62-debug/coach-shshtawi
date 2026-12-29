@@ -516,6 +516,15 @@ var items=[[20, "Smith Machine Flat Bench Press", "assets/videos/chest/smith-ben
 [752, "Tuck Jump", "assets/videos/cardio/tuck-jump"],
 [753, "Plank Jack", "assets/videos/core/plank-jack"],
 [754, "Stair Running", "assets/videos/cardio/stair-running"]
+,
+[755, "Cable Reverse Wrist Curl", "assets/videos/forearms/cable-reverse-wrist-curl"],
+[756, "Band Reverse Wrist Curl", "assets/videos/forearms/band-reverse-wrist-curl"],
+[757, "Dumbbell Single-Arm Reverse Wrist Curl", "assets/videos/forearms/dumbbell-single-arm-reverse-wrist-curl"],
+[758, "Standing Hip Abduction", "assets/videos/glutes/standing-hip-abduction"],
+[759, "Band Seated Hip Abduction", "assets/videos/glutes/band-seated-hip-abduction"],
+[760, "Hip Hike", "assets/videos/glutes/hip-hike"],
+[761, "Dumbbell Seated Lateral Raise", "assets/videos/shoulders/dumbbell-seated-lateral-raise"],
+[762, "Dumbbell Side-Lying Lateral Raise", "assets/videos/shoulders/dumbbell-side-lying-lateral-raise"]
 ];
 window.CSH_REAL_VIDEOS=window.CSH_REAL_VIDEOS||{};
 items.forEach(function(x){
