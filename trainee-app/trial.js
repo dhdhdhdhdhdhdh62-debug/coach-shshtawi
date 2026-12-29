@@ -102,6 +102,7 @@ async function invite(){
   try{if(navigator.share)await navigator.share({text:'جرّب التطبيق ده معايا 💪',url});else{await navigator.clipboard.writeText(url);alert('اتنسخ لينك الدعوة')}}catch(e){}
 }
 window.addEventListener('click',ev=>{if(ev.target.closest('#cshRep'))report();else if(ev.target.closest('#cshInv'))invite()});
+window.__cshReport=report;window.__cshInvite=invite;
 
 /* ===== قفل كل التبويبات ما عدا «برنامجي»: معاينة بس ===== */
 const LOCKED=['food','habits','hist','body','photos'];

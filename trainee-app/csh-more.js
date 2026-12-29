@@ -49,7 +49,7 @@
     var box=el('div','cm-box');box.id='cmCal';box.dataset.s=sig;
     box.appendChild(el('b','','التزامك الشهر ده: '+Object.keys(done).length+' يوم'));
     var g=el('div','cm-grid'),y=+m.slice(0,4),mo=+m.slice(5);
-    ['س','ح','ن','ث','ر','خ','ج'].forEach(function(n){g.appendChild(el('small','',n))});
+    ['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'].forEach(function(n){g.appendChild(el('small','',n))});
     var pad=(new Date(y,mo-1,1).getDay()+1)%7,len=new Date(y,mo,0).getDate();
     for(var i=0;i<pad;i++)g.appendChild(el('i'));
     for(var n=1;n<=len;n++){var key=m+'-'+('0'+n).slice(-2);g.appendChild(el('span',(done[key]?'on':'')+(key===t?' now':''),n))}

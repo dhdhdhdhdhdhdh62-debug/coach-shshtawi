@@ -112,7 +112,7 @@ select{width:100%;background:#0b111a;border:1px solid #2b3f61;color:var(--txt);p
 nav button.has-new::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff6b6b;margin-inline-start:6px}
 .cmline{background:#16233b;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 8px;font-size:14px;color:var(--gold2)}.cmline:empty{display:none}
 .cmgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.cmgrid b{display:block;font-size:22px;color:var(--gold2)}.cmgrid small{color:var(--mut);font-size:12px}
-.cmweek{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;text-align:center}.cmweek span{border:1px solid var(--line);border-radius:10px;padding:6px 0;font-size:12px;color:var(--mut)}.cmweek span.on{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:700}.cmweek span.td{outline:2px solid var(--gold2)}
+.cmweek{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;text-align:center}.cmweek span{border:1px solid var(--line);border-radius:10px;padding:6px 0;font-size:10.5px;line-height:1.25;color:var(--mut)}.exen{display:block;font:600 11.5px/1.5 system-ui,sans-serif;opacity:.6;margin-top:2px}.cmweek span.on{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:700}.cmweek span.td{outline:2px solid var(--gold2)}
 .edf select{margin-top:8px}.edf .btn{margin-top:10px}
 </style>
 <style id="ui2">
@@ -951,8 +951,10 @@ function renderProg(){
 
 // ===== لغة التمارين (عربي مصري / English) =====
 const LIB=new Map((window.CSH_EX||[]).map(e=>[String(e.id),e]));
-let LANG='en';try{if(localStorage.getItem('csh_lang')==='ar')LANG='ar'}catch(e){}
+let LANG='ar';try{if(localStorage.getItem('csh_lang')==='en')LANG='en'}catch(e){}
 function exName(id,fallback){const e=LIB.get(String(id));return (e&&(LANG==='en'?e.en:e.eg))||fallback||''}
+function exEn(id,fallback){const e=LIB.get(String(id));return (e&&e.en)||fallback||''}
+function exTitle(it){const ar=exName(it.id,it.ar||it.en),en=exEn(it.id,it.en||'');if(LANG==='en'||!en||en===ar)return esc(ar);return esc(ar)+'<small class="exen" dir="ltr">'+esc(en)+'</small>'}
 const logName=l=>exName(l.exerciseId,l.exercise);
 function exMuscle(it){const e=LIB.get(String(it.id));if(!e||!e.primary)return it.primary||'';return e.primary.split(' + ').map(p=>{const x=p.split(' / ');return LANG==='en'?(x[1]||x[0]):x[0]}).join(' + ')}
 function exTip(it){const e=LIB.get(String(it.id));return (e&&(LANG==='en'?e.enTip:e.egTip))||it.tip||''}
@@ -1067,7 +1069,7 @@ function weekData(ws){
   const g=setsByDate(weekLogs(d,it.id,ws));if(!g.length)return;
   const all=g.flatMap(x=>x.s);g.forEach(x=>dates.add(x.d));
   const e=LIB.get(String(it.id)),m=String((e&&e.primary)||it.primary||'أخرى').split(' + ')[0].split(' / ')[0];
-  const r={day:name,d,name:exName(it.id,it.en||it.ar),muscle:m,sets:all.length,top:Math.max(0,...all.map(q=>Number(q.weight)||0)),vol:all.reduce((a,q)=>a+(Number(q.weight)||0)*(Number(q.reps)||0),0),txt:g.map(x=>x.s.map(q=>q.weight+'×'+q.reps).join(' ، ')).join(' | ')};r.prior=Math.max(0,...LOGS.filter(l=>l.kind==='workout'&&String(l.exerciseId)===String(it.id)&&l.date<ws).flatMap(wOf));r.pr=r.prior>0&&r.top>r.prior;
+  const r={day:name,d,name:exName(it.id,it.ar||it.en),muscle:m,sets:all.length,top:Math.max(0,...all.map(q=>Number(q.weight)||0)),vol:all.reduce((a,q)=>a+(Number(q.weight)||0)*(Number(q.reps)||0),0),txt:g.map(x=>x.s.map(q=>q.weight+'×'+q.reps).join(' ، ')).join(' | ')};r.prior=Math.max(0,...LOGS.filter(l=>l.kind==='workout'&&String(l.exerciseId)===String(it.id)&&l.date<ws).flatMap(wOf));r.pr=r.prior>0&&r.top>r.prior;
   rows.push(r);const o=mus[m]||(mus[m]={m,sets:0,vol:0,top:0,ex:''});o.sets+=r.sets;o.vol+=r.vol;if(r.top>o.top){o.top=r.top;o.ex=r.name}}));
  return {ws,rows,dates:dates.size,muscles:Object.values(mus).sort((a,b)=>b.sets-a.sets||b.vol-a.vol),sets:rows.reduce((a,r)=>a+r.sets,0),vol:Math.round(rows.reduce((a,r)=>a+r.vol,0))}}
 function weekPdf(ws){
@@ -1305,8 +1307,8 @@ function exCard(it,tag,gi0){
  const rb=restBtn(it,gi),isNote=rb.startsWith('<div'),inner=(v=>{if(!v)return '';if(v.url&&!/youtu/.test(v.url))return '<video controls playsinline loop muted preload="none" style="display:block;width:auto;max-width:100%;height:min(38vh,320px);margin:0 auto 6px;border-radius:12px;background:#000" poster="'+esc(v.poster||'')+'" src="'+esc(v.url)+'"></video>';if(v.poster)return '<img class="csh-cover" src="'+esc(v.poster)+'" alt="" loading="lazy" decoding="async" style="display:block;width:auto;max-width:100%;height:min(38vh,320px);margin:0 auto 6px;border-radius:12px;background:#0b1220;object-fit:contain">';return ''})((window.CSH_REAL_VIDEOS||{})[String(it.id)])+xdInner(it),id=esc(it.id);
  const body=(isNote?'':rb)+inner;
  const mtb=tag?(it.methodNote?`<div class="mtb">${esc(it.methodNote)}</div>`:''):((it.methodName||it.group)?`<div class="mtb">⚡ ${esc(mAn(it.method,it.methodName))}${it.methodNote?' — '+esc(it.methodNote):''}${it.group?' ['+esc(it.group)+']':''}</div>`:'');
- return `<article class="ex" data-id="${id}"><h3 dir="auto">${tag?`<bdi class="gt" dir="ltr">${esc(tag)}</bdi> `:''}${esc(exName(it.id,it.en||it.ar))}</h3>${(!(window.CSH_REAL_VIDEOS&&window.CSH_REAL_VIDEOS[String(it.id)])&&[1,2,3,4,5,6,7,8,10,11,12,13,15,16,17,18,20,21,24,25,28,29,33,35,36,37,38,39].includes(Number(it.id)))?'<div class="video-pending">🎥 فيديو التمرين غير متاح حاليًا</div>':''}<div class="pmini">${(()=>{const _n=Object.keys(savedSets(id)).length,_p=plannedOf(id);return (_n?'✅ '+_n:'٠')+'/'+_p+' جولات'})()}</div><details class="xd2" data-xd2="${id}"><summary>🔎 التفاصيل والملاحظات</summary>${mtb}${tag?'':mxBlock(it)}
- <div class="meta">${m}</div><button type="button" class="mini painbtn" data-pain="${id}" data-pn="${esc(exName(it.id,it.en||it.ar)||'')}">⚠️ حسيت بألم</button>${isNote?rb:''}${body?`<details class="how xd" data-xd="${id}"${XD[it.id]?' open':''}><summary>ℹ️ تفاصيل التمرين${it.notes?' 📝':''}</summary>${body}</details>`:''}
+ return `<article class="ex" data-id="${id}"><h3 dir="auto">${tag?`<bdi class="gt" dir="ltr">${esc(tag)}</bdi> `:''}${exTitle(it)}</h3>${(!(window.CSH_REAL_VIDEOS&&window.CSH_REAL_VIDEOS[String(it.id)])&&[1,2,3,4,5,6,7,8,10,11,12,13,15,16,17,18,20,21,24,25,28,29,33,35,36,37,38,39].includes(Number(it.id)))?'<div class="video-pending">🎥 فيديو التمرين غير متاح حاليًا</div>':''}<div class="pmini">${(()=>{const _n=Object.keys(savedSets(id)).length,_p=plannedOf(id);return (_n?'✅ '+_n:'٠')+'/'+_p+' جولات'})()}</div><details class="xd2" data-xd2="${id}"><summary>🔎 التفاصيل والملاحظات</summary>${mtb}${tag?'':mxBlock(it)}
+ <div class="meta">${m}</div><button type="button" class="mini painbtn" data-pain="${id}" data-pn="${esc(exName(it.id,it.ar||it.en)||'')}">⚠️ حسيت بألم</button>${isNote?rb:''}${body?`<details class="how xd" data-xd="${id}"${XD[it.id]?' open':''}><summary>ℹ️ تفاصيل التمرين${it.notes?' 📝':''}</summary>${body}</details>`:''}
  ${exFb(it)}<div class="last" data-ex="${id}"></div><div class="sug" data-ex="${id}"></div></details>${String(it.id)===FIRSTEX?wuBlock(it):''}
  ${setsForm(it)}</article>`;
 }
@@ -1517,7 +1519,7 @@ function updTopTgt(){
  const ps=(Array.isArray(l.perSet)&&l.perSet.length?l.perSet:[{weight:l.weight,reps:l.reps}]).map(s=>({weight:Number(s.weight)||0,reps:Number(s.reps)||0})).filter(s=>s.reps>0);
  if(!ps.length){el.innerHTML='';return}
  const top=topOf(ps),t=nextTarget(String(it.id)),f=(w,r)=>(w>0?fmtW(w)+' كجم × ':'')+r;
- el.innerHTML=`<div class="ttn">${esc(exName(it.id,it.en||it.ar))}</div>رقمك السابق <b>${f(top.weight,top.reps)}</b>${t?` • هدفك النهارده <b>${f(t.w,t.r)}</b> ${t.kind==='up'?'⬆️':'🎯'}`:' • كرّر نفس الأداء'}`}
+ el.innerHTML=`<div class="ttn">${esc(exName(it.id,it.ar||it.en))}</div>رقمك السابق <b>${f(top.weight,top.reps)}</b>${t?` • هدفك النهارده <b>${f(t.w,t.r)}</b> ${t.kind==='up'?'⬆️':'🎯'}`:' • كرّر نفس الأداء'}`}
 function wkCelebrate(wd,pl,wsKey){
  if(!(pl>0&&wd>=pl))return false;
  const k='csh_wkparty_'+tid+'_'+wsKey;let seen=1;try{seen=localStorage.getItem(k);if(!seen)localStorage.setItem(k,'1')}catch(e){}
@@ -1896,7 +1898,7 @@ function foodBestStreak(m){
  return best;
 }
 function adhCard(){
- const m=foodDayMap(),d=cairoDay0();d.setDate(d.getDate()-6);const nm=['ح','ن','ث','ر','خ','ج','س'];let dots='',good=0;
+ const m=foodDayMap(),d=cairoDay0();d.setDate(d.getDate()-6);const nm=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];let dots='',good=0;
  for(let i=0;i<7;i++){const k=ymd(d),f=m[k];if(f==='good')good++;
   dots+=`<div class="ad ${f||'none'}${k===today()?' td':''}"><i>${f==='good'?'✓':f==='mid'?'~':f==='bad'?'✗':''}</i><small>${nm[d.getDay()]}</small></div>`;d.setDate(d.getDate()+1)}
  const s=foodStreak(m),best=foodBestStreak(m);
@@ -2164,22 +2166,29 @@ function autoMl(){if(!tid||!T||!window.__save||!navigator.onLine)return;const d=
  if(!(l&&l.ml&&String(l.ml.a)===String(m.a))){const o={kind:'habit',date:y,water:l?Number(l.water)||0:0,food:(l&&l.food)||(done===m.a.length?'good':done*2>=m.a.length?'mid':'bad'),ml:m};if(l&&l.sleep)o.sleep=l.sleep;window.__save(o)}
  localStorage.setItem(key,y)}
 setTimeout(autoMl,12000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(autoMl,4000)});
+function todayCard(){
+ const h=habLoad(),w=Number(h.w)||0,sl=Number(h.s)||0,f=h.f||'';
+ const fs={good:'ملتزم ✅',mid:'نص نص 🟡',bad:'مش ملتزم ❌'}[f]||'لسه مسجلتش';
+ const d=new Date();
+ return `<section class="ex"><h3>النهارده</h3><div class="hl"><b>حالك النهارده</b><span class="hmut">${esc(d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'}))}</span></div><div class="nm3"><div><b><bdi dir="ltr">${w}/8</bdi></b><small>كوباية مية</small></div><div><b>${fs}</b><small>التزام الأكل</small></div><div><b>${sl?esc(String(sl))+' س':'—'}</b><small>النوم</small></div></div><button type="button" class="btn" data-gohabits="1">سجّل حالك النهارده</button></section>`;
+}
 function renderFood(){
  const el=$('food');if(!el)return;const N=nutView();
  const open=[...el.querySelectorAll('details[open]')].map(d=>d.dataset.d);
- if(!N||!Array.isArray(N.meals)||!N.meals.length){el.innerHTML=(typeof CSH_PLANS!=='undefined'?planPicker():'<div class="empty">الكابتن لسه ماحطش لك نظام غذائي.<br>أول ما يبعته هيظهر هنا.</div>')+pickCard()+xCard();window.CSH_X&&window.CSH_X.paint(el,N);habRender();return}
+ if(!N||!Array.isArray(N.meals)||!N.meals.length){el.innerHTML=todayCard()+((typeof CSH_PLANS!=='undefined')?planPicker():'<div class="empty">الكابتن لسه ماحطش لك نظام غذائي.<br>أول ما يبعته هيظهر هنا.</div>')+pickCard()+xCard();window.CSH_X&&window.CSH_X.paint(el,N);habRender();return}
  const tk=foodTicks(),itk=itemTicks(),n=N.meals.length;let done=0,ek=0;const full={};
  N.meals.forEach((m,i)=>{const st=mealState(i,m,tk,itk);if(st.all){full[i]=1;done++}ek+=st.kcal});
  const tg=N.target;ek+=Math.round(xTotals().kcal);let h=selfBar(N)+dtCard()+dayVarCard();
  if(N.plan)h+=`<section class="ex" style="padding:10px 14px;display:flex;align-items:center;gap:8px"><b style="font-size:14px">🍽️ ${esc(String(N.plan))}</b><small style="opacity:.7">نظام من الكابتن</small></section>`;
- if(tg&&tg.kcal)h+=`<section class="ex"><h3>هدفي اليومي</h3><div class="nk"><b>${fN(tg.kcal)}</b><span>سعر</span></div><div class="nm3"><div><b>${fN(tg.protein)}</b><small>بروتين (جم)</small></div><div><b>${fN(tg.carbs)}</b><small>كارب (جم)</small></div><div><b>${fN(tg.fat)}</b><small>دهون (جم)</small></div></div></section>`;
  h+=`<section class="ex"><h3>النهارده</h3><div class="hl"><b>أكلت ${done} من ${n} وجبات</b><span class="hmut">${fN(ek)} سعر${tg&&tg.kcal?' من '+fN(tg.kcal):''}</span></div><div class="nbar"><i style="width:${Math.round(done/n*100)}%"></i></div>${macroBars(N,full,true)}</section>`;
+ if(tg&&tg.kcal)h+=`<section class="ex"><h3>هدفي اليومي</h3><div class="nk"><b>${fN(tg.kcal)}</b><span>سعر</span></div><div class="nm3"><div><b>${fN(tg.protein)}</b><small>بروتين (جم)</small></div><div><b>${fN(tg.carbs)}</b><small>كارب (جم)</small></div><div><b>${fN(tg.fat)}</b><small>دهون (جم)</small></div></div></section>`;
  h+=fillCard(N);h+=adhCard();h+=N.meals.map((m,i)=>{const t=m.total||{};const _st=mealState(i,m,tk,itk);return `<section class="ex meal${_st.all?' ate':''}"><div class="mh"><div><h3>${esc(m.name)}</h3><small>${fN(t.k)} سعر • بروتين ${fN(t.p)} • كارب ${fN(t.c)} • دهون ${fN(t.f)}</small></div><button type="button" class="tick${_st.all?' on':''}" data-meal="${i}" aria-pressed="${_st.all?'true':'false'}">${_st.all?'✓ أكلتها':(_st.count?'جزئي '+_st.count+'/'+_st.total:'أكلتها')}</button></div>`+
   (m.items||[]).map((it,j)=>`<div class="mi"><button type="button" class="tick${itk[i+'-'+j]?' on':''}" data-item="${i}-${j}" aria-pressed="${itk[i+'-'+j]?'true':'false'}">${itk[i+'-'+j]?'✓':''}</button><div class="mn"><b>${esc(it.n)}</b><span>${fq(it)}${Number(it.k)>0?` • ${fN(it.k)} سعر`:""}</span></div>${(it.alts&&it.alts.length&&it.sel==null)?`<div class="ma"><button type="button" class="tick" data-sub="${i}-${j}-0">بدل: ${esc(it.alts[0].n)}</button></div>`:''}${it.sel!=null?`<div class="ma">بدل ${esc(it.was)} <button type="button" class="tick" data-sub="${i}-${j}-x">رجّع الأصلي</button></div>`:''}${it.alts&&it.alts.length?`<details data-d="${i}-${j}"><summary>بدائل (${it.alts.length})</summary>${it.alts.map((a,k)=>`<div class="ma">أو <b>${esc(a.n)}</b> — ${fq(a)} <small>• ${fN(a.k)} سعر</small> ${it.sel===k?'✓':`<button type="button" class="tick" data-sub="${i}-${j}-${k}">أكلت ده</button>`}</div>`).join('')}</details>`:''}</div>`).join('')+`</section>`}).join('');
  h+=pickCard();h+=xCard();h+=shopBtn();h+=`<button type="button" class="btn" data-fsave="1">سجّل التزامي النهارده</button><p class="nnote">القيم تقديرية. لو عندك مرض مزمن أو حمل راجع دكتور قبل ما تطبّق النظام.${N.sentAt?'<br>آخر تحديث من الكابتن: '+esc(new Date(N.sentAt).toLocaleDateString('ar-EG'))+'':''}</p>`;
  el.innerHTML=h;window.CSH_X&&window.CSH_X.paint(el,N);
  el.querySelectorAll('details[data-d]').forEach(d=>{if(open.includes(d.dataset.d))d.open=true});habRender();try{checkProt(N,full)}catch(e){console.error(e)}}
 document.addEventListener('click',e=>{
+ const gh=e.target.closest&&e.target.closest('[data-gohabits]');if(gh){const t=document.querySelector('#tabs button[data-t="habits"]');if(t)t.click();return}
  const b=e.target.closest&&e.target.closest('[data-meal],[data-fsave],[data-item]');if(!b)return;
  const N=nutView();if(!N||!N.meals)return;
  if(b.dataset.item!=null){const itk2=itemTicks(),k=b.dataset.item,p=String(k).split('-'),mi=Number(p[0]),ji=Number(p[1]),tk2=foodTicks(),mm=(nutView().meals||[])[mi]||{},items=mm.items||[];if(tk2[mi]){delete tk2[mi];items.forEach((_,j)=>{if(j!==ji)itk2[mi+'-'+j]=1});delete itk2[k];try{localStorage.setItem(FK(),JSON.stringify(tk2))}catch(x){}}else{if(itk2[k])delete itk2[k];else itk2[k]=1}try{localStorage.setItem(IK(),JSON.stringify(itk2))}catch(x){}const allItems=items.length>0&&items.every((_,j)=>itk2[mi+'-'+j]);if(allItems)tk2[mi]=1;else delete tk2[mi];try{localStorage.setItem(FK(),JSON.stringify(tk2))}catch(x){}const st=mealState(mi,mm,tk2,itk2);renderFood();if(st.all){fx('eat');checkFoodDone()}return}if(b.dataset.meal!=null){const tk=foodTicks(),i=b.dataset.meal,itk3=itemTicks();if(tk[i])delete tk[i];else{tk[i]=1;const its=((nutView().meals||[])[i]||{}).items||[];its.forEach((_,j)=>{delete itk3[i+'-'+j]});try{localStorage.setItem(IK(),JSON.stringify(itk3))}catch(x){}}try{localStorage.setItem(FK(),JSON.stringify(tk))}catch(x){}renderFood();if(tk[i]){fx('eat');checkFoodDone()}return}
@@ -2188,10 +2197,21 @@ document.addEventListener('click',e=>{
  const f=done===n?'good':(done*2>=n?'mid':'bad'),h=habLoad();h.f=f;habStore();
  const o={kind:'habit',date:today(),water:h.w};if(h.s)o.sleep=h.s;o.food=f;window.__save(addMl(o));
  toast('اتسجل التزامك: '+({good:'ملتزم ✅',mid:'نص نص 🟡',bad:'مش ملتزم ❌'})[f]);habRender();renderFood()});
+function bodyCompare(b){
+ const rows=[['weight','الوزن','كجم'],['waist','الوسط','سم'],['chest','الصدر','سم'],['arm','الذراع','سم'],['thigh','الفخذ','سم']];
+ const pts=b.filter(l=>l.date).slice().sort((a,c)=>String(a.date).localeCompare(String(c.date))||(Number(a.createdAt)||0)-(Number(c.createdAt)||0));
+ if(!pts.length)return '<section class="ex"><h3>مقارنة التغيير</h3><p class="tip">لسه مفيش قياسات محفوظة. سجّل أول قياس تحت — وأول ما يبقى عندك قياسين هتشوف هنا الفرق في الوزن والوسط والصدر والذراع والفخذ.</p></section>';
+ const a=pts[0],z=pts[pts.length-1];
+ if(pts.length===1)return `<section class="ex"><h3>مقارنة التغيير</h3><p class="tip">أول قياس مسجل: ${esc(a.date)}${a.weight?' • '+esc(a.weight)+' كجم':''}. سجّل قياس تاني عشان تشوف التغيير.</p></section>`;
+ const cells=rows.map(([k,label,unit])=>{const av=Number(a[k]),zv=Number(z[k]);if(!Number.isFinite(av)||!Number.isFinite(zv))return '';
+  const d=Math.round((zv-av)*10)/10,sg=(d>0?'+':'')+d,ar=d>0?'⬆️':d<0?'⬇️':'➡️';
+  return `<div><b><bdi dir="ltr">${sg} ${esc(unit)}</bdi> ${ar}</b><small>${esc(label)}: ${esc(String(av))} ← ${esc(String(zv))}</small></div>`}).filter(Boolean).join('');
+ return `<section class="ex"><h3>مقارنة التغيير</h3><div class="hl"><b>من ${esc(a.date)} لـ ${esc(z.date)}</b><span class="hmut">${pts.length} قياس</span></div><div class="nm3" style="flex-wrap:wrap">${cells||'<div><small>القياسات دي مش فيها أرقام للمقارنة</small></div>'}</div></section>`;
+}
 function renderBody(){
  const oldF=$('bf'),keep=oldF?[...oldF.elements].map(x=>x.value):null;
  const b=LOGS.filter(l=>l.kind==='body');
- $('body').innerHTML=goalHtml()+`<form id="bf" class="ex"><h3>سجّل قياساتك</h3><div class="row">
+ $('body').innerHTML=goalHtml()+bodyCompare(b)+`<form id="bf" class="ex"><h3>سجّل قياساتك</h3><div class="row">
  <div><label>الوزن (كجم)</label><input name="weight" type="number" inputmode="decimal" step="0.1" min="20" max="400"></div>
  <div><label>الوسط (سم)</label><input name="waist" type="number" inputmode="decimal" step="0.1" min="30" max="300"></div>
  <div><label>الصدر (سم)</label><input name="chest" type="number" inputmode="decimal" step="0.1" min="30" max="300"></div>
@@ -2210,7 +2230,7 @@ function renderBody(){
 // ===== الالتزام =====
 const pd=s=>{const p=String(s).split('-');return new Date(+p[0],+p[1]-1,+p[2])};
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const WD=['س','ح','ن','ث','ر','خ','ج'];
+const WD=['سبت','أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة'];
 function commitStats(){
  const set=new Set(LOGS.filter(l=>l.kind==='workout'&&/^\d{4}-\d{2}-\d{2}$/.test(l.date||'')).map(l=>l.date));
  const n=new Date(),t0=cairoDay0(),ws=new Date(t0);
@@ -2453,7 +2473,7 @@ function buildProgramImages(p,logo){
   pg.forEach(r=>{
    if(r.t==='day'){const t=fitTxt(c,r.txt,W-2*M-160,40,'800');c.fillStyle=gb;rr(c,M,y+12,W-2*M,80,40);c.fill();c.fillStyle=K.dayTx;c.textAlign='right';c.fillText(t,W-M-34,y+54);
     if(r.n){c.textAlign='left';c.font='700 30px Cairo,system-ui,sans-serif';c.fillText(r.n+' تمارين',M+34,y+54)}y+=104;return}
-   const it=r.it,nm=exName(it.id,it.en||it.ar),meta=[it.sets&&it.sets+' جولات',it.reps&&it.reps+' تكرار',it.rest&&'راحة '+it.rest].filter(Boolean).join('   •   ');
+   const it=r.it,nm=exName(it.id,it.ar||it.en),meta=[it.sets&&it.sets+' جولات',it.reps&&it.reps+' تكرار',it.rest&&'راحة '+it.rest].filter(Boolean).join('   •   ');
    c.fillStyle=K.card;rr(c,M,y+6,W-2*M,118,24);c.fill();c.strokeStyle=K.cardLn;c.lineWidth=2;rr(c,M,y+6,W-2*M,118,24);c.stroke();
    c.textAlign='right';c.fillStyle=K.name;c.direction=/[\u0600-\u06FF]/.test(nm)?'rtl':'ltr';
    const nt=fitTxt(c,nm,W-2*M-70-(it.group?170:0),38,'800');c.fillText(nt,W-M-30,y+46);
@@ -2548,11 +2568,11 @@ function renderPhotos(){
  el.innerHTML=`<form id="pf" class="ex"><h3>صورة التقدم 📸</h3><p class="tip">ارفع صورة (أمامي / جانبي / خلفي) والكابتن هيحفظها ويقارن بينها وبين صورك القديمة. الصور بتوصل للكابتن بس.</p>
  <label>الوضعية</label><select name="label"><option>أمامي</option><option>جانبي</option><option>خلفي</option><option>أخرى</option></select>
  <label class="pick" for="pfile">📷 اختار صورة أو صوّر دلوقتي</label><input id="pfile" type="file" accept="image/*" hidden>
- <div id="pprev"></div><button class="btn" id="psend" type="submit" disabled>رفع الصورة للكابتن</button></form><div id="psent"></div><div id="pcmp"></div>`;
+ <div id="pprev"></div><p class="tip" id="phint">اختار صورة الأول — زرار الرفع بيشتغل بعد ما تختار.</p><button class="btn" id="psend" type="submit" disabled>رفع الصورة للكابتن</button></form><div id="psent"></div><div id="pcmp"></div>`;
  renderCompare();
  $('pfile').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;$('psend').disabled=true;$('pprev').innerHTML='<div class="sub">جاري تجهيز الصورة…</div>';
-  try{phData=await compress(f);$('pprev').innerHTML=`<img class="pprev" src="${phData}" alt="معاينة الصورة">`;$('psend').disabled=false}
-  catch(err){phData=null;$('pprev').innerHTML='';toast('الصورة مش مقبولة — جرب صورة تانية')}};
+  try{phData=await compress(f);$('pprev').innerHTML=`<img class="pprev" src="${phData}" alt="معاينة الصورة">`;$('psend').disabled=false;const _h=$('phint');if(_h)_h.textContent='الصورة جاهزة — اضغط رفع الصورة للكابتن.'}
+  catch(err){phData=null;$('pprev').innerHTML='';const _h=$('phint');if(_h)_h.textContent='اختار صورة الأول — زرار الرفع بيشتغل بعد ما تختار.';toast('الصورة مش مقبولة — جرب صورة تانية')}};
  $('pf').onsubmit=e=>{e.preventDefault();if(!phData||!window.__savePhoto)return;const label=new FormData($('pf')).get('label')||'صورة';
   window.__savePhoto({date:today(),label:String(label).slice(0,40),data:phData});
    pAdd({id:Date.now()+'_'+Math.random().toString(36).slice(2,6),tid,ts:Date.now(),date:today(),label:String(label).slice(0,40),data:phData}).then(()=>{CMP.b=null;return renderCompare()}).catch(()=>{});
@@ -3132,7 +3152,7 @@ html:root body header #cshTopActions{min-width:0;max-width:100%}
  ['goFab','ciFab','cshSocialBtn'].forEach(id=>{const b=document.getElementById(id);if(b&&b.parentNode!==d){b.classList.add('indock');d.appendChild(b)}})}
  new MutationObserver(dock).observe(document.body,{childList:true});dock()})();
 </script>
-<script defer src="csh-more.js?v=1"></script>
+<script defer src="csh-more.js?v=2"></script><script defer src="csh-clarity-v1.js?v=1"></script>
 <script defer src="onboarding.js?v=1"></script>
 <script defer src="progress-v1.js?v=2"></script>
 <script>
@@ -3186,7 +3206,7 @@ html:root body header #cshTopActions{min-width:0;max-width:100%}
   document.body.append(open,box);
 })();
 </script>
-<script src="csh-back.js?v=1"></script><script src="trial.js?v=15"></script><script id="csh-resume">/* يرجّعك لنفس المكان بعد ما تخرج للتطبيق التاني */
+<script src="csh-back.js?v=1"></script><script src="trial.js?v=16"></script><script id="csh-resume">/* يرجّعك لنفس المكان بعد ما تخرج للتطبيق التاني */
 (function(){const K='csh_pos';let ready=false;
 function save(){if(!ready)return;try{localStorage.setItem(K,JSON.stringify({t:Date.now(),y:scrollY,o:[...document.querySelectorAll('#prog details[data-ex][open],#prog details[data-xd][open]')].map(d=>d.dataset.ex!==undefined?'ex:'+d.dataset.ex:'xd:'+d.dataset.xd)}))}catch(e){}}
 let tm;addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(save,250)},{passive:true});
@@ -3420,7 +3440,7 @@ setTimeout(()=>{if(!touched)scrollTo(0,s.y);ready=true},600)},250)})();
   tg.setAttribute('aria-expanded','false');tg.setAttribute('aria-label','أدوات');
   tg.innerHTML='<span class="cshMiniIco">\u2630</span><span>أدوات</span><i class="cshMiniDot" hidden></i>';
   var panel=document.createElement('div');panel.id='cshMiniPanel';
-  var items=[['ciFab','\uD83E\uDE7A','تقييم اليوم'],['cshSocialBtn','\uD83C\uDFC6','الترتيب'],['cshAiFab','\uD83E\uDD16','المساعد'],['cshAudioToggle','\uD83D\uDD0A','الصوت'],['lng','\uD83C\uDF10','عربي'],['thm','\uD83C\uDF19','الوضع']];
+  var items=[['ciFab','\uD83E\uDE7A','تقييم اليوم'],['cshSocialBtn','\uD83C\uDFC6','الترتيب'],['cshAiFab','\uD83E\uDD16','المساعد']];
   items.forEach(function(it){
    var b=document.createElement('button');b.type='button';b.className='mrow';b.dataset.for=it[0];
    b.innerHTML='<i>'+it[1]+'</i><span>'+it[2]+'</span>';
@@ -3445,6 +3465,12 @@ setTimeout(()=>{if(!touched)scrollTo(0,s.y);ready=true},600)},250)})();
   ph.innerHTML='<i>\uD83D\uDDBC</i><span>الصور</span>';
   ph.addEventListener('click',function(e){e.stopPropagation();var t=document.querySelector('#tabs [data-t="photos"]');if(t)t.click();close()});
   panel.appendChild(ph);
+  [['cshAudioToggle','\uD83D\uDD0A','الصوت'],['lng','\uD83C\uDF10','عربي'],['thm','\uD83C\uDF19','الوضع']].forEach(function(it){
+   var sb=document.createElement('button');sb.type='button';sb.className='mrow';sb.dataset.for=it[0];
+   sb.innerHTML='<i>'+it[1]+'</i><span>'+it[2]+'</span>';
+   sb.addEventListener('click',function(e){e.stopPropagation();var t=byId(it[0]);if(t){try{t.click()}catch(_){}}close()});
+   panel.appendChild(sb);
+  });
   var cr=document.createElement('div');cr.className='csh-credit';cr.setAttribute('dir','rtl');
   cr.innerHTML='<span>مصدر الصور والتشريح: </span><span dir="ltr">Open Exercises Dataset by Laurent Wu · CC BY 4.0</span>';
   panel.appendChild(cr);
