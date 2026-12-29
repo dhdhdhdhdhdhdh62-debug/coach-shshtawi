@@ -127,7 +127,7 @@
         if(applySwap(day,fromId,to,toname,fromName)){
           record(day,fromId,to,fromName,toname);
           try{window.__cshNotifyCoach&&window.__cshNotifyCoach('بدّلت التمرين: '+fromName+' ← '+toname+' (يوم '+(day+1)+')')}catch(e){}
-          try{renderProg()}catch(e){}
+          render()
           try{toast('اتبدل التمرين ✓')}catch(e){}
         }
         close();
@@ -145,14 +145,15 @@
           delete it.swappedFrom;delete it.swapAt;
         }
         saveSwaps(a);
-        try{renderProg()}catch(e){}
+        render()
         try{toast('رجع للأصلي')}catch(e){}
       }
       close();
     });
   }
 
-  function curDay(){try{if(typeof day==='number')return day}catch(e){}return 0}
+  function curDay(){try{if(window.__cshCurDay)return window.__cshCurDay()}catch(e){}try{return (window.__CSH&&window.__CSH.day)||0}catch(e){}return 0}
+  function render(){try{if(window.__cshRenderProg){window.__cshRenderProg();return true}}catch(e){}return false}
   function decorate(){
     css();
     var t=T();if(!t||!t.program||!t.program.items)return;
@@ -185,12 +186,12 @@
     var tries=0;
     (function run(){
       tries++;
-      if(T()){var ch=reapply();if(ch){try{renderProg()}catch(e){}}}
+      if(T()){var ch=reapply();if(ch){render()}}
       decorate();
       if(tries<40)setTimeout(run,500);
     })();
     setInterval(function(){
-      try{if(reapply()){renderProg()}}catch(e){}
+      try{if(reapply()){render()}}catch(e){}
       decorate();
     },1500);
   }
