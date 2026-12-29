@@ -993,6 +993,117 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
   });
 })();
 </script>
+<style>/* كروت التقسيم: مربعة على الموبايل + كارت «اختارلي» بيختار فعلاً — v1 */
+@media(max-width:759px){
+  .sp-grid{gap:10px}
+  .sp-box{aspect-ratio:1/1;padding:8px;overflow:hidden}
+  .sp-box.has-art{padding-top:8px}
+  .sp-unk{grid-column:auto}
+  .sp-unk.sp-open{grid-column:1/-1;aspect-ratio:auto}
+  .sp-art{height:36%;margin:0 0 6px;object-fit:cover;border-radius:8px}
+  .sp-meta{margin:4px 0 0;gap:4px}
+  .sp-meta span{font-size:9.5px;padding:2px 6px}
+  .sp-desc{font-size:11px;line-height:1.35;margin:4px 0;flex:0 0 auto;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .sp-foot{margin-top:auto;gap:6px}
+  .sp-price{font-size:12.5px}
+  .sp-price i{font-size:9px}
+  .sp-buy{font-size:12.5px;padding:7px 6px;border-radius:9px}
+}
+.sp-pick{display:grid;gap:8px;margin:8px 0 2px}
+.sp-pick label{display:grid;gap:4px;font:800 12px/1.3 Changa,sans-serif;color:#5a3d12}
+.sp-pick select{min-height:38px;border-radius:10px;border:1px solid #d8bb8c;background:#fffdf7;color:#2b1c07;
+  font:700 14px/1.2 Changa,sans-serif;padding:0 10px}
+.sp-pick button{min-height:40px;border:0;border-radius:10px;cursor:pointer;color:#2a1504;
+  background:linear-gradient(180deg,#ffc478,#ff9f38 46%,#ea8015);font:800 14px/1 Changa,sans-serif;
+  box-shadow:0 3px 0 #b35f0c,inset 0 1px 0 #ffffff99}
+.sp-pick button:active{transform:translateY(2px);box-shadow:0 1px 0 #b35f0c,inset 0 1px 0 #ffffff88}
+.sp-reason{margin:2px 0 0;font:700 12px/1.55 Changa,sans-serif;color:#6b4a2a}
+.sp-reason b{color:#3b2108}
+.sp-go-join{min-height:40px;border-radius:10px;display:grid;place-items:center;text-decoration:none;
+  background:linear-gradient(180deg,#5fc27a,#2f9d52);color:#08240f;font:800 14px/1 Changa,sans-serif;
+  box-shadow:0 3px 0 #1d7a3a,inset 0 1px 0 #ffffff88}
+</style>
+<script>/* «مش عارف تختار؟ اختارلي» — سؤالين ويختار التقسيم الأنسب ويعلّم الاختيار ويوري السبب */
+(function(){
+  var DAYS=['2','3','4','5','6'];
+  var GOALS=['تخسيس','تضخيم','قوة','لياقة'];
+  function norm(t){return String(t==null?'':t).replace(/[٠-٩]/g,function(d){return String(d.charCodeAt(0)-1632)})}
+  function splitsOf(){
+    try{
+      var A=window.ADD||[];
+      for(var i=0;i<A.length;i++){if(A[i]&&A[i].splits&&A[i].splits.length)return A[i].splits}
+    }catch(e){}
+    return null;
+  }
+  function pickSplit(days,goal,arr){
+    var i;
+    if(days<=3)i=4;
+    else if(days===4)i=0;
+    else if(days===5)i=3;
+    else i=(goal==='قوة')?3:2;
+    if(!arr||!arr[i])i=0;
+    var why;
+    if(days<=3)why='وقتك ضيق، والجسم كله في التمرينة أنسب حاجة ليك في '+days+' أيام.';
+    else if(days===4)why='٤ أيام تكفي لنصين، وده أسهل تقسيم تلتزم بيه.';
+    else if(days===5)why='التقسيم ده بيديك مرونة ٣ أو ٦ أيام، و٥ أيام تمشي عليها بالتبديل.';
+    else why='عندك وقت، والتقسيم ده بيوزّع الشغل على ٦ أيام من غير ما ترهق نفسك.';
+    return {i:i,why:why};
+  }
+  function joinUrl(sp){
+    var nm=sp?(sp[0]+(sp[2]?' — '+sp[2]:'')):'';
+    return '../trainee-app/join.html?mode=train&split='+encodeURIComponent(nm)+'&src=offer'
+      +(sp&&sp[0]?('&sn='+encodeURIComponent(sp[0])):'')
+      +(sp&&sp[1]?('&sl='+encodeURIComponent(sp[1])):'')
+      +(sp&&sp[5]?('&sp='+encodeURIComponent(sp[5])):'')
+      +(sp&&sp[6]?('&sd='+encodeURIComponent(sp[6])):'');
+  }
+  function open(box){
+    if(box.querySelector('.sp-pick'))return;
+    box.classList.add('sp-open');
+    var d=box.querySelector('.sp-desc'); if(d)d.style.display='none';
+    var arr=splitsOf();
+    var w=document.createElement('div'); w.className='sp-pick';
+    w.innerHTML='<label>بتتمرن كام يوم في الأسبوع؟<select data-k="d">'+DAYS.map(function(x){return '<option>'+x+'</option>'}).join('')+'</select></label>'
+      +'<label>هدفك إيه؟<select data-k="g">'+GOALS.map(function(x){return '<option>'+x+'</option>'}).join('')+'</select></label>'
+      +'<button type="button">اختارلي التقسيم</button>'
+      +'<p class="sp-reason"></p>';
+    box.appendChild(w);
+    var sd=w.querySelector('[data-k=d]'), sg=w.querySelector('[data-k=g]'), reason=w.querySelector('.sp-reason');
+    w.querySelector('button').addEventListener('click',function(){
+      var r=pickSplit(parseInt(norm(sd.value),10)||3,sg.value,arr);
+      var sp=arr?arr[r.i]:null;
+      var rad=box.parentElement.querySelector('input[name=split][value="'+r.i+'"]');
+      if(rad){rad.checked=true;rad.dispatchEvent(new Event('change',{bubbles:true}))}
+      reason.innerHTML='<b>'+(sp?sp[0]:'')+'</b> — '+r.why;
+      var btn=box.querySelector('.sp-buy');
+      if(btn)btn.textContent='كمل للتسجيل';
+      box.dataset.picked=String(r.i);
+      var go=box.querySelector('.sp-go-join');
+      if(!go){
+        go=document.createElement('a'); go.className='sp-go-join'; go.textContent='كمّل بياناتك في دقيقة';
+        go.href=joinUrl(sp); box.appendChild(go);
+      }else{go.href=joinUrl(sp)}
+      try{box.scrollIntoView({block:'nearest'})}catch(_){}
+    });
+  }
+  /* بنمسك الضغط قبل هاندلر الشيت الأصلي عشان ما يوديش على التسجيل باختيار «مش عارف» */
+  document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('.sp-buy'):null;
+    if(!b)return;
+    var box=b.closest('.sp-box');
+    if(!box||!box.classList.contains('sp-unk'))return;
+    if(box.dataset.picked){
+      var sp=(splitsOf()||[])[+box.dataset.picked];
+      e.preventDefault(); e.stopPropagation();
+      location.href=joinUrl(sp);
+      return;
+    }
+    e.preventDefault(); e.stopPropagation();
+    open(box);
+  },true);
+})();
+</script>
 </body>
 </html>
 
