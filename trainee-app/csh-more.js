@@ -406,6 +406,7 @@
   }
 
   function run(){
+    if(window.innerWidth > 560) return;   /* desktop: leave the page exactly as it was */
     try{ ensureCss(); }catch(e){}
     try{ placeChat(); }catch(e){}
     try{ floatAi(); }catch(e){}
