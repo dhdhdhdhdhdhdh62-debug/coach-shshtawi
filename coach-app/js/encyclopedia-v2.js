@@ -545,10 +545,11 @@ function installFilterPanel(){
   <div class="field"><label for="fDiff">مستوى الصعوبة</label><select id="fDiff"><option value="">كل المستويات</option>${Object.entries(L.diff).map(([k,v])=>`<option value="${k}">${v} — ${k}</option>`).join('')}</select></div>
   <div class="field"><label for="fType">نوع التمرين</label><select id="fType"><option value="">مركّب وعزل</option><option value="Compound">مركّب — Compound</option><option value="Isolation">عزل — Isolation</option></select></div>
   <div class="field"><label for="fPat">نمط الحركة</label><select id="fPat"><option value="">كل الأنماط</option>${Object.entries(L.pat).map(([k,v])=>`<option value="${k}">${k} — ${v}</option>`).join('')}</select></div>
-  <div class="field"><label for="fLoc">مكان التدريب</label><select id="fLoc"><option value="">جيم ومنزل</option><option value="gym">الجيم — Gym</option><option value="home">المنزل — Home</option></select></div>
+  <div class="field"><label for="fSub">التركيز الأساسي (المستوى الفرعي)</label><select id="fSub"><option value="">كل المستويات الفرعية</option></select></div><div class="field"><label for="fLoc">مكان التدريب</label><select id="fLoc"><option value="">جيم ومنزل</option><option value="gym">الجيم — Gym</option><option value="home">المنزل — Home</option></select></div>
  </div>
  <div class="enc-filters-foot"><button class="btn" id="fClear" type="button">مسح كل الاختيارات والعودة للمكتبة بالكامل</button><button class="btn" id="fDiag" type="button">فحص النظام</button><span class="muted" id="fActive"></span></div>`;
  const rc=$('resultCount');rc.parentElement.insertBefore(panel,rc);
+ if(window.CSH_FILL_SUB)setTimeout(window.CSH_FILL_SUB,0);
  panel.addEventListener('change',()=>Lib.render());
  $('fClear').addEventListener('click',()=>Lib.clear());
  $('fDiag').addEventListener('click',()=>Tests.show());
@@ -558,7 +559,7 @@ function installFilterPanel(){
 function filterState(){
  const v=id=>$(id)?.value||'';
  return {fit:!!window.CSH_FIT,q:Core.norm(v('search')),section:v('filterSection'),school:v('filterSchool'),group:v('filterEquipment'),fav:v('filterFavorites')==='fav',
-  muscle:v('fMuscle'),inclSec:!!$('fInclSec')?.checked,equip:v('fEquip'),diff:v('fDiff'),type:v('fType'),pat:v('fPat'),loc:v('fLoc')};
+  muscle:v('fMuscle'),inclSec:!!$('fInclSec')?.checked,equip:v('fEquip'),diff:v('fDiff'),type:v('fType'),pat:v('fPat'),loc:v('fLoc'),sub:v('fSub')};
 }
 const normSchool=s=>String(s||'').replace(/\s*\/\s*/g,' ').replace(/\s+/g,' ').trim();
 function applyFilters(st,list=allRecords()){
@@ -568,6 +569,7 @@ function applyFilters(st,list=allRecords()){
   if(window.CSH_FIT&&!window.CSH_isFit(r.legacy))return false;
   if(toks.length&&!toks.every(t=>r._search.includes(t)))return false;
   if(st.section&&r.legacy.section!==st.section)return false;
+  if(st.sub&&!((r.legacy.region===st.sub)||(window.CSH_HEAD&&window.CSH_HEAD[String(r.id)]===st.sub)))return false;
   if(st.school&&normSchool(r.legacy.school)!==normSchool(st.school))return false;
   if(st.group&&r.legacy.equipment_group!==st.group)return false;
   if(st.fav&&!favs.includes(r.id))return false;
@@ -591,7 +593,7 @@ const Lib={limit:60,sig:'',
   const img=photo?`<img class="csh-still" loading="lazy" decoding="async" width="300" height="200" src="${esc(photo)}" alt="${esc(r.name_ar)}" onerror="CSH_STILL.fail(this)">`:stillPhoto?CSH_STILL.html(r.id,{alt:r.name_ar}):'';
   const visual=img||'<div class="ccx-novid ccx-card-ph">مفيش فيديو</div>';
   return `<article class="exc${hasPhoto ? ' has-still' : ''}" data-id="${r.id}"><button class="exc-anat" type="button" onclick="CSH_ENC.openCard(${r.id})" aria-label="فتح بطاقة ${esc(r.name_ar)}">${visual}</button>
-  <div class="exc-body"><h3 dir="auto"><bdi dir="auto">${esc(r.name_en)}</bdi></h3>
+  <div class="exc-body"><h3 dir="auto"><bdi dir="auto">${esc((window.CSH_ARNAME&&window.CSH_ARNAME[String(r.id)])||r.name_en)}</bdi></h3>${(window.CSH_ARNAME&&window.CSH_ARNAME[String(r.id)]&&window.CSH_ARNAME[String(r.id)]!==r.name_en)?`<div class="csh-en" dir="ltr">${esc(r.name_en)}</div>`:''}${window.CSH_BADGES?window.CSH_BADGES({id:r.id,region:(r.legacy&&r.legacy.region),section:(r.legacy&&r.legacy.section)}):''}
   <small class="muted">${esc(sectionAr(r))} • ${esc(r.legacy.primary_text)}</small>
   <div class="exc-tags">${Lib.tags(r)}</div>
   <div class="exc-mus"><span class="dot r-p"></span>${r.primary_muscles.map(k=>esc(mAr(k))).join('، ')}${r.secondary_muscles.length?` <span class="dot r-s"></span><span class="muted">${r.secondary_muscles.slice(0,3).map(k=>esc(mAr(k))).join('، ')}${r.secondary_muscles.length>3?'…':''}</span>`:''}</div>

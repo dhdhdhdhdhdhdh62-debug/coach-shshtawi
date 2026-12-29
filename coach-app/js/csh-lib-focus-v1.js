@@ -12,6 +12,15 @@
     if(h)return h;
     return first(e.region)||first(e.primary)||'';
   }
+  window.CSH_FILL_SUB=function(){
+    var sel=document.getElementById('fSub');if(!sel)return;
+    var sec=document.getElementById('filterSection');var s=sec?sec.value:'';
+    var seen={},arr=[];var list=all();
+    for(var i=0;i<list.length;i++){var e=list[i];if(s&&e.section!==s)continue;var v=HEADS[String(e.id)]||first(e.region);if(v&&!seen[v]){seen[v]=1;arr.push(v)}}
+    arr.sort(function(a,b){return a.localeCompare(b,'ar')});
+    var cur=sel.value;sel.innerHTML='<option value="">كل المستويات الفرعية</option>'+arr.map(function(v){return '<option value="'+v+'">'+v+'</option>'}).join('');
+    if(arr.indexOf(cur)>=0)sel.value=cur;
+  };
   window.CSH_BADGES=function(e){
     var f=focus(e),g=first(e.section);
     if(!f&&!g)return '';
@@ -25,6 +34,7 @@
   var CSS='.csh-focus{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}'
     +'.csh-focus-main{background:#e08f1c;color:#fff;border-radius:99px;padding:4px 10px;font:800 11.5px Changa,Tahoma,sans-serif}'
     +'.csh-focus-grp{background:#7d420e14;border:1px solid #7d420e33;color:#8a6a3a;border-radius:99px;padding:4px 10px;font:700 11px Changa,Tahoma,sans-serif}'
+     +'.csh-en{font:700 11.5px Changa,Tahoma,sans-serif;color:#8a6a3a;opacity:.85;direction:ltr;text-align:right;margin-top:2px}'
     +'#filterRegion{font:700 13px Changa,Tahoma,sans-serif;padding:9px 10px;border-radius:10px;border:1px solid #d4b48a;background:#fff8ea;color:#3a2508}';
   function css(){if(document.getElementById('csh-focus-css'))return;var s=document.createElement('style');s.id='csh-focus-css';s.textContent=CSS;document.head.appendChild(s)}
   function fill(){
@@ -47,7 +57,7 @@
   function wire(){
     css();fill();
     var sec=document.getElementById('filterSection');
-    if(sec&&!sec.dataset.cshFocus){sec.dataset.cshFocus='1';sec.addEventListener('change',function(){setTimeout(function(){fill();try{renderExercises()}catch(e){}},0)})}
+    if(sec&&!sec.dataset.cshFocus){sec.dataset.cshFocus='1';sec.addEventListener('change',function(){setTimeout(function(){fill();try{window.CSH_FILL_SUB&&window.CSH_FILL_SUB()}catch(e){};try{renderExercises()}catch(e){}},0)})}
     var reg=document.getElementById('filterRegion');
     if(reg&&!reg.dataset.cshFocus){reg.dataset.cshFocus='1';reg.addEventListener('change',function(){try{renderExercises()}catch(e){}})}
   }
