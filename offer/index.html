@@ -313,8 +313,7 @@ footer{padding:26px 0 110px;text-align:center;font-size:14px;color:var(--mute)}
 .more summary{cursor:pointer;list-style:none;margin-top:22px;padding:13px;text-align:center;border:2px solid var(--gold);border-radius:12px;font:800 17px Changa,sans-serif;color:var(--gold)}
 .more summary::-webkit-details-marker{display:none}
 .more[open] summary{margin-bottom:0}
-/* الحاسبة مخفية، بتظهر من لينكها بس (#calc) */
-.calc:not(:target){display:none}
+/* الحاسبة ظاهرة دايماً في أعلى الصفحة */
 .fi{width:24px;height:24px;flex:none;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .feat dt .fi{display:inline-block;vertical-align:-5px;margin-inline-end:10px}
 .wa-float{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:21;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#1f7a45;color:#fff;font:600 14px/1 "IBM Plex Sans Arabic",sans-serif;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
@@ -401,11 +400,83 @@ body.lock .wa-float{display:none}
     <div class="brand"><img src="../assets/logo/logo-mark.png" alt="شعار الكابتن ششتاوي" width="58" height="58"><b>الكابتن ششتاوي</b></div>
     <h1>تمرينك مش هيبقى تخمين تاني.</h1>
     <p class="sub">برنامج على مقاسك، وأكل محسوب، ومتابعة من الكابتن نفسه. كله في تطبيق باسمك على موبايلك.</p>
-    <p style="margin-top:26px"><a class="btn" href="../trainee-app/join.html">سجّل بياناتك وابدأ</a></p>
+    <p class="hero-price" style="margin:22px 0 0;font:800 19px/1.6 Changa,Tahoma,sans-serif;color:#3b2108">من ٢٥٠ جنيه في الشهر — أو جرّب ٧ أيام مجانًا</p>
+    <p style="margin-top:12px"><a class="btn" href="../trainee-app/join.html?mode=train&amp;plan=%D8%B4%D9%87%D8%B1%D9%8A&amp;pkgLen=%D8%B4%D9%87%D8%B1%20%D9%83%D8%A7%D9%85%D9%84&amp;pkgPrice=250&amp;src=offer" data-track="site:heroJoin">سجّل بياناتك وابدأ</a></p>
     <p class="micro">التسجيل دقيقتين، وبيوصل للكابتن على طول.</p>
-    <p style="margin:6px 0 0"><a class="ghost" href="#calc" data-track="site:calcLink">احسب سعراتك مجانًا في 30 ثانية ‹</a></p>
+    <p class="micro" style="margin-top:6px">٧ أيام مجانًا، من غير كارت، وبعدها إنت اللي تقرر.</p>
+    <p style="margin:10px 0 0"><a class="ghost" href="#calc" data-track="site:calcLink">احسب سعراتك مجانًا في 30 ثانية ‹</a></p>
   </div>
 </header>
+
+<section class="calc" id="calc">
+  <div class="wrap">
+    <h2>احسب سعراتك مجانًا</h2>
+    <p class="lead">اكتب بياناتك وهتعرف سعراتك اليومية وماكروزك. تقدير مبدئي مبني على معادلة معروفة، والخطة الكاملة بتتظبط على جسمك أنت.</p>
+    <form class="cf" id="cf" novalidate autocomplete="off">
+      <div><span class="lbl" id="lSex">النوع</span>
+        <div class="seg" role="radiogroup" aria-labelledby="lSex">
+          <label><input type="radio" name="sex" value="m" checked><span>ذكر</span></label>
+          <label><input type="radio" name="sex" value="f"><span>أنثى</span></label>
+        </div></div>
+      <div class="row2">
+        <div><label for="cAge">السن</label><input type="text" id="cAge" inputmode="numeric" placeholder="مثلاً 26"></div>
+        <div><label for="cW">الوزن (كجم)</label><input type="text" id="cW" inputmode="decimal" placeholder="مثلاً 80"></div>
+      </div>
+      <div><label for="cH">الطول (سم)</label><input type="text" id="cH" inputmode="numeric" placeholder="مثلاً 175"></div>
+      <div><label for="cAct">مستوى نشاطك</label>
+        <select id="cAct">
+          <option value="1.2">قليل الحركة (شغل مكتبي وبدون تمرين)</option>
+          <option value="1.375" selected>خفيف (تمرين 1 - 3 أيام في الأسبوع)</option>
+          <option value="1.55">متوسط (تمرين 3 - 5 أيام)</option>
+          <option value="1.725">عالي (تمرين 6 - 7 أيام أو شغل بدني)</option>
+        </select></div>
+      <div><span class="lbl" id="lGoal">هدفك</span>
+        <div class="seg" role="radiogroup" aria-labelledby="lGoal">
+          <label><input type="radio" name="goal" value="cut" checked><span>تنشيف</span></label>
+          <label><input type="radio" name="goal" value="keep"><span>تثبيت</span></label>
+          <label><input type="radio" name="goal" value="gain"><span>تضخيم</span></label>
+        </div></div>
+      <p class="cerr" id="cErr" role="alert"></p>
+      <button type="submit" class="btn">احسب سعراتي</button>
+    </form>
+    <div class="cres" id="cRes" hidden aria-live="polite">
+      <div class="big" id="rKcal"></div>
+      <p class="why" id="rWhy"></p>
+      <div class="mac">
+        <div><b id="rP"></b><span>بروتين</span></div>
+        <div><b id="rC"></b><span>كارب</span></div>
+        <div><b id="rF"></b><span>دهون</span></div>
+      </div>
+      <p class="fine">ده تقدير مبدئي مش تشخيص، ومش بديل لطبيب لو عندك مرض أو إصابة أو حمل.</p>
+      <div class="next">
+        <b>عايز خطة كاملة على مقاسك؟</b>
+        <a class="btn" href="#plans" data-track="site:calcPlans">ابدأ برنامجك</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.pkstrip{background:var(--surf);border-block:1px solid var(--line);padding:14px 0 10px}
+.pks-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:640px){.pks-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pks-chip{display:grid;gap:1px;justify-items:center;padding:9px 6px;border-radius:14px;border:1.5px solid var(--line);
+ background:var(--card,#fff);color:inherit;font-family:inherit;cursor:pointer;text-align:center}
+.pks-chip:active{transform:scale(.98)}
+.pks-chip b{font:800 14px/1.35 Changa,Tahoma,sans-serif}
+.pks-id{font:600 10.5px/1.4 Changa,Tahoma,sans-serif;opacity:.62}
+.pks-pr{font:800 15px/1.3 Changa,Tahoma,sans-serif;color:#8a5a12;margin-top:3px}
+.pks-pr i{font:600 10.5px Changa,Tahoma,sans-serif;font-style:normal}
+.pks-per{font:600 10px/1.4 Changa,Tahoma,sans-serif;opacity:.7}
+.pks-note{margin:9px 0 0;text-align:center;font:600 11.5px/1.7 Changa,Tahoma,sans-serif;opacity:.75}
+.pks-note a{color:inherit}
+</style>
+<section class="pkstrip" id="pkstrip">
+  <div class="wrap">
+    <div class="pks-row" id="pkStripRow"></div>
+    <p class="pks-note">الأسعار بالجنيه المصري · الدفع إنستاباي أو فودافون كاش · <a href="#plans">تفاصيل كل باقة</a></p>
+  </div>
+</section>
 
 <section class="refsec">
   <div class="wrap">
@@ -476,53 +547,6 @@ body.lock .wa-float{display:none}
   </div>
 </section>
 
-<section class="calc" id="calc">
-  <div class="wrap">
-    <h2>احسب سعراتك مجانًا</h2>
-    <p class="lead">اكتب بياناتك وهتعرف سعراتك اليومية وماكروزك. تقدير مبدئي مبني على معادلة معروفة، والخطة الكاملة بتتظبط على جسمك أنت.</p>
-    <form class="cf" id="cf" novalidate autocomplete="off">
-      <div><span class="lbl" id="lSex">النوع</span>
-        <div class="seg" role="radiogroup" aria-labelledby="lSex">
-          <label><input type="radio" name="sex" value="m" checked><span>ذكر</span></label>
-          <label><input type="radio" name="sex" value="f"><span>أنثى</span></label>
-        </div></div>
-      <div class="row2">
-        <div><label for="cAge">السن</label><input type="text" id="cAge" inputmode="numeric" placeholder="مثلاً 26"></div>
-        <div><label for="cW">الوزن (كجم)</label><input type="text" id="cW" inputmode="decimal" placeholder="مثلاً 80"></div>
-      </div>
-      <div><label for="cH">الطول (سم)</label><input type="text" id="cH" inputmode="numeric" placeholder="مثلاً 175"></div>
-      <div><label for="cAct">مستوى نشاطك</label>
-        <select id="cAct">
-          <option value="1.2">قليل الحركة (شغل مكتبي وبدون تمرين)</option>
-          <option value="1.375" selected>خفيف (تمرين 1 - 3 أيام في الأسبوع)</option>
-          <option value="1.55">متوسط (تمرين 3 - 5 أيام)</option>
-          <option value="1.725">عالي (تمرين 6 - 7 أيام أو شغل بدني)</option>
-        </select></div>
-      <div><span class="lbl" id="lGoal">هدفك</span>
-        <div class="seg" role="radiogroup" aria-labelledby="lGoal">
-          <label><input type="radio" name="goal" value="cut" checked><span>تنشيف</span></label>
-          <label><input type="radio" name="goal" value="keep"><span>تثبيت</span></label>
-          <label><input type="radio" name="goal" value="gain"><span>تضخيم</span></label>
-        </div></div>
-      <p class="cerr" id="cErr" role="alert"></p>
-      <button type="submit" class="btn">احسب سعراتي</button>
-    </form>
-    <div class="cres" id="cRes" hidden aria-live="polite">
-      <div class="big" id="rKcal"></div>
-      <p class="why" id="rWhy"></p>
-      <div class="mac">
-        <div><b id="rP"></b><span>بروتين</span></div>
-        <div><b id="rC"></b><span>كارب</span></div>
-        <div><b id="rF"></b><span>دهون</span></div>
-      </div>
-      <p class="fine">ده تقدير مبدئي مش تشخيص، ومش بديل لطبيب لو عندك مرض أو إصابة أو حمل.</p>
-      <div class="next">
-        <b>عايز خطة كاملة على مقاسك؟</b>
-        <a class="btn" href="../trainee-app/join.html" data-track="site:calcJoin">سجّل بياناتك</a>
-      </div>
-    </div>
-  </div>
-</section>
 
 <section class="about">
   <div class="wrap">
@@ -709,13 +733,20 @@ function PKJOIN(p){return '../trainee-app/join.html?mode=train&plan='+encodeURIC
 function E(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML}
 PK.forEach(function(p,i){
   var b=document.createElement('button');b.type='button';b.className='pc pkc t'+p.t;
-  var PKSAVE=['','وفّر 250','وفّر 750','وفّر 2000'],PKPER=['شهر كامل','يعني 167 جنيه في الشهر','يعني 125 جنيه في الشهر','حوالي 83 جنيه في الشهر'];
+  var PKSAVE=['','وفّر 250 عن الشهري','وفّر 750 عن الشهري','وفّر 2000 عن الشهري'],PKPER=['شهر كامل','يعني 167 جنيه في الشهر','يعني 125 جنيه في الشهر','حوالي 83 جنيه في الشهر'];
   b.innerHTML='<span class="pkc-art"><img src="../coach-app/cards/p'+(i+1)+'.webp" alt="'+E(p.name)+'" loading="lazy"></span>'
    +'<span class="pkc-strip"><span class="pkc-price">'+E(lat(p.price))+' <i>جنيه</i></span>'
    +(PKSAVE[i]?'<span class="pkc-save">'+E(lat(PKSAVE[i]))+'</span>':'<span></span>')
    +'<span class="pkc-per">'+E(lat(PKPER[i]))+'</span></span>';
   b.onclick=function(){open(i,b)};L.appendChild(b);
 });
+/* شريط الباقات المختصر فوق — نفس المسار: بيفتح نفس الشيت */
+var SR=document.getElementById('pkStripRow');
+if(SR){PK.forEach(function(p,i){
+  var c=document.createElement('button');c.type='button';c.className='pks-chip';
+  c.innerHTML='<b>'+E(p.name)+'</b><span class="pks-id">'+E(p.id)+'</span><span class="pks-pr">'+E(lat(p.price))+' <i>جنيه</i></span><span class="pks-per">'+E(lat(p.per))+'</span>';
+  c.onclick=function(){open(i,c)};SR.appendChild(c);
+})}
 /* ============ كود الخصم: الصفحة دي مش بتقرأ Firestore خالص — بتمسك الكود وبتمشّيه لصفحة التسجيل، والتحقق والخصم بيحصلوا هناك بعد الدخول ============ */
 var curCode='';
 function cleanCode(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12)}

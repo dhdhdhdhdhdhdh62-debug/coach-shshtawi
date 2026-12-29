@@ -225,7 +225,9 @@ if(TRAINMODE){
   var dp=(document.querySelector('input[name=dpw]:checked')||{}).value||'';
   if(nm.length<2||ph.length<10||!dp)return;
   this.dataset.waOpened='1';
-  var msg='عايز أشترك في نظام تمرين بس'+(SPLITNAME?' بتقسيم: '+SPLITNAME:'')+
+  var _q=new URLSearchParams(location.search),_pl=_q.get('plan')||'',_pr=_q.get('pkgPrice')||'',_ln=_q.get('pkgLen')||'';
+  var _what=_pl?('باقة '+_pl+(_ln?' — '+_ln:'')+(_pr?' — '+_pr+' جنيه':'')):'نظام تمرين بس';
+  var msg='عايز أشترك في '+_what+(SPLITNAME?' بتقسيم: '+SPLITNAME:'')+
    ' يا كابتن. الاسم: '+nm+' — واتساب: '+ph+' — بتمرن '+dp+' أيام في الأسبوع.';
   window.open('https://wa.me/201211066612?text='+encodeURIComponent(msg),'_blank','noopener');
  },true);
