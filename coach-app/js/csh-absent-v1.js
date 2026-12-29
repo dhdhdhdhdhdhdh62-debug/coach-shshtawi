@@ -94,6 +94,41 @@ function render(){
   };
 }
 window.renderFollowup=render;
+/* كارت في الرئيسية: نفس القايمة جوه الصفحة الرئيسية عشان تبقى ظاهرة على طول */
+function renderHome(){
+  var home=$('page-home');if(!home)return;
+  var rows=collect();
+  var box=$('cshAbsentCard'),sig=JSON.stringify(rows.map(function(r){return r.id+':'+(r.never?'x':r.gap)}));
+  if(!box){
+    box=document.createElement('article');box.className='home-panel';box.id='cshAbsentCard';
+    var ref=$('cshNeeds');
+    if(ref&&ref.parentNode)ref.parentNode.insertBefore(box,ref.nextSibling);
+    else home.insertBefore(box,home.children[1]||null);
+  }
+  if(box.dataset.sig===sig)return;
+  box.dataset.sig=sig;
+  var head='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'
+    +'<h3 style="margin:0">🚨 محتاجين انتباه</h3><span class="tag">'+rows.length+' متدرب</span></div>'
+    +'<div class="muted" style="font-size:12.5px;margin:6px 0 8px">ماسجلوش تمرين من ٤ أيام أو أكتر — الأطول غياب الأول.</div>';
+  if(!rows.length){box.innerHTML=head+'<div class="empty">تمام 👌 مفيش حد غايب ٤ أيام أو أكتر.</div>';return}
+  box.innerHTML=head+'<div style="display:flex;flex-direction:column;gap:6px">'+rows.map(function(r){
+    var when=r.never?'مفيش تسجيل خالص':('آخر تسجيل: '+esc(r.last)+' · '+r.gap+' يوم');
+    return '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--line,#e6d8c3);border-radius:10px;padding:8px 10px;flex-wrap:wrap">'
+      +'<div><b style="font-size:14px">'+esc(r.name)+'</b><div class="muted" style="font-size:12px;margin-top:2px">'+when+'</div></div>'
+      +(r.phone?'<button class="btn primary" data-wa="'+esc(r.id)+'" style="font-size:12.5px;padding:6px 12px">💬 رسالة</button>'
+              :'<span class="tag" style="background:#7a2e00;color:#fff">الرقم ناقص في ملفه</span>')
+      +'</div>';
+  }).join('')+'</div>';
+  box.onclick=function(e){
+    var b=e.target.closest?e.target.closest('[data-wa]'):null;if(!b)return;
+    var r=collect().filter(function(x){return String(x.id)===String(b.getAttribute('data-wa'))})[0];
+    if(!r)return;if(!r.phone)return say('الرقم ناقص في ملف المتدرب — ضيفه من ملفه الأول');
+    window.open('https://wa.me/'+r.phone+'?text='+encodeURIComponent(msgFor(r)),'_blank','noopener');
+  };
+}
+setInterval(function(){try{renderHome()}catch(e){}},5000);
+setTimeout(function(){try{renderHome()}catch(e){}},2000);
+
 setTimeout(function(){try{var p=$('page-followup');if(p&&!p.classList.contains('hidden'))render()}catch(e){}},1500);
 document.addEventListener('click',function(e){
   var b=e.target.closest?e.target.closest('[data-page="followup"]'):null;
