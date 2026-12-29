@@ -50,8 +50,8 @@ function render(){
       +'</div></div>';
   };
   host.innerHTML='<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'
-    +'<h3 style="margin:0">📊 التقرير الأسبوعي</h3><span class="tag">أسبوع '+esc(o.ws)+'</span></div>'
-    +'<div class="muted" style="font-size:12.5px;margin:6px 0 10px">بيتفتح لوحده كل أحد، ويفضل متاح طول الأسبوع من نفس الصفحة.</div>'
+    +'<span class="tag">أسبوع '+esc(o.ws)+'</span><span class="muted" style="font-size:12.5px">بيتفتح لوحده كل أحد ويفضل متاح طول الأسبوع</span></div>'
+    +'<div style="height:10px"></div>'
     +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
     +card('نسبة الالتزام',o.avg+'%','من '+o.linked.length+' متدرب مربوط')
     +card('التزموا الأسبوع',o.committed.length,'كمّلوا أيامهم')
