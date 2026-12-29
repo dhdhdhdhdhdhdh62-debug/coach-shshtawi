@@ -643,7 +643,7 @@ var ADD=[
   ]}
 ];
 function fmt(n){return Number(n).toLocaleString('en-US')}
-function lat(t){return String(t==null?'':t).replace(/[0-9]/g,function(d){return String(d.charCodeAt(0)-1632)})}
+function lat(t){return String(t==null?'':t).replace(/[٠-٩]/g,function(d){return String(d.charCodeAt(0)-1632)})}
 /* صور كروت الأنظمة - نفس تايلات الكابتن في ../coach-app/cards/ */
 var TILES={'فلبادييومين':'t01','فلبادي3أيام':'t02','دفع/سحب/رجل3أيام':'t03','علوي/سفلي/فل3أيام':'t04','5×5للمبتدئين':'t05','وزنالجسم3أيام':'t06','أمامي/خلفي4أيام':'t07','علوي/سفلي4أيام':'t08','أردافورجل4أيام':'t09','PHUL4أيام':'t10','بروسبليت5أيام':'t11','دفع/سحب/رجل6أيام':'t12','أرنولد6أيام':'t13'};
 function tileOf(n,i){var k=String(n||'').replace(/\s+/g,'');if(TILES[k])return '../coach-app/cards/'+TILES[k]+'.webp';if(typeof i==='number')return '../coach-app/cards/t'+(i<9?'0':'')+(i+1)+'.webp';return ''}
@@ -750,7 +750,7 @@ AL.addEventListener('click',function(e){
 });
 function openAdd(i,from){
   var a=ADD[i];last=from;track(a.id,'open');
-  var sum=ADD.reduce(function(t,x){return t+(x.price||0)},0),full=PK[0],fp=parseInt(String(full.price).replace(/[0-9]/g,function(d){return d.charCodeAt(0)-1632}),10);
+  var sum=ADD.reduce(function(t,x){return t+(x.price||0)},0),full=PK[0],fp=parseInt(String(full.price).replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}),10);
   var h='<button type="button" class="sh-x" data-close aria-label="إغلاق">✕</button>'
    +'<div class="sh-head"><h3 id="shT">'+E(a.name)+' <span class="pc-len">'+E(a.len)+'</span></h3></div>'
    +'<div class="sh-price">'+(a.price?E(fmt(a.price))+' جنيه':'السعر على واتساب')+'</div>'
@@ -803,7 +803,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
 (function(){
   var f=document.getElementById('cf');if(!f)return;
   function num(v){
-    v=String(v||'').replace(/[0-9]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[۰-۹]/g,function(d){return d.charCodeAt(0)-1776}).replace(/[٫،,]/g,'.').trim();
+    v=String(v||'').replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[۰-۹]/g,function(d){return d.charCodeAt(0)-1776}).replace(/[٫،,]/g,'.').trim();
     return v===''?NaN:Number(v);
   }
   function ar(n){return Math.round(n).toLocaleString('en-US')}
@@ -1027,7 +1027,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
 (function(){
   var DAYS=['2','3','4','5','6'];
   var GOALS=['تخسيس','تضخيم','قوة','لياقة'];
-  function norm(t){return String(t==null?'':t).replace(/[0-9]/g,function(d){return String(d.charCodeAt(0)-1632)})}
+  function norm(t){return String(t==null?'':t).replace(/[٠-٩]/g,function(d){return String(d.charCodeAt(0)-1632)})}
   function splitsOf(){
     try{
       var A=window.ADD||[];
