@@ -565,7 +565,8 @@ export default {
         col: Number(b.col) || 0,
         stack: String(b.stack || '').slice(0, 1500),
         page: String(b.page || '').slice(0, 120),
-        ua: String(b.ua || '').slice(0, 200)
+        ua: String(b.ua || '').slice(0, 200),
+        kind: String(b.kind || '').slice(0, 40)
       };
       const key = 'err:' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
       await env.PUSH.put(key, JSON.stringify(rec), { expirationTtl: 60 * 60 * 24 * 30 });
@@ -573,9 +574,20 @@ export default {
     }
     if(url.pathname === '/err' && req.method === 'GET'){
       const t = url.searchParams.get('token') || url.searchParams.get('t') || '';
-      if(!env.PAGE_TOKEN || t !== String(env.PAGE_TOKEN)) return json({ ok: false, err: 'token' }, 403);
+      /* إما توكن الصفحة القديم، أو توكن Firebase بتاع الكابتن نفسه (بريد الكابتن) —
+         كده صفحة الأخطاء في تطبيق الكابتن تفتح بتسجيل دخوله العادي بدون أي سر إضافي. */
+      let allowed = !!(env.PAGE_TOKEN && t && t === String(env.PAGE_TOKEN));
+      if(!allowed){
+        const bearer = String(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,'');
+        if(bearer){
+          const who = await verifyAppToken(bearer);
+          allowed = !!(who && String(who.email||'') === COACH_EMAIL);
+        }
+      }
+      if(!allowed) return json({ ok: false, err: 'token' }, 403);
       const list = await env.PUSH.list({ prefix: 'err:' });
-      const keys = list.keys.map(k => k.name).sort().reverse().slice(0, 20);
+      const lim = Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || 20));
+      const keys = list.keys.map(k => k.name).sort().reverse().slice(0, lim);
       const items = [];
       for(const k of keys){
         const raw = await env.PUSH.get(k);
