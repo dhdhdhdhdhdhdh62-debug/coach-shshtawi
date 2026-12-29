@@ -1401,10 +1401,7 @@ function saveWorkout(f,only){
  if(dayDone)setTimeout(askRating,1400);
   if(nowDone&&!wasDone){try{const _all=[...document.querySelectorAll('details[data-ex]')],_cur=f.closest('details[data-ex]'),_nx=_cur?_all[_all.indexOf(_cur)+1]:null;if(_nx){_nx.open=true;setTimeout(()=>{try{_nx.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},800)}}catch(_){}}
  let gnote='';
- if(changed.length&&autoRest()){const its=((T&&T.program&&T.program.items)||[]),it=its.find(a=>String(a.id)===String(exId)&&(Number(a.day)||0)===day)||its.find(a=>String(a.id)===String(exId));
-  if(it){const gi=grpInfo(it);
-   if(gi&&!gi.last){gnote=' — كمّل على التمرين اللي بعده من غير راحة';}
-   else{const rs=(window.CSHLM&&window.CSHLM.restFor(it,gi))||(gi?gi.rest:it.rest);if(rs){window.__rtNext=nextSetHint(exId);rtStop();rtBox();rtTotal=restSecs(rs)*1000;rtEnd=Date.now()+rtTotal;try{window.CSH_DHIKR&&window.CSH_DHIKR.start()}catch(e){}try{window.CSHLM&&window.CSHLM.restStart(exId,rtTotal/1000)}catch(_){}rtTick();rtInt=setInterval(rtTick,250)}}}}
+ if(autoRest()){try{gnote=restAfterSave(exId,day)||''}catch(_e){gnote=''}}
  const sg=only===undefined?sugOf(exId,Object.values(savedSets(exId))):0;
  toast((isPR?'🏆 رقم قياسي جديد! '+top.weight+' كجم — برافو':only!==undefined?'الجولة '+(only+1)+' اتحفظت ✓':'اتسجل ✓')+gnote+(sg?' — قفلت كل التكرارات! 💡 جرّب '+sg+' كجم المرة الجاية':''));
  markDone();
@@ -2415,10 +2412,48 @@ function fx(k){
  else if(k==='flame'){vb([40,30,90]);[392,523,659,784,1047].forEach((f,i)=>tone(f,i*.07,.22,.08,'triangle'))}
 }
 function rtBox(){let b=$('rt');if(!b){b=document.createElement('div');b.id='rt';b.innerHTML='<div class="cx-dial"><div class="t" id="rtT">00:00</div></div><button type="button" id="rt30">+30ث</button><button type="button" id="rtX" aria-label="إغلاق">✕</button><div class="rtn" id="rtN"></div>';document.body.appendChild(b);$('rt30').onclick=()=>{rtEnd+=30000;rtTotal+=30000;const x=$('rt');if(x&&x.classList.contains('done')){x.classList.remove('done');clearInterval(rtInt);rtEnd=Date.now()+30000;rtTotal=30000;rtInt=setInterval(rtTick,250)}rtTick()};$('rtX').onclick=rtStop}return b}
-function rtStop(){clearInterval(rtInt);rtInt=null;rtLastCountdown=0;try{window.CSH_DHIKR&&window.CSH_DHIKR.stop()}catch(e){}const b=$('rt');if(b)b.remove()}
+function rtStop(){clearInterval(rtInt);rtInt=null;rtLastCountdown=0;try{localStorage.removeItem('csh_rt_v1')}catch(e){}try{window.CSH_DHIKR&&window.CSH_DHIKR.stop()}catch(e){}const b=$('rt');if(b)b.remove()}
 function rtTick(){const raw=Math.max(0,(rtEnd-Date.now())/1000),sec=Math.ceil(raw);if(sec<=3&&sec>0&&sec!==rtLastCountdown){rtLastCountdown=sec;if(typeof fx==='function')fx('tick');try{const cfg=JSON.parse(localStorage.getItem('csh_snd_v1_trainee')||localStorage.getItem('csh_snd_v1')||'{}');if(cfg.vibe!==false&&navigator.vibrate)navigator.vibrate(35)}catch(e){}}const left=Math.max(0,Math.round(raw)),b=rtBox();b.style.setProperty('--p',rtTotal?Math.min(100,Math.max(0,(rtEnd-Date.now())/rtTotal*100)):0);$('rtT').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');{const hn=$('rtN');if(hn&&hn.textContent!==(window.__rtNext||''))hn.textContent=window.__rtNext||''}
  if(left>3)window.__rtL=null;else if(left>0&&window.__rtL!==left){window.__rtL=left;fx('tick')}
  if(left<=0&&!b.classList.contains('done')){b.classList.add('done');clearInterval(rtInt);rtInt=null;if(!fxOn())beep();else if(window.CSH_DHIKR)window.CSH_DHIKR.done();else fx('go');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}toast('خلصت الراحة — يلا للجولة الجاية 💪');setTimeout(()=>{if($('rt')&&$('rt').classList.contains('done'))rtStop()},8000)}}
+function restGoalSecs(){
+ try{var g=String((T&&T.program&&T.program.goal)||'')}catch(e){var g=''}
+ if(/قوة|القوة|انفجاري|الأداء الرياضي/.test(g))return 210;
+ if(/تضخيم|الكتلة العضلية|بناء العضلات|زيادة الوزن|إعادة تشكيل/.test(g))return 105;
+ if(/تنشيف|خسارة|المحافظة على الوزن|لياقة|التحمل|المرونة|العودة|القلب/.test(g))return 75;
+ return 90;
+}
+function restSecsSmart(v){
+ var s=String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+ var m=s.match(/\d+(?:[.,]\d+)?/g);
+ if(!m)return restGoalSecs();
+ var n=parseFloat(String(m[0]).replace(',','.'));
+ if(!(n>0))return restGoalSecs();
+ if(/د|min/i.test(s))return Math.round(n*60);
+ if(n<=5)return Math.round(n*60);
+ return Math.round(n);
+}
+function restAfterSave(exId,day){
+ var its=((T&&T.program&&T.program.items)||[]);
+ var it=its.find(a=>String(a.id)===String(exId)&&(Number(a.day)||0)===day)||its.find(a=>String(a.id)===String(exId));
+ var gi=it?grpInfo(it):null;
+ if(gi&&!gi.last)return ' — كمّل على التمرين اللي بعده من غير راحة';
+ var rs='';
+ try{rs=(window.CSHLM&&window.CSHLM.restFor(it,gi))||''}catch(e){rs=''}
+ if(!rs)rs=(it&&it.rest)||(gi&&gi.rest)||'';
+ var secs=restSecsSmart(rs)||restGoalSecs();
+ if(!(secs>0))return '';
+ window.__rtNext=nextSetHint(exId);
+ rtStop();rtBox();rtTotal=secs*1000;rtEnd=Date.now()+rtTotal;
+ try{window.CSH_DHIKR&&window.CSH_DHIKR.start()}catch(e){}
+ try{window.CSHLM&&window.CSHLM.restStart(exId,secs)}catch(e){}
+ try{localStorage.setItem('csh_rt_v1',JSON.stringify({ex:String(exId),end:rtEnd,total:rtTotal}))}catch(e){}
+ rtTick();rtInt=setInterval(rtTick,250);
+ return '';
+}
+try{var _rtv=JSON.parse(localStorage.getItem('csh_rt_v1')||'null');
+ if(_rtv&&Number(_rtv.end)>Date.now()+2000){rtBox();rtTotal=Number(_rtv.total)||(_rtv.end-Date.now());rtEnd=Number(_rtv.end);rtTick();rtInt=setInterval(rtTick,250)}
+}catch(e){}
 document.addEventListener('click',e=>{const b=e.target.closest('.rest');if(!b)return;{const a=b.closest('article.ex');window.__rtNext=a?nextSetHint(a.dataset.id):''}rtStop();rtBox();rtTotal=restSecs(b.dataset.rest)*1000;rtEnd=Date.now()+rtTotal;try{window.CSH_DHIKR&&window.CSH_DHIKR.start()}catch(e){}try{const _a=b.closest('article.ex');if(_a&&window.CSHLM)window.CSHLM.restStart(_a.dataset.id,rtTotal/1000)}catch(_){}rtTick();rtInt=setInterval(rtTick,250)});
 
 // ===== صورة البرنامج للمشاركة =====
@@ -3222,7 +3257,7 @@ html:root body header #cshTopActions{min-width:0;max-width:100%}
   document.body.append(open,box);
 })();
 </script>
-<script src="csh-back.js?v=1"></script><script src="trial.js?v=16"></script><script id="csh-resume">/* يرجّعك لنفس المكان بعد ما تخرج للتطبيق التاني */
+<script src="csh-back.js?v=5"></script><script src="trial.js?v=16"></script><script id="csh-resume">/* يرجّعك لنفس المكان بعد ما تخرج للتطبيق التاني */
 (function(){const K='csh_pos';let ready=false;
 function save(){if(!ready)return;try{localStorage.setItem(K,JSON.stringify({t:Date.now(),y:scrollY,o:[...document.querySelectorAll('#prog details[data-ex][open],#prog details[data-xd][open]')].map(d=>d.dataset.ex!==undefined?'ex:'+d.dataset.ex:'xd:'+d.dataset.xd)}))}catch(e){}}
 let tm;addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(save,250)},{passive:true});

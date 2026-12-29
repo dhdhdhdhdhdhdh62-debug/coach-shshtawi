@@ -1,7 +1,7 @@
 /* زرار ✕ للنوافذ + زرار الرجوع يقفل النافذة أو يرجع للرئيسية بدل ما يخرج */
 (function(){
 'use strict';
-const SEL='#cshAudioPanel,#cshSafetyPanel,#cshAiModal,.csh-modal,#cshFeaturesModal,#cshHistoryModal,#cshPkgSheet,#cshRenewSheet,#cshSocialOv,#encModal,#hx2Modal,#lmSheetHost>*,#moreSheet,#onlineSheet,#cshB4Sheet,#cshObSheet,.rate-ov,#cshPrintSheet';
+const SEL='#cshAudioTools,#cshSafetyTools,#cshAudioPanel,#cshSafetyPanel,#cshAiModal,.csh-modal,#cshFeaturesModal,#cshHistoryModal,#cshPkgSheet,#cshRenewSheet,#cshSocialOv,#encModal,#hx2Modal,#lmSheetHost>*,#moreSheet,#onlineSheet,#cshB4Sheet,#cshObSheet,.rate-ov,#cshPrintSheet';
 const seen=el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>.05&&r.width>40&&r.height>40&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth};
 const open=()=>[...document.querySelectorAll(SEL)].filter(seen);
 const own=el=>[...el.querySelectorAll('button,[role=button]')].find(b=>!b.classList.contains('csh-x')&&(/^(✕|×|✖|إغلاق|اغلاق|إلغاء|قفل)$/.test(b.textContent.trim())||/إغلاق|close/i.test(b.getAttribute('aria-label')||'')||b.hasAttribute('data-close')));
