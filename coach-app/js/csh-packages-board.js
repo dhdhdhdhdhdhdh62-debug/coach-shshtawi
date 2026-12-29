@@ -3,7 +3,7 @@
   var KEY='csh_cycle_v1';
   /* قواعد كل باقة. days = كل كام يوم يتجدد. لو null مفيش ميعاد ثابت (بيظهر آخر تحديث بس) */
   var RULES={
-    'شهري':{prog:15,diet:15,fu:7,daily:false},
+    'شهري':{prog:30,diet:30,fu:7,daily:false},
     'ربع سنوي':{prog:15,diet:15,fu:null,daily:true},
     'نصف سنوي':{prog:10,diet:10,fu:null,daily:true},
     'سنوي':{prog:10,diet:10,fu:null,daily:true}
