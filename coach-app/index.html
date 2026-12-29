@@ -2186,7 +2186,7 @@ window.cshEnsureExercises=function(){
   if(typeof EXERCISES!=='undefined')return Promise.resolve();
   if(window.cshExLoading)return window.cshExLoading;
   window.cshExLoading=new Promise(function(res){
-    var s=document.createElement('script');s.src='exercises.js?v=6';
+    var s=document.createElement('script');s.src='exercises.js?v=7';
     s.onload=function(){window.cshExLoading=null;var q=window.__cshExQ.slice();window.__cshExQ.length=0;q.forEach(function(f){try{f()}catch(e){console.error(e)}});try{window.dispatchEvent(new Event('csh:exercises-ready'))}catch(e){}res(true)};
     s.onerror=function(){window.cshExLoading=null;res(false)};
     document.head.appendChild(s);
