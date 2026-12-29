@@ -360,6 +360,23 @@
     });
   }
 
+  function openChat(){
+    /* الشات العادي: شيت features.js — «تواصلك مع الكابتن» (تاب الشات، مش تاب المكمّلات) */
+    try{
+      if(window.CSHFeatures && CSHFeatures.open){
+        CSHFeatures.open();
+        var m = document.getElementById('cshFeaturesModal');
+        if(m){
+          m.hidden = false;
+          var tab = m.querySelector('[data-ftab="chat"]');
+          if(tab && !tab.classList.contains('active')) tab.click();
+        }
+        return true;
+      }
+    }catch(e){}
+    return false;
+  }
+
   function floatAi(){
     if(document.getElementById('cshAiFab2')) return;
     var b = document.createElement('button');
@@ -380,7 +397,7 @@
       b = document.createElement('button');
       b.id = 'cshHdrChat'; b.type = 'button';
       b.setAttribute('aria-label','الشات'); b.title = 'الشات';
-      b.addEventListener('click', function(e){ e.preventDefault(); openAssistant(); });
+      b.addEventListener('click', function(e){ e.preventDefault(); openChat(); });
       hdr.appendChild(b);
     }
     var hr = hdr.getBoundingClientRect(), mr = mark.getBoundingClientRect();
