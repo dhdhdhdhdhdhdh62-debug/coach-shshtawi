@@ -1,6 +1,6 @@
-/* دروب سِت + الراحات حسب الهدف — نسخة تجريبية ورا ?drop=1 (مش ظاهرة للمستخدمين) */
+/* دروب سِت + الراحات حسب الهدف — متوافق مع برنامج البيلدر الجديد (PB) */
 (function(){
-  if(!/[?&]drop=1/.test(location.search))return;
+  'use strict';
   var REST=[['تضخيم','٩٠–١٢٠ ث'],['قوة','١٨٠–٢٤٠ ث'],['تنشيف','٦٠–٩٠ ث'],['لياقة','٦٠–٩٠ ث']];
   function restForGoal(g){
     g=String(g||'');
@@ -12,11 +12,20 @@
     return '٩٠–١٢٠ ث';
   }
   function goalNow(){var g=document.getElementById('programGoal');return g?g.value:''}
-  function items(){try{return currentItems||[]}catch(e){return []}}
-  function byId(id){var a=items();for(var i=0;i<a.length;i++)if(String(a[i].id)===String(id))return a[i];return null}
+  function items(){try{return (typeof PB!=='undefined'&&PB.items)||[]}catch(e){return []}}
+  function find(uid){try{return PB.find(uid)}catch(e){return null}}
   function idOf(card){
-    var b=card.querySelector('button.danger');var m=b&&/removeExercise\((\d+)\)/.exec(b.getAttribute('onclick')||'');
-    return m?m[1]:null;
+    var bs=card.querySelectorAll('button');
+    for(var i=0;i<bs.length;i++){
+      var m=/PB\.remove\('([^']+)'\)/.exec(bs[i].getAttribute('onclick')||'');
+      if(m)return m[1];
+    }
+    return null;
+  }
+  function setDrop(uid,on){
+    var it=find(uid);if(!it)return;
+    if(on)it.drop=1;else delete it.drop;
+    try{PB.refreshSummary()}catch(e){}
   }
   var CSS='.csh-drop{display:flex;align-items:center;gap:8px;margin-top:8px;font:800 13px Changa,Tahoma,sans-serif;color:#7d420e}'
     +'.csh-drop input{width:18px;height:18px;accent-color:#e08f1c}'
@@ -36,9 +45,9 @@
     d.querySelector('#cshRestSel').value=restForGoal(goalNow());
     d.querySelector('#cshRestAll').addEventListener('click',function(){
       var v=d.querySelector('#cshRestSel').value;
-      items().forEach(function(x){try{updateItem(x.id,'rest',v)}catch(e){}});
-      try{renderProgramItems()}catch(e){}
-      try{toast('الراحة اتظبطت على '+v)}catch(e){}
+      items().forEach(function(x){try{PB.set(x.uid,'rest',v)}catch(e){}});
+      try{PB.render()}catch(e){}
+      try{say('الراحة اتظبطت على '+v)}catch(e){}
     });
     var g=document.getElementById('programGoal');
     if(g)g.addEventListener('change',function(){d.querySelector('#cshRestSel').value=restForGoal(g.value)});
@@ -47,24 +56,27 @@
     css();bar();
     var host=document.getElementById('programItems');if(!host)return;
     var gl=goalNow();
-    host.querySelectorAll('.program-item').forEach(function(card){
-      var id=idOf(card);if(!id)return;
-      var it=byId(id)||{};
-      if(!card.querySelector('.csh-drop')){
-        var l=document.createElement('label');l.className='csh-drop';
-        l.innerHTML='<input type="checkbox"'+(it.drop?' checked':'')+'> دروب سِت — آخر جولة تنزل بأوزان متدرجة';
-        l.querySelector('input').addEventListener('change',function(){
-          try{updateItem(id,'drop',this.checked)}catch(e){}
-          try{toast(this.checked?'التمرين بقى دروب سِت':'اتشال الدروب')}catch(e){}
-        });
-        card.appendChild(l);
-      }
-      if(!card.querySelector('.csh-resthint')){
-        var h=document.createElement('div');h.className='csh-resthint';
-        h.textContent='لو سبت الراحة فاضية، هتتحسب '+restForGoal(gl)+' حسب الهدف';
-        card.appendChild(h);
-      }
-    });
+    var cards=host.querySelectorAll('.program-item');
+    for(var i=0;i<cards.length;i++){
+      (function(card){
+        var uid=idOf(card);if(!uid)return;
+        var it=find(uid)||{};
+        if(!card.querySelector('.csh-drop')){
+          var l=document.createElement('label');l.className='csh-drop';
+          l.innerHTML='<input type="checkbox"'+(it.drop?' checked':'')+'> دروب سِت — آخر جولة تنزل بأوزان متدرجة';
+          l.querySelector('input').addEventListener('change',function(){
+            setDrop(uid,this.checked);
+            try{say(this.checked?'التمرين بقى دروب سِت':'اتشال الدروب')}catch(e){}
+          });
+          card.appendChild(l);
+        }
+        if(!card.querySelector('.csh-resthint')){
+          var h=document.createElement('div');h.className='csh-resthint';
+          h.textContent='الراحة الافتراضية حسب الهدف: '+restForGoal(gl);
+          card.appendChild(h);
+        }
+      })(cards[i]);
+    }
   }
   function boot(){
     decorate();
