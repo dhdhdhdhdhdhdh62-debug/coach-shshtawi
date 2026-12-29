@@ -5,6 +5,10 @@
   function restForGoal(g){
     g=String(g||'');
     for(var i=0;i<REST.length;i++){if(g.indexOf(REST[i][0])>=0)return REST[i][1]}
+    if(/الكتلة العضلية|بناء العضلات|زيادة الوزن|إعادة تشكيل/.test(g))return '٩٠–١٢٠ ث';
+    if(/قوة|القوة|انفجارية|الأداء الرياضي/.test(g))return '١٨٠–٢٤٠ ث';
+    if(/تنشيف|خسارة|المحافظة على الوزن/.test(g))return '٦٠–٩٠ ث';
+    if(/لياقة|التحمل|المرونة|العودة التدريجية|القلب/.test(g))return '٦٠–٩٠ ث';
     return '٩٠–١٢٠ ث';
   }
   function goalNow(){var g=document.getElementById('programGoal');return g?g.value:''}
