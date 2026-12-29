@@ -2170,7 +2170,7 @@ function todayCard(){
  const h=habLoad(),w=Number(h.w)||0,sl=Number(h.s)||0,f=h.f||'';
  const fs={good:'ملتزم ✅',mid:'نص نص 🟡',bad:'مش ملتزم ❌'}[f]||'لسه مسجلتش';
  const d=new Date();
- return `<section class="ex"><h3>النهارده</h3><div class="hl"><b>حالك النهارده</b><span class="hmut">${esc(d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'}))}</span></div><div class="nm3"><div><b><bdi dir="ltr">${w}/8</bdi></b><small>كوباية مية</small></div><div><b>${fs}</b><small>التزام الأكل</small></div><div><b>${sl?esc(String(sl))+' س':'—'}</b><small>النوم</small></div></div><button type="button" class="btn" data-gohabits="1">سجّل حالك النهارده</button></section>`;
+ return `<section class="ex"><h3>النهارده</h3><div class="hl"><b>ملخص اليوم</b><span class="hmut">${esc(d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'}))}</span></div><div class="nm3"><div><b><bdi dir="ltr">${w}/8</bdi></b><small>كوباية مية</small></div><div><b>${fs}</b><small>التزام الأكل</small></div><div><b>${sl?esc(String(sl))+' س':'—'}</b><small>النوم</small></div></div><button type="button" class="btn" data-gohabits="1">سجّل حالك النهارده</button></section>`;
 }
 function renderFood(){
  const el=$('food');if(!el)return;const N=nutView();
