@@ -88,11 +88,12 @@ function buyOf(r){
   return {pkg,split,amt,label};
 }
 function payState(r){
+  if(r.payStatus==='rejected')return {k:'rej',t:'اترفض — '+String(r.rejectReason||'من غير سبب')};
   if(r.payStatus==='paid')return {k:'paid',t:'مدفوع ✓'};
   if(r.status==='imported')return {k:'done',t:'اتضاف ✓'};
   return {k:'wait',t:'في انتظار تأكيدك'};
 }
-const CHIP={wait:'background:#fdeccd;color:#7a4a08;border:1px solid #d8a24a',paid:'background:#d9f0e0;color:#1f5c39;border:1px solid #4f9a6a',free:'background:#efe2cd;color:#6b5335;border:1px solid #cbb08a',done:'background:#efe2cd;color:#6b5335;border:1px solid #cbb08a'};
+const CHIP={rej:'background:#f7d9d9;color:#7a1f1f;border:1px solid #c98b8b',wait:'background:#fdeccd;color:#7a4a08;border:1px solid #d8a24a',paid:'background:#d9f0e0;color:#1f5c39;border:1px solid #4f9a6a',free:'background:#efe2cd;color:#6b5335;border:1px solid #cbb08a',done:'background:#efe2cd;color:#6b5335;border:1px solid #cbb08a'};
 async function confirmPaid(id){
   const r=items.find(x=>x.id===id);if(!r||!F||!db)return;
   const b=buyOf(r);
@@ -105,6 +106,13 @@ async function unconfirmPaid(id){
   if(!confirm('ترجّع الطلب لـ«في انتظار تأكيدك»؟'))return;
   try{await F.updateDoc(F.doc(db,'joinRequests',id),{payStatus:'waiting',paidAt:0,paidAmount:0});say('رجع في انتظار التأكيد')}
   catch(e){say('تعذر التعديل')}
+}
+async function rejectPay(id){
+  const r=items.find(x=>x.id===id);if(!r||!F||!db)return;
+  const why=prompt('سبب الرفض (هيبان للمتدرب):','مفيش تحويل وصل');
+  if(why==null)return;
+  try{await F.updateDoc(F.doc(db,'joinRequests',id),{payStatus:'rejected',rejectReason:String(why).slice(0,120),rejectedAt:Date.now()});say('اترفض — '+r.name)}
+  catch(e){console.error(e);say('تعذر الرفض')}
 }
 function waChat(r,txt){return 'https://wa.me/'+normPhone(r.phone)+'?text='+encodeURIComponent(txt)}
 function rowHtml(r){
@@ -119,10 +127,12 @@ function rowHtml(r){
    +'<div style="margin-top:3px;font-size:13px;line-height:1.7">'+E(b.label)+money+'</div>'
    +((r.splitName||r.split)?'<div style="margin-top:2px;font-size:12.5px;color:#7d420e">النظام اللي اختاره: <b>'+E(r.splitName||r.split)+'</b>'+(r.splitDays?(' · '+E(r.splitDays)+' أيام'):'')+'</div>':'')
    +((r.level||r.goal)?'<div style="margin-top:2px;font-size:12.5px;color:#6b5335">'+[r.level,r.goal].filter(Boolean).map(E).join(' · ')+'</div>':'')
+   +(r.payRef?'<div style="margin-top:4px;font-size:12.5px"><b>رقم العملية:</b> <span dir="ltr">'+E(r.payRef)+'</span></div>':'')
    +'<div style="margin-top:7px"><span style="font:800 11.5px/1.9 Cairo,system-ui;padding:2px 9px;border-radius:99px;'+CHIP[st.k]+'">'+st.t+'</span></div>'
    +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">'
      +(pending?'<button class="btn primary" type="button" data-cp="'+E(r.id)+'" style="flex:1 1 150px">أكّد الدفع</button>':'')
      +(st.k==='paid'?'<button class="btn" type="button" data-cu="'+E(r.id)+'">تراجع</button>':'')
+     +(st.k!=='rej'?'<button class="btn" type="button" data-cr="'+E(r.id)+'">رفض</button>':'')
      +'<button class="btn" type="button" data-jv="'+E(r.id)+'">عرض وإضافة</button>'
      +'<button class="btn" type="button" data-jw="'+E(r.id)+'">واتساب</button>'
      +(st.k==='done'?'<button class="btn" type="button" data-jd="'+E(r.id)+'">حذف</button>':'')
@@ -160,6 +170,7 @@ function render(){
   c.querySelectorAll('[data-jd]').forEach(b=>b.onclick=()=>del(b.dataset.jd));
   c.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>confirmPaid(b.dataset.cp));
   c.querySelectorAll('[data-cu]').forEach(b=>b.onclick=()=>unconfirmPaid(b.dataset.cu));
+  c.querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>rejectPay(b.dataset.cr));
   c.querySelectorAll('[data-jw]').forEach(b=>b.onclick=()=>{
     const r=items.find(x=>x.id===b.dataset.jw);if(!r)return;const st=payState(r),bb=buyOf(r);
     const txt=st.k==='paid'?('تسلم يا '+String(r.name).split(' ')[0]+'، استلمت التحويل واشتراكك اتفعّل 💪 — الكابتن ششتاوي')

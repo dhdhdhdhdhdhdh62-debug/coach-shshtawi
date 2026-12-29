@@ -746,6 +746,10 @@ function open(i,from){
    +'<div class="sh-head"><h3 id="shT">'+E(p.name)+' <span class="pc-len">'+E(p.len)+'</span></h3></div>'
    +'<div class="sh-price" id="shPrice">'+E(lat(p.price))+' جنيه</div><div class="pc-per">'+E(lat(p.per))+'</div>'+(p.save?'<span class="sh-save">'+E(lat(p.save))+'</span>':'')
    +'<div class="sh-disc"><label for="shCode">عندك كود خصم؟ <small>(اختياري)</small></label><div class="sh-dr"><input id="shCode" maxlength="12" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="اكتب الكود"><button type="button" id="shApply">طبّق</button></div><div class="sh-dm" id="shMsg" aria-live="polite"></div></div>'
+   +'<div class="sh-pay" style="margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:#fff3dc;border:1px solid #e3b774;font-size:13px;line-height:1.9">'
+   +'<b>الدفع:</b> إنستاباي أو فودافون كاش على <b dir="ltr" style="letter-spacing:.5px">01066382935</b> '
+   +'<button type="button" data-copy="01066382935" style="border:1px solid #b8843c;background:#fff;color:#6b3a0c;border-radius:8px;padding:2px 9px;font:800 12px Cairo,system-ui;cursor:pointer;margin-inline-start:6px">انسخ الرقم</button>'
+   +'<div style="font-size:12px;color:#7a5a3a">بعد ما تسجّل بياناتك، صفحة التسجيل هتوريك المبلغ بالظبط وخطوات التحويل.</div></div>'
    +'<div class="sh-for"><b>مناسبة لمين؟</b>'+E(p.for)+'</div><dl>'+p.feat.map(function(f){return '<dt>'+E(f[0])+'</dt><dd>'+E(f[1])+'</dd>'}).join('')+'</dl>'
    +'<div class="sh-how">'+E(p.how)+'</div>'
    +'<div style="display:flex;gap:8px;margin:2px 0 10px">'
@@ -756,6 +760,8 @@ function open(i,from){
   sh.hidden=false;document.body.classList.add('lock');box.scrollTop=0;box.querySelector('.sh-x').focus();
   var dtb=box.querySelector('[data-dt]');if(dtb)dtb.onclick=function(){try{window.CSH_OPEN_DETAILS&&window.CSH_OPEN_DETAILS('pk',dtb.getAttribute('data-dt'))}catch(e){}};
   wireCode(p);
+  var cp=box.querySelector('[data-copy]');
+  if(cp)cp.onclick=function(){var v=cp.getAttribute('data-copy');var done=function(){var o=cp.textContent;cp.textContent='اتنسخ ✓';setTimeout(function(){cp.textContent=o},1600)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(done,function(){prompt('انسخ الرقم:',v)});else prompt('انسخ الرقم:',v)};
 }
 var AL=document.getElementById('addList');
 var ICO_APPLE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.3c-1.1-1.6-3.3-2.2-5-1.1-2 1.3-2.4 4.2-1.3 6.9 1 2.4 2.6 4.4 4.3 4.4.8 0 1.3-.4 2-.4s1.2.4 2 .4c1.7 0 3.3-2 4.3-4.4 1.1-2.7.7-5.6-1.3-6.9-1.7-1.1-3.9-.5-5 1.1z"/><path d="M11.6 8.1c-.2-1.9.8-3.4 2.7-4-.1 1.9-1 3.3-2.7 4z"/></svg>';

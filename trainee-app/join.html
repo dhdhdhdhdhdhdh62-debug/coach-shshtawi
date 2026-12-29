@@ -120,7 +120,8 @@ button.go:disabled{opacity:.6}
 </div>
 
 <div class="card wiz-step" data-wiz-step="5"><h2>📝 حاجة تانية</h2>
-<label for="notes">أي ملاحظات للكابتن <small>(اختياري)</small></label><textarea id="notes" maxlength="800"></textarea></div>
+<label for="notes">أي ملاحظات للكابتن <small>(اختياري)</small></label><textarea id="notes" maxlength="800"></textarea>
+<label for="payRef">رقم عملية التحويل / آخر ٤ أرقام <small>(لو حوّلت)</small></label><input id="payRef" inputmode="numeric" maxlength="30" placeholder="مثال: 123456789"></div>
 
 
 <div class="card wiz-step" data-wiz-step="6" hidden>
@@ -136,7 +137,7 @@ button.go:disabled{opacity:.6}
 <p class="note">بياناتك بتوصل للكابتن بس.</p>
 </form>
 
-<div id="done" class="card done" style="display:none"><b>✅</b><h2 id="doneT">وصلت بياناتك للكابتن</h2><p id="doneP" style="color:var(--mut);margin:0">هيتواصل معاك على الواتساب قريبًا.</p><div id="payBox"></div>
+<div id="done" class="card done" style="display:none"><b>✅</b><h2 id="doneT">وصلت بياناتك للكابتن</h2><p id="doneP" style="color:var(--mut);margin:0">هيتواصل معاك على الواتساب قريبًا.</p><div id="payBox"></div><div id="reqState" style="display:none;margin-top:10px;padding:10px 12px;border-radius:12px;font:700 13px/1.8 Cairo,system-ui"></div>
 <button class="go" id="again" type="button" style="margin-top:14px;background:transparent;color:var(--gold);border:1px solid var(--gold)">تعديل بياناتي</button></div>
 
 <script src="foods.js"></script>
@@ -303,7 +304,7 @@ const val=id=>String($(id).value||'').trim();
 const checked=sel=>[...document.querySelectorAll(sel+' input:checked')].map(i=>i.value);
 function say(t,k){const m=$('msg');m.className='msg '+(k||'bad');m.textContent=t;if(t)m.scrollIntoView({block:'center',behavior:'smooth'});else m.className='msg'}
 let A,db,uid,old=null,Fs,AUTH=null,NEWPERSON=false;
-const PAY={ip:'',vc:''};const COACH_WA='201211066612';
+const PAY={ip:'01066382935',vc:'01066382935'};const COACH_WA='201211066612';
 const esc2=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function loadPay(){try{const s=await Fs.getDoc(Fs.doc(db,'appConfig','pay'));if(s.exists()){const d=s.data()||{};PAY.ip=String(d.ip||'');PAY.vc=String(d.vc||'')}}catch(e){}}
 async function boot(){
@@ -337,19 +338,26 @@ function renderPay(){
   const box=$('payBox');if(!box)return;
   const amt=payAmount(),label=payLabel();
   if(!amt&&!label){box.innerHTML='';return}
-  const num=PAY.ip||PAY.vc;
+  const ip=PAY.ip||'01066382935',vc=PAY.vc||'01066382935';
+  const line=(t,val2,id)=>'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font:700 13.5px/1.7 Cairo,system-ui;color:#3b2108">'
+    +'<span style="min-width:96px;color:#6b3a0c">'+t+'</span><b dir="ltr" style="font-size:16px;letter-spacing:.5px">'+esc2(val2)+'</b>'
+    +'<button type="button" data-copy="'+id+'" style="border:1px solid #b8843c;background:#fff;color:#6b3a0c;border-radius:9px;padding:4px 11px;font:800 12px Cairo,system-ui;cursor:pointer">انسخ الرقم</button></div>';
   let h='<div style="margin:14px 0 0;padding:13px;border-radius:15px;background:#fff1d6;border:1px solid #e3b774;text-align:start">'
    +'<div style="font:800 13px/1.7 Cairo,system-ui;color:#6b3a0c">خطوة الدفع</div>';
   if(label)h+='<div style="font:700 13px/1.9 Cairo,system-ui;color:#4a2a08;margin-top:4px">'+esc2(label)+'</div>';
   if(amt&&DISC.pct>0){const before=Math.round(amt*100/(100-DISC.pct));h+='<div style="font:700 12.5px/1.7 Cairo,system-ui;color:#7a5a3a"><s>'+before.toLocaleString('ar-EG-u-nu-latn')+' جنيه</s> — كود '+esc2(DISC.code)+' خصم '+DISC.pct+'%</div>'}
   if(amt)h+='<div style="font:800 20px/1.5 Cairo,system-ui;color:#6b3a0c">'+amt.toLocaleString('ar-EG-u-nu-latn')+' جنيه</div>';
-  if(num)h+='<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font:700 13.5px/1.7 Cairo,system-ui;color:#3b2108"><span>حوّل على</span><b dir="ltr" style="font-size:16px;letter-spacing:.5px">'+esc2(num)+'</b><button type="button" id="payCopy" style="border:1px solid #b8843c;background:#fff;color:#6b3a0c;border-radius:9px;padding:4px 11px;font:800 12px Cairo,system-ui;cursor:pointer">نسخ</button></div>';
+  h+=line('إنستاباي',ip,'ip')+line('فودافون كاش',vc,'vc');
   h+='<a id="payWa" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:10px;background:#25d366;color:#fff;border-radius:12px;padding:11px;font:800 14px Cairo,system-ui;text-decoration:none">ابعت صورة التحويل على واتساب</a>'
-   +'<div style="font:600 11.5px/1.7 Cairo,system-ui;color:#7a5a3a;margin-top:8px">الاشتراك بيتفعّل بعد ما الكابتن يتأكد من التحويل بنفسه.</div></div>';
+   +'<div style="font:600 11.5px/1.7 Cairo,system-ui;color:#7a5a3a;margin-top:8px">حوّل على أي رقم من الاتنين، وبعدها اكتب رقم العملية تحت. الاشتراك بيتفعّل بعد ما الكابتن يتأكد من التحويل بنفسه.</div></div>';
   box.innerHTML=h;
-  const cp=$('payCopy');
-  if(cp)cp.onclick=()=>{const t=num;const done=()=>{cp.textContent='اتنسخ ✓';setTimeout(()=>{cp.textContent='نسخ'},1600)};
-    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>prompt('انسخ الرقم:',t));else prompt('انسخ الرقم:',t)};
+  box.querySelectorAll('[data-copy]').forEach(function(b){
+    b.onclick=function(){
+      const v=b.getAttribute('data-copy')==='vc'?vc:ip;
+      const done=()=>{const o=b.textContent;b.textContent='اتنسخ ✓';setTimeout(()=>{b.textContent=o},1600)};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(done,()=>prompt('انسخ الرقم:',v));else prompt('انسخ الرقم:',v);
+    };
+  });
   const wa=$('payWa');
   if(wa){const nm=(val('name')||'').trim(),ph=(val('phone')||'').trim();
     const msg='عايز أأكد تحويل '+(label||'الاشتراك')+(amt?' بمبلغ '+amt+' جنيه':'')+'. الاسم: '+nm+(ph?' — رقمي: '+ph:'')+'. هبعت صورة التحويل هنا.';
@@ -364,6 +372,18 @@ function showDone(imported){
   const buy=(typeof PKGID!=='undefined'&&PKGID)?(' — '+PKGID+(PKGLEN?' '+PKGLEN:'')+(PKGPRICE?' '+PKGPRICE+' جنيه':'')):((typeof SPLITNAME!=='undefined'&&SPLITNAME)?(' — '+SPLITNAME):'');
   $('doneT').textContent=(imported?'الكابتن استلم بياناتك':'وصلت بياناتك للكابتن')+buy;
   $('doneP').textContent=imported?'اتضفت في قايمته وهيكمل معاك على الواتساب.':'هيتواصل معاك على الواتساب قريبًا.';
+  (async function(){
+    try{
+      if(!db||!uid)return;
+      const snap=await Fs.getDoc(Fs.doc(db,'joinRequests',uid));
+      const d=snap.exists()?snap.data():null;if(!d)return;
+      const box=$('reqState');if(!box)return;
+      let t='⏳ طلبك مستني تأكيد الكابتن — أول ما يتأكد من التحويل الاشتراك بيتفعّل.',c='#7a4a08',bg='#fdeccd';
+      if(d.payStatus==='paid'||d.status==='imported'){t='✅ اتأكد الدفع واشتراكك اتفعّل.';c='#1f5c39';bg='#d9f0e0'}
+      else if(d.payStatus==='rejected'){t='❌ الطلب اترفض'+(d.rejectReason?' — '+d.rejectReason:'')+'. كلّم الكابتن على واتساب.';c='#7a1f1f';bg='#f7d9d9'}
+      box.textContent=t;box.style.color=c;box.style.background=bg;box.style.display='block';
+    }catch(e){}
+  })();
   renderPay();
   $('again').style.display=imported?'none':'';
 }
@@ -382,6 +402,7 @@ $('f').addEventListener('submit',async e=>{
   const PKGNUM=Number(String(PKGPRICE).replace(/[^\d]/g,''))||0;
   const PKGNOW=(pct&&PKGNUM)?Math.round(PKGNUM*(100-pct)/100):PKGNUM;
   const data={name,phone,...(PKGID?{pkg:PKGID,pkgLen:PKGLEN,pkgPrice:PKGNOW}:{}),...(SPLITNAME?{split:SPLITNAME}:{}),age:val('age'),height:val('height'),weight:val('weight'),goal:val('goal'),plan:(PKGID||(TRAINMODE?'نظام تمرين بس':val('plan'))),daysPerWeek:dpw,trainDays:checked('#trainDays').join('، '),place:val('place'),level:(val('level')||SPLITLV),likesTrain:likes.join('، ').slice(0,300),foodLikes:foodText().slice(0,500),foodDislikes:val('foodDislikes'),allergies:val('allergies'),injuries:val('injuries'),mealsPerDay:val('meals'),notes:[PKGID?('الباقة: '+PKGID+(PKGLEN?' — '+PKGLEN:'')+(PKGPRICE?' — '+PKGPRICE+' جنيه':'')):(TRAINMODE&&SPLITNAME?'البرنامج: '+SPLITNAME:''),code?'كود خصم '+code+' ('+pct+'%)'+(PKGNUM&&PKGNOW!==PKGNUM?' — خصم '+(PKGNUM-PKGNOW)+' جنيه من '+PKGNUM:''):'',val('notes')].filter(Boolean).join('\n').slice(0,800),status:'new',createdAt:(old&&old.createdAt)||now,updatedAt:now};
+  const payRefV=val('payRef');if(payRefV){data.payRef=payRefV.slice(0,30);data.payStatus='waiting';data.payMethod='instapay_or_vodafone'}
   const refv=val('refc').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);
   if(refv)data.ref=refv;
   const b=$('go');b.disabled=true;b.textContent='جاري الإرسال…';
