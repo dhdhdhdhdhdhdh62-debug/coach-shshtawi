@@ -3479,7 +3479,7 @@ setTimeout(()=>{if(!touched)scrollTo(0,s.y);ready=true},600)},250)})();
    panel.appendChild(sb);
   });
   var cr=document.createElement('div');cr.className='csh-credit';cr.setAttribute('dir','rtl');
-  cr.innerHTML='<span>مصدر الصور والتشريح: </span><span dir="ltr">Open Exercises Dataset by Laurent Wu · CC BY 4.0</span>';
+  cr.innerHTML='<span>مصدر الصور والتشريح: </span><a dir="ltr" href="https://github.com/laurentwu/open-exercises-dataset" target="_blank" rel="noopener">Open Exercises Dataset by Laurent Wu · CC BY 4.0</a>';
   panel.appendChild(cr);
   mini.appendChild(tg);mini.appendChild(panel);
   row.insertBefore(mini,row.firstChild);
@@ -3618,6 +3618,7 @@ setTimeout(boot,1500);setTimeout(boot,4000);})();</script>
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script><style id="csh-tr-tools-panel">html body #cshMiniPanel{display:none;position:fixed!important;left:10px!important;right:10px!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 136px)!important;z-index:9995!important;max-height:70vh!important;height:auto!important;overflow:auto!important;padding:10px!important;border-radius:16px!important;border:1px solid rgba(200,150,70,.5)!important;background:#fff!important;color:#5c3a18!important;box-shadow:0 14px 34px #0005!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;align-content:start!important}html body.cshToolsOpen #cshMiniPanel{display:grid!important}html[data-theme=dark] body #cshMiniPanel{background:#141310!important;color:#ffe6ad!important;border-color:rgba(240,192,99,.45)!important}html body #cshMiniPanel button{color:inherit!important;min-height:44px!important}</style>
+<style id="csh-attr-css">.csh-attr{text-align:center;font:600 11px Changa,Tahoma,sans-serif;opacity:.6;padding:16px 12px 26px;color:var(--mute,#7a6a55)}.csh-attr a{color:inherit;text-decoration:underline}</style><div class="csh-attr" dir="rtl">ميديا التمارين من <a href="https://github.com/laurentwu/open-exercises-dataset" target="_blank" rel="noopener">Open Exercises Dataset</a> (CC BY 4.0)</div>
 </body></html>
 
 
