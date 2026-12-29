@@ -1008,6 +1008,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
             await F.setDoc(ref,payload);
           }
           saved=true; busy=false;
+          try{track('site','trial')}catch(_){}
           var t=encodeURIComponent('عايز أجرّب الكابتن 7 أيام مجانًا يا كابتن\nالاسم: '+name+'\nهدفي: '+(goal||'لسه مش محدد')+'\n(جاي من التجربة)');
           wa.setAttribute('href','https://wa.me/'+(window.WA_NUMBER||'201211066612')+'?text='+t);
           wa.classList.add('show','csh-wa-next');
