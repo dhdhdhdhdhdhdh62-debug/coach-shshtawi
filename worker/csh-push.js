@@ -201,6 +201,28 @@ async function traineeReminders(env){
           url:'https://coach-shshtawy.pages.dev/trainee-app/#'+s.tid});
       }
     }
+    /* ===== تذكير الغياب: ماسجلش تمرين من 3 أيام أو أكتر =====
+       ضمانات عدم التكرار:
+       ١) مفتاح واحد في KV لكل متدرب (ab:<tid>) عمره 3 أيام بالظبط — يعني مستحيل يوصله
+          تذكير تاني قبل ما الـ3 أيام يعدّوا، حتى لو الـcron اشتغل 8 مرات في اليوم.
+       ٢) الشرط نفسه: الفرق بين النهاردة وآخر يوم سجّل فيه >= 3. اللي سجّل النهاردة فاضي.
+       ٣) اللي معندوش آخر تسجيل معروف (لسه مابدأش) ميتزعجش.
+       ٤) مفيش اشتراك = مفيش مفتاح s: أصلاً، فاللي قافل الإشعارات أو مش مشترك مبيتبعتلهوش.
+       والـcron كل 3 ساعات، فالتذكير بيطلع أول دورة بعد ما يعدّي 3 أيام كاملة. */
+    var _last = p.lastLog || '';
+    if(_last){
+      var _gap = Math.floor((Date.parse(c.date + 'T00:00:00Z') - Date.parse(_last + 'T00:00:00Z')) / 864e5);
+      if(_gap >= 3){
+        const abKey = 'ab:' + s.tid;
+        if(!(await env.PUSH.get(abKey))){
+          await env.PUSH.put(abKey, '1', {expirationTtl: 3 * 86400});
+          const nm = String(p.name||'').trim().split(/\s+/)[0] || '';
+          msgs.push({title: 'وحشتنا' + (nm ? (' يا ' + nm) : ''),
+            body: 'بقالك ' + _gap + ' أيام من غير تمرين. سجّل تمرين النهاردة وكمّل من غير ما تبدأ من الأول 💪',
+            url: 'https://coach-shshtawy.pages.dev/trainee-app/#' + s.tid});
+        }
+      }
+    }
     if(c.wd === 'Fri' && c.hour >= 20){
       const key = 'wr:'+s.tid+':'+c.date;
       if(!(await env.PUSH.get(key))){
@@ -523,6 +545,7 @@ export default {
         level: String(p.level||'').slice(0,20),
         week: { done:Math.max(0,Math.min(14,Number(wk.done)||0)), planned:Math.max(0,Math.min(14,Number(wk.planned)||0)),
                 dw: (wk.dw===null||wk.dw===undefined||!isFinite(Number(wk.dw))) ? null : Math.round(Number(wk.dw)*10)/10 },
+        lastLog: /^\d{4}-\d{2}-\d{2}$/.test(String(p.lastLog||'')) ? String(p.lastLog) : '',
         updatedAt: Date.now()
       };
       await env.PUSH.put('plan:'+tid, JSON.stringify(clean));

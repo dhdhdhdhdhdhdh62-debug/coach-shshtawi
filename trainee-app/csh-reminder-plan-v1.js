@@ -98,7 +98,20 @@
       var sub=d.sub||{};
       var pay=sub.pay||{};
       var week=await weekOf(F,db);
+      /* آخر يوم سجّل فيه تمرين — الووركر بيستخدمه لتذكير الغياب */
+      var lastLog='';
+      try{
+        var lq=F.query(F.collection(db,'trainees',TID,'logs'),F.orderBy('createdAt','desc'),F.limit(1));
+        var ls=await F.getDocs(lq);
+        ls.forEach(function(x){
+          var o=x.data()||{};
+          if(/^\d{4}-\d{2}-\d{2}$/.test(String(o.date||''))){lastLog=String(o.date);return}
+          var v=o.createdAt,ms=v&&v.toMillis?v.toMillis():(typeof v==='number'?v:0);
+          if(ms)lastLog=new Date(ms).toISOString().slice(0,10);
+        });
+      }catch(e){}
       var plan={
+        lastLog:lastLog,
         name:String(d.name||'').slice(0,40),
         end:String(sub.end||''),
         days:Array.isArray(d.reminderDays)?d.reminderDays.filter(function(x){return Number(x)>=0&&Number(x)<=6}).slice(0,7):[],

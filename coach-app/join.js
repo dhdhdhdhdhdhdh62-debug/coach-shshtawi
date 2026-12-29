@@ -98,7 +98,7 @@ async function confirmPaid(id){
   const r=items.find(x=>x.id===id);if(!r||!F||!db)return;
   const b=buyOf(r);
   if(!confirm('أكّد إنك استلمت '+(b.amt?b.amt+' جنيه':'المبلغ')+' من '+r.name+'؟'))return;
-  try{await F.updateDoc(F.doc(db,'joinRequests',id),{payStatus:'paid',paidAt:Date.now(),paidAmount:b.amt||0});say('اتسجّل مدفوع ✓ — '+r.name)}
+  try{await F.updateDoc(F.doc(db,'joinRequests',id),{payStatus:'paid',paidAt:Date.now(),paidAmount:b.amt||0});try{window.cshTrack&&window.cshTrack('pay_done')}catch(_){}say('اتسجّل مدفوع ✓ — '+r.name)}
   catch(e){console.error(e);say('تعذر تسجيل الدفع')}
 }
 async function unconfirmPaid(id){
