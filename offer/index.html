@@ -656,7 +656,7 @@ function tileSvg(n,i){var t=String(n||'').replace(/&/g,'&amp;').replace(/</g,'&l
   +'<text x="196" y="118" text-anchor="middle" font-family="Changa,Tahoma,sans-serif" font-size="29" font-weight="800" fill="#ffe6b8">'+t+'</text></svg>';
  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
 function tileOf(n,i){var k=tileNorm(n);var hit='';Object.keys(TILES).forEach(function(t){if(tileNorm(t)===k)hit=TILES[t]});
- if(hit)return '../coach-app/cards/'+hit+'.webp';
+ if(hit)return '../coach-app/cards/'+hit+'.webp?v=2';
  return tileSvg(n,i)}
 /* ============ عدّاد الضغطات (Firestore REST) ============ */
 var STAT_IDS={'diet':'diet','train':'train','شهري':'p1','ربع سنوي':'p3','نصف سنوي':'p6','سنوي':'p12'};
