@@ -333,7 +333,9 @@
     '#cshAiFab2:active{transform:scale(.93)}',
     '#cshAiFab2 svg{display:block}',
     /* يغلب قاعدة csh-bell-fab-fix1 في index.html (٥ :root) من غير لمس الملف */
-    'html:root:root:root:root:root:root:root body #cshFeaturesBtn{display:none!important;visibility:hidden!important}'
+    'html:root:root:root:root:root:root:root body #cshFeaturesBtn{display:none!important;visibility:hidden!important}',
+    /* مساحة تحت فورم القياسات عشان «ملاحظة (اختياري)» وزرار الحفظ ميلاقوش تحت زراير عائمة */
+    '@media (max-width:560px){html body #bf{padding-bottom:170px!important}}'
   ].join('\n');
 
   function ensureCss(){
