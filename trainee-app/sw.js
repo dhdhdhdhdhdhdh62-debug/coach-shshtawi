@@ -1,5 +1,5 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-2026-12-30.7';
+const CACHE_NAME = 'csh-trainee-2026-12-30.8';
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
 const FONT_CACHE = 'csh-trainee-fonts-v1';
@@ -445,22 +445,38 @@ async function networkFirstNavigation(request) {
   }
 }
 
+function navRequest(request) {
+  try {
+    const u = new URL(request.url);
+    if (/\/index\.html$/i.test(u.pathname)) {
+      u.pathname = u.pathname.replace(/index\.html$/i, '');
+      return new Request(u.href, { headers: request.headers, credentials: 'same-origin', mode: 'same-origin' });
+    }
+  } catch (_) {}
+  return request;
+}
+function plainResponse(res) {
+  if (!res || !res.redirected) return res;
+  try {
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers: res.headers });
+  } catch (_) { return res; }
+}
+
 async function fastNavigation(request, event) {
   const bg = deferBg(event);
-  // افتح النسخة المخزنة فورًا (مهم في الجيم والنت ضعيف) وحدّثها في الخلفية بطلب شرطي محدود.
+  const req = navRequest(request);
   const cache = await caches.open(CACHE_NAME);
-  const cached = await cache.match(request, { ignoreSearch: true });
+  const cached = await cache.match(req, { ignoreSearch: true });
   if (cached) {
-    bg(revalidate(request));
+    bg(revalidate(req));
     return cached;
   }
-  // أول زيارة لهذه الصفحة: شبكة بمهلة، وبعدها نرجع لقشرة التطبيق المخزنة بدل الانتظار بلا نهاية.
   try {
-    const fresh = await withTimeout(fetch(request), NETWORK_TIMEOUT);
-    if (fresh && fresh.ok) bg(cache.put(request, fresh.clone()));
+    const fresh = plainResponse(await withTimeout(fetch(req), NETWORK_TIMEOUT));
+    if (fresh && fresh.ok) bg(cache.put(req, fresh.clone()));
     return fresh;
   } catch (_) {
-    return navigationFallback(request);
+    return navigationFallback(req);
   }
 }
 

@@ -98,7 +98,7 @@ window.renderFollowup=render;
 function renderHome(){
   var home=$('page-home');if(!home)return;
   var rows=collect();
-  var box=$('cshAbsentCard'),sig=JSON.stringify(rows.map(function(r){return r.id+':'+(r.never?'x':r.gap)}));
+  var box=$('cshAbsentCard'),sig=JSON.stringify(rows.map(function(r){return r.id+':'+(r.never?'x':r.gap)}))+'|'+(function(){try{return sessionStorage.getItem('cshAbsentOpen')||'0'}catch(e){return '0'}})();
   if(!box){
     box=document.createElement('article');box.className='home-panel';box.id='cshAbsentCard';
     var ref=$('cshNeeds');
@@ -107,19 +107,30 @@ function renderHome(){
   }
   if(box.dataset.sig===sig)return;
   box.dataset.sig=sig;
+  /* الرئيسية ملخص بس: سطر فيه العدد وزرار يفتح القائمة. القائمة نفسها بتفضل مقفولة
+     لحد ما الكابتن يطلبها، عشان الرئيسية تبان في شاشة واحدة. */
+  var open=false;try{open=sessionStorage.getItem('cshAbsentOpen')==='1'}catch(e){}
   var head='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'
-    +'<h3 style="margin:0">🚨 محتاجين انتباه</h3><span class="tag">'+rows.length+' متدرب</span></div>'
-    +'<div class="muted" style="font-size:12.5px;margin:6px 0 8px">ماسجلوش تمرين من ٤ أيام أو أكتر — الأطول غياب الأول.</div>';
+    +'<h3 style="margin:0">🚨 محتاجين انتباه</h3><span class="tag">'+rows.length+' متدرب</span></div>';
   if(!rows.length){box.innerHTML=head+'<div class="empty">تمام 👌 مفيش حد غايب ٤ أيام أو أكتر.</div>';return}
-  box.innerHTML=head+'<div style="display:flex;flex-direction:column;gap:6px">'+rows.map(function(r){
-    var when=r.never?'مفيش تسجيل محفوظ على الجهاز':('آخر تسجيل: '+esc(r.last)+' · '+r.gap+' يوم');
-    return '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--line,#e6d8c3);border-radius:10px;padding:8px 10px;flex-wrap:wrap">'
-      +'<div><b style="font-size:14px">'+esc(r.name)+'</b><div class="muted" style="font-size:12px;margin-top:2px">'+when+'</div></div>'
-      +(r.phone?'<button class="btn primary" data-wa="'+esc(r.id)+'" style="font-size:12.5px;padding:6px 12px">💬 رسالة</button>'
-              :'<span class="tag" style="background:#7a2e00;color:#fff">الرقم ناقص في ملفه</span>')
-      +'</div>';
-  }).join('')+'</div>';
+  head+='<button class="btn primary" type="button" data-tgl="1" style="width:100%;margin-top:8px;font-size:13px;padding:8px 12px">'
+    +(open?('اقفل القائمة ▲'):('اعرض الـ'+rows.length+' كلهم ▼'))+'</button>';
+  var body='';
+  if(open){
+    body='<div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">'+rows.map(function(r){
+      var when=r.never?'مفيش تسجيل محفوظ على الجهاز':('آخر تسجيل: '+esc(r.last)+' · '+r.gap+' يوم');
+      return '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--line,#e6d8c3);border-radius:10px;padding:8px 10px;flex-wrap:wrap">'
+        +'<div><b style="font-size:14px">'+esc(r.name)+'</b><div class="muted" style="font-size:12px;margin-top:2px">'+when+'</div></div>'
+        +(r.phone?'<button class="btn primary" data-wa="'+esc(r.id)+'" style="font-size:12.5px;padding:6px 12px">💬 رسالة</button>'
+                :'<span class="tag" style="background:#7a2e00;color:#fff">الرقم ناقص في ملفه</span>')
+        +'</div>';
+    }).join('')+'</div>';
+  }
+  box.innerHTML=head+body;
   box.onclick=function(e){
+    var t=e.target.closest?e.target.closest('[data-tgl]'):null;
+    if(t){try{var o=sessionStorage.getItem('cshAbsentOpen')==='1';sessionStorage.setItem('cshAbsentOpen',o?'0':'1')}catch(err){}
+      box.dataset.sig='';try{renderHome()}catch(err){};return}
     var b=e.target.closest?e.target.closest('[data-wa]'):null;if(!b)return;
     var r=collect().filter(function(x){return String(x.id)===String(b.getAttribute('data-wa'))})[0];
     if(!r)return;if(!r.phone)return say('الرقم ناقص في ملف المتدرب — ضيفه من ملفه الأول');

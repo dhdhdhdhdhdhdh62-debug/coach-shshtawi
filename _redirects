@@ -5,3 +5,5 @@
 /offer/index.html                /offer/                     200
 /trainee-app/join.html           /trainee-app/join           200
 /coach-app/errors.html         /coach-app/errors          200
+/coach-app/index.html             /coach-app/                 301
+/trainee-app/index.html           /trainee-app/               301

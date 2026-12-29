@@ -1,5 +1,5 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-2026-12-30.7';
+const CACHE_NAME = 'csh-coach-2026-12-30.8';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const NETWORK_TIMEOUT = 4500;
 
@@ -309,19 +309,43 @@ function deferBg(event) {
   return work => { Promise.resolve(work).then(resolve, resolve); };
 }
 
+/* ===== صفحات /index.html =====
+   لو الرابط جاي بصيغة /folder/index.html، بنعامله كإنه صفحة المجلد /folder/ —
+   وبنشيل علامة الـredirect من الرد قبل ما نرجّعه للـnavigation.
+   السبب: المتصفح بيرفض رد redirected جاي من service worker للـnavigation،
+   وده اللي كان بيطلّع «لا يمكن الوصول إلى الموقع / ERR_FAILED» عند الرجوع. */
+function navRequest(request) {
+  try {
+    const u = new URL(request.url);
+    if (/\/index\.html$/i.test(u.pathname)) {
+      u.pathname = u.pathname.replace(/index\.html$/i, '');
+      return new Request(u.href, { headers: request.headers, credentials: 'same-origin', mode: 'same-origin' });
+    }
+  } catch (_) {}
+  return request;
+}
+function plainResponse(res) {
+  if (!res || !res.redirected) return res;
+  try {
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers: res.headers });
+  } catch (_) { return res; }
+}
+
 async function fastNavigation(request, event) {
   const bg = deferBg(event);
   // افتح النسخة المخزنة فورًا وحدّثها في الخلفية (بدل انتظار تحميل 2MB من الشبكة).
+  const req = navRequest(request);
   const cache = await caches.open(CACHE_NAME);
-  const cached = await cache.match(request, { ignoreSearch: true });
-  const refresh = fetch(request).then(response => {
-    if (response && response.ok) cache.put(request, response.clone());
-    return response;
+  const cached = await cache.match(req, { ignoreSearch: true });
+  const refresh = fetch(req).then(response => {
+    const clean = plainResponse(response);
+    if (clean && clean.ok) cache.put(req, clean.clone());
+    return clean;
   }).catch(() => null);
   bg(refresh);
   if (cached) return cached;
   const fresh = await refresh;
-  return fresh || navigationFallback(request);
+  return fresh || navigationFallback(req);
 }
 
 async function staleWhileRevalidate(request, event) {
