@@ -147,6 +147,8 @@ async function make(ov){
       line=isFinite(days)&&days>0?(days+' يوم بين الصورتين'):'';
     }
     if(line){x.direction='rtl';x.textAlign='center';x.fillStyle='#f3d38a';x.font='700 28px Cairo, Tahoma, sans-serif';x.fillText(line,W/2,head+ch+120)}
+    var labels={};sel.forEach(function(p){labels[String(p.label||'')]=1});
+    if(Object.keys(labels).length>1){x.direction='rtl';x.textAlign='center';x.fillStyle='#c9a26a';x.font='600 20px Cairo, Tahoma, sans-serif';x.fillText('ملاحظة: الصور بوضعيات مختلفة — للمقارنة الأدق اختار نفس الوضعية',W/2,head+ch+158)}
     x.fillStyle='#8d7d63';x.font='500 20px Cairo, Tahoma, sans-serif';
     x.fillText('coach-shshtawy.pages.dev',W/2,H-40);
     S.img=cv;

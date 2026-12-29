@@ -363,6 +363,7 @@ function renderPay(){
     const msg='عايز أأكد تحويل '+(label||'الاشتراك')+(amt?' بمبلغ '+amt+' جنيه':'')+'. الاسم: '+nm+(ph?' — رقمي: '+ph:'')+'. هبعت صورة التحويل هنا.';
     wa.href='https://wa.me/'+COACH_WA+'?text='+encodeURIComponent(msg)}
 }
+window.__cshRenderPay=function(){try{renderPay()}catch(e){}};
 async function freshUid(){
   if(!AUTH||!A)return;
   try{await A.signOut(AUTH);await A.signInAnonymously(AUTH);if(AUTH.currentUser)uid=AUTH.currentUser.uid}catch(e){console.warn('freshUid',e)}
