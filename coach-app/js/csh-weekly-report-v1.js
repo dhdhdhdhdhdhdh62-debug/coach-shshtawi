@@ -65,6 +65,15 @@ function render(){
     +list('🆕 متدربين جدد',o.fresh,function(r){return r.newDays===0?'النهاردة':('من '+r.newDays+' يوم')})
     +'</div>';
 }
+function addCss(){
+  if($('cshWeeklyCss'))return;
+  var st=document.createElement('style');st.id='cshWeeklyCss';
+  st.textContent='#page-weekly .sectionhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}'
+   +'#page-weekly .sectionhead h2{margin:0;line-height:1.35}'
+   +'#page-weekly .sectionhead .eyebrow{opacity:.7}'
+   +'#cshWeeklyCard h3{font-size:17px}';
+  document.head.appendChild(st);
+}
 function ensurePage(){
   if($('page-weekly'))return;
   var main=document.querySelector('main')||document.body;
@@ -90,7 +99,7 @@ function autoOpen(){
   try{if(localStorage.getItem(key)==='1')return;localStorage.setItem(key,'1')}catch(e){}
   setTimeout(function(){try{window.go('weekly')}catch(e){};render()},2200);
 }
-setTimeout(function(){try{ensurePage();render();autoOpen();homeCard()}catch(e){}},1600);
+setTimeout(function(){try{addCss();ensurePage();render();autoOpen();homeCard()}catch(e){}},1600);
 setInterval(function(){try{homeCard()}catch(e){}},5000);
 /* كارت مختصر في الرئيسية: أرقام الأسبوع + فتح التقرير */
 function homeCard(){
