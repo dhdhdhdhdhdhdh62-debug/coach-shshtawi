@@ -127,7 +127,7 @@ function rowHtml(r){
    +'<div style="margin-top:3px;font-size:13px;line-height:1.7">'+E(b.label)+money+'</div>'
    +((r.splitName||r.split)?'<div style="margin-top:2px;font-size:12.5px;color:#7d420e">النظام اللي اختاره: <b>'+E(r.splitName||r.split)+'</b>'+(r.splitDays?(' · '+E(r.splitDays)+' أيام'):'')+'</div>':'')
    +((r.level||r.goal)?'<div style="margin-top:2px;font-size:12.5px;color:#6b5335">'+[r.level,r.goal].filter(Boolean).map(E).join(' · ')+'</div>':'')
-   +(r.payRef?'<div style="margin-top:4px;font-size:12.5px"><b>رقم العملية:</b> <span dir="ltr">'+E(r.payRef)+'</span></div>':'')
+   +((r.payRef||(String(r.notes||'').match(/رقم العملية:\s*(\S+)/)||[])[1])?'<div style="margin-top:4px;font-size:12.5px"><b>رقم العملية:</b> <span dir="ltr">'+E(r.payRef||(String(r.notes||'').match(/رقم العملية:\s*(\S+)/)||[])[1])+'</span></div>':'')
    +'<div style="margin-top:7px"><span style="font:800 11.5px/1.9 Cairo,system-ui;padding:2px 9px;border-radius:99px;'+CHIP[st.k]+'">'+st.t+'</span></div>'
    +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">'
      +(pending?'<button class="btn primary" type="button" data-cp="'+E(r.id)+'" style="flex:1 1 150px">أكّد الدفع</button>':'')
