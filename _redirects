@@ -1,0 +1,4 @@
+# خلي اللينك اللي فيه .html يرد 200 بدل 308، عشان معاينة اللينك (og:image) تشتغل في واتساب وفيسبوك
+/coach-app/analytics.html        /coach-app/analytics         200
+/coach-app/analytics-mockup.html /coach-app/analytics-mockup  200
+/trainee-app/credits.html        /trainee-app/credits         200
