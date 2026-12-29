@@ -225,6 +225,7 @@
   function run() {
     injectCss();
     watch();
+    watchNav();
     moveAll();
     ensureNav();
     orderHome();
@@ -244,8 +245,20 @@
     });
   }
 
+  /* لوحة «أدوات» نفسها بتتبني من موديول التنقل، فبنرجع نضيف الخانة لو اتعملت من جديد */
+  var navT = 0;
+  function watchNav() {
+    if (watchNav.on) return;
+    watchNav.on = 1;
+    new MutationObserver(function () {
+      clearTimeout(navT);
+      navT = setTimeout(ensureNav, 200);
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
   function boot() {
     watch();
+    watchNav();
     run();
     setTimeout(run, 400);
     setTimeout(run, 1200);
