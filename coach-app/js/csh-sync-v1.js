@@ -295,3 +295,177 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   hook();
   window.__cshClientFile = { apply: apply, collect: collect };
 })();
+
+/* ===== ملف المتدرب الموحّد — قراءة فقط =====
+   بيضيف فوق شاشة «ملف المتدرب» الموجودة (openClientProfile) ملخّص سريع
+   (آخر وزن / آخر تمرين / الاشتراك / آخر رسالة) وأقسام: القياسات، السجلات،
+   العادات، الصور، المدفوعات. كل قسم بيظهر بس لو عنده بيانات فعلية. */
+(function(){
+  var MARK = 'cshcf1';
+  function jget(k, d){ try{ var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; }catch(e){ return d; } }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function num(v){ var n = Number(v); return isFinite(n) && v !== '' && v != null ? n : null; }
+  function fmt(n){ return n == null ? '' : Number(n).toLocaleString('en-US'); }
+  function daysFromNow(dstr){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(dstr || ''))) return null;
+    var d = new Date(String(dstr) + 'T00:00:00');
+    if(isNaN(d.getTime())) return null;
+    var t = new Date(); t.setHours(0,0,0,0);
+    return Math.round((d - t) / 86400000);
+  }
+  function ago(dstr){
+    var n = daysFromNow(dstr); if(n === null) return '';
+    if(n === 0) return 'النهاردة';
+    if(n === -1) return 'امبارح';
+    if(n < 0) return 'من ' + Math.abs(n) + ' يوم';
+    return 'بعد ' + n + ' يوم';
+  }
+  function sortDesc(arr, key){
+    return arr.slice().sort(function(a,b){ return String((b && b[key]) || '').localeCompare(String((a && a[key]) || '')); });
+  }
+
+  function collect(cid){
+    var c = jget('csh_clients_v1', []).filter(function(x){ return x && x.id === cid; })[0];
+    if(!c) return null;
+    var logs = sortDesc(jget('csh_logs_v1', []).filter(function(x){ return x && x.clientId === cid; }), 'date');
+    var meas = sortDesc(jget('csh_measurements_v1', []).filter(function(x){ return x && x.clientId === cid; }), 'date');
+    var habits = sortDesc(jget('csh_habits_v1', []).filter(function(x){ return x && x.clientId === cid; }), 'date');
+    var pays = sortDesc(jget('csh_payments_v1', []).filter(function(x){ return x && x.clientId === cid; }), 'date');
+    var photos = sortDesc(jget('csh_progress_photos_v1', []).filter(function(x){ return x && x.clientId === cid; }), 'date');
+    var links = jget('csh_online_links_v1', {}), tid = links[cid] && links[cid].tid;
+    var chat = tid ? jget('csh_chat_' + tid, []) : [];
+    var lastMsg = chat.length ? chat[chat.length - 1] : null;
+    return { c: c, logs: logs, meas: meas, habits: habits, pays: pays, photos: photos, lastMsg: lastMsg };
+  }
+
+  function tile(label, value, sub){
+    if(!value) return '';
+    return '<div class="cshcf-t"><small>' + esc(label) + '</small><b>' + esc(value) + '</b>' + (sub ? '<em>' + esc(sub) + '</em>' : '') + '</div>';
+  }
+
+  function section(title, body){
+    if(!body) return '';
+    return '<article class="cshcf-s"><h4>' + esc(title) + '</h4>' + body + '</article>';
+  }
+
+  function html(d){
+    var top = '';
+    var lw = (d.meas[0] && num(d.meas[0].weight)) || num(d.c.weight);
+    if(lw != null) top += tile('آخر وزن', fmt(lw) + ' كجم', d.meas[0] ? d.meas[0].date : 'من ملف المتدرب');
+    if(d.logs.length){
+      var l = d.logs[0];
+      var line = l.exercise || '';
+      if(num(l.weight) != null) line += ' — ' + fmt(num(l.weight)) + ' كجم';
+      if(num(l.sets) && num(l.reps)) line += ' × ' + num(l.sets) + '×' + num(l.reps);
+      top += tile('آخر تمرين', line, (l.date || '') + (ago(l.date) ? ' • ' + ago(l.date) : ''));
+    }
+    var sub = '';
+    if(d.c.membershipStatus || d.c.membershipEnd){
+      var left = daysFromNow(d.c.membershipEnd);
+      sub = d.c.membershipEnd || d.c.membershipStatus || '';
+      if(left != null) sub += (left < 0 ? ' • منتهي من ' + Math.abs(left) + ' يوم' : ' • باقي ' + left + ' يوم');
+      if(d.c.membershipType) sub = d.c.membershipType + ' • ' + sub;
+      top += tile('الاشتراك', (left != null && left < 0) ? 'منتهي' : (d.c.membershipStatus || 'ساري'), sub);
+    }else if(d.pays.length){
+      top += tile('الاشتراك', 'آخر دفعة ' + fmt(num(d.pays[0].amount)) + ' جنيه', d.pays[0].date || '');
+    }
+    if(d.lastMsg){
+      var txt = String(d.lastMsg.text || (d.lastMsg.type === 'audio' ? '🎤 رسالة صوتية' : '')).slice(0, 70);
+      if(txt) top += tile('آخر رسالة', (d.lastMsg.from === 'coach' ? 'أنت: ' : 'المتدرب: ') + txt, d.lastMsg.createdAt ? new Date(d.lastMsg.createdAt).toLocaleDateString('ar-EG') : '');
+    }
+
+    var sections = '';
+    if(d.meas.length){
+      var mh = d.meas.slice(0,3).map(function(m){
+        var parts = [];
+        [['weight','الوزن'],['waist','الوسط'],['chest','الصدر'],['arm','الذراع'],['thigh','الفخذ']].forEach(function(p){
+          if(num(m[p[0]]) != null) parts.push(p[1] + ' ' + fmt(num(m[p[0]])));
+        });
+        return parts.length ? '<div class="cshcf-r"><span>' + esc(m.date || '') + '</span><b>' + esc(parts.join(' • ')) + '</b></div>' : '';
+      }).join('');
+      sections += section('القياسات', mh ? '<div class="cshcf-rows">' + mh + '</div>' : '');
+    }
+    if(d.logs.length){
+      sections += section('السجلات', '<div class="cshcf-rows">' + d.logs.slice(0,5).map(function(l){
+        var parts = [];
+        if(num(l.sets) && num(l.reps)) parts.push(num(l.sets) + '×' + num(l.reps));
+        if(num(l.weight) != null) parts.push(fmt(num(l.weight)) + ' كجم');
+        return '<div class="cshcf-r"><span>' + esc(l.date || '') + '</span><b>' + esc(l.exercise || '') + '</b><em>' + esc(parts.join(' • ')) + '</em></div>';
+      }).join('') + '</div>');
+    }
+    if(d.habits.length){
+      var h = d.habits[0], hp = [];
+      if(num(h.water) != null) hp.push('مياه ' + num(h.water) + ' لتر');
+      if(num(h.sleep) != null) hp.push('نوم ' + num(h.sleep) + ' س');
+      if(h.food) hp.push('أكل ' + ({good:'ملتزم', mid:'متوسط', bad:'ضعيف'}[h.food] || h.food));
+      if(hp.length) sections += section('العادات', '<div class="cshcf-r"><span>' + esc(h.date || '') + '</span><b>' + esc(hp.join(' • ')) + '</b></div>');
+    }
+    if(d.photos.length){
+      sections += section('الصور', '<div class="cshcf-r"><b>' + d.photos.length + ' صورة</b><em>' + esc('آخرها ' + (d.photos[0].date || '')) + '</em></div>');
+    }
+    if(d.pays.length){
+      var total = d.pays.reduce(function(n,p){ return n + (num(p.amount) || 0); }, 0);
+      sections += section('المدفوعات', '<div class="cshcf-r"><b>الإجمالي ' + fmt(total) + ' جنيه</b><em>' + d.pays.length + ' دفعة</em></div>' +
+        '<div class="cshcf-rows">' + d.pays.slice(0,3).map(function(p){
+          return '<div class="cshcf-r"><span>' + esc(p.date || '') + '</span><b>' + fmt(num(p.amount)) + ' جنيه</b><em>' + esc(p.method || '') + '</em></div>';
+        }).join('') + '</div>');
+    }
+    if(!top && !sections) return '';
+    return '<section class="cshcf" data-mark="' + MARK + '"><div class="cshcf-top">' + top + '</div>' + sections + '</section>';
+  }
+
+  var CSS = '.cshcf{margin:0 0 14px;padding:12px;border:1px solid var(--line,#e3d6bd);border-radius:16px;background:var(--panel,#fffdf8)}' +
+    '.cshcf-top{display:flex;flex-wrap:wrap;gap:8px}' +
+    '.cshcf-t{flex:1 1 150px;min-width:140px;background:#fbf6ea;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}' +
+    '.cshcf-t small{color:#8a7b5f;font-size:11px}.cshcf-t b{font-size:13px;color:#3b2f1c;line-height:1.5}.cshcf-t em{font-style:normal;font-size:11px;color:#8a7b5f}' +
+    '.cshcf-s{margin-top:10px}.cshcf-s h4{margin:0 0 6px;font-size:12.5px;color:#8a6a2f}' +
+    '.cshcf-rows{display:flex;flex-direction:column;gap:4px}' +
+    '.cshcf-r{display:flex;gap:8px;align-items:baseline;font-size:12px;padding:3px 0;border-bottom:1px dashed #efe4cf}' +
+    '.cshcf-r span{color:#8a7b5f;min-width:74px}.cshcf-r b{color:#3b2f1c;font-weight:600}.cshcf-r em{font-style:normal;color:#8a7b5f;margin-inline-start:auto}';
+
+  function ensureCss(){
+    if(document.getElementById('cshcf-css')) return;
+    var st = document.createElement('style'); st.id = 'cshcf-css'; st.textContent = CSS;
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  function apply(cid){
+    try{
+      var root = document.getElementById('clientProfileContent');
+      if(!root || !cid) return;
+      if(root.querySelector('[data-mark="' + MARK + '"]')) return;
+      var d = collect(cid); if(!d) return;
+      var h = html(d); if(!h) return;
+      ensureCss();
+      var wrap = document.createElement('div'); wrap.innerHTML = h;
+      root.insertBefore(wrap.firstElementChild, root.firstChild);
+    }catch(e){}
+  }
+
+  function hook(){
+    if(typeof window.openClientProfile !== 'function' || window.openClientProfile.__cshcf) return;
+    var orig = window.openClientProfile;
+    var w = function(id){
+      var r = orig.apply(this, arguments);
+      var cid = id || (document.getElementById('profileClient') || {}).value || '';
+      [60, 250, 700, 1500].forEach(function(t){ setTimeout(function(){ apply(cid); }, t); });
+      return r;
+    };
+    w.__cshcf = true;
+    window.openClientProfile = w;
+  }
+
+  /* الشاشة بتترسم من جديد بعد الفتح، فبنعيد التركيب لو الملخص اتشال */
+  setInterval(function(){
+    try{
+      var root = document.getElementById('clientProfileContent');
+      if(!root || root.offsetParent === null) return;
+      if(root.querySelector('[data-mark="' + MARK + '"]')) return;
+      var cid = (document.getElementById('profileClient') || {}).value || '';
+      if(cid) apply(cid);
+    }catch(e){}
+  }, 1500);
+  setInterval(hook, 1200);
+  hook();
+  window.__cshClientFile = { apply: apply, collect: collect };
+})();
