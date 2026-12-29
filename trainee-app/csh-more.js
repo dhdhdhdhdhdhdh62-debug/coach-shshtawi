@@ -317,3 +317,103 @@
   try{new MutationObserver(function(){clearTimeout(tmr);tmr=setTimeout(run,350)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
   setInterval(run,2000);
 })();
+
+
+/* الشات من الهيدر + المساعد في المكان العائم */
+(function(){
+  if(window.__cshEasyV4) return;
+  window.__cshEasyV4 = 1;
+
+  var ROBOT = '<svg viewBox="0 0 24 24" width="26" height="26" style="fill:none;stroke:#241905;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><rect x="5" y="8" width="14" height="11" rx="3" style="fill:none;stroke:#241905"></rect><path d="M12 8V4M9 13h.01M15 13h.01M9 16h6" style="fill:none;stroke:#241905"></path></svg>';
+
+  var CSS = [
+    '#cshHdrChat{position:absolute;z-index:14;background:transparent;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}',
+    '#cshHdrChat:active{background:#ffffff24;border-radius:50%}',
+    '#cshAiFab2{position:fixed!important;right:14px!important;left:auto!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 96px)!important;width:56px!important;height:56px!important;min-width:56px!important;border-radius:50%!important;z-index:9988!important;display:grid!important;place-items:center!important;border:1px solid #e2b04e!important;cursor:pointer;background:linear-gradient(160deg,#f0c97a,#d8a63e)!important;box-shadow:0 8px 22px #00000066,0 0 0 3px #ffffff14!important;color:#1b1508!important;padding:0!important}',
+    '#cshAiFab2:active{transform:scale(.93)}',
+    '#cshAiFab2 svg{display:block}'
+  ].join('\n');
+
+  function ensureCss(){
+    if(document.getElementById('csh-easy-v4-css')) return;
+    var s = document.createElement('style');
+    s.id = 'csh-easy-v4-css'; s.textContent = CSS;
+    (document.head || document.documentElement).appendChild(s);
+  }
+
+  function openAssistant(){
+    var ai = document.getElementById('cshAiFab');
+    if(ai){ try{ ai.click(); return true; }catch(e){} }
+    try{ if(window.CSHFeatures && CSHFeatures.open){ CSHFeatures.open(); return true; } }catch(e){}
+    return false;
+  }
+
+  function hideOld(){
+    // inline !important beats the stylesheet !important that features.js uses
+    ['cshFeaturesBtn','cshAiFab'].forEach(function(id){
+      var e = document.getElementById(id);
+      if(e){ e.style.setProperty('display','none','important'); e.style.setProperty('visibility','hidden','important'); }
+    });
+  }
+
+  function floatAi(){
+    if(document.getElementById('cshAiFab2')) return;
+    var b = document.createElement('button');
+    b.id = 'cshAiFab2'; b.type = 'button';
+    b.setAttribute('aria-label','المساعد'); b.title = 'المساعد';
+    b.innerHTML = ROBOT;
+    b.addEventListener('click', function(e){ e.preventDefault(); openAssistant(); });
+    (document.body || document.documentElement).appendChild(b);
+  }
+
+  function placeChat(){
+    var hdr = document.getElementById('cshHdr');
+    if(!hdr) return;
+    var mark = hdr.querySelector('.cshBar-chat');
+    if(!mark) return;
+    var b = document.getElementById('cshHdrChat');
+    if(!b){
+      b = document.createElement('button');
+      b.id = 'cshHdrChat'; b.type = 'button';
+      b.setAttribute('aria-label','الشات'); b.title = 'الشات';
+      b.addEventListener('click', function(e){ e.preventDefault(); openAssistant(); });
+      hdr.appendChild(b);
+    }
+    var hr = hdr.getBoundingClientRect(), mr = mark.getBoundingClientRect();
+    if(!mr.width) return;
+    var pad = 8;
+    b.style.left   = (mr.left - hr.left - pad) + 'px';
+    b.style.top    = (mr.top - hr.top - pad) + 'px';
+    b.style.width  = (mr.width + pad*2) + 'px';
+    b.style.height = (mr.height + pad*2) + 'px';
+  }
+
+  function drawerItem(){
+    var p = document.getElementById('cshMiniPanel');
+    if(!p || p.querySelector('[data-csh-sup]')) return;
+    if(!(window.CSHFeatures && CSHFeatures.open)) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'mrow'; b.setAttribute('data-csh-sup','1');
+    b.innerHTML = '<span>💊</span>المكمّلات';
+    b.addEventListener('click', function(){ try{ CSHFeatures.open(); }catch(e){} });
+    var target = null;
+    [].slice.call(p.querySelectorAll('.csh-grp')).forEach(function(h){ if(/متابعة تقدمك/.test(h.textContent)) target = h; });
+    if(target){
+      var n = target.nextElementSibling, last = target;
+      while(n && !n.classList.contains('csh-grp')){ last = n; n = n.nextElementSibling; }
+      p.insertBefore(b, last.nextSibling);
+    } else { p.appendChild(b); }
+  }
+
+  function run(){
+    try{ ensureCss(); }catch(e){}
+    try{ placeChat(); }catch(e){}
+    try{ floatAi(); }catch(e){}
+    try{ hideOld(); }catch(e){}
+    try{ drawerItem(); }catch(e){}
+  }
+
+  run();
+  setInterval(run, 1500);                       // the app rebuilds body during boot
+  window.addEventListener('resize', function(){ setTimeout(placeChat, 120); });
+})();
