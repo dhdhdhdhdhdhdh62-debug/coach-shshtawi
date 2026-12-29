@@ -13,7 +13,7 @@ const VISION_MODELS = [
 ];
 /* موديل vision حقيقي: Gemini. المفتاح بييجي من secret على الـworker (env.GEMINI_API_KEY)
    ومش بيتكتب في أي ملف هنا. لو المفتاح مش موجود، بنرجع لموديل Cloudflare. */
-const GEMINI_MODELS = ['gemini-2.0-flash', 'gemini-2.5-flash'];
+const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
 const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
 const TEXT_MODELS = [
   '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
