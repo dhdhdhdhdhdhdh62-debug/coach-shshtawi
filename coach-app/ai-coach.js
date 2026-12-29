@@ -63,7 +63,9 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
     if(!response.ok)throw new Error(data.error||`تعذر تشغيل الذكاء الاصطناعي (${response.status})`);
     return data;
   }
-  window.cshAiGetToken=async()=>{const u=await readyUser();return u.getIdToken();};
+  /* coach=true معناها اطلب حساب الكابتن المعتمد بالظبط: أي هوية تانية (مجهولة أو حساب غيره)
+     توكنها بيترفض من الوركر بـauth، فبنفشل هنا برسالة مفهومة بدل ما نبعت طلب محكوم عليه بالفشل. */
+  window.cshAiGetToken=async(coach)=>{const u=await readyUser(!!coach);return u.getIdToken();};
   window.cshAiTraineeId=()=>trainee?tidValue():'';
   async function contextFor(tid){
     await firebase();

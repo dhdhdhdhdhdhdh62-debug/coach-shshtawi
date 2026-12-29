@@ -568,16 +568,21 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
     try{var el=document.getElementById('cshSyncStrip');if(el&&bad){el.textContent=msg;el.style.background='#fdeceb';el.style.color='#9b2c22'}}catch(e){console.error("[csh]",e)}
     try{console.warn('digest',msg)}catch(e){console.error("[csh]",e)}
   }
+  /* الشريط مشترك مع مزامنة المتدربين: بنمسح رسالتنا إحنا بس لما الإرسال ينجح،
+     عشان خطأ قديم ما يفضلش أحمر على الشاشة بعد ما الدنيا رجعت تمام. */
+  function clearNote(){
+    try{var el=document.getElementById('cshSyncStrip');if(el&&String(el.textContent||'').indexOf('الإشعار اليومي')===0){el.textContent='';el.style.background='#f3f0ea';el.style.color='#5a4a33'}}catch(e){console.error("[csh]",e)}
+  }
   async function send(){
     var text=build();if(!text)return;
     var last=jget(LAST,{});if(last.text===text&&(Date.now()-Number(last.at||0))<MIN)return;
     var tk='';
-    try{ if(window.cshAiGetToken) tk=await window.cshAiGetToken(); }catch(e){ tk=''; }
+    try{ if(window.cshAiGetToken) tk=await window.cshAiGetToken(true); }catch(e){ note('الإشعار اليومي مش بيتبعت — '+((e&&e.message)||'سجّل دخول الكابتن'),true); return }
     if(!tk){ note('الإشعار اليومي مش بيتبعت — مفيش تسجيل دخول',true); return }
     fetch(WORKER+'/digest',{signal:(window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(10000):undefined),method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tk},body:JSON.stringify({text:text})})
       .then(function(r){return r.json().catch(function(){return {ok:false,err:'bad-json'}}).then(function(j){return {s:r.status,j:j}})})
       .then(function(o){
-        if(o.j&&o.j.ok){try{localStorage.setItem(LAST,JSON.stringify({text:text,at:Date.now(),status:o.s}))}catch(e){console.error("[csh]",e)}}
+        if(o.j&&o.j.ok){try{localStorage.setItem(LAST,JSON.stringify({text:text,at:Date.now(),status:o.s}))}catch(e){console.error("[csh]",e)};clearNote()}
         else note('الإشعار اليومي مش بيتبعت — '+(o.j&&(o.j.err||o.j.error)||o.s),true);
       })
       .catch(function(e){note('الإشعار اليومي مش بيتبعت — الشبكة',true)});
