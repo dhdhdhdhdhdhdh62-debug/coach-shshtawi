@@ -36,7 +36,7 @@
   if(t==='reminder')return 'أهلًا '+f+' 👋\nلاحظت إنك لسه مسجلتش كل تمارين الأسبوع'+(wk.planned?' ('+wk.done+' من '+wk.planned+' أيام)':'')+'.\nقولّي لو فيه حاجة عطلتك وأظبطلك البرنامج 💪'+sig;
   if(t==='renew'){var e=c.membershipEnd?(' (بينتهي '+c.membershipEnd+')'):'';return 'أهلًا '+f+' 👋\nاشتراكك'+e+' قرّب يخلص. تحب نجدده ونكمّل رحلة التطور؟ 💪'+sig}
   var lk=linkOf(c.id);
-  return 'أهلًا بيك يا '+f+' في فريق Coach Shshtawi 🏋️\n'+(lk?'ده رابط صفحتك الخاصة (برنامجك وتسجيل تمارينك):\n'+lk+'\n':'هبعتلك رابط صفحتك الخاصة قريب.\n')+'أي سؤال أنا معاك.'+sig}
+  return 'أهلًا بيك يا '+f+' في فريق Coach Shshtawy 🏋️\n'+(lk?'ده رابط صفحتك الخاصة (برنامجك وتسجيل تمارينك):\n'+lk+'\n':'هبعتلك رابط صفحتك الخاصة قريب.\n')+'أي سؤال أنا معاك.'+sig}
 
  function phoneFor(c){
   var p=X().phoneOf(c.id);if(p)return p;

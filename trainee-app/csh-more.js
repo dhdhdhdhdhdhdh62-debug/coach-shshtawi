@@ -1,3 +1,12 @@
+/* أرقام لاتينية في تطبيق المتدرب: بنحمّل نفس المُطبِّع اللي صفحة العرض بتستخدمه
+   (coach-app/js/csh-latin-nums-v1.js) عشان الأرقام والتواريخ تطلع 2026-12-29 مش ٢٠٢٦.
+   مؤقت: يتشال لما السطر يتضاف في <script> جوه trainee-app/index.html. */
+(function(){try{
+  if(window.cshLatinNums)return;
+  var s=document.createElement('script');
+  s.src='../coach-app/js/csh-latin-nums-v1.js?v=1';
+  document.head.appendChild(s);
+}catch(e){}})();
 /* ختام التمرينة + خريطة الالتزام + عضلات النهارده + أسئلة متكررة */
 (function(){
   var FAQ=[
@@ -19,9 +28,9 @@
       text(vol.toLocaleString('en-US'),900,190);text('كجم إجمالي',990,54,'#bfae8a');
       text(n+' تمارين و'+sets+' جولة',1140,64);
       pr.slice(0,3).forEach(function(x,i){text('🏆 '+x,1290+i*90,48,'#e8c275')});
-      text('Coach Shshtawi',1730,70,'#d7ad62');text(date,1815,40,'#bfae8a');
+      text('Coach Shshtawy',1730,70,'#d7ad62');text(date,1815,40,'#bfae8a');
       c.toBlob(function(blob){
-        var f=new File([blob],'coach-shshtawi.png',{type:'image/png'});
+        var f=new File([blob],'coach-shshtawy.png',{type:'image/png'});
         function save(){var a=el('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.appendChild(a);a.click();a.remove()}
         if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(e){if(e.name!=='AbortError')save()});else save();
       },'image/png');
@@ -268,7 +277,7 @@
 
   /* ---------- ٣) قياساتي: آخر قياس مسجّل فوق الفورم ---------- */
   function pretty(d){
-    try{return new Date(String(d)+'T12:00:00').toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})}
+    try{return new Date(String(d)+'T12:00:00').toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric'})}
     catch(e){return String(d)}
   }
   function lastMeas(){

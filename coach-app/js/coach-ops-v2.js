@@ -18,7 +18,7 @@
   try{cshStore.setPhone(cid,d)}catch(e){}return d;
  }
  function receipt(c,pay,newEnd){
-  return '*الكابتن ششتاوي — Coach Shshtawi* 🏋️\n✅ إيصال تجديد اشتراك\nالاسم: '+c.name+'\nالمبلغ: '+Number(pay.amount).toLocaleString('en-US')+' جنيه ('+pay.method+')\nتاريخ الدفع: '+pay.date+'\nالاشتراك ساري حتى: '+newEnd+'\nرقم الإيصال: '+String(pay.id).replace(/\D/g,'').slice(-6)+'\nشكرًا لثقتك 🙏\n— الكابتن ششتاوي';
+  return '*الكابتن ششتاوي — Coach Shshtawy* 🏋️\n✅ إيصال تجديد اشتراك\nالاسم: '+c.name+'\nالمبلغ: '+Number(pay.amount).toLocaleString('en-US')+' جنيه ('+pay.method+')\nتاريخ الدفع: '+pay.date+'\nالاشتراك ساري حتى: '+newEnd+'\nرقم الإيصال: '+String(pay.id).replace(/\D/g,'').slice(-6)+'\nشكرًا لثقتك 🙏\n— الكابتن ششتاوي';
  }
  function refreshAll(){
   ['renderMembershipPage','renderClients','renderHomeDashboard','refreshClientSelectors'].forEach(function(n){try{if(typeof window[n]==='function')window[n]()}catch(e){}});

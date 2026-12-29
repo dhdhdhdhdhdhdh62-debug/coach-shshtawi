@@ -215,7 +215,7 @@ const GLOSS=()=>'<details class="lm-gl"><summary>❓ يعني إيه المصط�
  +'<dt>أسبوع تخفيف (Deload)</dt><dd>أسبوع بتخفف فيه الأوزان أو الجولات عشان جسمك يرتاح ويرجع أقوى.</dd>'
  +'<dt>التدرج في الحمل (Progressive Overload)</dt><dd>إنك تزوّد الوزن أو التكرارات خطوة خطوة بدل ما تثبت على نفس الشغل.</dd>'
  +'</dl></details>';
-const dstr=d=>{try{return new Date(C.ts(d)).toLocaleDateString('ar-EG',{day:'numeric',month:'short'})}catch(_){return d}};
+const dstr=d=>{try{return new Date(C.ts(d)).toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'short'})}catch(_){return d}};
 
 /* ===== بيئة المتدرب / الكابتن ===== */
 const TE={
@@ -510,7 +510,7 @@ function coachPage(){
  +`</tbody></table></div></div>`;
  /* سجل التعديلات */
  const hist=(plan.hist||[]).slice().reverse().slice(0,25);
- h+=`<div class="lm-card"><h3>سجل تعديلات الكابتن</h3>${hist.length?hist.map(x=>`<p class="lm-l">${esc(new Date(x.at).toLocaleDateString('ar-EG'))} — ${esc(x.n)}: ${KIND_AR[x.kind]||x.kind}${x.to>0?' → '+C.fmtW(x.to,u):''}${x.note?' ('+esc(x.note)+')':''}${x.sug&&x.sug!==x.kind?' <small>(الاقتراح كان: '+KIND_AR[x.sug]+')</small>':''}</p>`).join(''):'<p class="lm-l">لا قرارات مسجلة بعد.</p>'}</div>`;
+ h+=`<div class="lm-card"><h3>سجل تعديلات الكابتن</h3>${hist.length?hist.map(x=>`<p class="lm-l">${esc(new Date(x.at).toLocaleDateString('ar-EG-u-nu-latn'))} — ${esc(x.n)}: ${KIND_AR[x.kind]||x.kind}${x.to>0?' → '+C.fmtW(x.to,u):''}${x.note?' ('+esc(x.note)+')':''}${x.sug&&x.sug!==x.kind?' <small>(الاقتراح كان: '+KIND_AR[x.sug]+')</small>':''}</p>`).join(''):'<p class="lm-l">لا قرارات مسجلة بعد.</p>'}</div>`;
  return h;
 }
 function coachRender(keep){

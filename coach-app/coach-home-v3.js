@@ -1,4 +1,4 @@
-/* COACH SHSHTAWI — الصفحة الرئيسية v3 (تصميم كريمي/برتقالي)
+/* COACH SHSHTAWY — الصفحة الرئيسية v3 (تصميم كريمي/برتقالي)
    واجهة لوحة المدرب تقرأ بيانات التطبيق وتستخدم تنقله الحالي دون تعديل بيانات محفوظة. */
 (function () {
   'use strict';
@@ -269,7 +269,7 @@
   /* ---------- الهيدر: جرس + شعار ---------- */
   function header() {
     var top = document.querySelector('header.top-v3'); if (!top || $('chBell')) return;
-    var w = top.querySelector('.wordmark b'); if (w) w.innerHTML = 'COACH<br>SHSHTAWI';
+    var w = top.querySelector('.wordmark b'); if (w) w.innerHTML = 'COACH<br>SHSHTAWY';
     var lg = top.querySelector('.logo-svg'); if (lg) { lg.classList.add('ch-logo-img'); if (!lg.getAttribute('src')) lg.src = '../assets/logo/logo-mark.png'; }
     var b = document.createElement('button'); b.type = 'button'; b.id = 'chBell'; b.className = 'ch-bell'; b.setAttribute('aria-label', 'التنبيهات');
     b.innerHTML = IC.bell + '<em id="chBellN" hidden>0</em>';

@@ -1,5 +1,5 @@
-/* Coach Shshtawi service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-v256-store';
+/* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
+const CACHE_NAME = 'csh-trainee-v257-store';
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
 const FONT_CACHE = 'csh-trainee-fonts-v1';
@@ -25,7 +25,7 @@ try {
     const notification = payload.notification || {};
     const data = payload.data || {};
     return self.registration.showNotification(
-      notification.title || data.title || 'Coach Shshtawi',
+      notification.title || data.title || 'Coach Shshtawy',
       {
         body: notification.body || data.body || 'عندك تحديث جديد في التطبيق.',
         icon: './icon-192.png',

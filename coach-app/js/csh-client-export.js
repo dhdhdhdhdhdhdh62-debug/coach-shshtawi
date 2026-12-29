@@ -15,7 +15,7 @@
   }
   function build(cid){
     var clients=jget('csh_clients_v1',[]),client=(clients||[]).filter(function(c){return c&&c.id===cid})[0]||null;
-    var out={app:'Coach Shshtawi Training System',version:3,schema:2,scope:'client',clientId:cid,clientName:client?String(client.name||''):'',createdAt:new Date().toISOString(),data:{},raw:[]};
+    var out={app:'Coach Shshtawy Training System',version:3,schema:2,scope:'client',clientId:cid,clientName:client?String(client.name||''):'',createdAt:new Date().toISOString(),data:{},raw:[]};
     if(client)out.data.csh_clients_v1=[client];
     for(var i=0;i<localStorage.length;i++){
       var k=localStorage.key(i);
@@ -38,7 +38,7 @@
     try{data=build(cid)}catch(e){console.error('client export',e);try{window.toast&&window.toast('تعذر تجهيز ملف المتدرب')}catch(_){}return}
     var name=data.clientName||'client';
     var blob=new Blob([JSON.stringify(data)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-    a.href=url;a.download='Coach-Shshtawi-'+name.replace(/[\\/:*?"<>|]/g,'-')+'-'+ymd()+'.json';
+    a.href=url;a.download='Coach-Shshtawy-'+name.replace(/[\\/:*?"<>|]/g,'-')+'-'+ymd()+'.json';
     document.body.appendChild(a);a.click();a.remove();
     setTimeout(function(){URL.revokeObjectURL(url)},1500);
     try{window.toast&&window.toast('تم تنزيل ملف '+name+' — البرنامج والسجلات بتاعته بس')}catch(e){}

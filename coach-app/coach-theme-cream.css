@@ -1,4 +1,4 @@
-/* COACH SHSHTAWI — cream theme; presentation only, no app logic/data changes */
+/* COACH SHSHTAWY — cream theme; presentation only, no app logic/data changes */
 html[data-theme="light"]{color-scheme:light;--bg:#E4CDB1;--panel:#F7E7D0;--panel2:#F1DCC0;--line:#D4B48A;--txt:#3B2108;--muted:#7A5A3A;--gold:#B8651A;--gold2:#8A4A12;--accent-lime:#B8651A;--accent-lime2:#D8892B;--green:#8A4A12;--red:#A53D2D}
 html[data-theme="light"] body{background:radial-gradient(ellipse at 88% -10%,#fff3df 0,transparent 43%),linear-gradient(180deg,#E4CDB1,#EBD8BF 48%,#E4CDB1)!important;color:#3B2108!important}
 html[data-theme="light"] header.top-v3{background:rgba(247,231,208,.97)!important;border-bottom:1px solid #D4B48A!important;box-shadow:0 5px 22px #5c3a1814!important}

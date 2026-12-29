@@ -101,13 +101,13 @@ function refreshCard(){
 /* ---------- تصدير ---------- */
 function ymd(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function exportBackup(){
- var data={app:'Coach Shshtawi Training System',version:3,schema:2,createdAt:new Date().toISOString(),lastBackup:new Date().toISOString(),data:{},raw:[]};
+ var data={app:'Coach Shshtawy Training System',version:3,schema:2,createdAt:new Date().toISOString(),lastBackup:new Date().toISOString(),data:{},raw:[]};
  allKeys().filter(isDataKey).sort().forEach(function(k){var v=localStorage.getItem(k);if(v===null)return;
   try{data.data[k]=JSON.parse(v)}catch(e){data.data[k]=v;data.raw.push(k)}});
  var n=Object.keys(data.data).length;
  if(!n){say('مفيش بيانات تتحفظ في نسخة احتياطية لسه');return}
  var blob=new Blob([JSON.stringify(data)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download='Coach-Shshtawi-Backup-'+ymd()+'.json';document.body.appendChild(a);a.click();a.remove();
+ a.href=url;a.download='Coach-Shshtawy-Backup-'+ymd()+'.json';document.body.appendChild(a);a.click();a.remove();
  setTimeout(function(){URL.revokeObjectURL(url)},1500);
  try{rawStore(LAST,new Date().toISOString())}catch(e){}
  refreshCard();say('تم تنزيل النسخة الاحتياطية — احتفظ بالملف في مكان آمن (Drive أو واتساب لنفسك)');
@@ -170,7 +170,7 @@ function itemLine(x){
 function exOf(id){try{return EXERCISES.find(function(z){return z.id===id})||{}}catch(e){return {}}}
 function clientName(p){try{var c=p.clientId&&loadClients().find(function(c){return c.id===p.clientId});return c?c.name:''}catch(e){return ''}}
 function programText(p){
- var L=['*الكابتن ششتاوي — COACH SHSHTAWI*','*البرنامج:* '+(p.name||'برنامج تدريبي')],cl=clientName(p);
+ var L=['*الكابتن ششتاوي — COACH SHSHTAWY*','*البرنامج:* '+(p.name||'برنامج تدريبي')],cl=clientName(p);
  if(cl)L.push('*المتدرب:* '+cl);
  var meta=[p.goal&&('الهدف: '+p.goal),p.level&&('المستوى: '+p.level)].filter(Boolean).join(' | ');if(meta)L.push(meta);
  var dys=(Array.isArray(p.days)&&p.days.length>1)?p.days:null;
@@ -208,7 +208,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeShare()
 function printHtml(p){
  var items=p.items||[],days=(Array.isArray(p.days)&&p.days.length)?p.days:[{name:'التمارين',focus:''}];
  var prof={};try{prof=JSON.parse(localStorage.getItem('csh_coach_profile_v1')||'{}')||{}}catch(e){}
- var coach=prof.name||'Coach Shshtawi',cl=clientName(p),R=null;try{R=window.CSH_ENC._internals}catch(e){}
+ var coach=prof.name||'Coach Shshtawy',cl=clientName(p),R=null;try{R=window.CSH_ENC._internals}catch(e){}
  var date=new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'});
  function mus(id){try{var r=R.rec(id);return r?r.primary_muscles.map(function(k){return R.MUSCLES[k]?R.MUSCLES[k][0]:k}).join('، '):''}catch(e){return ''}}
  function mins(li){try{return window.PB.minutes(li)}catch(e){return 0}}
@@ -225,13 +225,13 @@ function printHtml(p){
   var mm=mins(li);
   return '<section class="ps-day"><div class="ps-dh"><span>'+E(d.name)+(d.focus?' — '+E(d.focus):'')+'</span><small>'+li.length+' تمارين'+(mm?' • ≈ '+mm+' دقيقة':'')+'</small></div>'
    +'<table><thead><tr><th>#</th><th>التمرين</th><th>الجولات</th><th>التكرارات</th><th>الراحة</th><th>Tempo</th><th>RIR</th><th>الوزن (كجم)</th></tr></thead><tbody>'+rows+'</tbody></table></section>'}).join('');
- return '<div class="ps-bg"></div><div class="ps-wm"><img src="../assets/logo/logo-mark.png" alt=""><b>COACH SHSHTAWI</b></div><div class="ps-page"><div class="ps-th"><i class="ps-sp"></i></div><div class="ps-tf"><i class="ps-sp2"></i></div><div class="ps-tb"><div class="ps-tr"><div class="ps-tc"><div class="ps-head"><img class="ps-logo" src="../assets/logo/logo-mark.png" alt="CS"><div class="ps-bt"><b>COACH SHSHTAWI</b><small>'+(coach!=='Coach Shshtawi'?E(coach)+' • ':'')+'Train Smart .. Get Stronger</small></div><div class="ps-title">'+E(p.name||'برنامج تدريبي')+'</div></div>'
+ return '<div class="ps-bg"></div><div class="ps-wm"><img src="../assets/logo/logo-mark.png" alt=""><b>COACH SHSHTAWY</b></div><div class="ps-page"><div class="ps-th"><i class="ps-sp"></i></div><div class="ps-tf"><i class="ps-sp2"></i></div><div class="ps-tb"><div class="ps-tr"><div class="ps-tc"><div class="ps-head"><img class="ps-logo" src="../assets/logo/logo-mark.png" alt="CS"><div class="ps-bt"><b>COACH SHSHTAWY</b><small>'+(coach!=='Coach Shshtawy'?E(coach)+' • ':'')+'Train Smart .. Get Stronger</small></div><div class="ps-title">'+E(p.name||'برنامج تدريبي')+'</div></div>'
   +'<div class="ps-info">'+info+'</div>'
   +(p.notes&&String(p.notes).trim()?'<div class="ps-notes"><b>ملاحظات المدرب:</b> '+E(String(p.notes).trim()).replace(/\n/g,'<br>')+'</div>':'')
   +secs
   +'<div class="ps-legend"><b>Tempo:</b> النزول - توقف أسفل - الصعود - توقف أعلى (بالثواني) • <b>RIR:</b> عدد التكرارات اللي تفضل قبل الفشل'+(anySS?' • <b>نفس الحرف (A/B/C):</b> سوبر-ست، نفّذ التمرينين بالتبادل وارتاح بعد الزوج':'')+'</div>'
   +'</div></div></div></div>'
-  +'<div class="ps-foot">COACH SHSHTAWI • Train Smart .. Get Stronger • <a class="ps-ig" href="https://www.instagram.com/coach_shshtawy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@coach_shshtawy</a>'+(String(window.CSH_WA||'').replace(/\D/g,'').length>=8?' • <a class="ps-ig" href="https://wa.me/'+String(window.CSH_WA).replace(/\D/g,'')+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6L3 21z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1.5-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2L9 8.5z"/></svg>WhatsApp</a>':'')+'</div>';
+  +'<div class="ps-foot">COACH SHSHTAWY • Train Smart .. Get Stronger • <a class="ps-ig" href="https://www.instagram.com/coach_shshtawy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@coach_shshtawy</a>'+(String(window.CSH_WA||'').replace(/\D/g,'').length>=8?' • <a class="ps-ig" href="https://wa.me/'+String(window.CSH_WA).replace(/\D/g,'')+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6L3 21z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1.5-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2L9 8.5z"/></svg>WhatsApp</a>':'')+'</div>';
 }
 /* ورقة الطباعة الوحيدة في التطبيق (#cshPrintSheet): البرنامج والنظام الغذائي وقايمة المشتريات كلهم بيطبعوا من هنا */
 /* مانفتحش نافذة الطباعة قبل ما صور الورقة (اللوجو) تخلص تحميل — بحد أقصى 1.5 ثانية */
@@ -253,7 +253,7 @@ window.cshPrintSheet=function(html,title,cls){
 };
 function printProgramSheet(p){
  if(!p||!p.items||!p.items.length){say('أضف تمارين قبل الطباعة');return}
- window.cshPrintSheet(printHtml(p),'COACH SHSHTAWI - '+(p.name||'برنامج'),'');
+ window.cshPrintSheet(printHtml(p),'COACH SHSHTAWY - '+(p.name||'برنامج'),'');
 }
 window.printProgram=function(){printProgramSheet(builderProgram())};
 

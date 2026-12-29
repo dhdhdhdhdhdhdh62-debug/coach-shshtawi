@@ -93,7 +93,7 @@ function ramCard(){
 function ics(){
   const d=today().replace(/-/g,''),next=addDays(today(),1).replace(/-/g,''),m=mins(times().m);
   const ev=cupTimes().map((t,i)=>`BEGIN:VEVENT\r\nUID:csh-water-${i}@coach-shshtawi\r\nDTSTAMP:${d}T000000Z\r\nDTSTART:${mins(t)<m?next:d}T${t.replace(':','')}00\r\nDURATION:PT5M\r\nRRULE:FREQ=DAILY;COUNT=30\r\nSUMMARY:💧 اشرب كوباية مية\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:مية\r\nTRIGGER:PT0M\r\nEND:VALARM\r\nEND:VEVENT`).join('\r\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Coach Shshtawi//AR\r\n${ev}\r\nEND:VCALENDAR\r\n`],{type:'text/calendar'}));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Coach Shshtawy//AR\r\n${ev}\r\nEND:VCALENDAR\r\n`],{type:'text/calendar'}));
   a.download='ramadan-water.ics';document.body.appendChild(a);a.click();a.remove();
   toast('افتح الملف اللي نزل عشان التنبيهات تتضاف للتقويم');
 }

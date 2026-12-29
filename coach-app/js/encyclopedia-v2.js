@@ -1,5 +1,5 @@
 /* =====================================================================
-   COACH SHSHTAWI — Exercise Encyclopedia Layer (Phase 2)
+   COACH SHSHTAWY — Exercise Encyclopedia Layer (Phase 2)
    Additive module. Does NOT rename/remove any existing function or
    localStorage key. New keys: csh_exercise_overrides_v1,
    csh_exercise_media_v1, csh_encyclopedia_meta_v1, csh_exercise_intel_settings_v1
@@ -1515,9 +1515,9 @@ const Tests={
 /* ============================== INIT / API ============================== */
 const BACKUP_KEYS=[...LEGACY_KEYS,KEYS.overrides,KEYS.media,KEYS.intel];
 function installBackup(){
- window.coachExportBackupLegacy=()=>{const data={app:'Coach Shshtawi Training System',version:3,schema:2,createdAt:new Date().toISOString(),data:{}};
+ window.coachExportBackupLegacy=()=>{const data={app:'Coach Shshtawy Training System',version:3,schema:2,createdAt:new Date().toISOString(),data:{}};
   BACKUP_KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null){try{data.data[k]=JSON.parse(v)}catch(e){data.data[k]=v}}});
-  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Coach-Shshtawi-Backup-'+todayStr()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say('تم تصدير نسخة احتياطية تشمل تعديلات الموسوعة والوسائط')};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Coach-Shshtawy-Backup-'+todayStr()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say('تم تصدير نسخة احتياطية تشمل تعديلات الموسوعة والوسائط')};
  window.coachImportBackupLegacy=()=>{const f=$('coachBackupFile')?.files?.[0];if(!f){say('اختار ملف النسخة الاحتياطية');return}const r=new FileReader();
   r.onload=()=>{try{const obj=JSON.parse(r.result);if(!obj?.data||typeof obj.data!=='object')throw 0;const entries=Object.entries(obj.data).filter(([k])=>BACKUP_KEYS.includes(k));if(!entries.length)throw 0;
    if(!confirm('سيتم استبدال البيانات الموجودة بالمفاتيح المطابقة للنسخة. هل أخذت نسخة احتياطية من بياناتك الحالية؟'))return;entries.forEach(([k,v])=>localStorage.setItem(k,JSON.stringify(v)));say('تمت استعادة البيانات. سيتم تحديث التطبيق.');setTimeout(()=>location.reload(),500)}catch(e){say('ملف النسخة غير صالح أو لا يحتوي بيانات متوافقة')}};r.readAsText(f)};

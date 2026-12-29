@@ -555,14 +555,14 @@
    var info=[['المتدرب',o.client],['الهدف',o.goal],['السعرات اليومية',multi&&isRest?'تمرين '+kc[0]+' • راحة '+kc[kc.length-1]:kc[0]+' سعر'],['الوجبات',o.days[0].meals.length+' وجبات'],['التاريخ',o.date]].filter(function(i){return i[1]})
     .map(function(i){return '<div><span>'+esc(i[0])+'</span>'+esc(i[1])+'</div>'}).join('');
    var R=function(h){return '<div class="ps-tr dtr"><div class="ps-tc">'+h+'</div></div>'},rows=[];
-   rows.push('<div class="ps-head"><img class="ps-logo" src="../assets/logo/logo-mark.png" alt="CS"><div class="ps-bt"><b>COACH SHSHTAWI</b><small>'+(o.coach&&o.coach!=='Coach Shshtawi'?esc(o.coach)+' • ':'')+'Train Smart .. Get Stronger</small></div><div class="ps-title">'+esc(o.title)+'</div></div><div class="ps-info">'+info+'</div>');
+   rows.push('<div class="ps-head"><img class="ps-logo" src="../assets/logo/logo-mark.png" alt="CS"><div class="ps-bt"><b>COACH SHSHTAWY</b><small>'+(o.coach&&o.coach!=='Coach Shshtawy'?esc(o.coach)+' • ':'')+'Train Smart .. Get Stronger</small></div><div class="ps-title">'+esc(o.title)+'</div></div><div class="ps-info">'+info+'</div>');
    o.days.forEach(function(x,di){
     var head='<div class="ds-day'+(di>0?' ds-np':'')+'"><div class="ds-head">'+(multi?'<div class="ds-ban"><b>'+esc(x.label)+'</b>'+(x.tg?'<small>الهدف: '+pdfNum(x.tg.kcal)+' سعر • ب '+pdfNum(x.tg.protein)+' • ك '+pdfNum(x.tg.carbs)+' • د '+pdfNum(x.tg.fat)+'</small>':'')+'</div>':'')+pdfKpi(x.tot,x.tg)+pdfBar(x.tot)+'</div></div>';
     x.meals.forEach(function(m,mi){rows.push(mi===0?head+pdfMeal(m):pdfMeal(m))})});
    rows.push('<div class="ps-legend">القيم تقديرية. الكميات بالجرام للأصناف المطبوخة بعد التسوية. <b>أو:</b> بديل بنفس السعرات تقريبًا. علّم ✓ على كل وجبة بعد ما تاكلها. لو عندك مرض مزمن أو حمل راجع دكتور قبل ما تطبّق النظام.</div>');
    var wa=String(o.wa||'').replace(/\D/g,'');
    return '<div class="ps-bg"></div><div class="ps-page"><div class="ps-th"><i class="ps-sp"></i></div><div class="ps-tf"><i class="ps-sp2"></i></div><div class="ps-tb">'+rows.map(R).join('')+'</div></div>'
-    +'<div class="ps-foot">COACH SHSHTAWI • Train Smart .. Get Stronger • <a class="ps-ig" href="https://www.instagram.com/coach_shshtawy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@coach_shshtawy</a>'
+    +'<div class="ps-foot">COACH SHSHTAWY • Train Smart .. Get Stronger • <a class="ps-ig" href="https://www.instagram.com/coach_shshtawy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@coach_shshtawy</a>'
     +(wa.length>=8?' • <a class="ps-ig" href="https://wa.me/'+wa+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6L3 21z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1.5-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2L9 8.5z"/></svg>WhatsApp</a>':'')+'</div>'}
 /*PDF-END*/
   function printDiet(){
@@ -576,9 +576,9 @@
    if(days.length===1)days[0].label=days[0].label;
    var prof={};try{prof=JSON.parse(localStorage.getItem('csh_coach_profile_v1')||'{}')||{}}catch(e){}
    var goal=tg&&tg.goal?{cut:'تخسيس',keep:'ثبات الوزن',bulk:'زيادة الكتلة'}[tg.goal]:'';
-   var o={title:'النظام الغذائي',client:cid()?who():'',goal:goal||'',coach:prof.name||'Coach Shshtawi',wa:window.CSH_WA,
+   var o={title:'النظام الغذائي',client:cid()?who():'',goal:goal||'',coach:prof.name||'Coach Shshtawy',wa:window.CSH_WA,
     date:new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'}),days:days};
-   doPrint(dietSheetHtml(o),'COACH SHSHTAWI - النظام الغذائي'+(o.client?' - '+o.client:''))}
+   doPrint(dietSheetHtml(o),'COACH SHSHTAWY - النظام الغذائي'+(o.client?' - '+o.client:''))}
   /*SHOP-START*/
   function shopQty(o){var f=o.f;
    function w(g){g=Math.round(g/10)*10;return g>=1000?(+(g/1000).toFixed(2))+' كجم':g+' جم'}
@@ -596,13 +596,13 @@
    var info=[['المتدرب',o.client],['المدة',o.period],['الأصناف',o.count+' صنف'],['التاريخ',o.date]].filter(function(i){return i[1]})
     .map(function(i){return '<div><span>'+esc(i[0])+'</span>'+esc(i[1])+'</div>'}).join('');
    var R=function(h){return '<div class="ps-tr dtr"><div class="ps-tc">'+h+'</div></div>'},rows=[];
-   rows.push('<div class="ps-head"><img class="ps-logo" src="../assets/logo/logo-mark.png" alt="CS"><div class="ps-bt"><b>COACH SHSHTAWI</b><small>'+(o.coach&&o.coach!=='Coach Shshtawi'?esc(o.coach)+' • ':'')+'Train Smart .. Get Stronger</small></div><div class="ps-title">'+esc(o.title)+'</div></div><div class="ps-info">'+info+'</div>');
+   rows.push('<div class="ps-head"><img class="ps-logo" src="../assets/logo/logo-mark.png" alt="CS"><div class="ps-bt"><b>COACH SHSHTAWY</b><small>'+(o.coach&&o.coach!=='Coach Shshtawy'?esc(o.coach)+' • ':'')+'Train Smart .. Get Stronger</small></div><div class="ps-title">'+esc(o.title)+'</div></div><div class="ps-info">'+info+'</div>');
    o.cats.forEach(function(c){rows.push('<section class="ps-day"><div class="ps-dh"><span>'+esc(c.cat)+'</span><small>'+c.items.length+' صنف</small></div><table class="dt"><thead><tr><th>#</th><th>الصنف</th><th>الكمية</th><th>✓</th></tr></thead><tbody>'
     +c.items.map(function(it,i){return '<tr><td class="n">'+(i+1)+'</td><td class="ex"><b>'+esc(it.n)+'</b></td><td class="sq">'+esc(it.q)+'</td><td class="w"></td></tr>'}).join('')+'</tbody></table></section>')});
    rows.push('<div class="ps-legend">الكميات تقريبية للمدة المحددة وحسب نظامك الأساسي (من غير البدائل). الأصناف المطبوخة كميتها بعد التسوية، فاشتريها خام بزيادة بسيطة.</div>');
    var wa=String(o.wa||'').replace(/\D/g,'');
    return '<div class="ps-bg"></div><div class="ps-page"><div class="ps-th"><i class="ps-sp"></i></div><div class="ps-tf"><i class="ps-sp2"></i></div><div class="ps-tb">'+rows.map(R).join('')+'</div></div>'
-    +'<div class="ps-foot">COACH SHSHTAWI • Train Smart .. Get Stronger • <a class="ps-ig" href="https://www.instagram.com/coach_shshtawy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@coach_shshtawy</a>'
+    +'<div class="ps-foot">COACH SHSHTAWY • Train Smart .. Get Stronger • <a class="ps-ig" href="https://www.instagram.com/coach_shshtawy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>@coach_shshtawy</a>'
     +(wa.length>=8?' • <a class="ps-ig" href="https://wa.me/'+wa+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6L3 21z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1.5-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2L9 8.5z"/></svg>WhatsApp</a>':'')+'</div>'}
 /*SHOP-END*/
   function shopDays(){var B=bothMeals(),has=!!(B.rest&&B.rest.some(function(m){return m.items.length}));
@@ -627,9 +627,9 @@
    var x=shopData();if(!x.cats.length){toast('مفيش أصناف للطباعة');return}
    var prof={};try{prof=JSON.parse(localStorage.getItem('csh_coach_profile_v1')||'{}')||{}}catch(e){}
    var n=0;x.cats.forEach(function(c){n+=c.items.length});
-   var o={title:'قايمة المشتريات',client:cid()?who():'',period:(x.s.dT+x.s.dR)+' أيام',count:n,coach:prof.name||'Coach Shshtawi',wa:window.CSH_WA,cats:x.cats,
+   var o={title:'قايمة المشتريات',client:cid()?who():'',period:(x.s.dT+x.s.dR)+' أيام',count:n,coach:prof.name||'Coach Shshtawy',wa:window.CSH_WA,cats:x.cats,
     date:new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'})};
-   closeShop();doPrint(shopSheetHtml(o),'COACH SHSHTAWI - قايمة المشتريات'+(o.client?' - '+o.client:''))}
+   closeShop();doPrint(shopSheetHtml(o),'COACH SHSHTAWY - قايمة المشتريات'+(o.client?' - '+o.client:''))}
   function shopCopy(){var x=shopData();if(!x.cats.length){toast('مفيش أصناف للنسخ');return}
    var txt=shopTxt(x);
    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){toast('تم نسخ القايمة')},function(){toast('تعذّر النسخ')});else toast('تعذّر النسخ')}

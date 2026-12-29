@@ -96,7 +96,7 @@ function weekCanvas(){
  var rr=function(px,py,w,h,r,fill){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath();if(fill){x.fillStyle=fill;x.fill()}};
  rr(0,0,W,20,0,P.gold);
  T('ملخص أسبوعك',R,182,{w:800,s:74,c:P.gold2});
- T('COACH SHSHTAWI',M,178,{a:'left',w:800,s:26,c:P.muted});
+ T('COACH SHSHTAWY',M,178,{a:'left',w:800,s:26,c:P.muted});
  T(fit(d.name,W-2*M,52,700),R,266,{w:700,s:52,c:P.txt});
  x.direction='ltr';T(d.week+'   \u2190   '+d.end,R,326,{s:30,c:P.muted});x.direction='rtl';
  x.fillStyle=P.line;x.fillRect(M,366,W-2*M,3);
@@ -221,7 +221,7 @@ async function card(){
  const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const g=cv.getContext('2d');
  g.fillStyle='#0d1526';g.fillRect(0,0,1080,1350);g.textAlign='center';g.direction='rtl';
  const txt=(t,y,size,col,x)=>{g.fillStyle=col||'#fff';g.font='bold '+size+'px sans-serif';g.fillText(t,x||540,y)};
- txt('COACH SHSHTAWI',90,54,'#d4a443');
+ txt('COACH SHSHTAWY',90,54,'#d4a443');
  for(const [p,x,t] of [[a,30,'قبل'],[b,550,'بعد']]){
   const i=await img(p.data),k=Math.min(500/i.width,800/i.height),w=i.width*k,h=i.height*k;
   g.drawImage(i,x+(500-w)/2,140+(800-h)/2,w,h);txt(t+' • '+p.date,990,34,'#d4a443',x+250);

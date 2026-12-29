@@ -1,4 +1,4 @@
-/* Coach Shshtawi — كود الإحالة + لوحة الترتيب (leaderboard)
+/* Coach Shshtawy — كود الإحالة + لوحة الترتيب (leaderboard)
    ملف واحد بيشتغل في تطبيق المتدرب وتطبيق الكابتن. */
 (function () {
   'use strict';

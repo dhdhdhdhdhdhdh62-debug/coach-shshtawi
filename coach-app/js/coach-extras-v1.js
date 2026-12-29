@@ -47,7 +47,7 @@ function report(id){
   const m=monthData(id);
   close();
   const d=document.createElement('div');d.id='cshMonth';
-  d.innerHTML=`<div class="sheet"><div class="mhead"><img src="../assets/logo/logo-mark.png" alt="CS" onerror="this.style.display='none'"><div><h1>COACH SHSHTAWI</h1><small>Train Smart .. Get Stronger</small></div></div><h2>تقرير الشهر — ${E(c.name)}</h2><p>من ${m.from} إلى ${m.to}</p>
+  d.innerHTML=`<div class="sheet"><div class="mhead"><img src="../assets/logo/logo-mark.png" alt="CS" onerror="this.style.display='none'"><div><h1>COACH SHSHTAWY</h1><small>Train Smart .. Get Stronger</small></div></div><h2>تقرير الشهر — ${E(c.name)}</h2><p>من ${m.from} إلى ${m.to}</p>
   ${m.rows.length?`<table><tr><th>القياس</th><th>قبل</th><th>بعد</th><th>الفرق</th></tr>${m.rows.map(r=>`<tr><td>${r.label} (${r.unit})</td><td>${r.a??'—'}</td><td>${r.b}</td><td dir="ltr">${r.d==null?'—':sign(r.d)}</td></tr>`).join('')}</table>`:'<p>مفيش قياسات متسجلة الشهر ده.</p>'}
   <table><tr><th>الالتزام بالأكل</th><th>أول أسبوعين</th><th>آخر أسبوعين</th></tr><tr><td></td><td>${pct(m.first)}</td><td>${pct(m.last)}</td></tr></table>
   <p><b>أيام التمرين المسجلة:</b> ${m.sessions}</p><p>${E(note(m))}</p>
