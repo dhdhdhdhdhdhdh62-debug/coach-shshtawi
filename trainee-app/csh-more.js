@@ -514,3 +514,98 @@
   setInterval(render, 2500);
   render();
 })();
+
+/* ===== بند 3: صندوق صادر لسجلات المتدرب اللي مش بتوصل للكابتن =====
+   أي سجل يترفض/يفشل في الكتابة على Firestore بيتخزن هنا ويتعاد إرساله لوحده،
+   والمتدرب بيشوف سطر واضح بدل ما السجل يضيع في صمت. */
+(function(){
+  var PREFIX = 'csh_outbox_v1_', MAX = 60;
+  function tid(){
+    try{
+      var h = (location.hash || '').slice(1).trim();
+      if(/^[a-z0-9]{16,40}$/.test(h)) return h;
+      var s = localStorage.getItem('csh_tid') || '';
+      return /^[a-z0-9]{16,40}$/.test(s) ? s : '';
+    }catch(e){ return ''; }
+  }
+  function key(){ return PREFIX + (tid() || 'x'); }
+  function load(){ try{ var a = JSON.parse(localStorage.getItem(key()) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+  function persist(a){ try{ localStorage.setItem(key(), JSON.stringify(a.slice(-MAX))); }catch(e){} }
+  function code(e){ return String((e && (e.code || e.message)) || '').slice(0, 60); }
+
+  function add(data, err){
+    if(!data || !data.kind) return;
+    var now = Date.now(), sig = JSON.stringify(data), a = load();
+    /* نفس السجل خلال دقيقتين مايتكررش */
+    if(a.some(function(x){ return x.sig === sig && now - x.t < 120000; })) return;
+    a.push({ id: 'o' + now + Math.floor(Math.random() * 1000), t: now, n: 0, err: code(err), c: code(err), d: data, sig: sig });
+    persist(a); paint();
+  }
+
+  function paint(){
+    var a = load(), el = document.getElementById('cshOutbox');
+    if(!a.length){ if(el) el.hidden = true; return; }
+    if(!el){
+      el = document.createElement('div');
+      el.id = 'cshOutbox';
+      el.setAttribute('role', 'status');
+      el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:78px;z-index:9999;background:#7a2b00;color:#fff;border-radius:14px;padding:6px 12px;font-size:11.5px;line-height:1.6;max-width:92vw;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer';
+      el.onclick = function(){ retry(true); };
+      try{ document.body.appendChild(el); }catch(e){ return; }
+    }
+    var perm = a.some(function(x){ return /permission|denied/i.test((x.err || '') + (x.c || '')); });
+    el.textContent = perm
+      ? '⚠️ ' + a.length + ' تسجيل مش واصل للكابتن — اللينك محتاج تفعيل. اضغط للمحاولة'
+      : '⏳ ' + a.length + ' تسجيل مستني إعادة إرسال — اضغط للمحاولة';
+    el.hidden = false;
+  }
+
+  function sweep(){
+    var b = load(), keep = b.filter(function(it){ return !(it.at && Date.now() - it.at >= 12000 && !it.err); });
+    if(keep.length !== b.length){ persist(keep); paint(); }
+  }
+
+  function retry(force){
+    if(!navigator.onLine) return;
+    var orig = window.__cshSaveOrig;
+    if(typeof orig !== 'function') return;
+    var a = load();
+    if(!a.length) return;
+    a.forEach(function(it){
+      if(!force && it.n >= 8) return;
+      it.n = (it.n || 0) + 1; it.at = Date.now(); it.err = '';
+      try{
+        orig(it.d, function(e){
+          it.err = code(e); it.c = code(e);
+          persist(load().map(function(x){ return x.id === it.id ? it : x; }));
+          paint();
+        });
+      }catch(e){ it.err = code(e); }
+    });
+    persist(a); paint();
+    /* اللي ما رجعش خطأ خلال ١٢ ثانية اعتبرناه وصل وبنشيله */
+    setTimeout(sweep, 13000);
+  }
+
+  function wrap(){
+    if(typeof window.__save !== 'function') return false;
+    if(window.__save === window.__cshSaveWrapped) return true;
+    if(!window.__cshSaveOrig) window.__cshSaveOrig = window.__save;
+    var orig = window.__cshSaveOrig;
+    var w = function(data, onFail){
+      return orig(data, function(e){
+        try{ add(data, e); }catch(_){}
+        if(typeof onFail === 'function'){ try{ onFail(e); }catch(_){} }
+      });
+    };
+    window.__cshSaveWrapped = w;
+    window.__save = w;
+    return true;
+  }
+
+  window.__cshOutbox = { wrap: wrap, retry: retry, sweep: sweep, load: load, add: add, paint: paint };
+  setInterval(function(){ try{ if(wrap()) paint(); }catch(e){} }, 1500);
+  setInterval(function(){ try{ retry(false); }catch(e){} }, 45000);
+  addEventListener('online', function(){ try{ retry(true); }catch(e){} });
+  try{ setTimeout(paint, 3000); }catch(e){}
+})();
