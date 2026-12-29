@@ -78,9 +78,11 @@ function ensurePage(){
   if($('page-weekly'))return;
   var main=document.querySelector('main')||document.body;
   var sec=document.createElement('section');sec.id='page-weekly';sec.className='hidden';
-  sec.innerHTML='<div class="sectionhead"><div><div class="eyebrow">WEEKLY REPORT</div><h2>التقرير الأسبوعي</h2>'
-    +'<div class="muted">الالتزام والغياب والاشتراكات اللي بتخلص والجديد — أسبوع بأسبوع.</div></div>'
-    +'<button class="btn" type="button" id="wrRefresh">تحديث</button></div><div id="weeklyHost"></div>';
+  sec.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0 10px">'
+    +'<div><div style="font-size:11.5px;letter-spacing:.08em;opacity:.65">WEEKLY REPORT</div>'
+    +'<h2 style="margin:2px 0 0;font-size:22px;line-height:1.5">التقرير الأسبوعي</h2></div>'
+    +'<button class="btn" type="button" id="wrRefresh">تحديث</button></div>'
+    +'<div id="weeklyHost"></div>';
   var ref=$('page-followup');
   if(ref&&ref.parentNode)ref.parentNode.insertBefore(sec,ref.nextSibling);else main.appendChild(sec);
   var anchorBtn=document.querySelector('[data-page="home"]');
