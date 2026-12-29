@@ -104,9 +104,9 @@
   function orderHome() {
     var ch = document.getElementById('chHome');
     if (!ch) return;
-    HOME_ORDER.forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el && el.parentNode !== ch) ch.appendChild(el);
+    var want = HOME_ORDER.map(function (id) { return document.getElementById(id) }).filter(Boolean);
+    want.forEach(function (el, i) {
+      if (ch.children[i] !== el) ch.insertBefore(el, ch.children[i] || null);
     });
     var foot = document.querySelector('#page-home > .home-footer');
     if (foot && foot.previousElementSibling !== ch && foot.parentNode === ch.parentNode) {
