@@ -443,3 +443,72 @@
   setInterval(run, 1500);                       // the app rebuilds body during boot
   window.addEventListener('resize', function(){ setTimeout(placeChat, 120); });
 })();
+
+/* ===== آخر وزن + جولات آخر مرة، أول حاجة في كارت كل تمرين ===== */
+(function(){
+  if(window.__cshLastLine) return;
+  window.__cshLastLine = 1;
+
+  var CSS = [
+    '.csh-lastline{display:flex;flex-direction:column;gap:3px;margin:8px 0 8px;padding:9px 11px;border-radius:13px;background:rgba(226,176,78,.13);border:1px solid rgba(226,176,78,.38);direction:rtl;text-align:right}',
+    '.csh-lastline b{font:800 14px/1.3 Cairo,system-ui;color:#6b3a0c}',
+    '.csh-lastline span{direction:ltr;text-align:right;font:700 12.5px/1.4 Cairo,system-ui;color:#7a5a3a;letter-spacing:.3px}',
+    'html[data-theme=dark] .csh-lastline b{color:#f0c97a}',
+    'html[data-theme=dark] .csh-lastline span{color:#cbb08a}'
+  ].join('\n');
+  function css(){
+    if(document.getElementById('csh-lastline-css')) return;
+    var s=document.createElement('style'); s.id='csh-lastline-css'; s.textContent=CSS;
+    (document.head||document.documentElement).appendChild(s);
+  }
+
+  function todayStr(){
+    try{ if(window.__CSH && window.__CSH.today) return String(window.__CSH.today()); }catch(e){}
+    var d=new Date();
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+  function allLogs(){
+    try{ return (window.__CSH && window.__CSH.LOGS) || []; }catch(e){ return []; }
+  }
+  function lastOf(id, td){
+    var arr = allLogs().filter(function(x){ return x && x.kind==='workout' && String(x.exerciseId)===String(id); });
+    if(!arr.length) return null;
+    var older = arr.filter(function(x){ return String(x.date||'') < td; });
+    var pick = (older.length ? older : arr).slice().sort(function(a,b){
+      return (Number(b.createdAt)||0) - (Number(a.createdAt)||0);
+    });
+    return pick[0] || null;
+  }
+  function setsOf(l){
+    if(Array.isArray(l.perSet) && l.perSet.length){
+      return l.perSet.map(function(s){ return (s.weight==null?'':s.weight)+'×'+(s.reps==null?'':s.reps); });
+    }
+    var n = Math.max(1, Number(l.sets)||1), out=[];
+    for(var i=0;i<n;i++) out.push((l.weight==null?'':l.weight)+'×'+(l.reps==null?'':l.reps));
+    return out;
+  }
+  function render(){
+    css();
+    var td = todayStr();
+    [].slice.call(document.querySelectorAll('article.ex[data-id]')).forEach(function(card){
+      var id = card.dataset.id;
+      var box = card.querySelector('.csh-lastline');
+      var l = lastOf(id, td);
+      if(!l){ if(box) box.parentNode.removeChild(box); return; }
+      var ps = setsOf(l);
+      var w = ps.length ? String(ps[0]).split('×')[0] : (l.weight==null?'':String(l.weight));
+      var html = '<b>آخر وزن: '+w+' كجم</b><span>'+ps.join(' · ')+'</span>';
+      if(!box){
+        box = document.createElement('div');
+        box.className = 'csh-lastline';
+        var form = card.querySelector('form[data-ex]');
+        if(form && form.parentNode) form.parentNode.insertBefore(box, form); else card.appendChild(box);
+      }
+      if(box.innerHTML !== html) box.innerHTML = html;
+    });
+  }
+  var t=null;
+  try{ new MutationObserver(function(){ clearTimeout(t); t=setTimeout(render,500); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+  setInterval(render, 2500);
+  render();
+})();
