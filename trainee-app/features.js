@@ -211,7 +211,7 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
     const chatInput=modal.querySelector('#cshChatInput');
     const draftPreview=modal.querySelector('#cshDraftPreview');
     chatInput.addEventListener('input',()=>{const value=chatInput.value;draftPreview.innerHTML=value?esc(value):'<span>المعاينة هتظهر هنا أثناء الكتابة</span>';});
-    modal.querySelector('#cshChatForm').addEventListener('submit',e=>{e.preventDefault();const input=modal.querySelector('#cshChatInput');try{if(traineeMode&&window.CSHT)window.CSHT('chat','send')}catch(_){}sendMessage(input.value);input.value='';draftPreview.innerHTML='<span>المعاينة هتظهر هنا أثناء الكتابة</span>';input.focus();});
+    modal.querySelector('#cshChatForm').addEventListener('submit',e=>{e.preventDefault();const input=modal.querySelector('#cshChatInput');sendMessage(input.value);input.value='';draftPreview.innerHTML='<span>المعاينة هتظهر هنا أثناء الكتابة</span>';input.focus();});
     let recorder=null,audioChunks=[],audioStarted=0;
     const audioBtn=modal.querySelector('#cshRecordAudio');
     audioBtn.addEventListener('click',async()=>{

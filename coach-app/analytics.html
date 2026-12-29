@@ -99,18 +99,11 @@ const isCoach=u=>!!u&&!u.isAnonymous&&String(u.email||'').toLowerCase()===COACH;
 const PKS=[['p1','شهري — الانطلاقة'],['p3','ربع سنوي — التحوّل'],['p6','نصف سنوي — الإتقان'],['p12','سنوي — النخبة']];
 const TOOLS=[
   ['tool','calc','🔥','حاسبة السعرات'],
-  ['tool','calcOk','🖼','تحليل صورة أكل — نجح'],
-  ['tool','calcNoFood','🚫','تحليل صورة — مش أكل'],
-  ['chat','open','💬','فتح الشات'],
-  ['chat','send','📨','رسالة للكابتن'],
-  ['tool','exOpen','🏋️','فتح تمرين من المكتبة'],
-  ['tool','dayRate','⭐','تقييم اليوم'],
-  ['tool','rank','🏆','الترتيب'],
+  ['chat','open','💬','الشات والـAI'],
   ['tool','calcLink','🔗','لينك الحاسبة'],
   ['tool','calcJoin','✅','اشترك من الحاسبة'],
-  ['offer','trial','🎁','تجربة ٧ أيام'],
-  ['tool.diet','open','🥗','نظام غذائي بس'],
-  ['tool.train','open','🏋️','نظام تمرين بس']
+  ['tool.train','open','🏋️','نظام تمرين'],
+  ['pkg','view','📦','باقات الأشهر']
 ];
 
 let DAYS=[];           // [{day, rows:[{s,e,n,un,u,last}]}]
