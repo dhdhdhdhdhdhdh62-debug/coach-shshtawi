@@ -16,10 +16,10 @@
     var sel=document.getElementById('fSub');if(!sel)return;
     var sec=document.getElementById('filterSection');var s=sec?sec.value:'';
     var seen={},arr=[];var list=all();
-    for(var i=0;i<list.length;i++){var e=list[i];if(s&&e.section!==s)continue;var v=HEADS[String(e.id)]||first(e.region);if(v&&!seen[v]){seen[v]=1;arr.push(v)}}
-    arr.sort(function(a,b){return a.localeCompare(b,'ar')});
-    var cur=sel.value;sel.innerHTML='<option value="">كل المستويات الفرعية</option>'+arr.map(function(v){return '<option value="'+v+'">'+v+'</option>'}).join('');
-    if(arr.indexOf(cur)>=0)sel.value=cur;
+    for(var i=0;i<list.length;i++){var e=list[i];if(s&&e.section!==s)continue;var hh=HEADS[String(e.id)];var v=hh?('head:'+hh):(e.region||'');var lbl=hh||first(e.region);if(v&&!seen[v]){seen[v]=1;arr.push({v:v,l:lbl})}}
+    arr.sort(function(a,b){return a.l.localeCompare(b.l,'ar')});
+    var cur=sel.value;sel.innerHTML='<option value="">كل المستويات الفرعية</option>'+arr.map(function(o){return '<option value="'+o.v+'">'+o.l+'</option>'}).join('');
+    if(arr.some(function(o){return o.v===cur}))sel.value=cur;
   };
   window.CSH_BADGES=function(e){
     var f=focus(e),g=first(e.section);
@@ -31,10 +31,11 @@
     return out;
   };
   function all(){try{if(typeof EXERCISES!=='undefined')return EXERCISES}catch(e){}return window.EXERCISES||[]}
-  var CSS='.csh-focus{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}'
+  var CSS='.csh-focus{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px;align-self:flex-start;width:max-content;max-width:100%}'
     +'.csh-focus-main{background:#e08f1c;color:#fff;border-radius:99px;padding:4px 10px;font:800 11.5px Changa,Tahoma,sans-serif}'
     +'.csh-focus-grp{background:#7d420e14;border:1px solid #7d420e33;color:#8a6a3a;border-radius:99px;padding:4px 10px;font:700 11px Changa,Tahoma,sans-serif}'
      +'.csh-en{font:700 11.5px Changa,Tahoma,sans-serif;color:#8a6a3a;opacity:.85;direction:ltr;text-align:right;margin-top:2px}'
+    +'.csh-focus-grp{white-space:nowrap}'
     +'#filterRegion{font:700 13px Changa,Tahoma,sans-serif;padding:9px 10px;border-radius:10px;border:1px solid #d4b48a;background:#fff8ea;color:#3a2508}';
   function css(){if(document.getElementById('csh-focus-css'))return;var s=document.createElement('style');s.id='csh-focus-css';s.textContent=CSS;document.head.appendChild(s)}
   function fill(){

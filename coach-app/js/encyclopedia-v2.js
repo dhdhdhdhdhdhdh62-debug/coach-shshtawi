@@ -569,7 +569,9 @@ function applyFilters(st,list=allRecords()){
   if(window.CSH_FIT&&!window.CSH_isFit(r.legacy))return false;
   if(toks.length&&!toks.every(t=>r._search.includes(t)))return false;
   if(st.section&&r.legacy.section!==st.section)return false;
-  if(st.sub&&!((r.legacy.region===st.sub)||(window.CSH_HEAD&&window.CSH_HEAD[String(r.id)]===st.sub)))return false;
+  if(st.sub){const sv=String(st.sub);
+   if(sv.indexOf('head:')===0){if(!(window.CSH_HEAD&&window.CSH_HEAD[String(r.id)]===sv.slice(5)))return false}
+   else if(r.legacy.region!==sv)return false;}
   if(st.school&&normSchool(r.legacy.school)!==normSchool(st.school))return false;
   if(st.group&&r.legacy.equipment_group!==st.group)return false;
   if(st.fav&&!favs.includes(r.id))return false;
