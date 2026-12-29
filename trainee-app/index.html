@@ -725,7 +725,7 @@ let netTimer=null,netBusy=false,netCached=true,netTry=0,netOkAt=0,netDue=0,netMs
 function netShow(t,p){const e=$('sync');if(!e)return;if(e.textContent!==t)e.textContent=t;e.className='status'+(p?' pend':'')}
 function netSched(ms){clearTimeout(netTimer);netDue=Date.now()+ms;netTimer=setTimeout(netProbe,ms)}
 function netState(c){netCached=c;if(!c){clearTimeout(netTimer);clearTimeout(netMsgT);netTry=0;netShow('متصل ✓',false);return}
- if(!navigator.onLine){netShow('غير متصل — بتشتغل من آخر نسخة',true);return}
+ if(!navigator.onLine){netShow('أوفلاين — هيتزامن لما النت يرجع',true);return}
  /* لو السيرفر ردّ من ثواني، ما نرجّعش «جاري الاتصال…» مع كل لقطة من الكاش */
  if(netOkAt&&Date.now()-netOkAt<20000){netShow('متصل ✓',false);if(!netBusy)netSched(8000);return}
  /* أثناء فترة الانتظار التصاعدية لا تسمح للقطات الكاش بإعادة ضبط المؤقت إلى 50ms. */
@@ -733,7 +733,7 @@ function netState(c){netCached=c;if(!c){clearTimeout(netTimer);clearTimeout(netM
  netShow('جاري الاتصال…',true);if(!netBusy)netSched(50)}
 /* فحص اتصال خفيف مع مهلة وفواصل متزايدة لتجنب الطلبات المتكررة. */
 async function netProbe(){if(!netCached||!tid||netBusy)return;clearTimeout(netTimer);
- if(!navigator.onLine){netShow('غير متصل — بتشتغل من آخر نسخة',true);return}
+ if(!navigator.onLine){netShow('أوفلاين — هيتزامن لما النت يرجع',true);return}
  netBusy=true;if(netTry>0)netShow('جاري استعادة الاتصال…',true);
  let ok=false,denied=false;try{await Promise.race([getDocFromServer(doc(db,'trainees',tid)),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),8000))]);ok=true}catch(e){
   /* permission-denied رد من السيرفر، وليس عطل اتصال؛ لا نعرض رسالة مضللة. */
@@ -761,18 +761,20 @@ addEventListener('online',()=>{netTry=0;netNow()});
 addEventListener('pageshow',e=>{if(e.persisted)netNow()});
 addEventListener('focus',()=>{if(netCached&&$('sync')&&$('sync').className.indexOf('pend')>-1)netNow()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&netCached)netNow()});
-addEventListener('offline',()=>{netCached=true;$('sync').textContent='غير متصل — بتشتغل من آخر نسخة';$('sync').className='status pend'});
- addEventListener('online',()=>{$('sync').textContent='رجع النت — جاري المزامنة…';$('sync').className='status pend';sweepExpiredChatMessages()});
+addEventListener('offline',()=>{netCached=true;$('sync').textContent='أوفلاين — هيتزامن لما النت يرجع';$('sync').className='status pend';try{window.__cshPendBar&&window.__cshPendBar()}catch(_){}});
+ addEventListener('online',()=>{$('sync').textContent='رجع النت — جاري المزامنة…';$('sync').className='status pend';try{window.__cshPendBar&&window.__cshPendBar()}catch(_){}sweepExpiredChatMessages()});
  window.__savePhoto=(o)=>addDoc(collection(db,'trainees',tid,'photos'),{...o,createdAt:Date.now()}).catch(e=>{console.error(e);toast('تعذر رفع الصورة — حاول تاني')});
   window.__codePct=async(c)=>{try{const s=await getDoc(doc(db,'discountCodes',String(c))),d=s.exists()?s.data():null,p=d&&d.active!==false?Math.round(Number(d.pct)||0):0;return p>0&&p<=90?p:0}catch(e){return 0}};
   window.__reply=(o)=>addDoc(collection(db,'trainees',tid,'replies'),{...o,createdAt:Date.now()}).catch(e=>{console.error(e);toast('تعذر إرسال الرد — حاول تاني')});
    /* شريط «لسه متبعتش»: يفضل ظاهر لحد ما السيرفر يستلم كل التسجيلات */
     const pendingBar=()=>{let el=document.getElementById('cshPend');if(!el){el=document.createElement('div');el.id='cshPend';el.setAttribute('role','status');el.style.cssText='position:relative;left:auto;right:auto;transform:none;top:auto;display:block;margin:6px auto 4px;max-width:calc(100% - 24px);z-index:5;background:#7a4a00;color:#fff;border-radius:999px;padding:3px 12px;font-size:11.5px;line-height:1.6;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.18)';el.textContent='⏳ فيه تسجيلات لسه متبعتتش للكابتن';el.hidden=true;try{var hd=document.querySelector('header');if(hd&&hd.insertAdjacentElement){hd.insertAdjacentElement('afterend',el)}else{document.body.insertBefore(el,document.body.firstChild)}}catch(_){try{document.body.appendChild(el)}catch(__){}}}return el};
-    let pendT=0,pendRun=0;
+    let pendT=0,pendRun=0,pendN=0;
+    const paintBar=()=>{try{const el=pendingBar();const off=(navigator.onLine===false);if(pendN>0){el.textContent='⏳ '+pendN+' تسجيل لسه متبعتش — هيتزامن لما النت يرجع';el.hidden=false}else if(off){el.textContent='🔌 أوفلاين — هيتزامن لما النت يرجع';el.hidden=false}else{el.hidden=true}}catch(_){}};
+    window.__cshPendBar=paintBar;
     const watchPending=()=>{const run=++pendRun;clearTimeout(pendT);pendT=setTimeout(()=>{if(run===pendRun)pendingBar().hidden=false},2500);
-      waitForPendingWrites(db).then(()=>{if(run!==pendRun)return;clearTimeout(pendT);pendingBar().hidden=true}).catch(()=>{})};
+      waitForPendingWrites(db).then(()=>{if(run!==pendRun)return;clearTimeout(pendT);try{paintBar()}catch(_){}}).catch(()=>{})};
     watchPending();
-    window.__save=(data,onFail)=>{const ref=doc(collection(db,'trainees',tid,'logs'));const w=setDoc(ref,{...data,createdAt:Date.now()});watchPending();w.catch(e=>{console.error(e);try{localStorage.setItem('csh_lasterr',JSON.stringify({c:(e&&e.code)||String(e&&e.message||e).slice(0,60),k:data&&data.kind,t:Date.now()}))}catch(x){}if(!(data&&data.kind==='dayclose'))toast('تعذر الحفظ — حاول تاني'+(e&&e.code?' ['+e.code+']':''));if(onFail){try{onFail(e)}catch(x){}}});return Promise.resolve(ref)};
+    window.__save=(data,onFail)=>{const ref=doc(collection(db,'trainees',tid,'logs'));const w=setDoc(ref,{...data,createdAt:Date.now()});pendN++;try{paintBar()}catch(_){}watchPending();w.then(()=>{pendN=Math.max(0,pendN-1);try{paintBar()}catch(_){}}).catch(e=>{console.error(e);try{localStorage.setItem('csh_lasterr',JSON.stringify({c:(e&&e.code)||String(e&&e.message||e).slice(0,60),k:data&&data.kind,t:Date.now()}))}catch(x){}if(!(data&&data.kind==='dayclose'))toast('تعذر الحفظ — حاول تاني'+(e&&e.code?' ['+e.code+']':''));if(onFail){try{onFail(e)}catch(x){}}});return Promise.resolve(ref)};
    window.__upd=(lid,data)=>updateDoc(doc(db,'trainees',tid,'logs',lid),data).catch(e=>{console.error(e);toast('تعذر التعديل — ممكن وقت التعديل خلص')});
    window.__cshNotifyCoach=(text)=>{try{
      if(!text||String(text).length>390)return null;
