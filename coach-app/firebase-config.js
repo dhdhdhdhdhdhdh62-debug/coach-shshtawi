@@ -108,8 +108,10 @@ window.CSH_VAPID_KEY = 'BPLB9skhXt8u3EVNPMF64z49I77VdUVfuNDtqQ3u84kzMcx5qKRU4Or-
       /* حماية من حلقة إعادة تحميل: محاولتين على الأكثر لنفس النسخة */
       var triedFor = null, triedN = 0;
       try { triedFor = sessionStorage.getItem('csh_upd_for'); triedN = Number(sessionStorage.getItem('csh_upd_try') || 0) || 0 } catch (e) {}
+      /* إعادة تحميل واحدة بالكتير لكل نسخة في الجلسة — لو حصلت مرة، مفيش تاني */
+      try { if (sessionStorage.getItem('csh_upd_done') === id) return } catch (e) {}
       if (triedFor === id && triedN >= 2) return;
-      try { sessionStorage.setItem('csh_upd_for', id) } catch (e) {}
+      try { sessionStorage.setItem('csh_upd_for', id); sessionStorage.setItem('csh_upd_done', id) } catch (e) {}
       var waits = 0; try { waits = Number(sessionStorage.getItem('csh_upd_wait') || 0) } catch (e) { waits = 0 }
       if (busy() && waits < 3) {
         try { sessionStorage.setItem('csh_upd_wait', String(waits + 1)) } catch(e){console.error("[csh]",e)}

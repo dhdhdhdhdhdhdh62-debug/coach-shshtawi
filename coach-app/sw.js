@@ -1,5 +1,5 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-2026-12-30.8';
+const CACHE_NAME = 'csh-coach-2026-12-30.9';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const NETWORK_TIMEOUT = 4500;
 
@@ -253,8 +253,13 @@ self.addEventListener('activate', event => {
     const old = keys.filter(key => key.startsWith('csh-coach-') && key !== CACHE_NAME);
     await Promise.all(old.map(key => caches.delete(key)));
     await self.clients.claim();
-    /* كمال التخزين في الخلفية: ملفات الأب شل والتطبيق كله، من غير ما يعلّق التثبيت */
-    try { await precache(); } catch (_) {}
+    /* كمال التخزين في الخلفية — بس لو الكاش جديد/فاضي. قبل كده كان بيعيد تحميل كل الملفات
+       مع كل تحديث للعامل، وده اللي كان بيخلّي الصفحة تحس إنها بتعمل refresh على نت ضعيف. */
+    try {
+      const cc = await caches.open(CACHE_NAME);
+      const have = await cc.keys();
+      if (have.length < 5) await precache();
+    } catch (_) {}
   })());
 });
 
