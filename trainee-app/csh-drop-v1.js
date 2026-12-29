@@ -3,7 +3,7 @@
   if(!/[?&]drop=1/.test(location.search))return;
   var RESTGOAL=[['تضخيم','٩٠–١٢٠ ث'],['قوة','١٨٠–٢٤٠ ث'],['تنشيف','٦٠–٩٠ ث'],['لياقة','٦٠–٩٠ ث']];
   function restDefault(){
-    var g='';try{g=String((T&&T.program&&T.program.goal)||'')}catch(e){}
+    var g='';try{g=String((state().program&&state().program.goal)||'')}catch(e){}
     for(var i=0;i<RESTGOAL.length;i++){if(g.indexOf(RESTGOAL[i][0])>=0)return RESTGOAL[i][1]}
     if(/الكتلة العضلية|بناء العضلات|زيادة الوزن|إعادة تشكيل/.test(g))return '٩٠–١٢٠ ث';
     if(/قوة|القوة|انفجارية|الأداء الرياضي/.test(g))return '١٨٠–٢٤٠ ث';
@@ -11,8 +11,9 @@
     if(/لياقة|التحمل|المرونة|العودة التدريجية|القلب/.test(g))return '٦٠–٩٠ ث';
     return '٩٠–١٢٠ ث';
   }
+  function state(){try{return (window.__CSH&&window.__CSH.T)||window.T||{}}catch(e){return {}}}
   function itemOf(id){
-    try{var a=(T&&T.program&&T.program.items)||[];for(var i=0;i<a.length;i++)if(String(a[i].id)===String(id))return a[i]}catch(e){}
+    try{var a=(state().program&&state().program.items)||[];for(var i=0;i<a.length;i++)if(String(a[i].id)===String(id))return a[i]}catch(e){}
     return null;
   }
   var pending={};
@@ -42,8 +43,10 @@
   function css(){if(document.getElementById('csh-drop-css'))return;var s=document.createElement('style');s.id='csh-drop-css';s.textContent=CSS;document.head.appendChild(s)}
   function fmt(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
   function lastWeight(f){
-    var l=null;try{l=lastLogOf(f.dataset.ex)}catch(e){}
-    var w=l&&Number(l.weight);return Number.isFinite(w)&&w>0?w:0;
+    var rows=f.querySelectorAll('.srow');if(!rows.length)return 0;
+    var wi=rows[rows.length-1].querySelector('[name=w]');
+    var w=wi?Number(String(wi.value).replace(/[^\d.]/g,'')):0;
+    return Number.isFinite(w)&&w>0?w:0;
   }
   function buildStages(f){
     var box=document.createElement('div');box.className='csh-stages';
