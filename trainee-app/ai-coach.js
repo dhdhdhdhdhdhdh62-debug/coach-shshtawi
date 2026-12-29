@@ -63,6 +63,7 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
     if(code==='too-big')return 'الصورة كبيرة أوي. جرّب صورة أصغر.';
     if(code==='auth')return 'محتاج تسجّل دخول في التطبيق الأول.';
     if(code==='bad-image')return 'الملف ده مش صورة.';
+    if(code==='ai-failed')return 'مقدرتش أقرا الصورة، جرّب تاني.';
     return 'التحليل مش شغال دلوقتي، جرّب تاني بعد شوية.';
   }
   /* بيحوّل رد الوركر لشكل ai-coach القديم: items[{name,grams,kcal,p,c,f}] + note */
@@ -79,7 +80,8 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
         kcal:Math.round(mid*share), p:Math.round((Number(d.protein_g)||0)*share),
         c:Math.round((Number(d.carbs_g)||0)*share), f:Math.round((Number(d.fat_g)||0)*share)};
     });
-    return {items:items, note:'تقدير تقريبي من صورة — '+(d.name||'وجبة')+' ('+lo+'–'+hi+' سعرة)', _raw:d};
+    return {items:items, seen:String(d.seen||''), confident:d.confident!==false,
+      note:'تقدير تقريبي من صورة — '+(d.name||'وجبة')+' ('+lo+'–'+hi+' سعرة)', _raw:d};
   }
   async function callAI(payload,user){
     const token=await user.getIdToken();
@@ -93,7 +95,7 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
       const r=await fetch(WORKER+path,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(body),signal:AbortSignal.timeout(55000)});
       const d=await r.json().catch(()=>({}));
       if(r.ok&&d&&d.ok) return (type==='meal_image'||type==='meal_text') ? toLegacyShape(d) : d;
-      throw new Error(aiMessage(d&&d.err));
+      const e=new Error(aiMessage(d&&d.err));e.code=d&&d.err;e.seen=d&&d.seen;throw e;
     }catch(err){
       /* احتياطي: العنوان القديم لو رجع اشتغل يومًا. لو فشل، رسالة واضحة للمتدرب. */
       const url=endpoint();
@@ -190,8 +192,13 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
       if(!answer){out.innerHTML='<p class="ai-bad">مش قادر أجاوب دلوقتي. جرّب تاني أو ابعت سؤالك للكابتن.</p>';return;}
       aiChat.push({q:q,a:answer});
       pendingDraft.question={question:q,draft:answer.slice(0,600)};
-      out.innerHTML=`<div class="ai-card"><p>${esc(answer).replace(/\n/g,'<br>')}</p>${refer==='coach'?'<p class="ai-muted">الحالة دي الأفضل الكابتن يرد عليها بنفسه.</p>':''}<button id="cshAiSendQuestion">ابعت السؤال للكابتن</button></div>`;
-      sheet.querySelector('#cshAiSendQuestion').onclick=async()=>{try{if(!user)user=await readyUser();await submitRequest('question',pendingDraft.question);}catch(e){notify('الإرسال فشل، جرّب تاني.');}};
+      let autoSent=false;
+      if(refer==='coach'){
+        try{if(!user)user=await readyUser();await submitRequest('question',pendingDraft.question);autoSent=true;}catch(_){autoSent=false;}
+      }
+      out.innerHTML=`<div class="ai-card"><p>${esc(answer).replace(/\n/g,'<br>')}</p>${refer==='coach'?`<p class="ai-muted">${autoSent?'اتحوّل للكابتن في «طلباتي وردود الكابتن» وهو هيرد عليك.':'الحالة دي الأفضل الكابتن يرد عليها بنفسه.'}</p>`:''}${autoSent?'':'<button id="cshAiSendQuestion">ابعت السؤال للكابتن</button>'}</div>`;
+      const sendBtn=sheet.querySelector('#cshAiSendQuestion');
+      if(sendBtn)sendBtn.onclick=async()=>{try{if(!user)user=await readyUser();await submitRequest('question',pendingDraft.question);}catch(e){notify('الإرسال فشل، جرّب تاني.');}};
       renderChat();
     }
     async function imageData(file){
@@ -203,10 +210,17 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
       const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith('image/'))return notify('اختار صورة فقط.');
       const host=sheet.querySelector('#cshAiMealPreview');host.textContent='بحلل الصورة…';
       try{if(!user)user=await readyUser();const image=await imageData(file);const result=await callAI({type:'meal_image',tid:traineeId,image},user);const items=(Array.isArray(result.items)?result.items:[]).map(x=>({name:String(x.name||'').slice(0,70),grams:Number(x.grams)||0,kcal:Number(x.kcal)||0,p:Number(x.p)||0,c:Number(x.c)||0,f:Number(x.f)||0})).filter(x=>x.name&&(Number(x.kcal)>=0));if(!items.length)throw new Error('الصورة غير واضحة كفاية لتقدير الوجبة.');pendingDraft.meal={items,note:String(result.note||'تقدير بصري تقريبي')};const total=items.reduce((n,x)=>n+x.kcal,0);const main=items[0]||{name:'وجبة',kcal:0,grams:0};const mg=Math.round(main.grams||0), mk=Math.round(main.kcal||0);
-        host.innerHTML=`<div class="ai-card"><b>التقدير التقريبي: <span class="ai-cal">${Math.round(total)} سعرة</span></b><p>${esc(main.name)}${mg>0?' ('+mg+' جم)':''} — ${mk} سعرة</p><p class="ai-muted">${esc(result.note||'التقدير تقريبي وقد يختلف حسب المكونات والكمية.')}</p><div class="ai-row"><button id="cshAiSaveMeal">سجّلها في يومي</button><button id="cshAiFixMeal">مش ده؟ صحّحه</button></div><button id="cshAiSendMeal">أرسل التقدير للكابتن للتصحيح</button></div>`;sheet.querySelector('#cshAiSendMeal').onclick=()=>submitRequest('meal',pendingDraft.meal);
+        const raw=result._raw||{},seen=String(raw.seen||result.seen||'').slice(0,120),conf=(raw.confident!==false)&&(result.confident!==false),lo=Number(raw.kcal_low)||0,hi=Number(raw.kcal_high)||0;
+        const headTxt=conf?`<span class="ai-cal">${Math.round(total)} سعرة</span>`:`<span class="ai-cal">${lo}–${hi} سعرة</span>`;
+        const seenTxt=seen?`<p class="ai-muted">شايف في الصورة: ${esc(seen)}</p>`:'';
+        const unsureTxt=conf?'':`<p class="ai-muted">مش متأكد من المكونات أو الكمية، فالمدى واسع.</p>`;
+        host.innerHTML=`<div class="ai-card">${seenTxt}<b>التقدير التقريبي: ${headTxt}</b><p>${esc(main.name)}${mg>0?' ('+mg+' جم)':''} — ${mk} سعرة</p>${unsureTxt}<p class="ai-muted">${esc(result.note||'التقدير تقريبي وقد يختلف حسب المكونات والكمية.')}</p><div class="ai-row"><button id="cshAiSaveMeal">سجّلها في يومي</button><button id="cshAiFixMeal">مش ده؟ صحّحه</button></div><button id="cshAiSendMeal">أرسل التقدير للكابتن للتصحيح</button></div>`;sheet.querySelector('#cshAiSendMeal').onclick=()=>submitRequest('meal',pendingDraft.meal);
         sheet.querySelector('#cshAiSaveMeal').onclick=()=>{const ok=saveMealEstimate(items);notify(ok?'اتسجلت في يومك (تقدير).':'مش قادر أسجل دلوقتي.');if(ok)close();};
         sheet.querySelector('#cshAiFixMeal').onclick=()=>{const v=prompt('اكتب الأكل والكمية (مثال: فراخ مشوية، طبق متوسط)');if(v)analyzeText(v);};}
-      catch(err){host.innerHTML=`<p class="ai-bad">${esc(err.message||'تعذر تحليل الصورة.')}</p>`}
+      catch(err){
+        if(err&&err.code==='not-food'){host.innerHTML=`<div class="ai-card"><b>مش شايف أكل في الصورة</b>${err.seen?`<p class="ai-muted">اللي شايفه: ${esc(err.seen)}</p>`:''}<p class="ai-muted">جرّب صورة تانية للطبق، ومش هديك أي سعرات من غير أكل واضح.</p></div>`;return;}
+        if(err&&err.code==='ai-failed'){host.innerHTML='<p class="ai-bad">مقدرتش أقرا الصورة، جرّب تاني.</p>';return;}
+        host.innerHTML=`<p class="ai-bad">${esc(err.message||'تعذر تحليل الصورة.')}</p>`}
     }
     const AI_REQUEST_OUTBOX_KEY='csh_ai_request_outbox_'+traineeId;
     const readRequestOutbox=()=>{try{const value=JSON.parse(localStorage.getItem(AI_REQUEST_OUTBOX_KEY)||'[]');return Array.isArray(value)?value:[];}catch(_){return [];}};
@@ -317,7 +331,11 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
         if(!items.length)throw new Error('مش قادر أقدّر الوصف ده. جرّب تكتبه أوضح.');
         pendingDraft.meal={items,note:String(result.note||'تقدير نصي تقريبي')};
         const total=items.reduce((n,x)=>n+x.kcal,0);
-        host.innerHTML=`<div class="ai-card"><b>التقدير التقريبي: <span class="ai-cal">${Math.round(total)} سعرة</span></b><p>${items.map(x=>`${esc(x.name)} — ${Math.round(x.kcal)} سعرة`).join('<br>')}</p><p class="ai-muted">${esc(result.note||'تقدير تقريبي.')}</p><div class="ai-row"><button id="cshAiSaveMeal">سجّلها في يومي</button><button id="cshAiFixMeal">مش ده؟ صحّحه</button></div></div>`;
+        const raw=result._raw||{},seen=String(raw.seen||result.seen||'').slice(0,120),conf=(raw.confident!==false)&&(result.confident!==false),lo=Number(raw.kcal_low)||0,hi=Number(raw.kcal_high)||0;
+        const headTxt=conf?`<span class="ai-cal">${Math.round(total)} سعرة</span>`:`<span class="ai-cal">${lo}–${hi} سعرة</span>`;
+        const seenTxt=seen?`<p class="ai-muted">شايف في الصورة: ${esc(seen)}</p>`:'';
+        const unsureTxt=conf?'':`<p class="ai-muted">مش متأكد من المكونات أو الكمية، فالمدى واسع.</p>`;
+        host.innerHTML=`<div class="ai-card">${seenTxt}<b>التقدير التقريبي: ${headTxt}</b><p>${items.map(x=>`${esc(x.name)} — ${Math.round(x.kcal)} سعرة`).join('<br>')}</p><p class="ai-muted">${esc(result.note||'تقدير تقريبي.')}</p><div class="ai-row"><button id="cshAiSaveMeal">سجّلها في يومي</button><button id="cshAiFixMeal">مش ده؟ صحّحه</button></div></div>`;
         sheet.querySelector('#cshAiSaveMeal').onclick=()=>{const ok=saveMealEstimate(items);notify(ok?'اتسجلت في يومك (تقدير).':'مش قادر أسجل دلوقتي.');if(ok)close();};
         sheet.querySelector('#cshAiFixMeal').onclick=()=>{const v=prompt('اكتب الأكل والكمية');if(v)analyzeText(v);};
       }catch(err){host.innerHTML=`<p class="ai-bad">${esc(err.message||'تعذر التقدير.')}</p>`;}

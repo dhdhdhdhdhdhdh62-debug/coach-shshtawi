@@ -143,6 +143,8 @@
     '.csh-sec-n{font-style:normal;min-width:28px;height:28px;padding:0 9px;border-radius:99px;display:inline-grid;place-items:center;font-size:13.5px;background:rgba(217,130,43,.16);font-weight:800}',
     '.csh-sec-chev{flex:0 0 auto;font-size:14px;opacity:.75;transition:transform .18s ease}',
     '.csh-sec-btn[aria-expanded="true"] .csh-sec-chev{transform:rotate(180deg)}',
+    '#page-archive{padding-top:calc(env(safe-area-inset-top,0px) + 76px)!important}',
+    '#page-archive .sectionhead{position:relative;z-index:1}',
     '[data-csh-hide]{display:none!important}',
     '[data-csh-hdr]{display:none!important}'
   ].join('');

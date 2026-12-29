@@ -11,6 +11,10 @@
 const VISION_MODELS = [
   '@cf/meta/llama-3.2-11b-vision-instruct'
 ];
+/* موديل vision حقيقي: Gemini. المفتاح بييجي من secret على الـworker (env.GEMINI_API_KEY)
+   ومش بيتكتب في أي ملف هنا. لو المفتاح مش موجود، بنرجع لموديل Cloudflare. */
+const GEMINI_MODELS = ['gemini-2.0-flash', 'gemini-2.5-flash'];
+const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
 const TEXT_MODELS = [
   '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
   '@cf/qwen/qwen3.8-27b',
@@ -106,24 +110,46 @@ async function exerciseContext(env, question){
   }catch(e){ return '' }
 }
 
-const FOOD_PROMPT = `أنت خبير تغذية مصري. حلّل صورة الأكل دي للمتدرب.
+/* ---- Gemini: vision ونص. المفتاح secret على الـworker، مش في الريبو ---- */
+function b64(u8){ let s=''; const CH=8192; for(let i=0;i<u8.length;i+=CH){ s += String.fromCharCode.apply(null, u8.subarray(i, i+CH)); } return btoa(s); }
+function mimeOf(b){
+  if(b[0]===0xFF && b[1]===0xD8) return 'image/jpeg';
+  if(b[0]===0x89 && b[1]===0x50) return 'image/png';
+  return 'image/webp';
+}
+async function geminiRun(env, model, parts, sys){
+  const key = env && env.GEMINI_API_KEY;
+  if(!key) return null;
+  const body = {contents:[{role:'user', parts:parts}], generationConfig:{temperature:0.1, maxOutputTokens:600, responseMimeType:'application/json'}};
+  if(sys) body.systemInstruction = {parts:[{text:sys}]};
+  const r = await fetch(GEMINI_BASE + model + ':generateContent?key=' + encodeURIComponent(key),
+    {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)});
+  const d = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error('gemini ' + r.status + ' ' + String((d && d.error && d.error.message) || '').slice(0,80));
+  const c = d && d.candidates && d.candidates[0];
+  const pr = c && c.content && c.content.parts;
+  return (pr && pr.length) ? pr.map(x => x.text || '').join('') : '';
+}
+
+const FOOD_PROMPT = `أنت خبير تغذية مصري بترد على متدرب في تطبيق كوتش. أول حاجة: اتأكد إن فيه أكل في الصورة.
 رجّع JSON بس، من غير أي كلام قبله أو بعده، بالشكل ده بالظبط:
-{"is_food":true,"name":"اسم الأكل بالعربي","items":[{"name":"مكوّن أساسي","qty":"تقدير"}],"kcal_low":0,"kcal_high":0,"protein_g":0,"carbs_g":0,"fat_g":0}
-قواعد:
-- لو الصورة مش أكل أو مش واضحة: {"is_food":false}
-- الأكل المصري (كشري، ملوخية، فول، طعمية، فتة، محشي): استخدم اسمه المصري.
-- قدّر لحصة شخص واحد بس، زي اللي في الطبق.
-- الأصناف الأساسية بس، ٥ كحد أقصى. متخترعش مكوّنات مش باينة.
-- لو مش متأكد من الكمية، وسّع المدى (kcal_low أقل وkcal_high أعلى) بدل ما تخترع.
+{"seen":"وصف قصير جدًا للي شايفه في الصورة بالعربي","is_food":true,"confident":true,"name":"اسم الأكل بالمصري","items":[{"name":"مكوّن أساسي","qty":"تقدير"}],"kcal_low":0,"kcal_high":0,"protein_g":0,"carbs_g":0,"fat_g":0}
+قواعد صارمة:
+- «seen» يوصف اللي في الصورة فعلًا (حاجة أو حاجتين، ٦ كلمات كحد أقصى).
+- لو مفيش أكل في الصورة أو الأكل مش باين خالص: رجّع {"seen":"...","is_food":false} وبس. ممنوع أي اسم أكل أو أي رقم سعرات في الحالة دي.
+- ممنوع تذكر اسم طبق مش ظاهر في الصورة. لو مش متأكد من المكونات أو الكمية: "confident":false ووسّع المدى (kcal_low أقل وkcal_high أعلى) بدل ما تخترع.
+- الأكل المصري/المحلي (كشري، ملوخية، فول، طعمية، فتة، محشي، حواوشي، رز بلبن): سمّيه زي ما الناس بتسميه.
+- قدّر لحصة شخص واحد بس، زي اللي في الطبق. الأصناف الأساسية بس، ٥ كحد أقصى. متخترعش مكونات مش باينة.
 - متكتبش أي شرح خارج الـJSON.`;
 
 const CHAT_SYSTEM = `أنت مساعد تدريب وتغذية في تطبيق الكابتن ششتاوي. بترد بالمصري البسيط.
+رجّع JSON بس بالشكل ده: {"scope":"in" أو "out","answer":"الرد بالعربي"}
 قواعد صارمة:
-- الرد ٤ إلى ٦ سطور بالكتير. من غير مصطلحات إنجليزي.
-- أي كلام عن ألم أو إصابة أو دوخة أو أي عرض جسماني: متديش تشخيص ولا نصيحة علاجية. قول: "ده كلم الكابتن" وسبب مختصر في سطر واحد.
+- scope "in" بس لو السؤال عن تمرين أو تغذية أو سعرات أو راحة أو التطبيق نفسه. وقتها answer ٤ إلى ٦ سطور بالكتير، من غير مصطلحات إنجليزي.
+- scope "out" لأي حاجة برّا ده (طب وتشخيص، أمور شخصية، سياسة، برمجة، أسئلة عامة، أي حاجة ملهاش علاقة بالتمرين والتغذية). سيب answer فاضي.
+- أي كلام عن ألم أو إصابة أو دوخة أو أي عرض جسماني: scope "out" (الكابتن هو اللي يرد).
 - لو فيه شرح من مكتبة التمارين بتاعة الكابتن في السياق، اعتمد عليه ومتخترعش.
-- متوصفش أدوية أو مكملات بجرعات.
-- لو السؤال مش عن تمرين أو تغذية أو راحة، رجّعه للكابتن بلطف.`;
+- متوصفش أدوية أو مكملات بجرعات. متخترعش أي رقم أو معلومة مش متأكد منها.`;
 
 /* شكل رد الوجبة الموحّد — للصورة وللتصحيح النصي */
 function mealPayload(out, model){
@@ -138,6 +164,8 @@ function mealPayload(out, model){
   if(lo > hi){ const t = lo; lo = hi; hi = t; }
   return {
     ok: true,
+    seen: String((out && out.seen) || '').slice(0, 120),
+    confident: (out && out.confident) !== false,
     name: String((out && out.name) || '').slice(0, 80) || 'وجبة',
     kcal_low: lo,
     kcal_high: hi,
@@ -180,13 +208,24 @@ export async function handleAI(req, env, url, deps){
     const forced = String((b && b.model) || '');
     const models = VISION_MODELS.indexOf(forced) >= 0 ? [forced] : VISION_MODELS;
     /* بعض موديلات Vision من Meta محتاجة موافقة مرة واحدة على الترخيص: بنبعت 'agree' مرة وبنعيد */
+    /* ١) Gemini (vision حقيقي) لو المفتاح متسجل */
+    if(env.GEMINI_API_KEY){
+      for(const gm of GEMINI_MODELS){
+        try{
+          const raw = await geminiRun(env, gm, [{text: FOOD_PROMPT}, {inline_data:{mime_type: mimeOf(bytes), data: b64(bytes)}}]);
+          const o2 = parseJson(raw);
+          if(o2 && typeof o2 === 'object'){ out = o2; usedModel = 'gemini:' + gm; break; }
+          tries.push(gm + ':not-json:' + String(raw || '').slice(0, 60));
+        }catch(e){ tries.push(gm + ':' + String((e && e.message) || e).slice(0, 100)); }
+      }
+    }
     let agreed = false;
     async function agreeOnce(model){
       if(agreed) return;
       agreed = true;
       try{ await env.AI.run(model, {prompt: 'agree', max_tokens: 8}); }catch(e){}
     }
-    for(const model of models){
+    if(!out) for(const model of models){
       for(let attempt = 0; attempt < 2 && !out; attempt++){
         try{
           const r = await env.AI.run(model, {
@@ -215,7 +254,7 @@ export async function handleAI(req, env, url, deps){
       if(out) break;
     }
     if(!out) return json({ok:false, err:'ai-failed', detail: tries.join(' | ').slice(0, 600)}, 502);
-    if(out.is_food === false) return json({ok:false, err:'not-food'}, 200);
+    if(out.is_food === false) return json({ok:false, err:'not-food', seen:String((out && out.seen) || '').slice(0, 120)}, 200);
     return json(mealPayload(out, usedModel));
   }
 
@@ -258,11 +297,33 @@ export async function handleAI(req, env, url, deps){
   messages.push({role:'user', content: q});
 
   const tries = [];
+
+  /* ١) Gemini لو المفتاح موجود: نفس الرد بس بنطاق محدد */
+  if(env.GEMINI_API_KEY){
+    for(const gm of GEMINI_MODELS){
+      try{
+        const raw = await geminiRun(env, gm, [{text: q}], CHAT_SYSTEM + (ctx ? ('\n\nمن مكتبة تمارين الكابتن (مقتطف):\n' + ctx) : ''));
+        const o = parseJson(raw);
+        if(o && typeof o === 'object'){
+          if(String(o.scope || 'in') === 'out') return json({ok:true, answer:'السؤال ده برّا نطاق التطبيق (تمرين وتغذية وراحة)، فحوّلته للكابتن يرد عليك.', refer:'coach', scope:'out', estimate:false});
+          if(o.answer) return json({ok:true, answer:String(o.answer).slice(0, 1200), model:'gemini:' + gm, usedLibrary: !!ctx, scope:'in', estimate:false});
+        }
+        tries.push(gm + ':not-json');
+      }catch(e){ tries.push(gm + ':' + String((e && e.message) || e).slice(0, 90)); }
+    }
+  }
+
+  /* ٢) موديلات Cloudflare كاحتياطي */
   for(const model of TEXT_MODELS){
     try{
       const r = await env.AI.run(model, {messages, max_tokens: 350});
-      const answer = String(textOf(r) || '').trim().slice(0, 1200);
-      if(answer) return json({ok:true, answer: answer, model: model, usedLibrary: !!ctx, estimate:false});
+      const raw = String(textOf(r) || '').trim();
+      const o = parseJson(raw);
+      if(o && typeof o === 'object'){
+        if(String(o.scope || 'in') === 'out') return json({ok:true, answer:'السؤال ده برّا نطاق التطبيق (تمرين وتغذية وراحة)، فحوّلته للكابتن يرد عليك.', refer:'coach', scope:'out', estimate:false});
+        if(o.answer) return json({ok:true, answer:String(o.answer).slice(0, 1200), model: model, usedLibrary: !!ctx, scope:'in', estimate:false});
+      }
+      if(raw && !o) return json({ok:true, answer: raw.slice(0, 1200), model: model, usedLibrary: !!ctx, scope:'in', estimate:false});
       tries.push(model + ':empty');
     }catch(e){ tries.push(model + ':' + String((e && e.message) || e).slice(0, 90)); }
   }
