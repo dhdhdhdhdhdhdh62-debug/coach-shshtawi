@@ -2186,7 +2186,7 @@ window.cshEnsureExercises=function(){
   if(typeof EXERCISES!=='undefined')return Promise.resolve();
   if(window.cshExLoading)return window.cshExLoading;
   window.cshExLoading=new Promise(function(res){
-    var s=document.createElement('script');s.src='exercises.js?v=5';
+    var s=document.createElement('script');s.src='exercises.js?v=6';
     s.onload=function(){window.cshExLoading=null;var q=window.__cshExQ.slice();window.__cshExQ.length=0;q.forEach(function(f){try{f()}catch(e){console.error(e)}});try{window.dispatchEvent(new Event('csh:exercises-ready'))}catch(e){}res(true)};
     s.onerror=function(){window.cshExLoading=null;res(false)};
     document.head.appendChild(s);
@@ -2242,7 +2242,7 @@ window.addEventListener('csh:exercises-ready',function(){
    else{changed.forEach(function(n){if(n.nodeValue===n.__eg)n.nodeValue=n.__en});changed.clear()}}});
 })();
 </script>
-<script src="js/app-main.js?v=14"></script><script src="js/csh-drop-rest-v1.js?v=1"></script><script src="js/csh-ar-names-v1.js?v=2"></script><script src="js/csh-lib-focus-v1.js?v=2"></script><script>document.addEventListener("DOMContentLoaded",()=>{try{renderGoalGuide()}catch(e){}});</script>
+<script src="js/app-main.js?v=14"></script><script src="js/csh-drop-rest-v1.js?v=1"></script><script src="js/csh-ar-names-v1.js?v=2"></script><script src="js/csh-lib-focus-v1.js?v=3"></script><script>document.addEventListener("DOMContentLoaded",()=>{try{renderGoalGuide()}catch(e){}});</script>
 
 
 <style id="wv-css">
