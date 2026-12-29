@@ -15,6 +15,7 @@
       '#cshLibLoc button{border:1px solid rgb(216,188,152);background:rgba(255,252,244,.85);color:#7d4a12;border-radius:999px;padding:8px 14px;font:700 12.5px inherit;cursor:pointer;min-height:36px}'+
       '#cshLibLoc button[aria-pressed="true"]{border-color:#d8a84e;background:#f7e3bb;color:#5c3208}'+
       '#cshLibLoc .lbl{font:600 11.5px inherit;color:#8a7a63;align-self:center;margin-inline-end:4px}'+
+      '#exerciseList .exc-tags .tg.tg-home{display:inline-block!important}'+
       '.tg.tg-home{background:#f7e3bb;border-color:#d8a84e;color:#5c3208;font-weight:700}'+
       'html:not([data-theme=light]) #cshLibLoc button{background:#152030;border-color:#3a4a5e;color:#e2bd58}'+
       'html:not([data-theme=light]) #cshLibLoc button[aria-pressed="true"]{background:#3a2c10;border-color:#d8a84e;color:#f7e3bb}'+
