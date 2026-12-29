@@ -120,7 +120,9 @@ function mimeOf(b){
 async function geminiRun(env, model, parts, sys){
   const key = env && env.GEMINI_API_KEY;
   if(!key) return null;
-  const body = {contents:[{role:'user', parts:parts}], generationConfig:{temperature:0.1, maxOutputTokens:600, responseMimeType:'application/json'}};
+  /* موديلات 2.5 بتصرف توكنز على «التفكير» وبترجع فاضي لو الحد صغير، فبنقفل التفكير ونوسّع الحد */
+  const body = {contents:[{role:'user', parts:parts}],
+    generationConfig:{temperature:0.1, maxOutputTokens:1200, responseMimeType:'application/json', thinkingConfig:{thinkingBudget:0}}};
   if(sys) body.systemInstruction = {parts:[{text:sys}]};
   const r = await fetch(GEMINI_BASE + model + ':generateContent?key=' + encodeURIComponent(key),
     {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)});
