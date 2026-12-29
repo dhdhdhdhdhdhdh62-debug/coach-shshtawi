@@ -141,7 +141,7 @@ button.go:disabled{opacity:.6}
 <button class="go" id="again" type="button" style="margin-top:14px;background:transparent;color:var(--gold);border:1px solid var(--gold)">تعديل بياناتي</button></div>
 
 <script src="foods.js"></script>
-<script src="firebase-config.js"></script><script defer src="csh-analytics-v1.js?v=1"></script>
+<script src="firebase-config.js"></script>
 <script type="module">
 const FB='https://www.gstatic.com/firebasejs/10.12.2/',$=id=>document.getElementById(id);
 const DAYS=['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
@@ -410,7 +410,7 @@ $('f').addEventListener('submit',async e=>{
   if(refv)data.ref=refv;
   const b=$('go');b.disabled=true;b.textContent='جاري الإرسال…';
   if(old){await freshUid()}
-  try{await Fs.setDoc(Fs.doc(db,'joinRequests',uid),data);old=data;NEWPERSON=false;showDone(false);cshNotify(data);try{window.cshTrack&&window.cshTrack('signup_done',{once:true})}catch(_){} }
+  try{await Fs.setDoc(Fs.doc(db,'joinRequests',uid),data);old=data;NEWPERSON=false;showDone(false);cshNotify(data)}
   catch(err){console.error(err);say(/permission/i.test(String(err&&err.code)+String(err&&err.message))?'مقدرناش نستلم البيانات. اتأكد إن الكابتن فعّل الصفحة وجرّب تاني.':'حصلت مشكلة في الاتصال. اتأكد من النت وجرّب تاني.')}
   finally{b.disabled=false;b.textContent='ابعت بياناتي للكابتن'}
 });

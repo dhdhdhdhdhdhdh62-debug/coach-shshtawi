@@ -634,7 +634,7 @@ body.lock .wa-float{display:none}
 <footer><div class="wrap">الكابتن ششتاوي · تدريب وتغذية ومتابعة</div><div class="csh-credit">ميديا التمارين من <a href="https://github.com/laurentwu/open-exercises-dataset" target="_blank" rel="noopener">Open Exercises Dataset</a> (CC BY 4.0)</div></footer>
 
 <div class="bar"><a class="btn" href="../trainee-app/join.html">سجّل بياناتك وابدأ</a></div>
-<script src="../trainee-app/firebase-config.js"></script><script defer src="../trainee-app/csh-analytics-v1.js?v=1"></script>
+<script src="../trainee-app/firebase-config.js"></script>
 <script>
 
 /* ============ إعدادات الكابتن (غيّرها بنفسك) ============
@@ -699,10 +699,8 @@ function kvOf(docId,field){
   if(docId==='diet'||docId==='train')return['tool.'+docId,field];
   return null
 }
-var FUNNEL={'offer.view':'offer_view','tool.calc':'calc_use','tool.calcLink':'buy_click','tool.calcJoin':'buy_click','pk':'buy_click','pkg':'offer_view'};
 function track(docId,field,once){
   try{
-    try{var _kv=kvOf(docId,field);var _ev=_kv?(FUNNEL[_kv[0]+'.'+_kv[1]]||FUNNEL[_kv[0]]||FUNNEL[String(_kv[0]).split('.')[0]]||''):'';if(_ev&&window.cshTrack)window.cshTrack(_ev,{once:!!once})}catch(e){}
     var cfg=window.firebaseConfig;
     if(once){try{var k='st:'+docId+':'+field;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}}
     var kv=kvOf(docId,field); if(kv)trackKV(kv[0],kv[1]);

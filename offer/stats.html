@@ -68,17 +68,18 @@ document.getElementById('lf').addEventListener('submit',async e=>{
     let h='<table><tr><th>الزيارات</th><th>استخدموا الحاسبة</th><th>ضغطوا تسجيل بعد الحاسبة</th><th>طلبوا التجربة</th></tr><tr><td>'+N(site.view)+'</td><td>'+N(site.calc)+'</td><td>'+N(site.calcJoin)+'</td><td>'+N(site.trial)+'</td></tr></table>';
     h+='<div class="box"><table><tr><th>الباقة</th><th>فتحوا التفاصيل</th><th>ضغطوا تسجيل</th><th>ضغطوا واتساب</th><th>سجّلوا فعلاً</th></tr>';
     PL.forEach(([id,name,key])=>{const r=st[id]||{};h+='<tr><td>'+name+'</td><td'+((r.open||0)===maxOpen&&maxOpen>0?' class="top"':'')+'>'+N(r.open)+'</td><td>'+N(r.join)+'</td><td>'+N(r.wa)+'</td><td>'+N(joined[key])+'</td></tr>'});
-        /* ===== مسار الزائر: عرض → حاسبة → شراء → تسجيل → دفع =====
-       كل حدث بيتخزن كعدّاد يومي على مستند site: <event>_<YYYY-MM-DD> */
-    const FV=[['offer_view','فتح صفحة العرض'],['calc_use','استخدم الحاسبة'],['buy_click','ضغط شراء/تسجيل'],['signup_done','أتم التسجيل'],['pay_done','اتأكد الدفع اليدوي']];
-    const today=(()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}})();
-    const d7=(()=>{const a=[];for(let i=0;i<7;i++){const t=new Date(Date.now()-i*864e5);try{a.push(new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(t))}catch(e){}}return a})();
-    const sumOf=(ev,pred)=>{let n=0;Object.keys(site).forEach(k=>{const m=k.match(/^(.+)_(\d{4}-\d{2}-\d{2})$/);if(!m||m[1]!==ev)return;if(pred&&!pred(m[2]))return;n+=Number(site[k])||0});return n};
-    const fTot={};FV.forEach(([ev])=>{fTot[ev]=sumOf(ev,null)});
-    h+='<div class="box"><table><tr><th>المرحلة</th><th>النهاردة</th><th>آخر ٧ أيام</th><th>الإجمالي</th><th>من اللي قبلها</th></tr>';
-    FV.forEach(([ev,name],i)=>{const prev=i?fTot[FV[i-1][0]]:0;
-      h+='<tr><td>'+name+'</td><td>'+N(sumOf(ev,d=>d===today))+'</td><td>'+N(sumOf(ev,d=>d7.indexOf(d)>=0))+'</td><td class="top">'+N(fTot[ev])+'</td><td>'+(i===0?'—':(prev?Math.round(fTot[ev]/prev*100)+'%':'0%'))+'</td></tr>'});
-    h+='</table></div><p class="note">المسار من أول زيارة لحد تأكيد الدفع. «من اللي قبلها» = نسبة اللي كمّلوا من المرحلة السابقة. لو الأرقام كلها صفر، يبقى مفيش زوار اتسجلوا بعد.</p>';
+        /* ===== مسار الزائر: عرض → حاسبة → ضغط شراء → تسجيل → دفع =====
+       كله من العدادات الموجودة أصلاً (offerStats) وطلبات التسجيل (joinRequests) —
+       مفيش أي حقل جديد ولا قواعد Firestore جديدة. */
+    const J=list=>{const a=[];list.forEach(d=>a.push(d.data()));return a};
+    let jr=[];try{jr=(await getDocs(collection(db,'joinRequests'))).map(d=>d.data())}catch(e){}
+    const v=Number(site.view)||0, ca=Number(site.calc)||0, bj=Number(site.calcJoin)||0;
+    const sg=jr.length, pd=jr.filter(x=>x.payStatus==='paid'||x.status==='imported').length;
+    const pct=(a,b)=>b>0?Math.round(a/b*100)+'%':'—';
+    h+='<div class="box"><table><tr><th>المرحلة</th><th>العدد</th><th>من اللي قبلها</th></tr>';
+    [['فتح صفحة العرض',v],['استخدم الحاسبة',ca],['ضغط شراء / تسجيل',bj],['أتم التسجيل',sg],['اتأكد الدفع اليدوي',pd]].forEach((r,i,arr)=>{
+      h+='<tr><td>'+r[0]+'</td><td class="top">'+N(r[1])+'</td><td>'+(i===0?'—':pct(r[1],arr[i-1][1]))+'</td></tr>'});
+    h+='</table></div><p class="note">كل الأرقام من عدادات الموقع نفسها (offerStats) وطلبات التسجيل (joinRequests) — مفيش أي تتبع لطرف تالت ولا ملفات تعريف ارتباط. لو كلها صفر يبقى مفيش زوار اتسجلوا بعد.</p>';
 h+='</table></div><p class="note">الأرقام تقريبية: بتحسب الضغطات مش الأشخاص، والزائر ممكن يضغط أكتر من مرة. "سجّلوا فعلاً" من طلبات الانضمام الحقيقية في التطبيق.</p>';
     const o=document.getElementById('out');o.innerHTML=h;o.hidden=false;document.getElementById('lf').hidden=true;
   }catch(x){err.textContent='ماقدرتش أدخل أو أقرا الأرقام. اتأكد من الإيميل وكلمة السر، ومن نشر قواعد Firestore الجديدة.'}
