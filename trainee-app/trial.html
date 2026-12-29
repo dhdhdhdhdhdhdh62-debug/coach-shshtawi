@@ -11,7 +11,7 @@
 <meta property="og:locale" content="ar_EG">
 <meta property="og:url" content="https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/trainee-app/trial.html">
 <meta property="og:title" content="جرّب تطبيق الكابتن ششتاوي مجانًا">
-<meta property="og:description" content="جرّب تطبيق الكابتن ششتاوي ٧ أيام مجانًا.">
+<meta property="og:description" content="جرّب تطبيق الكابتن ششتاوي 7 أيام مجانًا.">
 <meta property="og:image" content="https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/assets/og/og-coach-shshtawy-1200x1200.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="Coach Shshtawy">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="جرّب تطبيق الكابتن ششتاوي مجانًا">
-<meta name="twitter:description" content="جرّب تطبيق الكابتن ششتاوي ٧ أيام مجانًا.">
+<meta name="twitter:description" content="جرّب تطبيق الكابتن ششتاوي 7 أيام مجانًا.">
 <meta name="twitter:image" content="https://dhdhdhdhdhdhdh62-debug.github.io/coach-shshtawi/assets/og/og-coach-shshtawy-1200x630.jpg">
 <style>
 :root{--bg:#e4cdb1;--card:#fff7ea;--ink:#3b2108;--brown:#7d420e;--orange:#d9731a;--ok:#1f7a3d;--bad:#b3261e}
@@ -120,8 +120,8 @@ $('name').placeholder='e.g. Ahmed Mohamed';$('go').textContent='Start free trial
 const box=$('formBox');box.prepend(b);
 box.querySelectorAll('option').forEach(o=>{if(o.getAttribute('value')===null)o.value=o.textContent})}
 const say=(t,k)=>{const m=$('msg');m.textContent=t||'';m.className='msg '+(k||'bad')};
-const AR='٠١٢٣٤٥٦٧٨٩';
-const digits=s=>String(s||'').replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[^\d+]/g,'');
+const AR='0123456789';
+const digits=s=>String(s||'').replace(/[0-9]/g,d=>AR.indexOf(d)).replace(/[^\d+]/g,'');
 const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const Q=new URLSearchParams(location.search);
 const PREVIEW=Q.has('preview');
