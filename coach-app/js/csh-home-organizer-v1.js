@@ -78,15 +78,36 @@
     return p;
   }
 
+  function openArchive(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    try { document.body.classList.remove('cshToolsOpen') } catch (_) { }
+    if (window.go) window.go('archive');
+  }
+
   function ensureNav() {
-    var nav = document.querySelector('.nav');
-    if (!nav || nav.querySelector('[data-page="archive"]')) return;
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.setAttribute('data-page', 'archive');
-    b.textContent = '📦 أدوات وتقارير';
-    b.onclick = function () { if (window.go) window.go('archive') };
-    nav.appendChild(b);
+    /* وصلة في الشريط القديم (مخفي على الموبايل بس بيستخدمها الشريط الجديد) */
+    var nav = document.querySelector('nav.nav');
+    if (nav && !nav.querySelector('[data-page="archive"]')) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('data-page', 'archive');
+      b.textContent = '📦 أدوات وتقارير';
+      b.onclick = openArchive;
+      nav.appendChild(b);
+    }
+    /* وخانة جوه لوحة «أدوات» نفسها اللي بيفتحها الكابتن من الشريط */
+    var grids = [document.querySelector('#cshMiniPanel .grid'),
+      document.querySelector('#moreSheet .more-grid'),
+      document.getElementById('cshSide')];
+    grids.forEach(function (g) {
+      if (!g || g.querySelector('[data-p="archive"]')) return;
+      var k = document.createElement('button');
+      k.type = 'button';
+      k.dataset.p = 'archive';
+      k.innerHTML = '<i>📦</i><span>أدوات وتقارير</span>';
+      k.addEventListener('click', openArchive);
+      g.insertBefore(k, g.firstChild);
+    });
   }
 
   /* ---------- النقل ---------- */
