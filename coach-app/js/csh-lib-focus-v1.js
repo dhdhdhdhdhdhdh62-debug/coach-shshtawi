@@ -21,6 +21,7 @@
     out+='</div>';
     return out;
   };
+  function all(){try{if(typeof EXERCISES!=='undefined')return EXERCISES}catch(e){}return window.EXERCISES||[]}
   var CSS='.csh-focus{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}'
     +'.csh-focus-main{background:#e08f1c;color:#fff;border-radius:99px;padding:4px 10px;font:800 11.5px Changa,Tahoma,sans-serif}'
     +'.csh-focus-grp{background:#7d420e14;border:1px solid #7d420e33;color:#8a6a3a;border-radius:99px;padding:4px 10px;font:700 11px Changa,Tahoma,sans-serif}'
@@ -30,7 +31,7 @@
     var sel=document.getElementById('filterRegion');if(!sel)return;
     var sec=document.getElementById('filterSection');
     var s=sec?sec.value:'',seen={},arr=[];
-    var list=(window.EXERCISES||[]);
+    var list=all();
     for(var i=0;i<list.length;i++){
       var e=list[i];
       if(s&&e.section!==s)continue;
@@ -60,7 +61,7 @@
         var c=cards[i];
         if(c.querySelector('.csh-focus'))continue;
         var id=c.getAttribute('data-id')||'';
-        var e=(window.EXERCISES||[]).find(function(x){return String(x.id)===String(id)});
+        var e=all().find(function(x){return String(x.id)===String(id)});
         if(!e)continue;
         var h=window.CSH_BADGES(e);
         if(h){var d=document.createElement('div');d.innerHTML=h;c.insertBefore(d.firstChild,c.firstChild.nextSibling||c.firstChild)}
