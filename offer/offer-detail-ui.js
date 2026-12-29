@@ -9,6 +9,8 @@
   var css = document.createElement('style');
   css.id = 'cshOfferDetailCss';
   css.textContent = `
+.dt-more{display:block;width:100%;margin-top:7px;border:1px solid #cf9633;border-radius:10px;background:transparent;color:#f4d7a4;font:800 11.5px/1 Changa,Tahoma,sans-serif;padding:9px 8px;cursor:pointer}
+.dt-more:active{background:#c8912f22}
 .rpc-btns{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:stretch}
 .rpc-more{border:1px solid #cf9633;border-radius:9px;background:transparent;color:#f4d7a4;
   font:800 11px/1 Changa,Tahoma,sans-serif;padding:7px 9px;cursor:pointer;white-space:nowrap}
@@ -56,21 +58,40 @@
   }
   window.CSH_OPEN_DETAILS = open;
 
+  function norm(n){return String(n||'').replace(/[\s\u0640\u200c\u200f]/g,'').replace(/[٠-٩]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))}).toUpperCase()}
+  var IDX={};Object.keys(D.rp).forEach(function(k){IDX[norm(k)]=k});
+  function keyFor(n){return IDX[norm(n)]||''}
   function decorate() {
-    var grid = document.getElementById('rpGrid'); if (!grid) return;
-    Array.prototype.forEach.call(grid.querySelectorAll('.rpc'), function (c) {
-      if (c.querySelector('.rpc-more')) return;
-      var foot = c.querySelector('.rpc-foot'); if (!foot) return;
-      var buy = foot.querySelector('.rpc-buy'); if (!buy) return;
-      var name = c.dataset.n || '';
-      if (!D.rp[name]) return;
-      var wrap = document.createElement('span'); wrap.className = 'rpc-btns';
-      buy.parentNode.insertBefore(wrap, buy);
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'rpc-more'; b.textContent = 'تفاصيل الباقة';
-      b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); open('rp', name); });
-      wrap.appendChild(b); wrap.appendChild(buy);
+    /* كروت البرامج الجاهزة (showcase) */
+    Array.prototype.forEach.call(document.querySelectorAll('.showcase-card'), function (c) {
+      if (c.querySelector('.dt-more')) return;
+      var nmEl=c.querySelector('.showcase-name,.sc-name,h3,b,strong');
+      var nm=nmEl?nmEl.textContent.trim():'';
+      var key=keyFor(nm); if(!key) return;
+      var buy=null;
+      Array.prototype.forEach.call(c.querySelectorAll('a'),function(a){if(!buy&&/اشتري/.test(a.textContent))buy=a});
+      if(!buy) return;
+      var b=document.createElement('button');
+      b.type='button';b.className='dt-more';b.textContent='تفاصيل الباقة';
+      b.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();open('rp',key)});
+      buy.parentNode.insertBefore(b,buy.nextSibling);
     });
+    /* كروت rpGrid لو موجودة */
+    var grid = document.getElementById('rpGrid'); if (grid) {
+      Array.prototype.forEach.call(grid.querySelectorAll('.rpc'), function (c) {
+        if (c.querySelector('.rpc-more')) return;
+        var foot = c.querySelector('.rpc-foot'); if (!foot) return;
+        var buy = foot.querySelector('.rpc-buy'); if (!buy) return;
+        var name = c.dataset.n || '';
+        if (!D.rp[name]) return;
+        var wrap = document.createElement('span'); wrap.className = 'rpc-btns';
+        buy.parentNode.insertBefore(wrap, buy);
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'rpc-more'; b.textContent = 'تفاصيل الباقة';
+        b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); open('rp', name); });
+        wrap.appendChild(b); wrap.appendChild(buy);
+      });
+    }
   }
   [300, 1200, 3000, 6000].forEach(function (t) { setTimeout(decorate, t); });
   document.addEventListener('DOMContentLoaded', decorate);
