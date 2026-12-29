@@ -189,7 +189,10 @@
       decorate();
       if(tries<40)setTimeout(run,500);
     })();
-    setInterval(decorate,1500);
+    setInterval(function(){
+      try{if(reapply()){renderProg()}}catch(e){}
+      decorate();
+    },1500);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();

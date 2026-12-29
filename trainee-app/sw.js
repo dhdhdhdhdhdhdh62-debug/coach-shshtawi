@@ -1,5 +1,5 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-2026-12-29.50';
+const CACHE_NAME = 'csh-trainee-2026-12-29.51';
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
 const FONT_CACHE = 'csh-trainee-fonts-v1';
@@ -49,6 +49,11 @@ const APP_SHELL = [
   './index.html',
   './trainee.html',
   './exercises.js',
+  './csh-drop-v1.js?v=5',
+  './csh-swap-v1.js?v=1',
+  './local-video-bindings.js?v=7',
+  './exercise-details.js?v=4',
+  './csh-track.js?v=8',
   './assets/mqt.js?v=1',
   './assets/sfx.js?v=1',
   './exercise-stills.js?v=11',
@@ -564,7 +569,17 @@ self.addEventListener('fetch', event => {
           'Content-Range': 'bytes ' + start + '-' + end + '/' + blob.size,
           'Content-Length': String(end - start + 1), 'Accept-Ranges': 'bytes' } });
       }
-      return fetch(request);
+      /* مش محفوظ: نجيبه ونسجله أوفلاين تلقائيًا بعد أول تشغيل */
+      try {
+        const fresh = await fetch(request);
+        if (fresh && (fresh.ok || fresh.status === 206)) {
+          try {
+            if (!request.headers.get('range')) { cache.put(request.url, fresh.clone()); }
+            else { fetch(request.url).then(r => { if (r && r.ok) cache.put(request.url, r.clone()); }).catch(() => {}); }
+          } catch (_) {}
+        }
+        return fresh;
+      } catch (_) { return Response.error(); }
     })());
     return;
   }
