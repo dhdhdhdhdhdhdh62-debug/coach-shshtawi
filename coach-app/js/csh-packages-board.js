@@ -111,7 +111,7 @@
       if(ref)ref.parentNode.insertBefore(box,ref.nextSibling);else home.appendChild(box)}
     box.textContent='';
     box.appendChild(el('h3','','مواعيد التجديد حسب الباقة'));
-    group(box,'m','الاشتراك الشهري','برنامج وغذاء كل ١٥ يوم • متابعة أسبوعية',all.filter(function(x){return !x.R.daily}));
+    group(box,'m','الاشتراك الشهري','برنامج وغذاء لمدة شهر كامل • متابعة أسبوعية',all.filter(function(x){return !x.R.daily}));
     group(box,'d','باقات التواصل اليومي','٣ شهور كل ١٥ يوم • ٦ شهور وسنة كل ١٠ أيام',all.filter(function(x){return x.R.daily}));
     if(!all.length)box.appendChild(el('div','pb-empty','لسه مفيش متدربين نشطين على باقات.'));
   }
