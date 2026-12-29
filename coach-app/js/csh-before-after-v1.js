@@ -164,15 +164,15 @@ async function make(ov){
   }
 }
 
-/* زرار في ملف المتدرب */
+/* زرار في ملف المتدرب (جوه صف الأزرار الثابت بتاع الصفحة) */
 function inject(){
-  var host=$('clientProfileContent');
-  if(!host||$('cshBaBtn'))return;
+  if($('cshBaBtn'))return;
+  var host=document.querySelector('#page-client-profile .panel .actions')||document.querySelector('#page-client-profile .actions');
+  if(!host)return;
   var b=document.createElement('button');
   b.type='button';b.className='btn primary';b.id='cshBaBtn';b.textContent='🖼 قبل/بعد';
-  b.style.cssText='margin:0 0 10px;min-height:36px;font-size:13px;padding:6px 12px';
   b.onclick=function(){open(window.activeProfileClientId)};
-  host.insertBefore(b,host.firstChild);
+  host.appendChild(b);
 }
 setInterval(function(){try{inject()}catch(e){}},3000);
 setTimeout(function(){try{inject()}catch(e){}},1500);
