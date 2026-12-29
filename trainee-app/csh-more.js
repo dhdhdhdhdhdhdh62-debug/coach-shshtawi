@@ -331,7 +331,9 @@
     '#cshHdrChat:active{background:#ffffff24;border-radius:50%}',
     '#cshAiFab2{position:fixed!important;right:14px!important;left:auto!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 96px)!important;width:56px!important;height:56px!important;min-width:56px!important;border-radius:50%!important;z-index:9988!important;display:grid!important;place-items:center!important;border:1px solid #e2b04e!important;cursor:pointer;background:linear-gradient(160deg,#f0c97a,#d8a63e)!important;box-shadow:0 8px 22px #00000066,0 0 0 3px #ffffff14!important;color:#1b1508!important;padding:0!important}',
     '#cshAiFab2:active{transform:scale(.93)}',
-    '#cshAiFab2 svg{display:block}'
+    '#cshAiFab2 svg{display:block}',
+    /* يغلب قاعدة csh-bell-fab-fix1 في index.html (٥ :root) من غير لمس الملف */
+    'html:root:root:root:root:root:root:root body #cshFeaturesBtn{display:none!important;visibility:hidden!important}'
   ].join('\n');
 
   function ensureCss(){
@@ -381,11 +383,16 @@
     }
     var hr = hdr.getBoundingClientRect(), mr = mark.getBoundingClientRect();
     if(!mr.width) return;
-    var pad = 8;
-    b.style.left   = (mr.left - hr.left - pad) + 'px';
-    b.style.top    = (mr.top - hr.top - pad) + 'px';
-    b.style.width  = (mr.width + pad*2) + 'px';
-    b.style.height = (mr.height + pad*2) + 'px';
+    /* one rule for phones and desktop: 48–80px target centred on the icon */
+    var size = Math.min(Math.max(mr.width + 16, 48), 80);
+    var cx = mr.left + mr.width / 2, cy = mr.top + mr.height / 2;
+    var left = cx - size / 2 - hr.left, top = cy - size / 2 - hr.top;
+    if(left < 0) left = 0;
+    if(top < 0) top = 0;
+    if(left + size > hr.width) left = Math.max(0, hr.width - size);
+    if(top + size > hr.height) top = Math.max(0, hr.height - size);
+    b.style.left = left + 'px'; b.style.top = top + 'px';
+    b.style.width = size + 'px'; b.style.height = size + 'px';
   }
 
   function drawerItem(){
@@ -406,7 +413,6 @@
   }
 
   function run(){
-    if(window.innerWidth > 560) return;   /* desktop: leave the page exactly as it was */
     try{ ensureCss(); }catch(e){}
     try{ placeChat(); }catch(e){}
     try{ floatAi(); }catch(e){}
