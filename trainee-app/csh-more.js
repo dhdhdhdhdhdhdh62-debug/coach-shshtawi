@@ -723,3 +723,28 @@
   addEventListener('online', function(){ try{ retry(true); }catch(e){} });
   try{ setTimeout(paint, 3000); }catch(e){}
 })();
+
+/* ===== مؤشر إن صف الفلاتر (شرائح العضلات) فيه المزيد ===== */
+(function(){
+  try{
+    var st=document.getElementById('csh-chips-more-css');
+    if(!st){st=document.createElement('style');st.id='csh-chips-more-css';document.head.appendChild(st)}
+    st.textContent='.chips[data-more="1"]{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 30px),transparent 100%);mask-image:linear-gradient(to left,#000 calc(100% - 30px),transparent 100%)}'
+      +'.chips[data-more="1"]::after{content:"";position:sticky;left:0;flex:0 0 0}'
+      +'.chips{-webkit-overflow-scrolling:touch}';
+    function upd(){
+      var all=document.querySelectorAll('.chips');
+      for(var i=0;i<all.length;i++){
+        var c=all[i];
+        var hidden=c.scrollWidth-c.clientWidth-Math.abs(c.scrollLeft||0);
+        var v=hidden>4?'1':'0';
+        if(c.getAttribute('data-more')!==v)c.setAttribute('data-more',v);
+      }
+    }
+    window.cshChipsMore=upd;
+    setInterval(upd,1200);
+    addEventListener('resize',upd);
+    document.addEventListener('scroll',function(e){if(e.target&&e.target.classList&&e.target.classList.contains('chips'))upd()},true);
+    setTimeout(upd,1500);
+  }catch(e){}
+})();

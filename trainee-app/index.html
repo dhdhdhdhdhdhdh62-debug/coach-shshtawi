@@ -1218,7 +1218,13 @@ function ciPill(){setTimeout(ciSync,0);const p=ciPend();return '';return '<butto
 let ciEl=null,ciUser=false,ciTimer=null,ciR=false,ciW=false;
 function ciCss(){if(document.getElementById('ci-css'))return;const s=document.createElement('style');s.id='ci-css';s.textContent='#cshCi{position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;direction:rtl}#cshCi.on{display:flex}#cshCi .sh{width:100%;max-width:520px;max-height:88vh;overflow:auto;background:var(--panel);color:var(--txt);border-radius:22px 22px 0 0;padding:14px 14px calc(env(safe-area-inset-bottom,0px) + 16px);box-shadow:0 -8px 30px rgba(0,0,0,.4)}#cshCi .sh .rdy{margin:0 0 10px}#cshCi .rbody[hidden]{display:block!important}#cshCi .rtg{display:none}#cshCi .later{display:block;width:100%;margin-top:6px;padding:10px;border:0;background:transparent;color:var(--mut,#93a1b8);font:700 14px Cairo,system-ui,sans-serif;cursor:pointer}.ci-pill{display:inline-block;margin:6px 0;padding:6px 12px;border-radius:99px;border:1px solid var(--line,#1d2a40);background:transparent;color:var(--mut,#93a1b8);font:700 12.5px Cairo,system-ui,sans-serif;cursor:pointer}';document.head.appendChild(s)}
 function ciClose(skip){if(!ciEl)return;ciEl.classList.remove('on');window.__ciOpen=false;if(skip){try{localStorage.setItem(CISK(),'1')}catch(e){}}ciUser=false;renderProg()}
-function ciDraw(){const p=ciPend();if(!ciEl)return;const body=(ciR?rdyCard():'')+(ciW?wkCard():'');ciEl.querySelector('.sh').innerHTML='<div class="b4row" style="margin-bottom:8px"><b>✅ تسجيل سريع</b></div>'+body+'<button type="button" class="later" data-ci="later">بعدين</button>'}
+let ciStep=1;
+function ciDraw(){const p=ciPend();if(!ciEl)return;const both=!!(ciR&&ciW);
+ const body=both?(ciStep===1?(ciR?rdyCard():''):(ciR?rdyCard():'')+(ciW?wkCard():'')):((ciR?rdyCard():'')+(ciW?wkCard():''));
+ const head='<div class="b4row" style="margin-bottom:8px"><b>✅ تسجيل سريع'+(both?' — خطوة '+ciStep+' من ٢':'')+'</b></div>';
+ const next=(both&&ciStep===1)?'<button type="button" class="later" data-cinext="1" style="margin-inline-start:8px">التالي: تقييم الأسبوع ›</button>':'';
+ ciEl.querySelector('.sh').innerHTML=head+body+next+'<button type="button" class="later" data-ci="later">بعدين</button>'}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cinext]');if(!b)return;e.preventDefault();e.stopPropagation();ciStep=2;ciDraw()});
 let ciWant=false;
 function ciFab(on){let f=document.getElementById('ciFab');if(!f){f=document.createElement('button');f.id='ciFab';f.type='button';f.dataset.ci='open';f.setAttribute('aria-label','تقييم اليوم لسه ما اتسجلش');f.innerHTML='🩺<i></i>';document.body.appendChild(f)}f.hidden=!on}
 function ciSync(){
@@ -1227,7 +1233,7 @@ function ciSync(){
   ciEl.addEventListener('click',e=>{if(e.target===ciEl){ciClose(true);return}if(e.target.closest&&e.target.closest('[data-wkq],[data-wktg],[data-wksend]')){e.stopPropagation();wkClick(e);return}const b=e.target.closest&&e.target.closest('[data-ci="later"]');if(b)ciClose(true)})}
  const open=ciEl.classList.contains('on');
  ciFab(p.r||p.w);
- if(!open){if((p.r||p.w)&&ciWant){ciWant=false;window.__ciOpen=true;ciUser=true;ciR=p.r;ciW=p.w;ciEl.classList.add('on');ciDraw()}return}
+ if(!open){if((p.r||p.w)&&ciWant){ciWant=false;window.__ciOpen=true;ciUser=true;ciR=p.r;ciW=p.w;ciStep=1;ciEl.classList.add('on');ciDraw()}return}
  if(!((ciR&&p.r)||(ciW&&p.w))){clearTimeout(ciTimer);ciDraw();ciTimer=setTimeout(()=>ciClose(false),1200);return}
  /* لو الجاهزية خلصت والأسبوع لسه، نفضل نعرض الاتنين لحد ما يخلص */
  ciDraw()}
@@ -3153,7 +3159,7 @@ html:root body header #cshTopActions{min-width:0;max-width:100%}
  ['goFab','ciFab','cshSocialBtn'].forEach(id=>{const b=document.getElementById(id);if(b&&b.parentNode!==d){b.classList.add('indock');d.appendChild(b)}})}
  new MutationObserver(dock).observe(document.body,{childList:true});dock()})();
 </script>
-<script defer src="csh-more.js?v=2"></script><script defer src="csh-clarity-v1.js?v=1"></script>
+<script defer src="csh-more.js?v=9"></script><script defer src="csh-clarity-v1.js?v=1"></script>
 <script defer src="onboarding.js?v=1"></script>
 <script defer src="progress-v1.js?v=2"></script>
 <script>
