@@ -646,7 +646,7 @@ var ADD=[
 function fmt(n){return Number(n).toLocaleString('en-US')}
 function lat(t){return String(t==null?'':t).replace(/[٠-٩]/g,function(d){return String(d.charCodeAt(0)-1632)})}
 /* صور كروت الأنظمة - نفس تايلات الكابتن في ../coach-app/cards/ */
-var TILES={'فلبادييومين':'t01','فلبادي3أيام':'t02','دفع/سحب/رجل3أيام':'t03','علوي/سفلي/فل3أيام':'t04','5×5للمبتدئين':'t05','وزنالجسم3أيام':'t06','أمامي/خلفي4أيام':'t07','علوي/سفلي4أيام':'t08','أردافورجل4أيام':'t09','PHUL4أيام':'t10','بروسبليت5أيام':'t11','دفع/سحب/رجل6أيام':'t12','أرنولد6أيام':'t13'};
+var TILES={'فلبادييومين':'t01','فلبادي3أيام':'t02','دفع/سحب/رجل3أيام':'t03','علوي/سفلي/فل3أيام':'t04','5×5للمبتدئين':'t05','وزنالجسم3أيام':'t06','أمامي/خلفي4أيام':'t07','علوي/سفلي4أيام':'t08','أردافورجل4أيام':'t09','PHUL4أيام':'t10','بروسبليت5أيام':'t11','دفع/سحب/رجل6أيام':'t12','أرنولد6أيام':'t13','Arnold+upper':'t14'};
 function tileNorm(n){return String(n||'').replace(/[\s\u0640\u200c\u200f]/g,'').replace(/[٠-٩]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))}).toUpperCase()}
 function tileSvg(n,i){var t=String(n||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
  var svg='<svg xmlns="http://www.w3.org/2000/svg" width="388" height="217" viewBox="0 0 388 217">'
@@ -1164,9 +1164,12 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
         if(da!==db)return da-db;
         return (ORD[a.level]||9)-(ORD[b.level]||9);
       });
+      var DESC={'ARNOLD+UPPER':'٣ أيام أرنولد: صدر وضهر · كتف وذراع · رجل — ويوم رابع علوي.'};
       var built=list.map(function(p){
         var d=(p.days||[]).length;
-        return [p.name,(p.level||''),d+' أيام',p.desc||'',p.goal||'',p.id||'',d];
+        var k=String(p.name||'').replace(/[\s\u0640\u200c\u200f]/g,'').toUpperCase();
+        var ds=String(p.desc||'').trim()||DESC[k]||'';
+        return [p.name,(p.level||''),d+' أيام',ds,p.goal||'',p.id||'',d];
       });
       tr.__cshReady=1;
       tr.splits.length=0;
