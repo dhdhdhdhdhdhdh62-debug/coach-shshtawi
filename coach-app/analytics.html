@@ -3,79 +3,69 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e4cdb1">
 <meta name="robots" content="noindex,nofollow">
 <title>إحصائيات صفحة العرض — كابتن ششتاوي</title>
 <link rel="icon" href="../assets/logo/logo-mark.png">
-<link href="https://fonts.googleapis.com/css2?family=Changa:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{--gold:#e2b04e;--bg:#0f0c07;--panel:#171208;--line:#cf963344;--txt:#f7ecd8;--mut:#c9ae86}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(120% 90% at 80% -10%,#2a1c07 0%,#120c04 45%,#0a0702 100%);color:var(--txt);font:400 15px/1.8 'IBM Plex Sans Arabic',system-ui,sans-serif;min-height:100vh}
-.wrap{max-width:900px;margin:0 auto;padding:18px 16px 60px}
-h1{font:800 22px/1.4 Changa,sans-serif;color:#ffe6b8;margin:0 0 4px}
-.sub{color:var(--mut);font-size:12.5px;margin-bottom:16px}
-.card{background:#ffffff08;border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
-label{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 4px}
-input{width:100%;padding:12px;border-radius:11px;border:1px solid #cf963366;background:#00000033;color:var(--txt);font:inherit}
-button{cursor:pointer;font:800 14px/1 Changa,sans-serif;border:0;border-radius:11px;padding:13px 16px;background:linear-gradient(180deg,#ffd88f,#f4a72a 55%,#e08f1c);color:#2a1504;width:100%;margin-top:12px}
-button.ghost{background:transparent;border:1px solid var(--line);color:var(--mut);font-weight:700}
-.msg{font-size:12.5px;color:#ffb4a8;margin-top:8px;min-height:18px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.kpi{background:#ffffff0a;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.kpi b{display:block;font:800 26px/1.1 Changa,sans-serif;color:#ffe6b8}
-.kpi small{color:var(--mut);font-size:11.5px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:10px 8px;text-align:right;border-bottom:1px solid #cf963326}
-th{color:var(--gold);font:800 12px/1.3 Changa,sans-serif;white-space:nowrap}
-td.n{font:800 14px/1 Changa,sans-serif;direction:ltr;text-align:left}
-.pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:11px;border:1px solid #cf963366;color:#f4d7a4}
-.hide{display:none!important}
-.foot{color:#8d7characters;font-size:11.5px;color:#8d7451;margin-top:10px}
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Changa:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./analytics-ui.css?v=1">
 </head>
 <body>
-<main class="wrap">
-  <h1>إحصائيات صفحة العرض</h1>
-  <div class="sub">أرقام حقيقية من عدّاد الصفحة — بتزيد مع كل فتح وكل ضغطة. الصفحة دي للكابتن بس.</div>
 
-  <section class="card" id="login">
-    <b>ادخل بحساب الكابتن</b>
-    <label for="em">الإيميل</label>
-    <input id="em" type="email" autocomplete="username" placeholder="you@example.com">
-    <label for="pw">كلمة السر</label>
-    <input id="pw" type="password" autocomplete="current-password" placeholder="••••••••">
-    <button id="go">دخول</button>
-    <div class="msg" id="msg"></div>
+<header class="hd">
+  <div class="wrap">
+    <div class="brand">
+      <img src="../assets/logo/logo-mark.png" alt="شعار الكابتن ششتاوي" width="56" height="56">
+      <div><b>الكابتن ششتاوي</b><small>لوحة الإحصائيات</small></div>
+    </div>
+    <h1>إحصائيات صفحة العرض</h1>
+    <p class="sub">أرقام حقيقية من عدّاد الصفحة — بتزيد مع كل فتح وكل ضغطة. الصفحة دي للكابتن بس.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="sec" id="login">
+    <div class="login">
+      <b>ادخل بحساب الكابتن</b>
+      <p>الإيميل المسجّل عند الكابتن بس هو اللي بيفتح الأرقام.</p>
+      <label for="em">الإيميل</label>
+      <input id="em" type="email" autocomplete="username" inputmode="email" placeholder="you@example.com">
+      <label for="pw">كلمة السر</label>
+      <input id="pw" type="password" autocomplete="current-password" placeholder="••••••••">
+      <button id="go" class="primary" type="button">دخول</button>
+      <div class="msg" id="msg"></div>
+    </div>
   </section>
 
   <section id="panel" class="hide">
-    <div class="card">
+
+    <div class="sec">
+      <div class="sec-h"><h2>نظرة عامة</h2><span>إجمالي من أول التشغيل</span></div>
       <div class="kpis" id="kpis"></div>
       <div class="foot" id="stamp"></div>
     </div>
-    <div class="card">
-      <b>الباقات</b>
-      <table>
-        <thead><tr><th>الباقة</th><th>فتح الشيت</th><th>ضغط اشترك</th><th>واتساب</th><th>نسبة التحويل</th></tr></thead>
-        <tbody id="pkRows"></tbody>
-      </table>
-      <div class="foot">«فتح الشيت» = عدد اللي دخلوا يشوفوا تفاصيل الباقة. «ضغط اشترك» = عدد اللي ضغطوا زرار التسجيل. نسبة التحويل = ضغط اشترك ÷ فتح الشيت.</div>
+
+    <div class="sec">
+      <div class="sec-h"><h2>الباقات</h2><span>٤ باقات</span></div>
+      <div class="pkgs" id="pkCards"></div>
+      <div class="foot">«فتح الشيت» = اللي دخلوا يشوفوا تفاصيل الباقة. «اشترك» = اللي ضغطوا زرار التسجيل. «واتساب» = اللي ضغطوا لينك الواتساب. نسبة التحويل = اشترك ÷ فتح الشيت.</div>
     </div>
-    <div class="card">
-      <b>الحاسبة والاختيارات التانية</b>
-      <table>
-        <thead><tr><th>الحاجة</th><th>الاستخدام</th></tr></thead>
-        <tbody id="othRows"></tbody>
-      </table>
+
+    <div class="sec">
+      <div class="sec-h"><h2>الأدوات والاختيارات</h2><span>استخدام</span></div>
+      <div class="tools" id="othRows"></div>
     </div>
-    <button class="ghost" id="reload">تحديث الأرقام</button>
+
+    <button class="ghost" id="reload" type="button">تحديث الأرقام</button>
   </section>
 </main>
 
 <script src="./firebase-config.js"></script>
 <script type="module">
 import {initializeApp,getApps} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {getFirestore,doc,getDoc} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const cfg=window.FIREBASE_CONFIG||window.firebaseConfig;
@@ -86,10 +76,11 @@ const COACH='taiso0n21o@gmail.com';
 const isCoach=u=>!!u&&!u.isAnonymous&&String(u.email||'').toLowerCase()===COACH;
 
 const PKS=[['p1','شهري — الانطلاقة'],['p3','ربع سنوي — التحوّل'],['p6','نصف سنوي — الإتقان'],['p12','سنوي — النخبة']];
-const OTH=[['diet','نظام غذائي بس'],['train','نظام تمرين بس']];
+const OTH=[['diet','نظام غذائي بس','🥗'],['train','نظام تمرين بس','🏋️']];
 
 function num(v){const n=Number(v||0);return n.toLocaleString('en-US')}
 function pct(a,b){if(!b)return '—';return Math.round(a/b*100)+'%'}
+function pctCls(a,b){if(!b)return 'mid';const p=a/b;return p>=0.2?'':'mid'}
 
 async function load(){
   const site=(await getDoc(doc(db,'offerStats','site'))).data()||{};
@@ -99,20 +90,41 @@ async function load(){
     rows.push({id,name,open:Number(d.open||0),join:Number(d.join||0),wa:Number(d.wa||0),view:Number(d.view||0)});
   }
   const others=[];
-  for(const [id,name] of OTH){
+  for(const [id,name,ic] of OTH){
     const d=(await getDoc(doc(db,'offerStats',id))).data()||{};
-    others.push({id,name,open:Number(d.open||0),join:Number(d.join||0),wa:Number(d.wa||0)});
+    others.push({id,name,ic,open:Number(d.open||0),join:Number(d.join||0),wa:Number(d.wa||0)});
   }
+  const openAll=rows.reduce((a,r)=>a+r.open,0), joinAll=rows.reduce((a,r)=>a+r.join,0);
   $('kpis').innerHTML=[
-    ['فتح صفحة العرض',site.view||0],
-    ['استخدام الحاسبة',site.calc||0],
-    ['ضغط «اشترك» من الحاسبة',site.calcJoin||0],
-    ['فتح شيت باقة',rows.reduce((a,r)=>a+r.open,0)],
-    ['ضغط اشترك (باقات)',rows.reduce((a,r)=>a+r.join,0)]
-  ].map(([k,v])=>`<div class="kpi"><b>${num(v)}</b><small>${k}</small></div>`).join('');
-  $('pkRows').innerHTML=rows.map(r=>`<tr><td>${r.name}</td><td class="n">${num(r.open)}</td><td class="n">${num(r.join)}</td><td class="n">${num(r.wa)}</td><td><span class="pill">${pct(r.join,r.open)}</span></td></tr>`).join('');
-  $('othRows').innerHTML=others.map(r=>`<tr><td>${r.name}</td><td class="n">فتح ${num(r.open)} · اشترك ${num(r.join)} · واتساب ${num(r.wa)}</td></tr>`).join('')
-    + `<tr><td>الحاسبة (من صفحة العرض)</td><td class="n">${num(site.calc)} استخدام · ${num(site.calcLink)} ضغط لينك · ${num(site.calcJoin)} اشترك</td></tr>`;
+    ['فتحوا صفحة العرض',site.view||0],
+    ['استخدموا الحاسبة',site.calc||0],
+    ['دوسوا «اشتري»',joinAll],
+    ['فتحوا شيت باقة',openAll],
+    ['نسبة التحويل',pct(joinAll,openAll)]
+  ].map(([k,v])=>`<div class="kpi"><b>${typeof v==='number'?num(v):v}</b><small>${k}</small></div>`).join('');
+
+  $('pkCards').innerHTML=rows.map(r=>`
+    <article class="pkg">
+      <div class="pkg-top"><b>${r.name}</b><span class="pct ${pctCls(r.join,r.open)}">${pct(r.join,r.open)}</span></div>
+      <div class="pkg-row">
+        <div><b>${num(r.open)}</b><small>فتح الشيت</small></div>
+        <div><b>${num(r.join)}</b><small>اشترك</small></div>
+        <div><b>${num(r.wa)}</b><small>واتساب</small></div>
+      </div>
+    </article>`).join('');
+
+  $('othRows').innerHTML=others.map(r=>`
+      <div class="tool">
+        <span class="ic" aria-hidden="true">${r.ic}</span>
+        <div class="tx"><b>${r.name}</b><small>فتح ${num(r.open)} · اشترك ${num(r.join)} · واتساب ${num(r.wa)}</small></div>
+        <div class="vals">${num(r.join)}<small>اشترك</small></div>
+      </div>`).join('')
+    + `<div class="tool">
+        <span class="ic" aria-hidden="true">🔥</span>
+        <div class="tx"><b>حاسبة السعرات (من صفحة العرض)</b><small>${num(site.calcLink)} ضغط لينك · ${num(site.calcJoin)} اشترك من الحاسبة</small></div>
+        <div class="vals">${num(site.calc)}<small>استخدام</small></div>
+      </div>`;
+
   $('stamp').textContent='آخر تحديث: '+new Date().toLocaleString('ar-EG',{timeZone:'Africa/Cairo'})+' — الأرقام إجمالية من أول ما العدّاد اتشغّل.';
 }
 

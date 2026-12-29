@@ -3,74 +3,128 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e4cdb1">
 <meta name="robots" content="noindex,nofollow">
 <title>الإحصائيات (نموذج توضيحي) — كابتن ششتاوي</title>
 <link rel="icon" href="../assets/logo/logo-mark.png">
-<link href="https://fonts.googleapis.com/css2?family=Changa:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{--gold:#e2b04e;--line:#cf963344;--txt:#f7ecd8;--mut:#c9ae86}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(120% 90% at 80% -10%,#2a1c07 0%,#120c04 45%,#0a0702 100%);color:var(--txt);font:400 14.5px/1.75 'IBM Plex Sans Arabic',system-ui,sans-serif;min-height:100vh}
-.wrap{max-width:900px;margin:0 auto;padding:0 14px 40px}
-.demo{position:sticky;top:0;z-index:5;background:#ffb055;color:#2a1504;text-align:center;font:800 12.5px/1 Changa,sans-serif;padding:10px 8px;letter-spacing:.2px}
-h1{font:800 21px/1.4 Changa,sans-serif;color:#ffe6b8;margin:14px 0 2px}
-.sub{color:var(--mut);font-size:12px;margin-bottom:12px}
-.tabs{display:flex;gap:6px;margin:10px 0 14px}
-.tabs span{flex:1;text-align:center;border:1px solid var(--line);border-radius:99px;padding:9px 4px;font:700 12px/1 Changa,sans-serif;color:var(--mut)}
-.tabs span.on{background:linear-gradient(180deg,#ffd88f,#f4a72a);color:#2a1504;border-color:transparent}
-.kpis{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.kpi{background:#ffffff0a;border:1px solid var(--line);border-radius:14px;padding:11px 12px}
-.kpi b{display:block;font:800 24px/1.1 Changa,sans-serif;color:#ffe6b8}
-.kpi small{color:var(--mut);font-size:11px}
-.card{background:#ffffff08;border:1px solid var(--line);border-radius:16px;padding:13px 12px;margin:12px 0}
-.card>b{display:block;margin-bottom:8px;color:#ffd39a;font:800 13px/1.4 Changa,sans-serif}
-table{width:100%;border-collapse:collapse;font-size:12.5px}
-th,td{padding:9px 5px;text-align:right;border-bottom:1px solid #cf963326}
-th{color:var(--gold);font:800 11px/1.3 Changa,sans-serif;white-space:nowrap}
-td.n{font:800 13px/1 Changa,sans-serif;direction:ltr;text-align:center}
-.pill{display:inline-block;border-radius:99px;padding:2px 8px;font-size:10.5px;border:1px solid #cf963366;color:#f4d7a4}
-.good{color:#8fe08f;border-color:#8fe08f66}
-.foot{color:#8d7451;font-size:11px;margin-top:8px}
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Changa:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./analytics-ui.css?v=1">
 </head>
 <body>
 <div class="demo">نموذج توضيحي — الأرقام غير حقيقية</div>
+
+<header class="hd">
+  <div class="wrap">
+    <div class="brand">
+      <img src="../assets/logo/logo-mark.png" alt="شعار الكابتن ششتاوي" width="56" height="56">
+      <div><b>الكابتن ششتاوي</b><small>لوحة الإحصائيات</small></div>
+    </div>
+    <h1>الإحصائيات</h1>
+    <p class="sub">نظرة سريعة على اللي بيحصل في صفحة العرض والأدوات.</p>
+    <div class="tabs" role="tablist">
+      <button type="button" class="on" role="tab" aria-selected="true">النهاردة</button>
+      <button type="button" role="tab" aria-selected="false">٧ أيام</button>
+      <button type="button" role="tab" aria-selected="false">٣٠ يوم</button>
+    </div>
+  </div>
+</header>
+
 <main class="wrap">
- <h1>الإحصائيات</h1>
- <div class="sub">نظرة سريعة على اللي بيحصل في صفحة العرض والأدوات.</div>
- <div class="tabs"><span class="on">النهاردة</span><span>٧ أيام</span><span>٣٠ يوم</span></div>
- <div class="kpis">
-  <div class="kpi"><b>312</b><small>فتحوا صفحة العرض</small></div>
-  <div class="kpi"><b>96</b><small>دوسة على «اشتري»</small></div>
-  <div class="kpi"><b>18</b><small>تسجيل</small></div>
-  <div class="kpi"><b>19%</b><small>نسبة التحويل</small></div>
- </div>
- <div class="card">
-  <b>الباقات</b>
-  <table>
-   <thead><tr><th>الباقة</th><th>مشاهدة</th><th>دوس</th><th>تسجيل</th><th>التحويل</th></tr></thead>
-   <tbody>
-    <tr><td>شهري — الانطلاقة</td><td class="n">124</td><td class="n">41</td><td class="n">7</td><td class="n"><span class="pill good">17%</span></td></tr>
-    <tr><td>ربع سنوي — التحوّل</td><td class="n">86</td><td class="n">28</td><td class="n">6</td><td class="n"><span class="pill good">21%</span></td></tr>
-    <tr><td>نصف سنوي — الإتقان</td><td class="n">58</td><td class="n">17</td><td class="n">3</td><td class="n"><span class="pill">18%</span></td></tr>
-    <tr><td>سنوي — النخبة</td><td class="n">44</td><td class="n">10</td><td class="n">2</td><td class="n"><span class="pill">20%</span></td></tr>
-   </tbody>
-  </table>
- </div>
- <div class="card">
-  <b>استخدام الأدوات</b>
-  <table>
-   <thead><tr><th>الأداة</th><th>مستخدمين</th><th>استخدامات</th><th>آخر استخدام</th></tr></thead>
-   <tbody>
-    <tr><td>حاسبة السعرات</td><td class="n">138</td><td class="n">204</td><td class="n">قبل ٤ دقايق</td></tr>
-    <tr><td>الشات والمساعد</td><td class="n">74</td><td class="n">356</td><td class="n">قبل ١٢ دقيقة</td></tr>
-    <tr><td>مكتبة التمارين</td><td class="n">63</td><td class="n">291</td><td class="n">قبل ٢٠ دقيقة</td></tr>
-    <tr><td>التغذية</td><td class="n">41</td><td class="n">118</td><td class="n">قبل ساعة</td></tr>
-    <tr><td>رفع الصور</td><td class="n">12</td><td class="n">19</td><td class="n">امبارح</td></tr>
-   </tbody>
-  </table>
-  <div class="foot">مستخدمين = أجهزة مختلفة، من غير أي بيانات شخصية.</div>
- </div>
+
+  <section class="sec">
+    <div class="sec-h"><h2>نظرة عامة</h2><span>صفحة العرض</span></div>
+    <div class="kpis">
+      <div class="kpi"><b>312</b><small>فتحوا صفحة العرض</small></div>
+      <div class="kpi"><b>96</b><small>دوسوا على «اشتري»</small></div>
+      <div class="kpi"><b>18</b><small>كمّلوا التسجيل</small></div>
+      <div class="kpi"><b>19%</b><small>نسبة التحويل</small></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><h2>الباقات</h2><span>٤ باقات</span></div>
+    <div class="pkgs">
+      <article class="pkg">
+        <div class="pkg-top"><b>شهري — الانطلاقة</b><span class="pct">17%</span></div>
+        <div class="pkg-row">
+          <div><b>124</b><small>مشاهدة</small></div>
+          <div><b>41</b><small>دوس «اشتري»</small></div>
+          <div><b>7</b><small>تسجيل</small></div>
+        </div>
+      </article>
+      <article class="pkg">
+        <div class="pkg-top"><b>ربع سنوي — التحوّل</b><span class="pct">21%</span></div>
+        <div class="pkg-row">
+          <div><b>86</b><small>مشاهدة</small></div>
+          <div><b>28</b><small>دوس «اشتري»</small></div>
+          <div><b>6</b><small>تسجيل</small></div>
+        </div>
+      </article>
+      <article class="pkg">
+        <div class="pkg-top"><b>نصف سنوي — الإتقان</b><span class="pct mid">18%</span></div>
+        <div class="pkg-row">
+          <div><b>58</b><small>مشاهدة</small></div>
+          <div><b>17</b><small>دوس «اشتري»</small></div>
+          <div><b>3</b><small>تسجيل</small></div>
+        </div>
+      </article>
+      <article class="pkg">
+        <div class="pkg-top"><b>سنوي — النخبة</b><span class="pct mid">20%</span></div>
+        <div class="pkg-row">
+          <div><b>44</b><small>مشاهدة</small></div>
+          <div><b>10</b><small>دوس «اشتري»</small></div>
+          <div><b>2</b><small>تسجيل</small></div>
+        </div>
+      </article>
+    </div>
+    <div class="foot">«مشاهدة» = اللي فتحوا تفاصيل الباقة. «دوس اشتري» = اللي ضغطوا زرار التسجيل. نسبة التحويل = الدوس ÷ المشاهدة.</div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><h2>استخدام الأدوات</h2><span>آخر استخدام</span></div>
+    <div class="tools">
+      <div class="tool">
+        <span class="ic" aria-hidden="true">🔥</span>
+        <div class="tx"><b>حاسبة السعرات</b><small>آخر استخدام: قبل ٤ دقايق</small></div>
+        <div class="vals">138 / 204<small>مستخدمين / استخدامات</small></div>
+      </div>
+      <div class="tool">
+        <span class="ic" aria-hidden="true">💬</span>
+        <div class="tx"><b>الشات والمساعد</b><small>آخر استخدام: قبل ١٢ دقيقة</small></div>
+        <div class="vals">74 / 356<small>مستخدمين / استخدامات</small></div>
+      </div>
+      <div class="tool">
+        <span class="ic" aria-hidden="true">🏋️</span>
+        <div class="tx"><b>مكتبة التمارين</b><small>آخر استخدام: قبل ٢٠ دقيقة</small></div>
+        <div class="vals">63 / 291<small>مستخدمين / استخدامات</small></div>
+      </div>
+      <div class="tool">
+        <span class="ic" aria-hidden="true">🥗</span>
+        <div class="tx"><b>التغذية</b><small>آخر استخدام: قبل ساعة</small></div>
+        <div class="vals">41 / 118<small>مستخدمين / استخدامات</small></div>
+      </div>
+      <div class="tool">
+        <span class="ic" aria-hidden="true">📸</span>
+        <div class="tx"><b>رفع الصور</b><small>آخر استخدام: امبارح</small></div>
+        <div class="vals">12 / 19<small>مستخدمين / استخدامات</small></div>
+      </div>
+    </div>
+    <div class="foot">«مستخدمين» = أجهزة مختلفة من غير أي بيانات شخصية. مفيش أسماء ولا رسائل ولا صور بتتسجل.</div>
+  </section>
+
+  <div class="divider"></div>
+  <div class="foot">نموذج توضيحي للشكل بس — الأرقام اللي فوق مش حقيقية. الصفحة الحقيقية بتقرا الأرقام من العدّاد بعد تسجيل دخول الكابتن.</div>
 </main>
+
+<script>
+(function(){
+  var btns=document.querySelectorAll('.tabs button');
+  for(var i=0;i<btns.length;i++)btns[i].addEventListener('click',function(){
+    for(var j=0;j<btns.length;j++){btns[j].classList.remove('on');btns[j].setAttribute('aria-selected','false')}
+    this.classList.add('on');this.setAttribute('aria-selected','true');
+  });
+})();
+</script>
 </body>
 </html>
