@@ -23,6 +23,7 @@
   };
   window.CSH_BADGES=function(e){
     var f=focus(e),g=first(e.section);
+    f=String(f||'').replace(/\s*\([^)]*\)/g,'').trim();
     if(!f&&!g)return '';
     var out='<div class="csh-focus" dir="rtl">';
     if(f)out+='<span class="csh-focus-main">التركيز الأساسي: '+f+'</span>';
