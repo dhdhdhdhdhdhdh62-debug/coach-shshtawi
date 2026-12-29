@@ -1,6 +1,5 @@
 /* دروب سِت للمتدرب + عرض الراحة */
 (function(){
-  if(!/[?&]drop=1/.test(location.search))return;
   var RESTGOAL=[['تضخيم','٩٠–١٢٠ ث'],['قوة','١٨٠–٢٤٠ ث'],['تنشيف','٦٠–٩٠ ث'],['لياقة','٦٠–٩٠ ث']];
   function restDefault(){
     var g='';try{g=String((state().program&&state().program.goal)||'')}catch(e){}
