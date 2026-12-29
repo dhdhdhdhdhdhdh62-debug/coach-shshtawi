@@ -99,10 +99,17 @@ window.CSH_VAPID_KEY = 'BPLB9skhXt8u3EVNPMF64z49I77VdUVfuNDtqQ3u84kzMcx5qKRU4Or-
       if (!j) return;
       var id = String(j.trainee || '');
       if (!id) return;
-      /* لو الصفحة اللي شغالة دلوقتي هي النسخة الجديدة فعلاً، سجّلها خلاص */
-      if (currentV() === id) { try { localStorage.setItem(KEY, id); sessionStorage.removeItem('csh_upd_try') } catch(e){console.error("[csh]",e)} return }
-      var seen = null; try { seen = localStorage.getItem(KEY) } catch (e) { seen = null }
-      if (seen === id && currentV() === id) return;
+      /* النسخة اللي الصفحة دي اتبنت بيها — مكتوبة في الهيدر نفسه (__CSH_BUILD).
+         لو هي نفس النسخة المنشورة: مفيش إعادة تحميل ومفيش مسح للكاش خالص.
+         قبل كده كانت المقارنة بالـ?v اللي في اللينك، واللينك العادي (من واتساب أو من
+         الشاشة الرئيسية) مفيش فيه ?v، فكان بيمسح كاش التطبيق ويعيد التحميل مع كل فتحة. */
+      var built = ''; try { built = String(window.__CSH_BUILD || '') } catch (e) { built = '' }
+      if (built && built === id) { try { localStorage.setItem(KEY, id); sessionStorage.removeItem('csh_upd_try'); sessionStorage.removeItem('csh_upd_wait') } catch(e){console.error('[csh]',e)} return }
+      /* حماية من حلقة إعادة تحميل: محاولتين على الأكثر لنفس النسخة */
+      var triedFor = null, triedN = 0;
+      try { triedFor = sessionStorage.getItem('csh_upd_for'); triedN = Number(sessionStorage.getItem('csh_upd_try') || 0) || 0 } catch (e) {}
+      if (triedFor === id && triedN >= 2) return;
+      try { sessionStorage.setItem('csh_upd_for', id) } catch (e) {}
       var waits = 0; try { waits = Number(sessionStorage.getItem('csh_upd_wait') || 0) } catch (e) { waits = 0 }
       if (busy() && waits < 3) {
         try { sessionStorage.setItem('csh_upd_wait', String(waits + 1)) } catch(e){console.error("[csh]",e)}

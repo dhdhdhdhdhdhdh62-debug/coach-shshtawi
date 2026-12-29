@@ -6,7 +6,7 @@ let db=null,F=null,unsub=null,items=[],first=true,showAll=false,signed=false,aut
 const BOOT_AT=Date.now();
 const say=m=>{try{if(typeof window.toast==='function')return window.toast(m)}catch(e){}alert(m)};
 const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'')||d}catch(e){return d}};
-function joinLink(){return new URL(location.pathname.indexOf('/coach-app/')>=0?'../trainee-app/join.html':'./trainee-app/join.html',location.href).href}
+function joinLink(){return 'https://coach-shshtawy.pages.dev/trainee-app/join.html'}
 function waLink(){return 'https://wa.me/?text='+encodeURIComponent('أهلًا بيك مع الكابتن ششتاوي 💪\nسجّل بياناتك من اللينك ده (دقيقتين) وهتوصل للكابتن على طول:\n'+joinLink())}
 const GIFT={'شهري':1,'ربع سنوي':2,'نصف سنوي':3,'سنوي':6};
 const PRICE_DEF={'شهري':250,'ربع سنوي':500,'نصف سنوي':750,'سنوي':1000};

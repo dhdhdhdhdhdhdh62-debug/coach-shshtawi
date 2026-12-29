@@ -189,7 +189,7 @@ async function traineeReminders(env){
         const when = dl === 0 ? 'اشتراكك بينتهي النهاردة' : ('فاضل ' + dl + ' يوم على آخر اشتراكك');
         msgs.push({title:'تجديد الاشتراك',
           body: when + (p.price ? (' — ' + p.price + ' جنيه') : '') + (pay ? (' • الدفع: ' + pay) : '') + '. افتح التطبيق وابعت طلب التجديد.',
-          url:'/coach-shshtawi/trainee-app/#'+s.tid+'?go=sub'});
+          url:'https://coach-shshtawy.pages.dev/trainee-app/#'+s.tid+'?go=sub'});
       }
     }
     const wd = WD[c.wd];
@@ -198,7 +198,7 @@ async function traineeReminders(env){
       if(!(await env.PUSH.get(key))){
         await env.PUSH.put(key,'1',{expirationTtl:259200});
         msgs.push({title:'النهاردة تمرينك', body:'يوم تمرين في برنامجك — افتح التطبيق وسجّل جولاتك 💪',
-          url:'/coach-shshtawi/trainee-app/#'+s.tid});
+          url:'https://coach-shshtawy.pages.dev/trainee-app/#'+s.tid});
       }
     }
     if(c.wd === 'Fri' && c.hour >= 20){
@@ -210,7 +210,7 @@ async function traineeReminders(env){
         if(w.dw !== null && w.dw !== undefined && isFinite(w.dw)){
           t += w.dw < 0 ? ('، ووزنك نزل ' + Math.abs(w.dw) + ' كجم') : (w.dw > 0 ? ('، ووزنك زاد ' + w.dw + ' كجم') : '، ووزنك ثابت');
         }
-        msgs.push({title:'تقرير أسبوعك', body:t + '. كمّل كده 💪', url:'/coach-shshtawi/trainee-app/#'+s.tid+'?go=weekly'});
+        msgs.push({title:'تقرير أسبوعك', body:t + '. كمّل كده 💪', url:'https://coach-shshtawy.pages.dev/trainee-app/#'+s.tid+'?go=weekly'});
       }
     }
     for(const msg of msgs){
@@ -321,7 +321,7 @@ export default {
       await env.PUSH.put(rl,'1',{expirationTtl:660});
       let sub; try{ sub = JSON.parse(raw); }catch(e){ return json({ok:false,err:'bad'},500) }
       const r = await sendPush(env, sub);
-      if(r.ok) await env.PUSH.put('last:'+k, JSON.stringify({title:'تجربة — الإشعارات شغالة ✓',body:'ده اختبار بس، مفيش طلب جديد.',url:'/coach-shshtawi/coach-app/',at:Date.now()}), {expirationTtl:3600});
+      if(r.ok) await env.PUSH.put('last:'+k, JSON.stringify({title:'تجربة — الإشعارات شغالة ✓',body:'ده اختبار بس، مفيش طلب جديد.',url:'https://coach-shshtawy.pages.dev/coach-app/',at:Date.now()}), {expirationTtl:3600});
       return json({ok:!!r.ok, status:r.status});
     }
 
@@ -338,7 +338,7 @@ export default {
       if(!(await rateOk(env, ip))) return json({ok:false,err:'slow-down'},429);
       const pay = await verifyCoach(String(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,''));
       if(!pay) return json({ok:false,err:'auth'},401);
-      const rec = {title:'تجربة — الإشعارات شغالة ✓', body:'ده اختبار بس، مفيش طلب جديد.', url:'/coach-shshtawi/coach-app/', at:Date.now()};
+      const rec = {title:'تجربة — الإشعارات شغالة ✓', body:'ده اختبار بس، مفيش طلب جديد.', url:'https://coach-shshtawy.pages.dev/coach-app/', at:Date.now()};
       const list = await env.PUSH.list({prefix:'s:'});
       let sent=0, gone=0, failed=0, skipped=0, codes=[];
       for(const it of list.keys){
@@ -377,7 +377,7 @@ export default {
       const rec = {
         title: 'طلب جديد — '+name,
         body: (program||'طلب جديد')+(amount?' — '+amount+' جنيه':''),
-        url: '/coach-shshtawi/coach-app/requests.html',
+        url: 'https://coach-shshtawy.pages.dev/coach-app/requests.html',
         at: Date.now()
       };
       const list = await env.PUSH.list({prefix:'s:'});
@@ -416,7 +416,7 @@ export default {
       const bodyTxt = String((b&&b.body)||'').slice(0,240).trim();
       const tid = String((b&&b.tid)||'').slice(0,40);
       if(tid && !/^[a-z0-9]{8,40}$/i.test(tid)) return json({ok:false,err:'tid'},400);
-      const target = String((b&&b.url)|| (tid ? ('/coach-shshtawi/trainee-app/#'+tid) : '/coach-shshtawi/trainee-app/')).slice(0,200);
+      const target = String((b&&b.url)|| (tid ? ('https://coach-shshtawy.pages.dev/trainee-app/#'+tid) : 'https://coach-shshtawy.pages.dev/trainee-app/')).slice(0,200);
       const rec = {title:title, body:bodyTxt, url:target, at:Date.now()};
       const list = await env.PUSH.list({prefix:'s:'});
       let sent=0, gone=0, failed=0, skipped=0, matched=0;
@@ -588,7 +588,7 @@ export default {
     const rec = {
       title: 'شغل النهاردة',
       body: String(d.text||'').slice(0,180),
-      url: '/coach-shshtawi/coach-app/',
+      url: 'https://coach-shshtawy.pages.dev/coach-app/',
       at: Date.now()
     };
     const list = await env.PUSH.list({prefix:'s:'});

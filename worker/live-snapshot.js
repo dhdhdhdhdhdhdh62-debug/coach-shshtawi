@@ -162,7 +162,7 @@ export default {
       await env.PUSH.put(rl,'1',{expirationTtl:660});
       let sub; try{ sub = JSON.parse(raw); }catch(e){ return json({ok:false,err:'bad'},500) }
       const r = await sendPush(env, sub);
-      if(r.ok) await env.PUSH.put('last:'+k, JSON.stringify({title:'تجربة — الإشعارات شغالة ✓',body:'ده اختبار بس، مفيش طلب جديد.',url:'/coach-shshtawi/coach-app/',at:Date.now()}), {expirationTtl:3600});
+      if(r.ok) await env.PUSH.put('last:'+k, JSON.stringify({title:'تجربة — الإشعارات شغالة ✓',body:'ده اختبار بس، مفيش طلب جديد.',url:'https://coach-shshtawy.pages.dev/coach-app/',at:Date.now()}), {expirationTtl:3600});
       return json({ok:!!r.ok, status:r.status});
     }
 
@@ -179,7 +179,7 @@ export default {
       if(!(await rateOk(env, ip))) return json({ok:false,err:'slow-down'},429);
       let b; try{ b = await req.json(); }catch(e){ b = {}; }
       if(env.PAGE_TOKEN && String((b&&b.token)||'') !== String(env.PAGE_TOKEN)) return json({ok:false,err:'token'},403);
-      const rec = {title:'تجربة — الإشعارات شغالة ✓', body:'ده اختبار بس، مفيش طلب جديد.', url:'/coach-shshtawi/coach-app/', at:Date.now()};
+      const rec = {title:'تجربة — الإشعارات شغالة ✓', body:'ده اختبار بس، مفيش طلب جديد.', url:'https://coach-shshtawy.pages.dev/coach-app/', at:Date.now()};
       const list = await env.PUSH.list({prefix:'s:'});
       let sent=0, gone=0, failed=0, codes=[];
       for(const it of list.keys){
@@ -210,7 +210,7 @@ export default {
       const rec = {
         title: 'طلب جديد — '+name,
         body: (program||'طلب جديد')+(amount?' — '+amount+' جنيه':''),
-        url: '/coach-shshtawi/coach-app/requests.html',
+        url: 'https://coach-shshtawy.pages.dev/coach-app/requests.html',
         at: Date.now()
       };
       const list = await env.PUSH.list({prefix:'s:'});
@@ -310,7 +310,7 @@ export default {
     const rec = {
       title: 'شغل النهاردة',
       body: String(d.text||'').slice(0,180),
-      url: '/coach-shshtawi/coach-app/',
+      url: 'https://coach-shshtawy.pages.dev/coach-app/',
       at: Date.now()
     };
     const list = await env.PUSH.list({prefix:'s:'});

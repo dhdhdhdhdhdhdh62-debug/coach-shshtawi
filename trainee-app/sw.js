@@ -1,5 +1,5 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-2026-12-29.78';
+const CACHE_NAME = 'csh-trainee-2026-12-30.1';
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
 const FONT_CACHE = 'csh-trainee-fonts-v1';
@@ -221,8 +221,8 @@ const APP_SHELL = [
   './apple-touch-icon.png',
   './icon-512.png',
   '../assets/logo/logo-mark.png','../assets/csh-brand-lockup.css',
-  './assets/splash-laptop.jpg',
-  './assets/splash-phone.jpg',
+  './assets/splash-laptop.webp',
+  './assets/splash-phone.webp',
   './icon-maskable-192.png',
   './icon-maskable-512.png'
 ];
@@ -290,6 +290,14 @@ async function cacheFirebase(cache, url, seen = new Set()) {
 
 async function precache() {
   const cache = await caches.open(CACHE_NAME);
+  /* أهم خطوتين: صفحة التطبيق نفسها، قبل أي ملف تاني — عشان أوفلاين يشتغل بأسرع ما يمكن. */
+  for (const page of ['./', './index.html']) {
+    try {
+      const req = new Request(page, { cache: 'reload' });
+      const res = await fetch(req);
+      await putIfValid(cache, req, res);
+    } catch (_) {}
+  }
   const LIGHT = APP_SHELL.filter(p => !/assets\/(still|motion-v2)\/|assets\/\d+\.webp/.test(p));
   await Promise.all(LIGHT.map(async path => {
     try {
@@ -504,21 +512,12 @@ self.addEventListener('fetch', event => {
     || (request.headers.get('accept') || '').indexOf('text/html') > -1
     || /\.html$/i.test(url.pathname)
     || url.pathname.endsWith('/');
+  /* صفحات HTML: الكاش أولًا — الصفحة المحفوظة تفتح فورًا على أي نت، والتحديث بيحصل
+     في الخلفية بطلب شرطي (مرة كل 10 دقايق لكل ملف). الشبكة بقت الخطة البديلة بس
+     لما مفيش نسخة محفوظة أصلًا. قبل كده كانت «الشبكة أولًا بمهلة 6 ثواني»، ودي كانت
+     سبب إن التطبيق يقف على «بيتحمل» كل فتحة على نت ضعيف. */
   if (url.origin === self.location.origin && isHtml) {
-    event.respondWith((async () => {
-      /* مهلة ٦ ثواني: على نت معلّق منستناش لآخر اليوم */
-      try {
-        const fresh = await withTimeout(fetch(request, { cache: 'no-store' }), 6000);
-        try { const cache = await caches.open(CACHE_NAME); await cache.put(request, fresh.clone()) } catch (_) {}
-        return fresh;
-      } catch (_) {
-        const cache = await caches.open(CACHE_NAME);
-        /* ignoreSearch مهم: التطبيق بيتفتح بـ?v=...&t=... فالمطابقة بالحرف بتفشل */
-        const cached = await cache.match(request, { ignoreSearch: true });
-        if (cached) return cached;
-        return navigationFallback(request);
-      }
-    })());
+    event.respondWith(fastNavigation(request, event));
     return;
   }
 

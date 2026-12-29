@@ -1,5 +1,5 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-2026-12-29.105';
+const CACHE_NAME = 'csh-coach-2026-12-30.1';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const NETWORK_TIMEOUT = 4500;
 
@@ -336,34 +336,12 @@ self.addEventListener('fetch', event => {
     || (request.headers.get('accept') || '').indexOf('text/html') > -1
     || /\.html$/i.test(url.pathname)
     || url.pathname.endsWith('/');
+  /* صفحات HTML: الكاش أولًا — الصفحة المحفوظة تفتح فورًا على أي نت، والتحديث بيحصل
+     في الخلفية بطلب شرطي (مرة كل 10 دقايق لكل ملف). الشبكة بقت الخطة البديلة بس
+     لما مفيش نسخة محفوظة أصلًا. قبل كده كانت «الشبكة أولًا بمهلة 6 ثواني»، ودي كانت
+     سبب إن التطبيق يقف على «بيتحمل» كل فتحة على نت ضعيف. */
   if (url.origin === self.location.origin && isHtml) {
-    event.respondWith((async () => {
-      try {
-        const fresh = await fetch(request, { cache: 'no-store' });
-        try { const cache = await caches.open(CACHE_NAME); await cache.put(request, fresh.clone()) } catch (_) {}
-        return fresh;
-      } catch (_) {
-        const cache = await caches.open(CACHE_NAME);
-        const cached = await cache.match(request);
-        return cached || Response.error();
-      }
-    })());
-    return;
-  }
-
-  /* ملفات التنقل بتتغيّر كتير: الشبكة أولًا، والكاش للطوارئ بس — عشان الريفريش مايرجّعش نسخة قديمة */
-  if (url.origin === self.location.origin && /\/coach-nav-v\d+\.js$/i.test(url.pathname)) {
-    event.respondWith((async () => {
-      try {
-        const fresh = await fetch(request, { cache: 'no-store' });
-        try { const cache = await caches.open(CACHE_NAME); await cache.put(request, fresh.clone()) } catch (_) {}
-        return fresh;
-      } catch (_) {
-        const cache = await caches.open(CACHE_NAME);
-        const cached = await cache.match(request);
-        return cached || Response.error();
-      }
-    })());
+    event.respondWith(fastNavigation(request, event));
     return;
   }
 
