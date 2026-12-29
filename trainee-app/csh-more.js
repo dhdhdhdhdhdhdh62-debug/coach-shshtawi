@@ -501,8 +501,10 @@
       if(!box){
         box = document.createElement('div');
         box.className = 'csh-lastline';
-        var form = card.querySelector('form[data-ex]');
-        if(form && form.parentNode) form.parentNode.insertBefore(box, form); else card.appendChild(box);
+        /* الكارت بيحط الجولات جوه <details> مقفول، فبنحط السطر كطفل مباشر للكارت قبل الـdetails */
+        var det = card.querySelector('details.xd2');
+        if(det && det.parentNode === card) card.insertBefore(box, det);
+        else card.insertBefore(box, card.firstChild);
       }
       if(box.innerHTML !== html) box.innerHTML = html;
     });
