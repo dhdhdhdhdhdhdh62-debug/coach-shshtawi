@@ -211,7 +211,7 @@ function rowHtml(r){
      +(st.k!=='rej'?'<button class="btn" type="button" data-cr="'+E(r.id)+'">رفض</button>':'')
      +'<button class="btn" type="button" data-jv="'+E(r.id)+'">عرض وإضافة</button>'
      +'<button class="btn" type="button" data-jw="'+E(r.id)+'">واتساب</button>'
-     +(st.k==='done'?'<button class="btn" type="button" data-jd="'+E(r.id)+'">حذف</button>':'')
+     +'<button class="btn" type="button" data-jd="'+E(r.id)+'">حذف</button>'
    +'</div></div>';
 }
 function wireCodes(c){
