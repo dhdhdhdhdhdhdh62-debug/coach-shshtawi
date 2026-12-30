@@ -23,21 +23,27 @@
     var s = document.createElement('style');
     s.id = 'cshRevBtnCss';
     s.textContent =
-      '.cshRevBtnWrap{margin:16px 0 6px;padding:0}' +
-      '.cshRevBtn{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:14px 16px;' +
-      'border:1px dashed var(--gold,#ffa552);border-radius:16px;background:var(--panel,#f7e7d0);color:var(--txt,#3b2108);' +
-      'font:700 15px/1.5 Cairo,Tahoma,system-ui,sans-serif;text-align:start;cursor:pointer}' +
-      '.cshRevBtn:active{transform:scale(.99)}' +
-      '.cshRevBtn .cshRevIco{font-size:22px;line-height:1;flex:none}' +
-      '.cshRevBtn b{display:block;font-size:15.5px}' +
-      '.cshRevBtn small{display:block;font-weight:600;font-size:12px;opacity:.75;margin-top:2px}' +
-      '.cshRevBtn .cshRevArrow{margin-inline-start:auto;opacity:.6;font-size:18px}';
+      'body.cshRevOn main{padding-bottom:76px!important}' +
+      '.cshRevBar{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 76px);z-index:9994;' +
+      'display:flex;align-items:center;gap:10px;padding:10px 12px;box-sizing:border-box;' +
+      'border:1px solid var(--gold,#ffa552);border-radius:16px;background:var(--panel,#f7e7d0);color:var(--txt,#3b2108);' +
+      'box-shadow:0 10px 28px #3b210840;font:700 14px/1.4 Cairo,Tahoma,system-ui,sans-serif}' +
+      '.cshRevBar .cshRevGo{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:none;' +
+      'color:inherit;font:inherit;text-align:start;cursor:pointer;padding:4px 2px}' +
+      '.cshRevBar .cshRevGo b{display:block;font-size:14.5px}' +
+      '.cshRevBar .cshRevGo small{display:block;font-weight:600;font-size:11.5px;opacity:.75;margin-top:1px}' +
+      '.cshRevBar .cshRevIco{font-size:20px;flex:none}' +
+      '.cshRevBar .cshRevSkip{flex:none;border:1px solid var(--line,#d4b48a);background:var(--panel2,#efd8b8);' +
+      'color:var(--mut,#7a5a3a);font:700 12px/1 Cairo,sans-serif;border-radius:99px;padding:9px 12px;cursor:pointer}' +
+      '@media(prefers-reduced-motion:no-preference){.cshRevBar{animation:cshRevIn .25s ease}}' +
+      '@keyframes cshRevIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}';
     document.head.appendChild(s);
   }
 
   function remove() {
     var w = document.getElementById('cshRevBtn');
     if (w) w.remove();
+    try { document.body.classList.remove('cshRevOn'); } catch (e) {}
   }
 
   function open() {
@@ -51,21 +57,27 @@
   }
 
   function mount() {
-    var prog = document.getElementById('prog');
-    if (!prog) { remove(); return; }
     if (!ready()) { remove(); return; }
     if (document.getElementById('cshRevBtn')) return;
     if (document.body.classList.contains('csh-gated')) { remove(); return; }
+    if (document.getElementById('cshRev')) { remove(); return; }
     css();
     var w = document.createElement('div');
     w.id = 'cshRevBtn';
-    w.className = 'cshRevBtnWrap';
-    w.innerHTML = '<button type="button" class="cshRevBtn">' +
+    w.className = 'cshRevBar';
+    w.setAttribute('role', 'region');
+    w.setAttribute('aria-label', 'تقييم التجربة');
+    w.innerHTML = '<button type="button" class="cshRevGo">' +
       '<span class="cshRevIco" aria-hidden="true">⭐</span>' +
-      '<span><b>قيّم تجربتك مع الكابتن</b><small>رأيك بيوصل للكابتن على طول، وهو اللي يقرر ينشره</small></span>' +
-      '<span class="cshRevArrow" aria-hidden="true">‹</span></button>';
-    w.querySelector('button').addEventListener('click', open);
-    prog.appendChild(w);
+      '<span><b>قيّم تجربتك مع الكابتن</b><small>رأيك بيوصل للكابتن على طول</small></span></button>' +
+      '<button type="button" class="cshRevSkip">مش دلوقتي</button>';
+    w.querySelector('.cshRevGo').addEventListener('click', open);
+    w.querySelector('.cshRevSkip').addEventListener('click', function () {
+      try { localStorage.setItem(K_SNOOZE, String(Date.now())); } catch (e) {}
+      remove();
+    });
+    document.body.appendChild(w);
+    document.body.classList.add('cshRevOn');
   }
 
   function tick() { try { mount(); } catch (e) {} }
@@ -73,5 +85,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(tick, 1200); });
   else setTimeout(tick, 1200);
   window.addEventListener('load', function () { setTimeout(tick, 600); });
-  setInterval(tick, 15000);
+  setInterval(tick, 5000);
 })();
