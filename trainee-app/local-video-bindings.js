@@ -412,7 +412,7 @@ var items=[[20, "Smith Machine Flat Bench Press", "assets/videos/chest/smith-ben
 [316, "Turkish Get-Up", "assets/videos/full-body/kettlebell-turkish-get-up-g"],
 [318, "Medicine Ball Slam", "assets/videos/full-body/medicine-ball-slam-g"],
 [319, "Battle Ropes", "assets/videos/full-body/battle-rope-alternating-wave-g"],
-[320, "ISO-Lateral Hammer Strength Bench Press", "assets/videos/chest/machine-chest-press"],
+[320, "Iso-Lateral Horizontal Bench Press", "assets/videos/chest/iso-lateral-horizontal-bench-press"],
 [401, "Svend Press", "assets/videos/chest/plate-svend-press-n"],
 [403, "Sissy Squat", "assets/videos/quads/sissy-squat-g"],
 [404, "Belt Squat", "assets/videos/quads/belt-squat-n"],
