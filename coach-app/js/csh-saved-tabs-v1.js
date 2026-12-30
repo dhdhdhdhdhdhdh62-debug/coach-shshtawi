@@ -114,6 +114,14 @@ function paint(){
     var target=(p&&p.clientId)?tr:mine;
     if(it.parentNode!==target)target.appendChild(it);
   });
+  /* أي كارت فضل في المجموعات وبرنامجه مش في القايمة الحالية (اتحذف) بيتشال فورًا —
+     من غير كده كان بيفضل ظاهر والعداد بيفضل غلط لحد ما الصفحة تتعملها reload. */
+  [mine,tr].forEach(function(box){
+    [].slice.call(box.querySelectorAll('.saveditem')).forEach(function(it){
+      var id=idOf(it);
+      if(!id||!byId[String(id)]){try{it.remove()}catch(e){}}
+    });
+  });
 
   var panel=$('cshPublished');
   if(panel&&panel.parentNode!==show)show.appendChild(panel);
