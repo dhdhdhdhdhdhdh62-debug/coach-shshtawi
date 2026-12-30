@@ -111,9 +111,79 @@
     }
   }
 
+  /* ===== نفس الفكرة للبرامج المحفوظة =====
+     الاسترجاع من نسخة المتدرب كان بيتكتب على الجهاز بس. بقى كل برنامج بيتنسخ في
+     coachBackup باسم pr_<id>، فأي جهاز يدخل بحساب الكابتن يرجّعه. */
+  var PKEY = 'coachShshtawyPrograms', PDEL = 'csh_prog_del_v1', PKIND = 'coachProgram', PPREFIX = 'pr_';
+  function pget() { var a = jget(PKEY, []); return Array.isArray(a) ? a : []; }
+  function pdeleted(id) { var m = jget(PDEL, {}); return !!(m && m[String(id)]); }
+  function markProgDeleted(id) { var m = jget(PDEL, {}); if (!m || typeof m !== 'object') m = {}; m[String(id)] = Date.now(); jset(PDEL, m); }
+
+  function pushPrograms() {
+    if (busy || navigator.onLine === false) return Promise.resolve(0);
+    busy = true;
+    return fs().then(function (ctx) {
+      if (!ctx) return 0;
+      var list = pget().filter(function (p) { return p && p.id != null && !p.up; }).slice(0, 6);
+      if (!list.length) return 0;
+      var i = 0;
+      function step() {
+        if (i >= list.length) return 0;
+        var p = list[i++];
+        var body = { kind: PKIND, ownerUid: ctx.uid, pid: String(p.id), name: p.name || '', clientId: p.clientId || '',
+          goal: p.goal || '', level: p.level || '', notes: p.notes || '', items: p.items || [], days: p.days || null, at: Date.now() };
+        return ctx.Fs.setDoc(ctx.Fs.doc(ctx.db, COLLECTION, PPREFIX + String(p.id)), body, { merge: true })
+          .then(function () {
+            var all = pget(); var row = all.filter(function (x) { return x && String(x.id) === String(p.id) })[0];
+            if (row) { row.up = Date.now(); jset(PKEY, all); }
+            return step();
+          }, function () { return step(); });
+      }
+      return step();
+    }).catch(function () { return 0; }).then(function (n) { busy = false; return n; });
+  }
+
+  function pullPrograms() {
+    if (navigator.onLine === false) return Promise.resolve(0);
+    return fs().then(function (ctx) {
+      if (!ctx) return 0;
+      var q = ctx.Fs.query(ctx.Fs.collection(ctx.db, COLLECTION), ctx.Fs.where('kind', '==', PKIND));
+      return ctx.Fs.getDocs(q).then(function (snap) {
+        var list = pget(), have = {};
+        list.forEach(function (p) { if (p && p.id != null) have[String(p.id)] = 1; });
+        var added = 0;
+        snap.forEach(function (d) {
+          var x = d.data() || {};
+          var id = String(d.id).indexOf(PPREFIX) === 0 ? String(d.id).slice(PPREFIX.length) : String(d.id);
+          if (have[id] || pdeleted(id)) return;
+          list.unshift({ id: id, name: x.name || 'برنامج', clientId: x.clientId || '', goal: x.goal || '', level: x.level || '',
+            notes: x.notes || '', items: Array.isArray(x.items) ? x.items : [], days: x.days || null, up: Number(x.at) || Date.now() });
+          added++;
+        });
+        if (added) { jset(PKEY, list); try { window.renderSaved && window.renderSaved() } catch (e) {} }
+        return added;
+      });
+    }).catch(function () { return 0; });
+  }
+
+  /* حذف برنامج بيسجّل شاهد حذف، فمابيرجعش من السحابة */
+  function wirePrograms() {
+    var del = window.deleteProgram;
+    if (typeof del === 'function' && !del.__cshProgCloud) {
+      window.deleteProgram = function (id) { markProgDeleted(id); return del.apply(this, arguments); };
+      window.deleteProgram.__cshProgCloud = 1;
+    }
+  }
+
+  window.cshProgramCloud = { push: pushPrograms, pull: pullPrograms };
   window.cshPhotoCloud = { push: pushPending, pull: pullAll };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { wire(); setTimeout(pushPending, 12000); setTimeout(function () { pullAll().catch(function () {}); }, 16000); });
-  else { wire(); setTimeout(pushPending, 12000); setTimeout(function () { pullAll().catch(function () {}); }, 16000); }
-  window.addEventListener('online', function () { setTimeout(function () { pushPending().catch(function () {}); pullAll().catch(function () {}); }, 4000); });
-  setInterval(function () { if (document.visibilityState === 'visible') pushPending().catch(function () {}); }, 180000);
+  function boot2() {
+    wire(); wirePrograms();
+    setTimeout(pushPending, 12000); setTimeout(pushPrograms, 14000);
+    setTimeout(function () { pullAll().catch(function () {}); }, 16000);
+    setTimeout(function () { pullPrograms().catch(function () {}); }, 18000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot2); else boot2();
+  window.addEventListener('online', function () { setTimeout(function () { pushPending().catch(function () {}); pullAll().catch(function () {}); pushPrograms().catch(function () {}); pullPrograms().catch(function () {}); }, 4000); });
+  setInterval(function () { if (document.visibilityState === 'visible') { pushPending().catch(function () {}); pushPrograms().catch(function () {}); } }, 180000);
 })();
