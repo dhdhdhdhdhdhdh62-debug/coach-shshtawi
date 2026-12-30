@@ -218,7 +218,7 @@
   var S = {
     explain: '../trainee-app/exercise-explain.js?v=13',
     details: '../trainee-app/exercise-details.js?v=4',
-    enc: 'js/encyclopedia-v2.js?v=25',
+    enc: 'js/encyclopedia-v2.js?v=26',
     coachExplain: 'js/csh-coach-explain-v1.js?v=4',
     libGroups: 'js/csh-library-groups-v1.js?v=5',
     libLoc: 'js/csh-library-loc-v1.js?v=1',

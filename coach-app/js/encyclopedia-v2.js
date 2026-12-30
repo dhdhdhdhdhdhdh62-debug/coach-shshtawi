@@ -599,8 +599,14 @@ const Lib={limit:60,sig:'',
   const img=photo?`<img class="csh-still" loading="lazy" decoding="async" width="300" height="200" src="${esc(photo)}" alt="${esc(r.name_ar)}" onerror="CSH_STILL.fail(this)">`:stillPhoto?CSH_STILL.html(r.id,{alt:r.name_ar}):'';
   const visual=img||'<div class="ccx-novid ccx-card-ph">مفيش فيديو</div>';
   var _cat=(typeof cshExCat==="function")?cshExCat({section:r.legacy.section,en:r.name_en,eg:(window.CSH_ARNAME&&window.CSH_ARNAME[String(r.id)])||'',alias:''}):'general';
+  /* الاسم العربي فوق والإنجليزي تحته بخط صغير: العربي من alias في مكتبة التمارين،
+     وبعده خريطة CSH_ARNAME، وبعده name_ar من الموسوعة. */
+  var _libEx=(window.EXERCISES||[]).filter(function(x){return String(x.id)===String(r.id)})[0]||null;
+  var _nmAr=((_libEx&&typeof cshExAr==='function')?cshExAr(_libEx):'')||(window.CSH_ARNAME&&window.CSH_ARNAME[String(r.id)])||r.name_ar||r.name_en||'';
+  var _nmEn=r.name_en||'';
+
   return `<article class="exc${hasPhoto ? ' has-still' : ''}" data-id="${r.id}" data-cat="${_cat}"><button class="exc-anat" type="button" onclick="CSH_ENC.openCard(${r.id})" aria-label="فتح بطاقة ${esc(r.name_ar)}">${visual}</button>
-  <div class="exc-body"><h3 dir="auto"><bdi dir="auto">${esc((window.CSH_ARNAME&&window.CSH_ARNAME[String(r.id)])||r.name_en)}</bdi></h3>${(window.CSH_ARNAME&&window.CSH_ARNAME[String(r.id)]&&window.CSH_ARNAME[String(r.id)]!==r.name_en)?`<div class="csh-en" dir="ltr">${esc(r.name_en)}</div>`:''}${window.CSH_BADGES?window.CSH_BADGES({id:r.id,region:(r.legacy&&r.legacy.region),section:(r.legacy&&r.legacy.section)}):''}
+  <div class="exc-body"><h3 dir="auto"><bdi dir="auto">${esc(_nmAr)}</bdi></h3>${_nmEn&&_nmEn!==_nmAr?`<div class="csh-en" dir="ltr">${esc(_nmEn)}</div>`:''}${window.CSH_BADGES?window.CSH_BADGES({id:r.id,region:(r.legacy&&r.legacy.region),section:(r.legacy&&r.legacy.section)}):''}
   <small class="muted">${esc(sectionAr(r))} • ${esc(r.legacy.primary_text)}</small>
   <div class="exc-tags">${Lib.tags(r)}</div>
   <div class="exc-mus"><span class="dot r-p"></span>${r.primary_muscles.map(k=>esc(mAr(k))).join('، ')}${r.secondary_muscles.length?` <span class="dot r-s"></span><span class="muted">${r.secondary_muscles.slice(0,3).map(k=>esc(mAr(k))).join('، ')}${r.secondary_muscles.length>3?'…':''}</span>`:''}</div>
