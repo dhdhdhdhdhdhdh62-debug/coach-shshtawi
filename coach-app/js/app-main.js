@@ -70,7 +70,8 @@ function renderBuilderChoices(){let q=clean($('builderSearch').value).toLowerCas
 function addExercise(id){let e=EXERCISES.find(x=>x.id===id);if(!e)return;if(currentItems.some(x=>x.id===id)){toast('التمرين موجود بالفعل');return}currentItems.push({id:e.id,sets:3,reps:'8–12',rest:'90–120 ث',load:'حسب القدرة',notes:''});renderProgramItems();toast('تمت إضافة التمرين')}
 function removeExercise(id){currentItems=currentItems.filter(x=>x.id!==id);renderProgramItems()}
 function updateItem(id,key,val){let x=currentItems.find(x=>x.id===id);if(x)x[key]=val}
-function renderProgramItems(){ $('programItemsCount').textContent=currentItems.length+' تمارين';if(!currentItems.length){$('programItems').innerHTML='<div class="empty">اختار عضلة ثم أضف التمارين للبرنامج.</div>';return}$('programItems').innerHTML=currentItems.map(x=>{let e=EXERCISES.find(z=>z.id===x.id);return `<article class="program-item"><div class="program-item-top"><div><h4>${esc(e.en)}</h4></div><button class="btn danger" onclick="removeExercise(${x.id})">حذف</button></div><div class="program-fields"><div class="field"><label>الجولات</label><input type="number" min="1" max="20" value="${esc(x.sets)}" onchange="updateItem(${x.id},'sets',this.value)"></div><div class="field"><label>التكرارات</label><input value="${esc(x.reps)}" onchange="updateItem(${x.id},'reps',this.value)"></div><div class="field"><label>الراحة</label><input value="${esc(x.rest)}" onchange="updateItem(${x.id},'rest',this.value)"></div><div class="field"><label>الحمل</label><input value="${esc(x.load)}" onchange="updateItem(${x.id},'load',this.value)"></div></div><div class="field" style="margin-top:8px"><label>ملاحظة للتمرين</label><input value="${esc(x.notes)}" placeholder="اختياري" onchange="updateItem(${x.id},'notes',this.value)"></div></article>`}).join('')}
+function cshExById(id){var e=EXERCISES.find(function(x){return String(x.id)===String(id)});if(!e){var M=window.CSH_MERGED_IDS||{};if(M[String(id)])e=EXERCISES.find(function(x){return String(x.id)===String(M[String(id)])})}return e||null}
+function renderProgramItems(){ $('programItemsCount').textContent=currentItems.length+' تمارين';if(!currentItems.length){$('programItems').innerHTML='<div class="empty">اختار عضلة ثم أضف التمارين للبرنامج.</div>';return}$('programItems').innerHTML=currentItems.map(x=>{let e=cshExById(x.id);return `<article class="program-item"><div class="program-item-top"><div><h4>${esc(e.en)}</h4></div><button class="btn danger" onclick="removeExercise(${x.id})">حذف</button></div><div class="program-fields"><div class="field"><label>الجولات</label><input type="number" min="1" max="20" value="${esc(x.sets)}" onchange="updateItem(${x.id},'sets',this.value)"></div><div class="field"><label>التكرارات</label><input value="${esc(x.reps)}" onchange="updateItem(${x.id},'reps',this.value)"></div><div class="field"><label>الراحة</label><input value="${esc(x.rest)}" onchange="updateItem(${x.id},'rest',this.value)"></div><div class="field"><label>الحمل</label><input value="${esc(x.load)}" onchange="updateItem(${x.id},'load',this.value)"></div></div><div class="field" style="margin-top:8px"><label>ملاحظة للتمرين</label><input value="${esc(x.notes)}" placeholder="اختياري" onchange="updateItem(${x.id},'notes',this.value)"></div></article>`}).join('')}
 /* شواهد الحذف: الحذف بيسجّل معرّف البرنامج هنا الأول (كتابة صغيرة بتنجح دايمًا)،
    وأي قايمة بتتقرا من loadPrograms بتستثنيه. كده الحذف بينجح حتى لو كتابة
    القايمة الكبيرة فشلت (مساحة الجهاز مليانة) أو حصل أي خطأ في التخزين. */
@@ -197,6 +198,25 @@ function cshDedupePrograms(force){
  }catch(e){return {before:0,after:0,removed:0,err:String(e&&e.name)}}
 }
 window.cshDedupePrograms=cshDedupePrograms;
+/* تمرين اتشال كتكرار (736) — بنحوّل أي إشارة ليه في البرامج المحفوظة للنسخة الباقية (407)
+   قبل أي عرض، بنسخة احتياطية كاملة، عشان مفيش برنامج يبقى فيه تمرين مكسور. */
+function cshMigrateMergedIds(){
+ try{
+  var M=window.CSH_MERGED_IDS||{}; if(!Object.keys(M).length) return 0;
+  var raw=JSON.parse(localStorage.getItem('coachShshtawyPrograms')||'[]');
+  if(!Array.isArray(raw)||!raw.length) return 0;
+  var n=0;
+  raw.forEach(function(p){
+   (p&&p.items||[]).forEach(function(it){ if(it&&M[String(it.id)]){ it.id=M[String(it.id)]; n++ } });
+  });
+  if(!n) return 0;
+  try{ localStorage.setItem('csh_backup_before_merge_'+Date.now(), JSON.stringify(raw)) }catch(e){}
+  try{ localStorage.setItem('coachShshtawyPrograms', JSON.stringify(raw)) }catch(e){}
+  return n;
+ }catch(e){ return 0 }
+}
+try{ setTimeout(function(){ var n=cshMigrateMergedIds(); if(n){ try{ renderSaved() }catch(e){} } }, 1200) }catch(e){}
+
 try{setTimeout(function(){var r=cshDedupePrograms();if(r&&r.removed){try{window.toast&&window.toast('اتشال '+r.removed+' برنامج مكرر — فيه نسخة احتياطية كاملة على الجهاز')}catch(e){}try{window.renderSaved&&window.renderSaved()}catch(e){}}},4000)}catch(e){}
 function loadPrograms(){
  try{

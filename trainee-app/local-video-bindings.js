@@ -497,7 +497,6 @@ var items=[[20, "Smith Machine Flat Bench Press", "assets/videos/chest/smith-ben
 [733, "Lying Windshield Wiper", "assets/videos/core/lying-windshield-wiper"],
 [734, "Pistol Squat", "assets/videos/quads/pistol-squat"],
 [735, "Shrimp Squat", "assets/videos/quads/shrimp-squat"],
-[736, "Cossack Squat", "assets/videos/quads/cossack-squat"],
 [737, "Reverse Nordic Curl", "assets/videos/quads/reverse-nordic-curl"],
 [738, "Sit-to-Stand", "assets/videos/quads/sit-to-stand"],
 [739, "Lateral Step-Up", "assets/videos/quads/lateral-step-up"],

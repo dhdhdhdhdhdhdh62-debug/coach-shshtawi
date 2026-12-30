@@ -107,7 +107,7 @@ function allRecords(){
  CACHE.byId=new Map(CACHE.map(r=>[r.id,r]));
  return CACHE;
 }
-function rec(id){allRecords();return CACHE.byId.get(Number(id))||null}
+function rec(id){allRecords();var M=window.CSH_MERGED_IDS||{};var r=CACHE.byId.get(Number(id))||CACHE.byId.get(String(id));if(!r&&M[String(id)])r=CACHE.byId.get(Number(M[String(id)]))||null;return r||null}
 function invalidate(){CACHE=null}
 function sectionAr(r){return String(r.legacy.section||'').split('/')[0].trim()}
 function roleMap(r){const m={};r.stabilizer_muscles.forEach(k=>m[k]='st');r.secondary_muscles.forEach(k=>m[k]='s');r.primary_muscles.forEach(k=>m[k]='p');return m}
