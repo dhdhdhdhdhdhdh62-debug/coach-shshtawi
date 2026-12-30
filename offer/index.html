@@ -403,17 +403,16 @@ body.csh-calc-open .bar{opacity:0!important;visibility:hidden!important;pointer-
 body.csh-calc-open{padding-bottom:0}
 </style><style id="csh-noanim">@media (prefers-reduced-motion:no-preference){.noanim{animation:none!important;transition:none!important}}</style><script id="csh-scroll-speed">/* الحركة بتشتغل بس لما السكرول يبقى سريع — البطيء بيعرض العناصر ثابتة */
 (function(){
- var FAST=0.8,HOLD=260; /* FAST: بكسل/مللي (٨٠٠ بكسل في الثانية)، HOLD: تثبيت بعد آخر حركة سريعة */
- var fastUntil=0,lastT=0,lastY=0;
+ var FAST=1.0,HOLD=300,WIN=140; /* FAST: بكسل/مللي (١٠٠٠ بكسل في الثانية)، HOLD: تثبيت بعد آخر حركة سريعة، WIN: نافذة القياس */
+ var fastUntil=0,buf=[];
  window.__cshFast=function(){try{return performance.now()<fastUntil}catch(e){return false}};
+ function now(){return (window.performance&&performance.now)?performance.now():Date.now()}
  function onScroll(){
-   var t=(window.performance&&performance.now)?performance.now():Date.now();
-   var y=window.pageYOffset||document.documentElement.scrollTop||0;
-   if(lastT){
-     var dt=t-lastT,dy=Math.abs(y-lastY);
-     if(dt>0&&dt<200&&(dy/dt)>=FAST)fastUntil=t+HOLD;
-   }
-   lastT=t;lastY=y;
+   var t=now(),y=window.pageYOffset||document.documentElement.scrollTop||0;
+   buf.push([t,y]);
+   while(buf.length>2&&t-buf[0][0]>WIN)buf.shift();
+   var a=buf[0],dt=t-a[0],dy=Math.abs(y-a[1]);
+   if(dt>=40&&(dy/dt)>=FAST)fastUntil=t+HOLD;
  }
  window.addEventListener('scroll',onScroll,{passive:true});
 })();</script></head>
