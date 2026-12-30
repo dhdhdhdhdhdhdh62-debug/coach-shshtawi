@@ -238,6 +238,7 @@
         say('اتحفظ على الجهاز بس — السحابة مردتش (' + failed.length + ' ملف). البيانات مش ضايعة.', true);
         return { ok: false, why: 'upload-failed', failed: failed, list: m.list };
       }
+      try { window.__cshCloudSynced = true } catch (e) {}
       say('متزامن — ' + m.list.length + ' متدرب');
       jset('csh_clients_sync_at', Date.now());
       return { ok: true, count: m.list.length, list: m.list };
