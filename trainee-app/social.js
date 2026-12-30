@@ -317,7 +317,7 @@
       });
       el.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
         if (!confirm('تحذف الاسم ده من الترتيب؟')) return;
-        try { await f.deleteDoc(f.doc(f.db, 'leaderboard', b.dataset.del)); ui.busy = false; renderCoach(); } catch (e) { console.error(e); }
+        try { await f.deleteDoc(f.doc(f.db, 'leaderboard', b.dataset.del)); ui.busy = false; renderCoach(); } catch (e) { console.error(e); ui.busy=false; alert('ماعرفناش نحذف الاسم — اتأكد إن فيه نت وجرّب تاني'); }
       });
     } catch (e) {
       console.error(e);
