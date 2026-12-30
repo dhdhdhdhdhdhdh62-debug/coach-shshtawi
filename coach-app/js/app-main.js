@@ -109,6 +109,13 @@ function loadPrograms(){
   return all.filter(function(p){return p&&!dead[String(p.id)]});
  }catch(e){return []}
 }
+/* معرّفات البرامج بتيجي نصية أحيانًا (زي test_tpl_src أو p_123) — لو حطيناها جوه onclick
+   من غير علامات تنصيص، المتصفح يقراها اسم متغير ويطلع خطأ ويوقف الحذف. الدالة دي بتحوّط
+   المعرّف في علامات تنصيص آمنة عشان أي زرار يشتغل مع أي نوع معرّف. */
+function cshIdArg(v){
+ var t=String(v==null?'':v);
+ return "'"+t.replace(/\\/g,'\\\\').replace(/'/g,'\\u0027').replace(/</g,'\\u003c')+"'";
+}
 const GOAL_GUIDES={
 'زيادة الكتلة العضلية':{desc:'الأولوية للتدرج في الأداء وحجم تدريبي قابل للاستشفاء مع تغذية تدعم بناء العضلات.',focus:'حجم تدريبي متدرج • قرب مناسب من الفشل • فائض طاقة معتدل عند الحاجة',track:'الأوزان والتكرارات • محيط العضلات • متوسط الوزن'},
 'زيادة الوزن وبناء العضلات':{desc:'زيادة وزن تدريجية مع التركيز على اكتساب كتلة عضلية وتقليل الزيادة غير الضرورية في الدهون.',focus:'مقاومة منتظمة • فائض طاقة معتدل • نشاط هوائي مناسب',track:'متوسط الوزن الأسبوعي • محيط الخصر • تطور الأداء'},
@@ -130,7 +137,7 @@ const GOAL_GUIDES={
 };
 function renderGoalGuide(){const el=$('goalGuide'),key=$('programGoal')?.value,g=GOAL_GUIDES[key];if(!el||!g)return;el.innerHTML=`<strong>توجيه الهدف: ${esc(key)}</strong><p>${esc(g.desc)}</p><div class="goal-meta"><span>التركيز: ${esc(g.focus)}</span><span>المتابعة: ${esc(g.track)}</span></div>`}
 function saveProgram(){let name=clean($('programName').value);if(!name){toast('اكتب اسم البرنامج أولًا');$('programName').focus();return}if(!currentItems.length){toast('أضف تمرينًا واحدًا على الأقل');return}let all=loadPrograms(),id=editingProgramId||Date.now(),existing=all.find(x=>x.id===id),p={...(existing||{}),id,name,clientId:$('builderClient')?.value||'',goal:$('programGoal').value,level:$('programLevel').value,notes:$('programNotes').value,muscles:[...chosenMuscles],items:currentItems.map(x=>({...x})),created:existing?.created||new Date().toLocaleDateString('ar-EG'),updated:new Date().toLocaleDateString('ar-EG')};if(existing)all=all.map(x=>x.id===id?p:x);else all.unshift(p);localStorage.setItem('coachShshtawyPrograms',JSON.stringify(all));editingProgramId=id;$('savedCount').textContent=all.length;toast('تم حفظ البرنامج وربطه بالمتدرب على جهازك');}
-function renderSaved(){let all=loadPrograms();$('savedCount').textContent=all.length;$('savedPrograms').innerHTML=all.map(p=>{let cl=p.clientId?(loadClients().find(c=>String(c.id)===String(p.clientId))||null):null;let cn=cl?cl.name:(p.clientId?(p.clientName||'متدرب مش موجود في القايمة'):'');return `<article class="saveditem"><div><strong>${esc(p.name)}</strong><small>${cn?'المتدرب: '+esc(cn)+' • ':''}${esc(p.goal)} • ${esc(p.level)} • ${p.items.length} تمرين • ${esc(p.created)}</small></div><div class="actions"><button class="btn" onclick="loadProgram(${p.id})">فتح</button><button class="btn" onclick="cshCopyProgram(${p.id})">نسخ</button><button class="btn danger" onclick="deleteProgram(${p.id})">حذف</button></div></article>`}).join('')||'<div class="empty">لسه مفيش برامج محفوظة. ابدأ من صفحة تصميم البرامج.</div>'}
+function renderSaved(){let all=loadPrograms();$('savedCount').textContent=all.length;$('savedPrograms').innerHTML=all.map(p=>{let cl=p.clientId?(loadClients().find(c=>String(c.id)===String(p.clientId))||null):null;let cn=cl?cl.name:(p.clientId?(p.clientName||'متدرب مش موجود في القايمة'):'');return `<article class="saveditem"><div><strong>${esc(p.name)}</strong><small>${cn?'المتدرب: '+esc(cn)+' • ':''}${esc(p.goal)} • ${esc(p.level)} • ${p.items.length} تمرين • ${esc(p.created)}</small></div><div class="actions"><button class="btn" onclick="loadProgram(${cshIdArg(p.id)})">فتح</button><button class="btn" onclick="cshCopyProgram(${cshIdArg(p.id)})">نسخ</button><button class="btn danger" onclick="deleteProgram(${cshIdArg(p.id)})">حذف</button></div></article>`}).join('')||'<div class="empty">لسه مفيش برامج محفوظة. ابدأ من صفحة تصميم البرامج.</div>'}
 function loadProgram(id){let p=loadPrograms().find(x=>x.id===id);if(!p)return;editingProgramId=id;$('programName').value=p.name;$('programGoal').value=({'تضخيم عضلي':'زيادة الكتلة العضلية','قوة':'زيادة القوة القصوى','تحمل عضلي':'التحمل العضلي','لياقة عامة':'اللياقة العامة'}[p.goal]||p.goal);$('programLevel').value=p.level;$('programNotes').value=p.notes||'';if($('builderClient'))$('builderClient').value=p.clientId||'';chosenMuscles=new Set(p.muscles||[]);currentItems=p.items.map(x=>({...x}));go('builder');renderGoalGuide();renderMuscleChoices();renderBuilderChoices();renderProgramItems();toast('تم فتح البرنامج للتعديل')}
 
 /* ===== Local recycle bin and audit trail (30 days) ===== */
@@ -148,32 +155,39 @@ function cshOpenAudit(){cshClosePanel();var rows=cshReadList(CSH_AUDIT_KEY).slic
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-trash-restore],[data-trash-purge],[data-history-close]');if(!b)return;if(b.hasAttribute('data-history-close')){cshClosePanel();return}if(b.hasAttribute('data-trash-restore'))cshRestoreTrash(b.getAttribute('data-trash-restore'));else cshPurgeTrash(b.getAttribute('data-trash-purge'))});
 
 function deleteProgram(id){
+ /* الحذف لازم ينجح مهما حصل: شاهد الحذف الأول، وبعدين تنضيف القايمة، وأي خطوة تانية
+    (سلة المحذوفات، مستند المتدرب) لو فشلت تتخطى من غير ما توقف الحذف. */
+ var key=String(id), found=null, marked=false, staged=false;
  try{
   var all=loadPrograms();
-  var item=all.find(p=>String(p.id)===String(id));
-  if(!item){toast('البرنامج مش موجود في القايمة — اعمل تحديث للصفحة وجرب تاني');return}
-  if(!confirm('البرنامج هيروح لسلة المحذوفات لمدة ٣٠ يومًا. متأكد؟'))return;
-  /* ١) شاهد الحذف الأول — كتابة صغيرة بتنجح حتى لو التخزين مليان */
-  var marked=cshMarkDeleted(id);
-  /* ٢) نسخة الاسترجاع (اختياري) */
-  var staged=false;
-  try{staged=cshStageDelete('program','coachShshtawyPrograms',item,true)!==false}catch(e){staged=false}
-  /* ٣) نحاول نشيله من القايمة نفسها كمان (تنضيف، مش شرط للنجاح) */
-  var rest=all.filter(p=>String(p.id)!==String(id));
-  if(rest.length!==all.length){
-   try{localStorage.setItem('coachShshtawyPrograms',JSON.stringify(rest))}catch(e){}
+  found=all.find(p=>String(p.id)===key)||null;
+ }catch(e){}
+ if(found&&!confirm('البرنامج هيروح لسلة المحذوفات لمدة ٣٠ يومًا. متأكد؟'))return;
+ /* ١) شاهد الحذف — كتابة صغيرة بتنجح حتى لو التخزين مليان أو البرنامج مش في القايمة */
+ try{marked=cshMarkDeleted(key)!==false}catch(e){marked=false}
+ /* ٢) نسخة الاسترجاع (اختياري تمامًا) */
+ try{if(found)staged=cshStageDelete('program','coachShshtawyPrograms',found,true)!==false}catch(e){staged=false}
+ /* ٣) نشيله من القايمة نفسها كمان — حتى لو مش لاقيينه في القايمة المقروءة */
+ try{
+  var raw=JSON.parse(localStorage.getItem('coachShshtawyPrograms')||'[]');
+  if(Array.isArray(raw)){
+   var rest=raw.filter(p=>p&&String(p.id)!==key);
+   if(rest.length!==raw.length)localStorage.setItem('coachShshtawyPrograms',JSON.stringify(rest));
   }
-  /* لو البرنامج كان مسند لمتدرب، بنشيل الإسناد كمان — من غير ما نوقف الحذف لو الشبكة وقعت */
-  try{
-   if(item.clientId&&window.CSHAssign&&typeof window.CSHAssign.clear==='function')window.CSHAssign.clear(item.id,item.clientId);
-  }catch(e){}
-  try{renderSaved()}catch(e){}
-  if(!marked)toast('ما اتحذفش: مقدرناش نسجّل الحذف على الجهاز — فضّي مساحة وجرّب تاني');
-  else toast(staged?'اتنقل البرنامج لسلة المحذوفات':'اتحذف البرنامج (نسخة الاسترجاع مش اتحفظت — مساحة الجهاز قليلة)');
- }catch(e){
-  try{console.error('deleteProgram',e)}catch(_){}
-  toast('ما اتحذفش: '+((e&&(e.name==='QuotaExceededError'||/quota/i.test(String(e.message||''))))?'مساحة التخزين على الجهاز مليانة':'خطأ في الحفظ')+' — خد نسخة احتياطية وجرب تاني');
- }
+ }catch(e){}
+ /* ٤) أي إسناد للمتدرب (محلي أو على السحابة) — لو فشل، بنكمل من غيره */
+ try{
+  var cid=found&&found.clientId;
+  if(cid&&window.CSHAssign&&typeof window.CSHAssign.clear==='function'){
+   var r=window.CSHAssign.clear(key,cid);
+   if(r&&typeof r.catch==='function')r.catch(function(){});
+  }
+ }catch(e){}
+ try{renderSaved()}catch(e){}
+ try{if(window.cshSavedTabsRefresh)window.cshSavedTabsRefresh()}catch(e){}
+ if(!marked)toast('ما اتحذفش: مقدرناش نسجّل الحذف على الجهاز — فضّي مساحة وجرّب تاني');
+ else if(!found)toast('البرنامج اتشال من القايمة خلاص — لو لسه ظاهر اعمل تحديث للصفحة');
+ else toast(staged?'اتنقل البرنامج لسلة المحذوفات':'اتحذف البرنامج (نسخة الاسترجاع مش اتحفظت — مساحة الجهاز قليلة)');
 }
 function resetBuilder(){if(!confirm('مسح بيانات البرنامج الحالي؟'))return;editingProgramId=null;$('builderClient').value='';$('programName').value='';$('programNotes').value='';chosenMuscles.clear();currentItems=[];renderMuscleChoices();renderBuilderChoices();renderProgramItems()}
 function printProgram(){if(!currentItems.length){toast('أضف تمارين قبل الطباعة');return}let name=esc($('programName').value||'برنامج تدريبي');let content=`<html lang="ar" dir="rtl"><meta charset="utf-8"><title>${name}</title><style>body{font-family:Tahoma,Arial;padding:25px;line-height:1.7}h1{border-bottom:2px solid #333;padding-bottom:10px}table{border-collapse:collapse;width:100%;margin-top:20px}td,th{border:1px solid #aaa;padding:8px;text-align:right}th{background:#eee}</style><h1>COACH SHSHTAWY — ${name}</h1><p>الهدف: ${esc($('programGoal').value)} | المستوى: ${esc($('programLevel').value)}</p><p>${esc($('programNotes').value)}</p><table><tr><th>التمرين</th><th>الجولات</th><th>التكرارات</th><th>الراحة</th><th>الحمل</th><th>ملاحظات</th></tr>${currentItems.map(x=>{let e=EXERCISES.find(z=>z.id===x.id);return `<tr><td>${esc(e.en)}</td><td>${esc(x.sets)}</td><td>${esc(x.reps)}</td><td>${esc(x.rest)}</td><td>${esc(x.load)}</td><td>${esc(x.notes)}</td></tr>`}).join('')}</table></html>`;let w=window.open('','_blank');if(!w){toast('اسمح بفتح نافذة الطباعة من المتصفح');return}w.document.write(content);w.document.close();w.focus();w.print()}
@@ -311,7 +325,7 @@ function renderClientProfile(){
  const programHtml=programs.length?programs.map(p=>{
   const items=p.items||[];
   const names=items.slice(0,8).map(it=>{const ex=EXERCISES.find(e=>e.id===Number(it.exerciseId||it.id));return it.name||it.exercise||ex?.ar||'تمرين';});
-  return `<article class="profile-program"><div class="profile-program-head"><div><strong>${esc(p.name)}</strong><small>${esc(p.goal||'هدف غير محدد')} • ${esc(p.level||'')} • ${items.length} تمرين</small></div><button class="btn" onclick="loadProgram(${Number(p.id)})">فتح وتعديل</button></div>${names.length?`<ul class="profile-exercises">${names.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:'<small>لا توجد تمارين مضافة.</small>'}</article>`;
+  return `<article class="profile-program"><div class="profile-program-head"><div><strong>${esc(p.name)}</strong><small>${esc(p.goal||'هدف غير محدد')} • ${esc(p.level||'')} • ${items.length} تمرين</small></div><button class="btn" onclick="loadProgram(${cshIdArg(p.id)})">فتح وتعديل</button></div>${names.length?`<ul class="profile-exercises">${names.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:'<small>لا توجد تمارين مضافة.</small>'}</article>`;
  }).join(''):'<div class="profile-empty">لا توجد برامج مرتبطة بهذا المتدرب حتى الآن.</div>';
  const recentHtml=logs.slice(0,6).map(x=>`<div class="profile-history-row"><div><strong>${esc(x.exercise||'تمرين')}</strong><small>${esc(x.date||'')} • ${Number(x.sets||0)} جولات × ${Number(x.reps||0)}</small></div><b>${Number(x.weight||0)} كجم</b></div>`).join('')||'<div class="profile-empty">لا توجد حصص مسجلة بعد.</div>';
  const latest=measurements[0]||{};
