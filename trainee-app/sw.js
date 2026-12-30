@@ -1,5 +1,5 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-2026-12-31.24';
+const CACHE_NAME = 'csh-trainee-2026-12-31.25';
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
 const FONT_CACHE = 'csh-trainee-fonts-v1';
@@ -395,7 +395,12 @@ self.addEventListener('activate', event => {
     if (old.length) {
       try {
         const cs = await self.clients.matchAll({ type: 'window' });
-        cs.forEach(c => { try { c.navigate(c.url).catch(() => {}) } catch (_) {} });
+        cs.forEach(c => {
+          /* اللي فتح نفسه بتحديث صريح (?v=) يبقى على النسخة الجديدة خلاص —
+             إعادة تحميله تاني كانت بتعمل تحميل مزدوج من غير داعي. */
+          try { if (new URL(c.url).searchParams.has('v')) return; } catch (_) {}
+          try { c.navigate(c.url).catch(() => {}) } catch (_) {}
+        });
       } catch (_) {}
     }
   })());
@@ -463,6 +468,13 @@ function plainResponse(res) {
 }
 
 async function fastNavigation(request, event) {
+  /* لو الصفحة طالبة تحديث صريح (?v=نسخة) لازم نقراها من الشبكة، مش من الكاش:
+     الكاش بيتطابق مع تجاهل البحث، فكان التحديث يرجّع نفس الصفحة القديمة ويفضل
+     المتدرب على نسخة قديمة للأبد. */
+  try {
+    const u = new URL(request.url);
+    if (u.searchParams.has('v')) return await networkFirstNavigation(request);
+  } catch (_) {}
   const bg = deferBg(event);
   const req = navRequest(request);
   const cache = await caches.open(CACHE_NAME);
