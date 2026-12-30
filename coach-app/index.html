@@ -3908,9 +3908,9 @@ html[data-theme=light] body .csh-sheet .saveditem small{color:#6b4a2b}
 .b4-wk{margin:6px 0;line-height:1.9}
 </style>
 <script id="csh-b4" src="js/csh-b4.js?v=3"></script>
-<script id="coach-go-v1">/* اختصارات الشاشة الرئيسية للكابتن: ?go=followup|clients|nutrition|library|home */
+<script id="coach-go-v1">/* اختصارات الشاشة الرئيسية للكابتن: ?go=followup|clients|nutrition|library|home|membership */
 (function(){try{var q=new URLSearchParams(location.search),g=q.get('go');if(!g)return;
-var ok={followup:1,clients:1,nutrition:1,library:1,home:1,schedule:1};if(!ok[g])return;
+var ok={followup:1,clients:1,nutrition:1,library:1,home:1,schedule:1,membership:1};if(!ok[g])return;
 q.delete('go');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
 var tries=0;(function run(){if(typeof window.go==='function'&&document.getElementById('page-'+g)){try{window.go(g)}catch(_){}return}
 if(++tries<40)setTimeout(run,150)})();}catch(_){}})();</script>
@@ -4046,6 +4046,7 @@ draw();setInterval(()=>{if(!document.hidden)draw()},5000);
 <script defer src="js/csh-offline-bar-v1.js?v=1"></script>
 <script defer src="js/csh-home-merge-v1.js?v=1"></script>
 <script defer src="js/csh-packages-board.js?v=6"></script>
+<script defer src="js/csh-subs-watch-v1.js?v=1"></script>
 <link rel="stylesheet" href="coach-home-v3.css?v=10">
 <link rel="stylesheet" href="coach-workbench-v1.css?v=2">
 <script src="./coach-home-v3.js?v=8"></script>

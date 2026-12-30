@@ -554,14 +554,16 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
       var hasDate=/^\d{4}-\d{2}-\d{2}$/.test(end);
       var expired=st==='منتهي'||(hasDate&&end<t);
       if(expired)dead.push(c);
-      else if(hasDate){var l=daysTo(end);if(l!=null&&l>=0&&l<=3)soon.push(c)}
+      else if(hasDate){var l=daysTo(end);if(l!=null&&l>=0&&l<=7)soon.push(c)}
     });
     try{if(window.cshAbsent&&typeof window.cshAbsent.list==='function'){var ab=window.cshAbsent.list()||[];follow=ab.filter(function(r){return !dead.some(function(c){return String(c.id)===String(r.id)})})}}catch(e){console.error("[csh]",e)}
-    if(!soon.length&&!dead.length&&!follow.length)return 'مفيش حاجة مستنياك النهاردة';
+    var noDate=cl.filter(function(c){var e=String(c&&c.membershipEnd||'').slice(0,10);return !/^\d{4}-\d{2}-\d{2}$/.test(e)}).length;
+    if(!soon.length&&!dead.length&&!follow.length&&!noDate)return 'مفيش حاجة مستنياك النهاردة';
     var parts=[];
     if(follow.length)parts.push('متابعة '+follow.length+(follow[0]?' — '+String(follow[0].name||''):''));
-    if(soon.length)parts.push('قربت تخلص '+soon.length);
-    if(dead.length)parts.push('خلصت '+dead.length);
+    if(soon.length)parts.push('قربوا يخلصوا '+soon.length);
+    if(dead.length)parts.push('خلصوا '+dead.length);
+    if(noDate)parts.push('من غير تاريخ '+noDate);
     return parts.join(' · ');
   }
   function note(msg,bad){

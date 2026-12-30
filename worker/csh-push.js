@@ -7,6 +7,8 @@
    - GET  /subs                                  → عدّادات الأجهزة المسجلة (كابتن/متدربين) للكابتن بس
    - GET  /last?k=tail                            → آخر طلب للجهاز ده (يقرأه الـservice worker)
    - POST /digest {text}                          → يخزّن ملخص «شغل النهاردة» (كابتن بس) اللي التطبيق بيبعته وهو مفتوح
+   - POST /subs-watch {list:[{id,name,end}]}       → التطبيق يرفع تواريخ انتهاء الاشتراكات (كابتن بس)
+   - GET  /subs-watch/check                        → معاينة: مين مستحق تذكير النهاردة من غير ما يتبعت حاجة
    - scheduled()                                  → بيبعت الملخص المخزّن لكل الأجهزة في الميعاد (cron)
    مفيش حمولة في الإشعار نفسه: مفيش تشفير، ومفيش بيانات على السيرفر غير الاسم والبرنامج والمبلغ. */
 
@@ -28,6 +30,64 @@ function cairoDayStr(d){
   catch(e){ return t.toISOString().slice(0,10); }
   const g = k => (p.find(x=>x.type===k)||{}).value || '';
   return g('year')+'-'+g('month')+'-'+g('day');
+}
+
+/* ===== متابعة الاشتراكات: التطبيق بيرفع تواريخ الانتهاء، والـcron بيبعت تذكير قبلها بأسبوع =====
+   العامل مش بيقرا Firestore (الـREST بيرجع 429)، فالتواريخ بتيجي من التطبيق وقت ما يفتح.
+   كل تذكير بيتبعت مرة واحدة لكل متدرب ولكل تاريخ انتهاء، بمفتاح في KV. */
+function subsDue(list, today){
+  const out = [];
+  const a = Date.parse(today + 'T00:00:00Z');
+  for(const it of (Array.isArray(list) ? list : [])){
+    const end = String((it && it.end) || '').slice(0, 10);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(end)) continue;
+    const b = Date.parse(end + 'T00:00:00Z');
+    if(!Number.isFinite(a) || !Number.isFinite(b)) continue;
+    const left = Math.round((b - a) / 864e5);
+    const name = String((it && it.name) || 'متدرب').slice(0, 40);
+    const id = String((it && it.id) || name).slice(0, 60);
+    if(left === 7) out.push({id, end, k:'w7', title:'اشتراك قرب يخلص', body: name + ' — باقي ٧ أيام وينتهي (' + end + ')'});
+    else if(left === 0) out.push({id, end, k:'d0', title:'اشتراك بيخلص النهاردة', body: name + ' — ينتهي النهاردة'});
+    else if(left === -1) out.push({id, end, k:'m1', title:'اشتراك خلص', body: name + ' — خلص امبارح ولسه متجددش'});
+  }
+  return out;
+}
+
+async function subsReminders(env){
+  const raw = await env.PUSH.get('subswatch');
+  if(!raw) return {due:0, sent:0};
+  let rec; try{ rec = JSON.parse(raw); }catch(e){ return {due:0, sent:0}; }
+  const today = cairoDayStr();
+  const due = subsDue(rec && rec.list, today);
+  if(!due.length) return {due:0, sent:0};
+  const list = await env.PUSH.list({prefix:'s:'});
+  let sent = 0;
+  for(const item of due.slice(0, 8)){
+    const key = 'sw:' + item.id + ':' + item.end + ':' + item.k;
+    if(await env.PUSH.get(key)) continue;
+    let delivered = false;
+    for(const it of list.keys){
+      const tail = it.name.slice(2);
+      const meta = await metaOf(env, tail);
+      if(meta && meta.role === 'trainee') continue;      /* تذكير الاشتراكات للكابتن بس */
+      const sraw = await env.PUSH.get(it.name);
+      if(!sraw) continue;
+      let sub; try{ sub = JSON.parse(sraw); }catch(e){ continue; }
+      const p = {title:item.title, body:item.body, url:'https://coach-shshtawy.pages.dev/coach-app/?go=membership', at:Date.now()};
+      await env.PUSH.put('last:' + tail, JSON.stringify(p), {expirationTtl:86400});
+      try{
+        const r = await sendPush(env, sub);
+        if(r.ok) delivered = true;
+        if(!r.ok && r.gone) await env.PUSH.delete(it.name);
+      }catch(e){}
+    }
+    if(delivered){
+      await env.PUSH.put(key, String(Date.now()), {expirationTtl: 60*86400});
+      sent++;
+    }
+  }
+  await env.PUSH.put('subswatch:last', JSON.stringify({at:Date.now(), today, due:due.length, sent}), {expirationTtl: 7*86400});
+  return {due:due.length, sent};
 }
 
 async function vapidJwt(env, aud){
@@ -490,6 +550,37 @@ export default {
       return json({ok:true, at: rec.at, text});
     }
 
+    /* ===== متابعة الاشتراكات: التطبيق بيرفع التواريخ هنا ===== */
+    if(url.pathname === '/subs-watch' && req.method === 'POST'){
+      const ip = req.headers.get('cf-connecting-ip') || 'x';
+      if(!(await rateOk(env, ip))) return json({ok:false,err:'slow-down'},429);
+      const pay = await verifyCoach(String(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,''));
+      if(!pay) return json({ok:false,err:'auth'},401);
+      let b; try{ b = await req.json(); }catch(e){ return json({ok:false,err:'bad-json'},400); }
+      const src = (b && Array.isArray(b.list)) ? b.list : [];
+      const list = src.slice(0, 500).map(function(x){
+        return {id:String((x&&x.id)||'').slice(0,60), name:String((x&&x.name)||'').slice(0,60), end:String((x&&x.end)||'').slice(0,10)};
+      }).filter(function(x){ return /^\d{4}-\d{2}-\d{2}$/.test(x.end); });
+      const rec = {list, at: Date.now()};
+      await env.PUSH.put('subswatch', JSON.stringify(rec));
+      return json({ok:true, count:list.length, at:rec.at});
+    }
+
+    /* معاينة للكابتن: إيه اللي هيتبعت النهاردة، من غير إرسال */
+    if(url.pathname === '/subs-watch/check' && req.method === 'GET'){
+      const pay = await verifyCoach(String(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,''));
+      if(!pay) return json({ok:false,err:'auth'},401);
+      const raw = await env.PUSH.get('subswatch');
+      let rec = null; try{ rec = raw ? JSON.parse(raw) : null; }catch(e){}
+      const today = cairoDayStr();
+      const due = subsDue(rec && rec.list, today);
+      const already = [];
+      for(const d of due){ if(await env.PUSH.get('sw:'+d.id+':'+d.end+':'+d.k)) already.push(d.id+'|'+d.k); }
+      const lastRaw = await env.PUSH.get('subswatch:last');
+      let last = null; try{ last = lastRaw ? JSON.parse(lastRaw) : null; }catch(e){}
+      return json({ok:true, today, watched:(rec&&rec.list)?rec.list.length:0, uploadedAt:(rec&&rec.at)||0, due, alreadySent:already, lastRun:last});
+    }
+
 
 
     /* رفع قائمة البرامج من التطبيق المسجل — بدل ما العامل يقرا Firestore (الـREST بيرجع 429) */
@@ -611,6 +702,8 @@ export default {
     try{ await refreshShowcase(env); }catch(e){}
     /* تذكيرات المتدرب بتتفحص في كل دورة، ومكررة الحماية بمفاتيح في KV */
     try{ await traineeReminders(env); }catch(e){}
+    /* تذكير الاشتراكات: أسبوع قبل الانتهاء، ويوم الانتهاء، وبعدها بيوم */
+    try{ await subsReminders(env); }catch(e){}
     /* الملخص بيتبعت مرة واحدة في اليوم بس: الساعة 07:00 UTC = 09:00 القاهرة.
        الميعاد نفسه بيشتغل كل 3 ساعات عشان قائمة البرامج تتحدث لو الخدمة كانت واقعة. */
     const h = new Date(Number(event && event.scheduledTime) || Date.now()).getUTCHours();
