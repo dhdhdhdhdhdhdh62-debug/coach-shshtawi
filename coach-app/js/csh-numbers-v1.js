@@ -8,8 +8,9 @@ var $=function(id){return document.getElementById(id)};
 var TYPE_M={'شهري':1,'ربع سنوي':3,'نصف سنوي':6,'سنوي':12};
 function jget(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
-function ar(n){return Number(n||0).toLocaleString('ar-EG')}
-function money(n){return Number(n||0).toLocaleString('ar-EG')}
+var LRM='\u200E';
+function ar(n){return LRM+Number(n||0).toLocaleString('en-US')}
+function money(n){return LRM+Number(n||0).toLocaleString('en-US')}
 function clients(){
   try{ if(typeof window.loadClients==='function'){var a=window.loadClients();if(Array.isArray(a))return a} }catch(e){}
   var b=jget('csh_clients_v1',[]);return Array.isArray(b)?b:[];
@@ -62,6 +63,7 @@ function compute(){
   out.leftAll=out.expired;
   return out;
 }
+function ymdL(s){return LRM+String(s||'')}
 function listBlock(title,rows,fmt,empty){
   var head='<div style="margin-top:12px"><b style="font-size:14px">'+title+(rows.length?(' ('+ar(rows.length)+')'):'')+'</b>';
   if(!rows.length)return head+'<div class="muted" style="font-size:12.5px;margin-top:4px">'+empty+'</div></div>';
@@ -78,17 +80,17 @@ function render(){
   var types=Object.keys(o.byType).sort(function(a,b){return o.byType[b].n-o.byType[a].n});
   var html='<div class="panel">'
    +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'
-   +'<span class="tag">شهر '+esc(o.month)+'</span><button class="btn" type="button" id="numRefresh">تحديث</button></div>'
+   +'<span class="tag">شهر '+ymdL(o.month)+'</span><button class="btn" type="button" id="numRefresh">تحديث</button></div>'
    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'
    +card('متدربين جدد',ar(o.fresh.length),'بدأوا الشهر ده')
    +card('سابوا',ar(o.expired),'اشتراكهم خلص ومتجددش')
    +card('نشطين',ar(o.active),'اشتراك ساري')
-   +card('الإيراد المتوقع',money(Math.round(o.nextRevenue))+' ج',('تجديدات '+o.next.slice(5)+'/'+o.next.slice(0,4)))
+   +card('الإيراد المتوقع',money(Math.round(o.nextRevenue))+' ج',('تجديدات '+ymdL(o.next.slice(5)+'/'+o.next.slice(0,4))))
    +card('قيمة الشهرية',money(Math.round(o.monthlyValue))+' ج','من الاشتراكات النشطة')
    +'</div>';
   html+=listBlock('🆕 متدربين جداد الشهر ده',o.fresh,function(r){return (r.type||'')+(r.fee?(' · '+money(r.fee)+' ج'):'')},'مفيش حد جديد الشهر ده.');
-  html+=listBlock('👋 سابوا الشهر ده',o.left,function(r){return 'خلص '+esc(r.end)+(r.type?(' · '+esc(r.type)):'')},'مفيش حد ساب الشهر ده.');
-  html+=listBlock('⏳ هيتجددوا الشهر الجاي',o.renewNext,function(r){return esc(r.end)+(r.fee?(' · '+money(r.fee)+' ج'):' · مفيش مبلغ مسجل')},'مفيش اشتراكات بتخلص الشهر الجاي.');
+  html+=listBlock('👋 سابوا الشهر ده',o.left,function(r){return 'خلص '+ymdL(r.end)+(r.type?(' · '+esc(r.type)):'')},'مفيش حد ساب الشهر ده.');
+  html+=listBlock('⏳ هيتجددوا الشهر الجاي',o.renewNext,function(r){return ymdL(r.end)+(r.fee?(' · '+money(r.fee)+' ج'):' · مفيش مبلغ مسجل')},'مفيش اشتراكات بتخلص الشهر الجاي.');
   if(types.length){
     html+='<div style="margin-top:12px"><b style="font-size:14px">حسب نوع الاشتراك</b>'
      +'<div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">'

@@ -14,7 +14,8 @@ function jget(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?
 function jset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
 function say(m){try{typeof toast==='function'?toast(m):alert(m)}catch(e){}}
-function ar(n){return Number(n||0).toLocaleString('ar-EG')}
+var LRM='\u200E';
+function ar(n){return LRM+Number(n||0).toLocaleString('en-US')}
 function first(n){return String(n||'').trim().split(/\s+/)[0]||''}
 function phoneOf(c){
   var p=(c&&(c.phone||c.whatsapp||c.contact||c.mobile||c.tel))||'';
@@ -286,7 +287,7 @@ document.addEventListener('click',function(e){
 /* لوحة الأرقام ملف مستقل — بنحمّله من هنا عشان ما نلمسش index.html */
 (function(){
   if(document.getElementById('cshNumbersScript'))return;
-  var s=document.createElement('script');s.id='cshNumbersScript';s.src='js/csh-numbers-v1.js?v=1';
+  var s=document.createElement('script');s.id='cshNumbersScript';s.src='js/csh-numbers-v1.js?v=2';
   s.onerror=function(){console.warn('numbers script failed')};
   document.head.appendChild(s);
 })();

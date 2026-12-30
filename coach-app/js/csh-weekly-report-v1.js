@@ -9,7 +9,8 @@ var $=function(id){return document.getElementById(id)};
 function jget(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
 function say(m){try{typeof toast==='function'?toast(m):alert(m)}catch(e){}}
-function ar(n){return Number(n||0).toLocaleString('ar-EG')}
+var LRM='\u200E';
+function ar(n){return LRM+Number(n||0).toLocaleString('en-US')}
 function first(n){return String(n||'').trim().split(/\s+/)[0]||''}
 function clients(){
   try{ if(typeof window.loadClients==='function'){var a=window.loadClients();if(Array.isArray(a))return a} }catch(e){}
