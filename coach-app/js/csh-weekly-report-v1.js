@@ -30,7 +30,8 @@ function daysFromYmd(s){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return null;
   var t=new Date();t.setHours(12,0,0,0);
   var d=new Date(s+'T12:00:00');if(isNaN(d.getTime()))return null;
-  return Math.round((t-d)/864e5);
+  /* موجب = التاريخ لسه جاي، سالب = عدّى */
+  return Math.round((d-t)/864e5);
 }
 function weekStartYmd(){
   var p;
@@ -91,7 +92,8 @@ function phoneOf(c){
 }
 function reportMsg(r){
   var t='تقرير أسبوعك يا '+first(r.name)+' 👋\n';
-  t+= r.planned ? ('التمرين: '+r.done+' من '+r.planned+' حصص\n') : ('التمرين: '+r.done+' حصة\n');
+  var done=Number(r.done)||0, planned=Number(r.planned)||0;
+  t+= planned ? ('التمرين: '+done+' من '+planned+' حصص\n') : ('التمرين: '+done+' حصة\n');
   if(r.dw!==null){
     if(r.dw<0)t+='الوزن: نزلت '+Math.abs(r.dw)+' كجم'+(r.wnow?(' (بقيت '+r.wnow+' كجم)'):'')+'\n';
     else if(r.dw>0)t+='الوزن: زدت '+r.dw+' كجم'+(r.wnow?(' (بقيت '+r.wnow+' كجم)'):'')+'\n';

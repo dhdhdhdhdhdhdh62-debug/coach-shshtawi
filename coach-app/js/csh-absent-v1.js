@@ -68,14 +68,16 @@ function daysFromYmd(s){
   var t=new Date();t.setHours(12,0,0,0);
   var d=new Date(s+'T12:00:00');
   if(isNaN(d.getTime()))return null;
-  return Math.round((t-d)/864e5);
+  /* موجب = التاريخ لسه جاي، سالب = عدّى */
+  return Math.round((d-t)/864e5);
 }
+function agoYmd(s){var d=daysFromYmd(s);return d===null?null:-d}
 function stateOf(c){
   var L=links(),P=planMap(),link=L[c.id]||{},p=link.tid?P[link.tid]:null;
   var local=jget('csh_needs_lastseen_v1',{})||{};
   var oa=daysFromMs(p&&p.openedAt);
-  var ll=p?daysFromYmd(p.lastLog):null;
-  var lo=daysFromYmd(local[c.id]);
+  var ll=p?agoYmd(p.lastLog):null;
+  var lo=agoYmd(local[c.id]);
   var gap=null;
   [oa,ll,lo].forEach(function(g){if(g===null||g===undefined)return;if(gap===null||g<gap)gap=g});
   return {id:c.id,name:c.name||'متدرب',phone:phoneOf(c),tid:(link&&link.tid)||'',linked:!!(link&&link.tid),
@@ -199,5 +201,5 @@ document.addEventListener('click',function(e){
   document.head.appendChild(s);
 })();
 
-window.CSH_ABSENT={list:collect,render:render,pull:pull,planMap:planMap,plansAt:plansAt,GAP:GAP};
+window.CSH_ABSENT={list:collect,render:render,pull:pull,planMap:planMap,plansAt:plansAt,GAP:GAP,stateOf:stateOf,daysFromYmd:daysFromYmd};
 })();
