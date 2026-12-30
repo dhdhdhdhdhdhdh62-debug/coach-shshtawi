@@ -17,6 +17,8 @@ function clients(){
 }
 function links(){return jget('csh_online_links_v1',{})||{}}
 function plans(){try{return (window.CSH_ABSENT&&window.CSH_ABSENT.planMap())||{}}catch(e){return {}}}
+function fsMap(){try{return (window.CSH_ABSENT&&window.CSH_ABSENT.fsMap())||{}}catch(e){return {}}}
+function fsAt(){try{return (window.CSH_ABSENT&&window.CSH_ABSENT.fsAt())||0}catch(e){return 0}}
 function plansAt(){try{return (window.CSH_ABSENT&&window.CSH_ABSENT.plansAt())||0}catch(e){return 0}}
 function coachToken(){
   return new Promise(function(res){
@@ -45,12 +47,21 @@ function weekStartYmd(){
   return u.toISOString().slice(0,10);
 }
 function collect(){
-  var L=links(),P=plans(),rows=[],unlinked=0,nodata=0,stale=0,wsNow=weekStartYmd();
+  var L=links(),P=plans(),FS=fsMap(),rows=[],unlinked=0,nodata=0,stale=0,wsNow=weekStartYmd();
   clients().forEach(function(c){
     if(!c||!c.id||c.deleted||c.archived)return;
     var link=L[c.id]||{};
     if(!link.tid){unlinked++;return}
-    var p=P[link.tid];
+    var p=P[link.tid], f=FS[link.tid];
+    /* السحابة أولاً: بتدي أيام التمرين الحقيقية الأسبوع ده حتى لو التطبيق ماتفتحش من أيام */
+    if(f&&(f.planned>0||f.done>0||f.lastLog)){
+      rows.push({id:c.id,name:c.name||f.name||'متدرب',tid:link.tid,phone:phoneOf(c),
+        done:Number(f.done)||0,planned:Number(f.planned)||0,
+        dw:(f.dw===null||f.dw===undefined||!isFinite(Number(f.dw)))?null:Number(f.dw),
+        wnow:(f.wnow===null||f.wnow===undefined||!isFinite(Number(f.wnow)))?null:Number(f.wnow),
+        end:f.end||(p&&p.end)||c.membershipEnd||'',ready:true,src:'fs'});
+      return;
+    }
     if(!p){nodata++;rows.push({id:c.id,name:c.name||'متدرب',tid:link.tid,phone:phoneOf(c),
       done:null,planned:null,dw:null,wnow:null,end:c.membershipEnd||'',ready:false});return}
     var w=p.week||{};
@@ -149,7 +160,8 @@ function render(){
   var card=function(t,n,sub){return '<div style="border:1px solid var(--line,#e6d8c3);border-radius:14px;padding:11px;text-align:center;flex:1;min-width:112px">'
    +'<div style="font-size:23px;font-weight:900">'+n+'</div><div style="font-size:12.5px;margin-top:2px">'+t+'</div>'
    +(sub?'<div class="muted" style="font-size:11px;margin-top:3px">'+sub+'</div>':'')+'</div>'};
-  var when=o.at?('آخر تحديث من أجهزتهم: '+new Date(o.at).toLocaleString('ar-EG',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})):'لسه مفيش تحديث من أجهزتهم';
+  var at=Math.max(o.at,fsAt());
+  var when=at?('آخر تحديث: '+new Date(at).toLocaleString('ar-EG',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})):'لسه مفيش تحديث — دوس «تحديث»';
   var html='<div class="panel">'
    +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'
    +'<span class="tag">أسبوع '+esc(o.ws)+'</span><button class="btn" type="button" id="wrRefresh">تحديث</button></div>'
@@ -196,8 +208,11 @@ function render(){
 function refresh(){
   var host=$('weeklyHost');
   if(host)host.innerHTML='<div class="panel"><div class="muted">بنجيب آخر تحديث من أجهزة المتدربين…</div></div>';
-  var p=(window.CSH_ABSENT&&window.CSH_ABSENT.pull)?window.CSH_ABSENT.pull(true):Promise.resolve();
-  Promise.resolve(p).then(function(){render()},function(){render()});
+  var A=window.CSH_ABSENT||{};
+  var jobs=[];
+  jobs.push(A.pull?A.pull(true):Promise.resolve());
+  jobs.push(A.pullFirestore?A.pullFirestore(true):Promise.resolve());
+  Promise.all(jobs).then(function(){render()},function(){render()});
 }
 function addCss(){
   if($('cshWeeklyCss'))return;

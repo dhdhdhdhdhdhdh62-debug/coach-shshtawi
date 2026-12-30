@@ -61,6 +61,78 @@ function pull(force){
   return pulling;
 }
 
+/* ===== قراءة مباشرة من Firestore لكل متدرب مربوط =====
+   ليه؟ لأن بيانات /plan بتيجي من جهاز المتدرب وقت ما يفتح التطبيق بس، فممكن تبقى ناقصة أو قديمة.
+   هنا بنقرا ملف المتدرب وسجلاته من السحابة بتوكن الكابتن: أيام التمرين الأسبوع ده، آخر تمرين، والوزن.
+   الكاش ساعة، والسحب بيحصل لما الكابتن يفتح الصفحة أو يدوس تحديث — مش على طول. */
+var FSKEY='csh_fs_trainees_v1', FS_MS=60*60000;
+function fsCache(){return jget(FSKEY,null)}
+function fsMap(){var c=fsCache();return (c&&c.map)||{}}
+function fsAt(){var c=fsCache();return Number((c&&c.at)||0)}
+function weekStartYmd(){
+  var p;
+  try{
+    var o={};new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).forEach(function(x){o[x.type]=x.value});
+    p=[o.year,o.month,o.day];
+  }catch(e){var d=new Date();p=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')]}
+  var u=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));
+  u.setUTCDate(u.getUTCDate()-((u.getUTCDay()+1)%7));
+  return u.toISOString().slice(0,10);
+}
+var fsPulling=null;
+function pullFirestore(force){
+  if(fsPulling)return fsPulling;
+  if(!force&&Date.now()-fsAt()<FS_MS)return Promise.resolve(fsMap());
+  var S=window.__cshS;
+  if(!S||!S.api||!S.user||!S.db)return Promise.resolve(fsMap());
+  var L=links(),tids=[];
+  Object.keys(L).forEach(function(cid){var t=L[cid]&&L[cid].tid;if(t)tids.push(t)});
+  if(!tids.length)return Promise.resolve(fsMap());
+  var api=S.api,db=S.db;
+  fsPulling=Promise.all(tids.slice(0,60).map(function(tid){
+    var rec={tid:tid,name:'',end:'',planned:0,done:0,lastLog:'',dw:null,wnow:null};
+    return api.getDoc(api.doc(db,'trainees',tid)).then(function(s){
+      if(s.exists()){
+        var d=s.data()||{};
+        rec.name=String(d.name||'');
+        rec.end=String((d.sub&&d.sub.end)||'');
+        var days=(d.program&&Array.isArray(d.program.days))?d.program.days:[];
+        rec.planned=days.length;
+        if(!rec.planned&&Array.isArray(d.reminderDays))rec.planned=d.reminderDays.length;
+      }
+      return api.getDocs(api.query(api.collection(db,'trainees',tid,'logs'),api.orderBy('createdAt','desc'),api.limit(30)));
+    }).then(function(sn){
+      var ws=weekStartYmd(),set={},bodies=[],last='';
+      sn.forEach(function(x){
+        var o=x.data()||{},v=o.createdAt,ms=v&&v.toMillis?v.toMillis():(typeof v==='number'?v:0);
+        var dt=String(o.date||'');
+        if(!last){
+          if(/^\d{4}-\d{2}-\d{2}$/.test(dt))last=dt;
+          else if(ms)last=new Date(ms).toISOString().slice(0,10);
+        }
+        if(o.kind==='workout'&&/^\d{4}-\d{2}-\d{2}$/.test(dt)&&dt>=ws)set[dt]=1;
+        if(o.kind==='body'&&Number(o.weight)>0&&ms)bodies.push({ms:ms,w:Number(o.weight)});
+      });
+      rec.lastLog=last;rec.done=Object.keys(set).length;
+      if(bodies.length){
+        bodies.sort(function(a,b){return b.ms-a.ms});
+        rec.wnow=bodies[0].w;
+        var prev=null,i;
+        for(i=1;i<bodies.length;i++){if(bodies[0].ms-bodies[i].ms>=5*864e5){prev=bodies[i];break}}
+        if(!prev){var old=bodies[bodies.length-1];if(bodies[0].ms-old.ms>=5*864e5)prev=old}
+        if(prev)rec.dw=Math.round((rec.wnow-prev.w)*10)/10;
+      }
+      return rec;
+    }).catch(function(){return null});
+  })).then(function(list){
+    var map={};list.forEach(function(r){if(r&&r.tid)map[r.tid]=r});
+    jset(FSKEY,{at:Date.now(),map:map});
+    fsPulling=null;
+    return map;
+  },function(){fsPulling=null;return fsMap()});
+  return fsPulling;
+}
+
 function daysFromMs(ms){if(!ms)return null;var n=Math.floor((Date.now()-Number(ms))/864e5);return isFinite(n)?n:null}
 function daysFromYmd(s){
   s=String(s||'').slice(0,10);
@@ -78,8 +150,10 @@ function stateOf(c){
   var oa=daysFromMs(p&&p.openedAt);
   var ll=p?agoYmd(p.lastLog):null;
   var lo=agoYmd(local[c.id]);
+  var fs=link.tid?fsMap()[link.tid]:null;
+  var fl=fs?agoYmd(fs.lastLog):null;
   var gap=null;
-  [oa,ll,lo].forEach(function(g){if(g===null||g===undefined)return;if(gap===null||g<gap)gap=g});
+  [oa,ll,lo,fl].forEach(function(g){if(g===null||g===undefined)return;if(gap===null||g<gap)gap=g});
   return {id:c.id,name:c.name||'متدرب',phone:phoneOf(c),tid:(link&&link.tid)||'',linked:!!(link&&link.tid),
           gap:gap,opened:oa,end:(p&&p.end)||c.membershipEnd||''};
 }
@@ -183,6 +257,7 @@ function renderHome(){
 function boot(){
   try{renderHome()}catch(e){}
   pull(false).then(function(){try{renderHome()}catch(e){};try{var p=$('page-followup');if(p&&!p.classList.contains('hidden'))render()}catch(e){}});
+  pullFirestore(false).then(function(){try{renderHome()}catch(e){};try{var p=$('page-followup');if(p&&!p.classList.contains('hidden'))render()}catch(e){}});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 setInterval(function(){try{renderHome()}catch(e){}},8000);
@@ -201,5 +276,6 @@ document.addEventListener('click',function(e){
   document.head.appendChild(s);
 })();
 
-window.CSH_ABSENT={list:collect,render:render,pull:pull,planMap:planMap,plansAt:plansAt,GAP:GAP,stateOf:stateOf,daysFromYmd:daysFromYmd};
+window.CSH_ABSENT={list:collect,render:render,pull:pull,planMap:planMap,plansAt:plansAt,GAP:GAP,stateOf:stateOf,daysFromYmd:daysFromYmd,
+  pullFirestore:pullFirestore,fsMap:fsMap,fsAt:fsAt,weekStartYmd:weekStartYmd};
 })();
