@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><script id="csh-canon-domain">/* الدومين القديم (GitHub Pages) يحوّل على الدومين الجديد بنفس المسار والرمز */(function(){try{var h=(location.hostname||"").toLowerCase();if(!/(^|\.)github\.io$/.test(h))return;var p=location.pathname.replace(/^\/coach-shshtawi(?=\/|$)/i,"")||"/";location.replace("https://coach-shshtawy.pages.dev"+p+location.search+location.hash)}catch(e){}})();</script><script>window.__CSH_BUILD="2026-12-31.26";</script><script>/* تنضيف كاش Firestore مرة واحدة على كل جهاز — مفاتيح firestore_* بس، مش بيانات التطبيق */
+<html lang="ar" dir="rtl"><head><script id="csh-canon-domain">/* الدومين القديم (GitHub Pages) يحوّل على الدومين الجديد بنفس المسار والرمز */(function(){try{var h=(location.hostname||"").toLowerCase();if(!/(^|\.)github\.io$/.test(h))return;var p=location.pathname.replace(/^\/coach-shshtawi(?=\/|$)/i,"")||"/";location.replace("https://coach-shshtawy.pages.dev"+p+location.search+location.hash)}catch(e){}})();</script><script>window.__CSH_BUILD="2026-12-31.27";</script><script>/* تنضيف كاش Firestore مرة واحدة على كل جهاز — مفاتيح firestore_* بس، مش بيانات التطبيق */
 try{if(!localStorage.getItem('csh_fs_clean_v1')){var _fsk=[];for(var _fsi=0;_fsi<localStorage.length;_fsi++){var _fkk=localStorage.key(_fsi);if(_fkk&&_fkk.indexOf('firestore')===0)_fsk.push(_fkk);}for(var _fsj=0;_fsj<_fsk.length;_fsj++){try{localStorage.removeItem(_fsk[_fsj])}catch(_e){}}localStorage.setItem('csh_fs_clean_v1',String(Date.now()));}}catch(_e){}</script><script src="../coach-app/js/csh-idb-store-v1.js?v=3"></script><script id="csh-canon-migrate">/* أي لينك قديم متخزن في بيانات المتدربين (دومين GitHub Pages) يتحوّل للدومين الجديد */(function(){try{var OLD=/https?:\/\/dhdhdhdhdhdhdh62-debug\.github\.io\/coach-shshtawi/gi;var BASE=/https?:\/\/dhdhdhdhdhdhdh62-debug\.github\.io\//gi;var NEW="https://coach-shshtawy.pages.dev";var n=0;for(var i=0;i<localStorage.length&&i<500;i++){var k=localStorage.key(i);if(!k)continue;var v=null;try{v=localStorage.getItem(k)}catch(e){continue}if(!v||v.indexOf("github.io")<0)continue;var nv=v.replace(OLD,NEW).replace(BASE,NEW+"/");if(nv!==v){try{localStorage.setItem(k,nv);n++}catch(e){}}}if(n)window.__cshLinkMigrated=n;}catch(e){}})();</script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c0b09">
@@ -358,7 +358,7 @@ html[data-theme=light] #food .tick.on{color:#fff}
 </style>
 <style id="hide-sync-status">#sync,#cshNetStatus{display:none!important}</style>
 <script defer src="./real-exercise-videos.js?v=28"></script>
-<script defer src="./local-video-bindings.js?v=8"></script><script defer src="./exercise-details.js?v=4"></script><script defer src="./exercise-explain.js?v=5"></script>
+<script defer src="./local-video-bindings.js?v=9"></script><script defer src="./exercise-details.js?v=4"></script><script defer src="./exercise-explain.js?v=5"></script>
 <script defer src="./exercise-stills.js?v=999"></script>
 <script defer src="./offline-exercise-videos.js?v=16"></script><style id="nosway-fix">
 /* ===== منع الحركة الجانبية العشوائية (يمين/شمال) في كل الصفحات ===== */
@@ -3425,7 +3425,7 @@ body.csh-gated #goFab,body.csh-gated #ciFab,body.csh-gated #cshSocialBtn,body.cs
     days.forEach((ids,i)=>{lv.appendChild(el('h4','اليوم '+(i+1)));ids.forEach(id=>{const e=by.get(id);if(!e)return;
       const d=el('details','','padding:8px 4px;border-bottom:1px solid var(--line);color:var(--txt)');const sm=el('summary','','display:flex;align-items:center;gap:10px'),pic=el('span','','flex:none;width:96px;height:64px;overflow:hidden;border-radius:10px;display:block');
       pics.push([pic,e]);
-      sm.append(pic,el('span',(e.eg?e.eg+' — ':'')+e.en));d.appendChild(sm);
+      var nm=el('span');nm.appendChild(el('b',e.eg||e.en,'display:block;font-weight:800;font-size:15px;line-height:1.35'));nm.appendChild(el('small',e.en,'display:block;font-weight:500;font-size:12px;line-height:1.3;opacity:.62;direction:ltr;text-align:right;margin-top:1px'));sm.append(pic,nm);d.appendChild(sm);
       d.appendChild(el('p',e.setup));d.appendChild(el('p',e.execution));d.appendChild(el('p','تجنب: '+e.mistakes));lv.appendChild(d)})});
     box.appendChild(lv)});
   const open=el('button','🔥 فيتنس','position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9998;padding:10px 14px;border-radius:24px;border:0;background:var(--gold);color:var(--bg);font-weight:bold');open.id='cshFitOpen';

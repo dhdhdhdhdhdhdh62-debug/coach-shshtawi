@@ -534,10 +534,15 @@ window.CSH_REAL_VIDEOS[x[0]]=o;
 });
 })();
 
-/* تمرينان جديدان (763 و764): مفيش ملف فيديو محلي لسه — بنحط صورة من نفس الفيديو
-   عشان الكارت يبان بصورة حقيقية، ومفيش فيديو مكسور. */
+/* تمرينان جديدان (763 و764): مفيش فيديو خاص بيهم في المصدر، فبنستخدم نفس فيديو
+   «رفرفة أمامي كابل» (رقم 104) الموجود في المكتبة — نفس المسار والصيغة والحجم
+   زي أي تمرين تاني، ومفيش أي وسيط من بره المكتبة. */
 (function(){
   window.CSH_REAL_VIDEOS=window.CSH_REAL_VIDEOS||{};
-  window.CSH_REAL_VIDEOS[763]={name:'Cable Front Raise — Straight Bar',poster:'https://i.ytimg.com/vi/WdcmG_VNBmA/hqdefault.jpg',still:true,mine:false};
-  window.CSH_REAL_VIDEOS[764]={name:'Single-Arm Cable Front Raise',poster:'https://i.ytimg.com/vi/i6Qwd2Ebi44/hqdefault.jpg',still:true,mine:false};
+  var p=location.pathname;
+  var base=p.indexOf('/coach-app/')>=0?'../trainee-app/':(p.indexOf('/trainee-app/')>=0?'./':'trainee-app/');
+  var src=base+'assets/videos/shoulders/cable-shoulders-front-raise';
+  [763,764].forEach(function(id){
+    window.CSH_REAL_VIDEOS[id]={name:'Cable Front Raise',url:src+'.mp4',poster:src+'.jpg',mine:true,local:true};
+  });
 })();
