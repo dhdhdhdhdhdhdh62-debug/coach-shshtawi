@@ -81,7 +81,7 @@ function cshReadList(key){try{var v=JSON.parse(localStorage.getItem(key)||'[]');
 function cshWriteList(key,v){localStorage.setItem(key,JSON.stringify(v))}
 function cshPruneTrash(){var now=Date.now(),old=cshReadList(CSH_TRASH_KEY),live=old.filter(function(x){return x&&Number(x.deletedAt)>now-CSH_TRASH_TTL});if(live.length!==old.length){cshWriteList(CSH_TRASH_KEY,live);cshRecord('expire','item',null,'انتهاء مدة الاحتفاظ')}return live}
 function cshRecord(action,entity,item,label){var rows=cshReadList(CSH_AUDIT_KEY);rows.unshift({id:'audit_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8),at:Date.now(),actor:'الكابتن',action:action,entity:entity,itemId:item&&item.id!=null?String(item.id):'',label:String(label||(item&&(item.name||item.exercise))||entity).slice(0,120)});try{cshWriteList(CSH_AUDIT_KEY,rows.slice(0,500));return true}catch(e){return false}}
-function cshStageDelete(entity,key,item){if(!item)return false;var beforeTrash=localStorage.getItem(CSH_TRASH_KEY),beforeAudit=localStorage.getItem(CSH_AUDIT_KEY);try{var rows=cshPruneTrash();rows.unshift({id:'trash_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8),entity:entity,key:key,item:JSON.parse(JSON.stringify(item)),deletedAt:Date.now()});cshWriteList(CSH_TRASH_KEY,rows);if(!cshRecord('delete',entity,item,item.name||'عنصر'))throw new Error('audit-write');return true}catch(e){try{if(beforeTrash===null)localStorage.removeItem(CSH_TRASH_KEY);else localStorage.setItem(CSH_TRASH_KEY,beforeTrash);if(beforeAudit===null)localStorage.removeItem(CSH_AUDIT_KEY);else localStorage.setItem(CSH_AUDIT_KEY,beforeAudit)}catch(_){}toast('ما اتحذفش: تعذر حفظ نسخة الاسترجاع أو سجل التغيير. فضّي مساحة وخد نسخة احتياطية.');return false}}
+function cshStageDelete(entity,key,item,quiet){if(!item)return false;var beforeTrash=localStorage.getItem(CSH_TRASH_KEY),beforeAudit=localStorage.getItem(CSH_AUDIT_KEY);try{var rows=cshPruneTrash();rows.unshift({id:'trash_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8),entity:entity,key:key,item:JSON.parse(JSON.stringify(item)),deletedAt:Date.now()});cshWriteList(CSH_TRASH_KEY,rows);if(!cshRecord('delete',entity,item,item.name||'عنصر'))throw new Error('audit-write');return true}catch(e){try{if(beforeTrash===null)localStorage.removeItem(CSH_TRASH_KEY);else localStorage.setItem(CSH_TRASH_KEY,beforeTrash);if(beforeAudit===null)localStorage.removeItem(CSH_AUDIT_KEY);else localStorage.setItem(CSH_AUDIT_KEY,beforeAudit)}catch(_){}if(!quiet)toast('تعذر حفظ نسخة الاسترجاع أو سجل التغيير. فضّي مساحة وخد نسخة احتياطية.');return false}}
 function cshRestoreTrash(id){var rows=cshPruneTrash(),i=rows.findIndex(function(x){return x.id===id});if(i<0)return;var e=rows[i],key=e.entity==='trainee'?'csh_clients_v1':e.entity==='program'?'coachShshtawyPrograms':'';if(!key||e.key!==key){toast('نوع العنصر غير معروف، وما اتحذفش من السلة');return}try{var list=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(list))list=[];if(list.some(function(x){return String(x.id)===String(e.item.id)})){toast('فيه عنصر بنفس المعرّف بالفعل؛ السلة فضلت زي ما هي');return}list.unshift(e.item);localStorage.setItem(key,JSON.stringify(list));if(e.entity==='trainee'&&window.CSHClientsCloud&&window.CSHClientsCloud.unbury){try{window.CSHClientsCloud.unbury(e.item.id,e.item)}catch(_u){}}rows.splice(i,1);cshWriteList(CSH_TRASH_KEY,rows);cshRecord('restore',e.entity,e.item,e.item.name||'عنصر');if(e.entity==='trainee'){renderClients();refreshClientSelectors()}else renderSaved();cshOpenTrash();toast('تمت استعادة العنصر')}catch(err){toast('تعذرت الاستعادة؛ العنصر ما زال في السلة')}}
 function cshPurgeTrash(id){var rows=cshPruneTrash(),i=rows.findIndex(function(x){return x.id===id});if(i<0)return;if(!confirm('الحذف النهائي لا يمكن التراجع عنه. متأكد؟'))return;var e=rows[i];rows.splice(i,1);try{cshWriteList(CSH_TRASH_KEY,rows);cshRecord('purge',e.entity,e.item,e.item.name||'عنصر');cshOpenTrash();toast('تم الحذف النهائي')}catch(err){toast('تعذر الحذف النهائي')}}
 function cshClosePanel(){var d=document.getElementById('cshHistoryModal');if(d)d.remove()}
@@ -89,7 +89,28 @@ function cshOpenTrash(){cshClosePanel();var rows=cshPruneTrash(),d=document.crea
 function cshOpenAudit(){cshClosePanel();var rows=cshReadList(CSH_AUDIT_KEY).slice(0,100),names={create:'إنشاء',edit:'تعديل',delete:'حذف إلى السلة',restore:'استعادة',purge:'حذف نهائي',expire:'انتهاء مدة الاحتفاظ'},types={trainee:'ملف متدرب',program:'برنامج',item:'عنصر'},d=document.createElement('div');d.id='cshHistoryModal';d.className='csh-modal';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.innerHTML='<div class="csh-sheet"><div class="csh-sheet-head"><h3>سجل التغييرات — آخر ١٠٠ عملية</h3><button class="csh-x" type="button" data-history-close>×</button></div>'+(rows.length?rows.map(function(e){return '<article class="saveditem"><div><strong>'+esc(names[e.action]||e.action)+' — '+esc(types[e.entity]||e.entity)+'</strong><small>'+esc(e.label||'')+' • '+new Date(e.at).toLocaleString('ar-EG')+'</small></div><small>'+esc(e.actor||'الكابتن')+'</small></article>'}).join(''):'<div class="empty">لسه مفيش تغييرات مسجلة.</div>')+'</div>';document.body.appendChild(d)}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-trash-restore],[data-trash-purge],[data-history-close]');if(!b)return;if(b.hasAttribute('data-history-close')){cshClosePanel();return}if(b.hasAttribute('data-trash-restore'))cshRestoreTrash(b.getAttribute('data-trash-restore'));else cshPurgeTrash(b.getAttribute('data-trash-purge'))});
 
-function deleteProgram(id){let item=loadPrograms().find(p=>String(p.id)===String(id));if(!item)return;if(!confirm('البرنامج هيروح لسلة المحذوفات لمدة ٣٠ يومًا. متأكد؟'))return;if(!cshStageDelete('program','coachShshtawyPrograms',item))return;localStorage.setItem('coachShshtawyPrograms',JSON.stringify(loadPrograms().filter(p=>String(p.id)!==String(id))));renderSaved();toast('اتنقل البرنامج لسلة المحذوفات')}
+function deleteProgram(id){
+ try{
+  var all=loadPrograms();
+  var item=all.find(p=>String(p.id)===String(id));
+  if(!item){toast('البرنامج مش موجود في القايمة — اعمل تحديث للصفحة وجرب تاني');return}
+  if(!confirm('البرنامج هيروح لسلة المحذوفات لمدة ٣٠ يومًا. متأكد؟'))return;
+  var staged=false;
+  try{staged=cshStageDelete('program','coachShshtawyPrograms',item,true)!==false}catch(e){staged=false}
+  var rest=all.filter(p=>String(p.id)!==String(id));
+  if(rest.length===all.length){toast('ما لقيتش البرنامج في القايمة — اعمل تحديث للصفحة');return}
+  localStorage.setItem('coachShshtawyPrograms',JSON.stringify(rest));
+  /* لو البرنامج كان مسند لمتدرب، بنشيل الإسناد كمان — من غير ما نوقف الحذف لو الشبكة وقعت */
+  try{
+   if(item.clientId&&window.CSHAssign&&typeof window.CSHAssign.clear==='function')window.CSHAssign.clear(item.id,item.clientId);
+  }catch(e){}
+  try{renderSaved()}catch(e){}
+  toast(staged?'اتنقل البرنامج لسلة المحذوفات':'اتحذف البرنامج (نسخة الاسترجاع مش اتحفظت — مساحة الجهاز قليلة)');
+ }catch(e){
+  try{console.error('deleteProgram',e)}catch(_){}
+  toast('ما اتحذفش: '+((e&&(e.name==='QuotaExceededError'||/quota/i.test(String(e.message||''))))?'مساحة التخزين على الجهاز مليانة':'خطأ في الحفظ')+' — خد نسخة احتياطية وجرب تاني');
+ }
+}
 function resetBuilder(){if(!confirm('مسح بيانات البرنامج الحالي؟'))return;editingProgramId=null;$('builderClient').value='';$('programName').value='';$('programNotes').value='';chosenMuscles.clear();currentItems=[];renderMuscleChoices();renderBuilderChoices();renderProgramItems()}
 function printProgram(){if(!currentItems.length){toast('أضف تمارين قبل الطباعة');return}let name=esc($('programName').value||'برنامج تدريبي');let content=`<html lang="ar" dir="rtl"><meta charset="utf-8"><title>${name}</title><style>body{font-family:Tahoma,Arial;padding:25px;line-height:1.7}h1{border-bottom:2px solid #333;padding-bottom:10px}table{border-collapse:collapse;width:100%;margin-top:20px}td,th{border:1px solid #aaa;padding:8px;text-align:right}th{background:#eee}</style><h1>COACH SHSHTAWY — ${name}</h1><p>الهدف: ${esc($('programGoal').value)} | المستوى: ${esc($('programLevel').value)}</p><p>${esc($('programNotes').value)}</p><table><tr><th>التمرين</th><th>الجولات</th><th>التكرارات</th><th>الراحة</th><th>الحمل</th><th>ملاحظات</th></tr>${currentItems.map(x=>{let e=EXERCISES.find(z=>z.id===x.id);return `<tr><td>${esc(e.en)}</td><td>${esc(x.sets)}</td><td>${esc(x.reps)}</td><td>${esc(x.rest)}</td><td>${esc(x.load)}</td><td>${esc(x.notes)}</td></tr>`}).join('')}</table></html>`;let w=window.open('','_blank');if(!w){toast('اسمح بفتح نافذة الطباعة من المتصفح');return}w.document.write(content);w.document.close();w.focus();w.print()}
 
@@ -123,7 +144,21 @@ function saveClient(){
 }
 function editClient(id){let c=loadClients().find(x=>x.id===id);if(!c)return;$('clientEditId').value=c.id;$('clientName').value=c.name;if($('clientPhone')){let pm={};try{pm=JSON.parse(localStorage.getItem('csh_phones_v1')||'{}')||{}}catch(e){}$('clientPhone').value=c.phone||pm[c.id]||''}$('clientAge').value=c.age||'';$('clientHeight').value=c.height||'';$('clientWeight').value=c.weight||'';$('clientNotes').value=c.notes||'';if($('clientMembershipType'))$('clientMembershipType').value=c.membershipType||'شهري';if($('clientMembershipStatus'))$('clientMembershipStatus').value=c.membershipStatus||'نشط';if($('clientMembershipStart'))$('clientMembershipStart').value=c.membershipStart||'';if($('clientMembershipEnd'))$('clientMembershipEnd').value=c.membershipEnd||'';if($('clientMembershipFee'))$('clientMembershipFee').value=c.membershipFee||'';window.scrollTo({top:0,behavior:'auto'})}
 function cshWaClient(id){let c=loadClients().find(x=>x.id===id);if(!c)return;let pm={};try{pm=JSON.parse(localStorage.getItem('csh_phones_v1')||'{}')||{}}catch(e){}let p=String(c.phone||pm[id]||'').replace(/[^\d]/g,'');if(!p){toast('مفيش رقم واتساب — اضغط تعديل وضيفه');return}window.open('https://wa.me/'+p,'_blank','noopener')}
-function deleteClient(id){let item=loadClients().find(c=>String(c.id)===String(id));if(!item)return;if(!confirm('ملف المتدرب هيروح لسلة المحذوفات لمدة ٣٠ يومًا. سجلاته وبرامجه مش هتتمسح. متأكد؟'))return;if(!cshStageDelete('trainee','csh_clients_v1',item))return;cshStore.removeClient(id);renderClients();refreshClientSelectors();toast('اتنقل ملف المتدرب لسلة المحذوفات')}
+function deleteClient(id){
+ try{
+  var item=loadClients().find(c=>String(c.id)===String(id));
+  if(!item){toast('ملف المتدرب مش موجود في القايمة — اعمل تحديث للصفحة');return}
+  if(!confirm('ملف المتدرب هيروح لسلة المحذوفات لمدة ٣٠ يومًا. سجلاته وبرامجه مش هتتمسح. متأكد؟'))return;
+  var staged=false;
+  try{staged=cshStageDelete('trainee','csh_clients_v1',item,true)!==false}catch(e){staged=false}
+  cshStore.removeClient(id);
+  renderClients();refreshClientSelectors();
+  toast(staged?'اتنقل ملف المتدرب لسلة المحذوفات':'اتحذف ملف المتدرب (نسخة الاسترجاع مش اتحفظت — مساحة الجهاز قليلة)');
+ }catch(e){
+  try{console.error('deleteClient',e)}catch(_){}
+  toast('ما اتحذفش: '+((e&&(e.name==='QuotaExceededError'||/quota/i.test(String(e.message||''))))?'مساحة التخزين على الجهاز مليانة':'خطأ في الحفظ')+' — خد نسخة احتياطية وجرب تاني');
+ }
+}
 
 function dietPlanLine(id){
  try{
