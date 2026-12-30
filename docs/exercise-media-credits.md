@@ -34,6 +34,18 @@
 - `trainee-app/assets/videos/shoulders/dumbbell-seated-lateral-raise.{mp4,jpg}`
 - `trainee-app/assets/videos/shoulders/dumbbell-side-lying-lateral-raise.{mp4,jpg}`
 
+## استبدال ميديا تمرين ISO-Lateral Hammer Strength Bench Press (ديسمبر ٢٠٢٦)
+
+التمرين في التطبيق رقم **320**. الميديا القديمة كانت كليب إنكلاين مش مطابق، واتستبدلت بكليب الجهاز المستوي.
+
+| # | التمرين في التطبيق | ملف المصدر | الرابط | الترخيص |
+|---|---|---|---|---|
+| 320 | ISO-Lateral Hammer Strength Bench Press | `media/machine-chest-press.webp` | https://github.com/laurentwu/open-exercises-dataset/blob/main/media/machine-chest-press.webp | CC BY 4.0 |
+
+- `trainee-app/assets/videos/chest/machine-chest-press.{mp4,jpg}`
+- التعديل: تكبير 512×384 → 720×540 بـlanczos، وإعادة توقيت ١٦ فريم على ٣ ثواني مع ٤ فريمات تلاشي في الآخر عشان اللوب يبقى ناعم. المحتوى ماتغيّرش.
+
+
 ## ميديا التمارين القديمة (٥١٤ تمرين)
 
 نفس المصدر (Open Exercises Dataset) بترخيص CC BY 4.0، مسجّل في `trainee-app/assets/motion-v2/README.md` مع جدول المطابقات بين أرقام التمارين وحركات الداتاسِت.
