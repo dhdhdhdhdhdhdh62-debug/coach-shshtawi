@@ -759,6 +759,36 @@ async function pushProg(cid,why){
   const sig=canon(s);if(sig===l.snapSig&&why!=='force'){setBase(cid,sig);return false}
   const {doc,updateDoc}=S.api;await updateDoc(doc(S.db,'trainees',l.tid),{program:s,updatedAt:Date.now()});
   l.program=s.name;l.days=Array.isArray(s.days)?s.days.length:0;l.exs=exList(s.items);l.pid=p.id;l.snapSig=sig;setBase(cid,sig);rememberProg(cid,p.id);jset(LINK_KEY,S.links);return true}
+/* استرجاع برنامج المتدرب من النسخة اللي على السحابة، لما نسخة الجهاز تكون ضاعت.
+   بيعيد بناء برنامج جديد في «البرامج المحفوظة» ويربطه بالمتدرب.
+   مابيعملش أي حاجة لو النسخة ناقصة أو مالهاش تمارين. */
+async function recoverProgram(cid){
+  const l=S.links[cid];if(!l||!l.tid){say('مفيش رابط للمتدرب ده');return}
+  if(!S.api||!S.user||isOff()){say('محتاج نت وتسجيل دخول عشان نسترجع النسخة');return}
+  const {doc,getDoc}=S.api;
+  let snap=null;
+  try{const sn=await getDoc(doc(S.db,'trainees',l.tid));snap=sn.exists()?((sn.data()||{}).program||null):null}
+  catch(e){say('تعذر قراءة نسخة المتدرب: '+((e&&e.code)||'خطأ'));return}
+  if(!snap||!Array.isArray(snap.items)||!snap.items.length){say('مفيش نسخة سليمة من البرنامج عند المتدرب — مالمستش أي حاجة');return}
+  const nm=(clients().find(x=>x.id===cid)||{}).name||'المتدرب';
+  if(!confirm('هنعيد بناء برنامج «'+nm+'» من النسخة اللي عنده على السحابة.\nالبرامج المحفوظة عندك مش هتتغير، هنضيف برنامج جديد ونربطه.\nنكمّل؟'))return;
+  const id='p_'+Date.now();
+  const prog={id:id,name:String(snap.name||'برنامج')+' (من المتدرب)',clientId:cid,goal:snap.goal||'',level:snap.level||'',notes:snap.notes||'',
+    items:(snap.items||[]).filter(x=>x&&x.id!=null).map(x=>({id:x.id,sets:x.sets,reps:x.reps,rest:x.rest,load:x.load,notes:x.notes,day:Number(x.day)||0,method:x.method||'',methodNote:x.methodNote||'',superset:x.group||''})),
+    days:(Array.isArray(snap.days)&&snap.days.length>1)?snap.days.map(n=>({name:String(n||'يوم'),focus:''})):null};
+  if(!prog.items.length){say('النسخة اللي عند المتدرب مالهاش تمارين — مالمستش حاجة');return}
+  try{LS.setItem('csh_prog_before_recover_'+id,JSON.stringify(programs()))}catch(e){}
+  const all=programs();all.unshift(prog);LS.setItem('coachShshtawyPrograms',JSON.stringify(all));
+  const s=snapOf(prog),sig=s?canon(s):'';
+  rememberProg(cid,id);
+  l.pid=id;l.program=prog.name;l.days=Array.isArray(prog.days)?prog.days.length:0;l.exs=exList(prog.items);
+  if(sig){l.snapSig=sig;setBase(cid,sig)}
+  jset(LINK_KEY,S.links);
+  say('♻️ البرنامج اترجع من نسخة المتدرب');
+  try{window.renderSaved&&window.renderSaved()}catch(e){}
+  render();
+}
+
 async function pushDiet(cid,force){
   const D=window.CSH_DIET,l=S.links[cid];if(!D||!D.payloadFor||!l||!D.wasSent(cid))return false;
   if(!force&&!D.pending(cid))return false;
@@ -816,7 +846,7 @@ function liveLine(cid){
   if(ps){if(ps.st==='ok'){t.push('البرنامج محدّث ✓');can=true}else if(ps.st==='stale'){t.push('⚠ البرنامج اتعدّل ولسه ما وصلش للمتدرب');can=true}else if(ps.st==='missing')t.push('البرنامج الأصلي مش موجود عندك — اللي عند المتدرب زي ما هو')}
   if(D&&D.wasSent&&D.wasSent(cid)){t.push(D.pending(cid)?'⚠ النظام الغذائي فيه تعديلات لسه ما وصلتش':'النظام الغذائي محدّث ✓');can=true}
   if(!t.length)return '';
-  return `<div class="ol-s">${t.map(esc).join(' • ')}</div>`+(can?`<div class="ol-r"><button class="ol-b" data-a="live" data-c="${esc(cid)}" ${S.busy?'disabled':''}>🔄 تحديث المحتوى عند المتدرب</button></div>`:'')}
+  return `<div class="ol-s">${t.map(esc).join(' • ')}</div>`+(can?`<div class="ol-r"><button class="ol-b" data-a="live" data-c="${esc(cid)}" ${S.busy?'disabled':''}>🔄 تحديث المحتوى عند المتدرب</button></div>`:'')+(ps&&ps.st==='missing'?`<div class="ol-r"><button class="ol-b" data-a="recover" data-c="${esc(cid)}" ${S.busy?'disabled':''}>♻️ استرجاع البرنامج من المتدرب</button></div>`:'')}
 
 async function sendProgram(cid,pid){
   const l=S.links[cid],p=programs().find(x=>String(x.id)===String(pid));if(!l||!p)return false;
@@ -1495,6 +1525,8 @@ bkCard=function(){const h=_bkCardInner();return h.replace(/<\/div>$/,'')+bkExtra
 document.addEventListener('click',async e=>{
   const b=e.target.closest('#onlineSheet [data-a]');if(!b)return;const a=b.dataset.a,cid=b.dataset.c;
   if(a==='seen'){markSeen(cid);return render()}
+  if(a==='recover')return recoverProgram(cid);
+  if(a==='recover')return recoverProgram(cid);
   if(a==='bk_setup'){
     const p1=($('olBkPw')||{}).value||'',p2=($('olBkPw2')||{}).value||'';
     if(p1.length<6){S.msg='كلمة السر لازم ٦ حروف على الأقل';return render()}
