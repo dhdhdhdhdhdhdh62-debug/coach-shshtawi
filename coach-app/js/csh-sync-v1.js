@@ -52,17 +52,29 @@ async function fsApi(){
   uid=u.uid;_fs=fs;return fs;
 }
 
+/* هل المفتاح ده فيه بيانات على الجهاز فعلًا؟
+   المفاتيح الكبيرة بتتخزن في مخزن المتصفح الداخلي، وبيتبقى مكانها في localStorage [] (مكان فاضي).
+   لو حكمنا «فاضي» على المكان الفاضي، النسخة السحابية بتكتب فوق بيانات موجودة. */
+function storeMem(){try{return (window.CSHStore&&window.CSHStore.status)?(window.CSHStore.status().mem||[]):[]}catch(e){return []}}
+function hasLocal(k){
+  if(!isEmpty(get(k)))return true;
+  return storeMem().indexOf(k)>-1;
+}
+window.__cshHasLocal=hasLocal;
+
 /* استرجاع: بيحط السحابي في المحلي بس لو المحلي فاضي. عمره ما يكتب فوق محلي فيه بيانات */
 async function restore(){
   var F=await fsApi();if(!F)return {ok:false,why:'signed-out'};
+  /* نستنى تحميل المخزن الداخلي قبل ما نحكم إن فيه بيانات ولا لأ */
+  try{if(window.CSHStore&&window.CSHStore.hydrate)await window.CSHStore.hydrate()}catch(e){}
   var d=await readDoc();if(!d||!d.stores)return {ok:true,restored:0,empty:true};
-  var n=0;
+  var n=0,skipped=[];
   for(var i=0;i<KEYS.length;i++){
     var k=KEYS[i],pack=d.stores[k];if(!pack||!pack.b64)continue;
-    if(!isEmpty(get(k)))continue;                    /* المحلي فيه بيانات — سيبناها */
+    if(hasLocal(k)){skipped.push(k);continue}      /* المحلي فيه بيانات — سيبناها */
     try{var txt=await unz(pack.b64);if(txt&&!isEmpty(txt)){set(k,txt);n++}}catch(e){}
   }
-  return {ok:true,restored:n};
+  return {ok:true,restored:n,skipped:skipped};
 }
 
 /* رفع: بياخد المحلي كله ويكتبه مرآة */
