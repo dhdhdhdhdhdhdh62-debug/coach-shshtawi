@@ -1079,9 +1079,11 @@ const PB={
   const r=rec(it.id);if(!r)return `<article class="program-item pb-item"><div class="muted">تمرين غير موجود في المكتبة (id ${esc(it.id)})</div><button class="btn danger" onclick="PB.remove('${it.uid}')">حذف</button></article>`;
   const f=(lab,key,val,attrs='')=>`<div class="field"><label>${lab}</label><input value="${esc(val??'')}" ${attrs} onchange="PB.set('${it.uid}','${key}',this.value)"></div>`;
   const dayOpts=sel=>PB.days.map((d,i)=>`<option value="${i}" ${i===sel?'disabled':''}>${esc(d.name)}</option>`).join('');
+  /* اسم التمرين في كارت اليوم: العربي فوق والإنجليزي تحته بخط صغير */
+  const _pbAr=(function(){try{if(typeof cshExAr==='function'&&window.EXERCISES){var _e=window.EXERCISES.filter(function(x){return String(x.id)===String(it.id)})[0];if(_e){var _a=cshExAr(_e);if(_a)return _a}}}catch(e){}return (window.CSH_ARNAME&&window.CSH_ARNAME[String(it.id)])||r.name_ar||r.name_en||''})();
   const ss=it.superset||'';
   return `<article class="program-item pb-item ${ss?'ss-'+esc(ss):''}" data-uid="${it.uid}">
-  <div class="pb-top"><div class="pb-num">${k+1}</div><div class="pb-name"><h4 dir="auto">${esc(r.name_en)}</h4><div class="exc-mus"><span class="dot r-p"></span>${r.primary_muscles.map(m=>esc(mAr(m))).join('، ')} <span class="tg">${esc(L.type[r.exercise_type]||'')}</span></div></div>
+  <div class="pb-top"><div class="pb-num">${k+1}</div><div class="pb-name"><h4 dir="auto">${esc(_pbAr)}${r.name_en&&r.name_en!==_pbAr?`<small class="exEn" dir="ltr">${esc(r.name_en)}</small>`:''}</h4><div class="exc-mus"><span class="dot r-p"></span>${r.primary_muscles.map(m=>esc(mAr(m))).join('، ')} <span class="tg">${esc(L.type[r.exercise_type]||'')}</span></div></div>
    <div class="pb-ctl"><button class="btn" onclick="PB.move('${it.uid}',-1)" ${k===0?'disabled':''} aria-label="تحريك لأعلى">↑</button><button class="btn" onclick="PB.move('${it.uid}',1)" ${k===n-1?'disabled':''} aria-label="تحريك لأسفل">↓</button><button class="btn danger" onclick="PB.remove('${it.uid}')" aria-label="حذف">✕</button></div></div>
   <div class="pb-fields">
    <div class="field"><label>الجولات</label><input type="number" min="1" max="20" inputmode="numeric" value="${esc(it.sets)}" onchange="PB.set('${it.uid}','sets',this.value)"></div>
