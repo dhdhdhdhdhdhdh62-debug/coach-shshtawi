@@ -3,6 +3,9 @@ const FB='https://www.gstatic.com/firebasejs/10.12.2/';
 const $=id=>document.getElementById(id);
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let db=null,F=null,unsub=null,items=[],first=true,showAll=false,signed=false,authReady=false,AUTH=null;
+/* طلبات اتشالت من الشاشة: بنخفيها فورًا من غير ما نستنى السيرفر،
+   عشان لو القواعد رفضت الحذف مايفضلش الصف ظاهر كأن الزرار ما اشتغلش. */
+const HIDE=new Set();
 const BOOT_AT=Date.now();
 const say=m=>{try{if(typeof window.toast==='function')return window.toast(m)}catch(e){}alert(m)};
 const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'')||d}catch(e){return d}};
@@ -397,8 +400,25 @@ async function add(r,chosen){
  }
 }
 async function del(id){
+  if(!id)return;
   if(!confirm('تحذف الطلب ده؟'))return;
-  try{await F.deleteDoc(F.doc(db,'joinRequests',id));close()}catch(e){say('تعذر الحذف')}
+  /* الاستبعاد المحلي الأول: الصف يختفي من الشاشة على طول */
+  HIDE.add(String(id));
+  items=items.filter(x=>String(x.id)!==String(id));
+  render();
+  try{
+    await F.deleteDoc(F.doc(db,'joinRequests',String(id)));
+    say('اتحذف الطلب ✓');
+  }catch(e){
+    console.error('joinRequests delete failed',e);
+    const code=(e&&(e.code||e.message))||String(e);
+    /* بنسجّل الخطأ في سجل أخطاء التطبيق كمان بدل ما نبلعه */
+    try{localStorage.setItem('csh_join_del_err',JSON.stringify({id:String(id),code:String(code).slice(0,120),at:Date.now()}))}catch(_){}
+    try{if(window.cshLogErr)cshLogErr('joinRequests.delete',e)}catch(_){}
+    say('اتشال من الشاشة، بس السيرفر رفض الحذف ('+String(code).slice(0,60)+') — الطلب لسه موجود في قاعدة البيانات.');
+    return;
+  }
+  close();
 }
 function stop(){if(unsub){unsub();unsub=null}items=[];first=true;render()}
 function listen(){
@@ -406,7 +426,7 @@ function listen(){
   unsub=F.onSnapshot(F.query(F.collection(db,'joinRequests'),F.orderBy('createdAt','desc'),F.limit(100)),snap=>{
     const fresh=[],cache=!!(snap.metadata&&snap.metadata.fromCache);
     snap.docChanges().forEach(ch=>{const d=ch.doc.data()||{};if(!first&&!cache&&ch.type==='added'&&d.status!=='imported'&&(Number(d.createdAt)||0)>=BOOT_AT)fresh.push(d.name+(discOf(d)?' 🏷️ (كود خصم '+discOf(d).code+')':''))});
-    items=snap.docs.map(d=>({id:d.id,...d.data()}));first=false;render();
+    items=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>!HIDE.has(String(x.id)));first=false;render();
     if(fresh.length)say('🔔 طلب انضمام جديد: '+fresh.join('، '));
   },e=>console.error('joinRequests',e));
 }
