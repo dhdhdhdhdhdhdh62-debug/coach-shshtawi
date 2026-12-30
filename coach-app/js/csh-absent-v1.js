@@ -152,10 +152,13 @@ function stateOf(c){
   var lo=agoYmd(local[c.id]);
   var fs=link.tid?fsMap()[link.tid]:null;
   var fl=fs?agoYmd(fs.lastLog):null;
-  var gap=null;
-  [oa,ll,lo,fl].forEach(function(g){if(g===null||g===undefined)return;if(gap===null||g<gap)gap=g});
+  var gap=null,src='';
+  [[oa,'open'],[ll,'log'],[lo,'log'],[fl,'log']].forEach(function(x){
+    var g=x[0];if(g===null||g===undefined)return;
+    if(gap===null||g<gap){gap=g;src=x[1]}
+  });
   return {id:c.id,name:c.name||'متدرب',phone:phoneOf(c),tid:(link&&link.tid)||'',linked:!!(link&&link.tid),
-          gap:gap,opened:oa,end:(p&&p.end)||c.membershipEnd||''};
+          gap:gap,src:src,opened:oa,end:(p&&p.end)||c.membershipEnd||''};
 }
 function collect(){
   var rows=[],unlinked=0,noSignal=0;
@@ -173,11 +176,12 @@ function collect(){
   return {rows:rows,unlinked:unlinked,noSignal:noSignal};
 }
 function msgFor(r){
-  return 'أهلاً '+first(r.name)+' 👋 وحشتنا — بقالك '+r.gap+' يوم مفتحتش التطبيق. '
+  var why=(r.src==='open')?('بقالك '+r.gap+' يوم مفتحتش التطبيق'):('بقالك '+r.gap+' يوم من غير تمرين');
+  return 'أهلاً '+first(r.name)+' 👋 وحشتنا — '+why+'. '
    +'لو في حاجة موقفاك أو مش عارف تكمل منين، قوللي وأنا أظبطلك البرنامج. مستنيك 💪\n— كابتن ششتاوي';
 }
 function rowHtml(r){
-  var when=r.gap+' يوم من غير ما يفتح التطبيق';
+  var when=r.gap+' يوم '+(r.src==='open'?'من غير ما يفتح التطبيق':'من غير تمرين');
   return '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--line,#e6d8c3);border-radius:12px;padding:9px 11px;flex-wrap:wrap">'
    +'<div style="min-width:0"><b style="font-size:14.5px">'+esc(r.name)+'</b>'
    +'<div class="muted" style="font-size:12px;margin-top:2px">'+esc(when)+(r.opened===null?'':' · آخر فتح')+'</div></div>'
@@ -191,7 +195,7 @@ function render(){
   var o=collect(),rows=o.rows;
   var html='<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'
    +'<h3 style="margin:0">🚨 مين غايب</h3><span class="tag">'+ar(rows.length)+' متدرب</span></div>'
-   +'<div class="muted" style="font-size:12.5px;margin:6px 0 10px">كل متدرب بقاله '+GAP+' أيام مافتحش التطبيق — الأطول غياب الأول. زرار «رسالة» بيفتح واتساب برسالة جاهزة باسمه.</div>';
+   +'<div class="muted" style="font-size:12.5px;margin:6px 0 10px">كل متدرب بقاله '+GAP+' أيام من غير تمرين أو من غير ما يفتح التطبيق — الأطول غياب الأول. زرار «رسالة» بيفتح واتساب برسالة جاهزة باسمه.</div>';
   if(!rows.length){
     html+='<div class="empty">تمام 👌 مفيش حد غايب '+GAP+' أيام.</div>';
   }else{
