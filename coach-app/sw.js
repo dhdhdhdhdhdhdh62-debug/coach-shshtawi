@@ -1,6 +1,6 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
 let OFFLINE_TEST = false; // للاختبار بس: بيخلي الـservice worker يخدم من الكاش كإن النت مقفول
-const CACHE_NAME = 'csh-coach-2026-12-31.60';
+const CACHE_NAME = 'csh-coach-2026-12-31.61';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const NETWORK_TIMEOUT = 4500;
 
