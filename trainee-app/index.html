@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><script id="csh-canon-domain">/* الدومين القديم (GitHub Pages) يحوّل على الدومين الجديد بنفس المسار والرمز */(function(){try{var h=(location.hostname||"").toLowerCase();if(!/(^|\.)github\.io$/.test(h))return;var p=location.pathname.replace(/^\/coach-shshtawi(?=\/|$)/i,"")||"/";location.replace("https://coach-shshtawy.pages.dev"+p+location.search+location.hash)}catch(e){}})();</script><script>window.__CSH_BUILD="2026-12-31.9";</script><script>/* تنضيف كاش Firestore مرة واحدة على كل جهاز — مفاتيح firestore_* بس، مش بيانات التطبيق */
+<html lang="ar" dir="rtl"><head><script id="csh-canon-domain">/* الدومين القديم (GitHub Pages) يحوّل على الدومين الجديد بنفس المسار والرمز */(function(){try{var h=(location.hostname||"").toLowerCase();if(!/(^|\.)github\.io$/.test(h))return;var p=location.pathname.replace(/^\/coach-shshtawi(?=\/|$)/i,"")||"/";location.replace("https://coach-shshtawy.pages.dev"+p+location.search+location.hash)}catch(e){}})();</script><script>window.__CSH_BUILD="2026-12-31.10";</script><script>/* تنضيف كاش Firestore مرة واحدة على كل جهاز — مفاتيح firestore_* بس، مش بيانات التطبيق */
 try{if(!localStorage.getItem('csh_fs_clean_v1')){var _fsk=[];for(var _fsi=0;_fsi<localStorage.length;_fsi++){var _fkk=localStorage.key(_fsi);if(_fkk&&_fkk.indexOf('firestore')===0)_fsk.push(_fkk);}for(var _fsj=0;_fsj<_fsk.length;_fsj++){try{localStorage.removeItem(_fsk[_fsj])}catch(_e){}}localStorage.setItem('csh_fs_clean_v1',String(Date.now()));}}catch(_e){}</script><script src="../coach-app/js/csh-idb-store-v1.js?v=3"></script><script id="csh-canon-migrate">/* أي لينك قديم متخزن في بيانات المتدربين (دومين GitHub Pages) يتحوّل للدومين الجديد */(function(){try{var OLD=/https?:\/\/dhdhdhdhdhdhdh62-debug\.github\.io\/coach-shshtawi/gi;var BASE=/https?:\/\/dhdhdhdhdhdhdh62-debug\.github\.io\//gi;var NEW="https://coach-shshtawy.pages.dev";var n=0;for(var i=0;i<localStorage.length&&i<500;i++){var k=localStorage.key(i);if(!k)continue;var v=null;try{v=localStorage.getItem(k)}catch(e){continue}if(!v||v.indexOf("github.io")<0)continue;var nv=v.replace(OLD,NEW).replace(BASE,NEW+"/");if(nv!==v){try{localStorage.setItem(k,nv);n++}catch(e){}}}if(n)window.__cshLinkMigrated=n;}catch(e){}})();</script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c0b09">
@@ -894,22 +894,16 @@ function renewSheet(){const i=subInfo();if(!i)return;
  const pk=(Array.isArray(i.s.pk)?i.s.pk:[]).filter(p=>p&&p.n&&Number(p.m)>0),list=pk.length?pk:[{n:'شهر',m:1},{n:'3 شهور',m:3},{n:'6 شهور',m:6},{n:'سنة',m:12}];
  const base=i.s.end>=today()?i.s.end:today();let sel=Math.max(0,list.findIndex(p=>p.n===i.s.type));if(sel<0)sel=0;let note='';
   const CODES={CS30:30};let code='',off=0,usedCode='';
-  /* كود الإحالة الشخصي: خصم ١٠٪ على تجديده هو، وبس لما يكون عنده إحالة واحدة على الأقل */
-  const OWN='CS'+String(tid).slice(0,6).toUpperCase();
-  const REFN=(T&&Array.isArray(T.referrals))?T.referrals.length:0;
-  const OWN_OK=REFN>0;const OWN_PCT=10;
   const cut=v=>Math.round((Number(v)||0)*(100-off)/100),money=v=>v.toLocaleString('en-US')+' ج.م';
  const PY=i.s.pay||{},PM=[];if(PY.ip)PM.push({k:'instapay',t:'إنستا باي',v:PY.ip,ic:'⚡'});if(PY.vc)PM.push({k:'vodafone',t:'فودافون كاش',v:PY.vc,ic:'📱'});if(PY.cash)PM.push({k:'cash',t:'نقدي',v:'',ic:'💵'});let meth=PM.length?PM[0].k:'',ref='';
  const payHtml=()=>{if(!PM.length)return '';return '<div class="b4m" style="margin-top:10px"><b>طريقة الدفع</b></div>'+PM.map(m=>`<div class="b4opt${m.k===meth?' on':''}" data-pm="${m.k}"><span><b>${m.ic} ${m.t}</b>${m.v?`<br><small class="b4m" dir="ltr">${esc(m.v)}</small>`:''}</span>${m.v?`<button type="button" class="b4go" data-cp="${esc(m.v)}">نسخ</button>`:''}</div>`).join('')+(meth==='cash'?'<div class="b4m">هتدفع للكابتن نقدًا، وهو اللي هيأكد التجديد.</div>':'<div class="b4m">حوّل المبلغ على الرقم اللي فوق، وبعدها اكتب رقم العملية أو آخر 4 أرقام من رقم التحويل (اختياري) وابعت الطلب. الاشتراك بيتجدد بعد ما الكابتن يتأكد من التحويل.</div><input class="b4in" id="rnRef" maxlength="40" placeholder="رقم العملية / آخر 4 أرقام (اختياري)" value="'+esc(ref)+'">')};
  const grabF=()=>{code=($('rnCode')||{}).value??code;note=($('rnNote')||{}).value||note;ref=($('rnRef')||{}).value||ref};
  const sh=b4Open('');
- const draw=()=>{const p=list[sel];sh.querySelector('.b4s').innerHTML=`<h3>🔄 تجديد الاشتراك</h3><div class="b4m">ينتهي حاليًا: ${esc(i.s.end)} — اختار المدة وابعت الطلب، والكابتن هيأكد معاك الدفع.</div>`+list.map((q,k)=>`<div class="b4opt${k===sel?' on':''}" data-pk="${k}"><span><b>${esc(q.n)}</b>${q.o?`<br><small class="b4m">${esc(q.o)}</small>`:''}</span><span>${Number(q.p)>0?(off?`<s class="b4m">${money(Number(q.p))}</s> <b>${money(cut(q.p))}</b>`:money(Number(q.p))):''}</span></div>`).join('')+`<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input class="b4in" id="rnCode" maxlength="12" dir="ltr" placeholder="كود الخصم" value="${esc(code)}" style="flex:1;margin:0;min-width:0"><button type="button" class="b4go" id="rnApply">تطبيق</button></div>${OWN_OK?`<div class="b4m" style="margin-top:6px">🎁 كودك الشخصي <b dir="ltr">${OWN}</b> بيدّيك خصم ${OWN_PCT}% على تجديدك — عندك ${REFN} إحالة.</div>`:""}${off?`<div class="b4m">✅ اتفعّل خصم ${off}%</div>`:''}<div class="b4m" style="margin-top:8px">هينتهي بعد التجديد: <b>${b4AddM(base,Number(p.m))}</b></div>${payHtml()}<input class="b4in" id="rnNote" maxlength="160" placeholder="ملاحظة (اختياري)" value="${esc(note)}"><button type="button" class="btn" id="rnSend">ابعت الطلب للكابتن</button><button type="button" class="btn b4alt" id="rnX">إلغاء</button>`;
+ const draw=()=>{const p=list[sel];sh.querySelector('.b4s').innerHTML=`<h3>🔄 تجديد الاشتراك</h3><div class="b4m">ينتهي حاليًا: ${esc(i.s.end)} — اختار المدة وابعت الطلب، والكابتن هيأكد معاك الدفع.</div>`+list.map((q,k)=>`<div class="b4opt${k===sel?' on':''}" data-pk="${k}"><span><b>${esc(q.n)}</b>${q.o?`<br><small class="b4m">${esc(q.o)}</small>`:''}</span><span>${Number(q.p)>0?(off?`<s class="b4m">${money(Number(q.p))}</s> <b>${money(cut(q.p))}</b>`:money(Number(q.p))):''}</span></div>`).join('')+`<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input class="b4in" id="rnCode" maxlength="12" dir="ltr" placeholder="كود الخصم" value="${esc(code)}" style="flex:1;margin:0;min-width:0"><button type="button" class="b4go" id="rnApply">تطبيق</button></div><div class="b4m" style="margin-top:6px">🎁 كودك الشخصي <b dir="ltr">${refCode()}</b> مش خصم على تجديدك — بيكسبك <b>شهور مجانية</b> لما أي صاحب يشترك بيه. الكود وزرار المشاركة في «عاداتي».</div>${off?`<div class="b4m">✅ اتفعّل خصم ${off}%</div>`:''}<div class="b4m" style="margin-top:8px">هينتهي بعد التجديد: <b>${b4AddM(base,Number(p.m))}</b></div>${payHtml()}<input class="b4in" id="rnNote" maxlength="160" placeholder="ملاحظة (اختياري)" value="${esc(note)}"><button type="button" class="btn" id="rnSend">ابعت الطلب للكابتن</button><button type="button" class="btn b4alt" id="rnX">إلغاء</button>`;
   $('rnApply').onclick=async()=>{grabF();const k=code.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');off=CODES[k]||0;
-   /* كوده الشخصي: خصم واحد بس في المرة، ومش بيتجمع مع أي كود تاني */
-   if(!off&&k&&OWN_OK&&k===OWN)off=OWN_PCT;
    if(!off&&k&&window.__codePct)off=await window.__codePct(k);
    usedCode=off?k:'';
-   toast(off?(OWN_OK&&k===OWN?'كودك اتفعّل — خصم '+OWN_PCT+'% على التجديد ✓':'اتفعّل خصم '+off+'% ✓'):(k===OWN&&!OWN_OK?'كودك الشخصي بيشتغل بعد أول إحالة':'الكود مش صحيح'));
+   toast(off?'اتفعّل خصم '+off+'% ✓':'الكود مش صحيح');
    draw()};
    sh.querySelectorAll('[data-pk]').forEach(o=>o.onclick=()=>{grabF();sel=Number(o.dataset.pk);draw()});
   sh.querySelectorAll('[data-pm]').forEach(o=>o.onclick=()=>{grabF();meth=o.dataset.pm;draw()});
@@ -959,7 +953,7 @@ function renderAll(){window.__cshRendered=true;
  try{document.body.classList.remove('csh-gated')}catch(e){} $('msg').classList.add('hidden');$('tabs').classList.remove('hidden');try{const _t=localStorage.getItem('csh_tab_'+tid);if(_t&&TABN[_t])tab=_t}catch(e){}b4Go();showTab();
  $('hello').textContent='أهلًا '+(T.name||'');
  const p=T.program;$('progName').textContent=p?p.name+(p.goal?' • '+p.goal:''):'';
- {const k=JSON.stringify([T.program,T.feedback,T.goal,T.challenge,T.sub]);if(k!==progKey){progKey=k;renderProg()}}renderHist();renderBody();renderPhotos();renderFood();renderHabits();updBadges();try{saveCache()}catch(_){}
+ {const k=JSON.stringify([T.program,T.feedback,T.goal,T.challenge,T.sub,T.referrals,T.giftLog]);if(k!==progKey){progKey=k;renderProg()}}renderHist();renderBody();renderPhotos();renderFood();renderHabits();updBadges();try{saveCache()}catch(_){}
 }
 let SETOPEN=false;
 function renderProg(){
@@ -1877,7 +1871,37 @@ function habNutriInner(){
  const tk=foodTicks(),itk=itemTicks(),n=N.meals.length;let done=0,ek=0;const full={};N.meals.forEach((m,i)=>{const st=mealState(i,m,tk,itk);if(st.all){full[i]=1;done++}ek+=st.kcal});ek+=Math.round(xTotals().kcal);
  const tg=N.target;
  return `<h3>تغذيتي النهارده</h3><div class="hl"><b>أكلت ${done} من ${n} وجبات</b><span class="hmut">${fN(ek)} سعر${tg&&tg.kcal?' من '+fN(tg.kcal):''}</span></div><div class="nbar"><i style="width:${Math.round(done/n*100)}%"></i></div>${macroBars(N,tk)}<button type="button" class="btn" data-gofood="1">افتح نظامي</button>`}
-function renderHabits(){const el=$('habits');if(!el)return;el.innerHTML=subCard()+habCard()+`<div id="hada">${adhCard()}</div>`}
+/* --- كود الإحالة بتاعي والهدايا اللي كسبتها من غير ما أطلب --- */
+function refCode(){return 'CS'+String(tid).slice(0,6).toUpperCase()}
+function refList(){return (T&&Array.isArray(T.referrals))?T.referrals.filter(Boolean):[]}
+function giftList(){return (T&&Array.isArray(T.giftLog))?T.giftLog.filter(Boolean).slice().sort((a,b)=>(Number(a.at)||0)-(Number(b.at)||0)):[]}
+function giftSeen(){try{return localStorage.getItem('csh_gift_seen_'+tid)||''}catch(e){return ''}}
+const mTxt=n=>Number(n)===1?'شهر':Number(n)===2?'شهرين':(Number(n)||0)+' شهور';
+function refCard(){
+ const code=refCode(),refs=refList(),gl=giftList();
+ const months=gl.reduce((n,g)=>n+(Number(g.months)||0),0);
+ const last=gl[gl.length-1],fresh=!!(last&&String(last.at)!==giftSeen());
+ const wa='https://wa.me/?text='+encodeURIComponent('تعالى تمرن مع الكابتن ششتاوي 💪\nسجّل بياناتك من اللينك ده (كودي جاهز جواه):\nhttps://coach-shshtawy.pages.dev/trainee-app/join.html?ref='+code+'\n\nأو اكتب كود الإحالة بتاعي: '+code);
+ return `<section class="b4box" id="refBox"><div class="b4row"><h3>🎁 كود الإحالة بتاعك</h3><span class="b4m">جابوا بكودك: <b>${refs.length}</b>${months?' • كسبت: <b>'+mTxt(months)+'</b>':''}</span></div>`
+  +`<div style="text-align:center;margin:6px 0 10px"><b dir="ltr" style="display:inline-block;font:800 21px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:2px;padding:8px 16px;border-radius:12px;background:var(--panel2);border:1px dashed var(--gold);color:var(--gold2)">${esc(code)}</b></div>`
+  +(fresh?`<div style="background:rgba(226,176,78,.16);border:1px solid var(--gold);border-radius:12px;padding:9px 10px;margin-bottom:8px"><div style="font-size:13px;line-height:1.7">🎉 مبروك — كسبت <b>${mTxt(last.months)}</b> مجانًا${last.end?'، واشتراكك بقى ساري لحد <b dir="ltr">'+esc(last.end)+'</b>':''}</div><div style="text-align:left"><button type="button" class="b4go" data-giftok="1">تمام</button></div></div>`:'')
+  +`<div class="b4m">كل صاحب يسجّل بكودك ويشترك: شهري ← شهر مجاني، 3 شهور ← شهرين، 6 شهور ← 3، سنة ← 6. الشهور بتتضاف لوحدها على اشتراكك أول ما الكابتن يأكد دفعه.</div>`
+  +`<div class="b4row" style="justify-content:center;margin-top:10px"><button type="button" class="b4go" data-refcopy="1">📋 نسخ الكود</button><a class="b4go" style="text-decoration:none;background:#25d366;color:#06240f" target="_blank" rel="noopener" href="${esc(wa)}">ابعته واتساب</a></div>`
+  +`</section>`;
+}
+document.addEventListener('click',e=>{
+ const c=e.target.closest&&e.target.closest('[data-refcopy],[data-giftok]');if(!c)return;
+ if(c.dataset.refcopy!==undefined){
+  const code=refCode();
+  const ok=()=>toast('اتنسخ الكود ✓ — ابعته لأصحابك');
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(ok,()=>prompt('انسخ الكود:',code));else prompt('انسخ الكود:',code)}catch(_){prompt('انسخ الكود:',code)}
+  return}
+ const gl=giftList(),last=gl[gl.length-1];
+ try{localStorage.setItem('csh_gift_seen_'+tid,String(last?last.at:''))}catch(_){}
+ renderHabits();
+});
+
+function renderHabits(){const el=$('habits');if(!el)return;el.innerHTML=subCard()+refCard()+habCard()+`<div id="hada">${adhCard()}</div>`}
 function derivedFood(){try{const N=nutView();if(!N||!Array.isArray(N.meals)||!N.meals.length)return '';const tk=foodTicks(),itk=itemTicks(),n=N.meals.length;let done=0;N.meals.forEach((m,i)=>{if(mealState(i,m,tk,itk).all)done++});if(!done)return '';return done===n?'good':(done*2>=n?'mid':'bad')}catch(e){return ''}}
 function habRender(){try{const h0=habLoad();if(h0.auto!==0){const d=derivedFood();if(d&&h0.f!==d){h0.f=d;h0.auto=1;habStore()}}}catch(e){}
 const e=$('habc');if(e)e.innerHTML=habInner();const n=$('habn');if(n)n.innerHTML=habNutriInner();const a=$('hada');if(a)a.innerHTML=adhCard()}
