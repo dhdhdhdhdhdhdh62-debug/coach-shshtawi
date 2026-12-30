@@ -68,6 +68,8 @@
   function line(data) {
     var k = card();
     if (!k) return;
+    /* مفيش متدربين مربوطين = مفيش رقم نعرضه (أحسن من «0 من 0») */
+    if (!data || !data.total) { var old = document.getElementById('cshUsedLine'); if (old) old.remove(); return; }
     var box = document.getElementById('cshUsedLine');
     if (!box) {
       box = document.createElement('div');
