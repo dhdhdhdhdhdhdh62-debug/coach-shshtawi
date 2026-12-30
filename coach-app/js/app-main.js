@@ -65,11 +65,30 @@ function renderExercises(){
 function toggleDetail(id,b){let el=$('detail-'+id);el.classList.toggle('hidden');b.textContent=el.classList.contains('hidden')?'التفاصيل':'إخفاء'}
 function renderMuscleChoices(){let arr=countBySection();$('muscleChoices').innerHTML=arr.map(o=>`<label class="muscle"><input type="checkbox" value="${esc(o.s)}" ${chosenMuscles.has(o.s)?'checked':''} onchange="toggleMuscle(this)">${esc(sectionName(o.s))}</label>`).join('')}
 function toggleMuscle(el){if(el.checked)chosenMuscles.add(el.value);else chosenMuscles.delete(el.value);renderBuilderChoices()}
-function renderBuilderChoices(){let q=clean($('builderSearch').value).toLowerCase();let list=EXERCISES.filter(e=>(window.CSH_FIT?window.CSH_isFit(e):chosenMuscles.size===0||chosenMuscles.has(e.section))&&cshExMatch(e,q));$('builderChoices').innerHTML=list.slice(0,100).map(e=>`<article class="builder-choice">${window.CSH_REAL_VIDEOS?.[e.id]?.poster?`<img src="${window.CSH_REAL_VIDEOS[e.id].poster}" alt="صورة التمرين">`:''}<div><strong>${esc(e.en)}</strong><small class="muted" style="display:block">${esc(sectionName(e.section))}</small></div><button class="btn" onclick="addExercise(${e.id})">+ أضف</button></article>`).join('')||'<div class="empty">حدد عضلة واحدة على الأقل لعرض التمارين، أو جرّب بحثًا مختلفًا.</div>';}
+function renderBuilderChoices(){let q=clean($('builderSearch').value).toLowerCase();let list=EXERCISES.filter(e=>(window.CSH_FIT?window.CSH_isFit(e):chosenMuscles.size===0||chosenMuscles.has(e.section))&&cshExMatch(e,q));$('builderChoices').innerHTML=list.slice(0,100).map(e=>`<article class="builder-choice">${window.CSH_REAL_VIDEOS?.[e.id]?.poster?`<img src="${window.CSH_REAL_VIDEOS[e.id].poster}" alt="صورة التمرين">`:''}<div><strong>${esc(e.eg||e.en)}</strong><small class="muted" style="display:block">${esc(e.en)} • ${esc((window.CSH_CAT_LABEL||{})[cshExCat(e)]||"")}</small></div><button class="btn" onclick="addExercise(${e.id})">+ أضف</button></article>`).join('')||'<div class="empty">حدد عضلة واحدة على الأقل لعرض التمارين، أو جرّب بحثًا مختلفًا.</div>';}
 
 function addExercise(id){let e=EXERCISES.find(x=>x.id===id);if(!e)return;if(currentItems.some(x=>x.id===id)){toast('التمرين موجود بالفعل');return}currentItems.push({id:e.id,sets:3,reps:'8–12',rest:'90–120 ث',load:'حسب القدرة',notes:''});renderProgramItems();toast('تمت إضافة التمرين')}
 function removeExercise(id){currentItems=currentItems.filter(x=>x.id!==id);renderProgramItems()}
 function updateItem(id,key,val){let x=currentItems.find(x=>x.id===id);if(x)x[key]=val}
+/* تصنيف التمارين لأقسام المكتبة: إطالة / تسخين / كارديو / حديد / عام.
+   القاعدة مبنية على القسم المسجّل في الداتا وكلمات واضحة في الاسم — أي حاجة مش واضحة
+   بتروح «عام» من غير تخمين. */
+var CSH_MUSCLE_SECTIONS=['الظهر / Back','الصدر / Chest','الأكتاف / Shoulders','البطن والكور / Abs & Core','الفخذ الأمامي / Quadriceps','الباي (العضلة ذات الرأسين) / Biceps','التراي (العضلة ثلاثية الرؤوس) / Triceps','الأرداف (الجلوتس) / Glutes','الساعد / Forearms','الفخذ الخلفي / Hamstrings','السمانة والساق / Calves & Shin','الفخذ الداخلي والخارجي / Inner & Outer Thigh','الرقبة / Neck'];
+var CSH_CARDIO_RE=/treadmill|stationary bike|elliptical|rowing machine|stair|running|jump rope|jumping jack|high knees|shadow box|skier|cycle|مشاية|عجلة ثابتة|أوربتراك|جهاز التجديف|جهاز السلم|جري|جمبنج|نطة|حبل|ملاكمة/i;
+var CSH_WARMUP_RE=/warm.?up|cat.?cow|inchworm|bear crawl|world.s greatest|arm circle|leg swing|hip open|تسخين|تحضير|تحريك|دودة|مشية الدب|إطالة الجسم الشاملة/i;
+function cshExCat(e){
+ try{
+  if(!e)return 'general';
+  var sec=String(e.section||''),name=String(e.en||'')+' '+String(e.eg||'')+' '+String(e.alias||'');
+  if(/إطالات|stretching/i.test(sec))return 'stretch';
+  if(CSH_WARMUP_RE.test(name))return 'warmup';
+  if(CSH_CARDIO_RE.test(name))return 'cardio';
+  if(CSH_MUSCLE_SECTIONS.indexOf(sec)>=0)return 'strength';
+  return 'general';
+ }catch(err){return 'general'}
+}
+window.cshExCat=cshExCat;
+window.CSH_CAT_LABEL={all:'كل التمارين',strength:'حديد وقوة',stretch:'إطالة',warmup:'تسخين',cardio:'كارديو',general:'عام'};
 function cshExById(id){var e=EXERCISES.find(function(x){return String(x.id)===String(id)});if(!e){var M=window.CSH_MERGED_IDS||{};if(M[String(id)])e=EXERCISES.find(function(x){return String(x.id)===String(M[String(id)])})}return e||null}
 function renderProgramItems(){ $('programItemsCount').textContent=currentItems.length+' تمارين';if(!currentItems.length){$('programItems').innerHTML='<div class="empty">اختار عضلة ثم أضف التمارين للبرنامج.</div>';return}$('programItems').innerHTML=currentItems.map(x=>{let e=cshExById(x.id);return `<article class="program-item"><div class="program-item-top"><div><h4>${esc(e.en)}</h4></div><button class="btn danger" onclick="removeExercise(${x.id})">حذف</button></div><div class="program-fields"><div class="field"><label>الجولات</label><input type="number" min="1" max="20" value="${esc(x.sets)}" onchange="updateItem(${x.id},'sets',this.value)"></div><div class="field"><label>التكرارات</label><input value="${esc(x.reps)}" onchange="updateItem(${x.id},'reps',this.value)"></div><div class="field"><label>الراحة</label><input value="${esc(x.rest)}" onchange="updateItem(${x.id},'rest',this.value)"></div><div class="field"><label>الحمل</label><input value="${esc(x.load)}" onchange="updateItem(${x.id},'load',this.value)"></div></div><div class="field" style="margin-top:8px"><label>ملاحظة للتمرين</label><input value="${esc(x.notes)}" placeholder="اختياري" onchange="updateItem(${x.id},'notes',this.value)"></div></article>`}).join('')}
 /* شواهد الحذف: الحذف بيسجّل معرّف البرنامج هنا الأول (كتابة صغيرة بتنجح دايمًا)،

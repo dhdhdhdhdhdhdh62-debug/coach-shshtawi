@@ -594,7 +594,8 @@ const Lib={limit:60,sig:'',
   const photo=((window.CSH_REAL_VIDEOS||{})[String(r.id)]||{}).poster||(r.media&&r.media.start_image)||(r.media&&r.media.end_image)||'';
   const img=photo?`<img class="csh-still" loading="lazy" decoding="async" width="300" height="200" src="${esc(photo)}" alt="${esc(r.name_ar)}" onerror="CSH_STILL.fail(this)">`:stillPhoto?CSH_STILL.html(r.id,{alt:r.name_ar}):'';
   const visual=img||'<div class="ccx-novid ccx-card-ph">مفيش فيديو</div>';
-  return `<article class="exc${hasPhoto ? ' has-still' : ''}" data-id="${r.id}"><button class="exc-anat" type="button" onclick="CSH_ENC.openCard(${r.id})" aria-label="فتح بطاقة ${esc(r.name_ar)}">${visual}</button>
+  var _cat=(typeof cshExCat==="function")?cshExCat({section:r.legacy.section,en:r.name_en,eg:(window.CSH_ARNAME&&window.CSH_ARNAME[String(r.id)])||'',alias:''}):'general';
+  return `<article class="exc${hasPhoto ? ' has-still' : ''}" data-id="${r.id}" data-cat="${_cat}"><button class="exc-anat" type="button" onclick="CSH_ENC.openCard(${r.id})" aria-label="فتح بطاقة ${esc(r.name_ar)}">${visual}</button>
   <div class="exc-body"><h3 dir="auto"><bdi dir="auto">${esc((window.CSH_ARNAME&&window.CSH_ARNAME[String(r.id)])||r.name_en)}</bdi></h3>${(window.CSH_ARNAME&&window.CSH_ARNAME[String(r.id)]&&window.CSH_ARNAME[String(r.id)]!==r.name_en)?`<div class="csh-en" dir="ltr">${esc(r.name_en)}</div>`:''}${window.CSH_BADGES?window.CSH_BADGES({id:r.id,region:(r.legacy&&r.legacy.region),section:(r.legacy&&r.legacy.section)}):''}
   <small class="muted">${esc(sectionAr(r))} • ${esc(r.legacy.primary_text)}</small>
   <div class="exc-tags">${Lib.tags(r)}</div>
