@@ -364,7 +364,12 @@ function renderPay(){
   if(amt)h+='<div style="font:800 20px/1.5 Cairo,system-ui;color:#6b3a0c">'+amt.toLocaleString('ar-EG-u-nu-latn')+' جنيه</div>';
   h+=line('إنستاباي',ip,'ip')+line('فودافون كاش',vc,'vc');
   h+='<a id="payWa" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:10px;background:#25d366;color:#fff;border-radius:12px;padding:11px;font:800 14px Cairo,system-ui;text-decoration:none">ابعت صورة التحويل على واتساب</a>'
-   +'<div style="font:600 11.5px/1.7 Cairo,system-ui;color:#7a5a3a;margin-top:8px">حوّل على أي رقم من الاتنين، وبعدها اكتب رقم العملية تحت. الاشتراك بيتفعّل بعد ما الكابتن يتأكد من التحويل بنفسه.</div></div>';
+   +'<div style="font:600 11.5px/1.7 Cairo,system-ui;color:#7a5a3a;margin-top:8px">حوّل على أي رقم من الاتنين، وبعدها اكتب رقم العملية في الخانة اللي تحت واضغط «حفظ». الاشتراك بيتفعّل بعد ما الكابتن يتأكد من التحويل بنفسه.</div>'
+   +'<div style="margin-top:10px;padding-top:10px;border-top:1px dashed #e3b774">'
+   +'<label for="payRef" style="font:800 12.5px/1.7 Cairo,system-ui;color:#6b3a0c">رقم العملية أو آخر ٤ أرقام من التحويل</label>'
+   +'<div style="display:flex;gap:8px;margin-top:6px;align-items:stretch"><input id="payRef" maxlength="40" dir="ltr" autocomplete="off" placeholder="مثال: 1234" value="'+esc2(window.__cshPayRef||'')+'" style="flex:1;min-width:0;padding:10px;border:1px solid #d9a35c;border-radius:11px;font:700 14px Cairo,system-ui;background:#fff;color:#3b2108">'
+   +'<button type="button" id="payRefSave" style="border:0;background:#6b3a0c;color:#fff;border-radius:11px;padding:0 16px;font:800 13px Cairo,system-ui;cursor:pointer;min-height:42px">حفظ</button></div>'
+   +'<div id="payRefMsg" style="font:700 12px/1.7 Cairo,system-ui;margin-top:6px"></div></div></div>';
   box.innerHTML=h;
   box.querySelectorAll('[data-copy]').forEach(function(b){
     b.onclick=function(){
@@ -373,6 +378,29 @@ function renderPay(){
       if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(done,()=>prompt('انسخ الرقم:',v));else prompt('انسخ الرقم:',v);
     };
   });
+  const pri=$('payRef');
+  if(pri)pri.oninput=()=>{window.__cshPayRef=String(pri.value||'').slice(0,40)};
+  const prs=$('payRefSave');
+  if(prs)prs.onclick=async()=>{
+    const v=String((pri&&pri.value)||'').trim().slice(0,40),msg=$('payRefMsg');
+    const put=(t,c)=>{if(msg){msg.textContent=t;msg.style.color=c}};
+    if(!v){put('اكتب رقم العملية الأول','#8a2b1f');try{pri.focus()}catch(e){}return}
+    if(!db||!uid){put('مش متصل دلوقتي — جرّب بعد ثواني','#8a2b1f');return}
+    const t0=prs.textContent;prs.disabled=true;prs.textContent='بيتحفظ…';
+    try{
+      const snap=await Fs.getDoc(Fs.doc(db,'joinRequests',uid));
+      const d=snap.exists()?snap.data():null;
+      if(!d){put('مفيش طلب مسجّل بالجهاز ده — ابعت بياناتك تاني','#8a2b1f');return}
+      const notes=(String(d.notes||'')+'\nرقم العملية: '+v).trim().slice(0,800);
+      await Fs.updateDoc(Fs.doc(db,'joinRequests',uid),{notes:notes,updatedAt:Date.now()});
+      window.__cshPayRef=v;
+      put('اتحفظ ✓ — الكابتن هيشوف رقم العملية مع طلبك','#1f5c39');
+    }catch(e){
+      console.warn('payRef save',e);
+      const code=String((e&&e.code)||'');
+      put(/permission/i.test(code)?'الطلب اتسجّل عند الكابتن خلاص — ابعت الرقم على واتساب بدل كده':'مش قادر أحفظ دلوقتي — ابعت الرقم على واتساب','#8a2b1f');
+    }finally{prs.disabled=false;prs.textContent=t0}
+  };
   const wa=$('payWa');
   if(wa){const nm=(val('name')||'').trim(),ph=(val('phone')||'').trim();
     const msg='عايز أأكد تحويل '+(label||'الاشتراك')+(amt?' بمبلغ '+amt+' جنيه':'')+'. الاسم: '+nm+(ph?' — رقمي: '+ph:'')+'. هبعت صورة التحويل هنا.';
