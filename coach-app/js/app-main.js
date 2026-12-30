@@ -65,14 +65,25 @@ function cshDeadMap(){
  }catch(e){return {}}
 }
 function cshMarkDeleted(id){
+ var ok=false;
  try{
   var m=cshDeadMap();m[String(id)]=Date.now();
   localStorage.setItem(CSH_DEL_KEY,JSON.stringify(m));
-  return true;
- }catch(e){return false}
+  ok=true;
+ }catch(e){ok=false}
+ /* شاهد السحابة كمان — عشان لو النت رجع قبل ما موديول السحابة يشتغل، البرنامج مايرجعش */
+ try{
+  var c=JSON.parse(localStorage.getItem('csh_prog_del_v1')||'{}');
+  if(!c||typeof c!=='object')c={};
+  c[String(id)]=Date.now();
+  localStorage.setItem('csh_prog_del_v1',JSON.stringify(c));
+  ok=true;
+ }catch(e){}
+ return ok;
 }
 function cshUnmarkDeleted(id){
  try{var m=cshDeadMap();if(m[String(id)]){delete m[String(id)];localStorage.setItem(CSH_DEL_KEY,JSON.stringify(m))}}catch(e){}
+ try{var c=JSON.parse(localStorage.getItem('csh_prog_del_v1')||'{}');if(c&&c[String(id)]){delete c[String(id)];localStorage.setItem('csh_prog_del_v1',JSON.stringify(c))}}catch(e){}
 }
 /* ===== تنضيف التكرار: نسخة احتياطية الأول، وبعدين نسخة واحدة لكل برنامج ===== */
 function cshProgSig(p){
@@ -104,9 +115,13 @@ function loadPrograms(){
  try{
   var all=JSON.parse(localStorage.getItem('coachShshtawyPrograms')||'[]');
   if(!Array.isArray(all))return [];
-  var dead=cshDeadMap(),keys=Object.keys(dead);
-  if(!keys.length)return all;
-  return all.filter(function(p){return p&&!dead[String(p.id)]});
+  var dead=cshDeadMap(),cloud={};
+  /* سحابة البرامج بتسجّل شواهد الحذف في مفتاح تاني (csh_prog_del_v1). لو برنامج اتشال
+     من المسار القديم، شاهد السحابة لوحده هو اللي بيمنعه، فلازم القايمة تحترم الاتنين —
+     وإلا البرنامج يرجع يظهر في القايمة وفي العداد. */
+  try{cloud=JSON.parse(localStorage.getItem('csh_prog_del_v1')||'{}')||{}}catch(e){cloud={}}
+  if(!Object.keys(dead).length&&!Object.keys(cloud).length)return all;
+  return all.filter(function(p){return p&&!dead[String(p.id)]&&!cloud[String(p.id)]});
  }catch(e){return []}
 }
 /* معرّفات البرامج بتيجي نصية أحيانًا (زي test_tpl_src أو p_123) — لو حطيناها جوه onclick
