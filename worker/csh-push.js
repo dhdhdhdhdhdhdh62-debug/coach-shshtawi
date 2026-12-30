@@ -561,9 +561,21 @@ export default {
       const list = src.slice(0, 500).map(function(x){
         return {id:String((x&&x.id)||'').slice(0,60), name:String((x&&x.name)||'').slice(0,60), end:String((x&&x.end)||'').slice(0,10)};
       }).filter(function(x){ return /^\d{4}-\d{2}-\d{2}$/.test(x.end); });
-      const rec = {list, at: Date.now()};
+      /* دمج مش استبدال: جهاز قديم فاتح التطبيق مايرجعش تواريخ اتجددت على جهاز تاني.
+         لكل متدرب بناخد أحدث تاريخ انتهاء. */
+      const prevRaw = await env.PUSH.get('subswatch');
+      let prev = [];
+      try{ prev = (prevRaw ? JSON.parse(prevRaw) : {}).list || []; }catch(e){}
+      const byId = new Map();
+      for(const x of (Array.isArray(prev) ? prev : [])){ if(x && x.id) byId.set(String(x.id), x); }
+      for(const x of list){
+        const old = byId.get(String(x.id));
+        if(!old || String(x.end) >= String(old.end)) byId.set(String(x.id), x);
+      }
+      const merged = Array.from(byId.values()).slice(0, 500);
+      const rec = {list:merged, at: Date.now()};
       await env.PUSH.put('subswatch', JSON.stringify(rec));
-      return json({ok:true, count:list.length, at:rec.at});
+      return json({ok:true, count:merged.length, sent:list.length, at:rec.at});
     }
 
     /* معاينة للكابتن: إيه اللي هيتبعت النهاردة، من غير إرسال */
