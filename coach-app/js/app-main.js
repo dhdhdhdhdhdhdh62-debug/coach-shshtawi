@@ -40,7 +40,16 @@ function cshExMatch(e,q){
  for(var i=0;i<parts.length;i++){if(hay.indexOf(parts[i])<0)return false}
  return true;
 }
-function sectionName(s){return clean(s).split('/')[0].trim()}
+/* أسماء العضلات في المصمم تتعرض عربي بس: بنشيل أي جزء إنجليزي أو قوس فيه لاتيني،
+   حتى لو الاسم جاي من مصدر قديم مكتوب فيه الاتنين. أسماء التمارين نفسها مش بتتغير. */
+function arOnlyMuscle(v){
+ var t=clean(v==null?'':String(v));
+ t=t.replace(/\s*\/\s*[^/]*[A-Za-z][^/]*$/,'');
+ t=t.replace(/\s*\([^)]*[A-Za-z][^)]*\)/g,'');
+ t=t.replace(/[A-Za-z][A-Za-z&.\-\s]*$/,'');
+ return t.trim()||clean(String(v==null?'':String(v))).split('/')[0].trim();
+}
+function sectionName(s){return arOnlyMuscle(s)}
 function go(page){{const h=document.getElementById('homeHero');if(h)h.classList.toggle('hidden',page!=='home')}document.querySelectorAll('main>section').forEach(x=>x.classList.add('hidden'));if(page==='home'&&typeof renderHomeDashboard==='function')setTimeout(renderHomeDashboard,0);$('page-'+page).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='builder')renderGoalGuide();if(page==='home')renderHomeDashboard();if(page==='library')renderExercises();if(page==='builder'){renderMuscleChoices();renderBuilderChoices();renderProgramItems()}if(page==='saved')renderSaved();window.scrollTo({top:0,behavior:'auto'})}
 function toast(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2300)}
 function countBySection(){return SECTIONS.map(s=>({s,n:EXERCISES.filter(e=>e.section===s).length}))}
