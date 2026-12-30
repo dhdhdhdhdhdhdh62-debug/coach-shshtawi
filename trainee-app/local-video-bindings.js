@@ -533,3 +533,11 @@ if(x[3])o.still=true;
 window.CSH_REAL_VIDEOS[x[0]]=o;
 });
 })();
+
+/* تمرينان جديدان (763 و764): مفيش ملف فيديو محلي لسه — بنحط صورة من نفس الفيديو
+   عشان الكارت يبان بصورة حقيقية، ومفيش فيديو مكسور. */
+(function(){
+  window.CSH_REAL_VIDEOS=window.CSH_REAL_VIDEOS||{};
+  window.CSH_REAL_VIDEOS[763]={name:'Cable Front Raise — Straight Bar',poster:'https://i.ytimg.com/vi/WdcmG_VNBmA/hqdefault.jpg',still:true,mine:false};
+  window.CSH_REAL_VIDEOS[764]={name:'Single-Arm Cable Front Raise',poster:'https://i.ytimg.com/vi/i6Qwd2Ebi44/hqdefault.jpg',still:true,mine:false};
+})();
