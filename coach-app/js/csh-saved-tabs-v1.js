@@ -135,7 +135,10 @@ function paint(){
   var map={cshGrpMine:n.mine,cshGrpTrainee:n.trainee,cshGrpShow:n.show};
   for(var gid in map){var g=$(gid);if(g){var c=g.querySelector('.cshSecCount');if(c)c.textContent=map[gid]}}
 
-  emptyNote(mine,'مفيش برامج محفوظة ليك لسه — أي برنامج تعمله من غير متدرب يظهر هنا.');
+  /* الرسالة دي كانت بتطلع غلط لما البرنامج يتحفظ لمتدرب: بيتحط في مجموعة «برامج المتدربين»
+     المقفولة، واللي قدام الكوتش في «برامجي المحفوظة» يقرا «مفيش برامج محفوظة» ويفتكر الحفظ فشل. */
+  var trN=tr.querySelectorAll('.saveditem').length;
+  emptyNote(mine,trN?('مفيش برامج محفوظة ليك انت لسه — برامج المتدربين ('+trN+') في المجموعة اللي تحت، افتحها.'):'مفيش برامج محفوظة ليك لسه — أي برنامج تعمله من غير متدرب يظهر هنا.');
   emptyNote(tr,'مفيش برامج مربوطة بمتدربين لسه.');
   if(!show.querySelector('#cshShowNote')){
     var note=document.createElement('div');note.id='cshShowNote';
@@ -165,5 +168,9 @@ function boot(){
   setInterval(paint,2500);
   paint();
 }
+/* بعد أي حفظ برنامج بنفتح مجموعة المتدربين ونعيد الرسم، فالبرنامج الجديد يبان فورًا. */
+window.CSH_SAVED_GROUPS={paint:function(){try{paint()}catch(e){}},open:function(k,v){setOpen(k,v);apply();try{paint()}catch(e){}}};
+try{document.addEventListener('csh:key-written',function(e){var k=e&&e.detail&&e.detail.key;if(!k||k==='coachShshtawyPrograms')setTimeout(function(){try{paint()}catch(_){}},80)});}catch(e){}
+try{document.addEventListener('csh:store-hydrated',function(e){var k=e&&e.detail&&e.detail.key;if(!k||k==='coachShshtawyPrograms')setTimeout(function(){try{paint()}catch(_){}},80)});}catch(e){}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(boot,1200)});else setTimeout(boot,1200);
 })();
