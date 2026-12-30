@@ -703,7 +703,7 @@ async function fb0(){
       api.writeBatch=function(){const b=ob.apply(this,arguments);try{const oc=b.commit.bind(b);b.commit=function(){const p=oc();try{if(p&&p.catch)p.catch(notify)}catch(_){}return p}}catch(_){}return b};
     }
   })(S.api);
-  Au.onAuthStateChanged(S.auth,u=>{S.authReady=true;S.user=u&&!u.isAnonymous?u:null;if(S.user)syncLinks().catch(()=>{}).finally(()=>{render();autoRun();sweepExpiredChatMessages();liveSync()});else{liveStop();render()}});
+  Au.onAuthStateChanged(S.auth,u=>{S.authReady=true;S.user=u&&!u.isAnonymous?u:null;if(S.user)syncLinks().catch(e=>{if(e&&/timeout/i.test(String(e.message||'')))say('النت بطيء — قايمة المتدربين لسه ما وصلتش. جرّب تحديث الصفحة بعد شوية')}).finally(()=>{render();autoRun();sweepExpiredChatMessages();liveSync()});else{liveStop();render()}});
   return S.api;
 }
 const clients=()=>jget('csh_clients_v1',[]);
@@ -713,8 +713,10 @@ const CSH_CANON='https://coach-shshtawy.pages.dev';
 const baseUrl=()=>/^https?:/.test(location.protocol)?CSH_CANON+'/trainee-app/':'';
 const linkFor=cid=>{const l=S.links[cid];return l&&baseUrl()?baseUrl()+'#'+l.tid:''};
 
+/* سقف وقت لأي طلب شبكة: من غير كده الشاشة تقف على «بيتحمل» لو النت بطيء */
+const withTimeout=(p,ms,label)=>new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error((label||'net')+'-timeout')),ms||12000);Promise.resolve(p).then(v=>{clearTimeout(t);res(v)},e=>{clearTimeout(t);rej(e)})});
 async function syncLinks(){
-  const {collection,getDocs}=S.api;const snap=await getDocs(collection(S.db,'trainees'));const m={};
+  const {collection,getDocs}=S.api;const snap=await withTimeout(getDocs(collection(S.db,'trainees')),12000,'links');const m={};
   snap.forEach(d=>{const x=d.data();if(x.clientId)m[x.clientId]={tid:d.id,program:x.program?x.program.name:'',days:x.program&&Array.isArray(x.program.days)?x.program.days.length:0,vid:x.videosOn===true,fb:x.feedback||{},exs:exList(x.program&&x.program.items),pid:x.program&&x.program.pid!=null?x.program.pid:null,snapSig:x.program?canon(x.program):''}});
   S.links=m;jset(LINK_KEY,m);
 }

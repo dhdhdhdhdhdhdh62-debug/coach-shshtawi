@@ -109,6 +109,13 @@
   }
 
   var busy = false;
+  /* سقف وقت لأي طلب شبكة: من غير كده الشاشة تقف على «بزامن» للأبد لو النت بطيء */
+  function withTimeout(p, ms, label) {
+    return new Promise(function (res, rej) {
+      var t = setTimeout(function () { rej(new Error((label || 'net') + '-timeout')); }, ms || 12000);
+      Promise.resolve(p).then(function (v) { clearTimeout(t); res(v); }, function (e) { clearTimeout(t); rej(e); });
+    });
+  }
   async function api() {
     var app = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
     var fs = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
@@ -132,7 +139,7 @@
   async function readCloud(ctx) {
     var fs = ctx.fs;
     var q = fs.query(fs.collection(ctx.db, COLLECTION), fs.where('kind', '==', KIND));
-    var snap = await fs.getDocs(q);
+    var snap = await withTimeout(fs.getDocs(q), 12000, 'cloud-read');
     var rows = [], tombs = {};
     snap.forEach(function (d) {
       var x = d.data() || {};
@@ -158,7 +165,7 @@
     if (!_dirty.length && (Date.now() - _last) < 120000) return { ok: true, why: 'fresh' };
     busy = true;
     try {
-      var ctx = await api();
+      var ctx = await withTimeout(api(), 12000, 'cloud-auth');
       if (!ctx) { say('مش مسجل دخول — المزامنة واقفة، والبيانات على الجهاز زي ما هي', true); return { ok: false, why: 'signed-out' }; }
       say('بزامن مع السحابة…');
       var cloud = await readCloud(ctx);
