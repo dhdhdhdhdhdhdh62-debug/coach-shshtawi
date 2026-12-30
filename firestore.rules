@@ -218,7 +218,7 @@ service cloud.firestore {
 
       // يُسمح للمتدرب المسجّل مجهولًا بفحص حالة الرابط فقط؛ الموافقة تفعّل الرابط على كل الأجهزة.
       match /linkAccess/{accessId} {
-        allow get: if isTrainee() && accessId == 'status';
+        allow get: if isCoach() || (isTrainee() && accessId == 'status');
         allow list: if false;
         allow create, update, delete: if isCoach();
       }
