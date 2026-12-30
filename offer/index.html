@@ -396,7 +396,12 @@ body.lock .wa-float{display:none}
 </style>
 <style>h1{text-wrap:balance}.bar{transition:opacity .2s}.bar.off{opacity:0;visibility:hidden}</style>
 <style id="csh-credit-css">.csh-credit{text-align:center;font:600 11px Changa,Tahoma,sans-serif;opacity:.65;padding:14px 12px 22px;color:inherit}.csh-credit a{color:inherit;text-decoration:underline}</style>
-</head>
+<style id="csh-bar-css">.bar{position:fixed;inset-inline:0;bottom:0;z-index:20;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 40%);pointer-events:none;transition:opacity .2s}
+.bar a{pointer-events:auto;display:block;max-width:648px;margin:0 auto;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.28);animation:glow 2s ease-out 1s infinite}
+.bar.off{opacity:0;visibility:hidden}
+body.csh-calc-open .bar{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+body.csh-calc-open{padding-bottom:0}
+</style></head>
 <body><script src="../coach-app/js/csh-latin-nums-v1.js?v=1"></script>
 
 <header class="hero">
@@ -453,15 +458,6 @@ body.lock .wa-float{display:none}
         <div class="setrow todo"><span class="tick"></span><b>3</b><span class="rgrow">6–10 عدة</span><span class="rstat">قدامك</span></div>
         <div class="setrow todo"><span class="tick"></span><b>4</b><span class="rgrow">6–10 عدة</span><span class="rstat">جاهز؟</span></div>
         <div class="rtip"><span class="i">i</span><span>الكابتن: خلي النزلة تاخد 3 ثواني، ولو آخر سيت عدّى الـ10 عدة زوّد الوزن المرة الجاية.</span></div>
-      </div>
-      <div class="rcard trial" aria-label="جرّب الكابتن 7 أيام مجانًا">
-        <h3>جرّب الكابتن 7 أيام مجانًا</h3>
-        <p class="rsub">7 أيام تجرب فيهم كل حاجة، وبعدها تقرر.</p>
-        <a class="btn csh-trial-btn" href="../trainee-app/join.html?mode=train&amp;plan=%D8%AA%D8%AC%D8%B1%D9%8A%D8%A8%D9%8A&amp;pkgLen=%D8%AA%D8%AC%D8%B1%D8%A8%D8%A9+%D9%85%D8%AC%D8%A7%D9%86%D9%8A%D8%A9+%D9%A7+%D8%A3%D9%8A%D8%A7%D9%85&amp;trial=1&amp;src=offer" data-track="site:trialCard">جرّب ٧ أيام مجانًا</a>
-        <a class="wabtn" id="cshTrialWa" href="#" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 0 1 0 16 8 8 0 0 1-4.1-1.1l-.4-.2-2.6.7.7-2.5-.2-.4A8 8 0 0 1 12 4zm-3 4c-.2 0-.5.1-.7.4-.3.3-.8.9-.8 1.9s.8 2 .9 2.2c.1.2 1.5 2.4 3.7 3.3 1.8.7 2.2.6 2.6.6.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.4-.3l-1.5-.7c-.2-.1-.4-.1-.5.1l-.6.8c-.1.2-.3.2-.5.1-.2-.1-.9-.3-1.7-1-.6-.6-1-1.2-1.1-1.4-.1-.2 0-.3.1-.4l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.3 0-.4l-.6-1.5c-.2-.4-.3-.4-.5-.4z"/></svg>
-          اطلب التجربة على واتساب
-        </a>
       </div>
     </div>
   </div>
@@ -691,8 +687,9 @@ body.lock .wa-float{display:none}
   </div>
 </section>
 
-<footer><div class="wrap">الكابتن ششتاوي · تدريب وتغذية ومتابعة</div><div class="csh-credit">ميديا التمارين من <a href="https://github.com/laurentwu/open-exercises-dataset" target="_blank" rel="noopener">Open Exercises Dataset</a> (CC BY 4.0)</div></footer>
+<footer style="padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))"><div class="wrap">الكابتن ششتاوي · تدريب وتغذية ومتابعة</div><div class="csh-credit">ميديا التمارين من <a href="https://github.com/laurentwu/open-exercises-dataset" target="_blank" rel="noopener">Open Exercises Dataset</a> (CC BY 4.0)</div></footer>
 
+<div class="bar"><a class="btn" href="../trainee-app/join.html?mode=train&amp;plan=%D8%AA%D8%AC%D8%B1%D9%8A%D8%A8%D9%8A&amp;pkgLen=%D8%AA%D8%AC%D8%B1%D8%A8%D8%A9+%D9%85%D8%AC%D8%A7%D9%86%D9%8A%D8%A9+%D9%A7+%D8%A3%D9%8A%D8%A7%D9%85&amp;trial=1&amp;src=offer" data-track="site:barTrial">جرّب ٧ أيام مجانًا</a></div>
 <script src="../trainee-app/firebase-config.js"></script>
 <script>
 
@@ -1324,6 +1321,8 @@ io2.observe(al);
     e.preventDefault();
     var willOpen=sec.hidden;
     sec.hidden=!willOpen;
+    document.body.classList.toggle('csh-calc-open', willOpen);
+    try{ if(window.__cshBarPaint)window.__cshBarPaint() }catch(_){}
     link.setAttribute('aria-expanded', willOpen?'true':'false');
     if(willOpen){
       count();
@@ -1333,6 +1332,15 @@ io2.observe(al);
     }
   });
 })();</script>
+<script id="csh-bar-vis">/* الزرار الثابت يظهر بس لما زرار أول الصفحة يختفي، وبيختفي خالص وقت فتح الحاسبة */
+(function(){var b=document.querySelector('.bar'),h=document.querySelector('.hero .btn');
+if(!b)return;
+if(!h||!window.IntersectionObserver)return;
+var heroOn=false,plansOn=false;
+function paint(){b.classList.toggle('off',heroOn||plansOn||document.body.classList.contains('csh-calc-open'))}
+new IntersectionObserver(function(e){heroOn=e[0].isIntersecting;paint()}).observe(h);
+var pl=document.getElementById('plans');if(pl)new IntersectionObserver(function(e){plansOn=e[0].isIntersecting;paint()},{rootMargin:'0px 0px -20% 0px'}).observe(pl);
+window.__cshBarPaint=paint;})();</script>
 </body>
 </html>
 
