@@ -514,7 +514,7 @@ const waitFor=(promise,ms,label)=>Promise.race([Promise.resolve(promise),new Pro
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2600)}
-function msg(h){$('msg').classList.remove('hidden');$('msg').innerHTML=h;['prog','food','habits','hist','body','photos'].forEach(i=>$(i).classList.add('hidden'));$('tabs').classList.add('hidden')}
+function msg(h){try{document.body.classList.add('csh-gated')}catch(e){}$('msg').classList.remove('hidden');$('msg').innerHTML=h;['prog','food','habits','hist','body','photos'].forEach(i=>$(i).classList.add('hidden'));$('tabs').classList.add('hidden')}
 const today=()=>cairoToday();
 const num=v=>{const n=Number(String(v).replace(',','.'));return Number.isFinite(n)?n:NaN};
 /* ===== إبقاء الشاشة شغّالة أثناء التمرين (Wake Lock) ===== */
@@ -956,7 +956,7 @@ function b4Go(){if(window.__cshGo)return;window.__cshGo=1;
   setTimeout(()=>{try{if(g==='start'){const d=document.querySelector('#prog details[data-ex]');if(d){d.open=true;d.scrollIntoView({block:'start',behavior:'smooth'})}}else if(g==='weekly'){const w=document.querySelector('.wkc');if(w)w.scrollIntoView({block:'center',behavior:'smooth'})}}catch(e){}},450)}catch(e){}}
 
 function renderAll(){window.__cshRendered=true;
- $('msg').classList.add('hidden');$('tabs').classList.remove('hidden');try{const _t=localStorage.getItem('csh_tab_'+tid);if(_t&&TABN[_t])tab=_t}catch(e){}b4Go();showTab();
+ try{document.body.classList.remove('csh-gated')}catch(e){} $('msg').classList.add('hidden');$('tabs').classList.remove('hidden');try{const _t=localStorage.getItem('csh_tab_'+tid);if(_t&&TABN[_t])tab=_t}catch(e){}b4Go();showTab();
  $('hello').textContent='أهلًا '+(T.name||'');
  const p=T.program;$('progName').textContent=p?p.name+(p.goal?' • '+p.goal:''):'';
  {const k=JSON.stringify([T.program,T.feedback,T.goal,T.challenge,T.sub]);if(k!==progKey){progKey=k;renderProg()}}renderHist();renderBody();renderPhotos();renderFood();renderHabits();updBadges();try{saveCache()}catch(_){}
@@ -3213,6 +3213,9 @@ html:root body header .hmain{min-width:96px!important}
 html:root body header #cshTopActions{min-width:0;max-width:100%}
 </style>
 <script>try{var _i=document.getElementById('inst');if(_i){_i.setAttribute('aria-label','ثبّت تطبيق المتدرب');_i.setAttribute('title','ثبّت تطبيق المتدرب')}}catch(e){}</script>
+<style id="csh-gated-css">/* صفحة «الرابط مش صح»: مفيش أزرار عائمة ولا أدوات على شاشة فاضية */
+body.csh-gated #goFab,body.csh-gated #ciFab,body.csh-gated #cshSocialBtn,body.csh-gated #cshAudioTools,body.csh-gated #cshSafetyTools,body.csh-gated #cshAudioToggle,body.csh-gated #inst{display:none!important}
+</style>
 <style id="csh-lite">*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.flame,.flame *,.bdg .sh,.status.pend::before,.ui-ring.full{animation:none!important;filter:none!important}article.ex,.exercise-card{content-visibility:auto;contain-intrinsic-size:auto 240px}</style>
 <style>
 #ciFab,#goFab{position:fixed;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:9000;border:1px solid var(--line);background:var(--panel);color:var(--txt);box-shadow:0 4px 14px rgba(0,0,0,.25);font:800 14px Cairo,system-ui,sans-serif;cursor:pointer}
