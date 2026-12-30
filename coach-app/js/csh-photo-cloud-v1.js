@@ -160,7 +160,7 @@
             notes: x.notes || '', items: Array.isArray(x.items) ? x.items : [], days: x.days || null, up: Number(x.at) || Date.now() });
           added++;
         });
-        if (added) { jset(PKEY, list); try { window.renderSaved && window.renderSaved() } catch (e) {} }
+        if (added) { jset(PKEY, list); try { window.cshDedupePrograms && window.cshDedupePrograms() } catch (e) {} try { window.renderSaved && window.renderSaved() } catch (e) {} }
         return added;
       });
     }).catch(function () { return 0; });

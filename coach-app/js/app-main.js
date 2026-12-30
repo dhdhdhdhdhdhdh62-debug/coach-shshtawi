@@ -107,10 +107,35 @@ function cshUnmarkDeleted(id){
  try{var c=JSON.parse(localStorage.getItem('csh_prog_del_v1')||'{}');if(c&&c[String(id)]){delete c[String(id)];localStorage.setItem('csh_prog_del_v1',JSON.stringify(c))}}catch(e){}
 }
 /* ===== تنضيف التكرار: نسخة احتياطية الأول، وبعدين نسخة واحدة لكل برنامج ===== */
+/* مفتاح التكرار: نفس الاسم + نفس المتدرب + نفس التمارين = مكرر، مهما اختلف التاريخ
+   أو الهدف أو المستوى أو كانت التكرارات/الجولات متعدّلة شوية. */
+function cshProgNameKey(n){
+ return String(n==null?'':n).toLowerCase()
+  .replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+  .replace(/[\u0660-\u0669]/g,function(d){return String(d.charCodeAt(0)-0x0660)})
+  .replace(/[^\p{L}\p{N}]+/gu,' ').replace(/\s+/g,' ').trim();
+}
+function cshProgItemsKey(p){
+ try{
+  var ids=(p.items||[]).map(function(x){return String((x&&(x.id!=null?x.id:x.exerciseId))||'')}).filter(Boolean);
+  return ids.slice().sort().join(',');
+ }catch(e){return ''}
+}
 function cshProgSig(p){
- try{return [String(p.name||''),String(p.goal||''),String(p.level||''),String(p.clientId||''),
-  (p.items||[]).map(function(x){return String(x.id)+':'+String(x.sets||'')+':'+String(x.reps||'')}).join('|'),
-  String(p.created||'')].join('#')}catch(e){return String(Math.random())}
+ try{
+  var nm=cshProgNameKey(p.name);
+  /* من غير اسم مفيش مطابقة — عشان مانمسحش برامج مختلفة بالغلط */
+  if(!nm)return 'id:'+String(p.id||Math.random());
+  return [nm,String(p.clientId||''),cshProgItemsKey(p)].join('#');
+ }catch(e){return 'id:'+String(Math.random())}
+}
+/* الأفضل يفضل: اللي فيه تمارين أكتر، وبعده الأحدث تعديلًا/إنشاءً */
+function cshProgScore(p){
+ try{
+  var items=(p.items||[]).length, up=Number(p.up||0);
+  var t=Date.parse(String(p.updated||''))||0;
+  return items*1e6+up+t;
+ }catch(e){return 0}
 }
 function cshDedupePrograms(force){
  try{
@@ -120,8 +145,15 @@ function cshDedupePrograms(force){
   raw.forEach(function(p){
    if(!p||typeof p!=='object'){out.push(p);return}
    var id=String(p.id),sig=cshProgSig(p);
-   if(byId[id]||bySig[sig]){removed++;return}
-   byId[id]=1;bySig[sig]=1;out.push(p);
+   if(byId[id]){removed++;return}
+   byId[id]=1;
+   if(bySig[sig]!=null){
+    /* مكرر: نسيب النسخة الأغنى (تمارين أكتر / أحدث) ونشيل التانية */
+    var i=bySig[sig];
+    if(cshProgScore(p)>cshProgScore(out[i])){out[i]=p}
+    removed++;return;
+   }
+   bySig[sig]=out.length;out.push(p);
   });
   if(!removed)return {before:raw.length,after:raw.length,removed:0};
   /* نسخة احتياطية كاملة قبل أي مسح */
@@ -173,8 +205,12 @@ const GOAL_GUIDES={
 };
 function renderGoalGuide(){const el=$('goalGuide'),key=$('programGoal')?.value,g=GOAL_GUIDES[key];if(!el||!g)return;el.innerHTML=`<strong>توجيه الهدف: ${esc(key)}</strong><p>${esc(g.desc)}</p><div class="goal-meta"><span>التركيز: ${esc(g.focus)}</span><span>المتابعة: ${esc(g.track)}</span></div>`}
 function saveProgram(){let name=clean($('programName').value);if(!name){toast('اكتب اسم البرنامج أولًا');$('programName').focus();return}if(!currentItems.length){toast('أضف تمرينًا واحدًا على الأقل');return}let all=loadPrograms(),id=editingProgramId||Date.now(),existing=all.find(x=>x.id===id),p={...(existing||{}),id,name,clientId:$('builderClient')?.value||'',goal:$('programGoal').value,level:$('programLevel').value,notes:$('programNotes').value,muscles:[...chosenMuscles],items:currentItems.map(x=>({...x})),created:existing?.created||new Date().toLocaleDateString('ar-EG'),updated:new Date().toLocaleDateString('ar-EG')};if(existing)all=all.map(x=>x.id===id?p:x);else all.unshift(p);localStorage.setItem('coachShshtawyPrograms',JSON.stringify(all));editingProgramId=id;$('savedCount').textContent=all.length;toast('تم حفظ البرنامج وربطه بالمتدرب على جهازك');}
-function renderSaved(){let all=loadPrograms();$('savedCount').textContent=all.length;$('savedPrograms').innerHTML=all.map(p=>{let cl=p.clientId?(loadClients().find(c=>String(c.id)===String(p.clientId))||null):null;let cn=cl?cl.name:(p.clientId?(p.clientName||'متدرب مش موجود في القايمة'):'');return `<article class="saveditem"><div><strong>${esc(p.name)}</strong><small>${cn?'المتدرب: '+esc(cn)+' • ':''}${esc(p.goal)} • ${esc(p.level)} • ${p.items.length} تمرين • ${esc(p.created)}</small></div><div class="actions"><button class="btn" onclick="loadProgram(${cshIdArg(p.id)})">فتح</button><button class="btn" onclick="cshCopyProgram(${cshIdArg(p.id)})">نسخ</button><button class="btn danger" onclick="deleteProgram(${cshIdArg(p.id)})">حذف</button></div></article>`}).join('')||'<div class="empty">لسه مفيش برامج محفوظة. ابدأ من صفحة تصميم البرامج.</div>'}
-function loadProgram(id){let p=loadPrograms().find(x=>x.id===id);if(!p)return;editingProgramId=id;$('programName').value=p.name;$('programGoal').value=({'تضخيم عضلي':'زيادة الكتلة العضلية','قوة':'زيادة القوة القصوى','تحمل عضلي':'التحمل العضلي','لياقة عامة':'اللياقة العامة'}[p.goal]||p.goal);$('programLevel').value=p.level;$('programNotes').value=p.notes||'';if($('builderClient'))$('builderClient').value=p.clientId||'';chosenMuscles=new Set(p.muscles||[]);currentItems=p.items.map(x=>({...x}));go('builder');renderGoalGuide();renderMuscleChoices();renderBuilderChoices();renderProgramItems();toast('تم فتح البرنامج للتعديل')}
+function renderSaved(){let all=loadPrograms();
+ /* حماية العرض: نفس الاسم + نفس المتدرب + نفس التمارين مايتعرضوش مرتين أبدًا،
+    حتى لو التنضيف في الخلفية لسه ما اشتغلش أو البرنامجين جايين من السحابة. */
+ try{var seen={},keep=[];all.forEach(p=>{var k=cshProgSig(p);if(seen[k]){return}seen[k]=1;keep.push(p)});all=keep}catch(e){}
+ $('savedCount').textContent=all.length;$('savedPrograms').innerHTML=all.map(p=>{let cl=p.clientId?(loadClients().find(c=>String(c.id)===String(p.clientId))||null):null;let cn=cl?cl.name:(p.clientId?(p.clientName||'متدرب مش موجود في القايمة'):'');return `<article class="saveditem"><div><strong>${esc(p.name)}</strong><small>${cn?'المتدرب: '+esc(cn)+' • ':''}${esc(p.goal)} • ${esc(p.level)} • ${p.items.length} تمرين • ${esc(p.created)}</small></div><div class="actions"><button class="btn" onclick="loadProgram(${cshIdArg(p.id)})">فتح</button><button class="btn" onclick="cshCopyProgram(${cshIdArg(p.id)})">نسخ</button><button class="btn danger" onclick="deleteProgram(${cshIdArg(p.id)})">حذف</button></div></article>`}).join('')||'<div class="empty">لسه مفيش برامج محفوظة. ابدأ من صفحة تصميم البرامج.</div>'}
+function loadProgram(id){let p=loadPrograms().find(x=>String(x.id)===String(id));if(!p){try{toast('البرنامج مش موجود في القايمة — اعمل تحديث للصفحة')}catch(e){}return}id=p.id;editingProgramId=id;$('programName').value=p.name;$('programGoal').value=({'تضخيم عضلي':'زيادة الكتلة العضلية','قوة':'زيادة القوة القصوى','تحمل عضلي':'التحمل العضلي','لياقة عامة':'اللياقة العامة'}[p.goal]||p.goal);$('programLevel').value=p.level;$('programNotes').value=p.notes||'';if($('builderClient'))$('builderClient').value=p.clientId||'';chosenMuscles=new Set(p.muscles||[]);currentItems=p.items.map(x=>({...x}));go('builder');renderGoalGuide();renderMuscleChoices();renderBuilderChoices();renderProgramItems();toast('تم فتح البرنامج للتعديل')}
 
 /* ===== Local recycle bin and audit trail (30 days) ===== */
 var CSH_TRASH_KEY='csh_recycle_bin_v1',CSH_AUDIT_KEY='csh_audit_v1',CSH_TRASH_TTL=30*864e5;
@@ -311,7 +347,7 @@ function fillSelect(id,items,placeholder){let el=$(id);if(!el)return;let prev=el
 function refreshClientSelectors(){let cs=loadClients().map(c=>({value:c.id,label:c.name}));['builderClient','scheduleClient','logClient','volumeClient','dashClient','profileClient','membershipClient'].forEach(id=>fillSelect(id,cs,id==='builderClient'?'برنامج عام (بدون متدرب)':'اختر المتدرب'));renderSchedulePrograms();renderLogExerciseOptions();renderProgress();renderDashboard()}
 function clientPrograms(clientId){return loadPrograms().filter(p=>p.clientId===clientId)}
 function saveProgram(){let name=clean($('programName').value);if(!name){toast('اكتب اسم البرنامج أولًا');$('programName').focus();return}if(!currentItems.length){toast('أضف تمرينًا واحدًا على الأقل');return}let all=loadPrograms(),clientId=$('builderClient')?.value||'';let p={id:editingProgramId||Date.now(),name,goal:$('programGoal').value,level:$('programLevel').value,notes:$('programNotes').value,muscles:[...chosenMuscles],items:currentItems.map(x=>({...x})),clientId,created:new Date().toLocaleDateString('ar-EG'),updated:new Date().toISOString()};let ix=all.findIndex(x=>x.id===p.id),auditAction=ix>=0?'edit':'create';if(ix>=0)all[ix]=p;else all.unshift(p);writeStore('coachShshtawyPrograms',all);cshRecord(auditAction,'program',p,p.name);editingProgramId=p.id;$('savedCount').textContent=all.length;toast('تم حفظ البرنامج'+(clientId?' داخل ملف المتدرب':''))}
-function loadProgram(id){let p=loadPrograms().find(x=>x.id===id);if(!p)return;$('programName').value=p.name;$('programGoal').value=({'تضخيم عضلي':'زيادة الكتلة العضلية','قوة':'زيادة القوة القصوى','تحمل عضلي':'التحمل العضلي','لياقة عامة':'اللياقة العامة'}[p.goal]||p.goal);$('programLevel').value=p.level;$('programNotes').value=p.notes||'';if($('builderClient'))$('builderClient').value=p.clientId||'';chosenMuscles=new Set(p.muscles||[]);currentItems=p.items.map(x=>({...x}));editingProgramId=p.id;go('builder');renderProgramItems();toast('تم فتح البرنامج للتعديل')}
+function loadProgram(id){let p=loadPrograms().find(x=>String(x.id)===String(id));if(!p){try{toast('البرنامج مش موجود في القايمة — اعمل تحديث للصفحة')}catch(e){}return}id=p.id;$('programName').value=p.name;$('programGoal').value=({'تضخيم عضلي':'زيادة الكتلة العضلية','قوة':'زيادة القوة القصوى','تحمل عضلي':'التحمل العضلي','لياقة عامة':'اللياقة العامة'}[p.goal]||p.goal);$('programLevel').value=p.level;$('programNotes').value=p.notes||'';if($('builderClient'))$('builderClient').value=p.clientId||'';chosenMuscles=new Set(p.muscles||[]);currentItems=p.items.map(x=>({...x}));editingProgramId=p.id;go('builder');renderProgramItems();toast('تم فتح البرنامج للتعديل')}
 function resetBuilder(){if(!confirm('مسح بيانات البرنامج الحالي؟'))return;$('programName').value='';$('programNotes').value='';$('builderClient').value='';chosenMuscles.clear();currentItems=[];editingProgramId=null;renderMuscleChoices();renderBuilderChoices();renderProgramItems()}
 function renderSchedulePrograms(){let cid=$('scheduleClient')?.value||'';let ps=cid?clientPrograms(cid):loadPrograms();fillSelect('scheduleProgram',ps.map(p=>({value:p.id,label:p.name})), 'اختر البرنامج')}
 function assignSchedule(){let cid=$('scheduleClient').value,pid=Number($('scheduleProgram').value),day=$('scheduleDay').value;if(!cid||!pid){toast('اختار المتدرب والبرنامج');return}let p=loadPrograms().find(x=>x.id===pid);if(!p){toast('البرنامج غير موجود');return}let a=readStore(STORE.schedule);a=a.filter(x=>!(x.clientId===cid&&x.day===day));a.push({id:'sc_'+Date.now(),clientId:cid,programId:pid,day});writeStore(STORE.schedule,a);renderWeeklyGrid();toast('تم إضافة البرنامج للجدول')}
