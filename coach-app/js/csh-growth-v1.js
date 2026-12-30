@@ -89,10 +89,11 @@ function refRender(rows){
  var tot=lastRef.reduce(function(n,r){return n+r.months},0);
  var html='<details'+(lastRef.length?'':' open')+'><summary style="cursor:pointer;font-weight:800;font-size:15px">🎁 الإحالات'+(lastRef.length?' <span style="display:inline-block;min-width:20px;padding:0 7px;border-radius:99px;background:#e2b04e;color:#1a1405;font-weight:800;font-size:13px;text-align:center">'+AR(tot)+' شهر</span>':'')+'</summary>';
  if(!lastRef.length){h.innerHTML=html+'<div class="muted" style="margin-top:8px">مفيش إحالات مسجلة لسه. لما متدرب يجي بكود صاحب، الإحالة بتتسجل تلقائي وقت ما تضيفه من صفحة المتدربين.</div></details>';return}
- html+='<div class="muted" style="margin:6px 0 8px;font-size:13px">'+AR(lastRef.length)+' متدرب جابوا إحالات — إجمالي '+AR(tot)+' شهر مستحق. ده سجل للقراءة بس.</div>';
+ var givenTot=lastRef.reduce(function(n,r){return n+(r.given||0)},0);
+ html+='<div class="muted" style="margin:6px 0 8px;font-size:13px">'+AR(lastRef.length)+' متدرب جابوا إحالات — '+AR(givenTot)+' شهر اتضافت'+(tot>givenTot?' و'+AR(tot-givenTot)+' مستحق لما يتأكد الدفع':'')+'. الشهور بتتضاف لوحدها من «طلبات»، واللي هنا للقراءة بس.</div>';
  lastRef.forEach(function(r){
   html+='<div style="padding:8px 0;border-top:1px solid rgba(226,176,78,.22)"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+E(r.name)+'</b><small>'+AR(r.count)+' إحالة • '+AR(r.months)+' شهر</small></div>'
-   +'<small style="opacity:.75">'+r.list.map(function(x){return E(x.name||'')+(x.plan?' — '+E(x.plan):'')+(GIFT[x.plan]?' ('+AR(GIFT[x.plan])+' شهر)':'')+(x.at?' — '+new Date(x.at).toLocaleDateString('ar-EG'):'')}).join(' · ')+'</small></div>';
+   +'<small style="opacity:.75">'+r.list.map(function(x){var m=Number(x.months)||GIFT[x.plan]||0;return E(x.name||'')+(x.plan?' — '+E(x.plan):'')+(m?' ('+AR(m)+' شهر'+(x.status==='given'?' ✓':' — مستحق')+')':'')+(x.at?' — '+new Date(x.at).toLocaleDateString('ar-EG'):'')}).join(' · ')+'</small></div>';
  });
  h.innerHTML=html+'</details>';
 }
@@ -104,8 +105,10 @@ function loadRefs(S){
    snap.docs.forEach(function(d){
     var o=d.data()||{};var list=Array.isArray(o.referrals)?o.referrals.filter(Boolean):[];
     if(!list.length)return;
-    var months=list.reduce(function(n,x){return n+(GIFT[x.plan]||0)},0);
-    rows.push({name:o.name||('متدرب '+String(d.id).slice(0,5)),count:list.length,months:months,list:list});
+    var mo=function(x){return Number(x.months)||GIFT[x.plan]||0};
+    var months=list.reduce(function(n,x){return n+mo(x)},0);
+    var given=list.filter(function(x){return x.status==='given'}).reduce(function(n,x){return n+mo(x)},0);
+    rows.push({name:o.name||('متدرب '+String(d.id).slice(0,5)),count:list.length,months:months,given:given,list:list});
    });
    rows.sort(function(a,b){return b.months-a.months});
    refRender(rows);
