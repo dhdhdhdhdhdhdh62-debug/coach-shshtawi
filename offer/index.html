@@ -502,7 +502,8 @@ body.lock .wa-float{display:none}
       </div>
       <div class="rcard trial" aria-label="جرّب الكابتن 7 أيام مجانًا">
         <h3>جرّب الكابتن 7 أيام مجانًا</h3>
-        <p class="rsub">املأ بياناتك وكمل على واتساب وهنبدأ معاك.</p>
+        <p class="rsub">7 أيام تجرب فيهم كل حاجة، وبعدها تقرر.</p>
+        <a class="btn csh-trial-btn" href="../trainee-app/join.html?mode=train&amp;plan=%D8%AA%D8%AC%D8%B1%D9%8A%D8%A8%D9%8A&amp;pkgLen=%D8%AA%D8%AC%D8%B1%D8%A8%D8%A9+%D9%85%D8%AC%D8%A7%D9%86%D9%8A%D8%A9+%D9%A7+%D8%A3%D9%8A%D8%A7%D9%85&amp;trial=1&amp;src=offer" data-track="site:trialCard">جرّب ٧ أيام مجانًا</a>
         <a class="wabtn" id="cshTrialWa" href="#" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 0 1 0 16 8 8 0 0 1-4.1-1.1l-.4-.2-2.6.7.7-2.5-.2-.4A8 8 0 0 1 12 4zm-3 4c-.2 0-.5.1-.7.4-.3.3-.8.9-.8 1.9s.8 2 .9 2.2c.1.2 1.5 2.4 3.7 3.3 1.8.7 2.2.6 2.6.6.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.4-.3l-1.5-.7c-.2-.1-.4-.1-.5.1l-.6.8c-.1.2-.3.2-.5.1-.2-.1-.9-.3-1.7-1-.6-.6-1-1.2-1.1-1.4-.1-.2 0-.3.1-.4l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.3 0-.4l-.6-1.5c-.2-.4-.3-.4-.5-.4z"/></svg>
           اطلب التجربة على واتساب
@@ -628,9 +629,14 @@ body.lock .wa-float{display:none}
 
 <section class="ad" id="addons">
   <div class="wrap">
-    <h2>محتاج حاجة واحدة بس؟</h2>
-    <p class="note">لو عايز نظام غذائي بس أو نظام تمرين بس، ده اختيارك.</p>
-    <div id="addList"></div>
+    <details class="csh-fold">
+      <summary>نظام غذائي بس أو تمرين بس</summary>
+      <div class="csh-fold-in">
+        <h2>محتاج حاجة واحدة بس؟</h2>
+        <p class="note">لو عايز نظام غذائي بس أو نظام تمرين بس، ده اختيارك.</p>
+        <div id="addList"></div>
+      </div>
+    </details>
   </div>
 </section>
 
@@ -645,12 +651,17 @@ body.lock .wa-float{display:none}
   <div class="wrap">
     <div class="rfl">
       <div class="rfl-top"><i></i><span class="rfl-db"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="9.5" width="2.6" height="5" rx="1"/><rect x="6" y="6.8" width="3.2" height="10.4" rx="1.2"/><rect x="14.8" y="6.8" width="3.2" height="10.4" rx="1.2"/><rect x="18.9" y="9.5" width="2.6" height="5" rx="1"/><rect x="9.2" y="10.8" width="5.6" height="2.4" rx="1"/></svg></span><i></i></div>
+      <details class="csh-fold csh-fold-gift">
+      <summary>ادعُ صاحبك وخد شهور هدية</summary>
+      <div class="csh-fold-in">
       <div class="rfl-head"><i class="tick"></i><span class="rfl-band">الهدية على قد الباقة</span><i class="tick"></i></div>
       <div class="rfl-row rfl-h"><span class="rfl-a"><span class="rfl-cal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.6h1.8v2.2H7zM15.2 2.6H17v2.2h-1.8z"/><path d="M4 5.4h16a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1zm.8 5.2v8.6h14.4V10.6H4.8z"/></svg></span>صاحبك اشترك في</span><span class="rfl-b">وانت تاخد</span></div>
       <div class="rfl-row"><span class="rfl-a"><span class="rfl-cal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.6h1.8v2.2H7zM15.2 2.6H17v2.2h-1.8z"/><path d="M4 5.4h16a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1zm.8 5.2v8.6h14.4V10.6H4.8z"/></svg></span>باقة الشهر</span><span class="rfl-b">شهر مجاني</span></div>
       <div class="rfl-row"><span class="rfl-a"><span class="rfl-cal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.6h1.8v2.2H7zM15.2 2.6H17v2.2h-1.8z"/><path d="M4 5.4h16a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1zm.8 5.2v8.6h14.4V10.6H4.8z"/></svg></span>باقة 3 شهور</span><span class="rfl-b">شهرين مجانًا</span></div>
       <div class="rfl-row"><span class="rfl-a"><span class="rfl-cal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.6h1.8v2.2H7zM15.2 2.6H17v2.2h-1.8z"/><path d="M4 5.4h16a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1zm.8 5.2v8.6h14.4V10.6H4.8z"/></svg></span>باقة 6 شهور</span><span class="rfl-b">3 شهور مجانًا</span></div>
       <div class="rfl-row"><span class="rfl-a"><span class="rfl-cal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.6h1.8v2.2H7zM15.2 2.6H17v2.2h-1.8z"/><path d="M4 5.4h16a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1zm.8 5.2v8.6h14.4V10.6H4.8z"/></svg></span>باقة السنة</span><span class="rfl-b">6 شهور مجانًا</span></div>
+      </div>
+      </details>
     </div>
   </div>
 </section>
@@ -1032,95 +1043,20 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
 @media(max-width:420px){.rcard.trial .csh-tf{padding:12px}.rcard.trial .csh-tf input,.rcard.trial .csh-tf select{min-height:44px}}
 </style>
 <script>/* فورم التجربة: اسم + رقم + هدف → يتسجل ليد في joinRequests، وبعده زرار واتساب مليان ببياناته */
-(function(){
-  var FB='https://www.gstatic.com/firebasejs/10.12.2/';
-  function ready(fn){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fn);else fn()}
-  ready(function(){
-    try{
-      var card=document.querySelector('.rcard.trial'); if(!card)return;
-      var wa=document.getElementById('cshTrialWa'); if(!wa||document.getElementById('cshTrialForm'))return;
-      var f=document.createElement('form'); f.id='cshTrialForm'; f.className='csh-tf'; f.setAttribute('novalidate','');
-      f.innerHTML='<div class="csh-tf-row"><label for="cshTfName">اسمك</label>'
-        +'<input id="cshTfName" maxlength="60" autocomplete="name" placeholder="اسمك بالكامل"></div>'
-        +'<div class="csh-tf-row"><label for="cshTfPhone">رقم الواتساب</label>'
-        +'<input id="cshTfPhone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr"></div>'
-        +'<div class="csh-tf-row"><label for="cshTfGoal">هدفك</label><select id="cshTfGoal">'
-        +'<option value="">اختار هدفك</option><option>تخسيس</option><option>تضخيم</option><option>قوة</option><option>لياقة وصحة</option></select></div>'
-        +'<button type="submit" class="csh-tf-go">ابدأ التجربة</button>'
-        +'<p class="csh-tf-msg" id="cshTfMsg">7 أيام مجانًا — بياناتك بتوصل للكابتن على طول.</p>';
-      card.insertBefore(f,wa);
-      var msg=f.querySelector('#cshTfMsg'), btn=f.querySelector('.csh-tf-go');
-      var nameEl=f.querySelector('#cshTfName'), phoneEl=f.querySelector('#cshTfPhone'), goalEl=f.querySelector('#cshTfGoal');
-      var saved=false, busy=false;
-      function say(t,ok){msg.textContent=t;msg.className='csh-tf-msg'+(ok?' ok':'')}
-      function digits(s){return String(s||'').replace(/\D/g,'')}
-      f.addEventListener('submit',async function(e){
-        e.preventDefault();
-        if(busy)return;
-        if(saved){if(wa.getAttribute('href'))window.open(wa.getAttribute('href'),'_blank');return}
-        var name=nameEl.value.trim(), phone=digits(phoneEl.value), goal=goalEl.value;
-        if(name.length<2){say('اكتب اسمك بالكامل');nameEl.focus();return}
-        if(phone.length<10){say('رقم الواتساب مش كامل — اكتبه زي 01xxxxxxxxx');phoneEl.focus();return}
-        busy=true; btn.disabled=true; btn.textContent='بنحفظ بياناتك…';
-        try{
-          var mods=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
-          var App=mods[0],Au=mods[1],F=mods[2];
-          var app=(App.getApps&&App.getApps().length)?App.getApp():App.initializeApp(window.firebaseConfig||window.FIREBASE_CONFIG);
-          var auth=Au.getAuth(app);
-          if(!auth.currentUser){
-            await Au.signInAnonymously(auth);
-            /* التوكن بيوصل لـFirestore بعد لحظة من إنشاء المستخدم المجهول */
-            await new Promise(function(r){
-              if(auth.currentUser&&auth.currentUser.uid){var n=0,iv=setInterval(function(){if(++n>8){clearInterval(iv);r()}},120);setTimeout(function(){clearInterval(iv);r()},1100);return}
-              var off=Au.onAuthStateChanged(auth,function(u){if(u){try{off()}catch(_){};r()}});
-              setTimeout(function(){try{off()}catch(_){};r()},4000);
-            });
-          }
-          var db=window.cshDb?window.cshDb(F,app):F.getFirestore(app);
-          /* قواعد joinRequests بتقبل الحقول المسموحة بس، وبتطلب status وcreatedAt رقم.
-             لو أول محاولة ردّت permission-denied بنستنى لحظة ونجرب تاني (التوكن لسه بيستقر) */
-          /* لو نفس الزائر بعت تاني، لازم createdAt يفضل زي ما هو (قواعد التحديث بتقارنه) */
-          var ck='csh_trial_ca_'+auth.currentUser.uid, ca=0;
-          try{ca=Number(localStorage.getItem(ck))||0}catch(_){}
-          if(!ca){ca=Date.now();try{localStorage.setItem(ck,String(ca))}catch(_){}}
-          var payload={name:name, phone:phone, goal:goal,
-            plan:'تجربة 7 أيام — صفحة العرض', status:'new', createdAt:ca};
-          var ref=F.doc(db,'joinRequests',auth.currentUser.uid);
-          try{ await F.setDoc(ref,payload) }
-          catch(e1){
-            if(!/permission-denied/.test(String(e1&&e1.code)+String(e1&&e1.message)))throw e1;
-            await new Promise(function(r){setTimeout(r,1500)});
-            await F.setDoc(ref,payload);
-          }
-          saved=true; busy=false;
-          try{track('site','trial')}catch(_){}
-          var t=encodeURIComponent('عايز أجرّب الكابتن 7 أيام مجانًا يا كابتن\nالاسم: '+name+'\nهدفي: '+(goal||'لسه مش محدد')+'\n(جاي من التجربة)');
-          wa.setAttribute('href','https://wa.me/'+(window.WA_NUMBER||'201211066612')+'?text='+t);
-          wa.classList.add('show','csh-wa-next');
-          say('اتسجلت ✓ كمل على واتساب عشان الكابتن يرد عليك.','ok');
-          btn.textContent='اتسجل ✓';
-          /* إشعار الكابتن على الموبايل — لو فشل، التسجيل بيفضل زي ما هو */
-          try{
-            var tk=''; try{tk=await auth.currentUser.getIdToken()}catch(_){}
-            if(tk){
-              fetch('https://csh-push.cshcoach.workers.dev/notify',{method:'POST',
-                headers:{'content-type':'application/json',authorization:'Bearer '+tk},
-                body:JSON.stringify({name:name,program:'تجربة 7 أيام مجانًا — جاي من صفحة العرض',amount:''})})
-                .then(function(r){return r.json().catch(function(){return {ok:false}}).then(function(j){return {s:r.status,j:j}})})
-                .then(function(o){try{localStorage.setItem('csh_last_notify',JSON.stringify({at:Date.now(),status:o.s,res:o.j,src:'trial'}))}catch(_){}})
-                .catch(function(e){try{console.warn('trial notify',e)}catch(_){}});
-            }
-          }catch(e){try{console.warn('trial notify',e)}catch(_){}}
-          try{wa.scrollIntoView({behavior:'smooth',block:'center'})}catch(_){}
-        }catch(err){
-          console.error('cshTrialForm',err); busy=false; btn.disabled=false; btn.textContent='جرّب تاني';
-          say('مقدرناش نحفظ بياناتك دلوقتي — كمل على واتساب وهنسجلك هناك.');
-        }
-      });
-    }catch(e){console.warn('cshTrialForm init',e)}
-  });
-})();
+/* فورم التجربة اتشال — بقى زرار صغير بيودي على نفس صفحة التسجيل */
 </script>
+<style id="csh-fold-css">/* سطور مقفولة: قسمين بيقصّروا الصفحة من غير ما يتغير شكلهم جوه */
+.csh-fold{margin:0}
+.csh-fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border:1px solid var(--line,#e3d3ba);border-radius:14px;background:var(--card,#fff8ec);font:800 17px/1.4 Changa,Tahoma,sans-serif;color:var(--ink,#3b2108)}
+.csh-fold>summary::-webkit-details-marker{display:none}
+.csh-fold>summary::after{content:"+";color:var(--gold,#9b762e);font-weight:800;font-size:20px;line-height:1}
+.csh-fold[open]>summary::after{content:"−"}
+.csh-fold[open]>summary{border-bottom-left-radius:0;border-bottom-right-radius:0;margin-bottom:0}
+.csh-fold-in{padding-top:10px}
+.csh-fold-gift>summary{margin-bottom:0}
+.csh-trial-btn{display:inline-block;margin:10px 0 0;padding:10px 18px;font-size:15px;border-radius:12px;text-decoration:none}
+@media(max-width:759px){.csh-fold>summary{font-size:16px;padding:13px 14px}}
+</style>
 <style>/* كروت التقسيم: مربعة على الموبايل + كارت «اختارلي» بيختار فعلاً — v1 */
 @media(max-width:759px){
   .sp-grid{gap:10px}
