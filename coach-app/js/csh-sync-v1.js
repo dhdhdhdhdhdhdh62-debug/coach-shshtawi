@@ -97,10 +97,11 @@ async function push(){
       total+=b64.length;stores[k]={b64:b64,len:v.length,at:Date.now()};
     }
     await F.setDoc(F.doc(db,COL,uid),{v:1,at:Date.now(),enc:'gzip-b64',keys:Object.keys(stores),skipped:skipped,stores:stores},{merge:true});
-    lastPush=Date.now();
+    lastPush=Date.now();lastErr='';
     try{localStorage.setItem('csh_sync_last_v1',String(lastPush))}catch(e){}
+    try{window.dispatchEvent(new Event('csh:sync-state'))}catch(_){}
     return {ok:true,keys:Object.keys(stores),bytes:total,skipped:skipped};
-  }catch(e){lastErr=String(e&&e.code||e);return {ok:false,why:lastErr}}
+  }catch(e){lastErr=String(e&&e.code||e);dirty=true;try{window.dispatchEvent(new Event('csh:sync-state'))}catch(_){};return {ok:false,why:lastErr}}
   finally{busy=false}
 }
 
@@ -112,7 +113,10 @@ async function boot(){
     var r=await restore();
     await push();                                   /* backfill أول مرة + مرآة دائمة */
     setInterval(function(){if(dirty)push()},20000);
-    window.CSH_SYNC={push:push,restore:restore,readDoc:readDoc,status:function(){return {uid:uid,ready:ready,lastPush:lastPush,lastErr:lastErr}}};
+    window.CSH_SYNC={push:push,restore:restore,readDoc:readDoc,status:function(){return {uid:uid,ready:ready,lastPush:lastPush,lastErr:lastErr,dirty:!!dirty,busy:!!busy}}};
+    /* أول ما النت يرجع: ارفع اللي مستني على طول بدل ما نستنى كتابة جديدة */
+    addEventListener('online',function(){dirty=true;setTimeout(function(){push()},1500)});
+    addEventListener('offline',function(){try{window.dispatchEvent(new Event('csh:sync-state'))}catch(_){}});
   }catch(e){lastErr=String(e&&e.code||e);setTimeout(boot,12000)}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(boot,2500)});else setTimeout(boot,2500);
