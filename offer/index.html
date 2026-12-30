@@ -25,6 +25,10 @@ h2{font-size:clamp(26px,6vw,36px);font-weight:800;margin-bottom:18px}
 p{margin:0 0 14px}
 .btn{display:inline-block;background:var(--gl);color:#1a1405;font:800 19px/1 Changa,sans-serif;padding:17px 28px;border-radius:12px;text-decoration:none;transition:transform .15s}
 .btn:active{transform:scale(.97)}
+.hero-ctas{display:flex;flex-direction:column;gap:10px;max-width:430px;margin-top:14px}
+.hero-ctas .btn{display:block;text-align:center;margin:0}
+.hero-ctas .btn.alt{padding:14px 22px;font-size:17px;border-radius:12px}
+@media(min-width:760px){.hero-ctas{flex-direction:row}.hero-ctas .btn{flex:1}}
 .ghost{display:inline-block;margin-top:14px;color:var(--gold);font-weight:600;text-underline-offset:5px}
 
 /* hero */
@@ -401,7 +405,10 @@ body.lock .wa-float{display:none}
     <h1>تمرينك مش هيبقى تخمين تاني.</h1>
     <p class="sub">برنامج على مقاسك، وأكل محسوب، ومتابعة من الكابتن نفسه. كله في تطبيق باسمك على موبايلك.</p>
     <p class="hero-price" style="margin:22px 0 0;font:800 19px/1.6 Changa,Tahoma,sans-serif;color:#3b2108">من ٢٥٠ جنيه في الشهر — أو جرّب ٧ أيام مجانًا</p>
-    <p style="margin-top:12px"><a class="btn" href="../trainee-app/join.html?mode=train&amp;plan=%D8%B4%D9%87%D8%B1%D9%8A&amp;pkgLen=%D8%B4%D9%87%D8%B1%20%D9%83%D8%A7%D9%85%D9%84&amp;pkgPrice=250&amp;src=offer" data-track="site:heroJoin">سجّل بياناتك وابدأ</a></p>
+    <div class="hero-ctas">
+      <a class="btn" href="../trainee-app/join.html?mode=train&amp;plan=%D8%AA%D8%AC%D8%B1%D9%8A%D8%A8%D9%8A&amp;pkgLen=%D8%AA%D8%AC%D8%B1%D8%A8%D8%A9+%D9%85%D8%AC%D8%A7%D9%86%D9%8A%D8%A9+%D9%A7+%D8%A3%D9%8A%D8%A7%D9%85&amp;trial=1&amp;src=offer" data-track="site:heroTrial">جرّب ٧ أيام مجانًا</a>
+      <a class="btn alt" href="#plans" data-track="site:heroJoin">اشترك</a>
+    </div>
     <p class="micro">التسجيل دقيقتين، وبيوصل للكابتن على طول.</p>
     <p class="micro" style="margin-top:6px">٧ أيام مجانًا، من غير كارت، وبعدها إنت اللي تقرر.</p>
     <p style="margin:10px 0 0"><a class="ghost" href="#calc" data-track="site:calcLink">احسب سعراتك مجانًا في 30 ثانية ‹</a></p>
@@ -633,7 +640,7 @@ body.lock .wa-float{display:none}
 
 <footer><div class="wrap">الكابتن ششتاوي · تدريب وتغذية ومتابعة</div><div class="csh-credit">ميديا التمارين من <a href="https://github.com/laurentwu/open-exercises-dataset" target="_blank" rel="noopener">Open Exercises Dataset</a> (CC BY 4.0)</div></footer>
 
-<div class="bar"><a class="btn" href="../trainee-app/join.html">سجّل بياناتك وابدأ</a></div>
+<div class="bar"><a class="btn" href="../trainee-app/join.html?mode=train&amp;plan=%D8%AA%D8%AC%D8%B1%D9%8A%D8%A8%D9%8A&amp;pkgLen=%D8%AA%D8%AC%D8%B1%D8%A8%D8%A9+%D9%85%D8%AC%D8%A7%D9%86%D9%8A%D8%A9+%D9%A7+%D8%A3%D9%8A%D8%A7%D9%85&amp;trial=1&amp;src=offer" data-track="site:barTrial">جرّب ٧ أيام مجانًا</a></div>
 <script src="../trainee-app/firebase-config.js"></script>
 <script>
 
