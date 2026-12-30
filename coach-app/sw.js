@@ -1,5 +1,6 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-2026-12-31.58';
+let OFFLINE_TEST = false; // للاختبار بس: بيخلي الـservice worker يخدم من الكاش كإن النت مقفول
+const CACHE_NAME = 'csh-coach-2026-12-31.59';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const NETWORK_TIMEOUT = 4500;
 
@@ -215,6 +216,7 @@ self.addEventListener('message', event => {
   }
 
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (event.data && event.data.type === 'CSH_NET_OFF') { OFFLINE_TEST = !!event.data.on; return; }
   if (event.data && event.data.type === 'CHECK_UPDATES') event.waitUntil(checkUpdates());
 });
 
@@ -422,6 +424,29 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  /* صور التمارين (أغلفة الفيديوهات) بتتقرا من نفس مخزن الفيديوهات، فبتشتغل أوفلاين
+     زي تطبيق المتدرب. أول ما تتحمل مرة على النت بتتحفظ وبتتخدم من الجهاز بعد كده. */
+  if (request.destination === 'image' || /\.(jpe?g|png|webp)(?:$|\?)/i.test(url.href)) {
+    const isExerciseMedia = url.origin === self.location.origin &&
+      (/\/assets\//.test(url.pathname));
+    if (isExerciseMedia) {
+      event.respondWith((async () => {
+        const cache = await caches.open('csh-exercise-videos-v1');
+        const cached = await cache.match(request.url, { ignoreSearch: true });
+        if (cached) return cached;
+        if (OFFLINE_TEST) return Response.error();
+        try {
+          const res = await fetch(request);
+          if (res && res.ok) { try { await cache.put(request.url, res.clone()) } catch (_) {} }
+          return res;
+        } catch (_) {
+          return Response.error();
+        }
+      })());
+      return;
+    }
+  }
+
   // Exercise videos downloaded by the user are served from device storage, including Range requests.
   if (request.destination === 'video' || /\.(mp4|webm|mov)(?:$|\?)/i.test(url.href) || url.hostname === 'ymove.app' || url.href.startsWith('https://laurentwu.github.io/open-exercises-dataset/media/')) {
     event.respondWith((async () => {
@@ -439,6 +464,7 @@ self.addEventListener('fetch', event => {
           'Content-Range': 'bytes ' + start + '-' + end + '/' + blob.size,
           'Content-Length': String(end - start + 1), 'Accept-Ranges': 'bytes' } });
       }
+      if (OFFLINE_TEST) return Response.error();
       return fetch(request);
     })());
     return;

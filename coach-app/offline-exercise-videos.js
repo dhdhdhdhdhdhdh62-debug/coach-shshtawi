@@ -14,6 +14,13 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* صور التمارين المحلية (البداية والنهاية وصورة الحركة) */
 function images(ids){
   const out=[],gifs=window.CSH_GIFD||{},st=window.CSH_STILL;
+  /* صور التمارين المحلية (الغلاف اللي جنب كل فيديو) — دي اللي كانت بتتكسر أوفلاين
+     في تطبيق المدرب، لأن CSH_STILL مقفول هناك فمكانش بيجمعها. */
+  const vids=window.CSH_REAL_VIDEOS||{};
+  for(const id of ids){
+    const v=vids[String(id)];
+    if(v&&v.poster&&!/^https?:/i.test(v.poster)){try{out.push(new URL(v.poster,location.href).href)}catch(e){}}
+  }
   for(const id of ids){
     if(st&&st.local(id))for(const w of ['start','end'])out.push(new URL(st.src(id,w),location.href).href);
     const g=gifs[id];
