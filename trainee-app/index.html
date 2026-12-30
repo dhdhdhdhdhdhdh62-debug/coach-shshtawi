@@ -769,13 +769,33 @@ addEventListener('offline',()=>{netCached=true;$('sync').textContent='أوفلا
    /* شريط «لسه متبعتش»: يفضل ظاهر لحد ما السيرفر يستلم كل التسجيلات */
     const pendingBar=()=>{let el=document.getElementById('cshPend');if(!el){el=document.createElement('div');el.id='cshPend';el.setAttribute('role','status');el.style.cssText='position:relative;left:auto;right:auto;transform:none;top:auto;display:block;margin:6px auto 4px;max-width:calc(100% - 24px);z-index:5;background:#7a4a00;color:#fff;border-radius:999px;padding:3px 12px;font-size:11.5px;line-height:1.6;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.18)';el.textContent='⏳ فيه تسجيلات لسه متبعتتش للكابتن';el.hidden=true;try{var hd=document.querySelector('header');if(hd&&hd.insertAdjacentElement){hd.insertAdjacentElement('afterend',el)}else{document.body.insertBefore(el,document.body.firstChild)}}catch(_){try{document.body.appendChild(el)}catch(__){}}}return el};
     let pendT=0,pendRun=0,pendN=0;
-    const paintBar=()=>{try{const el=pendingBar();const off=(navigator.onLine===false);if(pendN>0){el.textContent='⏳ '+pendN+' تسجيل لسه متبعتش — هيتزامن لما النت يرجع';el.hidden=false;el.style.display='block'}else if(off){el.textContent='🔌 أوفلاين — هيتزامن لما النت يرجع';el.hidden=false;el.style.display='block'}else{el.hidden=true;el.style.display='none'}}catch(_){}};
+    /* أي تسجيل ما اترفعش بيتحفظ هنا وبيتبعت لوحده لما النت يرجع،
+       بدل ما يضيع ورسالة «تعذر الحفظ» تختفي في ثانيتين. */
+    const UNSENT='csh_unsent_v1';
+    const unsentList=()=>{try{const a=JSON.parse(localStorage.getItem(UNSENT)||'[]');return Array.isArray(a)?a:[]}catch(_){return []}};
+    const unsentSet=(a)=>{try{localStorage.setItem(UNSENT,JSON.stringify(a.slice(-100)))}catch(_){}};
+    let unsentN=unsentList().length;
+    async function flushUnsent(){
+      if(navigator.onLine===false)return 0;
+      const q=unsentList();if(!q.length){unsentN=0;try{paintBar()}catch(_){}return 0}
+      const left=[];let sent=0;
+      for(const it of q){
+        try{await setDoc(doc(collection(db,'trainees',tid,'logs')),{...it.data,createdAt:Number(it.createdAt)||Date.now()});sent++}
+        catch(e){left.push(it)}
+      }
+      unsentSet(left);unsentN=left.length;try{paintBar()}catch(_){}
+      return sent;
+    }
+    window.__cshFlushUnsent=flushUnsent;
+    addEventListener('online',()=>{setTimeout(()=>{flushUnsent().catch(()=>{})},1500)});
+    setTimeout(()=>{flushUnsent().catch(()=>{})},4000);
+    const paintBar=()=>{try{const el=pendingBar();const off=(navigator.onLine===false);const tot=pendN+(Number(unsentN)||0);if(tot>0){el.textContent='⏳ '+tot+' تسجيل محفوظ على الجهاز ولسه ما اترفعش — هيتزامن لوحده';el.hidden=false;el.style.display='block'}else if(off){el.textContent='🔌 أوفلاين — هيتزامن لما النت يرجع';el.hidden=false;el.style.display='block'}else{el.hidden=true;el.style.display='none'}}catch(_){}};
     window.__cshPendBar=paintBar;
     const watchPending=()=>{const run=++pendRun;clearTimeout(pendT);pendT=setTimeout(()=>{if(run===pendRun)pendingBar().hidden=false},2500);
       waitForPendingWrites(db).then(()=>{if(run!==pendRun)return;clearTimeout(pendT);try{paintBar()}catch(_){}}).catch(()=>{})};
     addEventListener('online',()=>{setTimeout(()=>{try{paintBar()}catch(_){}},1200)});
     watchPending();
-    window.__save=(data,onFail)=>{const ref=doc(collection(db,'trainees',tid,'logs'));const w=setDoc(ref,{...data,createdAt:Date.now()});pendN++;try{paintBar()}catch(_){}watchPending();w.then(()=>{pendN=Math.max(0,pendN-1);try{paintBar()}catch(_){}}).catch(e=>{console.error(e);try{localStorage.setItem('csh_lasterr',JSON.stringify({c:(e&&e.code)||String(e&&e.message||e).slice(0,60),k:data&&data.kind,t:Date.now()}))}catch(x){}if(!(data&&data.kind==='dayclose'))toast('تعذر الحفظ — حاول تاني'+(e&&e.code?' ['+e.code+']':''));if(onFail){try{onFail(e)}catch(x){}}});return Promise.resolve(ref)};
+    window.__save=(data,onFail)=>{const ref=doc(collection(db,'trainees',tid,'logs'));const w=setDoc(ref,{...data,createdAt:Date.now()});pendN++;try{paintBar()}catch(_){}watchPending();w.then(()=>{pendN=Math.max(0,pendN-1);try{paintBar()}catch(_){}}).catch(e=>{console.error(e);try{localStorage.setItem('csh_lasterr',JSON.stringify({c:(e&&e.code)||String(e&&e.message||e).slice(0,60),k:data&&data.kind,t:Date.now()}))}catch(x){}try{const q=unsentList();q.push({at:Date.now(),createdAt:Date.now(),data:data});unsentSet(q);unsentN=q.length}catch(x){}try{paintBar()}catch(_){}if(!(data&&data.kind==='dayclose'))toast('محفوظ على الجهاز ولسه ما اترفعش — هيتبعت لوحده'+(e&&e.code?' ['+e.code+']':''));if(onFail){try{onFail(e)}catch(x){}}});return Promise.resolve(ref)};
    window.__upd=(lid,data)=>updateDoc(doc(db,'trainees',tid,'logs',lid),data).catch(e=>{console.error(e);toast('تعذر التعديل — ممكن وقت التعديل خلص')});
    window.__cshNotifyCoach=(text)=>{try{
      if(!text||String(text).length>390)return null;
