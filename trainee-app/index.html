@@ -558,7 +558,7 @@ if(!_tidOk(tid)){
 }else{try{localStorage.setItem('csh_tid',tid);if(standalone)localStorage.setItem('csh_trainee_app_tid',tid)}catch(e){}_ckSet(tid)}
 if(_tidOk(tid)){try{localStorage.setItem('csh_tid',tid)}catch(e){}_ckSet(tid)}
 const CFG=window.FIREBASE_CONFIG;
-if(!/^[a-z0-9]{16,40}$/.test(tid)){msg('<div class="empty">الرابط ناقص. افتح الرابط اللي الكابتن بعته لك كامل.</div>');try{var _sy=document.getElementById('sync');if(_sy){_sy.textContent='مفيش رابط — افتح لينك الكابتن';_sy.className='status'}window.__cshStarted=1}catch(_e){} }
+if(!/^[a-z0-9]{16,40}$/.test(tid)){msg('<div class="empty"><b>الرابط مش صح</b><br>افتح الرابط اللي الكابتن بعته لك كامل، زي ما هو بالظبط.</div>');try{var _sy=document.getElementById('sync');if(_sy){_sy.textContent='مفيش رابط — افتح لينك الكابتن';_sy.className='status'}window.__cshStarted=1}catch(_e){} }
 else if(!CFG||!CFG.apiKey){msg('<div class="empty">الصفحة لسه غير مُعدّة (ملف firebase-config.js ناقص). كلّم الكابتن.</div>')}
 else start();
 
@@ -642,7 +642,7 @@ function logsChanged(){
  const attachListeners=()=>{const onSnapshot=(...a)=>{const u=_os(...a);unsubs.push(u);return u};
   onSnapshot(doc(db,'trainees',tid),{includeMetadataChanges:true},s=>{
    netState(s.metadata.fromCache);
-   if(!s.exists()){if(!s.metadata.fromCache)msg('<div class="empty">الرابط ده غير صالح أو اتلغى. كلّم الكابتن.</div>');return}
+   if(!s.exists()){if(!s.metadata.fromCache){try{localStorage.removeItem('csh_ok_'+tid)}catch(_){}msg('<div class="empty"><b>الرابط مش صح</b><br>الرابط ده مش موجود عند الكابتن — يمكن اتكتب ناقص أو الكابتن عمله من جديد. اطلب منه يبعتهولك تاني.</div>');try{var _sx=document.getElementById('sync');if(_sx){_sx.textContent='الرابط مش صح';_sx.className='status'}}catch(_){}}return}
    {const d=s.data(),k=JSON.stringify(d);if(T&&k===lastTKey)return;lastTKey=k;T=d;document.querySelectorAll('.csh-embed').forEach(b=>b.dataset.state='')}try{coachPing()}catch(e){}renderAll()},err=>{if(err&&err.code==='permission-denied'&&!T){if(auth.currentUser&&navigator.onLine){try{localStorage.removeItem('csh_ok_'+tid)}catch(_){}msg('<div class="empty"><b>الرابط محتاج تفعيل من الكابتن</b><br>السيرفر رفض صلاحية الحساب الحالي. اطلب إعادة تفعيل الرابط.</div>')}else{console.warn('Trainee listener waiting for auth/network',err&&err.code);netShow('في انتظار استعادة جلسة الدخول…',true)}}else console.warn('trainee listener',err&&err.code)});
   onSnapshot(query(collection(db,'trainees',tid,'logs'),orderBy('createdAt','desc'),limit(50)),{includeMetadataChanges:true},s=>{
    const current=s.docs.map(d=>({id:d.id,...d.data(),pending:d.metadata.hasPendingWrites})).filter(l=>!l.deleted);
@@ -708,7 +708,7 @@ function logsChanged(){
    if(alreadySent){
     msg('<div class="empty"><b>طلبك وصل للكابتن وقيد المراجعة</b><br>سيب الصفحة مفتوحة؛ بعد ما الكابتن يوافق على الرابط، هيفتح تلقائيًا على أي جهاز يفتحه.<br><button type="button" onclick="location.reload()" style="margin-top:14px;padding:10px 18px;border-radius:10px">تحقق من الموافقة</button></div>');return
    }
-   msg('<div class="empty"><b>الرابط محتاج موافقة الكابتن</b><br>اضغط الزر لإرسال طلب تفعيل الرابط. بعد موافقة الكابتن، الرابط يفتح على أجهزتك من غير طلب جديد.<br><button id="sendDeviceRequest" type="button" style="margin-top:14px;padding:10px 18px;border-radius:10px">إرسال طلب تفعيل الرابط</button></div>');
+   msg('<div class="empty"><b>الرابط محتاج موافقة الكابتن</b><br>لو الكابتن بعتلك الرابط بنفسه، اضغط الزر لإرسال طلب تفعيل الرابط. بعد موافقة الكابتن، الرابط يفتح على أجهزتك من غير طلب جديد.<br><br><b>ولو الرابط نفسه مش صح</b> (اتكتب ناقص أو قديم) مش هيفتح — اطلب من الكابتن يبعتهولك تاني.<br><button id="sendDeviceRequest" type="button" style="margin-top:14px;padding:10px 18px;border-radius:10px">إرسال طلب تفعيل الرابط</button></div>');
    $('sendDeviceRequest').addEventListener('click',async()=>{
     const button=$('sendDeviceRequest');if(!button||button.disabled)return;
     button.disabled=true;button.textContent='جارٍ إرسال الطلب…';
