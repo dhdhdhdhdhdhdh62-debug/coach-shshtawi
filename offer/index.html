@@ -1003,14 +1003,25 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
   if(out){box.innerHTML=out;sec.hidden=false}
 })();
 </script>
-<script>
+<script id="csh-reveal-sec">/* حركة الظهور بتتعمل كل مرة العنصر يدخل الشاشة (فوق أو تحت) */
 (function(){
-  if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -40px 0px'});
-  document.querySelectorAll('body>section:not(.calc)').forEach(function(x){if(x.getBoundingClientRect().top>window.innerHeight){x.classList.add('rv');io.observe(x)}});
-  document.querySelectorAll('.pc').forEach(function(x){if(x.getBoundingClientRect().top>window.innerHeight){x.classList.add('slide');io.observe(x)}});
-})();
-</script>
+ if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ var TH=0.12;
+ function bind(els,cls){
+   if(!els.length)return;
+   var io=new IntersectionObserver(function(es){
+     es.forEach(function(e){
+       var t=e.target,r=e.intersectionRatio,on=t.classList.contains('in');
+       if(r>=TH&&!on)t.classList.add('in');
+       else if(r===0&&on)t.classList.remove('in');
+     })
+   },{threshold:[0,TH]});
+   els.forEach(function(x){x.classList.add(cls);io.observe(x)});
+ }
+ bind([].slice.call(document.querySelectorAll('body>section:not(.calc):not(.refsec)')),'rv');
+ bind([].slice.call(document.querySelectorAll('.pc')),'slide');
+ bind([].slice.call(document.querySelectorAll('#calc .wrap > *:not(#cRes)')),'rv');
+})();</script>
 <script>(function(){try{var a=document.getElementById('cshTrialWa');if(!a)return;
  var t=encodeURIComponent('عايز أجرّب الكابتن 7 أيام مجانًا يا كابتن');
  a.href='https://wa.me/'+(typeof WA_NUMBER!=='undefined'?WA_NUMBER:'201211066612')+'?text='+t;}catch(e){}})();</script>
@@ -1270,21 +1281,25 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
 #cRes:not([hidden]) .mac>div:nth-child(3){animation-delay:.85s}
 @keyframes mpop{from{opacity:0;transform:translateY(18px) scale(.85)}to{opacity:1;transform:none}}
 }</style>
-<script>(function(){
-if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-var list=document.getElementById('pkList'),al=document.getElementById('addList');
-if(!list||!al)return;
-var cards=[].slice.call(list.querySelectorAll('.pkc'));
-cards.forEach(function(c){c.classList.add('m-wait')});
-/* مقص: الأول مع الرابع، وبعدهم التاني مع التالت */
-var io=new IntersectionObserver(function(es){if(!es[0].isIntersecting)return;io.disconnect();
-cards.forEach(function(c,i){c.style.animationDelay=(i===0||i===3?.1:.65)+'s';c.classList.remove('m-wait');c.classList.add('m-in')})},{rootMargin:'0px 0px -45% 0px'});
-io.observe(list);
-var ac=[].slice.call(al.children);
-ac.forEach(function(c){c.classList.add('m-wait')});
-var io2=new IntersectionObserver(function(es){if(!es[0].isIntersecting)return;io2.disconnect();
-ac.forEach(function(c){c.classList.remove('m-wait');c.classList.add('m-in')})},{rootMargin:'0px 0px -35% 0px'});
-io2.observe(al);
+<script id="csh-reveal-cards">/* كروت الباقات والإضافات: الحركة بتتعاد كل مرة تدخل الشاشة */
+(function(){
+ if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ var list=document.getElementById('pkList'),al=document.getElementById('addList');
+ if(!list||!al)return;
+ function group(els,delay){
+   if(!els.length)return;
+   els.forEach(function(c,i){c.style.animationDelay=delay(i)+'s';c.classList.add('m-wait')});
+   var io=new IntersectionObserver(function(es){
+     es.forEach(function(e){
+       var t=e.target,r=e.intersectionRatio,on=t.classList.contains('m-in');
+       if(r>=0.15&&!on){t.classList.remove('m-wait');t.classList.add('m-in')}
+       else if(r===0&&on){t.classList.add('m-wait');t.classList.remove('m-in')}
+     })
+   },{threshold:[0,0.15]});
+   els.forEach(function(c){io.observe(c)});
+ }
+ group([].slice.call(list.querySelectorAll('.pkc')),function(i){return (i===0||i===3)?.1:.65});
+ group([].slice.call(al.children),function(i){return .1+Math.min(i,6)*.06});
 })();</script>
 <style id="csh-split-reveal">@media (prefers-reduced-motion:no-preference){
 .sp-grid .sp-box.rv-wait{opacity:0}
@@ -1292,17 +1307,25 @@ io2.observe(al);
 .sp-grid .sp-box:nth-child(odd){--x:100%;--y:-40%;--r:8deg}
 .sp-grid .sp-box:nth-child(even){--x:-100%;--y:40%;--r:-8deg}
 }</style>
-<script>(function(){
- /* كروت البرامج جوه الشيت: بتدخل بنفس حركة الباقات أول ما الشيت يفتح */
+<script id="csh-reveal-split">/* كروت البرامج جوه الشيت: نفس الحركة، وبتتعاد كل مرة تدخل الشاشة */
+(function(){
  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  var host=document.getElementById('shBox'); if(!host)return;
+ var io=new IntersectionObserver(function(es){
+   es.forEach(function(e){
+     var t=e.target,r=e.intersectionRatio,on=t.classList.contains('rv-in');
+     if(r>=0.15&&!on){t.classList.remove('rv-wait');t.classList.add('rv-in')}
+     else if(r===0&&on){t.classList.add('rv-wait');t.classList.remove('rv-in')}
+   })
+ },{threshold:[0,0.15]});
  function paint(){
-   var grids=host.querySelectorAll('.sp-grid');
-   [].slice.call(grids).forEach(function(grid){
-     if(grid.dataset.rv)return; grid.dataset.rv='1';
+   [].slice.call(host.querySelectorAll('.sp-grid')).forEach(function(grid){
      [].slice.call(grid.children).forEach(function(c,i){
+       if(c.dataset.rvObs==='1')return;
+       c.dataset.rvObs='1';
+       c.style.animationDelay=(0.06+i*0.045)+'s';
        c.classList.add('rv-wait');
-       setTimeout(function(){c.classList.remove('rv-wait');c.classList.add('rv-in')},60+i*45);
+       io.observe(c);
      });
    });
  }
@@ -1326,6 +1349,7 @@ io2.observe(al);
     link.setAttribute('aria-expanded', willOpen?'true':'false');
     if(willOpen){
       count();
+      try{ sec.querySelectorAll('.rv').forEach(function(x){x.classList.add('in')}) }catch(_){}
       try{ sec.scrollIntoView({behavior:'smooth',block:'start'}) }catch(_){ sec.scrollIntoView() }
     }else{
       try{ link.scrollIntoView({behavior:'smooth',block:'center'}) }catch(_){}
