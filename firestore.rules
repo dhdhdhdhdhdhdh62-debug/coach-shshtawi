@@ -15,10 +15,16 @@ service cloud.firestore {
       return isTrainee()
         && exists(/databases/$(database)/documents/trainees/$(tid)/members/$(request.auth.uid));
     }
+    /* الرابط المتفعّل. ولو الكابتن قفل المتدرب على جهازه (devicesOnly)،
+       يبقى الجهاز اللي سجّل نفسه بس هو اللي يعدي. مفيش قفل جماعي: الحقل ده
+       بيتحدد لكل متدرب لوحده من كارت المتدرب. */
     function hasApprovedLink(tid) {
+      let st = get(/databases/$(database)/documents/trainees/$(tid)/linkAccess/status);
       return isTrainee()
         && exists(/databases/$(database)/documents/trainees/$(tid)/linkAccess/status)
-        && get(/databases/$(database)/documents/trainees/$(tid)/linkAccess/status).data.enabled == true;
+        && st.data.enabled == true
+        && (st.data.get('devicesOnly', false) != true
+            || exists(/databases/$(database)/documents/accessRequests/$(tid + '_' + request.auth.uid)));
     }
     function canAccess(tid) { return isCoach() || isMember(tid) || hasApprovedLink(tid); }
 
