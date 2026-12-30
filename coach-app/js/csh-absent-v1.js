@@ -254,10 +254,21 @@ function renderHome(){
 }
 
 /* تحميل أول مرة: نعرض اللي عندنا، وبعدين نسحب آخر فتح للتطبيق من العامل */
-function boot(){
+function refreshViews(){
   try{renderHome()}catch(e){}
-  pull(false).then(function(){try{renderHome()}catch(e){};try{var p=$('page-followup');if(p&&!p.classList.contains('hidden'))render()}catch(e){}});
-  pullFirestore(false).then(function(){try{renderHome()}catch(e){};try{var p=$('page-followup');if(p&&!p.classList.contains('hidden'))render()}catch(e){}});
+  try{var p=$('page-followup');if(p&&!p.classList.contains('hidden'))render()}catch(e){}
+  try{var w=$('page-weekly');if(w&&!w.classList.contains('hidden')&&window.CSH_WEEKLY)window.CSH_WEEKLY.render()}catch(e){}
+}
+function boot(){
+  refreshViews();
+  pull(false).then(refreshViews);
+  /* جلسة الكابتن بتجهز بعد تحميل الصفحة — بنستناها قبل ما نسحب من السحابة */
+  (function tick(n){
+    var S=window.__cshS;
+    if(S&&S.api&&S.user){ pullFirestore(false).then(refreshViews); return }
+    if(n>75)return;
+    setTimeout(function(){tick(n+1)},800);
+  })(0);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 setInterval(function(){try{renderHome()}catch(e){}},8000);
