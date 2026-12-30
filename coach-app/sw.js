@@ -79,6 +79,7 @@ const APP_SHELL = [
   './js/csh-photo-shrink.js?v=1',
   './load-mgmt.js',
   './social.js',
+  './js/csh-referral-core.js',
   './gifd.js',
   './exercise-stills.js?v=11',
   './ai-coach.js',
