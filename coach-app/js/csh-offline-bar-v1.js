@@ -8,7 +8,7 @@ function pending(){
     var d=JSON.parse(localStorage.getItem('csh_clients_dirty_v1')||'[]');
     n=Array.isArray(d)?d.length:Object.keys(d||{}).length;
   }catch(e){n=0}
-  try{var s=window.CSH_SYNC&&window.CSH_SYNC.status&&window.CSH_SYNC.status();if(s&&s.dirty)sd=true}catch(e){}
+  try{var s=window.CSH_SYNC&&window.CSH_SYNC.status&&window.CSH_SYNC.status();if(s&&s.pending)sd=true}catch(e){}
   return {n:n,sd:sd};
 }
 function paint(){

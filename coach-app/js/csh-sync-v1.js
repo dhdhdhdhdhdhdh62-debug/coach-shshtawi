@@ -8,7 +8,7 @@
 var KEYS=['csh_clients_v1','coachShshtawyPrograms','csh_phones_v1','csh_nutrition_v1','csh_payments_v1',
           'csh_goals_v1','csh_attendance_v1','csh_online_links_v1','csh_link_prog_v1','csh_coach_profile_v1'];
 var COL='coachData', MAXDOC=900000;
-var timer=null, dirty=false, busy=false, ready=false, db=null, uid=null, lastPush=0, lastErr='';
+var timer=null, dirty=false, busy=false, ready=false, db=null, uid=null, lastPush=0, lastErr='', lastWrite=0;
 
 function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function set(k,v){try{localStorage.setItem(k,v)}catch(e){console.error("[csh]",e)}}
@@ -18,13 +18,13 @@ function isEmpty(v){return v==null||v===''||v==='[]'||v==='{}'||v==='null'}
 var _set=Storage.prototype.setItem;
 Storage.prototype.setItem=function(k,v){
   var r=_set.apply(this,arguments);
-  try{if(KEYS.indexOf(k)>=0){dirty=true;clearTimeout(timer);timer=setTimeout(function(){push()},2500)}}catch(e){}
+  try{if(KEYS.indexOf(k)>=0){dirty=true;lastWrite=Date.now();clearTimeout(timer);timer=setTimeout(function(){push()},2500)}}catch(e){}
   return r;
 };
 /* الكتابة على المفاتيح الكبيرة بتعدّي على نسخة المتصفح المعدّلة في csh-idb-store-v1،
    فاللف اللي فوق مش بيشوفها. بنسمع الحدث اللي بيتطلق من هناك. */
 document.addEventListener('csh:key-written',function(e){
-  try{var k=e&&e.detail&&e.detail.key;if(k&&KEYS.indexOf(k)>=0){dirty=true;clearTimeout(timer);timer=setTimeout(function(){push()},2500)}}catch(_){}
+  try{var k=e&&e.detail&&e.detail.key;if(k&&KEYS.indexOf(k)>=0){dirty=true;lastWrite=Date.now();clearTimeout(timer);timer=setTimeout(function(){push()},2500)}}catch(_){}
 });
 
 async function gz(s){
@@ -113,7 +113,7 @@ async function boot(){
     var r=await restore();
     await push();                                   /* backfill أول مرة + مرآة دائمة */
     setInterval(function(){if(dirty)push()},20000);
-    window.CSH_SYNC={push:push,restore:restore,readDoc:readDoc,status:function(){return {uid:uid,ready:ready,lastPush:lastPush,lastErr:lastErr,dirty:!!dirty,busy:!!busy}}};
+    window.CSH_SYNC={push:push,restore:restore,readDoc:readDoc,status:function(){return {uid:uid,ready:ready,lastPush:lastPush,lastErr:lastErr,dirty:!!dirty,busy:!!busy,pending:(lastWrite>lastPush)||!!lastErr}}};
     /* أول ما النت يرجع: ارفع اللي مستني على طول بدل ما نستنى كتابة جديدة */
     addEventListener('online',function(){dirty=true;setTimeout(function(){push()},1500)});
     addEventListener('offline',function(){try{window.dispatchEvent(new Event('csh:sync-state'))}catch(_){}});
