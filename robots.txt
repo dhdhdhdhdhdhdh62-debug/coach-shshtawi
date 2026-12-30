@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /coach-app/
+Disallow: /trainee-app/
+
+Sitemap: https://coach-shshtawy.pages.dev/sitemap.xml
