@@ -141,6 +141,11 @@ function cshProgItemSet(p){
  return o;
 }
 function cshProgSame(a,b){
+ /* نفس الاسم ونفس المتدرب ونفس تاريخ الإنشاء = نسخة مكررة حتى لو التمارين اتعدلت */
+ try{
+  var ca=String((a&&a.created)||'').trim(),cb=String((b&&b.created)||'').trim();
+  if(ca&&cb&&cshProgNameKey(ca)===cshProgNameKey(cb))return true;
+ }catch(e){}
  var A=cshProgItemSet(a),B=cshProgItemSet(b),ka=Object.keys(A),kb=Object.keys(B);
  if(!ka.length||!kb.length)return !ka.length&&!kb.length;
  var inter=0;ka.forEach(function(k){if(B[k])inter++});
