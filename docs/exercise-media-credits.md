@@ -34,6 +34,15 @@
 - `trainee-app/assets/videos/shoulders/dumbbell-seated-lateral-raise.{mp4,jpg}`
 - `trainee-app/assets/videos/shoulders/dumbbell-side-lying-lateral-raise.{mp4,jpg}`
 
+## ميديا تمرين ٣٢٠ — Iso-Lateral Horizontal Bench Press (ديسمبر ٢٠٢٦)
+
+الميديا اتستبدلت بصورتين من صاحب التطبيق: وضع البداية ووضع النهاية.
+
+- `trainee-app/assets/videos/chest/iso-lateral-horizontal-bench-press.{mp4,jpg}`
+- المصدر: صور بعتها صاحب التطبيق. **الترخيص غير موثّق**، وفيه علامة مائية ظاهرة (`sportexscience`) على الصدر في الصورتين.
+- التعديل: توحيد الكادر على 720×540 بخلفية بيضا، وتحويل الصورتين لأنيميشن ٣ ثواني + صورة غلاف.
+- **مطلوب قبل الاعتماد:** التأكد من حق استخدام الصور أو استبدالها بمصدر مرخّص.
+
 ## استبدال ميديا تمرين ISO-Lateral Hammer Strength Bench Press (ديسمبر ٢٠٢٦)
 
 التمرين في التطبيق رقم **320**. الميديا القديمة كانت كليب إنكلاين مش مطابق، واتستبدلت بكليب الجهاز المستوي.
