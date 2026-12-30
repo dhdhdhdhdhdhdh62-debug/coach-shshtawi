@@ -22,8 +22,6 @@ function snapPage(){
 }
 function snapBuilder(){
   try{
-    var page=$('page-builder');
-    if(!page||page.classList.contains('hidden'))return;
     var d={
       n:($('programName')||{}).value||'',
       g:($('programGoal')||{}).value||'',
@@ -68,7 +66,6 @@ function restorePage(){
 function start(){
   if(ready)return; ready=true;
   restoreBuilder();
-  restorePage();
   snapPage();
   setInterval(snapPage,600);
   setInterval(snapBuilder,1500);
