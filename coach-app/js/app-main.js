@@ -74,6 +74,32 @@ function cshMarkDeleted(id){
 function cshUnmarkDeleted(id){
  try{var m=cshDeadMap();if(m[String(id)]){delete m[String(id)];localStorage.setItem(CSH_DEL_KEY,JSON.stringify(m))}}catch(e){}
 }
+/* ===== تنضيف التكرار: نسخة احتياطية الأول، وبعدين نسخة واحدة لكل برنامج ===== */
+function cshProgSig(p){
+ try{return [String(p.name||''),String(p.goal||''),String(p.level||''),String(p.clientId||''),
+  (p.items||[]).map(function(x){return String(x.id)+':'+String(x.sets||'')+':'+String(x.reps||'')}).join('|'),
+  String(p.created||'')].join('#')}catch(e){return String(Math.random())}
+}
+function cshDedupePrograms(force){
+ try{
+  var raw=JSON.parse(localStorage.getItem('coachShshtawyPrograms')||'[]');
+  if(!Array.isArray(raw)||raw.length<2)return {before:raw.length,after:raw.length,removed:0};
+  var byId={},bySig={},out=[],removed=0;
+  raw.forEach(function(p){
+   if(!p||typeof p!=='object'){out.push(p);return}
+   var id=String(p.id),sig=cshProgSig(p);
+   if(byId[id]||bySig[sig]){removed++;return}
+   byId[id]=1;bySig[sig]=1;out.push(p);
+  });
+  if(!removed)return {before:raw.length,after:raw.length,removed:0};
+  /* نسخة احتياطية كاملة قبل أي مسح */
+  try{localStorage.setItem('csh_backup_before_dedupe_'+Date.now(),JSON.stringify(raw))}catch(e){}
+  try{localStorage.setItem('coachShshtawyPrograms',JSON.stringify(out))}catch(e){return {before:raw.length,after:raw.length,removed:0,err:'quota'}}
+  return {before:raw.length,after:out.length,removed:removed};
+ }catch(e){return {before:0,after:0,removed:0,err:String(e&&e.name)}}
+}
+window.cshDedupePrograms=cshDedupePrograms;
+try{setTimeout(function(){var r=cshDedupePrograms();if(r&&r.removed){try{window.toast&&window.toast('اتشال '+r.removed+' برنامج مكرر — فيه نسخة احتياطية كاملة على الجهاز')}catch(e){}try{window.renderSaved&&window.renderSaved()}catch(e){}}},4000)}catch(e){}
 function loadPrograms(){
  try{
   var all=JSON.parse(localStorage.getItem('coachShshtawyPrograms')||'[]');

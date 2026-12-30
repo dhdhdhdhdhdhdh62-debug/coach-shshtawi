@@ -117,9 +117,13 @@ function paint(){
   /* أي كارت فضل في المجموعات وبرنامجه مش في القايمة الحالية (اتحذف) بيتشال فورًا —
      من غير كده كان بيفضل ظاهر والعداد بيفضل غلط لحد ما الصفحة تتعملها reload. */
   [mine,tr].forEach(function(box){
+    var seen={};
     [].slice.call(box.querySelectorAll('.saveditem')).forEach(function(it){
       var id=idOf(it);
-      if(!id||!byId[String(id)]){try{it.remove()}catch(e){}}
+      if(!id||!byId[String(id)]){try{it.remove()}catch(e){}return}
+      /* منع التكرار: كارت واحد بس لكل برنامج — أي نسخة زيادة بتتشال فورًا */
+      if(seen[String(id)]){try{it.remove()}catch(e){}return}
+      seen[String(id)]=1;
     });
   });
 
