@@ -88,7 +88,7 @@ var MAIN=[['home','🏠','الرئيسية'],['requests','📥','طلبات'],['
 var TOOLS=[['communication','💬','التواصل'],['library','📚','مكتبة التمارين'],['methods','🧩','طرق التدريب'],
   ['membership','🎟️','الحضور والاشتراكات'],['schedule','🗓️','الجدول'],['progress','📈','التطور والأداء'],['trprog','📉','تطور المتدرب'],
   ['nutrition','🥗','التغذية'],['trials','🎁','التجريبيين واللينكات'],['guide','📘','دليل الاستخدام'],
-  ['followup','☑️','المتابعة اليومية'],['weekly','📊','التقرير الأسبوعي'],['numbers','📈','لوحة الأرقام']];
+  ['followup','☑️','المتابعة اليومية'],['weekly','📊','التقرير الأسبوعي'],['numbers','📈','لوحة الأرقام'],['reviews','⭐','تقييمات المتدربين']];
 function origBtn(page){
   if(page==='devices'){var b=document.querySelector('nav.nav button[onclick*="approve-device"]');return b}
   if(page==='followup'){var f=document.querySelector('nav.nav button[data-page="followup"]');if(f)return f}
