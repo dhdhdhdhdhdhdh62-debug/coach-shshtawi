@@ -38,7 +38,7 @@ window.renderBuilderChoices=function(){
   host.innerHTML=list.map(e=>{
     const other=usedElsewhere(e.id),here=PB.dayItems().some(x=>Number(x.id)===e.id);
     const label=other?'🔒 في '+PB.days[other.day].name:here?'✓ مضاف':'+ أضف';
-    return `<article class="builder-choice${other?' locked':''}">${(()=>{const V=(window.CSH_REAL_VIDEOS||{})[String(e.id)]||{};const src=V.poster||(V.url?String(V.url).replace(/\.mp4(\?.*)?$/,'.jpg'):'');return src?`<img class="csh-still" loading="lazy" src="${escH(src)}" alt="${escH(e.ar)}">`:'<div class="ccx-novid ccx-card-ph">مفيش فيديو</div>'})()}<div><strong>${escH(e.en)}</strong><small class="muted" style="display:block">${escH(short(e.region))}</small></div><button class="btn" onclick="addExercise(${e.id})"${other||here?' disabled':''}>${escH(label)}</button></article>`;
+    return `<article class="builder-choice${other?' locked':''}">${(()=>{const V=(window.CSH_REAL_VIDEOS||{})[String(e.id)]||{};const src=V.poster||(V.url?String(V.url).replace(/\.mp4(\?.*)?$/,'.jpg'):'');return src?`<img class="csh-still" loading="lazy" src="${escH(src)}" alt="${escH(e.ar)}">`:'<div class="ccx-novid ccx-card-ph">مفيش فيديو</div>'})()}<div><strong>${(typeof cshExTitle==="function")?cshExTitle(e):escH(e.en)}</strong><small class="muted" style="display:block">${escH(short(e.region))}</small></div><button class="btn" onclick="addExercise(${e.id})"${other||here?' disabled':''}>${escH(label)}</button></article>`;
   }).join('')||'<div class="empty">مفيش تمارين مطابقة، جرّب عضلة أو بحث تاني.</div>';
   host.scrollTop=top;
   window.CSH_ENC._internals.Prog.decorate();

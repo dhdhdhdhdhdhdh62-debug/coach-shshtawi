@@ -14,7 +14,7 @@ function ex(id){
   try{var arr=(typeof EXERCISES!=='undefined'?EXERCISES:[]);for(var i=0;i<arr.length;i++){if(Number(arr[i].id)===Number(id))return arr[i]}}catch(e){}
   return null;
 }
-function exName(id){var e=ex(id);return e?(e.ar||e.name||String(id)):String(id)}
+function exName(id){var e=ex(id);return e?((e.alias&&/[\u0600-\u06FF]/.test(e.alias)?e.alias:'')||e.ar||e.name||String(id)):String(id)}
 function sections(items){
   var m={};(items||[]).forEach(function(it){var e=ex(it.id);var s=(e&&(e.section||e.group||e.muscle||e.bodyPart))||'';if(s)m[s]=(m[s]||0)+1});
   return Object.keys(m).sort(function(a,b){return m[b]-m[a]}).slice(0,4);
