@@ -578,6 +578,46 @@ body.lock .wa-float{display:none}
 
 
 
+<style id="csh-rev-css">
+/* آراء المتدربين: شريط أفقي بيتحرك لوحده وبيتسحب بالإصبع.
+   بيظهر بس لما يكون فيه تقييمات، وبيختفي خالص لو مفيش. */
+.rev{background:var(--surf);border-block:1px solid var(--line);overflow:hidden}
+.rev .rev-hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.rev .rev-hd h2{margin:0}
+.rev .rev-avg{display:flex;align-items:center;gap:9px;margin-inline-start:auto;padding:8px 13px;background:var(--bg);border:1px solid var(--line);border-radius:14px}
+.rev .rev-avg b{font:800 26px/1 Changa,sans-serif;color:var(--gold)}
+.rev .rev-avg b small{font:600 12px/1 Changa,sans-serif;color:var(--mute)}
+.rev .rev-avg .st{color:#b8651a;font-size:15px;letter-spacing:2px;line-height:1}
+.rev .rev-avg .st i{font-style:normal;opacity:.22}
+.rev .rev-avg .cn{font:600 12px/1.4 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:var(--mute)}
+.rev .rev-strip{position:relative;margin:0 -20px;overflow:hidden}
+.rev .rev-strip::before,.rev .rev-strip::after{content:"";position:absolute;top:0;bottom:0;width:26px;z-index:2;pointer-events:none}
+.rev .rev-strip::before{right:0;background:linear-gradient(to left,var(--surf),transparent)}
+.rev .rev-strip::after{left:0;background:linear-gradient(to right,var(--surf),transparent)}
+.rev .rev-track{display:flex;gap:12px;padding:2px 20px 10px;will-change:transform;touch-action:pan-y;cursor:grab}
+.rev .rev-copy{display:flex;gap:12px;flex:none}
+.rev .rc{flex:0 0 auto;width:76vw;max-width:290px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 15px}
+.rev .rc-top{display:flex;align-items:baseline;gap:8px}
+.rev .rc-name{font:800 15px/1.4 Changa,sans-serif;color:var(--ink)}
+.rev .rc-when{margin-inline-start:auto;font:600 11.5px/1.5 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:var(--mute)}
+.rev .rc-stars{color:#b8651a;font-size:14px;letter-spacing:2px;margin:4px 0 0}
+.rev .rc-stars i{font-style:normal;opacity:.22}
+.rev .rc-text{margin:6px 0 0;font-size:15px;line-height:1.8;color:var(--ink)}
+@media(min-width:761px){.rev .rc{width:300px}}
+@media(prefers-reduced-motion:reduce){.rev .rev-track{cursor:default}}
+</style>
+<section class="rev" id="reviews" hidden>
+  <div class="wrap">
+    <div class="rev-hd">
+      <h2>آراء المتدربين</h2>
+      <div class="rev-avg" id="revTop"></div>
+    </div>
+    <div class="rev-strip" id="revStrip">
+      <div class="rev-track" id="revList" aria-label="آراء المتدربين"></div>
+    </div>
+  </div>
+</section>
+
 <section class="pk" id="plans" style="padding-bottom:96px">
   <div class="wrap">
     <h2>اختار باقتك</h2>
@@ -1192,6 +1232,89 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
   },true);
 })();
 </script>
+<script>/* آراء المتدربين على صفحة العرض: بتُقرأ من التقييمات اللي الكابتن وافق ينشرها بس.
+   شريط أفقي بيتحرك لوحده ويتسحب بالإصبع. لو مفيش ولا تقييم منشور، القسم كله بيتشال. */
+(function(){
+  var FB='https://www.gstatic.com/firebasejs/10.12.2/';
+  function $(i){return document.getElementById(i)}
+  function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function firstName(n){var a=String(n||'').trim().split(/\s+/);return a[0]||'متدرب'}
+  function ar(n){try{return Number(n).toLocaleString('en-US')}catch(e){return String(n)}}
+  function stars(n){var o='';for(var i=1;i<=5;i++)o+='<i style="'+(i<=n?'opacity:1':'')+'">★</i>';return o}
+  function when(ms){try{return new Date(Number(ms)).toLocaleDateString('ar-EG',{month:'long',year:'numeric'})}catch(e){return ''}}
+
+  function card(r){
+    return '<article class="rc"><div class="rc-top"><div class="rc-name">'+E(firstName(r.name))+'</div>'
+      +(r.when?'<div class="rc-when">'+E(r.when)+'</div>':'')+'</div>'
+      +'<div class="rc-stars">'+stars(Number(r.stars)||0)+'</div>'
+      +(r.text?'<p class="rc-text">'+E(r.text)+'</p>':'')+'</article>';
+  }
+
+  function render(list){
+    var rows=(list||[]).filter(function(r){return r&&r.published&&Number(r.stars)>0});
+    if(!rows.length){var s=$('reviews');if(s)s.hidden=true;return}
+    rows.sort(function(a,b){return (Number(b.publishedAt||b.updatedAt)||0)-(Number(a.publishedAt||a.updatedAt)||0)});
+    rows=rows.map(function(r){return {name:r.name,stars:r.stars,text:r.text,when:when(r.publishedAt||r.updatedAt||r.createdAt)}});
+    var avg=rows.reduce(function(a,r){return a+(Number(r.stars)||0)},0)/rows.length;
+    $('revTop').innerHTML='<b dir="ltr">'+(Math.round(avg*10)/10).toFixed(1)+'<small> من ٥</small></b>'
+      +'<span class="st">'+stars(Math.round(avg))+'</span>'
+      +'<span class="cn">'+ar(rows.length)+' متدرب قيّموا الكابتن</span>';
+    var html=rows.map(card).join('');
+    /* نسختين ورا بعض عشان الشريط يلف من غير ما يبان قطع */
+    $('revList').innerHTML='<div class="rev-copy">'+html+'</div><div class="rev-copy" aria-hidden="true">'+html+'</div>';
+    var sec=$('reviews'); if(sec) sec.hidden=false;
+    strip();
+  }
+  window.CSH_REVIEWS_OFFER={render:render};
+
+  /* ===== الشريط: حركة لوحدها + سحب بالإصبع (transform، مش سكرول) ===== */
+  function strip(){
+    var wrap=$('revStrip'), t=$('revList');
+    if(!wrap||!t||t.getAttribute('data-run')==='1')return;
+    if(!t.querySelector('.rev-copy'))return;
+    t.setAttribute('data-run','1');
+    var reduce=false;
+    try{reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+    var off=0, copyW=0, last=0, drag=false, startX=0, startOff=0, paused=false, tmr=0, visible=true;
+    function measure(){var c=t.querySelector('.rev-copy');copyW=c?(c.getBoundingClientRect().width+12):0}
+    function apply(){t.style.transform='translate3d('+off.toFixed(2)+'px,0,0)'}
+    /* المحتوى في RTL بيتحرك لليمين عشان التقييم اللي بعده يبان */
+    function norm(){if(copyW>0){while(off>=copyW)off-=copyW;while(off<0)off+=copyW}}
+    function rest(ms){clearTimeout(tmr);tmr=setTimeout(function(){paused=false},ms||2500)}
+    wrap.addEventListener('pointerdown',function(e){drag=true;paused=true;startX=e.clientX;startOff=off;clearTimeout(tmr);try{wrap.setPointerCapture(e.pointerId)}catch(x){}});
+    wrap.addEventListener('pointermove',function(e){if(!drag)return;off=startOff+(e.clientX-startX);norm();apply()});
+    ['pointerup','pointercancel'].forEach(function(ev){wrap.addEventListener(ev,function(){if(!drag)return;drag=false;rest(2800)})});
+    wrap.addEventListener('mouseenter',function(){if(!drag)paused=true;clearTimeout(tmr)});
+    wrap.addEventListener('mouseleave',function(){if(!drag)rest(400)});
+    if('IntersectionObserver' in window){
+      try{new IntersectionObserver(function(en){visible=en[0].isIntersecting},{threshold:0}).observe(wrap)}catch(e){}
+    }
+    function loop(ts){
+      requestAnimationFrame(loop);
+      if(!last)last=ts;
+      var dt=Math.min(3,(ts-last)/16.7); last=ts;
+      if(drag||paused||reduce||!visible)return;
+      if(!copyW){measure();if(!copyW)return;norm();apply()}
+      off+=0.45*dt; norm(); apply();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  function load(){
+    Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-firestore.js')]).then(function(m){
+      var App=m[0],F=m[1];
+      var app=(App.getApps&&App.getApps().length)?App.getApp():App.initializeApp(window.firebaseConfig||window.FIREBASE_CONFIG);
+      var db=window.cshDb?window.cshDb(F,app):F.getFirestore(app);
+      return F.getDocs(F.query(F.collection(db,'reviews'),F.where('published','==',true)));
+    }).then(function(snap){
+      render(snap.docs.map(function(d){var o=d.data()||{};o.id=d.id;return o}));
+    }).catch(function(e){
+      /* مفيش قراءة (القواعد لسه ما اتنشرتش أو النت قطع): القسم يفضل مخفي */
+      console.warn('reviews',e&&e.code);
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',load);else load();
+})();</script>
 </body>
 </html>
 
