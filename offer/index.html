@@ -1251,6 +1251,43 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',load);else load();
 })();</script>
+<style>/* حركة الباقات ونتيجة الحاسبة */
+@media (prefers-reduced-motion:no-preference){
+#plans,#addons{overflow:clip}
+#pkList .pkc.m-wait{opacity:0}
+#pkList .pkc.m-in{animation:mside 1s cubic-bezier(.22,.8,.3,1) both}
+#pkList .pkc:nth-child(1){--x:90%;--y:-60%;--r:14deg}
+#pkList .pkc:nth-child(2){--x:-90%;--y:-60%;--r:-14deg}
+#pkList .pkc:nth-child(3){--x:90%;--y:60%;--r:-14deg}
+#pkList .pkc:nth-child(4){--x:-90%;--y:60%;--r:14deg}
+#addList>.m-wait{opacity:0}
+#addList>.m-in{animation:mside 1s cubic-bezier(.22,.8,.3,1) .1s both}
+#addList>:nth-child(odd){--x:100%;--y:-45%;--r:9deg}
+#addList>:nth-child(even){--x:-100%;--y:45%;--r:9deg}
+@keyframes mside{from{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}to{opacity:1;transform:none}}
+#cRes:not([hidden]) .big,#cRes:not([hidden]) .mac>div{animation:mpop .6s cubic-bezier(.2,.9,.3,1.3) both}
+#cRes:not([hidden]) .big{animation-delay:.3s}
+#cRes:not([hidden]) .mac>div:nth-child(1){animation-delay:.55s}
+#cRes:not([hidden]) .mac>div:nth-child(2){animation-delay:.7s}
+#cRes:not([hidden]) .mac>div:nth-child(3){animation-delay:.85s}
+@keyframes mpop{from{opacity:0;transform:translateY(18px) scale(.85)}to{opacity:1;transform:none}}
+}</style>
+<script>(function(){
+if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+var list=document.getElementById('pkList'),al=document.getElementById('addList');
+if(!list||!al)return;
+var cards=[].slice.call(list.querySelectorAll('.pkc'));
+cards.forEach(function(c){c.classList.add('m-wait')});
+/* مقص: الأول مع الرابع، وبعدهم التاني مع التالت */
+var io=new IntersectionObserver(function(es){if(!es[0].isIntersecting)return;io.disconnect();
+cards.forEach(function(c,i){c.style.animationDelay=(i===0||i===3?.1:.65)+'s';c.classList.remove('m-wait');c.classList.add('m-in')})},{rootMargin:'0px 0px -45% 0px'});
+io.observe(list);
+var ac=[].slice.call(al.children);
+ac.forEach(function(c){c.classList.add('m-wait')});
+var io2=new IntersectionObserver(function(es){if(!es[0].isIntersecting)return;io2.disconnect();
+ac.forEach(function(c){c.classList.remove('m-wait');c.classList.add('m-in')})},{rootMargin:'0px 0px -35% 0px'});
+io2.observe(al);
+})();</script>
 </body>
 </html>
 
