@@ -412,7 +412,14 @@ function deviceLine(cid){
   var S=window.__cshS||{},l=S.links&&S.links[cid];
   if(!l||!l.tid)return '';
   var tid=l.tid,d=(window.__cshDevices||{})[tid],pend=d&&d.pend?d.pend.length:0;
-  return '<small style="display:block;color:#7a6a4a">📱 أجهزة الرابط'+(pend?' • '+pend+' طلب جديد':'')+'</small>'+
+  var LS=window.__cshLinkState||{},st=LS[tid];
+  if(st===undefined){try{window.cshLoadLinkState&&window.cshLoadLinkState(tid)}catch(e){}}
+  var status=st===undefined?'<span style="color:#7a6a4a">🔗 حالة الرابط: بتحميل…</span>'
+   :(st?'<b style="color:#1f5c39">🔗 الرابط مفعّل ✓ — المتدرب يقدر يسجّل تمرينه</b>'
+        :'<b style="color:#8a2b1f">🔗 الرابط مش مفعّل — تمرين المتدرب مش هيوصل لك</b>');
+  return '<small style="display:block;margin-top:5px;font-weight:700">'+status+'</small>'
+   +(st===false?'<div class="actions" style="margin-top:6px"><button class="btn primary" type="button" onclick="cshEnableLink(\''+esc(tid)+'\')">✅ تفعيل الرابط</button></div>':'')
+   +'<small style="display:block;color:#7a6a4a;margin-top:4px">📱 أجهزة الرابط'+(pend?' • '+pend+' طلب جديد':'')+'</small>'+
    '<div class="actions" style="margin-top:6px"><button class="btn" type="button" onclick="cshDevPanel(\''+esc(tid)+'\')">📱 الأجهزة المسموحة</button></div>'+
    '<div class="dev-panel" data-devpanel="'+esc(tid)+'" hidden style="margin-top:6px"></div>';
  }catch(e){return ''}
