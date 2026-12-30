@@ -174,8 +174,11 @@ function deleteProgram(id){
     (سلة المحذوفات، مستند المتدرب) لو فشلت تتخطى من غير ما توقف الحذف. */
  var key=String(id), found=null, marked=false, staged=false;
  try{
-  var all=loadPrograms();
-  found=all.find(p=>String(p.id)===key)||null;
+  /* بنقرا القايمة الخام مش loadPrograms: موديول السحابة بيسجّل شاهد الحذف قبل ما
+     الدالة دي تشتغل، فلو قارينا من القايمة المفلترة البرنامج يبان مش موجود،
+     ومايتحفظش في سلة المحذوفات. الخام هو الأصل. */
+  var all=JSON.parse(localStorage.getItem('coachShshtawyPrograms')||'[]');
+  if(Array.isArray(all))found=all.find(p=>p&&String(p.id)===key)||null;
  }catch(e){}
  if(found&&!confirm('البرنامج هيروح لسلة المحذوفات لمدة ٣٠ يومًا. متأكد؟'))return;
  /* ١) شاهد الحذف — كتابة صغيرة بتنجح حتى لو التخزين مليان أو البرنامج مش في القايمة */
