@@ -21,6 +21,11 @@ Storage.prototype.setItem=function(k,v){
   try{if(KEYS.indexOf(k)>=0){dirty=true;clearTimeout(timer);timer=setTimeout(function(){push()},2500)}}catch(e){}
   return r;
 };
+/* الكتابة على المفاتيح الكبيرة بتعدّي على نسخة المتصفح المعدّلة في csh-idb-store-v1،
+   فاللف اللي فوق مش بيشوفها. بنسمع الحدث اللي بيتطلق من هناك. */
+document.addEventListener('csh:key-written',function(e){
+  try{var k=e&&e.detail&&e.detail.key;if(k&&KEYS.indexOf(k)>=0){dirty=true;clearTimeout(timer);timer=setTimeout(function(){push()},2500)}}catch(_){}
+});
 
 async function gz(s){
   var st=new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'));

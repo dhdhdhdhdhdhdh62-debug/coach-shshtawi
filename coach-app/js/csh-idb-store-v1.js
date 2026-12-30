@@ -206,6 +206,10 @@
         try { mem[k] = String(v); } catch (e) {}
         var ok = rawSet(k, String(v));
         setTimeout(function () { migrateOne(k).catch(function () {}); }, 0);
+        /* إعلان لكل من يهمه: فيه كتابة حصلت على المفتاح ده (عدّاد التعديلات المعلقة،
+           ومزامنة المرآة). قبل كده كانوا بيلفّوا دالة المتصفح العامة، واللف ده بيعدي
+           من غير ما يشوف المفاتيح دي خالص. */
+        try { document.dispatchEvent(new CustomEvent('csh:key-written', { detail: { key: k } })); } catch (e) {}
         return ok ? undefined : origSet.call(localStorage, k, v);
       }
       return origSet.call(localStorage, k, v);

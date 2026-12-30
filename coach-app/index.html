@@ -1329,6 +1329,9 @@ function markDirty(){
 }
 const _setItem=Storage.prototype.setItem;
 Storage.prototype.setItem=function(k){const r=_setItem.apply(this,arguments);try{if(this===LS&&S.user&&isBkKey(k)&&(bkAutoOn()||LS.getItem(BK_PASS)))markDirty()}catch(e){}return r};
+/* الكتابة على المفاتيح الكبيرة بتعدّي على نسخة المتصفح المعدّلة في csh-idb-store-v1،
+   فاللف اللي فوق مش بيشوفها. بنسمع الحدث اللي بيتطلق من هناك. */
+document.addEventListener('csh:key-written',function(e){try{const k=e&&e.detail&&e.detail.key;if(k&&S.user&&isBkKey(k)&&(bkAutoOn()||LS.getItem(BK_PASS)))markDirty()}catch(_){}});
 async function autoRun(){
   if(S.autoDone||isOff())return;S.autoDone=true;S.lastAuto=Date.now();
   await loadMeta();
