@@ -56,10 +56,15 @@
     local.forEach(function (row) { if (row && row.id != null) byLocal[String(row.id)] = row; });
     cloud.forEach(function (row) { if (row && row.id != null) byCloud[String(row.id)] = row; });
 
-    /* شاهد الحذف بيكسب دايماً: لو المتدرب اتحذف، الحذف لازم يوصل لكل الأجهزة
-       مهما كان تاريخ آخر تعديل للسجل المحلي. (قبل كده كان بيرجّع السجل لو تعديله أحدث من الحذف) */
+    /* شاهد الحذف بيكسب، لكن مش للأبد: بعد ٩٠ يوم بيتشال من نفسه، عشان استعادة
+       متدرب من سلة المحذوفات ما ترجعش تختفي في أول مزامنة.
+       (قبل كده كان الحذف بيكسب بدون تاريخ، فالاستعادة كانت بتتلغي في صمت.) */
+    var TOMB_MS = 90 * 24 * 3600 * 1000;
     function tombWins(id, row) {
-      return !!tombs[String(id)];
+      var t = tombs[String(id)];
+      if (!t) return false;
+      var at = Number(t && t.deletedAt) || 0;
+      return !at || (Date.now() - at) < TOMB_MS;
     }
 
     Object.keys(byLocal).forEach(function (id) {
@@ -242,6 +247,33 @@
   }
 
 
+  /* رفع علامة الحذف محليًا. منفصلة عن الشبكة عشان تتختبر لوحدها. */
+  function clearTomb(id) {
+    var tombs = jget(TOMBS, {});
+    if (tombs[String(id)]) { delete tombs[String(id)]; jset(TOMBS, tombs); return true; }
+    return false;
+  }
+
+  /* رفع علامة الحذف: بيتنادى لما الكابتن يسترجع متدرب من سلة المحذوفات.
+     بيمسح الشاهد المحلي، وبيرجّع المستند في السحابة (deleted:false)، وبيرفع السجل نفسه.
+     من غير كده أول مزامنة بتحذف السجل المسترجع تاني في صمت. */
+  async function unbury(id, row) {
+    clearTomb(id);
+    try {
+      var ctx = await api();
+      if (!ctx) return { ok: false, why: 'signed-out' };
+      var fs = ctx.fs;
+      await fs.setDoc(fs.doc(ctx.db, COLLECTION, PREFIX + String(id)),
+        { kind: KIND, ownerUid: ctx.uid, deleted: false, serverUpdatedAt: Date.now() }, { merge: true });
+      if (row) await writeRow(ctx, row);
+      say('المتدرب رجع واتزامن');
+      return { ok: true };
+    } catch (e) {
+      say('رجع على الجهاز — السحابة مردتش: ' + ((e && e.code) || 'خطأ'), true);
+      return { ok: false, why: 'upload-failed' };
+    }
+  }
+
   /* ------- التوصيل بالواجهة ------- */
   function strip(){
     var list=document.getElementById('clientList');
@@ -312,5 +344,5 @@
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', wire);
   else wire();
 
-  window.CSHClientsCloud = { merge: merge, sync: sync, saveOne: saveOne, removeOne: removeOne, KEY: KEY };
+  window.CSHClientsCloud = { merge: merge, sync: sync, saveOne: saveOne, removeOne: removeOne, unbury: unbury, clearTomb: clearTomb, KEY: KEY };
 })();
