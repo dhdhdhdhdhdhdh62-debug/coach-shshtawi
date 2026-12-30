@@ -567,6 +567,10 @@ function applyFilters(st,list=allRecords()){
  const toks=st.q?st.q.split(' '):[];
  return list.filter(r=>{
   if(window.CSH_FIT&&!window.CSH_isFit(r.legacy))return false;
+  if(window.CSH_LIB_CAT&&window.CSH_LIB_CAT!=='all'&&typeof cshExCat==='function'){
+   var _c=cshExCat({section:r.legacy.section,en:r.name_en,eg:(window.CSH_ARNAME&&window.CSH_ARNAME[String(r.id)])||''});
+   if(_c!==window.CSH_LIB_CAT)return false;
+  }
   if(toks.length&&!toks.every(t=>r._search.includes(t)))return false;
   if(st.section&&r.legacy.section!==st.section)return false;
   if(st.sub){const sv=String(st.sub);
@@ -605,6 +609,13 @@ const Lib={limit:60,sig:'',
   const host=$('exerciseList');if(!host)return;installFilterPanel();
   const st=filterState(),sig=JSON.stringify(st);if(sig!==Lib.sig){Lib.sig=sig;Lib.limit=60}
   const list=applyFilters(st),favs=typeof getExerciseFavorites==='function'?getExerciseFavorites():[];
+  try{
+   var _keep=window.CSH_LIB_CAT;window.CSH_LIB_CAT='all';
+   var _all=applyFilters(st);window.CSH_LIB_CAT=_keep;
+   var _by={all:_all.length};
+   _all.forEach(function(r){var k=(typeof cshExCat==='function')?cshExCat({section:r.legacy.section,en:r.name_en,eg:(window.CSH_ARNAME&&window.CSH_ARNAME[String(r.id)])||''}):'general';_by[k]=(_by[k]||0)+1});
+   window.CSH_LIB_STATS={by:_by};
+  }catch(e){}
   $('resultCount').textContent=`عرض ${Math.min(list.length,Lib.limit)} من ${list.length} تمرين مطابق (إجمالي المكتبة ${allRecords().length}) • المفضلة: ${favs.length}`;
   const act=[st.q&&'بحث',st.section&&'قسم',st.school&&'مدرسة',st.group&&'فئة أداة',st.fav&&'مفضلة',st.muscle&&'عضلة',st.equip&&'معدات',st.diff&&'مستوى',st.type&&'نوع',st.pat&&'نمط',st.loc&&'مكان'].filter(Boolean);
   if($('fActive'))$('fActive').textContent=act.length?`فلاتر فعّالة: ${act.join(' + ')}`:'';

@@ -16,6 +16,8 @@
     return host ? [].slice.call(host.querySelectorAll('article.exc')) : [];
   }
   function countBy() {
+    var st = window.CSH_LIB_STATS;
+    if (st && st.by) return st.by;
     var n = { all: 0 };
     cards().forEach(function (c) {
       var k = c.getAttribute('data-cat') || 'general';
@@ -25,10 +27,12 @@
   }
   function apply() {
     var sel = cur();
-    cards().forEach(function (c) {
-      var k = c.getAttribute('data-cat') || 'general';
-      c.style.display = (sel === 'all' || sel === k) ? '' : 'none';
-    });
+    /* الفلترة بتحصل في الداتا نفسها (applyFilters) عشان العدّاد والنتايج يبقوا صح */
+    window.CSH_LIB_CAT = sel;
+    if (window.__cshLibCatLast !== sel) {
+      window.__cshLibCatLast = sel;
+      try { if (typeof renderExercises === 'function') renderExercises() } catch (e) {}
+    }
     var bar = document.getElementById('cshLibCats');
     if (bar) {
       [].slice.call(bar.querySelectorAll('button')).forEach(function (b) {
@@ -50,6 +54,7 @@
         var b = e.target.closest && e.target.closest('button[data-cat]');
         if (!b) return;
         setCur(b.getAttribute('data-cat'));
+        window.__cshLibCatLast = null;
         apply();
       });
     }
@@ -80,6 +85,7 @@
     document.head.appendChild(st);
   }
   function boot() {
+    window.CSH_LIB_CAT = cur();
     var host = document.getElementById('exerciseList');
     if (!host) { setTimeout(boot, 800); return }
     css(); paint();
