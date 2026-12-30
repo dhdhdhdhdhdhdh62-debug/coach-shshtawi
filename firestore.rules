@@ -186,6 +186,12 @@ service cloud.firestore {
       allow read, write: if isCoach();
     }
 
+    // نسخة الكابتن المحلية (csh-sync-v1 بترفع ملفاته هنا). القاعدة كانت ناقصة خالص،
+    // فكل مزامنة كانت بترجع permission-denied والبيانات تفضل على الجهاز بس.
+    match /coachData/{uid} {
+      allow read, write: if isCoach() && uid == request.auth.uid;
+    }
+
     match /pushTokens/{id} {
       allow create: if signedIn()
         && request.resource.data.ownerUid == request.auth.uid
