@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><script id="csh-canon-domain">/* الدومين القديم (GitHub Pages) يحوّل على الدومين الجديد بنفس المسار والرمز */(function(){try{var h=(location.hostname||"").toLowerCase();if(!/(^|\.)github\.io$/.test(h))return;var p=location.pathname.replace(/^\/coach-shshtawi(?=\/|$)/i,"")||"/";location.replace("https://coach-shshtawy.pages.dev"+p+location.search+location.hash)}catch(e){}})();</script><script>window.__CSH_BUILD="2026-12-31.19";</script><script>/* تنضيف كاش Firestore مرة واحدة على كل جهاز — مفاتيح firestore_* بس، مش بيانات التطبيق */
+<html lang="ar" dir="rtl"><head><script id="csh-canon-domain">/* الدومين القديم (GitHub Pages) يحوّل على الدومين الجديد بنفس المسار والرمز */(function(){try{var h=(location.hostname||"").toLowerCase();if(!/(^|\.)github\.io$/.test(h))return;var p=location.pathname.replace(/^\/coach-shshtawi(?=\/|$)/i,"")||"/";location.replace("https://coach-shshtawy.pages.dev"+p+location.search+location.hash)}catch(e){}})();</script><script>window.__CSH_BUILD="2026-12-31.20";</script><script>/* تنضيف كاش Firestore مرة واحدة على كل جهاز — مفاتيح firestore_* بس، مش بيانات التطبيق */
 try{if(!localStorage.getItem('csh_fs_clean_v1')){var _fsk=[];for(var _fsi=0;_fsi<localStorage.length;_fsi++){var _fkk=localStorage.key(_fsi);if(_fkk&&_fkk.indexOf('firestore')===0)_fsk.push(_fkk);}for(var _fsj=0;_fsj<_fsk.length;_fsj++){try{localStorage.removeItem(_fsk[_fsj])}catch(_e){}}localStorage.setItem('csh_fs_clean_v1',String(Date.now()));}}catch(_e){}</script><script src="../coach-app/js/csh-idb-store-v1.js?v=3"></script><script id="csh-canon-migrate">/* أي لينك قديم متخزن في بيانات المتدربين (دومين GitHub Pages) يتحوّل للدومين الجديد */(function(){try{var OLD=/https?:\/\/dhdhdhdhdhdhdh62-debug\.github\.io\/coach-shshtawi/gi;var BASE=/https?:\/\/dhdhdhdhdhdhdh62-debug\.github\.io\//gi;var NEW="https://coach-shshtawy.pages.dev";var n=0;for(var i=0;i<localStorage.length&&i<500;i++){var k=localStorage.key(i);if(!k)continue;var v=null;try{v=localStorage.getItem(k)}catch(e){continue}if(!v||v.indexOf("github.io")<0)continue;var nv=v.replace(OLD,NEW).replace(BASE,NEW+"/");if(nv!==v){try{localStorage.setItem(k,nv);n++}catch(e){}}}if(n)window.__cshLinkMigrated=n;}catch(e){}})();</script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c0b09">
@@ -407,6 +407,16 @@ header .clock{display:none!important}
 .cshPhViewIn img{display:block;max-width:100%;max-height:82vh;border-radius:14px}
 .cshPhCap{color:#fff;text-align:center;font:700 13px Cairo,sans-serif;margin-top:8px}
 .cshPhX{position:absolute;top:-10px;left:-10px;width:40px;height:40px;border-radius:50%;border:1px solid #fff6;background:#3b2108ee;color:#fff;font:700 18px/1 system-ui,sans-serif;display:grid;place-items:center;cursor:pointer}
+</style><style id="csh-mobile-no-overflow-css">
+/* منع أي زحلقة أفقية: الأزرار بتلتف جوه الكارت، والقوايم بتتصغّر على الشاشة */
+main#prog,main#food,main#habits,main#hist,main#body,main#photos{max-width:100%;box-sizing:border-box;overflow-x:clip}
+main#photos .cp,main#photos .ex,main#photos .cshPhEmpty{max-width:100%;box-sizing:border-box}
+.cmpbtns{flex-wrap:wrap!important}
+.cmpbtns .chip{flex:1 1 auto;min-width:0;max-width:100%}
+.cmpsel{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.cmpsel select{min-width:0;max-width:100%}
+.cmpsel label{min-width:0}
+.thumbs img,.pprev{max-width:100%}
 </style></head>
 <body><div id="cshSplash" aria-hidden="true">
 <div class="cs-stage"><img class="cs-shot cs-lap" src="assets/splash-laptop.webp?v=7" alt="" loading="lazy" decoding="async"><img class="cs-shot cs-ph" src="assets/splash-phone.webp?v=7" alt="" decoding="async" fetchpriority="high"><span class="cs-tag"><b>لوحة المتدرب</b><i class="cs-dot"></i></span></div>
