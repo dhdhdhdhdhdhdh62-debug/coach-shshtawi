@@ -318,6 +318,66 @@ async function traineeReminders(env){
   return {sent:sent, subs:subs.length};
 }
 
+/* ===== تنبيه الكابتن بالمتدربين اللي بقالهم ٣ أيام مافتحوش التطبيق =====
+   الفكرة: كل متدرب بيفتح تطبيقه بيرفع /plan ومعه openedAt. هنا بنقارن آخر فتح بالنهاردة.
+   ضمانات عدم الإزعاج:
+   ١) مفتاح abc:<tid> في KV عمره ٤ أيام — يعني الكابتن مايتنبهش لنفس المتدرب كل يوم.
+   ٢) اللي اشتراكه خلص مابيتحسبش غياب (ده مش غايب، ده مشتركش).
+   ٣) اللي مفيش عنده أي إشارة (لا فتح ولا تمرين) مابيتحسبش.
+   ٤) لو مفيش حد غايب، مفيش إشعار خالص. */
+async function coachAbsence(env){
+  const today = cairoDayStr();
+  const t0 = Date.parse(today + 'T00:00:00Z');
+  const found = [];
+  let cursor;
+  for(let guard=0; guard<8; guard++){
+    const list = await env.PUSH.list({prefix:'plan:', cursor: cursor});
+    for(const k of list.keys){
+      const tid = k.name.slice(5);
+      const raw = await env.PUSH.get(k.name);
+      if(!raw) continue;
+      let p; try{ p = JSON.parse(raw) }catch(e){ continue }
+      const end = String(p.end||'').slice(0,10);
+      if(/^\d{4}-\d{2}-\d{2}$/.test(end) && Date.parse(end + 'T00:00:00Z') < t0) continue;
+      const oa = Number(p.openedAt)||0;
+      const ll = String(p.lastLog||'').slice(0,10);
+      const oaDays = oa ? Math.floor((Date.now() - oa) / 864e5) : null;
+      const llDays = /^\d{4}-\d{2}-\d{2}$/.test(ll) ? Math.round((t0 - Date.parse(ll + 'T00:00:00Z')) / 864e5) : null;
+      if(oaDays === null && llDays === null) continue;
+      const gap = (oaDays === null) ? llDays : (llDays === null ? oaDays : Math.min(oaDays, llDays));
+      if(gap === null || gap < 3) continue;
+      if(await env.PUSH.get('abc:' + tid)) continue;
+      found.push({tid:tid, name:String(p.name||'').trim().slice(0,30), gap:gap});
+    }
+    if(!list.list_complete){ cursor = list.cursor } else break;
+  }
+  if(!found.length) return {n:0, sent:0};
+  found.sort(function(a,b){ return b.gap - a.gap });
+  const parts = found.slice(0,5).map(function(x){ return (x.name || 'متدرب') + ' (' + x.gap + ' يوم)' });
+  const more = found.length > 5 ? (' و' + (found.length - 5) + ' كمان') : '';
+  const rec = {
+    title: found.length === 1 ? 'متدرب غايب عن التطبيق' : (found.length + ' متدربين غايبين عن التطبيق'),
+    body: parts.join('، ') + more + ' — افتح «مين غايب» وابعتلهم رسالة جاهزة.',
+    url: 'https://coach-shshtawy.pages.dev/coach-app/?go=followup',
+    at: Date.now()
+  };
+  const subs = await env.PUSH.list({prefix:'s:'});
+  let sent = 0;
+  for(const it of subs.keys){
+    const tail = it.name.slice(2);
+    const meta = await metaOf(env, tail);
+    if(meta && meta.role === 'trainee') continue;      /* ده للكابتن بس */
+    const sraw = await env.PUSH.get(it.name);
+    if(!sraw) continue;
+    let sub; try{ sub = JSON.parse(sraw) }catch(e){ continue }
+    await env.PUSH.put('last:' + tail, JSON.stringify(rec), {expirationTtl:86400});
+    try{ const r = await sendPush(env, sub); if(r.ok) sent++; else if(r.gone) await env.PUSH.delete(it.name); }catch(e){}
+  }
+  if(sent){ for(const x of found){ await env.PUSH.put('abc:' + x.tid, '1', {expirationTtl: 4*86400}); } }
+  await env.PUSH.put('absence:last', JSON.stringify({at:Date.now(), today:today, n:found.length, sent:sent}), {expirationTtl: 7*86400});
+  return {n:found.length, sent:sent};
+}
+
 export default {
   async fetch(req, env){
     const url = new URL(req.url);
@@ -646,6 +706,28 @@ export default {
       return new Response(raw, {status:200, headers:{'content-type':'application/json; charset=utf-8','access-control-allow-origin':'*','cache-control':'public, max-age=600','x-showcase-at':String(at)}});
     }
 
+    /* ===== كل خطط المتدربين للكابتن: آخر فتح للتطبيق، آخر تمرين، الأسبوع، والاشتراك =====
+       التوثيق بتوكن الكابتن. مفيش أي بيانات جديدة بتتخزن هنا: ده اللي التطبيق رفعه أصلاً. */
+    if(url.pathname === '/coach/plans' && req.method === 'GET'){
+      const pay = await verifyCoach(String(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,''));
+      if(!pay) return json({ok:false,err:'auth'},401);
+      const out = [];
+      let cursor;
+      for(let guard=0; guard<8; guard++){
+        const list = await env.PUSH.list({prefix:'plan:', cursor: cursor});
+        for(const k of list.keys){
+          const raw = await env.PUSH.get(k.name);
+          if(!raw) continue;
+          let p; try{ p = JSON.parse(raw) }catch(e){ continue }
+          out.push({tid:k.name.slice(5), name:String(p.name||''), end:String(p.end||''),
+            lastLog:String(p.lastLog||''), openedAt:Number(p.openedAt)||0,
+            week:p.week||null, updatedAt:Number(p.updatedAt)||0});
+        }
+        if(!list.list_complete){ cursor = list.cursor } else break;
+      }
+      return json({ok:true, count:out.length, today:cairoDayStr(), plans:out});
+    }
+
     /* خطة التذكير بتاعة المتدرب: التطبيق بيبعتها كل مرة يتفتح */
     if(url.pathname === '/plan' && req.method === 'POST'){
       const who = await verifyAppToken(String(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,''));
@@ -664,8 +746,12 @@ export default {
         pay: { ip:String((p.pay||{}).ip||'').slice(0,60), vc:String((p.pay||{}).vc||'').slice(0,60), cash:!!(p.pay||{}).cash },
         level: String(p.level||'').slice(0,20),
         week: { done:Math.max(0,Math.min(14,Number(wk.done)||0)), planned:Math.max(0,Math.min(14,Number(wk.planned)||0)),
-                dw: (wk.dw===null||wk.dw===undefined||!isFinite(Number(wk.dw))) ? null : Math.round(Number(wk.dw)*10)/10 },
+                dw: (wk.dw===null||wk.dw===undefined||!isFinite(Number(wk.dw))) ? null : Math.round(Number(wk.dw)*10)/10,
+                wnow: (wk.wnow===null||wk.wnow===undefined||!isFinite(Number(wk.wnow))) ? null : Math.round(Number(wk.wnow)*10)/10,
+                ws: /^\d{4}-\d{2}-\d{2}$/.test(String(wk.ws||'')) ? String(wk.ws) : '' },
         lastLog: /^\d{4}-\d{2}-\d{2}$/.test(String(p.lastLog||'')) ? String(p.lastLog) : '',
+        /* آخر مرة فتح فيها التطبيق (مللي ثانية) — الكابتن بيستخدمها في تنبيه الغياب */
+        openedAt: Math.max(0, Number(p.openedAt)||0),
         updatedAt: Date.now()
       };
       await env.PUSH.put('plan:'+tid, JSON.stringify(clean));
@@ -731,6 +817,8 @@ export default {
     try{ await refreshShowcase(env); }catch(e){}
     /* تذكيرات المتدرب بتتفحص في كل دورة، ومكررة الحماية بمفاتيح في KV */
     try{ await traineeReminders(env); }catch(e){}
+    /* تنبيه الكابتن بالغايبين: مرة واحدة في اليوم، ١٢:٠٠ UTC = ٢:٠٠ الضهر بتوقيت القاهرة */
+    try{ if(new Date(Number(event && event.scheduledTime) || Date.now()).getUTCHours() === 12) await coachAbsence(env); }catch(e){}
     /* تذكير الاشتراكات: أسبوع قبل الانتهاء، ويوم الانتهاء، وبعدها بيوم */
     try{ await subsReminders(env); }catch(e){}
     /* الملخص بيتبعت مرة واحدة في اليوم بس: الساعة 07:00 UTC = 09:00 القاهرة.

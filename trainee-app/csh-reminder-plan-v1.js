@@ -65,8 +65,25 @@
     }catch(e){ return '' }
   }
 
+  /* الالتزام والوزن: عدد أيام التمرين في الأسبوع الحالي (السبت → الجمعة) من سجلات المتدرب نفسه،
+     وتغيّر الوزن من آخر قياسين بينهم ٥ أيام على الأقل. */
+  function cairoTodayYmd(){
+    try{
+      var p=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+      var g=function(k){var x=p.find(function(v){return v.type===k});return x?x.value:''};
+      var s=g('year')+'-'+g('month')+'-'+g('day');
+      if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;
+    }catch(e){}
+    var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+  function weekStartYmd(){
+    var t=cairoTodayYmd().split('-');
+    var d=new Date(Date.UTC(+t[0],+t[1]-1,+t[2]));
+    d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+1)%7));   /* الأسبوع بيبدأ السبت */
+    return d.toISOString().slice(0,10);
+  }
   async function weekOf(F,db){
-    var planned=0, done=0;
+    var planned=0, done=0, dw=null, wnow=null, lastLog='', ws=weekStartYmd();
     try{
       var s=await F.getDoc(F.doc(db,'trainees',TID));
       if(s.exists()){
@@ -76,20 +93,36 @@
       }
     }catch(e){}
     try{
-      var q=F.query(F.collection(db,'trainees',TID,'logs'),F.orderBy('createdAt','desc'),F.limit(40));
+      var q=F.query(F.collection(db,'trainees',TID,'logs'),F.orderBy('createdAt','desc'),F.limit(60));
       var sn=await F.getDocs(q);
-      var cut=Date.now()-7*864e5;
+      var set={}, bodies=[];
       sn.forEach(function(x){
-        var v=(x.data()||{}).createdAt;
-        var ms=v&&v.toMillis?v.toMillis():(typeof v==='number'?v:0);
-        if(ms&&ms>=cut) done++;
+        var o=x.data()||{};
+        var v=o.createdAt, ms=v&&v.toMillis?v.toMillis():(typeof v==='number'?v:0);
+        var dt=String(o.date||'');
+        /* الالتزام = أيام التمرين المختلفة، مش عدد السجلات */
+        if(o.kind==='workout'&&/^\d{4}-\d{2}-\d{2}$/.test(dt)&&dt>=ws) set[dt]=1;
+        if(!lastLog){
+          if(/^\d{4}-\d{2}-\d{2}$/.test(dt)) lastLog=dt;
+          else if(ms) lastLog=new Date(ms).toISOString().slice(0,10);
+        }
+        if(o.kind==='body'&&Number(o.weight)>0&&ms) bodies.push({ms:ms,w:Number(o.weight)});
       });
+      done=Object.keys(set).length;
+      if(bodies.length){
+        bodies.sort(function(a,b){return b.ms-a.ms});
+        wnow=bodies[0].w;
+        var prev=null,i;
+        for(i=1;i<bodies.length;i++){ if(bodies[0].ms-bodies[i].ms>=5*864e5){prev=bodies[i];break} }
+        if(!prev){var old=bodies[bodies.length-1];if(bodies[0].ms-old.ms>=5*864e5)prev=old}
+        if(prev) dw=Math.round((wnow-prev.w)*10)/10;
+      }
     }catch(e){}
-    return {done:done,planned:planned,dw:null};
+    return {done:done,planned:planned,dw:dw,wnow:wnow,lastLog:lastLog,ws:ws};
   }
 
-  var lastSent='';
-  async function sendPlan(){
+  var lastSent='', lastPost=0;
+  async function sendPlan(force){
     try{
       var S=await store(), F=S.F, db=S.db;
       var snap=await F.getDoc(F.doc(db,'trainees',TID));
@@ -98,20 +131,9 @@
       var sub=d.sub||{};
       var pay=sub.pay||{};
       var week=await weekOf(F,db);
-      /* آخر يوم سجّل فيه تمرين — الووركر بيستخدمه لتذكير الغياب */
-      var lastLog='';
-      try{
-        var lq=F.query(F.collection(db,'trainees',TID,'logs'),F.orderBy('createdAt','desc'),F.limit(1));
-        var ls=await F.getDocs(lq);
-        ls.forEach(function(x){
-          var o=x.data()||{};
-          if(/^\d{4}-\d{2}-\d{2}$/.test(String(o.date||''))){lastLog=String(o.date);return}
-          var v=o.createdAt,ms=v&&v.toMillis?v.toMillis():(typeof v==='number'?v:0);
-          if(ms)lastLog=new Date(ms).toISOString().slice(0,10);
-        });
-      }catch(e){}
       var plan={
-        lastLog:lastLog,
+        openedAt:Date.now(),          /* آخر مرة فتح التطبيق — الكابتن بيبني عليها تنبيه الغياب */
+        lastLog:week.lastLog||'',
         name:String(d.name||'').slice(0,40),
         end:String(sub.end||''),
         days:Array.isArray(d.reminderDays)?d.reminderDays.filter(function(x){return Number(x)>=0&&Number(x)<=6}).slice(0,7):[],
@@ -121,28 +143,31 @@
         level:'',
         week:week
       };
-      var sig=JSON.stringify(plan);
-      if(sig===lastSent) return true;
+      var sig=JSON.stringify(Object.assign({},plan,{openedAt:0}));
+      if(sig===lastSent&&!force) return true;
+      /* نفس الخطة بتتبعت تاني بس عشان تحديث «آخر فتح» — مرة كل ١٠ دقايق بالكتير */
+      if(sig===lastSent&&(Date.now()-lastPost)<600000) return true;
       var tk='';
       try{ if(S.auth&&S.auth.currentUser) tk=await S.auth.currentUser.getIdToken(); }catch(e){}
       if(!tk) return false;
       var r=await fetch(W+'/plan',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tk},
         body:JSON.stringify({tid:TID,plan:plan})});
       if(!r.ok) return false;
-      lastSent=sig;
+      lastSent=sig; lastPost=Date.now();
       return true;
     }catch(e){ return false }
   }
 
   async function boot(){
     await subscribe();
-    await sendPlan();
+    await sendPlan(true);
     try{
       var S=await store(), F=S.F, db=S.db;
-      F.onSnapshot(F.doc(db,'trainees',TID),function(){ sendPlan() },function(){});
+      F.onSnapshot(F.doc(db,'trainees',TID),function(){ sendPlan(false) },function(){});
     }catch(e){}
-    window.addEventListener('csh:push-ready',function(){ subscribe().then(sendPlan) });
-    document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') sendPlan() });
+    window.addEventListener('csh:push-ready',function(){ subscribe().then(function(){sendPlan(true)}) });
+    /* كل رجوع للتطبيق = فتح جديد، والكابتن لازم يشوفه */
+    document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') sendPlan(true) });
   }
 
   window.CSHReminderPlan={send:sendPlan,subscribe:subscribe,tid:TID};
