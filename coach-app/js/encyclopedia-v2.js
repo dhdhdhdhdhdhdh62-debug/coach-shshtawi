@@ -50,7 +50,7 @@ const Core={
  programs(){const a=Core.read(KEYS.programs,[]);return Array.isArray(a)?a:[]},
  // Safe, additive migration: only stamps metadata. Existing data is never rewritten.
  migrate(){const m=Core.read(KEYS.meta,null);if(!m||!m.version){Core.write(KEYS.meta,{version:2,schema:'exercise-db-v2',migratedAt:new Date().toISOString(),note:'additive only — legacy keys untouched'})}},
- norm(s){return String(s??'').toLowerCase().replace(/[ً-ٰٟـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim()}
+ norm(s){return String(s??'').toLowerCase().replace(/[ً-ٰٟـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/كيبل/g,'كابل').replace(/دمبلز/g,'دمبل').replace(/\s+/g,' ').trim()}
 };
 const L={
  diff:{Beginner:'مبتدئ',Intermediate:'متوسط',Advanced:'متقدم'},
