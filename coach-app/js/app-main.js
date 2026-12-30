@@ -50,7 +50,39 @@ function addExercise(id){let e=EXERCISES.find(x=>x.id===id);if(!e)return;if(curr
 function removeExercise(id){currentItems=currentItems.filter(x=>x.id!==id);renderProgramItems()}
 function updateItem(id,key,val){let x=currentItems.find(x=>x.id===id);if(x)x[key]=val}
 function renderProgramItems(){ $('programItemsCount').textContent=currentItems.length+' تمارين';if(!currentItems.length){$('programItems').innerHTML='<div class="empty">اختار عضلة ثم أضف التمارين للبرنامج.</div>';return}$('programItems').innerHTML=currentItems.map(x=>{let e=EXERCISES.find(z=>z.id===x.id);return `<article class="program-item"><div class="program-item-top"><div><h4>${esc(e.en)}</h4></div><button class="btn danger" onclick="removeExercise(${x.id})">حذف</button></div><div class="program-fields"><div class="field"><label>الجولات</label><input type="number" min="1" max="20" value="${esc(x.sets)}" onchange="updateItem(${x.id},'sets',this.value)"></div><div class="field"><label>التكرارات</label><input value="${esc(x.reps)}" onchange="updateItem(${x.id},'reps',this.value)"></div><div class="field"><label>الراحة</label><input value="${esc(x.rest)}" onchange="updateItem(${x.id},'rest',this.value)"></div><div class="field"><label>الحمل</label><input value="${esc(x.load)}" onchange="updateItem(${x.id},'load',this.value)"></div></div><div class="field" style="margin-top:8px"><label>ملاحظة للتمرين</label><input value="${esc(x.notes)}" placeholder="اختياري" onchange="updateItem(${x.id},'notes',this.value)"></div></article>`}).join('')}
-function loadPrograms(){try{return JSON.parse(localStorage.getItem('coachShshtawyPrograms')||'[]')}catch(e){return []}}
+/* شواهد الحذف: الحذف بيسجّل معرّف البرنامج هنا الأول (كتابة صغيرة بتنجح دايمًا)،
+   وأي قايمة بتتقرا من loadPrograms بتستثنيه. كده الحذف بينجح حتى لو كتابة
+   القايمة الكبيرة فشلت (مساحة الجهاز مليانة) أو حصل أي خطأ في التخزين. */
+var CSH_DEL_KEY='csh_deleted_programs_v1',CSH_DEL_TTL=90*864e5;
+function cshDeadMap(){
+ try{
+  var m=JSON.parse(localStorage.getItem(CSH_DEL_KEY)||'{}'),now=Date.now(),out={},changed=false;
+  if(!m||typeof m!=='object')return {};
+  for(var k in m){if(!Object.prototype.hasOwnProperty.call(m,k))continue;
+   if(now-Number(m[k]||0)<CSH_DEL_TTL)out[k]=m[k];else changed=true}
+  if(changed){try{localStorage.setItem(CSH_DEL_KEY,JSON.stringify(out))}catch(e){}}
+  return out;
+ }catch(e){return {}}
+}
+function cshMarkDeleted(id){
+ try{
+  var m=cshDeadMap();m[String(id)]=Date.now();
+  localStorage.setItem(CSH_DEL_KEY,JSON.stringify(m));
+  return true;
+ }catch(e){return false}
+}
+function cshUnmarkDeleted(id){
+ try{var m=cshDeadMap();if(m[String(id)]){delete m[String(id)];localStorage.setItem(CSH_DEL_KEY,JSON.stringify(m))}}catch(e){}
+}
+function loadPrograms(){
+ try{
+  var all=JSON.parse(localStorage.getItem('coachShshtawyPrograms')||'[]');
+  if(!Array.isArray(all))return [];
+  var dead=cshDeadMap(),keys=Object.keys(dead);
+  if(!keys.length)return all;
+  return all.filter(function(p){return p&&!dead[String(p.id)]});
+ }catch(e){return []}
+}
 const GOAL_GUIDES={
 'زيادة الكتلة العضلية':{desc:'الأولوية للتدرج في الأداء وحجم تدريبي قابل للاستشفاء مع تغذية تدعم بناء العضلات.',focus:'حجم تدريبي متدرج • قرب مناسب من الفشل • فائض طاقة معتدل عند الحاجة',track:'الأوزان والتكرارات • محيط العضلات • متوسط الوزن'},
 'زيادة الوزن وبناء العضلات':{desc:'زيادة وزن تدريجية مع التركيز على اكتساب كتلة عضلية وتقليل الزيادة غير الضرورية في الدهون.',focus:'مقاومة منتظمة • فائض طاقة معتدل • نشاط هوائي مناسب',track:'متوسط الوزن الأسبوعي • محيط الخصر • تطور الأداء'},
@@ -95,17 +127,23 @@ function deleteProgram(id){
   var item=all.find(p=>String(p.id)===String(id));
   if(!item){toast('البرنامج مش موجود في القايمة — اعمل تحديث للصفحة وجرب تاني');return}
   if(!confirm('البرنامج هيروح لسلة المحذوفات لمدة ٣٠ يومًا. متأكد؟'))return;
+  /* ١) شاهد الحذف الأول — كتابة صغيرة بتنجح حتى لو التخزين مليان */
+  var marked=cshMarkDeleted(id);
+  /* ٢) نسخة الاسترجاع (اختياري) */
   var staged=false;
   try{staged=cshStageDelete('program','coachShshtawyPrograms',item,true)!==false}catch(e){staged=false}
+  /* ٣) نحاول نشيله من القايمة نفسها كمان (تنضيف، مش شرط للنجاح) */
   var rest=all.filter(p=>String(p.id)!==String(id));
-  if(rest.length===all.length){toast('ما لقيتش البرنامج في القايمة — اعمل تحديث للصفحة');return}
-  localStorage.setItem('coachShshtawyPrograms',JSON.stringify(rest));
+  if(rest.length!==all.length){
+   try{localStorage.setItem('coachShshtawyPrograms',JSON.stringify(rest))}catch(e){}
+  }
   /* لو البرنامج كان مسند لمتدرب، بنشيل الإسناد كمان — من غير ما نوقف الحذف لو الشبكة وقعت */
   try{
    if(item.clientId&&window.CSHAssign&&typeof window.CSHAssign.clear==='function')window.CSHAssign.clear(item.id,item.clientId);
   }catch(e){}
   try{renderSaved()}catch(e){}
-  toast(staged?'اتنقل البرنامج لسلة المحذوفات':'اتحذف البرنامج (نسخة الاسترجاع مش اتحفظت — مساحة الجهاز قليلة)');
+  if(!marked)toast('ما اتحذفش: مقدرناش نسجّل الحذف على الجهاز — فضّي مساحة وجرّب تاني');
+  else toast(staged?'اتنقل البرنامج لسلة المحذوفات':'اتحذف البرنامج (نسخة الاسترجاع مش اتحفظت — مساحة الجهاز قليلة)');
  }catch(e){
   try{console.error('deleteProgram',e)}catch(_){}
   toast('ما اتحذفش: '+((e&&(e.name==='QuotaExceededError'||/quota/i.test(String(e.message||''))))?'مساحة التخزين على الجهاز مليانة':'خطأ في الحفظ')+' — خد نسخة احتياطية وجرب تاني');
