@@ -401,7 +401,22 @@ body.lock .wa-float{display:none}
 .bar.off{opacity:0;visibility:hidden}
 body.csh-calc-open .bar{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 body.csh-calc-open{padding-bottom:0}
-</style></head>
+</style><style id="csh-noanim">@media (prefers-reduced-motion:no-preference){.noanim{animation:none!important;transition:none!important}}</style><script id="csh-scroll-speed">/* الحركة بتشتغل بس لما السكرول يبقى سريع — البطيء بيعرض العناصر ثابتة */
+(function(){
+ var FAST=0.8,HOLD=260; /* FAST: بكسل/مللي (٨٠٠ بكسل في الثانية)، HOLD: تثبيت بعد آخر حركة سريعة */
+ var fastUntil=0,lastT=0,lastY=0;
+ window.__cshFast=function(){try{return performance.now()<fastUntil}catch(e){return false}};
+ function onScroll(){
+   var t=(window.performance&&performance.now)?performance.now():Date.now();
+   var y=window.pageYOffset||document.documentElement.scrollTop||0;
+   if(lastT){
+     var dt=t-lastT,dy=Math.abs(y-lastY);
+     if(dt>0&&dt<200&&(dy/dt)>=FAST)fastUntil=t+HOLD;
+   }
+   lastT=t;lastY=y;
+ }
+ window.addEventListener('scroll',onScroll,{passive:true});
+})();</script></head>
 <body><script src="../coach-app/js/csh-latin-nums-v1.js?v=1"></script>
 
 <header class="hero">
@@ -1012,8 +1027,11 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
    var io=new IntersectionObserver(function(es){
      es.forEach(function(e){
        var t=e.target,r=e.intersectionRatio,on=t.classList.contains('in');
-       if(r>=TH&&!on)t.classList.add('in');
-       else if(r===0&&on)t.classList.remove('in');
+       if(r>=TH&&!on){
+         if(window.__cshFast&&window.__cshFast())t.classList.remove('noanim');
+         else t.classList.add('noanim');
+         t.classList.add('in');
+       } else if(r===0&&on){t.classList.remove('in');t.classList.remove('noanim')}
      })
    },{threshold:[0,TH]});
    els.forEach(function(x){x.classList.add(cls);io.observe(x)});
@@ -1286,20 +1304,25 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  var list=document.getElementById('pkList'),al=document.getElementById('addList');
  if(!list||!al)return;
- function group(els,delay){
+ function group(els,delay,firstAlways){
    if(!els.length)return;
-   els.forEach(function(c,i){c.style.animationDelay=delay(i)+'s';c.classList.add('m-wait')});
+   els.forEach(function(c,i){c.style.animationDelay=delay(i)+'s';c.classList.add('m-wait');if(firstAlways)c.dataset.first='1'});
    var io=new IntersectionObserver(function(es){
      es.forEach(function(e){
        var t=e.target,r=e.intersectionRatio,on=t.classList.contains('m-in');
-       if(r>=0.15&&!on){t.classList.remove('m-wait');t.classList.add('m-in')}
-       else if(r===0&&on){t.classList.add('m-wait');t.classList.remove('m-in')}
+       if(r>=0.15&&!on){
+         var first=t.dataset.first==='1';
+         if(first)t.dataset.first='';
+         if(first||(window.__cshFast&&window.__cshFast()))t.classList.remove('noanim');
+         else t.classList.add('noanim');
+         t.classList.remove('m-wait');t.classList.add('m-in');
+       } else if(r===0&&on){t.classList.add('m-wait');t.classList.remove('m-in');t.classList.remove('noanim')}
      })
    },{threshold:[0,0.15]});
    els.forEach(function(c){io.observe(c)});
  }
  group([].slice.call(list.querySelectorAll('.pkc')),function(i){return (i===0||i===3)?.1:.65});
- group([].slice.call(al.children),function(i){return .1+Math.min(i,6)*.06});
+ group([].slice.call(al.children),function(i){return .1+Math.min(i,6)*.06},true);
 })();</script>
 <style id="csh-split-reveal">@media (prefers-reduced-motion:no-preference){
 .sp-grid .sp-box.rv-wait{opacity:0}
@@ -1314,8 +1337,13 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
  var io=new IntersectionObserver(function(es){
    es.forEach(function(e){
      var t=e.target,r=e.intersectionRatio,on=t.classList.contains('rv-in');
-     if(r>=0.15&&!on){t.classList.remove('rv-wait');t.classList.add('rv-in')}
-     else if(r===0&&on){t.classList.add('rv-wait');t.classList.remove('rv-in')}
+     if(r>=0.15&&!on){
+       var first=t.dataset.rvFirst==='1';
+       if(first)t.dataset.rvFirst='';
+       if(first||(window.__cshFast&&window.__cshFast()))t.classList.remove('noanim');
+       else t.classList.add('noanim');
+       t.classList.remove('rv-wait');t.classList.add('rv-in');
+     } else if(r===0&&on){t.classList.add('rv-wait');t.classList.remove('rv-in');t.classList.remove('noanim')}
    })
  },{threshold:[0,0.15]});
  function paint(){
@@ -1323,6 +1351,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
      [].slice.call(grid.children).forEach(function(c,i){
        if(c.dataset.rvObs==='1')return;
        c.dataset.rvObs='1';
+       c.dataset.rvFirst='1';
        c.style.animationDelay=(0.06+i*0.045)+'s';
        c.classList.add('rv-wait');
        io.observe(c);
