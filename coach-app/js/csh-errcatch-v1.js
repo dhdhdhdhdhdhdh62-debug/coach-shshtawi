@@ -1,13 +1,26 @@
-/* csh-errcatch-v1 (v3): بيسجّل أي خطأ JavaScript في التطبيق
+/* csh-errcatch-v1 (v4): بيسجّل أي خطأ JavaScript في التطبيق
    - محلياً في localStorage تحت csh_err_v1 (آخر ٢٠)
    - وبيرفع لحد ١٠ أخطاء في الجلسة لمستند في coachBackup باسم err_<time>
    مفيش أي داتا متدربين ولا محتوى من التطبيق: الرسالة، الملف، السطر، العمود، الـstack، الوقت، الصفحة، نوع المتصفح.
    v3: لو الكتابة فشلت (زي permission-denied قبل ما الجلسة ترجع) الخطأ يفضل في الطابور ويتعاد إرساله
-   لما الجلسة تبقى موجودة أو لما النت يرجع أو لما الصفحة ترجع للواجهة — بدل ما الرصد يقفل خالص. */
+   لما الجلسة تبقى موجودة أو لما النت يرجع أو لما الصفحة ترجع للواجهة — بدل ما الرصد يقفل خالص.
+   v4 (أمان): أي كود دخول أو توكن بيتشال أو بيتقنّع قبل ما يتسجل أو يترفع — الجزء اللي بعد #،
+   وقيم الكويري، وأي سلسلة طويلة شبه توكن. كود المتدرب في اللينك (#tid) مايتسجلش أبدًا. */
 (function(){
   'use strict';
   var KEY='csh_err_v1', MAX=20, CAP=10, MAX_TRY=6;
   var queue=[], sent=0, tries=0, busy=false, dead=false, authWaitUntil=0;
+  /* تنقية أي سر: الجزء اللي بعد # (كود/توكن)، قيم الكويري، وأي سلسلة ٢٠+ حرف شبه توكن أو هاش */
+  function scrub(v,max){
+    var s=String(v==null?'':v);
+    try{
+      s=s.replace(/#[^\s"'<>)]*/g,'');
+      s=s.replace(/([?&][^\s&"'<>)=]{1,40})=[^\s&"'<>)]*/g,'$1=…');
+      s=s.replace(/[A-Za-z0-9_\-\.]{20,}/g,function(m){return m.slice(0,3)+'…'});
+    }catch(e){}
+    return s.slice(0,max||400);
+  }
+  window.cshErrScrub=scrub;
   function save(o){
     try{
       var a=[];
@@ -83,8 +96,9 @@
     flush();
   }
   function rec(msg,file,line,col,stack,extra){
-    var o={t:new Date().toISOString(),msg:String(msg||''),file:String(file||''),line:line||0,col:col||0,
-      stack:String(stack||'').slice(0,1200),page:(location.hash||location.pathname||'').slice(0,80),extra:extra||''};
+    /* مفيش أي سر في السجل: الرسالة والملف والـstack والصفحة كلهم بيتنقّوا، والصفحة بقت المسار بس من غير # */
+    var o={t:new Date().toISOString(),msg:scrub(msg,400),file:scrub(file,200),line:line||0,col:col||0,
+      stack:scrub(stack,1200),page:scrub(location.pathname||'',80),extra:''};
     save(o); send(o);
     /* ونفس الخطأ للـWorker كمان (سجل مستقل، بيسمح بالقراءة بتوكن من غير جلسة كابتن) */
     try{
@@ -111,7 +125,7 @@
   addEventListener('online',function(){tries=0;schedule(1500)});
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&queue.length){tries=0;schedule(1500)}});
   setInterval(function(){if(queue.length&&sent<CAP){tries=0;flush()}},60000);
-  window.cshErrRead=function(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}};
+  window.cshErrRead=function(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]')||[];return a.map(function(o){if(!o||typeof o!=='object')return o;var c={};for(var k in o){c[k]=(k==='line'||k==='col')?o[k]:scrub(o[k],k==='stack'?1200:(k==='page'?80:(k==='file'?200:400)))}return c})}catch(e){return[]}};
   window.cshErrClear=function(){try{localStorage.removeItem(KEY)}catch(e){}};
   window.cshErrSent=function(){return {sent:sent,cap:CAP,dead:dead,queued:queue.length,tries:tries}};
   window.cshErrFlush=function(){tries=0;flush()};

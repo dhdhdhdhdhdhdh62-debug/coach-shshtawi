@@ -195,10 +195,14 @@ async function approve(g,button){
   button.disabled=true;
   try{
     const batch=writeBatch(db);
-    g.reqs.forEach(q=>{batch.set(doc(db,'trainees',g.tid,'members',q.r.uid),{uid:q.r.uid,addedAt:Date.now(),addedBy:auth.currentUser.uid});batch.delete(doc(db,'accessRequests',q.id))});
-    batch.set(doc(db,'trainees',g.tid,'linkAccess','status'),{enabled:true,approvedAt:Date.now(),approvedBy:auth.currentUser.uid},{merge:true});
+    /* كل جهاز اتوافق عليه بيتسجل في قايمة الأجهزة المسموحة، والرابط بيتقفل عليها.
+       أي جهاز تاني بعد كده يتحاج موافقة الكابتن من لوحة «الأجهزة المسموحة». */
+    g.reqs.forEach(q=>{batch.set(doc(db,'trainees',g.tid,'members',q.r.uid),{uid:q.r.uid,addedAt:Date.now(),addedBy:auth.currentUser.uid});
+      batch.set(doc(db,'trainees',g.tid,'devices',q.r.uid),{uid:q.r.uid,addedAt:Date.now(),label:String(q.r.platform||'').slice(0,120),addedBy:auth.currentUser.uid},{merge:true});
+      batch.delete(doc(db,'accessRequests',q.id))});
+    batch.set(doc(db,'trainees',g.tid,'linkAccess','status'),{enabled:true,devicesOnly:true,approvedAt:Date.now(),approvedBy:auth.currentUser.uid},{merge:true});
     await batch.commit();
-    showStatus('تم تفعيل الرابط. المتدرب وأي جهاز يفتح الرابط نفسه سيدخل دون طلب موافقة جديدة.','ok');
+    showStatus('تم تفعيل الرابط على الأجهزة دي بس. أي جهاز تاني هيقول للمتدرب يكلّمك، وتضيفه من «الأجهزة المسموحة».','ok');
   }catch(err){button.disabled=false;showStatus('لم تتم الموافقة: '+(err.code||err.message)+' — تأكد من نشر قواعد Firestore.','err')}
 }
 async function migrateOldApprovals(){

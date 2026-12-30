@@ -15,16 +15,16 @@ service cloud.firestore {
       return isTrainee()
         && exists(/databases/$(database)/documents/trainees/$(tid)/members/$(request.auth.uid));
     }
-    /* الرابط المتفعّل. ولو الكابتن قفل المتدرب على جهازه (devicesOnly)،
-       يبقى الجهاز اللي سجّل نفسه بس هو اللي يعدي. مفيش قفل جماعي: الحقل ده
-       بيتحدد لكل متدرب لوحده من كارت المتدرب. */
+    /* الرابط المتفعّل. ولو الكابتن قفل المتدرب على أجهزته (devicesOnly)،
+       يبقى الجهاز اللي الكابتن ضافه بنفسه في trainees/{tid}/devices بس هو اللي يعدي.
+       الجهاز ميقدرش يضيف نفسه: الكتابة في devices للكابتن وحده. */
     function hasApprovedLink(tid) {
       let st = get(/databases/$(database)/documents/trainees/$(tid)/linkAccess/status);
       return isTrainee()
         && exists(/databases/$(database)/documents/trainees/$(tid)/linkAccess/status)
         && st.data.enabled == true
         && (st.data.get('devicesOnly', false) != true
-            || exists(/databases/$(database)/documents/accessRequests/$(tid + '_' + request.auth.uid)));
+            || exists(/databases/$(database)/documents/trainees/$(tid)/devices/$(request.auth.uid)));
     }
     function canAccess(tid) { return isCoach() || isMember(tid) || hasApprovedLink(tid); }
 
@@ -220,6 +220,14 @@ service cloud.firestore {
       match /linkAccess/{accessId} {
         allow get: if isTrainee() && accessId == 'status';
         allow list: if false;
+        allow create, update, delete: if isCoach();
+      }
+
+      // الأجهزة المسموحة للرابط: الكابتن وحده يضيف أو يشيل جهاز.
+      // المتدرب يقرا جهازه هو بس عشان يعرف إنه مسموح، وما يقدرش يكتب خالص.
+      match /devices/{uid} {
+        allow get: if isCoach() || (isTrainee() && request.auth.uid == uid);
+        allow list: if isCoach();
         allow create, update, delete: if isCoach();
       }
 

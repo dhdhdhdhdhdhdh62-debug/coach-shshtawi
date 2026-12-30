@@ -684,12 +684,18 @@ function logsChanged(){
    const uid=auth.currentUser.uid;
    const memberRef=doc(db,'trainees',tid,'members',uid);
    const linkRef=doc(db,'trainees',tid,'linkAccess','status');
+   const devRef=doc(db,'trainees',tid,'devices',uid);
+   /* الأجهزة المسموحة: الكابتن وحده يضيفها من تطبيقه. القفل بيتفعّل لما linkAccess.devicesOnly = true */
+   const devP=waitFor(getDoc(devRef),9000,'device-check-timeout');devP.catch(()=>{});
    const linkP=waitFor(getDoc(linkRef),9000,'link-check-timeout');linkP.catch(()=>{});
    const memP=waitFor(getDoc(memberRef),9000,'member-check-timeout');memP.catch(()=>{});
-   /* بالتوازي: أول ما العضوية أو تفعيل الرابط يرد «أيوه» نفتح فورًا بدل ما نستنى الأول وبعدين التاني */
-   const yes=await new Promise(res=>{let n=2;const one=v=>{if(v)res(true);else if(--n===0)res(false)};
-    memP.then(m=>one(m.exists()),()=>one(false));
-    linkP.then(l=>one(l.exists()&&l.data().enabled===true),le=>{console.warn('link status check',le&&le.code);one(false)})});
+   const _rs=await Promise.all([linkP.catch(()=>null),memP.catch(()=>null),devP.catch(()=>null)]);
+   const linkSnap=_rs[0],memSnap=_rs[1],devSnap=_rs[2];
+   const linkOn=!!(linkSnap&&linkSnap.exists()&&linkSnap.data().enabled===true);
+   const locked=!!(linkOn&&linkSnap.data().devicesOnly===true);
+   const deviceOk=!!(devSnap&&devSnap.exists());
+   /* القفل شغال؟ يبقى الجهاز ده لازم يكون في قايمة الكابتن. مفيش قفل؟ الرابط المفعّل أو العضوية تكفي. */
+   const yes=locked?deviceOk:(!!(memSnap&&memSnap.exists())||linkOn);
    /* تسجيل الجهاز ده عند الكابتن (مرة كل جلسة) — أساس قاعدة «الجهاز المسجل بس» بعدين */
    try{ if(!sessionStorage.getItem('csh_dev_reg')){ sessionStorage.setItem('csh_dev_reg','1');
      const u0=auth.currentUser;
@@ -697,6 +703,47 @@ function logsChanged(){
    } }catch(_){}
    if(yes){go();return}
    if(linkAccessWatch)linkAccessWatch();
+   /* ===== قفل الأجهزة =====
+      الرابط مقفول على أجهزة معيّنة والجهاز ده مش منها: مايفتحش، ويقول للمتدرب يكلّم الكابتن.
+      لو الكابتن ضاف الجهاز من تطبيقه، الصفحة تفتح لوحدها من غير ما المتدرب يعمل حاجة. */
+   if(locked){
+    const devReqId=tid+'_'+uid;
+    const devSentKey='csh_devreq_'+devReqId;
+    const watchDev=onSnapshot(devRef,s=>{
+     if(s.exists()&&!s.metadata.fromCache){
+      try{watchDev()}catch(_){}
+      if(linkAccessWatch){try{linkAccessWatch()}catch(_){}linkAccessWatch=null}
+      msg('<div class="empty">تم السماح للجهاز ده — جاري فتح تطبيقك…</div>');go()
+     }
+    },e=>console.warn('device watch',e&&e.code));
+    linkAccessWatch=onSnapshot(linkRef,{includeMetadataChanges:true},st=>{
+     if(st.exists()&&st.data().enabled===true&&st.data().devicesOnly!==true&&!st.metadata.fromCache){
+      if(linkAccessWatch){try{linkAccessWatch()}catch(_){}linkAccessWatch=null}
+      try{watchDev()}catch(_){}
+      msg('<div class="empty">الرابط اتفكّ من عند الكابتن — جاري فتح تطبيقك…</div>');go()
+     }
+    },e=>console.warn('link watch',e&&e.code));
+    const devMsg=(sent)=>'<div class="empty"><b>الجهاز ده مش مسموح يفتح رابطك</b><br>رابطك مربوط بأجهزة معيّنة، والجهاز اللي بتفتح منه دلوقتي مش منها.<br><br>كلّم الكابتن عشان يضيف جهازك، وأول ما يضيفه هتفتح الصفحة لوحدها.<br>'+
+      (sent?'<br><small>الطلب وصل للكابتن.</small>':'<br><button id="sendDeviceRequest" type="button" style="margin-top:14px;padding:10px 18px;border-radius:10px">إرسال طلب للكابتن</button>')+'</div>';
+    let devAlready=false;
+    try{devAlready=localStorage.getItem(devSentKey)==='1'}catch(_){}
+    if(!devAlready){try{devAlready=(await waitFor(getDoc(doc(db,'accessRequests',devReqId)),5000,'dev-req-check')).exists()}catch(_){}}
+    msg(devMsg(devAlready));
+    const b=$('sendDeviceRequest');
+    if(b)b.addEventListener('click',async()=>{
+     if(b.disabled)return;b.disabled=true;b.textContent='جارٍ إرسال الطلب…';
+     try{
+      await setDoc(doc(db,'accessRequests',devReqId),{tid,uid,requestedAt:Date.now(),platform:('جهاز | '+(navigator.userAgent||'')).slice(0,160)});
+      try{localStorage.setItem(devSentKey,'1')}catch(_){}
+      msg(devMsg(true));
+     }catch(e){
+      console.warn('device request',e&&e.code);
+      b.disabled=false;b.textContent='إرسال طلب للكابتن';
+      toast('تعذر إرسال الطلب — جرّب تاني');
+     }
+    });
+    return;
+   }
    linkAccessWatch=onSnapshot(linkRef,{includeMetadataChanges:true},approved=>{
     if(approved.exists()&&approved.data().enabled===true&&!approved.metadata.fromCache){if(linkAccessWatch){linkAccessWatch();linkAccessWatch=null}msg('<div class="empty">تم تفعيل رابطك — جاري فتح تطبيقك…</div>');go()}
    },watchError=>console.warn('Link approval listener',watchError));
@@ -750,15 +797,20 @@ async function netProbe(){if(!netCached||!tid||netBusy)return;clearTimeout(netTi
   /* الرابط ممكن يكون مربوط بجهاز تاني — بنقول للمتدرب الحقيقة بدل «محتاج تفعيل» */
   let bound=false;
   try{const s0=await getDoc(doc(db,'trainees',tid,'linkAccess','status'));bound=!!(s0.exists()&&s0.data().enabled===true&&s0.data().devicesOnly===true);}catch(_){}
-  netShow(bound?'الرابط ده مربوط بجهاز تاني. كلّم الكابتن عشان يسمح للجهاز ده':'الرابط محتاج تفعيل من الكابتن',true);
+  netShow(bound?'الجهاز ده مش في قايمة أجهزة الرابط. كلّم الكابتن عشان يضيفه':'الرابط محتاج تفعيل من الكابتن',true);
   /* 1) ابعت طلب تفعيل للكابتن تلقائي مرة واحدة (التطبيق اتفتح من الكاش من غير ما يطلب) */
   try{const u=auth.currentUser;if(u){const rid=tid+'_'+u.uid,sk='csh_req_'+rid;let sent=false;try{sent=localStorage.getItem(sk)==='1'}catch(_){}
    if(!sent){setDoc(doc(db,'accessRequests',rid),{tid,uid:u.uid,requestedAt:Date.now(),platform:(navigator.userAgent||'').slice(0,160)}).then(()=>{try{localStorage.setItem(sk,'1')}catch(_){}}).catch(()=>{})}}}catch(_){}
-  /* 2) راقب موافقة الكابتن: أول ما توصل، الرسالة تختفي والبيانات تتحدّث فورًا */
-  try{if(!window.__cshAW){window.__cshAW=onSnapshot(doc(db,'trainees',tid,'linkAccess','status'),s=>{
-    if(s.exists()&&s.data().enabled===true&&!s.metadata.fromCache){try{window.__cshAW()}catch(_){}window.__cshAW=null;
+  /* 2) راقب موافقة الكابتن: أول ما توصل، الرسالة تختفي والبيانات تتحدّث فورًا
+        (الرابط نفسه يتفعّل، أو الكابتن يضيف الجهاز ده للقايمة وهو مقفول) */
+  const _ok=()=>{try{window.__cshAW()}catch(_){}window.__cshAW=null;try{window.__cshDW&&window.__cshDW()}catch(_){}window.__cshDW=null;
      try{localStorage.setItem('csh_ok_'+tid,'1')}catch(_){}
-     netTry=0;netShow('متصل ✓',false);try{window.__cshRestart&&window.__cshRestart()}catch(_){}netSched(300)}
+     netTry=0;netShow('متصل ✓',false);try{window.__cshRestart&&window.__cshRestart()}catch(_){}netSched(300)};
+  try{if(!window.__cshAW){window.__cshAW=onSnapshot(doc(db,'trainees',tid,'linkAccess','status'),s=>{
+    if(s.exists()&&s.data().enabled===true&&!s.metadata.fromCache)_ok();
+   },()=>{})}}catch(_){}
+  try{if(!window.__cshDW&&auth.currentUser){window.__cshDW=onSnapshot(doc(db,'trainees',tid,'devices',auth.currentUser.uid),s=>{
+    if(s.exists()&&!s.metadata.fromCache)_ok();
    },()=>{})}}catch(_){}
   netSched(15000);return}
  netTry++;netShow('السيرفر لسه مش بيرد — بياناتك محفوظة',true);
@@ -3314,7 +3366,7 @@ body.csh-gated #goFab,body.csh-gated #ciFab,body.csh-gated #cshSocialBtn,body.cs
   document.body.append(open,box);
 })();
 </script>
-<script defer src="../coach-app/js/csh-errcatch-v1.js?v=4"></script><script src="csh-back.js?v=5"></script><script src="trial.js?v=16"></script><script id="csh-resume">/* يرجّعك لنفس المكان بعد ما تخرج للتطبيق التاني */
+<script defer src="../coach-app/js/csh-errcatch-v1.js?v=5"></script><script src="csh-back.js?v=5"></script><script src="trial.js?v=16"></script><script id="csh-resume">/* يرجّعك لنفس المكان بعد ما تخرج للتطبيق التاني */
 (function(){const K='csh_pos';let ready=false;
 function save(){if(!ready)return;try{localStorage.setItem(K,JSON.stringify({t:Date.now(),y:scrollY,o:[...document.querySelectorAll('#prog details[data-ex][open],#prog details[data-xd][open]')].map(d=>d.dataset.ex!==undefined?'ex:'+d.dataset.ex:'xd:'+d.dataset.xd)}))}catch(e){}}
 let tm;addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(save,250)},{passive:true});

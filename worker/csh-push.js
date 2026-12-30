@@ -22,6 +22,32 @@ function json(o, status=200){
   return new Response(JSON.stringify(o), {status, headers:{'content-type':'application/json','access-control-allow-origin':'*','cache-control':'no-store'}});
 }
 
+/* ===== تنقية سجل الأخطاء من أي سر =====
+   الريبو عام، وسجل الأخطاء بيتقرا ويتنشر بره التطبيق. أي كود دخول أو توكن لازم يتشال قبل التخزين:
+   الجزء اللي بعد # (كود المتدرب في اللينك)، قيم الكويري، وأي سلسلة ٢٠+ حرف شبه توكن أو هاش. */
+function scrubErr(v, max){
+  let s = String(v == null ? '' : v);
+  try{
+    s = s.replace(/#[^\s"'<>)]*/g, '');
+    s = s.replace(/([?&][^\s&"'<>)=]{1,40})=[^\s&"'<>)]*/g, '$1=…');
+    s = s.replace(/[A-Za-z0-9_\-\.]{20,}/g, m => m.slice(0,3) + '…');
+  }catch(e){}
+  return s.slice(0, max || 400);
+}
+function cleanErrRec(b){
+  return {
+    at: scrubErr(b && b.at || new Date().toISOString(), 40),
+    msg: scrubErr(b && b.msg, 400),
+    file: scrubErr(b && b.file, 200),
+    line: Number(b && b.line) || 0,
+    col: Number(b && b.col) || 0,
+    stack: scrubErr(b && b.stack, 1500),
+    page: scrubErr(b && b.page, 120),
+    ua: String(b && b.ua || '').slice(0, 200),
+    kind: String(b && b.kind || '').slice(0, 40)
+  };
+}
+
 /* اليوم بتوقيت القاهرة كسلسلة YYYY-MM-DD (للتتبع اليومي) */
 function cairoDayStr(d){
   const t = d ? new Date(d) : new Date();
@@ -759,21 +785,12 @@ export default {
     }
 
 
-    /* سجل الأخطاء: POST كتابة بدون توكن (مفيش أي داتا متدربين)، GET قراءة بتوكن */
+    /* سجل الأخطاء: POST كتابة بدون توكن (مفيش أي داتا متدربين)، GET قراءة بتوكن.
+       كل حقل بيتنقّى من الأكواد والتوكنات قبل التخزين، والقراءة بتنقّي القديم كمان. */
     if(url.pathname === '/err' && req.method === 'POST'){
       let b = {};
       try{ b = await req.json(); }catch(e){ b = {}; }
-      const rec = {
-        at: String(b.at || new Date().toISOString()).slice(0, 40),
-        msg: String(b.msg || '').slice(0, 400),
-        file: String(b.file || '').slice(0, 200),
-        line: Number(b.line) || 0,
-        col: Number(b.col) || 0,
-        stack: String(b.stack || '').slice(0, 1500),
-        page: String(b.page || '').slice(0, 120),
-        ua: String(b.ua || '').slice(0, 200),
-        kind: String(b.kind || '').slice(0, 40)
-      };
+      const rec = cleanErrRec(b);
       const key = 'err:' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
       await env.PUSH.put(key, JSON.stringify(rec), { expirationTtl: 60 * 60 * 24 * 30 });
       return json({ ok: true });
@@ -798,7 +815,7 @@ export default {
       for(const k of keys){
         const raw = await env.PUSH.get(k);
         if(!raw) continue;
-        try{ items.push(Object.assign({ key: k }, JSON.parse(raw))); }catch(e){}
+        try{ items.push(Object.assign({ key: k }, cleanErrRec(JSON.parse(raw)))); }catch(e){}
       }
       return json({ ok: true, count: items.length, items: items });
     }
