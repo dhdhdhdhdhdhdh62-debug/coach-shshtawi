@@ -118,8 +118,55 @@ async function state(tried){
     if(!fresh) return {k:'unproven', t:'الإشعارات متصلة', why:'الجهاز مسجل عند السيرفر، بس لسه مفيش إشعار وصل عليه فعلًا — ابعت تجربة عشان نتأكد'};
     return {k:'ok', t:'الإشعارات شغالة ✓', why:'هيوصلك إشعار على الموبايل حتى لو التطبيق مقفول'};
   }catch(e){
-    return {k:'down', t:'الإشعارات متوقفة', why:'مش قادر أوصل للسيرفر — اتأكد من النت'};
+    var sv=null; try{ sv=saved(); }catch(_){}
+    if(sv && sv.pending) return {k:'pending', t:'الإشعارات محفوظة', why:'الإشعارات متسجلة على جهازك وهتشتغل أول ما النت يرجع — جرّب تاني بعد شوية'};
+    return {k:'down', t:'الإشعارات متوقفة', why:'مش قادرين نوصلك الإشعارات دلوقتي — جرّب تاني'};
   }
+}
+/* محاولة تلقائية لرفع الاشتراك المعلّق */
+async function retryPending(){
+  try{
+    var sv=saved(); if(!sv||!sv.pending) return;
+    var sub=await currentSub(); if(!sub) return;
+    var res=await postSub(sub);
+    if(res&&res.ok){ save({at:Date.now(), ep:sub.endpoint.slice(-24)}); try{window.CSHNotifyCard&&window.CSHNotifyCard.paint()}catch(e){} }
+  }catch(e){}
+}
+try{ addEventListener('online',function(){ setTimeout(retryPending,1500) }); setInterval(retryPending, 5*60*1000); }catch(e){}
+/* إرسال الاشتراك للسيرفر: الوركر مباشرة، ولو الشبكة رفضته (بعض شبكات الموبايل بتمنع workers.dev)
+   بنجرب نفس المسار من على دومين التطبيق (/push) اللي بيعدي على Cloudflare Pages Function. */
+function bases(){
+  var b=[];
+  try{ if(CFG.worker) b.push(String(CFG.worker).replace(/\/+$/,'')); }catch(e){}
+  try{ b.push(location.origin+'/push'); }catch(e){}
+  return b;
+}
+function netError(cause){ var e=new Error('push-unreachable'); e.code='cshPushNet'; e.cause=cause; return e; }
+async function postSub(sub){
+  var body=JSON.stringify({sub: sub.toJSON(), role: 'coach'}), list=bases(), last=null;
+  for(var i=0;i<list.length;i++){
+    for(var a=0;a<2;a++){
+      try{
+        var res=await fetch(list[i]+'/subscribe',{signal:(window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(12000):undefined),
+          method:'POST', headers:{'content-type':'application/json'}, body:body});
+        if(res.ok) return res;
+        last=new Error('السيرفر رد '+res.status); last.status=res.status;
+        if(res.status<500) break;
+      }catch(e){ last=e; await new Promise(function(r){setTimeout(r,700)}); }
+    }
+  }
+  throw netError(last);
+}
+async function healthOf(sub){
+  var list=bases(), last=null;
+  for(var i=0;i<list.length;i++){
+    try{
+      var r=await fetch(list[i]+'/health?k='+encodeURIComponent(sub.endpoint.slice(-24)),{cache:'no-store', signal:(window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(6000):undefined)});
+      if(r.ok) return await r.json().catch(function(){return null});
+      last=new Error('health '+r.status);
+    }catch(e){ last=e; }
+  }
+  throw netError(last);
 }
 async function enable(){
   if(!supported()) throw new Error('المتصفح ده مش بيدعم الإشعارات');
@@ -132,8 +179,7 @@ async function enable(){
   /* لو السيرفر شايف الاشتراك ده ميت، منسجّلوش تاني — بنعمل واحد جديد */
   if(sub){
     try{
-      var h0 = await fetch(CFG.worker.replace(/\/$/,'')+'/health?k='+encodeURIComponent(sub.endpoint.slice(-24)), {cache:'no-store', signal:(window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(5000):undefined)});
-      var j0 = h0.ok ? await h0.json() : null;
+      var j0 = await healthOf(sub);
       if(j0 && j0.ok===true && j0.gone===true){ try{ await sub.unsubscribe(); }catch(e){} sub = null; }
     }catch(e){}
   }
@@ -156,11 +202,14 @@ async function enable(){
       }
     }
   }
-  var res = await fetch(CFG.worker.replace(/\/$/,'')+'/subscribe', {signal:(window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(10000):undefined),
-    method:'POST', headers:{'content-type':'application/json'},
-    body: JSON.stringify({sub: sub.toJSON(), role: 'coach'})
-  });
-  if(!res.ok){ try{ await sub.unsubscribe(); }catch(e){} throw new Error('السيرفر رد '+res.status+' — جرّب تاني'); }
+  var res;
+  try{ res = await postSub(sub); }
+  catch(e){
+    /* الاشتراك على الجهاز سليم — بنسيبه محفوظ كـ«مستني التسجيل عند السيرفر»
+       ونعيد المحاولة لوحدنا لما النت يرجع، بدل ما نلغيه ونرجع من الأول. */
+    save({at:Date.now(), ep: sub.endpoint.slice(-24), pending:true});
+    throw e;
+  }
   save({at:Date.now(), ep: sub.endpoint.slice(-24)});
   return await state();
 }

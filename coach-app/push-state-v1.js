@@ -86,13 +86,13 @@ async function paint(){
   if(st.k==='down'){await new Promise(function(r){setTimeout(r,4000)});try{st=await window.CSHNotify.state()}catch(e2){}}
   c.classList.remove('bad','good');
   /* متفعّل = مخفي. ولو السيرفر مش راد والجهاز متسجل قبل كده، برضه منزعجش المستخدم */
-  if(st.k==='ok' || st.k==='unproven' || (st.k==='down' && registered)){
+  if(st.k==='ok' || st.k==='unproven' || (st.k==='down' && registered) || (st.k==='pending' && registered)){
     c.hidden=true;return;
   }else{
     b.disabled=false;
     c.hidden=false;
     c.classList.add('bad');p.textContent=st.why;b.hidden=false;
-    b.textContent=(st.k==='denied')?'افتح إعدادات المتصفح':(st.k==='down'?'حاول تاني':'تفعيل');
+    b.textContent=(st.k==='denied')?'افتح إعدادات المتصفح':((st.k==='down'||st.k==='pending')?'حاول تاني':'تفعيل');
     b.onclick=async function(){
       if(st.k==='denied'){p.textContent='من إعدادات الموقع في المتصفح: الإشعارات → السماح، وبعدين ارجع هنا';return}
       b.disabled=true;b.textContent='بنجهّز…';
@@ -109,10 +109,11 @@ async function paint(){
         b.disabled=false;await paint();
       }catch(e){
         settled=true;clearTimeout(guard);
-        /* السبب الحقيقي بيظهر هنا — مش بيتخفي */
-        var msg=(e&&e.name?e.name+': ':'')+((e&&e.message)||'تعذر التفعيل');
+        /* النص التقني بيتسجل في سجل الأخطاء بس — المستخدم بيشوف كلام عربي عادي */
+        try{ if(typeof window.cshLogErr==='function') cshLogErr('push.enable',e); else console.error('push.enable',e); }catch(_){}
+        var friendly=(e&&e.code==='cshPushNet')?'مش قادرين نوصلك الإشعارات دلوقتي — جرّب تاني':'الإشعارات مش راضية تتفعّل على المتصفح ده — جرّب تاني';
         c.classList.remove('good');c.classList.add('bad');
-        p.textContent=msg;
+        p.textContent=friendly;
         b.disabled=false;b.textContent='حاول تاني';
       }
     };
