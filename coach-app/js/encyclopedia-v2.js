@@ -605,6 +605,35 @@ const Lib={limit:60,sig:'',
   <div class="exc-tags">${Lib.tags(r)}</div>
   <div class="exc-mus"><span class="dot r-p"></span>${r.primary_muscles.map(k=>esc(mAr(k))).join('، ')}${r.secondary_muscles.length?` <span class="dot r-s"></span><span class="muted">${r.secondary_muscles.slice(0,3).map(k=>esc(mAr(k))).join('، ')}${r.secondary_muscles.length>3?'…':''}</span>`:''}</div>
   <div class="exercise-actions"><button class="btn" onclick="CSH_ENC.openCard(${r.id})">بطاقة التمرين</button><button class="btn" onclick="CSH_ENC.openCard(${r.id},{alts:true})">البدائل</button><button class="favorite-btn ${fav?'is-favorite':''}" onclick="toggleExerciseFavorite(${r.id})">${fav?'★ محفوظ':'☆ مفضلة'}</button><button class="btn primary" onclick="CSH_ENC.openCard(${r.id},{add:true})">＋ أضف لبرنامج</button></div></div></article>`},
+ catBar(){
+  try{
+   const host=$('page-library')||document.body;
+   let bar=document.getElementById('cshLibCats');
+   if(!bar){
+    bar=document.createElement('div');bar.id='cshLibCats';
+    bar.setAttribute('role','group');bar.setAttribute('aria-label','أقسام المكتبة');
+    const anchor=document.getElementById('cshLibGroups')||$('exerciseList');
+    if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(bar,anchor);else host.appendChild(bar);
+    bar.addEventListener('click',function(e){
+     const b=e.target.closest&&e.target.closest('button[data-cat]');if(!b)return;
+     const v=b.getAttribute('data-cat');
+     try{localStorage.setItem('csh_lib_cat',v)}catch(_){}
+     window.CSH_LIB_CAT=v;Lib.render();
+    });
+   }
+   const st=window.CSH_LIB_STATS&&window.CSH_LIB_STATS.by;
+   if(!st){bar.style.display='none';return}
+   bar.style.display='';
+   const cur=window.CSH_LIB_CAT||'all';
+   const L=window.CSH_CAT_LABEL||{};
+   const order=['all','strength','stretch','warmup','cardio','general'];
+   const html=order.map(function(k){
+    const v=(k==='all')?st.all:(st[k]||0);
+    return '<button type="button" data-cat="'+k+'" aria-pressed="'+(k===cur)+'">'+(L[k]||k)+' <b>'+v+'</b></button>';
+   }).join('');
+   if(bar.innerHTML!==html)bar.innerHTML=html;
+  }catch(e){}
+ },
  render(){
   const host=$('exerciseList');if(!host)return;installFilterPanel();
   const st=filterState(),sig=JSON.stringify(st);if(sig!==Lib.sig){Lib.sig=sig;Lib.limit=60}
@@ -617,6 +646,7 @@ const Lib={limit:60,sig:'',
    window.CSH_LIB_STATS={by:_by};
   }catch(e){}
   $('resultCount').textContent=`عرض ${Math.min(list.length,Lib.limit)} من ${list.length} تمرين مطابق (إجمالي المكتبة ${allRecords().length}) • المفضلة: ${favs.length}`;
+  Lib.catBar();
   const act=[st.q&&'بحث',st.section&&'قسم',st.school&&'مدرسة',st.group&&'فئة أداة',st.fav&&'مفضلة',st.muscle&&'عضلة',st.equip&&'معدات',st.diff&&'مستوى',st.type&&'نوع',st.pat&&'نمط',st.loc&&'مكان'].filter(Boolean);
   if($('fActive'))$('fActive').textContent=act.length?`فلاتر فعّالة: ${act.join(' + ')}`:'';
   Anatomy.ensureDefs();
