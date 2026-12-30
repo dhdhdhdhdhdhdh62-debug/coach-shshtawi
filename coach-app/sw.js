@@ -1,5 +1,5 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-coach-2026-12-31.46';
+const CACHE_NAME = 'csh-coach-2026-12-31.47';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const NETWORK_TIMEOUT = 4500;
 
@@ -31,7 +31,7 @@ const APP_SHELL = [
   './coach-hero.jpg',
   './js/csh-packages-board.js?v=5',
   './js/csh-subs-watch-v1.js?v=1',
-  './js/app-main.js?v=23',
+  './js/app-main.js?v=24',
   './js/phase1-training-intelligence.js?v=2',
   './js/encyclopedia-v2.js?v=23',
   './js/coach-tweaks-v1.js?v=4',
@@ -182,7 +182,7 @@ async function precache() {
 }
 
 const CORE_SHELL = ['./', './index.html', './exercises.js', './firebase-config.js', './gifd.js',
-  './js/app-main.js?v=23', './coach-home-v3.js?v=8', './coach-home-v3.css?v=10',
+  './js/app-main.js?v=24', './coach-home-v3.js?v=8', './coach-home-v3.css?v=10',
   './js/csh-shell-v1.js?v=3', './icon-192.png', '../assets/logo/logo-mark.png?v=2',
   '../assets/fonts/cairo-arabic.woff2', '../assets/fonts/cairo-latin.woff2'];
 async function precacheCore() {

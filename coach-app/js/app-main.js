@@ -129,6 +129,24 @@ function cshProgSig(p){
   return [nm,String(p.clientId||''),cshProgItemsKey(p)].join('#');
  }catch(e){return 'id:'+String(Math.random())}
 }
+/* نفس الاسم + نفس المتدرب + نفس التمارين تقريبًا = مكرر.
+   «تقريبًا» = ٨٠٪ على الأقل من التمارين مشتركة، عشان التعديل البسيط في تمرين
+   أو ترتيب مختلف مايخليش نسختين من نفس البرنامج يفضلوا في القايمة. */
+function cshProgBaseKey(p){
+ var nm=cshProgNameKey(p&&p.name);
+ return nm?(nm+'#'+String((p&&p.clientId)||'')):'';
+}
+function cshProgItemSet(p){
+ var o={};try{(p.items||[]).forEach(function(x){var k=String((x&&(x.id!=null?x.id:x.exerciseId))||'');if(k)o[k]=1})}catch(e){}
+ return o;
+}
+function cshProgSame(a,b){
+ var A=cshProgItemSet(a),B=cshProgItemSet(b),ka=Object.keys(A),kb=Object.keys(B);
+ if(!ka.length||!kb.length)return !ka.length&&!kb.length;
+ var inter=0;ka.forEach(function(k){if(B[k])inter++});
+ var uni=ka.length+kb.length-inter;
+ return uni>0&&(inter/uni)>=0.8;
+}
 /* الأفضل يفضل: اللي فيه تمارين أكتر، وبعده الأحدث تعديلًا/إنشاءً */
 function cshProgScore(p){
  try{
@@ -148,10 +166,21 @@ function cshDedupePrograms(force){
    if(byId[id]){removed++;return}
    byId[id]=1;
    if(bySig[sig]!=null){
-    /* مكرر: نسيب النسخة الأغنى (تمارين أكتر / أحدث) ونشيل التانية */
+    /* مكرر مطابق: نسيب النسخة الأغنى (تمارين أكتر / أحدث) ونشيل التانية */
     var i=bySig[sig];
     if(cshProgScore(p)>cshProgScore(out[i])){out[i]=p}
     removed++;return;
+   }
+   /* مكرر «تقريبًا»: نفس الاسم ونفس المتدرب و٨٠٪+ نفس التمارين */
+   var base=cshProgBaseKey(p);
+   if(base){
+    for(var j=0;j<out.length;j++){
+     if(!out[j]||cshProgBaseKey(out[j])!==base)continue;
+     if(cshProgSame(out[j],p)){
+      if(cshProgScore(p)>cshProgScore(out[j]))out[j]=p;
+      removed++;return;
+     }
+    }
    }
    bySig[sig]=out.length;out.push(p);
   });
@@ -208,7 +237,11 @@ function saveProgram(){let name=clean($('programName').value);if(!name){toast('�
 function renderSaved(){let all=loadPrograms();
  /* حماية العرض: نفس الاسم + نفس المتدرب + نفس التمارين مايتعرضوش مرتين أبدًا،
     حتى لو التنضيف في الخلفية لسه ما اشتغلش أو البرنامجين جايين من السحابة. */
- try{var seen={},keep=[];all.forEach(p=>{var k=cshProgSig(p);if(seen[k]){return}seen[k]=1;keep.push(p)});all=keep}catch(e){}
+ try{var seen={},bases=[],keep=[];all.forEach(p=>{var k=cshProgSig(p);if(seen[k])return;
+   var base=cshProgBaseKey(p),dup=false;
+   if(base){for(var i=0;i<bases.length;i++){if(bases[i].b===base&&cshProgSame(bases[i].p,p)){dup=true;break}}}
+   if(dup)return;
+   seen[k]=1;if(base)bases.push({b:base,p:p});keep.push(p)});all=keep}catch(e){}
  $('savedCount').textContent=all.length;$('savedPrograms').innerHTML=all.map(p=>{let cl=p.clientId?(loadClients().find(c=>String(c.id)===String(p.clientId))||null):null;let cn=cl?cl.name:(p.clientId?(p.clientName||'متدرب مش موجود في القايمة'):'');return `<article class="saveditem"><div><strong>${esc(p.name)}</strong><small>${cn?'المتدرب: '+esc(cn)+' • ':''}${esc(p.goal)} • ${esc(p.level)} • ${p.items.length} تمرين • ${esc(p.created)}</small></div><div class="actions"><button class="btn" onclick="loadProgram(${cshIdArg(p.id)})">فتح</button><button class="btn" onclick="cshCopyProgram(${cshIdArg(p.id)})">نسخ</button><button class="btn danger" onclick="deleteProgram(${cshIdArg(p.id)})">حذف</button></div></article>`}).join('')||'<div class="empty">لسه مفيش برامج محفوظة. ابدأ من صفحة تصميم البرامج.</div>'}
 function loadProgram(id){let p=loadPrograms().find(x=>String(x.id)===String(id));if(!p){try{toast('البرنامج مش موجود في القايمة — اعمل تحديث للصفحة')}catch(e){}return}id=p.id;editingProgramId=id;$('programName').value=p.name;$('programGoal').value=({'تضخيم عضلي':'زيادة الكتلة العضلية','قوة':'زيادة القوة القصوى','تحمل عضلي':'التحمل العضلي','لياقة عامة':'اللياقة العامة'}[p.goal]||p.goal);$('programLevel').value=p.level;$('programNotes').value=p.notes||'';if($('builderClient'))$('builderClient').value=p.clientId||'';chosenMuscles=new Set(p.muscles||[]);currentItems=p.items.map(x=>({...x}));go('builder');renderGoalGuide();renderMuscleChoices();renderBuilderChoices();renderProgramItems();toast('تم فتح البرنامج للتعديل')}
 
