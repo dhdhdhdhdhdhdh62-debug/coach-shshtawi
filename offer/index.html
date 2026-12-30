@@ -410,6 +410,7 @@ body.lock .wa-float{display:none}
       <a class="btn alt" href="#plans" data-track="site:heroJoin">اشترك</a>
     </div>
     <p class="micro">التسجيل دقيقتين، وبيوصل للكابتن على طول.</p>
+    <p style="margin:10px 0 0"><a class="ghost" id="cshCalcToggle" href="#calc" data-track="site:calcLink" aria-expanded="false" aria-controls="calc">احسب سعراتك مجانًا في 30 ثانية ‹</a></p>
     <p class="micro" style="margin-top:6px">٧ أيام مجانًا، من غير كارت، وبعدها إنت اللي تقرر.</p>
   </div>
 </header>
@@ -468,6 +469,54 @@ body.lock .wa-float{display:none}
 
 
 
+
+<section class="calc" id="calc" hidden>
+  <div class="wrap">
+    <h2>احسب سعراتك مجانًا</h2>
+    <p class="lead">اكتب بياناتك وهتعرف سعراتك اليومية وماكروزك. تقدير مبدئي مبني على معادلة معروفة، والخطة الكاملة بتتظبط على جسمك أنت.</p>
+    <form class="cf" id="cf" novalidate autocomplete="off">
+      <div><span class="lbl" id="lSex">النوع</span>
+        <div class="seg" role="radiogroup" aria-labelledby="lSex">
+          <label><input type="radio" name="sex" value="m" checked><span>ذكر</span></label>
+          <label><input type="radio" name="sex" value="f"><span>أنثى</span></label>
+        </div></div>
+      <div class="row2">
+        <div><label for="cAge">السن</label><input type="text" id="cAge" inputmode="numeric" placeholder="مثلاً 26"></div>
+        <div><label for="cW">الوزن (كجم)</label><input type="text" id="cW" inputmode="decimal" placeholder="مثلاً 80"></div>
+      </div>
+      <div><label for="cH">الطول (سم)</label><input type="text" id="cH" inputmode="numeric" placeholder="مثلاً 175"></div>
+      <div><label for="cAct">مستوى نشاطك</label>
+        <select id="cAct">
+          <option value="1.2">قليل الحركة (شغل مكتبي وبدون تمرين)</option>
+          <option value="1.375" selected>خفيف (تمرين 1 - 3 أيام في الأسبوع)</option>
+          <option value="1.55">متوسط (تمرين 3 - 5 أيام)</option>
+          <option value="1.725">عالي (تمرين 6 - 7 أيام أو شغل بدني)</option>
+        </select></div>
+      <div><span class="lbl" id="lGoal">هدفك</span>
+        <div class="seg" role="radiogroup" aria-labelledby="lGoal">
+          <label><input type="radio" name="goal" value="cut" checked><span>تنشيف</span></label>
+          <label><input type="radio" name="goal" value="keep"><span>تثبيت</span></label>
+          <label><input type="radio" name="goal" value="gain"><span>تضخيم</span></label>
+        </div></div>
+      <p class="cerr" id="cErr" role="alert"></p>
+      <button type="submit" class="btn">احسب سعراتي</button>
+    </form>
+    <div class="cres" id="cRes" hidden aria-live="polite">
+      <div class="big" id="rKcal"></div>
+      <p class="why" id="rWhy"></p>
+      <div class="mac">
+        <div><b id="rP"></b><span>بروتين</span></div>
+        <div><b id="rC"></b><span>كارب</span></div>
+        <div><b id="rF"></b><span>دهون</span></div>
+      </div>
+      <p class="fine">ده تقدير مبدئي مش تشخيص، ومش بديل لطبيب لو عندك مرض أو إصابة أو حمل.</p>
+      <div class="next">
+        <b>عايز خطة كاملة على مقاسك؟</b>
+        <a class="btn" href="#plans" data-track="site:calcPlans">ابدأ برنامجك</a>
+      </div>
+    </div>
+  </div>
+</section>
 
 <section class="feat">
   <div class="wrap">
@@ -1262,6 +1311,27 @@ io2.observe(al);
  }
  try{ new MutationObserver(paint).observe(host,{childList:true,subtree:true}); }catch(e){}
  paint();
+})();</script>
+<script id="csh-calc-toggle">(function(){
+  var link=document.getElementById('cshCalcToggle'), sec=document.getElementById('calc');
+  if(!link||!sec)return;
+  /* الحاسبة مقفولة افتراضيًا — السطر هو اللي يفتحها ويقفلها */
+  sec.hidden=true;
+  /* العداد على الفتح بس، مش على القفل */
+  link.removeAttribute('data-track');
+  function count(){ try{ if(typeof track==='function')track('site','calcLink') }catch(e){} }
+  link.addEventListener('click',function(e){
+    e.preventDefault();
+    var willOpen=sec.hidden;
+    sec.hidden=!willOpen;
+    link.setAttribute('aria-expanded', willOpen?'true':'false');
+    if(willOpen){
+      count();
+      try{ sec.scrollIntoView({behavior:'smooth',block:'start'}) }catch(_){ sec.scrollIntoView() }
+    }else{
+      try{ link.scrollIntoView({behavior:'smooth',block:'center'}) }catch(_){}
+    }
+  });
 })();</script>
 </body>
 </html>
