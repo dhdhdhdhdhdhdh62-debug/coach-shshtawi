@@ -2,13 +2,17 @@
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';
 const $=id=>document.getElementById(id);
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let db=null,F=null,unsub=null,items=[],first=true,showAll=false,signed=false,authReady=false;
+let db=null,F=null,unsub=null,items=[],first=true,showAll=false,signed=false,authReady=false,AUTH=null;
 const BOOT_AT=Date.now();
 const say=m=>{try{if(typeof window.toast==='function')return window.toast(m)}catch(e){}alert(m)};
 const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'')||d}catch(e){return d}};
 function joinLink(){return 'https://coach-shshtawy.pages.dev/trainee-app/join.html'}
 function waLink(){return 'https://wa.me/?text='+encodeURIComponent('أهلًا بيك مع الكابتن ششتاوي 💪\nسجّل بياناتك من اللينك ده (دقيقتين) وهتوصل للكابتن على طول:\n'+joinLink())}
 const GIFT={'شهري':1,'ربع سنوي':2,'نصف سنوي':3,'سنوي':6};
+/* شهور الهدية = وعد صفحة العرض بالظبط (شهر ← شهر، 3 شهور ← شهرين، 6 ← 3، سنة ← 6)
+   والمصدر واحد: csh-referral-core.js، وهو اللي بيتختبر. */
+const RC=window.CSHReferral||null;
+const giftOf=r=>RC?RC.giftFor(r):(GIFT[r&&r.plan]||0);
 const PRICE_DEF={'شهري':250,'ربع سنوي':500,'نصف سنوي':750,'سنوي':1000};
 /* الأسعار من شاشة «الباقات والعروض» (لو الكابتن عدّلها)، وإلا الافتراضي */
 const PRICE=new Proxy(PRICE_DEF,{get(t,k){try{const nm={1:'شهري',3:'ربع سنوي',6:'نصف سنوي',12:'سنوي'};if(typeof window.cshPkgs==='function'){const hit=window.cshPkgs(true).find(x=>nm[Number(x.m)]===k&&Number(x.p)>0);if(hit)return Number(hit.p)}}catch(e){}return t[k]}});
@@ -34,10 +38,69 @@ async function creditReferral(r,clientId){
     if(!ref)return {err:'كود الإحالة '+r.ref+' مش مطابق لأي متدرب — سجّلها يدويًا من 🎁'};
     const list=Array.isArray(ref.data.referrals)?ref.data.referrals:[];
     if(list.some(x=>x&&(x.reqId===r.id||x.name===r.name)))return {name:ref.data.name,dup:true};
-    await F.updateDoc(F.doc(db,'trainees',ref.id),{referrals:F.arrayUnion({name:r.name,at:Date.now(),plan:GIFT[r.plan]?r.plan:'',reqId:r.id,clientId:clientId,status:'pending'}),updatedAt:Date.now()});
-    return {name:ref.data.name,months:GIFT[r.plan]||0};
+    await F.updateDoc(F.doc(db,'trainees',ref.id),{referrals:F.arrayUnion({name:r.name,at:Date.now(),plan:GIFT[r.plan]?r.plan:'',months:giftOf(r),reqId:r.id,clientId:clientId,status:'pending'}),updatedAt:Date.now()});
+    return {name:ref.data.name,months:giftOf(r)};
   }catch(e){console.error(e);return {err:'مقدرتش أسجّل الإحالة — سجّلها يدويًا من 🎁'}}
 }
+
+/* ===== هدية الإحالة بتتضاف لوحدها لما الكابتن يأكد الدفع =====
+   اللي بيحصل: صاحب الكود بياخد شهور مجانية على اشتراكه، الشهور بتتزود على آخر اشتراكه
+   (أو من النهاردة لو اشتراكه خلص)، وبتتسجّل في ملفه عشان تظهر في تطبيقه، وبتوصله رسالة.
+   كل ده بيحصل مرة واحدة لكل طلب — لو اتعاد التأكيد مش هيتضاعف. */
+function pushWorker(){const c=(window.CSH_PUSH_CFG&&window.CSH_PUSH_CFG.worker)||'https://csh-push.cshcoach.workers.dev';return String(c||'').replace(/\/+$/,'')}
+async function coachToken(){
+  try{if(typeof window.cshAiGetToken==='function'){const t=await window.cshAiGetToken(true);if(t)return t}}catch(e){}
+  const u=AUTH&&AUTH.currentUser;if(!u||u.isAnonymous)return '';
+  try{return await u.getIdToken()}catch(e){return ''}
+}
+async function notifyGift(tid,months,end){
+  const tk=await coachToken();if(!tk)return false;
+  const body='🎁 كسبت '+mTxt(months)+' مجانًا — صاحبك اللي سجّل بكودك اشترك، والشهور اتضافت على اشتراكك. اشتراكك ساري لحد '+end;
+  try{
+    const r=await fetch(pushWorker()+'/send',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tk},
+      body:JSON.stringify({tid:tid,title:'🎁 شهور مجانية على اشتراكك',body:body})});
+    const j=await r.json().catch(()=>null);
+    return !!(j&&j.ok&&Number(j.sent)>0);
+  }catch(e){return false}
+}
+function clientIdOfTid(tid){try{const L=LS('csh_online_links_v1',{});for(const k in L){if(L[k]&&String(L[k].tid)===String(tid))return k}}catch(e){}return ''}
+async function creditGift(r){
+  if(!r||!r.ref)return null;
+  const months=giftOf(r);
+  if(!months)return {skip:true};
+  const ref=await findReferrer(r.ref);
+  if(!ref)return {err:'كود الإحالة '+r.ref+' مش مطابق لأي متدرب — سجّلها يدويًا من 🎁'};
+  const list=Array.isArray(ref.data.referrals)?ref.data.referrals.slice():[];
+  const i=list.findIndex(x=>x&&x.reqId===r.id);
+  if(i>=0&&list[i].status==='given'&&Number(list[i].months)>0)return {dup:true,name:ref.data.name,months:Number(list[i].months),end:list[i].end||''};
+  const sub=(ref.data.sub&&typeof ref.data.sub==='object')?ref.data.sub:{};
+  const today=RC.ymd();
+  const end=RC.nextEnd(sub.end,today,months);
+  const patch={name:r.name,months:months,at:Date.now(),end:end,reqId:r.id,plan:GIFT[r.plan]?r.plan:''};
+  const entry=RC.entry(i>=0?list[i]:null,patch);
+  if(i>=0)list[i]=entry;else list.push(entry);
+  const newSub=Object.assign({},sub,{end:end,status:'نشط'});
+  if(!RC.isYmd(newSub.start))newSub.start=today;
+  const gift={months:months,at:Date.now(),from:String(r.name||'').slice(0,40),reqId:r.id,end:end};
+  await F.updateDoc(F.doc(db,'trainees',ref.id),{sub:newSub,referrals:list,giftLog:F.arrayUnion(gift),updatedAt:Date.now()});
+  /* قايمة الكابتن على الجهاز لازم تعرف التاريخ الجديد كمان، وإلا المزامنة ترجّع القديم */
+  const cid=ref.data.clientId||clientIdOfTid(ref.id);
+  if(cid){
+    try{
+      if(window.cshStore&&typeof window.cshStore.patchClient==='function'){
+        const patch={membershipEnd:end,membershipStatus:'نشط',updated:new Date().toISOString()};
+        const cl=(LS('csh_clients_v1',[]).find(c=>c&&String(c.id)===String(cid))||{});
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(String(cl.membershipStart||'')))patch.membershipStart=today;
+        window.cshStore.patchClient(cid,patch);
+      }
+      const L=LS('csh_online_links_v1',{});if(L[cid]){L[cid].subSent=null;localStorage.setItem('csh_online_links_v1',JSON.stringify(L))}
+      if(typeof window.renderClients==='function')window.renderClients();
+    }catch(e){console.warn('referrer client patch',e)}
+  }
+  const pushed=await notifyGift(ref.id,months,end);
+  return {name:ref.data.name,months:months,end:end,pushed:pushed};
+}
+
 function normPhone(p){let ph=String(p||'').replace(/[^\d]/g,'');if(ph.indexOf('00')===0)ph=ph.slice(2);if(ph.length===11&&ph.charAt(0)==='0')ph='20'+ph.slice(1);return ph}
 function lines(r){
   const L=[];const add=(t,v)=>{if(v)L.push(t+': '+v)};
@@ -96,14 +159,24 @@ function payState(r){
 const CHIP={rej:'background:#f7d9d9;color:#7a1f1f;border:1px solid #c98b8b',wait:'background:#fdeccd;color:#7a4a08;border:1px solid #d8a24a',paid:'background:#d9f0e0;color:#1f5c39;border:1px solid #4f9a6a',free:'background:#efe2cd;color:#6b5335;border:1px solid #cbb08a',done:'background:#efe2cd;color:#6b5335;border:1px solid #cbb08a'};
 async function confirmPaid(id){
   const r=items.find(x=>x.id===id);if(!r||!F||!db)return;
-  const b=buyOf(r);
-  if(!confirm('أكّد إنك استلمت '+(b.amt?b.amt+' جنيه':'المبلغ')+' من '+r.name+'؟'))return;
+  const b=buyOf(r),g=r.ref?giftOf(r):0;
+  if(!confirm('أكّد إنك استلمت '+(b.amt?b.amt+' جنيه':'المبلغ')+' من '+r.name+'؟'+(g?'\n\n🎁 ومعاها هدية إحالة: '+mTxt(g)+' مجانًا هتتضاف لوحدها على اشتراك صاحب الكود.':'')))return;
   try{await F.updateDoc(F.doc(db,'joinRequests',id),{payStatus:'paid',paidAt:Date.now(),paidAmount:b.amt||0});say('اتسجّل مدفوع ✓ — '+r.name)}
-  catch(e){console.error(e);say('تعذر تسجيل الدفع')}
+  catch(e){console.error(e);say('تعذر تسجيل الدفع');return}
+  if(!g)return;
+  /* الشهور مش بتتضاف غير بعد تأكيد الدفع — ووعد الصفحة بيتنفّذ هنا بالظبط */
+  try{
+    const res=await creditGift(r);
+    if(!res)return;
+    if(res.err)say('اتسجّل مدفوع ✓ — '+r.name+'\n⚠️ '+res.err);
+    else if(res.dup)say('اتسجّل مدفوع ✓ — '+r.name+'\n🎁 هدية '+res.name+' كانت متسجّلة قبل كده');
+    else say('اتسجّل مدفوع ✓ — '+r.name+'\n🎁 '+res.name+' كسب '+mTxt(res.months)+' مجانًا — اشتراكه بقى لحد '+res.end+(res.pushed?' ووصلته رسالة.':'\n(الإشعارات مش مفعّلة عنده — بلّغه على واتساب)'));
+  }catch(e){console.error('referral gift',e);say('اتسجّل مدفوع ✓ — بس مقدرتش أضيف هدية الإحالة. زوّدها من 🎁 الإحالات.')}
 }
 async function unconfirmPaid(id){
   const r=items.find(x=>x.id===id);if(!r||!F||!db)return;
-  if(!confirm('ترجّع الطلب لـ«في انتظار تأكيدك»؟'))return;
+  const g=r.ref?giftOf(r):0;
+  if(!confirm('ترجّع الطلب لـ«في انتظار تأكيدك»؟'+(g?'\n\n⚠️ هدية الإحالة ('+mTxt(g)+') لو اتضافت مش هتتشال لوحدها — شيلها من 🎁 الإحالات لو اتضافت بالغلط.':'')))return;
   try{await F.updateDoc(F.doc(db,'joinRequests',id),{payStatus:'waiting',paidAt:0,paidAmount:0});say('رجع في انتظار التأكيد')}
   catch(e){say('تعذر التعديل')}
 }
@@ -235,7 +308,7 @@ function open(id){
   const body=[['الاسم',r.name],['الواتساب',r.phone],['السن',r.age],['الطول',r.height&&r.height+' سم'],['الوزن',r.weight&&r.weight+' كجم']].filter(x=>x[1]).map(x=>x[0]+': '+x[1]).concat(lines(r)).join('\n');
   m.innerHTML='<div class="sh"><h3 style="margin:0">'+E(r.name)+'</h3><pre>'+E(body)+'</pre><div class="ac"><button class="btn primary" type="button" id="jmAdd">➕ إضافة كمتدرب</button><button class="btn" type="button" id="jmWa">واتساب</button><button class="btn" type="button" id="jmDel">حذف الطلب</button><button class="btn" type="button" id="jmX">قفل</button></div></div>';
   m.addEventListener('click',e=>{if(e.target===m)close()});document.body.appendChild(m);
-  if(r.ref){const pre=m.querySelector('pre');findReferrer(r.ref).then(x=>{if(!pre)return;pre.textContent+='\n'+(x?'🎁 صاحب الكود: '+x.data.name+(GIFT[r.plan]?' — هديته '+mTxt(GIFT[r.plan])+' مجانًا لما يتفعّل اشتراكك':''):'⚠️ الكود مش مطابق لأي متدرب')}).catch(()=>{})}
+  if(r.ref){const pre=m.querySelector('pre');findReferrer(r.ref).then(x=>{if(!pre)return;pre.textContent+='\n'+(x?'🎁 صاحب الكود: '+x.data.name+(giftOf(r)?' — هديته '+mTxt(giftOf(r))+' مجانًا لما يتفعّل اشتراكك':''):'⚠️ الكود مش مطابق لأي متدرب')}).catch(()=>{})}
   $('jmX').onclick=close;$('jmAdd').onclick=()=>add(r);$('jmDel').onclick=()=>del(r.id);
   $('jmWa').onclick=()=>{const p=normPhone(r.phone);window.open('https://wa.me/'+p+'?text='+encodeURIComponent('أهلًا '+String(r.name).split(' ')[0]+'، وصلتني بياناتك 💪 هنبدأ على طول.\n— الكابتن ششتاوي'),'_blank','noopener')};
 }
@@ -343,7 +416,7 @@ async function boot(){
   const c=window.FIREBASE_CONFIG;if(!c||!c.apiKey)return;
   const [A,Au,Fs]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
   const app=A.getApps().find(a=>a.name==='[DEFAULT]')||A.initializeApp(c);
-  F=Fs;const auth=Au.getAuth(app);db=(window.cshDb?window.cshDb(Fs,app):Fs.getFirestore(app));
+  F=Fs;const auth=Au.getAuth(app);AUTH=auth;db=(window.cshDb?window.cshDb(Fs,app):Fs.getFirestore(app));
   try{if(typeof Au.authStateReady==='function')await Au.authStateReady(auth)}catch(e){}
   Au.onAuthStateChanged(auth,u=>{signed=!!(u&&!u.isAnonymous);authReady=true;if(signed){listen();listenCodes()}else{stop();if(unsubCodes){unsubCodes();unsubCodes=null}codes=[]}render()});
 }
