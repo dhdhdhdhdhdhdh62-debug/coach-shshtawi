@@ -747,7 +747,8 @@ function waBar(cid,what){const old=document.getElementById('cshWaBar');if(old)ol
 function rememberProg(cid,pid){const m=jget(PMAP_KEY,{});if(String(m[cid])!==String(pid)){m[cid]=pid;jset(PMAP_KEY,m)}}
 function progFor(cid){const l=S.links[cid];if(!l)return null;const all=programs(),m=jget(PMAP_KEY,{}),pid=l.pid!=null?l.pid:m[cid];
   let p=pid!=null?all.find(x=>String(x.id)===String(pid)):null;
-  if(!p&&l.program){const byName=all.filter(x=>x.name===l.program);p=byName.find(x=>x.clientId===cid)||(byName.length===1?byName[0]:null)}
+  /* الرجوع للاسم للبيانات القديمة بس، ومش بناخد برنامج متدرب تاني أبدًا */
+  if(!p&&l.program){const byName=all.filter(x=>x.name===l.program);p=byName.find(x=>x.clientId===cid)||(byName.length===1&&(!byName[0].clientId||byName[0].clientId===cid)?byName[0]:null)}
   return p||null}
 function snapOf(p){const ex=(typeof EXERCISES!=='undefined')?EXERCISES:[];const s=buildSnapshot(p,id=>ex.find(e=>Number(e.id)===Number(id)));return s.items.length?s:null}
 function progState(cid){const l=S.links[cid];if(!l||!l.program)return null;const p=progFor(cid);if(!p)return {st:'missing'};const s=snapOf(p);if(!s)return {st:'empty'};return {st:canon(s)===l.snapSig?'ok':'stale'}}
