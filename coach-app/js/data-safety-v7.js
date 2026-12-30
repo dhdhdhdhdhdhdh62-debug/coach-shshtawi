@@ -351,15 +351,33 @@ function cloudSay(level,text){
  if(tx)tx.textContent=text;
  if(b)b.style.display=level==='auto'?'none':'';
 }
+/* مين مسجّل دخول دلوقتي؟ بنستنى ثانية ونص بالكتير لو الجلسة لسه بتترجع */
+async function whoAmI(M){
+ var u=M.auth.currentUser;
+ if(u)return u;
+ return await new Promise(function(res){
+  var done=false;
+  var off=M.Au.onAuthStateChanged(M.auth,function(x){if(done)return;done=true;try{off()}catch(e){}res(x||null)});
+  setTimeout(function(){if(done)return;done=true;try{off()}catch(e){}res(M.auth.currentUser||null)},1500);
+ });
+}
 async function cloudStatus(){
  var tx=$('cshCloudTxt');if(!tx)return;
  try{
+  var M=await fbMods(),u=await whoAmI(M);
+  /* قواعد coachBackup مقفولة على الكابتن بس. لو مفيش حد مسجّل، المشكلة مش القواعد. */
+  if(!u)return cloudSay('warn','محتاجة تسجيل دخول الكابتن — سجّل من شاشة المتدربين أونلاين');
   var m=await cloudMeta();
   if(m&&m.auto===true)return cloudSay('auto','شغالة تلقائي — النسخة السحابية بتتحفظ لوحدها من غير كلمة سر');
   if(m)return cloudSay('warn','محتاجة كلمة سر — اضغط «تشغيل النسخ التلقائي» عشان تبقى من غير كلمة سر');
   return cloudSay('warn','لسه ما اتعملتش نسخة سحابية على الحساب ده');
  }catch(e){
-  if(e&&e.code==='permission-denied')return cloudSay('bad','محتاجة تحديث قواعد Firebase (شوف شاشة المتدربين أونلاين)');
+  if(e&&e.code==='permission-denied'){
+   var uu=null;try{var M2=await fbMods();uu=M2.auth.currentUser}catch(_){}
+   if(!uu)return cloudSay('warn','محتاجة تسجيل دخول الكابتن — سجّل من شاشة المتدربين أونلاين');
+   if(uu.isAnonymous)return cloudSay('warn','الحساب ده زائر مش حساب الكابتن — سجّل دخول الكابتن من شاشة المتدربين أونلاين');
+   return cloudSay('bad','القواعد مش سامحة لحساب الكابتن ده (coachBackup) — شوف شاشة المتدربين أونلاين');
+  }
   cloudSay('warn','النسخة السحابية: محتاجة تسجيل دخول الكابتن');
  }
 }
@@ -403,7 +421,12 @@ async function cloudAuto(){
   refreshCard();try{window.dispatchEvent(new Event('cshx-backup'))}catch(e){}
  }catch(e){
   if(e&&e.code==='auth')say('سجّل دخول الكابتن الأول من شاشة المتدربين أونلاين');
-  else if(e&&e.code==='permission-denied')say('محتاج تحديث قواعد Firebase الأول');
+  else if(e&&e.code==='permission-denied'){
+   var _u=null;try{var _M=await fbMods();_u=_M.auth.currentUser}catch(_){}
+   if(!_u)say('سجّل دخول الكابتن الأول من شاشة المتدربين أونلاين');
+   else if(_u.isAnonymous)say('الحساب ده زائر — سجّل دخول الكابتن من شاشة المتدربين أونلاين');
+   else say('قواعد Firebase مش سامحة لحساب الكابتن ده على coachBackup — شوف شاشة المتدربين أونلاين');
+  }
   else say('حصل خطأ والنسخة القديمة زي ما هي — جرّب تاني');
   try{console.error(e)}catch(_){}
  }finally{CLOUD.busy=false}
