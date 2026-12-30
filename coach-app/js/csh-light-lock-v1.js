@@ -43,13 +43,13 @@ function sweep(){
   for(var i=0;i<all.length;i++)fixOne(all[i]);
 }
 var t=null;
-function schedule(){if(t)return;t=setTimeout(function(){t=null;try{sweep()}catch(e){}},400)}
+function schedule(){if(t)return;t=setTimeout(function(){t=null;try{sweep()}catch(e){}},60)}
 function start(){
   setLight();
   try{document.querySelectorAll('[data-theme-toggle],#themeToggle,#themeBtn,.theme-toggle,#cshThemeToggle').forEach(function(b){b.style.display='none'})}catch(e){}
   schedule();
   try{new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});}catch(e){}
-  setInterval(schedule,2500);
+  setInterval(schedule,600);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 window.CSH_LIGHT_LOCK={sweep:sweep,setLight:setLight};
