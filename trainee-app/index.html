@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><script id="csh-canon-domain">/* الدومين القديم (GitHub Pages) يحوّل على الدومين الجديد بنفس المسار والرمز */(function(){try{var h=(location.hostname||"").toLowerCase();if(!/(^|\.)github\.io$/.test(h))return;var p=location.pathname.replace(/^\/coach-shshtawi(?=\/|$)/i,"")||"/";location.replace("https://coach-shshtawy.pages.dev"+p+location.search+location.hash)}catch(e){}})();</script><script>window.__CSH_BUILD="2026-12-31.32";</script><script>window.CSH_MERGED_IDS={'736':407};</script><script>/* تنضيف كاش Firestore مرة واحدة على كل جهاز — مفاتيح firestore_* بس، مش بيانات التطبيق */
+<html lang="ar" dir="rtl"><head><script id="csh-canon-domain">/* الدومين القديم (GitHub Pages) يحوّل على الدومين الجديد بنفس المسار والرمز */(function(){try{var h=(location.hostname||"").toLowerCase();if(!/(^|\.)github\.io$/.test(h))return;var p=location.pathname.replace(/^\/coach-shshtawi(?=\/|$)/i,"")||"/";location.replace("https://coach-shshtawy.pages.dev"+p+location.search+location.hash)}catch(e){}})();</script><script>window.__CSH_BUILD="2026-12-31.33";</script><script>window.CSH_MERGED_IDS={'736':407};</script><script>/* تنضيف كاش Firestore مرة واحدة على كل جهاز — مفاتيح firestore_* بس، مش بيانات التطبيق */
 try{if(!localStorage.getItem('csh_fs_clean_v1')){var _fsk=[];for(var _fsi=0;_fsi<localStorage.length;_fsi++){var _fkk=localStorage.key(_fsi);if(_fkk&&_fkk.indexOf('firestore')===0)_fsk.push(_fkk);}for(var _fsj=0;_fsj<_fsk.length;_fsj++){try{localStorage.removeItem(_fsk[_fsj])}catch(_e){}}localStorage.setItem('csh_fs_clean_v1',String(Date.now()));}}catch(_e){}</script><script src="../coach-app/js/csh-idb-store-v1.js?v=3"></script><script id="csh-canon-migrate">/* أي لينك قديم متخزن في بيانات المتدربين (دومين GitHub Pages) يتحوّل للدومين الجديد */(function(){try{var OLD=/https?:\/\/dhdhdhdhdhdhdh62-debug\.github\.io\/coach-shshtawi/gi;var BASE=/https?:\/\/dhdhdhdhdhdhdh62-debug\.github\.io\//gi;var NEW="https://coach-shshtawy.pages.dev";var n=0;for(var i=0;i<localStorage.length&&i<500;i++){var k=localStorage.key(i);if(!k)continue;var v=null;try{v=localStorage.getItem(k)}catch(e){continue}if(!v||v.indexOf("github.io")<0)continue;var nv=v.replace(OLD,NEW).replace(BASE,NEW+"/");if(nv!==v){try{localStorage.setItem(k,nv);n++}catch(e){}}}if(n)window.__cshLinkMigrated=n;}catch(e){}})();</script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c0b09">
@@ -804,6 +804,7 @@ async function netProbe(){if(!netCached||!tid||netBusy)return;clearTimeout(netTi
   /* 2) راقب موافقة الكابتن: أول ما توصل، الرسالة تختفي والبيانات تتحدّث فورًا
         (الرابط نفسه يتفعّل، أو الكابتن يضيف الجهاز ده للقايمة وهو مقفول) */
   const _ok=()=>{try{window.__cshAW()}catch(_){}window.__cshAW=null;try{window.__cshDW&&window.__cshDW()}catch(_){}window.__cshDW=null;
+     try{window.__cshFlushUnsent&&window.__cshFlushUnsent().catch(()=>{})}catch(_){}
      try{localStorage.setItem('csh_ok_'+tid,'1')}catch(_){}
      netTry=0;netShow('متصل ✓',false);try{window.__cshRestart&&window.__cshRestart()}catch(_){}netSched(300)};
   try{if(!window.__cshAW){window.__cshAW=onSnapshot(doc(db,'trainees',tid,'linkAccess','status'),s=>{
@@ -852,11 +853,36 @@ addEventListener('offline',()=>{netCached=true;$('sync').textContent='أوفلا
     setTimeout(()=>{flushUnsent().catch(()=>{})},4000);
     const paintBar=()=>{try{const el=pendingBar();const off=(navigator.onLine===false);const tot=pendN+(Number(unsentN)||0);if(tot>0){el.textContent='⏳ '+tot+' تسجيل محفوظ على الجهاز ولسه ما اترفعش — هيتزامن لوحده';el.hidden=false;el.style.display='block'}else if(off){el.textContent='🔌 أوفلاين — هيتزامن لما النت يرجع';el.hidden=false;el.style.display='block'}else{el.hidden=true;el.style.display='none'}}catch(_){}};
     window.__cshPendBar=paintBar;
+    /* لو الحفظ فشل: رسالة ثابتة (مش توست بيختفي) + زرار إعادة محاولة.
+       permission-denied = الرابط مش مفعّل عند الكابتن. */
+    const failBar=()=>{let el=document.getElementById('cshSaveErr');if(!el){el=document.createElement('div');el.id='cshSaveErr';el.setAttribute('role','alert');
+      el.style.cssText='margin:8px auto 4px;max-width:calc(100% - 24px);background:#8a1f1f;color:#fff;border-radius:14px;padding:10px 12px;font:700 12.5px/1.75 Cairo,system-ui;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);display:none;z-index:6';
+      try{var hd=document.querySelector('header');if(hd&&hd.insertAdjacentElement)hd.insertAdjacentElement('afterend',el);else document.body.insertBefore(el,document.body.firstChild)}catch(_){try{document.body.appendChild(el)}catch(__){}}}
+      return el};
+    const barBtn='border:1px solid #ffffff88;background:#ffffff1a;color:#fff;border-radius:10px;padding:6px 12px;font:800 12px Cairo,system-ui;cursor:pointer';
+    window.__cshSaveFail=(e)=>{
+      try{
+        const perm=!!(e&&(e.code==='permission-denied'||/permission/i.test(String((e&&e.message)||''))));
+        const el=failBar();
+        el.innerHTML='<div>'+(perm?'🔒 الرابط مش مفعّل — السجل مش اتحفظ عند الكابتن. كلّم الكابتن يفعّل الرابط، وبعدها اضغط «إعادة المحاولة».':'⚠️ مش قادر أوصّل للسيرفر — السجل محفوظ على جهازك وهيبعت لوحده أول ما النت يرجع.')+'</div>'
+          +'<div style="display:flex;gap:8px;justify-content:center;margin-top:8px"><button type="button" id="cshSaveRetry" style="'+barBtn+'">إعادة المحاولة</button><button type="button" id="cshSaveHide" style="'+barBtn+'">تمام</button></div>';
+        el.style.display='block';
+        const r=document.getElementById('cshSaveRetry');
+        if(r)r.onclick=async()=>{r.disabled=true;r.textContent='بحاول…';let n=0;try{n=await flushUnsent()}catch(_){}
+          r.disabled=false;r.textContent='إعادة المحاولة';
+          if(n>0){el.style.display='none';toast('اتبعت '+n+' تسجيل للكابتن ✓');try{renderProg();renderHist()}catch(_){}}
+          else{toast('لسه مش قادر — السجل محفوظ على جهازك ومش هيضيع')}};
+        const h=document.getElementById('cshSaveHide');if(h)h.onclick=()=>{el.style.display='none'};
+      }catch(_){}
+    };
+    window.__cshSaveClear=()=>{try{const el=document.getElementById('cshSaveErr');if(el)el.style.display='none'}catch(_){}};
+    /* محاولة تلقائية كل دقيقة طول ما فيه تسجيلات معلّقة */
+    setInterval(()=>{try{if(unsentN>0&&navigator.onLine!==false)flushUnsent().catch(()=>{})}catch(_){}},60000);
     const watchPending=()=>{const run=++pendRun;clearTimeout(pendT);pendT=setTimeout(()=>{if(run===pendRun)pendingBar().hidden=false},2500);
       waitForPendingWrites(db).then(()=>{if(run!==pendRun)return;clearTimeout(pendT);try{paintBar()}catch(_){}}).catch(()=>{})};
     addEventListener('online',()=>{setTimeout(()=>{try{paintBar()}catch(_){}},1200)});
     watchPending();
-    window.__save=(data,onFail)=>{const ref=doc(collection(db,'trainees',tid,'logs'));const w=setDoc(ref,{...data,createdAt:Date.now()});pendN++;try{paintBar()}catch(_){}watchPending();w.then(()=>{pendN=Math.max(0,pendN-1);try{paintBar()}catch(_){}}).catch(e=>{console.error(e);try{localStorage.setItem('csh_lasterr',JSON.stringify({c:(e&&e.code)||String(e&&e.message||e).slice(0,60),k:data&&data.kind,t:Date.now()}))}catch(x){}try{const q=unsentList();q.push({at:Date.now(),createdAt:Date.now(),data:data});unsentSet(q);unsentN=q.length}catch(x){}try{paintBar()}catch(_){}if(!(data&&data.kind==='dayclose'))toast('محفوظ على الجهاز ولسه ما اترفعش — هيتبعت لوحده'+(e&&e.code?' ['+e.code+']':''));if(onFail){try{onFail(e)}catch(x){}}});return Promise.resolve(ref)};
+    window.__save=(data,onFail)=>{const ref=doc(collection(db,'trainees',tid,'logs'));const w=setDoc(ref,{...data,createdAt:Date.now()});pendN++;try{paintBar()}catch(_){}watchPending();const ok=w.then(()=>{pendN=Math.max(0,pendN-1);try{paintBar()}catch(_){};try{window.__cshSaveClear&&window.__cshSaveClear()}catch(_){};return ref});ok.catch(e=>{console.error(e);try{localStorage.setItem('csh_lasterr',JSON.stringify({c:(e&&e.code)||String(e&&e.message||e).slice(0,60),k:data&&data.kind,t:Date.now()}))}catch(x){}try{const q=unsentList();q.push({at:Date.now(),createdAt:Date.now(),data:data});unsentSet(q);unsentN=q.length}catch(x){}try{paintBar()}catch(_){}if(!(data&&data.kind==='dayclose'))toast('محفوظ على الجهاز ولسه ما اترفعش — هيتبعت لوحده'+(e&&e.code?' ['+e.code+']':''));try{window.__cshSaveFail&&window.__cshSaveFail(e)}catch(x){}if(onFail){try{onFail(e)}catch(x){}}});return ok};
    window.__upd=(lid,data)=>updateDoc(doc(db,'trainees',tid,'logs',lid),data).catch(e=>{console.error(e);toast('تعذر التعديل — ممكن وقت التعديل خلص')});
    window.__cshNotifyCoach=(text)=>{try{
      if(!text||String(text).length>390)return null;
@@ -962,7 +988,7 @@ function renewSheet(){const i=subInfo();if(!i)return;
   sh.querySelectorAll('[data-cp]').forEach(b=>b.onclick=e=>{e.stopPropagation();const v=b.dataset.cp;const ok=()=>toast('اتنسخ ✓');try{navigator.clipboard.writeText(v).then(ok,()=>{})}catch(_){const a=document.createElement('textarea');a.value=v;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(__){}a.remove()}});
   $('rnX').onclick=b4Close;
   $('rnSend').onclick=()=>{if(typeof window.__save!=='function'){toast('مش متصل دلوقتي — جرّب تاني');return}
-   const q=list[sel],nt=String(($('rnNote')||{}).value||'').trim().slice(0,160),rec={kind:'renew',date:today(),months:Number(q.m),pkg:String(q.n).slice(0,40),price:cut(q.p),end:i.s.end};const full=[off?('كود خصم '+(usedCode||'CS30')+' ('+off+'%)'):'',nt].filter(Boolean).join(' — ').slice(0,160);if(full)rec.note=full;if(meth){rec.method=meth;const rf=String(($('rnRef')||{}).value||ref||'').trim().slice(0,40);if(rf&&meth!=='cash')rec.ref=rf}
+   const q=list[sel],nt=String(($('rnNote')||{}).value||'').trim().slice(0,160),rec={kind:'renew',date:today(),months:Number(q.m),pkg:String(q.n).slice(0,40),price:cut(q.p),end:i.s.end};const rf0=String(($('rnRef')||{}).value||ref||'').trim().slice(0,40);const full=[off?('كود خصم '+(usedCode||'CS30')+' ('+off+'%)'):'',nt,(rf0&&meth!=='cash')?('رقم العملية: '+rf0):''].filter(Boolean).join(' — ').slice(0,160);if(full)rec.note=full;if(meth){rec.method=meth;const rf=String(($('rnRef')||{}).value||ref||'').trim().slice(0,40);if(rf&&meth!=='cash')rec.ref=rf}
    window.__save(rec,()=>{try{localStorage.removeItem(RNK())}catch(e){}renderProg();renderHabits()});
    b4Set(RNK(),{at:Date.now(),end:i.s.end});b4Close();toast('اتبعت طلب التجديد للكابتن ✓');renderProg();renderHabits()}};
  draw()}
@@ -1059,7 +1085,7 @@ function sess(){
  return SESS}
 function sessSave(){try{localStorage.setItem(SKEY(),JSON.stringify(SESS))}catch(e){}}
 const sx=id=>sess().ex[String(id)]||(sess().ex[String(id)]={parts:[],full:false});
-function savedSets(id){const m={},x=sess().ex[String(id)];if(x)x.parts.forEach(p=>p.sets.forEach(s=>{m[s.n]=s}));return m}
+function savedSets(id){const m={},x=sess().ex[String(id)];if(x)x.parts.forEach(p=>{if(p.pending)return;p.sets.forEach(s=>{m[s.n]=s})});return m}
 const sessIds=id=>new Set(((sess().ex[String(id)]||{}).parts||[]).map(p=>p.id));
 const topOf=a=>a.reduce((x,y)=>(y.weight>x.weight||(y.weight===x.weight&&y.reps>x.reps))?y:x,a[0]);
 function plannedOf(id){const its=(T&&T.program&&T.program.items)||[],it=its.find(x=>String(x.id)===String(id)&&(Number(x.day)||0)===day)||its.find(x=>String(x.id)===String(id));return Math.max(1,parseInt(it&&it.sets)||1)}
@@ -1069,7 +1095,7 @@ function exDone(id){
  if(weekLogs(day,id,wkFrom()).some(l=>l.date<today()))return true;
  if(x&&x.parts.length)return x.full||Object.keys(savedSets(id)).length>=plannedOf(id);
  return logs.length>0}
-function putSets(id,name,sets,rir,notes){
+function putSets(id,name,sets,rir,notes,okMsg){
  const x=sx(id),p=x.parts[x.parts.length-1],l=p&&LOGS.find(a=>a.id===p.id);
  const open=p&&Date.now()-p.createdAt<EDIT_MS&&navigator.onLine!==false&&(l?(!l.pending||Date.now()-p.createdAt<10000):Date.now()-p.createdAt<10000);
  const m=new Map((open?p.sets:[]).map(s=>[s.n,s]));sets.forEach(s=>{const o=m.get(s.n);if(o&&o.rest&&!s.rest)s.rest=o.rest;try{window.CSHLM&&window.CSHLM.tagSet(id,s)}catch(_){}m.set(s.n,s)});
@@ -1077,9 +1103,20 @@ function putSets(id,name,sets,rir,notes){
  const data={sets:perSet.length,reps:top.reps,weight:top.weight,perSet,rir,notes};
  try{const k=String(id)+'|'+top.weight;window.__prSeen=window.__prSeen||{};const pw=Math.max(0,...LOGS.filter(l=>l.kind==='workout'&&String(l.exerciseId)===String(id)&&l.date!==today()).map(l=>Number(l.weight)||0));if(pw>0&&top.weight>pw&&!window.__prSeen[k]){window.__prSeen[k]=1;toast('🏆 رقم قياسي جديد في '+name+' — '+top.weight+' كجم! برافو عليك 🔥');fx('pr')}}catch(e){}
  if(open){p.sets=perSet;window.__upd(p.id,{...data,editedAt:Date.now()});lastLogId=p.id}
- else{const part={id:'',createdAt:Date.now(),sets:perSet};x.parts.push(part);
-  // __save بيرجّع المرجع على طول والمزامنة بتكمل في الخلفية
-  window.__save({kind:'workout',date:today(),pday:day,exerciseId:Number(id)||0,exercise:name,...data},()=>{x.parts=x.parts.filter(q=>q!==part);sessSave();try{document.querySelectorAll('form[data-ex]').forEach(markRows)}catch(e){}}).then(r=>{part.id=r.id;lastLogId=r.id;sessSave()});}
+ else{const part={id:'',createdAt:Date.now(),sets:perSet,pending:true};x.parts.push(part);
+  /* السجل مايتحسبش محفوظ غير لما السيرفر يستلمه فعلًا. لو الكتابة فشلت (زي ما الرابط مش مفعّل)
+     بنشيل الجزء ونرجّع العدّاد ونقول للمتدرب السبب — بدل «اتسجل ✓» كدب. */
+  const w=window.__save({kind:'workout',date:today(),pday:day,exerciseId:Number(id)||0,exercise:name,...data},(e)=>{
+    x.parts=x.parts.filter(q=>q!==part);
+    try{const xx=sess().ex[String(id)];if(xx)xx.full=false}catch(_){}
+    sessSave();try{document.querySelectorAll('form[data-ex]').forEach(markRows)}catch(_){}
+    try{markDone()}catch(_){}
+    try{window.__cshSaveFail&&window.__cshSaveFail(e)}catch(_){}
+  });
+  w.then(r=>{part.id=r.id;part.pending=false;lastLogId=r.id;sessSave();
+    try{document.querySelectorAll('form[data-ex]').forEach(markRows)}catch(_){}
+    if(okMsg)toast(okMsg);
+  }).catch(()=>{});}
  sessSave()}
 function markRows(f){const m=savedSets(f.dataset.ex);
  f.querySelectorAll('.srow').forEach((r,i)=>{const s=m[i+1],w=r.querySelector('[name=w]').value,rp=r.querySelector('[name=r]').value;
@@ -1470,8 +1507,7 @@ function saveWorkout(f,only){
  const best=Math.max(0,...Object.values(had).map(s=>s.weight)),top=topOf(list);
  const isPR=prev.length>0&&top.weight>Math.max(...prev)&&top.weight>best;
  if(only===undefined)x.full=true;
- if(changed.length)putSets(exId,exName_,changed,rir,notes);
- else{if(metaNew&&Date.now()-last.createdAt<EDIT_MS)window.__upd(last.id,{rir,notes,editedAt:Date.now()});sessSave()}
+ if(!changed.length){if(metaNew&&Date.now()-last.createdAt<EDIT_MS)window.__upd(last.id,{rir,notes,editedAt:Date.now()});sessSave()}
  grab(f);markRows(f);
  const nowDone=exDone(exId),dayDone=!wasDone&&nowDone&&allDayDone(exId);
  fx(isPR?'pr':(dayDone?'':((!wasDone&&nowDone)?'iron':'set')));
@@ -1479,8 +1515,10 @@ function saveWorkout(f,only){
   if(nowDone&&!wasDone){try{const _all=[...document.querySelectorAll('details[data-ex]')],_cur=f.closest('details[data-ex]'),_nx=_cur?_all[_all.indexOf(_cur)+1]:null;if(_nx){_nx.open=true;setTimeout(()=>{try{_nx.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},800)}}catch(_){}}
  let gnote='';
  if(autoRest()){try{gnote=restAfterSave(exId,day)||''}catch(_e){gnote=''}}
- const sg=only===undefined?sugOf(exId,Object.values(savedSets(exId))):0;
- toast((isPR?'🏆 رقم قياسي جديد! '+top.weight+' كجم — برافو':only!==undefined?'الجولة '+(only+1)+' اتحفظت ✓':'اتسجل ✓')+gnote+(sg?' — قفلت كل التكرارات! 💡 جرّب '+sg+' كجم المرة الجاية':''));
+ const sg=only===undefined?sugOf(exId,Object.values(savedSets(exId)).concat(changed.map(s=>({n:s.n,weight:s.weight,reps:s.reps})))):0;
+ const okMsg=(isPR?'🏆 رقم قياسي جديد! '+top.weight+' كجم — برافو':only!==undefined?'الجولة '+(only+1)+' اتحفظت ✓':'اتسجل ✓')+gnote+(sg?' — قفلت كل التكرارات! 💡 جرّب '+sg+' كجم المرة الجاية':'');
+ /* الرسالة بتظهر بعد ما الكتابة تنجح (putSets)، مش قبلها */
+ if(changed.length)putSets(exId,exName_,changed,rir,notes,okMsg);else toast(okMsg);
  markDone();
  if(isPR&&window.cshRecord)setTimeout(()=>window.cshRecord({exercise:exName(exId,exName_),weight:top.weight,reps:top.reps,name:(T&&T.name)||'',date:today()}),900);
 }
@@ -2108,25 +2146,121 @@ function xList(){
  const q=xNorm($('xfQ').value.trim()),r=FOODS.filter(f=>(!xCat||f.cat===xCat)&&(!q||xNorm(f.name).indexOf(q)>-1)).slice(0,60);
  $('xfL').innerHTML=r.length?r.map(f=>`<div class="xr" data-xf="${f.id}"><div>${esc(f.name)}<small>${esc(f.cat)} • ${f.unit==='جرام'?'لكل ١٠٠ جم':'الوحدة: '+esc(f.unit)+' ('+f.uw+' جم)'}</small></div><b>${fN(Math.round(f.kcal))} سعر/١٠٠ جم</b></div>`).join(''):'<div class="empty" style="padding:16px">مفيش نتيجة.</div>'}
 function xMyRender(){const a=pList().slice(0,8);$('xfMy').innerHTML=a.length?'<div class="xlb">منتجاتي</div><div class="xfc">'+a.map((p,i)=>`<button type="button" data-xprod="${i}">${esc(p.name)}</button>`).join('')+'</div>':''}
+/* ===== جدول أكل مصري محلي: يحسب السعرات والماكروز من الكلام من غير سيرفر (شغّال أوفلاين) =====
+   القيم لكل ١٠٠ جم من الأكل المطبوخ، وsg = وزن الحصة المعتادة بالجرام. */
+const XFOOD=[
+ {n:'رز أبيض مطبوخ',a:['رز','أرز','rice','رزابيض','رز ابيض'],k:130,p:2.7,c:28,f:0.3,sg:200},
+ {n:'كشري',a:['كشري','koshary'],k:180,p:6,c:33,f:3,sg:350},
+ {n:'مكرونة مسلوقة',a:['مكرونه','معكرونه','باستا','pasta','مكرونة'],k:158,p:5.8,c:31,f:0.9,sg:200},
+ {n:'عيش بلدي',a:['عيش بلدي','عيش','خبز','eish','baladi'],k:265,p:8.5,c:53,f:1.2,sg:90},
+ {n:'عيش فينو',a:['فينو','توست','عيش توست','صمون','فينو صغير'],k:275,p:8,c:52,f:3.5,sg:60},
+ {n:'عيش سن أسمر',a:['عيش سن','سن','اسمر','قمح كامل','بني'],k:250,p:9,c:48,f:3,sg:90},
+ {n:'صدور فراخ مشوية',a:['صدور فراخ','صدر فراخ','فراخ مشويه','فراخ مشوي','chicken breast','فراخ','دجاج','chicken','صدور'],k:165,p:31,c:0,f:3.6,sg:150},
+ {n:'وراك فراخ مشوية',a:['وراك','ورك فراخ','فراخ بلدي','دبوس'],k:209,p:26,c:0,f:11,sg:150},
+ {n:'فراخ مقلي/بانيه',a:['بانيه','فراخ مقلي','فرايد تشيكن','ناجتس','تشيكن'],k:250,p:22,c:12,f:14,sg:150},
+ {n:'لحمة بقري مشوية',a:['لحمه','لحم','بقري','ستيك','beef','كندوز'],k:250,p:26,c:0,f:16,sg:150},
+ {n:'لحمة مفرومة',a:['مفروم','مفرومه','كفته','كفتة'],k:260,p:24,c:0,f:18,sg:150},
+ {n:'كبدة',a:['كبده','كبدة','liver'],k:175,p:26,c:4,f:6,sg:150},
+ {n:'سمك بلطي مشوي',a:['سمك','بلطي','سمك مشوي','fish'],k:128,p:26,c:0,f:2.7,sg:150},
+ {n:'تونة معلبة',a:['تونة','تونه','tuna'],k:116,p:26,c:0,f:1,sg:100},
+ {n:'بيض',a:['بيض','بيضه','بيضة','eggs','egg','اومليت'],k:143,p:12.6,c:0.7,f:9.5,sg:50},
+ {n:'فول مدمس',a:['فول','فول مدمس','ful','beans'],k:110,p:7.6,c:19,f:0.5,sg:200},
+ {n:'طعمية',a:['طعميه','طعمية','فلافل','falafel'],k:280,p:12,c:30,f:12,sg:30},
+ {n:'جبنة قريش',a:['قريش','cottage'],k:98,p:11,c:3.4,f:4.3,sg:50},
+ {n:'جبنة بيضاء',a:['جبنه بيضا','جبنه','جبنة','جبن','feta','دمياطي','براميلي'],k:250,p:14,c:4,f:20,sg:40},
+ {n:'جبنة رومي',a:['رومي','رومى','شيدر','cheddar','cheese'],k:380,p:25,c:1,f:31,sg:30},
+ {n:'لبن كامل',a:['لبن','حليب','milk'],k:61,p:3.2,c:4.8,f:3.3,sg:250},
+ {n:'زبادي',a:['زبادي','يوجرت','yogurt','روب'],k:59,p:10,c:3.6,f:0.4,sg:170},
+ {n:'بطاطس مسلوقة',a:['بطاطس مسلوقه','بطاطس','بطاطا','potato'],k:87,p:2,c:20,f:0.1,sg:200},
+ {n:'بطاطس مقلية',a:['شيبسي بطاطس','بطاطس مقلية','فريتس','فرايز','fries'],k:312,p:3.4,c:41,f:15,sg:150},
+ {n:'زيت',a:['زيت','زيتون','oil'],k:884,p:0,c:0,f:100,sg:10},
+ {n:'زبدة',a:['زبده','زبدة','سمنه','سمنة','butter','ghee'],k:717,p:0.9,c:0.1,f:81,sg:10},
+ {n:'عسل',a:['عسل','honey'],k:304,p:0.3,c:82,f:0,sg:21},
+ {n:'سكر',a:['سكر','sugar'],k:387,p:0,c:100,f:0,sg:5},
+ {n:'شاي بلبن',a:['شاي','tea'],k:60,p:2,c:8,f:2,sg:200},
+ {n:'قهوة',a:['قهوه','نسكافيه','coffee'],k:2,p:0.1,c:0,f:0,sg:200},
+ {n:'مانجو',a:['مانجو','مانجا','mango'],k:60,p:0.8,c:15,f:0.4,sg:200},
+ {n:'موز',a:['موز','banana'],k:89,p:1.1,c:23,f:0.3,sg:120},
+ {n:'تفاح',a:['تفاح','apple'],k:52,p:0.3,c:14,f:0.2,sg:180},
+ {n:'برتقال',a:['برتقان','برتقال','orange'],k:47,p:0.9,c:12,f:0.1,sg:150},
+ {n:'بطيخ',a:['بطيخ','watermelon'],k:30,p:0.6,c:8,f:0.2,sg:300},
+ {n:'تمر',a:['تمر','بلح','dates'],k:282,p:2.5,c:75,f:0.4,sg:24},
+ {n:'ساندوتش شاورما فراخ',a:['شاورما','shawarma'],k:220,p:15,c:20,f:9,sg:250},
+ {n:'ساندوتش فول/طعمية',a:['ساندوتش فول','ساندوتش طعميه','ساندوتش'],k:200,p:9,c:30,f:5,sg:200},
+ {n:'بيتزا',a:['بيتزا','pizza'],k:266,p:11,c:33,f:10,sg:200},
+ {n:'برجر',a:['برجر','burger','هامبرجر'],k:254,p:15,c:20,f:13,sg:150},
+ {n:'شيبسي',a:['شيبسي','شيبس','chips','اندومي'],k:536,p:6,c:53,f:34,sg:50},
+ {n:'شوكولاتة',a:['شوكولاته','شوكولاتة','chocolate'],k:546,p:5,c:61,f:31,sg:30},
+ {n:'عصير مانجو',a:['عصير مانجو','عصير','juice'],k:54,p:0.4,c:13,f:0.2,sg:250},
+ {n:'مياه',a:['ميه','مياه','ماء','water'],k:0,p:0,c:0,f:0,sg:250}
+];
+function xNormAra(t){return String(t||'').toLowerCase()
+ .replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+ .replace(/[\u0623\u0625\u0622\u0671]/g,'\u0627').replace(/\u0649/g,'\u064A').replace(/\u0624/g,'\u0648').replace(/\u0626/g,'\u064A').replace(/\u0629/g,'\u0647')
+ .replace(/[\u0660-\u0669]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+ .replace(/[^a-z0-9\u0600-\u06FF\s.,]/g,' ').replace(/\s+/g,' ').trim()}
+const XNORM=xNormAra;
+function xLocalCalc(txt){
+ const t=xNormAra(txt);
+ const parts=t.split(/[،,؛;\n+]|\s+و(?=[\s\u0600-\u06FF])/).map(x=>x.trim()).filter(Boolean);
+ const items=[],missed=[];
+ parts.forEach(ch=>{
+  let best=null,bs=0;
+  const pick=c=>{XFOOD.forEach(f=>{f.a.forEach(al=>{const na=XNORM(al);if(!na)return;const at=c.indexOf(na);if(at<0)return;/* الأطول يفوز، ولو نفس الطول الأقرب لأول الجملة */const sc=na.length*1000-at;if(sc>bs){bs=sc;best=f}})})};
+  pick(ch);
+  if(!best){bs=0;pick('و'+ch)}   /* «وراك» بعد القسمة على واو العطف */
+  if(!best){missed.push(ch);return}
+  let g=0,m;
+  if((m=ch.match(/(\d+(?:[.,]\d+)?)\s*(?:جرام|جرامات|غرام|جم|g)(?![\u0600-\u06FF])/)))g=parseFloat(m[1].replace(',','.'));
+  if(!g&&(m=ch.match(/(\d+(?:[.,]\d+)?)\s*(?:كيلو|كجم|kg)(?![\u0600-\u06FF])/)))g=parseFloat(m[1].replace(',','.'))*1000;
+  if(!g&&(m=ch.match(/(\d+(?:[.,]\d+)?)\s*(?:ملعقه|معلقه|ملاعق)/)))g=parseFloat(m[1].replace(',','.'))*15;
+  if(!g&&(m=ch.match(/(\d+(?:[.,]\d+)?)\s*(?:كوبايه|كوب|اكواب)/)))g=parseFloat(m[1].replace(',','.'))*(best.sg||200);
+  if(!g&&(m=ch.match(/(\d+(?:[.,]\d+)?)/))){const n=parseFloat(m[1].replace(',','.'));if(n>0&&n<=30)g=n*(best.sg||100)}
+  if(!g)g=best.sg||100;
+  const r=g/100;
+  items.push({name:best.n,g:Math.round(g),kcal:best.k*r,p:best.p*r,c:best.c*r,f:best.f*r});
+ });
+ return {items:items,missed:missed};
+}
+
 /* ===== حساب الأكل بالذكاء الاصطناعي: المتدرب بيكتب اللي أكله، والبروكسي (Claude) بيدوّر ويحسب. مفيش قائمة أكل بتظهر ===== */
 let xAI={items:[],busy:false};
-const xAIon=()=>!!(window.CSH_AI_URL&&String(window.CSH_AI_URL).trim());
+const xAIonCloud=()=>!!(window.CSH_AI_URL&&String(window.CSH_AI_URL).trim());
+/* الخانة بتظهر دايمًا: الحساب المحلي شغّال أوفلاين، والسيرفر (لو موجود) بيزوّد دقة */
+const xAIon=()=>true;
 function xAIview(){const on=xAIon(),man=xAI.manual;$('xfAI').classList.toggle('hidden',!on);$('xfManual').classList.toggle('hidden',on&&!man)}
 function xAIrender(){const R=$('xfAIr');if(!xAI.items.length){R.textContent=xAI.msg||'';return}
  let tk=0,tp=0,tc=0,tf=0;
  R.innerHTML=xAI.items.map(i=>{tk+=i.kcal;tp+=i.p;tc+=i.c;tf+=i.f;return `<div class="xrow"><div>${esc(i.name)}<small>≈ ${fN(Math.round(i.g))} جم</small></div><b>${fN(Math.round(i.kcal))} سعر</b></div>`}).join('')+`<div class="xrow"><b>الإجمالي</b><b>${xLine({kcal:tk,p:tp,c:tc,f:tf})}</b></div>`+(xAI.note?`<small style="color:var(--mut)">${esc(xAI.note)}</small>`:'')}
 async function xAIgo(){
  const txt=$('xfTxt').value.trim();if(!txt){toast('اكتب اللي أكلته الأول');return}
- if(xAI.busy)return;xAI.busy=true;xAI.items=[];xAI.msg='بدوّر وبحسب…';xAIrender();$('xfGo').disabled=true;
+ if(xAI.busy)return;xAI.busy=true;xAI.items=[];xAI.note='';xAI.msg='بدوّر وبحسب…';xAIrender();$('xfGo').disabled=true;
+ /* البديل المحلي: بيشتغل أوفلاين ومن غير أي سيرفر */
+ const local=()=>{
+  let r={items:[],missed:[]};
+  try{r=xLocalCalc(txt)}catch(_){}
+  if(r.items.length){
+   xAI.items=r.items;
+   xAI.note='اتحسبت من جدول الأكل المصري على جهازك (من غير سيرفر).'+(r.missed.length?' — مش عرفت: '+r.missed.slice(0,3).join('، '):'');
+   xAI.msg='';return true;
+  }
+  xAI.items=[];
+  xAI.msg='معرفتش أحسب «'+txt.slice(0,40)+'» — اكتب النوع والكمية (مثال: ٢٠٠ جرام فراخ ورغيف عيش)، أو اكتبها يدوي من تحت.';
+  return false;
+ };
  try{
+  if(!xAIonCloud()||navigator.onLine===false)throw new Error('offline');
   const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),40000);
   const token=await window.cshAiGetToken(),tid=window.cshAiTraineeId();if(!tid)throw new Error('تعذر تحديد حساب المتدرب');
   const r=await fetch(window.CSH_AI_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({type:'meal_text',tid,text:txt}),signal:ctl.signal});clearTimeout(tm);
   const j=await r.json();
   const a=(j&&Array.isArray(j.items)?j.items:[]).map(i=>({name:String(i.name||'').slice(0,80),g:+i.grams||0,kcal:+i.kcal||0,p:+i.p||0,c:+i.c||0,f:+i.f||0})).filter(i=>i.name&&i.g>0&&i.kcal>=0);
-  if(!r.ok||!a.length){xAI.msg='معرفتش أحسبها — اكتبها بتفصيل أكتر (النوع والكمية) وجرّب تاني.'}
-  else{xAI.items=a;xAI.note=j.note?String(j.note).slice(0,200):'';xAI.msg=''}
- }catch(e){xAI.msg='ماقدرتش أوصل للحساب الذكي (النت؟). جرّب تاني أو اكتبها يدوي.'}
+  if(!r.ok||!a.length)throw new Error('empty');
+  xAI.items=a;xAI.note=j.note?String(j.note).slice(0,200):'';xAI.msg='';
+ }catch(e){
+  try{console.warn('ai calc fallback',e&&(e.code||e.message))}catch(_){}
+  local();
+ }
  xAI.busy=false;$('xfGo').disabled=false;xAIrender()}
 function xAIadd(){const a=xItems();xAI.items.forEach(i=>{const k=100/i.g;a.push({cust:{name:i.name,k:i.kcal*k,p:i.p*k,c:i.c*k,f:i.f*k},g:i.g})});xStore(a);xClose();renderFood();toast('اتضافت — واتحسبت في يومك')}
 function xOpen(){
