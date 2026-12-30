@@ -71,8 +71,7 @@
       var l = byLocal[id];
       if (tombWins(id, l)) { seen[id] = 1; return; }
       var c = byCloud[id];
-      if (c && stamp(c) > stamp(l)) out.push(c);
-      else out.push(l);
+      out.push(c ? mergeRow(l, c) : l);
       seen[id] = 1;
     });
     Object.keys(byCloud).forEach(function (id) {
@@ -97,7 +96,9 @@
     var needUpload = [];
     Object.keys(byLocal).forEach(function (id) {
       var c = byCloud[id];
-      if (!c || stamp(byLocal[id]) > stamp(c)) needUpload.push(id);
+      if (!c) { needUpload.push(id); return; }
+      /* بنرفع لو فيه أي حقل عندنا أحدث من اللي في السحابة */
+      if (sig(mergeRow(byLocal[id], c)) !== sig(c)) needUpload.push(id);
     });
     var changed = out.length !== local.length;
     if (!changed) {
@@ -106,6 +107,41 @@
       }
     }
     return { list: out, changed: changed, needUpload: needUpload };
+  }
+
+  /* مقارنة ثابتة (نفس الترتيب دايمًا) */
+  function sig(o) {
+    try {
+      return JSON.stringify(o, function (k, v) {
+        if (v && typeof v === 'object' && !Array.isArray(v)) {
+          var out = {};
+          Object.keys(v).sort().forEach(function (x) { out[x] = v[x] });
+          return out;
+        }
+        return v;
+      });
+    } catch (e) { return ''; }
+  }
+  /* دمج سجل واحد: كل حقل بياخد أحدث قيمة بتاعته.
+     السجلات القديمة اللي مالهاش بصمة f بتشتغل زي الأول (الأحدث للسجل كله). */
+  function mergeRow(l, c) {
+    var fl = (l && l.f && typeof l.f === 'object') ? l.f : null;
+    var fc = (c && c.f && typeof c.f === 'object') ? c.f : null;
+    if (!fl && !fc) return stamp(c) > stamp(l) ? c : l;
+    var out = {}, keys = {}, f = {};
+    Object.keys(l || {}).forEach(function (k) { keys[k] = 1 });
+    Object.keys(c || {}).forEach(function (k) { keys[k] = 1 });
+    var cNewer = stamp(c) > stamp(l);
+    Object.keys(keys).forEach(function (k) {
+      if (k === 'f') return;
+      var tl = Number(fl && fl[k]) || 0, tc = Number(fc && fc[k]) || 0;
+      if (tc > tl) out[k] = c[k];
+      else if (tl > tc) out[k] = l[k];
+      else out[k] = cNewer ? c[k] : l[k];
+      if (tl || tc) f[k] = Math.max(tl, tc);
+    });
+    if (Object.keys(f).length) out.f = f;
+    return out;
   }
 
   var busy = false;

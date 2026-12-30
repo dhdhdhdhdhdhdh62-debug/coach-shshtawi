@@ -35,7 +35,34 @@ window.cshStore=(function(){
  function tell(k){try{window.dispatchEvent(new CustomEvent('csh-store-changed',{detail:{key:k}}))}catch(e){}}
  function clients(){var a=jget('csh_clients_v1',[]);return Array.isArray(a)?a:[]}
  function phones(){var m=jget('csh_phones_v1',{});return (m&&typeof m==='object')?m:{}}
- function writeClients(fn){var a=clients(),out=fn(a);if(out!==false)jset('csh_clients_v1',a);tell('csh_clients_v1');return out}
+ /* بصمة لكل حقل: بنقارن السجل قبل التعديل وبعده، وبنختم وقت التعديل على الحقول اللي اتغيرت بس.
+    كده لما جهازين يعدّلوا نفس المتدرب، كل حقل بياخد أحدث قيمة بتاعته بدل ما السجل كله يتبدل.
+    الختم ده بيستخدمه الدمج في csh-clients-cloud-v1، والكود القديم بيتجاهله. */
+ function stampFields(prev,row){
+  try{
+   if(!row||row.id==null)return;
+   var f=(row.f&&typeof row.f==='object')?row.f:{};
+   var now=Date.now();
+   Object.keys(row).forEach(function(k){
+    if(k==='f'||k==='dup')return;
+    var a=prev?prev[k]:undefined,b=row[k];
+    var same=(typeof a==='object'&&a!==null)||(typeof b==='object'&&b!==null)?JSON.stringify(a)===JSON.stringify(b):a===b;
+    if(!prev||!same)f[k]=now;
+   });
+   if(prev)Object.keys(f).forEach(function(k){if(!(k in row))delete f[k]});
+   if(Object.keys(f).length)row.f=f;
+  }catch(e){}
+ }
+ function writeClients(fn){
+  var a=clients(),before={};
+  a.forEach(function(r){if(r&&r.id!=null)before[String(r.id)]=r});
+  var out=fn(a);
+  if(out!==false){
+   a.forEach(function(r){if(!r||r.id==null)return;stampFields(before[String(r.id)],r)});
+   jset('csh_clients_v1',a);
+  }
+  tell('csh_clients_v1');return out;
+ }
  function writePhones(fn){var m=phones(),out=fn(m);if(out!==false)jset('csh_phones_v1',m);tell('csh_phones_v1');return out}
  function sameId(x,id){return x&&String(x.id)===String(id)}
  return {

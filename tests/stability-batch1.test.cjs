@@ -114,6 +114,28 @@ const DAY = 24 * 3600 * 1000;
   ok('عدّاد التعديلات في الرئيسية بيسمع الحدث', idx.indexOf("addEventListener('csh:key-written'") > -1);
 }
 
+
+/* ---- ٣) الدمج على مستوى الحقل ---- */
+{
+  const { sandbox } = loadFile('coach-app/js/csh-clients-cloud-v1.js');
+  const api = sandbox.CSHClientsCloud;
+  const t1 = 1000, t2 = 2000, t3 = 3000;
+  const local = { id: 'cl_9', name: 'سامي', weight: '80', notes: 'قديم', updated: new Date(t2).toISOString(), f: { weight: t2, name: t1 } };
+  const cloud = { id: 'cl_9', name: 'سامي', weight: '70', notes: 'جديد', updated: new Date(t3).toISOString(), f: { notes: t3, name: t1 } };
+  const out = api.merge([local], [cloud], {}, {}).list[0];
+  ok('الوزن الأحدث من الجهاز بيكسب', out.weight === '80');
+  ok('الملاحظات الأحدث من السحابة بتكسب', out.notes === 'جديد');
+  ok('بصمة الحقول بتتحفظ بعد الدمج', !!out.f && out.f.weight === t2 && out.f.notes === t3);
+
+  const oldLocal = { id: 'cl_8', name: 'أ', updated: new Date(t2).toISOString() };
+  const oldCloud = { id: 'cl_8', name: 'ب', updated: new Date(t3).toISOString() };
+  ok('السجلات القديمة من غير بصمة بتشتغل زي الأول',
+    api.merge([oldLocal], [oldCloud], {}, {}).list[0].name === 'ب');
+
+  const up = api.merge([local], [cloud], {}, {}).needUpload;
+  ok('الحقل الأحدث عند الجهاز بيتبعت للسحابة', up.indexOf('cl_9') > -1);
+}
+
 console.log('');
 if (failures) { console.log('فشل ' + failures + ' اختبار'); process.exit(1); }
 console.log('كل الاختبارات نجحت');
