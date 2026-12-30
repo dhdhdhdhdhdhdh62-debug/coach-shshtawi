@@ -252,7 +252,8 @@
   function refRowCoach(t, r) {
     const key = esc(t.tid) + '|' + (r.at || 0), m = giftOf(r.plan);
     const sel = '<select data-plan="' + key + '"><option value="">الاشتراك؟</option>' + PLAN_LIST.map(p => '<option' + (r.plan === p ? ' selected' : '') + '>' + p + '</option>').join('') + '</select>';
-    const act = r.status === 'given' ? '<span class="sc">✅ اتسلّمت</span>' : (m ? '<button class="b" type="button" data-give="' + key + '">🎁 سلّم ' + monthsTxt(m) + '</button>' : '');
+    const mm = Number(r.months) || m || 0;
+    const act = r.status === 'given' ? '<span class="sc">✅ اتضافت' + (mm ? ' ' + monthsTxt(mm) : '') + '</span>' : (m ? '<button class="b" type="button" data-give="' + key + '">🎁 سلّم ' + monthsTxt(m) + '</button>' : '');
     return '<div class="rf"><span class="nm">' + esc(r.name) + '</span>' + sel + act + '</div>';
   }
   async function renderCoach(quiet) {
@@ -265,18 +266,20 @@
       const [tSnap, board] = await Promise.all([f.getDocs(f.collection(f.db, 'trainees')), loadBoard(f).catch(e => { console.warn('leaderboard', e); boardErr = true; return []; })]);
       const list = tSnap.docs.map(d => ({ tid: d.id, ...d.data() }));
       const refd = list.filter(t => Array.isArray(t.referrals) && t.referrals.length).sort((a, b) => b.referrals.length - a.referrals.length);
-      const dueOf = t => t.referrals.filter(r => r && giftOf(r.plan) && r.status !== 'given').reduce((n, r) => n + giftOf(r.plan), 0);
+      const moOf = r => Number(r && r.months) || giftOf(r && r.plan);
+      const dueOf = t => t.referrals.filter(r => r && moOf(r) && r.status !== 'given').reduce((n, r) => n + moOf(r), 0);
+      const gotOf = t => t.referrals.filter(r => r && r.status === 'given').reduce((n, r) => n + moOf(r), 0);
       let pendingCount = 0; refd.forEach(t => t.referrals.forEach(r => { if (r && giftOf(r.plan) && r.status !== 'given') pendingCount++; }));
       setBadge(pendingCount);
       el.innerHTML = head('🎁 الإحالات والهدايا') +
-        '<div class="sec"><b>سجّل إحالة جديدة</b><div class="muted">الأصحاب اللي بيسجّلوا من اللينك بتتسجل لوحدها لما تضيفهم كمتدربين. ودي لو حد قال الكود شفهيًا.</div>' +
+        '<div class="sec"><b>سجّل إحالة جديدة</b><div class="muted">الأصحاب اللي بيسجّلوا من اللينك بتتسجل لوحدها لما تضيفهم كمتدربين، والشهور بتتضاف لوحدها على اشتراك صاحب الكود أول ما تأكد الدفع في «طلبات». الزرار اليدوي هنا للتصحيح بس. ودي لو حد قال الكود شفهيًا.</div>' +
         '<input id="cshRefCode" placeholder="الكود (مثال: CSAB12CD)" style="direction:ltr;text-transform:uppercase"><input id="cshRefName" placeholder="اسم الصاحب الجديد" maxlength="40">' +
         '<select id="cshRefPlan"><option value="">اشتراك الصاحب الجديد؟</option>' + PLAN_LIST.map(p => '<option>' + p + '</option>').join('') + '</select>' +
         '<button class="b" type="button" id="cshRefAdd">سجّل</button><div id="cshRefMsg" class="err"></div>' + giftTable() + '</div>' +
         '<div class="sec"><b>أكتر ناس جابوا أصحاب</b>' + (refd.length ? refd.map(t => {
-          const due = dueOf(t);
+          const due = dueOf(t), got = gotOf(t);
           return '<div class="row"><span class="nm">' + esc(t.name || '—') + ' <span class="muted" style="direction:ltr;display:inline-block">' + codeOf(t.tid) + '</span></span><span class="sc">' + t.referrals.length + '</span></div>' +
-            (due ? '<div class="muted" style="padding:0 6px">🎁 مستحق له: <b>' + monthsTxt(due) + '</b> مجانًا</div>' : '') +
+            (due || got ? '<div class="muted" style="padding:0 6px">' + (got ? '🎁 اتضاف له: <b>' + monthsTxt(got) + '</b>' : '') + (got && due ? ' • ' : '') + (due ? '⏳ مستحق له: <b>' + monthsTxt(due) + '</b> لما يتأكد الدفع' : '') + '</div>' : '') +
             t.referrals.map(r => r ? refRowCoach(t, r) : '').join('');
         }).join('') : '<div class="muted">لسه مفيش إحالات.</div>') + '</div>' +
         '<div class="sec"><b>🏆 ترتيب الالتزام (آخر 7 أيام)</b><div style="margin-top:6px">' + (boardErr ? '<div class="muted">الترتيب مش متاح: انشر ملف firestore.rules الجديد (فيه صلاحيات leaderboard).</div>' : lbRows(board, '')) + '</div></div>';
