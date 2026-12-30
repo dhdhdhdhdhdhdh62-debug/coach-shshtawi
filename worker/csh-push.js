@@ -77,6 +77,7 @@ async function subsReminders(env){
       await env.PUSH.put('last:' + tail, JSON.stringify(p), {expirationTtl:86400});
       try{
         const r = await sendPush(env, sub);
+        await noteGone(env, tail, r);
         if(r.ok) delivered = true;
         if(!r.ok && r.gone) await env.PUSH.delete(it.name);
       }catch(e){}
@@ -102,6 +103,17 @@ async function vapidJwt(env, aud){
   const data = b64uStr(JSON.stringify(header))+'.'+b64uStr(JSON.stringify(payload));
   const sig = await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'}, key, enc.encode(data));
   return data+'.'+b64u(sig);
+}
+
+/* الاشتراك الميت (410/404) لازم يبان: بنسجّله في KV عشان التطبيق يعرف يعمل اشتراك جديد
+   بدل ما يفضل مسجّل نفس الاشتراك الميت ويفضل يقول «متصلة» وهو مش بيستقبل حاجة.
+   أي إرسال ناجح بيشيل العلامة، فالجهاز اللي رجع يشتغل يتصلّح لوحده. */
+async function noteGone(env, tail, r){
+  try{
+    if(!tail) return;
+    if(r && r.ok){ await env.PUSH.delete('gone:'+tail); return; }
+    if(r && r.gone){ await env.PUSH.put('gone:'+tail, String(Date.now()), {expirationTtl: 30*86400}); }
+  }catch(e){}
 }
 
 async function sendPush(env, sub){
@@ -300,7 +312,7 @@ async function traineeReminders(env){
       if(!sraw) continue;
       let sub; try{ sub = JSON.parse(sraw) }catch(e){ continue }
       await env.PUSH.put('last:'+s.tail, JSON.stringify({title:msg.title, body:msg.body, url:msg.url, at:Date.now()}), {expirationTtl:86400});
-      try{ const r = await sendPush(env, sub); if(r.ok) sent++; else if(r.gone) await env.PUSH.delete('s:'+s.tail); }catch(e){}
+      try{ const r = await sendPush(env, sub); await noteGone(env, s.tail, r); if(r.ok) sent++; else if(r.gone) await env.PUSH.delete('s:'+s.tail); }catch(e){}
     }
   }
   return {sent:sent, subs:subs.length};
@@ -378,10 +390,11 @@ export default {
       const v = k ? await env.PUSH.get('s:'+k) : null;
       const seen = k ? await env.PUSH.get('seen:'+k) : null;
       const last = k ? await env.PUSH.get('last:'+k) : null;
+      const goneRaw = k ? await env.PUSH.get('gone:'+k) : null;
       let lastAt = 0;
       try{ if(last){ const j=JSON.parse(last); lastAt=Number(j&&j.at)||0 } }catch(e){}
       const seenAt = Math.max(seen?Number(seen):0, lastAt);
-      return json({ok:true, known: !!v, seenAt: seenAt, lastAt: lastAt});
+      return json({ok:true, known: !!v, seenAt: seenAt, lastAt: lastAt, gone: !!goneRaw, goneAt: Number(goneRaw)||0});
     }
 
     /* الخدمة اللي على الجهاز بتبلّغ هنا إن إشعار وصل فعلًا واتعرض */
@@ -403,6 +416,7 @@ export default {
       await env.PUSH.put(rl,'1',{expirationTtl:660});
       let sub; try{ sub = JSON.parse(raw); }catch(e){ return json({ok:false,err:'bad'},500) }
       const r = await sendPush(env, sub);
+      await noteGone(env, k, r);
       if(r.ok) await env.PUSH.put('last:'+k, JSON.stringify({title:'تجربة — الإشعارات شغالة ✓',body:'ده اختبار بس، مفيش طلب جديد.',url:'https://coach-shshtawy.pages.dev/coach-app/',at:Date.now()}), {expirationTtl:3600});
       return json({ok:!!r.ok, status:r.status});
     }
@@ -433,6 +447,7 @@ export default {
         let sub; try{ sub = JSON.parse(raw); }catch(e){ continue; }
         try{
           const r = await sendPush(env, sub);
+          await noteGone(env, tail, r);
           codes.push(r.status+':'+String(r.txt||''));
           if(r.ok){ sent++; await env.PUSH.put('last:'+tail, JSON.stringify(rec), {expirationTtl:3600}); }
           else if(r.gone){ gone++; await env.PUSH.delete(it.name); }
@@ -474,6 +489,7 @@ export default {
         await env.PUSH.put('last:'+tail, JSON.stringify(rec), {expirationTtl:86400});
         try{
           const r = await sendPush(env, sub);
+          await noteGone(env, tail, r);
           if(r.ok) sent++;
           else if(r.gone){ gone++; await env.PUSH.delete(it.name); }
           else failed++;
@@ -514,6 +530,7 @@ export default {
         await env.PUSH.put('last:'+tail, JSON.stringify(rec), {expirationTtl:86400});
         try{
           const r = await sendPush(env, sub);
+          await noteGone(env, tail, r);
           if(r.ok) sent++;
           else if(r.gone){ gone++; await env.PUSH.delete(it.name); }
           else failed++;
@@ -742,6 +759,7 @@ export default {
       await env.PUSH.put('last:'+tail, JSON.stringify(rec), {expirationTtl:86400});
       try{
         const r = await sendPush(env, sub);
+        await noteGone(env, tail, r);
         if(!r.ok && r.gone) await env.PUSH.delete(it.name);
       }catch(e){}
     }

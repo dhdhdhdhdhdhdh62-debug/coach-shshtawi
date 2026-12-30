@@ -97,6 +97,26 @@ async function pSend(sub){
   return true;
 }
 
+/* الاشتراك الميت (خدمة الإشعارات بترفضه 410) مايتصلحش بإعادة تسجيل نفس الرابط.
+   بنشيله ونعمل اشتراك جديد، ونبلّغ السيرفر بالجديد. */
+async function pRepair(){
+  var sub = await currentSub();
+  if(!sub) return false;
+  var j = null;
+  try{
+    var h = await fetch(CSH_PUSH_WORKER + '/health?k=' + encodeURIComponent(pTail(sub.endpoint)), { cache: 'no-store' });
+    j = h.ok ? await h.json() : null;
+  }catch(e){ return false; }
+  if(!(j && j.ok === true && j.gone === true)) return false;
+  try{ await sub.unsubscribe(); }catch(e){}
+  var reg = await pRegistration();
+  var fresh = await pSubscribe(reg);
+  await pSend(fresh);
+  pSave({ at: Date.now(), ep: pTail(fresh.endpoint), tid: pTid() });
+  window.dispatchEvent(new CustomEvent('csh:push-ready', { detail: { ep: pTail(fresh.endpoint), repaired: true } }));
+  return true;
+}
+
 async function enable(){
   if (!pSupported()) throw new Error('المتصفح ده مش بيدعم إشعارات الهاتف');
   var p = (typeof Notification !== 'undefined') ? Notification.permission : 'denied';
@@ -109,6 +129,15 @@ async function enable(){
     }
   }
   var reg = await pRegistration();
+  /* لو السيرفر شايف الاشتراك الحالي ميت، منسجّلوش تاني — بنعمل واحد جديد */
+  try{
+    var oldSub = await reg.pushManager.getSubscription();
+    if(oldSub){
+      var hh = await fetch(CSH_PUSH_WORKER + '/health?k=' + encodeURIComponent(pTail(oldSub.endpoint)), { cache: 'no-store' });
+      var jj = hh.ok ? await hh.json() : null;
+      if(jj && jj.ok === true && jj.gone === true){ try{ await oldSub.unsubscribe(); }catch(e){} }
+    }
+  }catch(e){}
   var sub = await pSubscribe(reg);
   await pSend(sub);
   pSave({ at: Date.now(), ep: pTail(sub.endpoint), tid: pTid() });
@@ -131,6 +160,7 @@ window.CSHPush = {
   getEnabledAt: function(){ var s = pSaved(); return (s && s.at) ? new Date(s.at).toISOString() : ''; },
   isSupported: pSupported,
   currentSub: currentSub,
+  repair: pRepair,
   tid: pTid
 };
 
@@ -145,5 +175,7 @@ window.addEventListener('csh:enable-push', function(){
 try {
   if (pSupported() && Notification.permission === 'granted'){
     setTimeout(function(){ enable().catch(function(){}); }, 2500);
+    /* فحص ذاتي: اشتراك ميت عند خدمة الإشعارات بيتبدل بواحد جديد من غير ما المتدرب يعمل حاجة */
+    setTimeout(function(){ pRepair().catch(function(){}); }, 5000);
   }
 } catch (e) {}
