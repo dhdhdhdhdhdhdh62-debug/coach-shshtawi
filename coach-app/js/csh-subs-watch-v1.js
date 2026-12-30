@@ -116,6 +116,10 @@
       + group('⏳ قربوا يخلصوا خلال ٧ أيام', d.soon, 'تجدد', 'مفيش اشتراك قرب يخلص في الأسبوع الجاي.')
       + group('❔ مفيش تاريخ انتهاء', d.noDate, 'حدد التاريخ', 'كل المتدربين ليهم تاريخ.')
       + '<div id="cshSubsNote" style="margin-top:8px;font-size:12px;line-height:1.6;opacity:.85">' + esc(dueLine()) + '</div>';
+    /* اللوحة دي بقت هي مكان التنبيهات، فبنخفي البلوك القديم اللي تحتها عشان مفيش تكرار.
+       لو الملف ده ما اتحمّلش لأي سبب، البلوك القديم بيفضل ظاهر زي ما هو. */
+    var old = document.getElementById('membershipAlerts');
+    if(old) old.style.display = 'none';
     if(!box.__cshSwBound){
       box.__cshSwBound = true;
       box.addEventListener('click', function(e){

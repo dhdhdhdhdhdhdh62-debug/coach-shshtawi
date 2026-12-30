@@ -246,7 +246,9 @@ const OPS_STORE={attendance:'csh_attendance_v1',payments:'csh_payments_v1'};
 function opsRead(key){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch(e){return []}}
 function opsWrite(key,value){localStorage.setItem(key,JSON.stringify(value))}
 function dateToday(){return cairoToday()}
-function daysUntil(date){if(!date)return null;return Math.ceil((new Date(date+'T23:59:59')-new Date(dateToday()+'T00:00:00'))/86400000)}
+/* فرق الأيام بالتقويم: النهاردة = 0، بكرة = 1، امبارح = -1.
+   كده كل الشاشات (الكروت، الرئيسية، لوحة الاشتراكات، والتذكير على الموبايل) بتقول نفس الرقم. */
+function daysUntil(date){if(!date)return null;var a=Date.parse(dateToday()+'T00:00:00Z'),b=Date.parse(String(date).slice(0,10)+'T00:00:00Z');if(!isFinite(a)||!isFinite(b))return null;return Math.round((b-a)/864e5)}
 /* قايمة قصيرة فوق قائمة المتدربين: مين اشتراكه بينتهي خلال ٧ أيام — من نفس membershipEnd */
 function expiringSoon(days){return loadClients().map(c=>({c:c,left:daysUntil(c.membershipEnd)})).filter(x=>x.left!==null&&x.left>=0&&x.left<=days).sort((a,b)=>a.left-b.left)}
 function renderExpiring(){
