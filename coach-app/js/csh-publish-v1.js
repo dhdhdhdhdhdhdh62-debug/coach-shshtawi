@@ -1,5 +1,6 @@
 /* زرار «يظهر في صفحة العرض» في المصمم + قائمة المنشور جوه تطبيق الكابتن */
 (function(){
+function cshEscH(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 'use strict';
 var $=function(id){return document.getElementById(id)};
 var KEY='coachShshtawyPrograms';
@@ -121,7 +122,7 @@ function paintPublished(){
   +'<div class="muted" style="font-size:12.5px;margin-bottom:8px">دي البرامج اللي الزائر بيشوفها في «برامج جاهزة من الكابتن».</div>'
   +(pub.length?pub.map(function(p){
     return '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #0002;padding:7px 0">'
-     +'<div style="flex:1 1 180px;min-width:0"><b>'+p.name+'</b> <span class="muted" style="font-size:12.5px">'+(p.level||'')+' · '+(p.days||[]).length+' أيام</span></div>'
+     +'<div style="flex:1 1 180px;min-width:0"><b>'+cshEscH(p.name)+'</b> <span class="muted" style="font-size:12.5px">'+(p.level||'')+' · '+(p.days||[]).length+' أيام</span></div>'
      +'<span style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start">'
      +'<button type="button" class="btn" data-open="'+p.id+'" style="flex:1 1 120px;padding:8px 12px;font-size:13px;white-space:nowrap">افتح في المصمم</button>'
      +'<button type="button" class="btn" data-empty="'+p.id+'" style="flex:1 1 100px;padding:8px 12px;font-size:13px;white-space:nowrap">افتح فاضي</button>'

@@ -1,5 +1,6 @@
 /* برامج جاهزة حسب المستوى (مبتدئ / متوسط / متقدم) — اختار، افتح في المصمم أو احفظ مباشرة */
 (function(){
+function cshEscH(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 'use strict';
 const $=id=>document.getElementById(id);
 const say=m=>{try{typeof toast==='function'?toast(m):alert(m)}catch(e){}};
@@ -231,7 +232,7 @@ function mount(){
   host.insertAdjacentElement('beforebegin',box);
   const lv=$('rpLevel'),pg=$('rpProg'),info=$('rpInfo');
   const cur=()=>READY[lv.value][Number(pg.value)||0];
-  const fill=()=>{pg.innerHTML=READY[lv.value].map((p,i)=>'<option value="'+i+'">'+p.name+'</option>').join('');show()};
+  const fill=()=>{pg.innerHTML=READY[lv.value].map((p,i)=>'<option value="'+i+'">'+cshEscH(p.name)+'</option>').join('');show()};
   const show=()=>{const p=cur();if(!p)return;box.querySelector('#rpMap').innerHTML=loadMap(p);info.textContent=p.days.length+' أيام • '+p.days.reduce((n,d)=>n+d.list.length,0)+' تمرين — '+p.note};
   lv.onchange=fill;pg.onchange=show;fill();window.__rpRefresh=fill;
   $('rpOpen').onclick=()=>{const p=cur(),m=missing(p);if(m.length)say('تمارين مش في المكتبة: '+m.join(', '));openInBuilder(p)};
