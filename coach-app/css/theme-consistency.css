@@ -134,3 +134,9 @@ html[data-theme="light"] .mt-hint{color:#6b4a2a!important}
 html[data-theme="light"] .mt-badge{color:#8a4a12!important;background:#f7e3c4!important;border-color:#e0c49a!important}
 html[data-theme="light"] #page-methods ul,
 html[data-theme="light"] #page-methods li{color:#3b2108!important}
+
+/* ===== الهيدر: عناصر مقطوعة عند الحافة =====
+   شيب الحساب (.coach-chip) كان ملزوق في حافة الهيدر فالصورة بتطلع مقصوصة،
+   وصورة الحساب على اليمين كانت أطول من الهيدر فبتتقص من تحت. */
+header.top.top-v3 .coach-chip{left:12px!important}
+header.top.top-v3 .cshBar-av{height:86px!important;width:86px!important;top:9px!important}
