@@ -6,7 +6,7 @@ const get=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return
 const E=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const S={c:'',w:0,a:0,b:0,p:null,q:null};
 const sec=document.createElement('section');sec.id='page-trprog';sec.className='hidden';
-sec.innerHTML='<div class="sectionhead"><div><h2>تطور المتدرب</h2><div class="muted">الأوزان أسبوع بأسبوع، الصور، ووزن الجسم (نسخة ٤)</div></div></div><div class="field"><label>المتدرب</label><select id="tpClient"></select></div><div id="tpBody"></div>';
+sec.innerHTML='<div class="sectionhead"><div><h2>تطور المتدرب</h2><div class="muted">الأوزان أسبوع بأسبوع، الصور، ووزن الجسم (نسخة 4)</div></div></div><div class="field"><label>المتدرب</label><select id="tpClient"></select></div><div id="tpBody"></div>';
 main.appendChild(sec);
 const btn=document.createElement('button');btn.dataset.page='trprog';btn.textContent='تطور المتدرب';
 btn.onclick=()=>window.go('trprog');
@@ -30,7 +30,7 @@ function weekStats(logs,ws){const e=endOf(ws),W=logs.filter(l=>l.date>=ws&&l.dat
  W.forEach(l=>{const n=l.perSet&&l.perSet.length?l.perSet.length:(Number(l.sets)||0);sets+=n;vol+=Number(l.volume)||0;const m=String(l.primary||l.section||'أخرى').split(' / ')[0].split('/')[0].trim();mus[m]=(mus[m]||0)+n;const t=Math.max(0,...wts(l)),o=ex[l.exercise]||(ex[l.exercise]={n:l.exercise,id:l.exerciseId,top:0});if(t>o.top)o.top=t});
  const rows=Object.values(ex).map(o=>{const prior=Math.max(0,...logs.filter(l=>l.date<ws&&(l.exerciseId&&o.id?l.exerciseId===o.id:l.exercise===o.n)).flatMap(wts));return {...o,prior,pr:prior>0&&o.top>prior}});
  return {days:new Set(W.map(l=>l.date)).size,sets,vol:Math.round(vol),top:Object.entries(mus).sort((a,b)=>b[1]-a[1])[0],rows,heavy:rows.slice().sort((a,b)=>b.top-a.top)[0]}}
-/* صيغ العدد بالعربي: ١ يوم، ٢ يومين، ٣-١٠ أيام، ١١+ يوم */
+/* صيغ العدد بالعربي: 1 يوم، 2 يومين، 3-10 أيام، 11+ يوم */
 function arDays(n){n=Number(n)||0;return n===1?'يوم تمرين':n===2?'يومين تمرين':(n>=3&&n<=10?n+' أيام تمرين':n+' يوم تمرين')}
 function dayWord(n){n=Number(n)||0;return n===1?'يوم تمرين':n===2?'يومين تمرين':(n>=3&&n<=10)?'أيام تمرين':'يوم تمرين'}
 function setWord(n){n=Number(n)||0;return n===1?'جولة واحدة':n===2?'جولتين':(n>=3&&n<=10)?'جولات':'جولة'}
@@ -242,7 +242,7 @@ const linkOf=()=>{try{return JSON.parse(localStorage.getItem('csh_online_links_v
 async function fire(){const a=await import(FB+'app.js'),f=await import(FB+'firestore.js'),app=a.getApps()[0];if(!app)throw new Error('الاتصال لسه ما فتحش');return{f,ref:f.doc(f.getFirestore(app),'trainees',linkOf())}}
 function trialPanel(){
  if(!linkOf())return panel('التجربة المجانية','<div class="empty">اعمل لينك للمتدرب وابعته الأول.</div>');
- return panel('التجربة المجانية','<p class="muted">٣ حصص تمرين خلال أسبوع، وبعدها اللينك يقفل.</p><div id="tpTrial" class="muted">بحمّل الحالة…</div><button class="btn" data-trial="start">ابدأ تجربة</button> <button class="btn" data-trial="stop">اشترك (فك القفل)</button>');
+ return panel('التجربة المجانية','<p class="muted">3 حصص تمرين خلال أسبوع، وبعدها اللينك يقفل.</p><div id="tpTrial" class="muted">بحمّل الحالة…</div><button class="btn" data-trial="start">ابدأ تجربة</button> <button class="btn" data-trial="stop">اشترك (فك القفل)</button>');
 }
 async function trialState(){
  const el=()=>$('tpTrial');if(!el())return;

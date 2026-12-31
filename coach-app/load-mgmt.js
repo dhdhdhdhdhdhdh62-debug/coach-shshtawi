@@ -206,7 +206,7 @@ const L=s=>'<bdi dir="ltr">'+s+'</bdi>';
 const rirHelp=()=>'<p class="lm-help">💡 <b>يعني إيه RIR؟</b> هو عدد التكرارات اللي كان لسه ممكن تعملها بعد آخر تكرار عملته، قبل ما تعجز خالص. مثال: لو وقفت وكنت تقدر تعمل تكراريين كمان اختار «2». لو مقدرتش تكمل ولا تكرار اختار «0». ومش لازم توصل للفشل في كل جولة.</p>';
 const GLOSS=()=>'<details class="lm-gl"><summary>❓ يعني إيه المصطلحات دي؟</summary><dl>'
  +'<dt>RIR</dt><dd>كام تكرار كان لسه ممكن تعمله قبل ما توصل للفشل في آخر جولة. RIR 2 يعني كنت تقدر تعمل تكراريين كمان.</dd>'
- +'<dt>RPE</dt><dd>مقياس الجهد من ١ لـ ١٠. بيتحسب كده: RPE = ١٠ − RIR، يعني RIR 2 = RPE 8.</dd>'
+ +'<dt>RPE</dt><dd>مقياس الجهد من 1 لـ 10. بيتحسب كده: RPE = 10 − RIR، يعني RIR 2 = RPE 8.</dd>'
  +'<dt>1RM التقديري (Estimated 1RM)</dt><dd>أقصى وزن تقدر ترفعه مرة واحدة بس. التطبيق بيقدّره من وزنك وتكراراتك، وهو مؤشر على قوتك من غير ما تجرّب وزن أقصى.</dd>'
  +'<dt>الحجم التدريبي (Volume)</dt><dd>الوزن × التكرارات × الجولات. بيقيس كمية الشغل اللي عملتها.</dd>'
  +'<dt>الرقم القياسي (PR)</dt><dd>أحسن أداء ليك في التمرين (أعلى وزن، أو أكتر تكرارات بوزن معين).</dd>'
@@ -385,7 +385,7 @@ function sheetHtml(exId){
  const pr=c.prs;
  let h=`<div class="lm-bg" data-lm-act="close"><div class="lm-sheet" role="dialog" aria-modal="true"><div class="lm-hd"><b>${esc(c.name)}</b><button type="button" class="lm-x" data-lm-act="close" aria-label="إغلاق">✕</button></div>`;
  h+=`<div class="lm-tgt"><div><small>الوزن المستهدف للحصة القادمة</small><b>${sugW!=null&&showAdv?C.fmtW(sugW,u):(a.W?C.fmtW(a.W,u):'—')}</b></div><div><small>المجموعات × التكرارات</small><b>${L(c.sets+' × '+(c.range?(c.range.lo===c.range.hi?c.range.lo:c.range.lo+'–'+c.range.hi):'—'))}</b></div><div><small>الراحة المقترحة</small><b>${C.fmtSec(c.restSec)}</b></div><div><small>RIR / RPE المستهدف</small><b>${L(c.rt.lo+'–'+c.rt.hi+' / '+(10-c.rt.hi)+'–'+(10-c.rt.lo))}</b></div></div>`;
- h+=`<p class="lm-why">RIR ${L(c.rt.lo+'–'+c.rt.hi)} يعني تسيب ${c.rt.lo}–${c.rt.hi} تكرار فاضلين في آخر جولة قبل الفشل، وRPE هو نفس الفكرة من ١٠ (RPE = ١٠ − RIR).</p><p class="lm-why">${esc(c.rest.why)}${c.restOver?' • محدّدة من الكابتن':' • مقترحة وقابلة للتعديل من الكابتن'}</p>`;
+ h+=`<p class="lm-why">RIR ${L(c.rt.lo+'–'+c.rt.hi)} يعني تسيب ${c.rt.lo}–${c.rt.hi} تكرار فاضلين في آخر جولة قبل الفشل، وRPE هو نفس الفكرة من 10 (RPE = 10 − RIR).</p><p class="lm-why">${esc(c.rest.why)}${c.restOver?' • محدّدة من الكابتن':' • مقترحة وقابلة للتعديل من الكابتن'}</p>`;
  /* التوصية */
  if(c.decActive){h+=`<div class="lm-rec" style="border-color:${COLORS[col]}"><b>${DOT[col]} قرار الكابتن: ${KIND_AR[c.dec.kind]}${c.dec.w>0?' → '+C.fmtW(c.dec.w,u):''}</b>${c.dec.note?`<p>${esc(c.dec.note)}</p>`:''}</div>`}
  else if(a.kind!=='none'){
@@ -511,9 +511,9 @@ function addPlanned(agg,cid){
   muscleTargets(id).forEach(t=>{const a=agg[t.g.k]||(agg[t.g.k]=newAgg(t));a.plan+=n*t.w})});
  return p.name||'البرنامج';
 }
-/* قفزة الحجم: +25% أو أكثر عن الأسبوع السابق وبفارق ٣ جولات على الأقل */
+/* قفزة الحجم: +25% أو أكثر عن الأسبوع السابق وبفارق 3 جولات على الأقل */
 function jumpOf(a){const t=a.d[0]+a.i[0],pv=a.d[1]+a.i[1];return (pv>0&&t>=pv*1.25&&t-pv>=3)?{t,pv,pct:Math.round((t-pv)/pv*100)}:null}
-/* تدريب نفس العضلة (مباشر) في يومين متتاليين أو أقل خلال آخر ٧ أيام */
+/* تدريب نفس العضلة (مباشر) في يومين متتاليين أو أقل خلال آخر 7 أيام */
 function shortGap(a,today){
  const ds=Object.keys(a.dates).filter(x=>C.dayDiff(today,x)<7).sort();
  for(let i=1;i<ds.length;i++)if(C.dayDiff(ds[i],ds[i-1])<=1)return [ds[i-1],ds[i]];
@@ -525,7 +525,7 @@ function muscleAlerts(all,ids,today){
   const j=jumpOf(a);
   if(j)out.push({c:'yellow',t:'قفزة في حجم '+a.g.ar+': '+fxn(j.pv)+' ← '+fxn(j.t)+' جولة (زيادة '+j.pct+'%) — راقب التعافي وفكّر في تثبيت الحجم'});
   const g=shortGap(a,today);
-  if(g)out.push({c:'yellow',t:a.g.ar+' اتدربت مباشرة في يومين متقاربين ('+dstr(g[0])+' و'+dstr(g[1])+') — أقل من ٤٨ ساعة راحة'});
+  if(g)out.push({c:'yellow',t:a.g.ar+' اتدربت مباشرة في يومين متقاربين ('+dstr(g[0])+' و'+dstr(g[1])+') — أقل من 48 ساعة راحة'});
  });
  return out;
 }
@@ -552,17 +552,17 @@ function muscleCard(all,ids,today,lv){
   const rcv=a.last===null?'':`<span class="lm-bdg ${ready?'ok':'warn'}">${ready?'✓ مرتاحة':'⏳ بتتعافى'} • آخر تدريب مباشر ${ago(a.last)}</span>`;
   const pct=a.plan>0?Math.round(t/a.plan*100):null,pcol=pct==null?'':(pct<70?COLORS.yellow:pct>130?COLORS.red:COLORS.green);
   const pl=a.plan>0?`<div class="lm-mv-m"><span>المخطط في البرنامج: <b>${fx(a.plan)}</b> • المنفذ: <b>${fx(t)}</b></span><span style="color:${pcol};font-weight:700">${pct}% ${pct<70?'تقصير':pct>130?'أعلى من الخطة':'ملتزم'}</span></div>`:'';
-  const flags=(j?`<span class="lm-bdg bad">⚠ قفزة حجم بنسبة ${j.pct}%</span>`:'')+(gp?`<span class="lm-bdg warn">أقل من ٤٨ ساعة بين حصتين</span>`:'')+rcv;
+  const flags=(j?`<span class="lm-bdg bad">⚠ قفزة حجم بنسبة ${j.pct}%</span>`:'')+(gp?`<span class="lm-bdg warn">أقل من 48 ساعة بين حصتين</span>`:'')+rcv;
   return `<div class="lm-mv"><div class="lm-mv-h"><span class="lm-mv-n">${esc(a.g.ar)}</span><b style="color:${col}">${fx(t)}<small> جولة</small></b></div>`
   +`<div class="lm-mv-bar">${a.plan>0?`<u style="inset-inline-start:${Math.min(100,a.plan/scale*100)}%"></u>`:''}<i class="d" style="width:${Math.min(100,a.d[0]/scale*100)}%;background:${col}"></i><i class="s" style="width:${Math.min(100,a.i[0]/scale*100)}%;background:${col}"></i></div>`
   +`<div class="lm-mv-m"><span>${a.i[0]>0?fx(a.d[0])+' مباشرة + '+fx(a.i[0])+' غير مباشرة':(t>0?'كلها مباشرة':'لم تُنفَّذ هذا الأسبوع')}</span><span style="color:${col};font-weight:700">${lab}${r?' ('+r[0]+'–'+r[1]+')':''}</span></div>`
-  +pl+`<div class="lm-mv-m"><span>${chg}</span><span>آخر ٤ أسابيع: ${L(trend)}</span></div>`
+  +pl+`<div class="lm-mv-m"><span>${chg}</span><span>آخر 4 أسابيع: ${L(trend)}</span></div>`
   +(flags?`<div class="lm-mv-f">${flags}</div>`:'')
   +`<div class="lm-mv-d">${days.map(d=>{const c=a.day[d.iso]||0;return `<span class="${c?'on':''}" title="${esc(d.iso)}"><b>${c?fx(c):'·'}</b><small>${esc(d.nm)}</small></span>`}).join('')}</div></div>`}).join('');
  const wd=pT?C.pctChange(D+I,pT):null;
- return `<div class="lm-card"><h3>الحجم الأسبوعي لكل عضلة</h3><div class="lm-grid"><div><b>${fx(D+I)}</b><small>إجمالي جولات آخر ٧ أيام${wd!=null?' '+L('('+(wd>=0?'+':'')+wd+'%)'):''}</small></div><div><b>${fx(D)}</b><small>مباشرة</small></div><div><b>${fx(I)}</b><small>غير مباشرة (نصف جولة)</small></div>${PL>0?`<div><b>${PL>0?Math.round((D+I)/PL*100):0}%</b><small>الالتزام بالبرنامج (${fx(D+I)} من ${fx(PL)})</small></div>`:''}</div>`
-  +((rest.length||hot.length)?`<div class="lm-rcv">${hot.length?`<p>⏳ بتتعافى (أقل من ٤٨ ساعة): <b>${hot.map(esc).join('، ')}</b></p>`:''}${rest.length?`<p>✓ مرتاحة وجاهزة: <b>${rest.map(esc).join('، ')}</b></p>`:''}</div>`:'')
-  +`<div class="lm-mvs">${body}</div><small class="lm-n">العضلة الأساسية = جولة والمساعدة = نصف جولة. الخط الرأسي على الشريط = جولات البرنامج المخطط${progName?' ('+esc(progName)+')':''}. المربعات السبعة توزيع آخر ٧ أيام. كلها مؤشرات للكابتن ولا يتغير شيء تلقائيًا.</small></div>`;
+ return `<div class="lm-card"><h3>الحجم الأسبوعي لكل عضلة</h3><div class="lm-grid"><div><b>${fx(D+I)}</b><small>إجمالي جولات آخر 7 أيام${wd!=null?' '+L('('+(wd>=0?'+':'')+wd+'%)'):''}</small></div><div><b>${fx(D)}</b><small>مباشرة</small></div><div><b>${fx(I)}</b><small>غير مباشرة (نصف جولة)</small></div>${PL>0?`<div><b>${PL>0?Math.round((D+I)/PL*100):0}%</b><small>الالتزام بالبرنامج (${fx(D+I)} من ${fx(PL)})</small></div>`:''}</div>`
+  +((rest.length||hot.length)?`<div class="lm-rcv">${hot.length?`<p>⏳ بتتعافى (أقل من 48 ساعة): <b>${hot.map(esc).join('، ')}</b></p>`:''}${rest.length?`<p>✓ مرتاحة وجاهزة: <b>${rest.map(esc).join('، ')}</b></p>`:''}</div>`:'')
+  +`<div class="lm-mvs">${body}</div><small class="lm-n">العضلة الأساسية = جولة والمساعدة = نصف جولة. الخط الرأسي على الشريط = جولات البرنامج المخطط${progName?' ('+esc(progName)+')':''}. المربعات السبعة توزيع آخر 7 أيام. كلها مؤشرات للكابتن ولا يتغير شيء تلقائيًا.</small></div>`;
 }
 
 /* ===== صندوق اقتراحات النظام: اعتمد / تجاهل ===== */

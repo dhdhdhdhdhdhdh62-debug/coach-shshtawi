@@ -45,7 +45,7 @@
   }
 
   /* 3) سطر واحد في الرئيسية، بيظهر بس لما في حاجة حقيقية تتعمل.
-     المساحة ماتبقاش مشكلة قبل ٧٠٪، والنسخة الاحتياطية بتتنبّه مرة واحدة بس،
+     المساحة ماتبقاش مشكلة قبل 70٪، والنسخة الاحتياطية بتتنبّه مرة واحدة بس،
      ولو في نسخة معروفة على الجهاز مايتكلمش خالص. */
   var NUDGE = 'csh_bk_nudge_v1';
   function mb(n) { return String(Math.round(Number(n) / 1e5) / 10) }
@@ -69,7 +69,7 @@
     /* الختم بيتحط لما هو يتصرف (يدوس الزرار)، مش لحظة الرسم — عشان السطر ما يومضش ويختفي */
     return lineFor(st);
   }
-  /* الأرقام بخط عادي مقروء، عشان الخط المزوّق ما يخلّيش ٧٥ تبان ٧٠ ولا ٥ تبان ٠ */
+  /* الأرقام بخط عادي مقروء، عشان الخط المزوّق ما يخلّيش 75 تبان 70 ولا 5 تبان 0 */
   function chipEl(p) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'ch-sys-chip is-' + p.k; b.dataset.run = p.run; b.dataset.act = p.act;
     var i = document.createElement('i'), s = document.createElement('span'), u = document.createElement('u');

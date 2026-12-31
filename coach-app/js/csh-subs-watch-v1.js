@@ -6,7 +6,7 @@
   'use strict';
   var WORKER = 'https://csh-push.cshcoach.workers.dev';
   var LAST_KEY = 'csh_subs_watch_v1';
-  var POST_EVERY = 6 * 3600000;   /* مش بنرفع نفس التواريخ كل شوية — كل ٦ ساعات أو لما تتغير */
+  var POST_EVERY = 6 * 3600000;   /* مش بنرفع نفس التواريخ كل شوية — كل 6 ساعات أو لما تتغير */
 
   function jget(k, d){ try{ var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; }catch(e){ return d; } }
   function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -34,7 +34,7 @@
     }catch(e){ return []; }
   }
 
-  /* التصنيف: منتهي / قرب يخلص خلال ٧ أيام / مفيش تاريخ / ساري.
+  /* التصنيف: منتهي / قرب يخلص خلال 7 أيام / مفيش تاريخ / ساري.
      دالة صافية (بتاخد القائمة والتاريخ) عشان تتجرب لوحدها. */
   function classify(list, today){
     var out = {expired:[], soon:[], noDate:[], active:[]};
@@ -113,7 +113,7 @@
     box.innerHTML = '<h3>متابعة الاشتراكات</h3>'
       + '<div style="font-size:12.5px;line-height:1.7;opacity:.8">مين خلص، ومين قرب يخلص، ومين لسه مفيش له تاريخ. دوس على أي سطر تشوف الأسماء.</div>'
       + group('🔴 خلصوا خلاص', d.expired, 'تجدد', 'مفيش حد خلص.')
-      + group('⏳ قربوا يخلصوا خلال ٧ أيام', d.soon, 'تجدد', 'مفيش اشتراك قرب يخلص في الأسبوع الجاي.')
+      + group('⏳ قربوا يخلصوا خلال 7 أيام', d.soon, 'تجدد', 'مفيش اشتراك قرب يخلص في الأسبوع الجاي.')
       + group('❔ مفيش تاريخ انتهاء', d.noDate, 'حدد التاريخ', 'كل المتدربين ليهم تاريخ.')
       + '<div id="cshSubsNote" style="margin-top:8px;font-size:12px;line-height:1.6;opacity:.85">' + esc(dueLine()) + '</div>';
     /* اللوحة دي بقت هي مكان التنبيهات، فبنخفي البلوك القديم اللي تحتها عشان مفيش تكرار.
@@ -132,7 +132,7 @@
     }
   }
 
-  /* رفع التواريخ للعامل — مرة كل ٦ ساعات أو لما التواريخ تتغير */
+  /* رفع التواريخ للعامل — مرة كل 6 ساعات أو لما التواريخ تتغير */
   function payload(){
     return clients().filter(function(c){
       return c && /^\d{4}-\d{2}-\d{2}$/.test(String(c.membershipEnd || '').slice(0, 10));

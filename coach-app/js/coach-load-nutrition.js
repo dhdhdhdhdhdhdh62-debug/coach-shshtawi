@@ -14,8 +14,8 @@
   if(c.n<3)return 'محتاج RIR أكتر في التسجيل';
   if(c.lv==='high'&&p.lv==='high')return '🔴 خفّف — أسبوعين عالي، اعمل ديلود';
   if(c.lv==='high')return 'أسبوع عالي — كمّل أسبوع واحد وبعدها نزّل';
-  if(c.lv==='low')return '⬆️ ارفع الحمل (+٢.٥–٥٪ وزن أو جولة)';
-  return 'مناسب — زوّد الوزن ٢.٥٪ للوصول لعالية'}
+  if(c.lv==='low')return '⬆️ ارفع الحمل (+2.5–5٪ وزن أو جولة)';
+  return 'مناسب — زوّد الوزن 2.5٪ للوصول لعالية'}
  function loadRows(){
   var cl=rd('csh_clients_v1',[]),lg=rd('csh_logs_v1',[]),n=new Date(),d0=new Date(n.getFullYear(),n.getMonth(),n.getDate());
   var ago=function(k){var x=new Date(d0);x.setDate(x.getDate()-k);return ymd(x)},s1=ago(6),s0=ago(13),rows=[];
@@ -42,7 +42,7 @@
   var ws=wOf(c.id),lw=ws[ws.length-1];if(!lw)return {k:'nw',txt:'مفيش قياس وزن',cls:3};
   var pts=ws.filter(function(x){return dayN(lw.d)-dayN(x.d)<=21}),span=pts.length>1?dayN(pts[pts.length-1].d)-dayN(pts[0].d):0;
   var ago=Math.round(dayN(ymd(new Date()))-dayN(lw.d));
-  if(pts.length<2||span<7)return {k:'nw',txt:'محتاج قياسين وزن بينهم ٧ أيام',cls:3};
+  if(pts.length<2||span<7)return {k:'nw',txt:'محتاج قياسين وزن بينهم 7 أيام',cls:3};
   var xs=pts.map(function(p){return dayN(p.d)}),ys=pts.map(function(p){return p.w}),n=xs.length,mx=xs.reduce(function(a,b){return a+b},0)/n,my=ys.reduce(function(a,b){return a+b},0)/n,sxy=0,sxx=0;
   for(var i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)*(xs[i]-mx)}
   var slope=sxx?sxy/sxx*7:0,exp=Number(t.rate)||0,diff=slope-exp,corr=Math.max(-300,Math.min(300,Math.round(-diff*7700/7/50)*50)),min=t.sex==='m'?1500:1200,nk=t.kcal+corr,ad=adhOf(c.id);
@@ -69,10 +69,10 @@
  function paint(){
   var x=ensure();if(!x)return;
   var L=loadRows(),R=nutRows();
-  var h='<article class="home-panel"><div class="home-panel-head"><div><h3>⚖️ شدة الحمل</h3><p>آخر ٧ أيام من RIR المسجل — إمتى تزوّد وإمتى تخفّف</p></div></div><div class="home-list">'
+  var h='<article class="home-panel"><div class="home-panel-head"><div><h3>⚖️ شدة الحمل</h3><p>آخر 7 أيام من RIR المسجل — إمتى تزوّد وإمتى تخفّف</p></div></div><div class="home-list">'
   +(L.length?L.slice(0,8).map(function(r){var c=r.cur;
     return '<div class="home-item"><div style="flex:1;min-width:0"><strong>'+E(r.c.name)+'</strong><small>'+(c.lv?'<b style="color:'+LVC[c.lv]+'">'+LVT[c.lv]+'</b> • RIR '+N(c.avg)+' • ':'')+N(c.sets)+' جولة</small><small>'+E(tipOf(c,r.prev))+'</small></div>'+(c.lv==='high'&&r.prev&&r.prev.lv==='high'&&c.n>=3?'<button class="btn" data-ln="deload" data-id="'+E(r.c.id)+'">📩 رسالة ديلود</button>':'')+'<button class="btn" data-ln="prof" data-id="'+E(r.c.id)+'">الملف</button></div>'}).join('')
-   :'<div class="empty">لسه مفيش تمارين مسجلة آخر ٧ أيام.</div>')
+   :'<div class="empty">لسه مفيش تمارين مسجلة آخر 7 أيام.</div>')
   +'</div></article>'
   +'<article class="home-panel"><div class="home-panel-head"><div><h3>🍽️ التغذية</h3><p>حالة نظام كل متدرب — افتحه أو حمّل نظام جاهز</p></div><button data-ln="all">فتح التغذية ↗</button></div><div class="home-list">'
   +(R.length?R.slice(0,8).map(function(r){

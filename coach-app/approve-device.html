@@ -134,7 +134,7 @@ window.addEventListener('online',()=>{updateNetwork();if(isCoach(auth&&auth.curr
 function showStatus(text,kind=''){status.textContent=text;status.className='status '+kind}
 function isCoach(user){return !!user&&!user.isAnonymous&&String(user.email||'').toLowerCase()==='taiso0n21o@gmail.com'}
 let renderSeq=0;
-/* منع اللف: كاش قراءات للجلسة + مسح مرة واحدة لكل طلب + حد أدنى ١.٥ ثانية بين الرسمات */
+/* منع اللف: كاش قراءات للجلسة + مسح مرة واحدة لكل طلب + حد أدنى 1.5 ثانية بين الرسمات */
 const approvedCache=new Map();   /* tid -> {enabled,name} */
 const cleanedIds=new Set();      /* طلبات حاولنا نمسحها خلاص */
 let pendingSnap=null, renderTimer=null, lastRenderAt=0;

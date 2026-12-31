@@ -143,8 +143,8 @@ $('out').onclick=async()=>{try{await signOut(auth)}catch(e){}};
 $('add').onclick=async()=>{
   const code=String($('newCode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);
   const pct=Number(String($('newPct').value||'').replace(/[^\d]/g,''));
-  if(code.length<3){say('الكود لازم ٣ حروف أو أرقام على الأقل',true);return}
-  if(!(pct>=1&&pct<=90)){say('نسبة الخصم من ١ لـ ٩٠',true);return}
+  if(code.length<3){say('الكود لازم 3 حروف أو أرقام على الأقل',true);return}
+  if(!(pct>=1&&pct<=90)){say('نسبة الخصم من 1 لـ 90',true);return}
   $('add').disabled=true;say('بنضيف…');
   try{
     await setDoc(doc(db,'discountCodes',code),{pct:Math.round(pct),active:true,createdAt:Date.now(),createdBy:(me&&me.email)||''});

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><script id="csh-index-url-fix">/* لو الرابط جاي بصيغة /coach-app/index.html نحوله لصفحة المجلد عشان زرار الرجوع مايفتحش رابط redirect */(function(){try{var p=location.pathname;if(/\/index\.html$/i.test(p)){history.replaceState(history.state,"",p.replace(/index\.html$/i,"")+location.search+location.hash)}}catch(e){}})();</script><script id="csh-canon-domain">/* الدومين القديم (GitHub Pages) يحوّل على الدومين الجديد بنفس المسار والرمز */(function(){try{var h=(location.hostname||"").toLowerCase();if(!/(^|\.)github\.io$/.test(h))return;var p=location.pathname.replace(/^\/coach-shshtawi(?=\/|$)/i,"")||"/";location.replace("https://coach-shshtawy.pages.dev"+p+location.search+location.hash)}catch(e){}})();</script><script id="csh-canon-migrate">/* أي لينك قديم متخزن في بيانات المتدربين (دومين GitHub Pages) يتحوّل للدومين الجديد */(function(){try{var OLD=/https?:\/\/dhdhdhdhdhdhdh62-debug\.github\.io\/coach-shshtawi/gi;var BASE=/https?:\/\/dhdhdhdhdhdhdh62-debug\.github\.io\//gi;var NEW="https://coach-shshtawy.pages.dev";var n=0;for(var i=0;i<localStorage.length&&i<500;i++){var k=localStorage.key(i);if(!k)continue;var v=null;try{v=localStorage.getItem(k)}catch(e){continue}if(!v||v.indexOf("github.io")<0)continue;var nv=v.replace(OLD,NEW).replace(BASE,NEW+"/");if(nv!==v){try{localStorage.setItem(k,nv);n++}catch(e){}}}if(n)window.__cshLinkMigrated=n;}catch(e){}})();</script><script>window.__CSH_BUILD="2026-12-31.111";</script><script>/* تمرينات برامج الكابتن: بيتحفظوا أوفلاين الأول (صور + فيديو) قبل باقي المكتبة */
+<html lang="ar" dir="rtl"><head><script id="csh-index-url-fix">/* لو الرابط جاي بصيغة /coach-app/index.html نحوله لصفحة المجلد عشان زرار الرجوع مايفتحش رابط redirect */(function(){try{var p=location.pathname;if(/\/index\.html$/i.test(p)){history.replaceState(history.state,"",p.replace(/index\.html$/i,"")+location.search+location.hash)}}catch(e){}})();</script><script id="csh-canon-domain">/* الدومين القديم (GitHub Pages) يحوّل على الدومين الجديد بنفس المسار والرمز */(function(){try{var h=(location.hostname||"").toLowerCase();if(!/(^|\.)github\.io$/.test(h))return;var p=location.pathname.replace(/^\/coach-shshtawi(?=\/|$)/i,"")||"/";location.replace("https://coach-shshtawy.pages.dev"+p+location.search+location.hash)}catch(e){}})();</script><script id="csh-canon-migrate">/* أي لينك قديم متخزن في بيانات المتدربين (دومين GitHub Pages) يتحوّل للدومين الجديد */(function(){try{var OLD=/https?:\/\/dhdhdhdhdhdhdh62-debug\.github\.io\/coach-shshtawi/gi;var BASE=/https?:\/\/dhdhdhdhdhdhdh62-debug\.github\.io\//gi;var NEW="https://coach-shshtawy.pages.dev";var n=0;for(var i=0;i<localStorage.length&&i<500;i++){var k=localStorage.key(i);if(!k)continue;var v=null;try{v=localStorage.getItem(k)}catch(e){continue}if(!v||v.indexOf("github.io")<0)continue;var nv=v.replace(OLD,NEW).replace(BASE,NEW+"/");if(nv!==v){try{localStorage.setItem(k,nv);n++}catch(e){}}}if(n)window.__cshLinkMigrated=n;}catch(e){}})();</script><script>window.__CSH_BUILD="2026-12-31.112";</script><script>/* تمرينات برامج الكابتن: بيتحفظوا أوفلاين الأول (صور + فيديو) قبل باقي المكتبة */
 (function(){
  try{
   var raw=JSON.parse(localStorage.getItem('coachShshtawyPrograms')||'[]'),ids=[],seen={};
@@ -1049,7 +1049,7 @@ function habLine(cid){
   const a=Object.values(seen).sort((p,q)=>String(q.date).localeCompare(String(p.date)));if(!a.length)return '';
   const avg=k=>{const v=a.map(x=>Number(x[k])).filter(n=>n>0);return v.length?Math.round(v.reduce((p,c)=>p+c,0)/v.length*10)/10:0};
   const ok=a.filter(x=>x.food==='good').length,bad=a.filter(x=>x.food==='bad').length,w=avg('water'),sl=avg('sleep'),l=a[0],fl={good:'ملتزم',mid:'نص نص',bad:'مش ملتزم'};
-  return `<div class="ol-s">🌿 عادات آخر ٧ أيام (${a.length} أيام متسجلة): 💧 ${w||'—'} كوباية${sl?' • 😴 '+sl+' ساعة':''} • 🍽️ ملتزم ${ok}${bad?' / مش ملتزم '+bad:''}<br>آخر تسجيل (${esc(l.date)}): 💧 ${l.water||0}${l.sleep?' • 😴 '+l.sleep+' س':''}${l.food?' • 🍽️ '+fl[l.food]:''}</div>`}
+  return `<div class="ol-s">🌿 عادات آخر 7 أيام (${a.length} أيام متسجلة): 💧 ${w||'—'} كوباية${sl?' • 😴 '+sl+' ساعة':''} • 🍽️ ملتزم ${ok}${bad?' / مش ملتزم '+bad:''}<br>آخر تسجيل (${esc(l.date)}): 💧 ${l.water||0}${l.sleep?' • 😴 '+l.sleep+' س':''}${l.food?' • 🍽️ '+fl[l.food]:''}</div>`}
 function newChip(cid){const n=S.newCounts[cid];return n?` <span class="ol-new">🔔 ${esc(newText(n))}</span> <button class="ol-l" data-a="seen" data-c="${esc(cid)}">تمت المراجعة</button>`:''}
 function updateFab(){const f=$('onlineFab');if(f){const n=totalNew();f.textContent='🌐 المتدربين أونلاين'+(n?' • 🔔 '+n.toLocaleString('ar-EG-u-nu-latn'):'')}decorateClients()}
 function decorateClients(){
@@ -1318,7 +1318,7 @@ async function backupNow(manual){
     /* النسخة الجديدة بتتكتب الأول في gen جديد، ومفيش أي نسخة قديمة بتتمسح في نفس اللحظة */
     for(let i=0;i<parts.length;i++)await setDoc(doc(S.db,BK,'p_'+gen+'_'+i),{d:parts[i],gen,i});
     const at=Date.now();
-    /* آخر ٧ نسخ بتتحفظ، والنسخة الجديدة بتمسح الأقدم بس لما يكون فيه ٧ قبلها،
+    /* آخر 7 نسخ بتتحفظ، والنسخة الجديدة بتمسح الأقدم بس لما يكون فيه 7 قبلها،
        ونسخة واحدة لكل شهر بتفضل للأبد — الحساب كله في csh-backup-policy-v1.js */
     let keep=[],drop=[],dropNote='';
     if(window.CSHBkPolicy){
@@ -1332,7 +1332,7 @@ async function backupNow(manual){
         (at-Number(k.at||0)<BK_KEEP?keep:drop).push({gen:k.gen,parts:Number(k.parts)||0,at:Number(k.at)||0})}
     }
     await setDoc(mref,{v:1,gen,parts:parts.length,z:sealed.z,salt:sealed.salt,iv:sealed.iv,updatedAt:at,device:devId(),size:sealed.data.length,auto:!!useAuto,counts,dropNote,keep});
-    /* بنحاول عدد الأجزاء + ٣: أجزاء ناقصة أو مسجّلة غلط في النسخ القديمة بتتمسح كمان، والحذف لمستند مش موجود مش مشكلة */
+    /* بنحاول عدد الأجزاء + 3: أجزاء ناقصة أو مسجّلة غلط في النسخ القديمة بتتمسح كمان، والحذف لمستند مش موجود مش مشكلة */
     for(const k of drop){const n=(Number(k.parts)||0)+3;for(let i=0;i<n;i++){try{await deleteDoc(doc(S.db,BK,'p_'+k.gen+'_'+i))}catch(e){}}}
     try{LS.setItem(BK_AT,String(at));LS.setItem(BK_SIG,sg);LS.setItem('cshx_pending_n','0');LS.removeItem('cshx_bk_fail');LS.setItem('cshx_bk_dev',devId())}catch(e){}
     S.bkConflict=null;S.bkErr='';S.bkMeta={gen,parts:parts.length,updatedAt:at,device:devId(),auto:!!useAuto,counts,dropNote,keep};
@@ -1542,7 +1542,7 @@ function liveWatch(tid){
   const {collection,query,orderBy,limit,onSnapshot}=S.api,subs=['logs','photos','replies','messages'],offs=[];
   subs.forEach(kind=>{
     try{
-      /* استعلام ثابت: الأحدث ٢٠، والجديد بس اللي بعد وقت الفتح — target واحد بدل واحد كل فتحة */
+      /* استعلام ثابت: الأحدث 20، والجديد بس اللي بعد وقت الفتح — target واحد بدل واحد كل فتحة */
       const q=query(collection(S.db,'trainees',tid,kind),orderBy('createdAt','desc'),limit(20));
       offs.push(onSnapshot(q,snap=>{
         const add=snap.docChanges().filter(c=>c.type==='added').map(c=>c.doc).filter(d=>{const t=Number((d.data()||{}).createdAt)||0;return t>LIVE.t0;});
@@ -1573,7 +1573,7 @@ async function sweepExpiredChatMessages(){
     for(const l of Object.values(S.links||{})){
       if(!l||!l.tid)continue;
       for(let pass=0;pass<10;pass++){
-        /* استعلام ثابت: أقدم ٢٠٠ رسالة والفلترة في الكلاينت — بدل target جديد كل دقيقة */
+        /* استعلام ثابت: أقدم 200 رسالة والفلترة في الكلاينت — بدل target جديد كل دقيقة */
         const snap=await getDocs(query(collection(S.db,'trainees',l.tid,'messages'),orderBy('createdAt','asc'),limit(200)));
         const cutoff=Date.now()-300000;
         const old=snap.docs.filter(d=>{const t=Number((d.data()||{}).createdAt)||0;return t&&t<=cutoff;});
@@ -1612,7 +1612,7 @@ function bkCard(){
       <div class="ol-r"><button class="ol-b" data-a="bk_restore" ${S.busy?'disabled':''}>استرجاع النسخة السحابية</button>${autoBtn}</div></div>`;
   return h+`<div class="ol-s">🔑 محتاجة كلمة سر — لسه ما اتعملتش نسخة سحابية على الحساب ده. اختار نسخة تلقائي من غير كلمة سر، أو نسخة بكلمة سر انت اللي تفتكرها — <b>لو نسيتها النسخة مش هتتفتح</b>.</div>
       <div class="ol-r">${autoBtn}</div>
-      <input id="olBkPw" type="password" placeholder="كلمة سر النسخة (٦ حروف أو أكتر)" dir="ltr" autocomplete="new-password">
+      <input id="olBkPw" type="password" placeholder="كلمة سر النسخة (6 حروف أو أكتر)" dir="ltr" autocomplete="new-password">
       <input id="olBkPw2" type="password" placeholder="اكتبها تاني" dir="ltr" autocomplete="new-password">
       <button class="ol-b" data-a="bk_setup" ${S.busy?'disabled':''}>تفعيل النسخ بكلمة سر</button></div>`;
 }
@@ -1625,7 +1625,7 @@ function bkExtraHtml(){
   const rows=P.list(S.bkMeta);if(!rows.length)return h;
   const cnt=c=>c?((Number(c.clients)||0)+' متدرب • '+(Number(c.programs)||0)+' خطة'):'—';
   h+='<div style="margin-top:10px;border-top:1px solid #ffffff22;padding-top:7px">'
-    +'<div class="ol-s" style="margin:0 0 5px;font-weight:700">النسخ المحفوظة ('+rows.length+') — آخر ٧ + نسخة لكل شهر</div>'
+    +'<div class="ol-s" style="margin:0 0 5px;font-weight:700">النسخ المحفوظة ('+rows.length+') — آخر 7 + نسخة لكل شهر</div>'
     +rows.slice(0,12).map(r=>'<div class="ol-s" style="display:flex;gap:8px;justify-content:space-between;margin:2px 0;font-size:12px">'
       +'<span>'+esc(fmtT(r.at))+'</span><span>'+cnt(r.counts)+'</span><span>'+(r.current?'<b>الأحدث</b> ':'')+(r.pinned?'📌 مثبتة ':'')+(r.monthly?'🗓 شهري':'')+'</span></div>').join('')
     +(rows.length>12?'<div class="ol-s">… و'+(rows.length-12)+' نسخة أقدم</div>':'')
@@ -1642,7 +1642,7 @@ document.addEventListener('click',async e=>{
   if(a==='recover')return recoverProgram(cid);
   if(a==='bk_setup'){
     const p1=($('olBkPw')||{}).value||'',p2=($('olBkPw2')||{}).value||'';
-    if(p1.length<6){S.msg='كلمة السر لازم ٦ حروف على الأقل';return render()}
+    if(p1.length<6){S.msg='كلمة السر لازم 6 حروف على الأقل';return render()}
     if(p1!==p2){S.msg='الكلمتين مش متطابقتين';return render()}
     return act(async()=>{LS.setItem(BK_PASS,p1);try{await backupNow(true)}catch(err){LS.removeItem(BK_PASS);throw err}},()=>'☁️ اتفعّلت النسخة السحابية واتعملت أول نسخة');
   }
@@ -1666,7 +1666,7 @@ document.addEventListener('click',async e=>{
     let pass=null;
     if(!autoOn){
       const typed=($('olBkPw')||{}).value||'';pass=typed||LS.getItem(BK_PASS)||'';
-      if(pass.length<6){S.msg='اكتب كلمة سر جديدة للنسخة (٦ حروف على الأقل) — هتتحط على النسخة الجديدة';return render()}
+      if(pass.length<6){S.msg='اكتب كلمة سر جديدة للنسخة (6 حروف على الأقل) — هتتحط على النسخة الجديدة';return render()}
     }
     if(!confirm('النسخة السحابية القديمة هتتمسح وتتبدل ببيانات الجهاز ده. متأكد؟'))return;
     return act(async()=>{if(pass)LS.setItem(BK_PASS,pass);S.bkForce=true;try{await backupNow(true)}finally{S.bkForce=false}},()=>'☁️ اتكتبت النسخة الجديدة فوق القديمة');
@@ -1804,7 +1804,7 @@ document.addEventListener('click',async e=>{
   if(a==='fb_ex'){const sel=$('olxs_'+cid),t=((($('olxt_'+cid)||{}).value)||'').trim().slice(0,400);if(!sel||!sel.value){S.msg='اختار التمرين';return render()}if(!t){S.msg='اكتب التعليق الأول';return render()}return act(()=>setFb(cid,'e'+sel.value,t),()=>'اتبعت التعليق على التمرين')}
   if(a==='fb_ex_del')return act(()=>setFb(cid,b.dataset.k,''),()=>'اتمسح التعليق')
   if(a==='fb_qg'){return act(()=>setFb(cid,'general',String(b.dataset.t||'').slice(0,600)),()=>'اتبعتت للمتدرب ✓ (فوق برنامجه)')}
-  if(a==='fb_qe'){const v=prompt('الردود السريعة (افصل بينهم بـ | — لحد ٦ ردود):',qrList().join(' | '));if(v!==null)window.cshQrSave(v);return render()}
+  if(a==='fb_qe'){const v=prompt('الردود السريعة (افصل بينهم بـ | — لحد 6 ردود):',qrList().join(' | '));if(v!==null)window.cshQrSave(v);return render()}
   if(a==='fb_q'){return act(()=>setLogNote(cid,b.dataset.l,String(b.dataset.t||'').slice(0,400)),()=>'اتبعت التشجيع ✓')}
   if(a==='fb_log'){const lid=b.dataset.l,t=((($('oll_'+lid)||{}).value)||'').trim().slice(0,400);return act(()=>setLogNote(cid,lid,t),()=>t?'اتبعت التعليق على الأداء':'اتمسح التعليق على الأداء')}
   if(a==='copy'){try{await navigator.clipboard.writeText(linkFor(cid));say('تم نسخ الرابط')}catch(e){prompt('انسخ الرابط:',linkFor(cid))}}
@@ -2276,7 +2276,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
 </section>
 <section id="page-library" class="hidden"><div class="sectionhead"><div><div class="eyebrow">EXERCISE DATABASE</div><h2>مكتبة التمارين</h2><div class="muted">ابحث بالاسم أو العضلة أو الأداة، وافتح تفاصيل التمرين.</div></div><span class="pill">المصدر: ملف الموسوعة</span></div><div class="controls"><div class="field"><label>بحث</label><input id="search" placeholder="مثال: Bench Press / ضغط بنش" oninput="renderExercises()"></div><div class="field"><label>القسم العضلي</label><select id="filterSection" onchange="renderExercises()"><option value="">كل الأقسام</option></select></div><div class="field"><label>نوع التمرين</label><select id="filterSchool" onchange="renderExercises()"><option value="">الكل</option><option value="أولد سكول Old School">أولد سكول / Old School</option><option value="نيو سكول New School">نيو سكول / New School</option></select></div><div class="field"><label>الأداة المستخدمة</label><select id="filterEquipment" onchange="renderExercises()"><option value="">كل الأدوات</option></select></div><div class="field"><label>التركيز الأساسي</label><select id="filterRegion" onchange="renderExercises()"><option value="">كل المستويات الفرعية</option></select></div><div class="field"><label>عرض المكتبة</label><select id="filterFavorites" onchange="renderExercises()"><option value="all">كل التمارين</option><option value="fav">المفضلة فقط ★</option></select></div></div><div class="muted" id="resultCount" style="margin:8px 0 12px;font-size:12px"></div><div class="exercise-list" id="exerciseList"></div></section>
 <section id="page-methods" class="hidden"><div class="sectionhead"><div><div class="eyebrow">TRAINING METHODS</div><h2>طرق التدريب</h2><div class="muted">Drop Set وSuperset وغيرهم — اختار الطريقة لكل تمرين من مصمم البرامج.</div></div><span class="pill">22 طريقة</span></div><div id="methodsHost"></div></section>
-<section id="page-builder" class="hidden"><div class="sectionhead"><div><div class="eyebrow">PROGRAM BUILDER</div><h2>اعمل برنامج</h2><div class="muted">حدد العضلات، اختر التمارين، واضبط تفاصيل كل تمرين.</div></div><span class="pill">تفاعلي وقابل للحفظ</span></div><div class="builder"><div class="panel"><h3>١. بيانات البرنامج</h3><div class="field" style="margin-bottom:12px"><label>ربط البرنامج بمتدرب</label><select id="builderClient"><option value="">برنامج عام (بدون متدرب)</option></select></div><div class="field"><label>اسم البرنامج</label><input id="programName" placeholder="مثال: Upper / Lower – تضخيم"></div><div class="controls" style="grid-template-columns:1fr 1fr;margin-top:10px"><div class="field"><label>الهدف</label><select id="programGoal" onchange="renderGoalGuide()">
+<section id="page-builder" class="hidden"><div class="sectionhead"><div><div class="eyebrow">PROGRAM BUILDER</div><h2>اعمل برنامج</h2><div class="muted">حدد العضلات، اختر التمارين، واضبط تفاصيل كل تمرين.</div></div><span class="pill">تفاعلي وقابل للحفظ</span></div><div class="builder"><div class="panel"><h3>1. بيانات البرنامج</h3><div class="field" style="margin-bottom:12px"><label>ربط البرنامج بمتدرب</label><select id="builderClient"><option value="">برنامج عام (بدون متدرب)</option></select></div><div class="field"><label>اسم البرنامج</label><input id="programName" placeholder="مثال: Upper / Lower – تضخيم"></div><div class="controls" style="grid-template-columns:1fr 1fr;margin-top:10px"><div class="field"><label>الهدف</label><select id="programGoal" onchange="renderGoalGuide()">
 <option value="زيادة الكتلة العضلية">زيادة الكتلة العضلية (Hypertrophy)</option>
 <option value="زيادة الوزن وبناء العضلات">زيادة الوزن وبناء العضلات (Lean Bulk)</option>
 <option value="زيادة الوزن">زيادة الوزن (Weight Gain)</option>
@@ -2294,7 +2294,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
 <option value="المرونة والحركة">المرونة والحركة (Mobility &amp; Flexibility)</option>
 <option value="العودة التدريجية للنشاط">العودة التدريجية للنشاط (Return to Training)</option>
 <option value="المحافظة على الوزن والعضلات">المحافظة على الوزن والعضلات (Maintenance)</option>
-</select></div><div class="field"><label>المستوى</label><select id="programLevel"><option>مبتدئ</option><option>متوسط</option><option>متقدم</option></select></div></div><div class="goal-guide" id="goalGuide" aria-live="polite"><strong>توجيه الهدف</strong><p>اختار هدف البرنامج لعرض إرشادات تساعدك في ضبط التدريب ومتابعة النتائج.</p></div><div class="field"><label>ملاحظات البرنامج</label><textarea id="programNotes" rows="2" placeholder="عدد الأيام، ملاحظات التوزيع..."></textarea></div><h3 style="margin-top:20px">٢. اختار العضلات المستهدفة</h3><div class="muscles" id="muscleChoices"></div><h3 style="margin-top:20px">٣. ابحث واختر التمارين</h3><div class="field"><label>بحث في التمارين المختارة حسب العضلات</label><input id="builderSearch" placeholder="اكتب اسم التمرين..." oninput="renderBuilderChoices()"></div><div class="exercise-list" id="builderChoices" style="margin-top:10px;max-height:390px;overflow:auto"></div></div><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>٤. محتوى البرنامج</h3><span class="tag" id="programItemsCount">0 تمارين</span></div><div id="programItems" class="selected-ex"><div class="empty">اختار عضلة ثم أضف التمارين للبرنامج.</div></div><div class="actions" style="margin-top:15px"><button class="btn primary" onclick="saveProgram()">حفظ البرنامج</button><button class="btn primary" onclick="cshSaveAndSend()">حفظ وإرسال للمتدرب</button><button class="btn" onclick="cshDuplicateInBuilder()">نسخ كبرنامج جديد</button><button class="btn" onclick="resetBuilder()">مسح وإعادة</button><button class="btn ghost" onclick="printProgram()">طباعة / PDF</button></div><p class="muted" style="font-size:11px;margin-top:12px">تقدر تعدّل الجولات والتكرارات والراحة والحمل لكل تمرين قبل الحفظ.</p></div></div></section>
+</select></div><div class="field"><label>المستوى</label><select id="programLevel"><option>مبتدئ</option><option>متوسط</option><option>متقدم</option></select></div></div><div class="goal-guide" id="goalGuide" aria-live="polite"><strong>توجيه الهدف</strong><p>اختار هدف البرنامج لعرض إرشادات تساعدك في ضبط التدريب ومتابعة النتائج.</p></div><div class="field"><label>ملاحظات البرنامج</label><textarea id="programNotes" rows="2" placeholder="عدد الأيام، ملاحظات التوزيع..."></textarea></div><h3 style="margin-top:20px">2. اختار العضلات المستهدفة</h3><div class="muscles" id="muscleChoices"></div><h3 style="margin-top:20px">3. ابحث واختر التمارين</h3><div class="field"><label>بحث في التمارين المختارة حسب العضلات</label><input id="builderSearch" placeholder="اكتب اسم التمرين..." oninput="renderBuilderChoices()"></div><div class="exercise-list" id="builderChoices" style="margin-top:10px;max-height:390px;overflow:auto"></div></div><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>4. محتوى البرنامج</h3><span class="tag" id="programItemsCount">0 تمارين</span></div><div id="programItems" class="selected-ex"><div class="empty">اختار عضلة ثم أضف التمارين للبرنامج.</div></div><div class="actions" style="margin-top:15px"><button class="btn primary" onclick="saveProgram()">حفظ البرنامج</button><button class="btn primary" onclick="cshSaveAndSend()">حفظ وإرسال للمتدرب</button><button class="btn" onclick="cshDuplicateInBuilder()">نسخ كبرنامج جديد</button><button class="btn" onclick="resetBuilder()">مسح وإعادة</button><button class="btn ghost" onclick="printProgram()">طباعة / PDF</button></div><p class="muted" style="font-size:11px;margin-top:12px">تقدر تعدّل الجولات والتكرارات والراحة والحمل لكل تمرين قبل الحفظ.</p></div></div></section>
 <section id="page-saved" class="hidden"><div class="sectionhead"><div><div class="eyebrow">MY PROGRAMS</div><h2>برامجي</h2><div class="muted">البرامج محفوظة محليًا على نفس المتصفح والجهاز.</div></div></div><div id="savedPrograms" class="saved"></div></section>
 <section id="page-clients" class="hidden"><div class="sectionhead"><div><div class="eyebrow">CLIENT MANAGEMENT</div><h2>ملفات المتدربين</h2><div class="muted">ملف مستقل لكل متدرب وبرامجه وقياساته وسجل تقدمه.</div></div></div><div class="builder"><div class="panel"><h3>إضافة / تعديل متدرب</h3><input type="hidden" id="clientEditId"><div class="field"><label>اسم المتدرب</label><input id="clientName" placeholder="الاسم بالكامل"></div><div class="field"><label>رقم واتساب المتدرب</label><input id="clientPhone" type="tel" inputmode="tel" dir="ltr" placeholder="01012345678"></div><div class="controls"><div class="field"><label>العمر</label><input id="clientAge" type="number" min="10" max="100" placeholder="العمر"></div><div class="field"><label>الطول (سم)</label><input id="clientHeight" type="number" min="80" max="250" placeholder="سم"></div><div class="field"><label>الوزن الحالي (كجم)</label><input id="clientWeight" type="number" min="20" max="350" step="0.1" placeholder="كجم"></div></div><div class="field"><label>الهدف / ملاحظات</label><textarea id="clientNotes" rows="3" placeholder="الهدف، الخبرة، القيود التدريبية... "></textarea></div>
 <div class="panel" style="margin:12px 0;padding:14px"><h3>بيانات الاشتراك</h3>
@@ -2333,7 +2333,7 @@ setTimeout(out,4000);el.addEventListener('click',out);
 <div class="builder" style="margin-top:14px"><div class="panel"><h3>تسجيل قياسات جديدة</h3><div class="controls"><div class="field"><label>التاريخ</label><input type="date" id="measureDate"></div><div class="field"><label>الوزن (كجم)</label><input type="number" id="measureWeight" step="0.1" placeholder="اختياري"></div><div class="field"><label>محيط الخصر (سم)</label><input type="number" id="measureWaist" step="0.1" placeholder="اختياري"></div></div><div class="measure-grid"><div class="field"><label>الصدر (سم)</label><input type="number" id="measureChest" step="0.1"></div><div class="field"><label>الذراع (سم)</label><input type="number" id="measureArm" step="0.1"></div><div class="field"><label>الفخذ (سم)</label><input type="number" id="measureThigh" step="0.1"></div></div><div class="field" style="margin-top:10px"><label>ملاحظات القياس</label><input id="measureNotes" placeholder="مثلاً: قياس صباحي قبل الإفطار"></div><button class="btn primary" style="margin-top:12px" onclick="saveMeasurement()">حفظ القياسات</button></div>
 <div class="panel"><h3>صور التقدم</h3><p class="muted" style="font-size:12px">ارفع صور أمامية أو جانبية أو خلفية للمقارنة بين التواريخ. تُضغط الصور وتُحفظ محليًا على جهازك.</p><div class="field"><label>اختيار الصور</label><input type="file" id="progressPhoto" accept="image/*" multiple></div><div class="field" style="margin-top:8px"><label>وصف الصورة / الوضعية</label><input id="photoLabel" placeholder="أمامي – بداية البرنامج"></div><button class="btn primary" style="margin-top:12px" onclick="saveProgressPhotos()">حفظ الصور</button><div id="photoGallery" class="photo-grid" style="margin-top:12px"></div></div></div>
 <div class="panel" style="margin-top:14px"><h3>سجل القياسات</h3><div id="measurementHistory"></div></div></section>
-<section id="page-trials" class="hidden"><div class="sectionhead"><h2>🎁 التجريبيين واللينكات</h2></div></section><section id="page-guide" class="hidden"><div class="sectionhead"><div><div class="eyebrow">QUICK GUIDE</div><h2>دليل الاستخدام</h2></div></div><div class="panel"><h3>إزاي تستخدم التطبيق؟</h3><p>١. افتح مكتبة التمارين وابحث بالاسم أو العضلة أو الأداة لمراجعة بيانات التمرين.</p><p>٢. ادخل «تصميم البرامج»، اكتب اسم البرنامج وحدد الهدف والمستوى.</p><p>٣. حدد العضلات المستهدفة، ثم أضف التمارين المناسبة من القائمة.</p><p>٤. عدّل الجولات والتكرارات والراحة والحمل لكل تمرين، ثم احفظ البرنامج.</p><p>٥. من «برامجي المحفوظة» تقدر تفتح البرنامج أو تحذفه أو تطبعه وتحفظه PDF من نافذة الطباعة.</p><p>٦. من صفحة «طرق التدريب» تتعرف على Drop Set وSuperset وPre-Exhaust وغيرها، وتختار الطريقة لكل تمرين من داخل مصمم البرامج (تظهر للمتدرب في برنامجه).</p><hr style="border-color:var(--line)"><h3>ملاحظات مهمة</h3><p>المحتوى التدريبي مستورد من ملف الموسوعة المرفق. توصيات الجرعات التدريبية تحتاج تخصيصًا حسب الشخص والهدف والخبرة والتعافي؛ لذلك مصمم البرامج يترك الجولات والتكرارات والراحة قابلة للتعديل بدل فرض أرقام ثابتة.</p><p>البيانات التي تحفظها لا تُرفع إلى خادم؛ يتم تخزينها داخل المتصفح على جهازك. استخدم زر الطباعة أو احتفظ بنسخة PDF احتياطية إذا احتجت نقلها لجهاز آخر.</p></div></section>
+<section id="page-trials" class="hidden"><div class="sectionhead"><h2>🎁 التجريبيين واللينكات</h2></div></section><section id="page-guide" class="hidden"><div class="sectionhead"><div><div class="eyebrow">QUICK GUIDE</div><h2>دليل الاستخدام</h2></div></div><div class="panel"><h3>إزاي تستخدم التطبيق؟</h3><p>1. افتح مكتبة التمارين وابحث بالاسم أو العضلة أو الأداة لمراجعة بيانات التمرين.</p><p>2. ادخل «تصميم البرامج»، اكتب اسم البرنامج وحدد الهدف والمستوى.</p><p>3. حدد العضلات المستهدفة، ثم أضف التمارين المناسبة من القائمة.</p><p>4. عدّل الجولات والتكرارات والراحة والحمل لكل تمرين، ثم احفظ البرنامج.</p><p>5. من «برامجي المحفوظة» تقدر تفتح البرنامج أو تحذفه أو تطبعه وتحفظه PDF من نافذة الطباعة.</p><p>6. من صفحة «طرق التدريب» تتعرف على Drop Set وSuperset وPre-Exhaust وغيرها، وتختار الطريقة لكل تمرين من داخل مصمم البرامج (تظهر للمتدرب في برنامجه).</p><hr style="border-color:var(--line)"><h3>ملاحظات مهمة</h3><p>المحتوى التدريبي مستورد من ملف الموسوعة المرفق. توصيات الجرعات التدريبية تحتاج تخصيصًا حسب الشخص والهدف والخبرة والتعافي؛ لذلك مصمم البرامج يترك الجولات والتكرارات والراحة قابلة للتعديل بدل فرض أرقام ثابتة.</p><p>البيانات التي تحفظها لا تُرفع إلى خادم؛ يتم تخزينها داخل المتصفح على جهازك. استخدم زر الطباعة أو احتفظ بنسخة PDF احتياطية إذا احتجت نقلها لجهاز آخر.</p></div></section>
 
 <section id="page-communication" class="hidden"><div class="sectionhead"><div><div class="eyebrow">COMMUNICATION CENTER</div><h2>التواصل</h2><div class="muted">كل محادثات المتدربين في مكان واحد.</div></div><button class="btn primary" onclick="if(window.CSHFeatures)CSHFeatures.open()">فتح نافذة الشات</button></div><div id="communicationHost"></div></section>
 <section id="page-followup" class="hidden"><div class="sectionhead"><div><div class="eyebrow">DAILY FOLLOW-UP</div><h2>مين غايب</h2><div class="muted">الأولويات والمهام التي تحتاج تدخل منك اليوم.</div></div><button class="btn" onclick="renderFollowup()">تحديث القائمة</button></div><div id="followupHost"></div></section>
@@ -2357,9 +2357,9 @@ setTimeout(out,4000);el.addEventListener('click',out);
 <div class="field"><label for="nutWeight">الوزن (كجم)</label><input id="nutWeight" type="number" min="20" max="350" step="0.1" inputmode="decimal"></div>
 <div class="field full"><label for="nutAct">معدل النشاط</label><select id="nutAct">
 <option value="1.2">خامل — شغل مكتبي وبدون تمرين (×1.2)</option>
-<option value="1.375">خفيف — تمرين ١–٣ أيام أسبوعيًا (×1.375)</option>
-<option value="1.55" selected>متوسط — تمرين ٣–٥ أيام أسبوعيًا (×1.55)</option>
-<option value="1.725">عالي — تمرين ٦–٧ أيام أسبوعيًا (×1.725)</option>
+<option value="1.375">خفيف — تمرين 1–3 أيام أسبوعيًا (×1.375)</option>
+<option value="1.55" selected>متوسط — تمرين 3–5 أيام أسبوعيًا (×1.55)</option>
+<option value="1.725">عالي — تمرين 6–7 أيام أسبوعيًا (×1.725)</option>
 <option value="1.9">عالي جدًا — تمرين مكثف أو شغل بدني (×1.9)</option></select></div>
 <div class="field"><label for="nutGoal">الهدف</label><select id="nutGoal"><option value="cut">تخسيس</option><option value="keep">ثبات</option><option value="bulk">زيادة</option></select></div>
 <div class="field"><label for="nutAdj">التعديل على السعرات (سعرة، مثلًا ‎-500)</label><input id="nutAdj" type="number" min="-1500" max="1500" step="50" inputmode="decimal"></div>
@@ -2582,7 +2582,7 @@ html[data-theme=light] .wv-row{background:#fbf5ea;border-color:#e2d2bb}html[data
 <script id="methods-ar">
 /* أسماء وتفاصيل طرق التدريب بالعربي (overlay: بيضيف حقول للعناصر الموجودة من غير ما يغيّر الإنجليزي) */
 (function(){
-var AN={straight:'جولات عادية',pyramid:'هرم تصاعدي',reverse_pyramid:'هرم معكوس (RPT)',cluster:'كلستر ست',fst7:'FST-7 (٧ جولات)',amrap:'جولة لأقصى تكرارات',drop:'دروب سيت',mech_drop:'دروب سيت ميكانيكي',rest_pause:'ريست بوز',myo:'مايو ريبس',forced:'تكرارات إجبارية',partials:'تكرارات جزئية في الإطالة',superset:'سوبر سيت (عضلات متقابلة)',compound_set:'كومباوند سيت',preexhaust:'إجهاد مسبق',postexhaust:'إجهاد لاحق',triset:'تراي سيت',giant:'جاينت سيت',circuit:'سيركت',slow_neg:'نزول بطيء (Negatives)',pause:'تكرارات بوقفة',twentyone:'طريقة الـ21'};
+var AN={straight:'جولات عادية',pyramid:'هرم تصاعدي',reverse_pyramid:'هرم معكوس (RPT)',cluster:'كلستر ست',fst7:'FST-7 (7 جولات)',amrap:'جولة لأقصى تكرارات',drop:'دروب سيت',mech_drop:'دروب سيت ميكانيكي',rest_pause:'ريست بوز',myo:'مايو ريبس',forced:'تكرارات إجبارية',partials:'تكرارات جزئية في الإطالة',superset:'سوبر سيت (عضلات متقابلة)',compound_set:'كومباوند سيت',preexhaust:'إجهاد مسبق',postexhaust:'إجهاد لاحق',triset:'تراي سيت',giant:'جاينت سيت',circuit:'سيركت',slow_neg:'نزول بطيء (Negatives)',pause:'تكرارات بوقفة',twentyone:'طريقة الـ21'};
 var NOTE={pyramid:'تصاعدي: 12-10-8-6 وزوّد الوزن كل جولة',reverse_pyramid:'الجولة الأثقل أولًا، وبعدها خفّف 10% كل جولة (وزوّد 1–2 تكرار)',cluster:'مجموعات 2–3 تكرارات وراحة 20 ثانية بينهم',fst7:'7 جولات × 8–12، راحة 30–45 ثانية',amrap:'آخر جولة: أقصى تكرارات بتكنيك نضيف (وقّف قبل الفشل بتكرار أو اتنين)',drop:'دروبات: 2–3 مرات (−20–30% من الوزن) من غير راحة',mech_drop:'غيّر لنسخة أسهل بنفس الوزن من غير راحة',rest_pause:'راحة 15 ثانية × 2–3 ميني-ست بنفس الوزن',myo:'جولة تنشيط + 3–5 ميني-ست (راحة 5 أنفاس)',forced:'الشريك يساعد في آخر 2–3 تكرارات',partials:'اختم بـ5–8 تكرارات جزئية في مرحلة الإطالة',superset:'A1 ← A2 من غير راحة، وبعدها ارتاح 60–90 ثانية',compound_set:'نفس العضلة ورا بعض، والراحة بعد الزوج',preexhaust:'تمرين عزل الأول وبعده المركّب فورًا من غير راحة',postexhaust:'المركّب الأول وبعده العزل على طول',triset:'3 تمارين من غير راحة، وبعدها ارتاح 90–120 ثانية',giant:'4 تمارين أو أكتر من غير راحة، وراحة 2–3 دقايق بعد الدور',circuit:'5–8 محطات، 15–30 ثانية بينهم، و2 دقيقة بين الأدوار',slow_neg:'إيقاع 4-0-1-0 (نزول 4 ثواني)',pause:'وقفة ثانيتين عند أصعب نقطة',twentyone:'7 نص سفلي + 7 نص علوي + 7 كاملين'};
 var EX={pyramid:'Bench Press: 12 @ 60 ← 10 @ 70 ← 8 @ 80 ← 6 @ 87.5',reverse_pyramid:'Pull-Up: 6 ← −10% × 8 ← −10% × 10',cluster:'Squat: 4 مجموعات × 2 تكرار، راحة 20 ثانية، وبعدها راحة 3 دقايق',fst7:'Cable Lateral Raise: 7 × 10، راحة 30–45 ثانية',amrap:'Pull-Up: 3 جولات، وآخر جولة لأقصى تكرارات',drop:'Lateral Raise: 12 ← −25% × 10 ← −25% × 8',mech_drop:'Incline DB Press ← Flat DB Press ← Push-Up',rest_pause:'Leg Press: 10 ← راحة 15 ث ← 4 ← راحة 15 ث ← 3',myo:'Cable Curl: 15 + 4 × (3–5 تكرارات، 5 أنفاس)',forced:'Machine Chest Press: لحد الفشل + 2 تكرار بمساعدة',partials:'Incline Dumbbell Curl: لحد الفشل + 6 تكرارات جزئية في النص السفلي',superset:'A1 Biceps Curl + A2 Triceps Pushdown',compound_set:'A1 Barbell Curl + A2 Hammer Curl',preexhaust:'A1 Pec Deck Fly ← A2 Chest Press Machine',postexhaust:'A1 Leg Press ← A2 Leg Extension',triset:'A1 Incline DB Press + A2 Flat Fly + A3 Push-Up',giant:'كتف: Press ← Lateral Raise ← Front Raise ← Reverse Fly',circuit:'Squat ← Push-Up ← Row ← Plank (3 أدوار)',slow_neg:'إيقاع 4-0-1-0 (نزول 4 ثواني، طلوع ثانية)',pause:'Bench Press: 3 × 6، وقفة ثانيتين على الصدر',twentyone:'Barbell Curl: 7 نص سفلي + 7 نص علوي + 7 كاملين'};
 var LV={'All levels':'كل المستويات','Intermediate':'متوسط','Intermediate+':'متوسط فأعلى','Advanced':'متقدم'};
@@ -2708,7 +2708,7 @@ function renderPhotoCompare(photos){
    var days={},vol=0,best={},prev={},pr=0;rec.forEach(function(l){days[l.date]=1;vol+=Number(l.volume)||0;var w=Number(l.weight)||0;best[l.exerciseId]=Math.max(best[l.exerciseId]||0,w)});
    old.forEach(function(l){var w=Number(l.weight)||0;prev[l.exerciseId]=Math.max(prev[l.exerciseId]||0,w)});
    Object.keys(best).forEach(function(k){if(prev[k]&&best[k]>prev[k])pr++});
-   var t='\n\n📊 إنجازاتك آخر ٣٠ يوم: '+Object.keys(days).length+' حصة';if(pr)t+='، '+pr+' رقم قياسي جديد 🔥';if(vol>=1000)t+='، رفعت حوالي '+Math.round(vol/1000)+' طن إجمالي';return t+'.'}catch(e){return ''}
+   var t='\n\n📊 إنجازاتك آخر 30 يوم: '+Object.keys(days).length+' حصة';if(pr)t+='، '+pr+' رقم قياسي جديد 🔥';if(vol>=1000)t+='، رفعت حوالي '+Math.round(vol/1000)+' طن إجمالي';return t+'.'}catch(e){return ''}
  }
  function msgFor(item,name,cid){
   var first=String(name).split(' ')[0];
@@ -3167,13 +3167,13 @@ window.cshOnExercises(function(){
   const by=new Map(EXERCISES.map(e=>[e.id,e]));
   const el=(t,x,c)=>{const n=document.createElement(t);if(x)n.textContent=x;if(c)n.style.cssText=c;return n};
   const P=[
-   ['مبتدئ','٣ أيام · جولتين · ٤٠ ثانية شغل و٢٠ راحة',[[421,239,39,68,216,425],[422,264,24,89,214,434],[420,406,39,124,212,425]]],
-   ['متوسط','٣ أيام · ٣ جولات · ٤٠ شغل و٢٠ راحة',[[423,225,24,57,220,425],[424,236,92,248,207,426],[421,267,430,68,209,428]]],
-   ['متقدم','٤ أيام · ٤ جولات · ٤٥ شغل و١٥ راحة',[[423,314,315,40,416,319],[424,427,105,267,218,426],[420,432,24,431,429,428],[421,411,99,318,220,433]]]];
+   ['مبتدئ','3 أيام · جولتين · 40 ثانية شغل و20 راحة',[[421,239,39,68,216,425],[422,264,24,89,214,434],[420,406,39,124,212,425]]],
+   ['متوسط','3 أيام · 3 جولات · 40 شغل و20 راحة',[[423,225,24,57,220,425],[424,236,92,248,207,426],[421,267,430,68,209,428]]],
+   ['متقدم','4 أيام · 4 جولات · 45 شغل و15 راحة',[[423,314,315,40,416,319],[424,427,105,267,218,426],[420,432,24,431,429,428],[421,411,99,318,220,433]]]];
   const box=el('div','','position:fixed;inset:0;z-index:9999;background:var(--bg);color:var(--txt);overflow:auto;padding:48px 16px 90px;display:none;direction:rtl');
   const close=el('button','✕ إغلاق','padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--txt)');close.onclick=()=>box.style.display='none';box.appendChild(close);
   box.appendChild(el('h2','🔥 برنامج الفيتنس'));
-  box.appendChild(el('p','ابدأ كل يوم بإحماء ٥ دقايق (مشي أو عجلة) وخلّص بإطالة. سيب يوم راحة بين أيام المبتدئ والمتوسط. انقل للمستوى اللي بعده لما تخلص الجولات بأداء سليم لمدة ٣-٤ أسابيع. لو عندك مرض مزمن أو إصابة استشير دكتور الأول.'));
+  box.appendChild(el('p','ابدأ كل يوم بإحماء 5 دقايق (مشي أو عجلة) وخلّص بإطالة. سيب يوم راحة بين أيام المبتدئ والمتوسط. انقل للمستوى اللي بعده لما تخلص الجولات بأداء سليم لمدة 3-4 أسابيع. لو عندك مرض مزمن أو إصابة استشير دكتور الأول.'));
   const pick=el('select','','width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font:inherit');
   const who=el('p','','font-weight:bold');box.append(el('label','اختار المتدرب'),pick,who);
   const levels={};
@@ -3242,7 +3242,7 @@ window.go=function(page){
 
 
 
-<script defer src="js/csh-bundle-d-v1.js?v=13"></script>
+<script defer src="js/csh-bundle-d-v1.js?v=14"></script>
 <script id="csh-prime-cache">/* اطلب من عامل الخدمة يحفظ الصفحة دي في الكاش بعد الفتح، فالفتحة الجاية تبقى فورية */
 (function(){try{if(!('serviceWorker' in navigator))return;
 function go(){try{navigator.serviceWorker.ready.then(function(reg){var sw=navigator.serviceWorker.controller||(reg&&reg.active);if(!sw)return;

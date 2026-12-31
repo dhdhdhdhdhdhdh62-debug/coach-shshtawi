@@ -52,19 +52,19 @@
   if(!age||!h||!w){last=null;document.dispatchEvent(new Event('nut:calc'));box.innerHTML='<div class="empty">اكتب العمر والطول والوزن عشان تظهر النتيجة.</div>';return}
   var useK=bf>=3&&bf<=60,lbm=useK?w*(1-bf/100):0,bmr=bmrOf(w,h,age,sex,bf),tdee=bmr*act,kcal=Math.max(0,tdee+adjK),adj=Math.round(adjK/tdee*1000)/10,warn=[],note=[];
   var bmi=w/Math.pow(h/100,2),ideal=25*Math.pow(h/100,2),ref=w,refName='الوزن الفعلي';
-  if(base==='l'){if(useK){ref=lbm;refName='الكتلة الخالية';note.push('على الكتلة الخالية المعتاد ٢٫٢–٢٫٦ جم/كجم.')}else warn.push('اكتب نسبة الدهون عشان تتحسب الكتلة الخالية — البروتين اتحسب على الوزن الفعلي.')}
+  if(base==='l'){if(useK){ref=lbm;refName='الكتلة الخالية';note.push('على الكتلة الخالية المعتاد 2٫2–2٫6 جم/كجم.')}else warn.push('اكتب نسبة الدهون عشان تتحسب الكتلة الخالية — البروتين اتحسب على الوزن الفعلي.')}
   else if(base==='j'){if(w>ideal){ref=ideal+0.25*(w-ideal);refName='الوزن المعدّل'}}
   else if(bmi>=30)note.push('وزن المتدرب زايد (BMI ≈ '+Math.round(bmi)+') — فكّر تحسب البروتين على "وزن معدّل" أو "كتلة خالية".');
   var p=pk*ref,f=kcal*fp/100/9,pk4=p*4,fk=f*9,ck=kcal-pk4-fk,c=ck/4;
   if(c<0){warn.push('البروتين والدهون أكبر من السعرات المستهدفة — قلّل أحدهم.');c=0;ck=0}
   if(kcal<bmr)warn.push('السعرات المستهدفة أقل من معدل الحرق الأساسي — راجع نسبة التخسيس.');
-  if(kcal<(sex==='m'?1500:1200))warn.push('السعرات أقل من الحد الأدنى المعتاد ('+(sex==='m'?'١٥٠٠':'١٢٠٠')+') — غالبًا مش مناسب بدون إشراف.');
-  if(age<18)warn.push('المتدرب أقل من ١٨ سنة — ما تعملش عجز سعرات حاد، والأفضل مراجعة دكتور أو أخصائي تغذية.');
-  if(f/w<0.6)warn.push('الدهون أقل من ٠٫٦ جم/كجم — ممكن تأثر على الهرمونات والامتصاص، زوّد نسبة الدهون.');
-  if(pk>3)warn.push('البروتين أعلى من ٣ جم/كجم — غالبًا مفيش فايدة زيادة.');
+  if(kcal<(sex==='m'?1500:1200))warn.push('السعرات أقل من الحد الأدنى المعتاد ('+(sex==='m'?'1500':'1200')+') — غالبًا مش مناسب بدون إشراف.');
+  if(age<18)warn.push('المتدرب أقل من 18 سنة — ما تعملش عجز سعرات حاد، والأفضل مراجعة دكتور أو أخصائي تغذية.');
+  if(f/w<0.6)warn.push('الدهون أقل من 0٫6 جم/كجم — ممكن تأثر على الهرمونات والامتصاص، زوّد نسبة الدهون.');
+  if(pk>3)warn.push('البروتين أعلى من 3 جم/كجم — غالبًا مفيش فايدة زيادة.');
   var rate=(kcal-tdee)*7/KCAL_KG;
-  if(rate<0&&-rate>w*0.01)warn.push('النزول المتوقع أسرع من ١٪ من وزن الجسم أسبوعيًا — غالبًا هيخسّر عضل.');
-  if(rate>w*0.005)warn.push('الزيادة المتوقعة أسرع من ٠٫٥٪ من وزن الجسم أسبوعيًا — غالبًا هتبقى دهون.');
+  if(rate<0&&-rate>w*0.01)warn.push('النزول المتوقع أسرع من 1٪ من وزن الجسم أسبوعيًا — غالبًا هيخسّر عضل.');
+  if(rate>w*0.005)warn.push('الزيادة المتوقعة أسرع من 0٫5٪ من وزن الجسم أسبوعيًا — غالبًا هتبقى دهون.');
   var eta='';
   if(tw>0){var df=tw-w;
    if(Math.abs(df)<0.3)eta='وصل لوزن الهدف تقريبًا ✓';
@@ -108,9 +108,9 @@
   if(!lw){box.innerHTML='<div class="empty">مفيش قياسات وزن متسجلة للمتدرب لسه.</div>';return}
   var ago=Math.round(dayN(ymdL(new Date()))-dayN(lw.d)),ad=adherence(id);
   var h='<div class="metric"><span>آخر وزن</span><strong>'+lw.w+' كجم • '+lw.d+(ago>0?' (من '+ago+' يوم)':'')+'</strong></div>'+
-   '<div class="metric"><span>الالتزام بالأكل (٧ أيام)</span><strong>'+(ad.pct==null?'مفيش تسجيل':ad.pct+'٪ • '+ad.days+' أيام متسجلة')+'</strong></div>';
+   '<div class="metric"><span>الالتزام بالأكل (7 أيام)</span><strong>'+(ad.pct==null?'مفيش تسجيل':ad.pct+'٪ • '+ad.days+' أيام متسجلة')+'</strong></div>';
   var pts=ws.filter(function(x){return dayN(lw.d)-dayN(x.d)<=21}),span=pts.length>1?dayN(pts[pts.length-1].d)-dayN(pts[0].d):0;
-  if(pts.length<2||span<7){box.innerHTML=h+'<div class="dstat">محتاج قياسين وزن على الأقل بينهم ٧ أيام (خلال آخر ٣ أسابيع) عشان نحسب المعدل الفعلي.</div>';return}
+  if(pts.length<2||span<7){box.innerHTML=h+'<div class="dstat">محتاج قياسين وزن على الأقل بينهم 7 أيام (خلال آخر 3 أسابيع) عشان نحسب المعدل الفعلي.</div>';return}
   var xs=pts.map(function(p){return dayN(p.d)}),ys=pts.map(function(p){return p.w}),n=xs.length,mx=xs.reduce(function(a,b){return a+b},0)/n,my=ys.reduce(function(a,b){return a+b},0)/n,sxy=0,sxx=0;
   for(var i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)*(xs[i]-mx)}
   var slope=sxx?sxy/sxx*7:0,exp=last.rate,diff=slope-exp;

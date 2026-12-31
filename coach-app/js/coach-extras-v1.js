@@ -69,7 +69,7 @@ function reportPanel(){
   sel.closest('.field').insertAdjacentElement('afterend',b);
 }
 
-/* ---------- ثبات الوزن ٣ أسابيع مع التزام ---------- */
+/* ---------- ثبات الوزن 3 أسابيع مع التزام ---------- */
 function stalled(){
   const nut=rd('csh_nutrition_v1',{}),off=rd('csh_stallw_off',{});
   return rd('csh_clients_v1',[]).map(c=>{
@@ -86,15 +86,15 @@ function paint(){
   let box=$('cshStallW');
   if(!box){const a=$('homeExtra')||document.querySelector('#page-home .home-weekpanel');if(!a)return;box=document.createElement('div');box.id='cshStallW';box.className='home-priority';a.parentNode.insertBefore(box,a);box.addEventListener('click',act)}
   const l=stalled();
-  box.innerHTML=l.length?`<article class="home-panel"><div class="home-panel-head"><div><h3>⚖️ وزن ثابت من ٣ أسابيع</h3><p>ملتزمين بالأكل والوزن مش بيتحرك</p></div></div><div class="home-list">${l.map(r=>{
+  box.innerHTML=l.length?`<article class="home-panel"><div class="home-panel-head"><div><h3>⚖️ وزن ثابت من 3 أسابيع</h3><p>ملتزمين بالأكل والوزن مش بيتحرك</p></div></div><div class="home-list">${l.map(r=>{
     const min=r.t.sex==='f'?1200:1500,canCut=r.cut&&r.t.kcal-150>=min;
-    return `<div class="home-item" style="flex-wrap:wrap" data-id="${E(r.c.id)}"><div style="flex:1 1 100%"><strong>${E(r.c.name)}</strong><small>${r.w} كجم • التزام ${r.pct}٪ • ${E(Math.round(r.t.kcal))} سعر</small></div>${r.cut?(canCut?'<button type="button" class="btn" data-s="cut">قلّل ١٥٠ سعر</button>':''):'<button type="button" class="btn" data-s="add">زوّد ١٥٠ سعر</button>'}<button type="button" class="btn" data-s="steps">زوّد خطوات</button>${r.cut?'<button type="button" class="btn" data-s="break">أسبوع راحة دايت</button>':''}<button type="button" class="btn" data-s="off">تجاهل</button></div>`}).join('')}</div></article>`:'';
+    return `<div class="home-item" style="flex-wrap:wrap" data-id="${E(r.c.id)}"><div style="flex:1 1 100%"><strong>${E(r.c.name)}</strong><small>${r.w} كجم • التزام ${r.pct}٪ • ${E(Math.round(r.t.kcal))} سعر</small></div>${r.cut?(canCut?'<button type="button" class="btn" data-s="cut">قلّل 150 سعر</button>':''):'<button type="button" class="btn" data-s="add">زوّد 150 سعر</button>'}<button type="button" class="btn" data-s="steps">زوّد خطوات</button>${r.cut?'<button type="button" class="btn" data-s="break">أسبوع راحة دايت</button>':''}<button type="button" class="btn" data-s="off">تجاهل</button></div>`}).join('')}</div></article>`:'';
 }
 function act(e){
   const k=e.target.dataset.s;if(!k)return;
   const id=e.target.closest('[data-id]').dataset.id,c=client(id),first=String(c.name).split(' ')[0];
   if(k==='off'){const o=rd('csh_stallw_off',{});o[id]=cairoToday();localStorage.setItem('csh_stallw_off',JSON.stringify(o));paint();return}
-  if(k==='steps'){wa(c,'أهلًا '+first+' 👋 وزنك ثابت وأنت ملتزم، برافو. الأسبوعين الجايين زوّد حوالي ٢٠٠٠ خطوة في اليوم عن المعتاد. 🚶');return}
+  if(k==='steps'){wa(c,'أهلًا '+first+' 👋 وزنك ثابت وأنت ملتزم، برافو. الأسبوعين الجايين زوّد حوالي 2000 خطوة في اليوم عن المعتاد. 🚶');return}
   if(k==='break'){const t=rd('csh_nutrition_v1',{})[id]||{};wa(c,'أهلًا '+first+' 👋 هناخد أسبوع راحة من الدايت: كُل حوالي '+Math.round(t.tdee||t.kcal)+' سعر في اليوم (سعرات الثبات) بنفس البروتين، وبعده نرجع للتخسيس.');return}
   window.go('nutrition');
   setTimeout(()=>{const s=$('nutClient');s.value=id;s.dispatchEvent(new Event('change',{bubbles:true}));setTimeout(()=>window.CSH_NUT.applyAdj(k==='cut'?-150:150),900)},200);

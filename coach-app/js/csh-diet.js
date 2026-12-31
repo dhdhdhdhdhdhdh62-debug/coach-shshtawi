@@ -115,7 +115,7 @@
    else if(mainIt){r.sort(function(a,b){return sg[a.id].d-sg[b.id].d})}
    r=r.slice(0,80);
    $('fpList').innerHTML=r.length?r.map(function(f,i){var s=sg[f.id],extra=s?'<span class="sg">'+(!q&&i<3?'<span class="best">الأقرب</span>':'')+'نفس السعرات تقريبًا: '+s.q+' '+esc(unitTxt(f))+' • ب '+r1(s.x.p)+' • ك '+r1(s.x.c)+' • د '+r1(s.x.f)+'</span>':'';
-    return '<div class="fr" data-f="'+f.id+'"><div>'+esc(f.name)+'<small>'+esc(f.cat)+' • '+(f.unit==='جرام'?'لكل ١٠٠ جم':'الوحدة: '+esc(f.unit)+' ('+f.uw+' جم)')+'</small>'+extra+'</div><b>'+r0(f.kcal)+' سعر/١٠٠ جم</b></div>'}).join(''):'<div class="empty" style="padding:16px">مفيش نتيجة.</div>'}
+    return '<div class="fr" data-f="'+f.id+'"><div>'+esc(f.name)+'<small>'+esc(f.cat)+' • '+(f.unit==='جرام'?'لكل 100 جم':'الوحدة: '+esc(f.unit)+' ('+f.uw+' جم)')+'</small>'+extra+'</div><b>'+r0(f.kcal)+' سعر/100 جم</b></div>'}).join(''):'<div class="empty" style="padding:16px">مفيش نتيجة.</div>'}
   function addFood(fid){
   if(pm==null)return;var f=FM[fid],m=st.meals[pm];if(!f||!m)return;
   if(pi==null){m.items.push({fid:fid,qty:f.unit==='جرام'?100:1,alts:[]});var nm=m.name;closePick();render();save();toast('تمت إضافة '+f.name+' إلى '+nm);return}
@@ -439,7 +439,7 @@
   function mineList(){
    var q=norm($('mineQ').value.trim()),r=FOODS.filter(function(f){return(!mc||f.cat===mc)&&(!q||norm(f.name).indexOf(q)>-1)});
    $('mineList').innerHTML=r.length?r.map(function(f){var on=mine.some(function(p){return p.fid===f.id});
-    var no=!okFood(f.id);return '<div class="fr'+(on?' on':'')+(no?' no':'')+'" data-mf="'+f.id+'"><div>'+(on?'✓ ':'')+esc(f.name)+'<small>'+esc(f.cat)+(no?' • ممنوع':'')+'</small></div><b>'+r0(f.kcal)+' سعر/١٠٠ جم</b><button type="button" class="bn" data-mb="'+f.id+'" aria-label="'+(no?'اسمح بالصنف':'امنع الصنف')+'">'+(no?'↩︎':'🚫')+'</button></div>'}).join(''):'<div class="empty">مفيش صنف بالاسم ده.</div>';
+    var no=!okFood(f.id);return '<div class="fr'+(on?' on':'')+(no?' no':'')+'" data-mf="'+f.id+'"><div>'+(on?'✓ ':'')+esc(f.name)+'<small>'+esc(f.cat)+(no?' • ممنوع':'')+'</small></div><b>'+r0(f.kcal)+' سعر/100 جم</b><button type="button" class="bn" data-mb="'+f.id+'" aria-label="'+(no?'اسمح بالصنف':'امنع الصنف')+'">'+(no?'↩︎':'🚫')+'</button></div>'}).join(''):'<div class="empty">مفيش صنف بالاسم ده.</div>';
    var cb=$('mineBanCat'),ids=catIds();cb.style.display=ids.length?'':'none';cb.textContent=ids.length&&ids.every(function(i){return !okFood(i)})?'↩︎ اسمح بالقسم كله':'🚫 امنع القسم كله';
    var nb=banned().length;$('mineBanN').textContent=nb?'ممنوع على المتدرب ده: '+nb+' صنف (مش هيظهر في أي اقتراح).':'اضغط 🚫 على أي صنف ما بيحبوش أو عنده منه حساسية.'}
   function catIds(){return mc?FOODS.filter(function(f){return f.cat===mc}).map(function(f){return f.id}):[]}
@@ -518,7 +518,7 @@
    $('dietVar').addEventListener('click',function(e){var b=e.target.closest('[data-var]');if(!b)return;if(b.dataset.var==='x')dropWeek();else setVar(+b.dataset.var)});
    $('nutClient').addEventListener('change',function(){$('mineNote').style.display='none'})}
   function spTotal(){return sp.reduce(function(a,b){return a+(+b||0)},0)}
-  function sugSum(){var s=spTotal(),e=$('sugTot');if(!e)return;e.textContent='المجموع: '+r0(s)+'٪'+(Math.round(s)===100?' ✓':' — هيتظبط تلقائيًا على ١٠٠٪')}
+  function sugSum(){var s=spTotal(),e=$('sugTot');if(!e)return;e.textContent='المجموع: '+r0(s)+'٪'+(Math.round(s)===100?' ✓':' — هيتظبط تلقائيًا على 100٪')}
   function sugRows(){var h='';st.meals.forEach(function(m,i){h+='<div class="sgr"><span>'+esc(m.name)+'</span><input class="dq" type="number" min="0" max="100" step="5" inputmode="decimal" value="'+sp[i]+'" data-sp="'+i+'"><span>٪</span></div>'});$('sugRows').innerHTML=h;sugSum()}
   function openSug(){
    var tg=dayTg();if(!tg){toast('احسب هدف المتدرب في الحاسبة الأول');return}

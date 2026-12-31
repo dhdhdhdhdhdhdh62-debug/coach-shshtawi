@@ -91,7 +91,7 @@ function panelHTML(){
     +'<div class="muted" style="font-size:12.5px;margin:6px 0 10px">احفظ برنامج أي متدرب كقالب، وطبّقه على متدرب جديد بضغطة. التعديل بعد كده مبيأثرش على القالب.</div>'
     +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">'
     +'<div class="field" style="flex:1;min-width:180px"><label style="font-size:12.5px">البرنامج</label><select id="cshTplSrc" style="width:100%">'+(pick||'<option value="">مفيش برامج محفوظة</option>')+'</select></div>'
-    +'<div class="field" style="flex:1;min-width:160px"><label style="font-size:12.5px">اسم القالب</label><input id="cshTplName" placeholder="مثال: علوي/سفلي ٤ أيام" style="width:100%"></div>'
+    +'<div class="field" style="flex:1;min-width:160px"><label style="font-size:12.5px">اسم القالب</label><input id="cshTplName" placeholder="مثال: علوي/سفلي 4 أيام" style="width:100%"></div>'
     +'<button class="btn primary" id="cshTplSave" style="min-height:38px">احفظ كقالب</button>'
     +'</div>'
     +(rows||'<div class="empty" style="margin-top:10px">مفيش قوالب لسه. اختار برنامج واحفظه كقالب.</div>')

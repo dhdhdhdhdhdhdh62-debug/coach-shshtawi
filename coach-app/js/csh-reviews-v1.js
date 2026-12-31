@@ -58,7 +58,7 @@
       var avg = published.length ? (published.reduce(function (a, r) { return a + (Number(r.stars) || 0) }, 0) / published.length) : 0;
       sum.innerHTML = '<span class="rv-pill">⭐ منشور على الصفحة <b>' + AR(published.length) + '</b></span>'
         + '<span class="rv-pill">🕒 مستني موافقتك <b>' + AR(pending.length) + '</b></span>'
-        + (published.length ? '<span class="rv-pill">متوسط المنشور <b dir="ltr">' + (Math.round(avg * 10) / 10).toFixed(1) + '</b> من ٥</span>' : '');
+        + (published.length ? '<span class="rv-pill">متوسط المنشور <b dir="ltr">' + (Math.round(avg * 10) / 10).toFixed(1) + '</b> من 5</span>' : '');
     }
     if (!rows.length) {
       box.innerHTML = '<div class="rv-empty">لسه مفيش تقييمات.<br>الكارت بيظهر للمتدرب أول ما يخلّص تمرين، وأول ما يقيّم هتلاقيه هنا.</div>';

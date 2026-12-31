@@ -176,7 +176,7 @@ function cshProgSig(p){
  }catch(e){return 'id:'+String(Math.random())}
 }
 /* نفس الاسم + نفس المتدرب + نفس التمارين تقريبًا = مكرر.
-   «تقريبًا» = ٨٠٪ على الأقل من التمارين مشتركة، عشان التعديل البسيط في تمرين
+   «تقريبًا» = 80٪ على الأقل من التمارين مشتركة، عشان التعديل البسيط في تمرين
    أو ترتيب مختلف مايخليش نسختين من نفس البرنامج يفضلوا في القايمة. */
 function cshProgBaseKey(p){
  var nm=cshProgNameKey(p&&p.name);
@@ -222,7 +222,7 @@ function cshDedupePrograms(force){
     if(cshProgScore(p)>cshProgScore(out[i])){out[i]=p}
     removed++;return;
    }
-   /* مكرر «تقريبًا»: نفس الاسم ونفس المتدرب و٨٠٪+ نفس التمارين */
+   /* مكرر «تقريبًا»: نفس الاسم ونفس المتدرب و80٪+ نفس التمارين */
    var base=cshProgBaseKey(p);
    if(base){
     for(var j=0;j<out.length;j++){
@@ -331,8 +331,8 @@ function cshStageDelete(entity,key,item,quiet){if(!item)return false;var beforeT
 function cshRestoreTrash(id){var rows=cshPruneTrash(),i=rows.findIndex(function(x){return x.id===id});if(i<0)return;var e=rows[i],key=e.entity==='trainee'?'csh_clients_v1':e.entity==='program'?'coachShshtawyPrograms':'';if(!key||e.key!==key){toast('نوع العنصر غير معروف، وما اتحذفش من السلة');return}try{var list=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(list))list=[];if(list.some(function(x){return String(x.id)===String(e.item.id)})){toast('فيه عنصر بنفس المعرّف بالفعل؛ السلة فضلت زي ما هي');return}list.unshift(e.item);localStorage.setItem(key,JSON.stringify(list));if(e.entity==='trainee'&&window.CSHClientsCloud&&window.CSHClientsCloud.unbury){try{window.CSHClientsCloud.unbury(e.item.id,e.item)}catch(_u){}}rows.splice(i,1);cshWriteList(CSH_TRASH_KEY,rows);cshRecord('restore',e.entity,e.item,e.item.name||'عنصر');if(e.entity==='trainee'){renderClients();refreshClientSelectors()}else renderSaved();cshOpenTrash();toast('تمت استعادة العنصر')}catch(err){toast('تعذرت الاستعادة؛ العنصر ما زال في السلة')}}
 function cshPurgeTrash(id){var rows=cshPruneTrash(),i=rows.findIndex(function(x){return x.id===id});if(i<0)return;if(!confirm('الحذف النهائي لا يمكن التراجع عنه. متأكد؟'))return;var e=rows[i];rows.splice(i,1);try{cshWriteList(CSH_TRASH_KEY,rows);cshRecord('purge',e.entity,e.item,e.item.name||'عنصر');cshOpenTrash();toast('تم الحذف النهائي')}catch(err){toast('تعذر الحذف النهائي')}}
 function cshClosePanel(){var d=document.getElementById('cshHistoryModal');if(d)d.remove()}
-function cshOpenTrash(){cshClosePanel();var rows=cshPruneTrash(),d=document.createElement('div');d.id='cshHistoryModal';d.className='csh-modal';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.innerHTML='<div class="csh-sheet"><div class="csh-sheet-head"><h3>سلة المحذوفات — ٣٠ يومًا</h3><button class="csh-x" type="button" data-history-close>×</button></div>'+(rows.length?rows.map(function(e){var name=esc(e.item&&e.item.name||'عنصر'),typ=e.entity==='trainee'?'ملف متدرب':'برنامج',date=new Date(e.deletedAt).toLocaleString('ar-EG-u-nu-latn');return '<article class="saveditem"><div><strong>'+name+'</strong><small>'+typ+' • '+date+'</small></div><div class="actions"><button class="btn primary" type="button" data-trash-restore="'+esc(e.id)+'">استعادة</button><button class="btn danger" type="button" data-trash-purge="'+esc(e.id)+'">حذف نهائي</button></div></article>'}).join(''):'<div class="empty">السلة فاضية.</div>')+'</div>';document.body.appendChild(d)}
-function cshOpenAudit(){cshClosePanel();var rows=cshReadList(CSH_AUDIT_KEY).slice(0,100),names={create:'إنشاء',edit:'تعديل',delete:'حذف إلى السلة',restore:'استعادة',purge:'حذف نهائي',expire:'انتهاء مدة الاحتفاظ'},types={trainee:'ملف متدرب',program:'برنامج',item:'عنصر'},d=document.createElement('div');d.id='cshHistoryModal';d.className='csh-modal';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.innerHTML='<div class="csh-sheet"><div class="csh-sheet-head"><h3>سجل التغييرات — آخر ١٠٠ عملية</h3><button class="csh-x" type="button" data-history-close>×</button></div>'+(rows.length?rows.map(function(e){return '<article class="saveditem"><div><strong>'+esc(names[e.action]||e.action)+' — '+esc(types[e.entity]||e.entity)+'</strong><small>'+esc(e.label||'')+' • '+new Date(e.at).toLocaleString('ar-EG-u-nu-latn')+'</small></div><small>'+esc(e.actor||'الكابتن')+'</small></article>'}).join(''):'<div class="empty">لسه مفيش تغييرات مسجلة.</div>')+'</div>';document.body.appendChild(d)}
+function cshOpenTrash(){cshClosePanel();var rows=cshPruneTrash(),d=document.createElement('div');d.id='cshHistoryModal';d.className='csh-modal';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.innerHTML='<div class="csh-sheet"><div class="csh-sheet-head"><h3>سلة المحذوفات — 30 يومًا</h3><button class="csh-x" type="button" data-history-close>×</button></div>'+(rows.length?rows.map(function(e){var name=esc(e.item&&e.item.name||'عنصر'),typ=e.entity==='trainee'?'ملف متدرب':'برنامج',date=new Date(e.deletedAt).toLocaleString('ar-EG-u-nu-latn');return '<article class="saveditem"><div><strong>'+name+'</strong><small>'+typ+' • '+date+'</small></div><div class="actions"><button class="btn primary" type="button" data-trash-restore="'+esc(e.id)+'">استعادة</button><button class="btn danger" type="button" data-trash-purge="'+esc(e.id)+'">حذف نهائي</button></div></article>'}).join(''):'<div class="empty">السلة فاضية.</div>')+'</div>';document.body.appendChild(d)}
+function cshOpenAudit(){cshClosePanel();var rows=cshReadList(CSH_AUDIT_KEY).slice(0,100),names={create:'إنشاء',edit:'تعديل',delete:'حذف إلى السلة',restore:'استعادة',purge:'حذف نهائي',expire:'انتهاء مدة الاحتفاظ'},types={trainee:'ملف متدرب',program:'برنامج',item:'عنصر'},d=document.createElement('div');d.id='cshHistoryModal';d.className='csh-modal';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.innerHTML='<div class="csh-sheet"><div class="csh-sheet-head"><h3>سجل التغييرات — آخر 100 عملية</h3><button class="csh-x" type="button" data-history-close>×</button></div>'+(rows.length?rows.map(function(e){return '<article class="saveditem"><div><strong>'+esc(names[e.action]||e.action)+' — '+esc(types[e.entity]||e.entity)+'</strong><small>'+esc(e.label||'')+' • '+new Date(e.at).toLocaleString('ar-EG-u-nu-latn')+'</small></div><small>'+esc(e.actor||'الكابتن')+'</small></article>'}).join(''):'<div class="empty">لسه مفيش تغييرات مسجلة.</div>')+'</div>';document.body.appendChild(d)}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-trash-restore],[data-trash-purge],[data-history-close]');if(!b)return;if(b.hasAttribute('data-history-close')){cshClosePanel();return}if(b.hasAttribute('data-trash-restore'))cshRestoreTrash(b.getAttribute('data-trash-restore'));else cshPurgeTrash(b.getAttribute('data-trash-purge'))});
 
 function deleteProgram(id){
@@ -346,12 +346,12 @@ function deleteProgram(id){
   var all=JSON.parse(localStorage.getItem('coachShshtawyPrograms')||'[]');
   if(Array.isArray(all))found=all.find(p=>p&&String(p.id)===key)||null;
  }catch(e){}
- if(found&&!confirm('البرنامج هيروح لسلة المحذوفات لمدة ٣٠ يومًا. متأكد؟'))return;
- /* ١) شاهد الحذف — كتابة صغيرة بتنجح حتى لو التخزين مليان أو البرنامج مش في القايمة */
+ if(found&&!confirm('البرنامج هيروح لسلة المحذوفات لمدة 30 يومًا. متأكد؟'))return;
+ /* 1) شاهد الحذف — كتابة صغيرة بتنجح حتى لو التخزين مليان أو البرنامج مش في القايمة */
  try{marked=cshMarkDeleted(key)!==false}catch(e){marked=false}
- /* ٢) نسخة الاسترجاع (اختياري تمامًا) */
+ /* 2) نسخة الاسترجاع (اختياري تمامًا) */
  try{if(found)staged=cshStageDelete('program','coachShshtawyPrograms',found,true)!==false}catch(e){staged=false}
- /* ٣) نشيله من القايمة نفسها كمان — حتى لو مش لاقيينه في القايمة المقروءة */
+ /* 3) نشيله من القايمة نفسها كمان — حتى لو مش لاقيينه في القايمة المقروءة */
  try{
   var raw=JSON.parse(localStorage.getItem('coachShshtawyPrograms')||'[]');
   if(Array.isArray(raw)){
@@ -359,7 +359,7 @@ function deleteProgram(id){
    if(rest.length!==raw.length)localStorage.setItem('coachShshtawyPrograms',JSON.stringify(rest));
   }
  }catch(e){}
- /* ٤) أي إسناد للمتدرب (محلي أو على السحابة) — لو فشل، بنكمل من غيره */
+ /* 4) أي إسناد للمتدرب (محلي أو على السحابة) — لو فشل، بنكمل من غيره */
  try{
   var cid=found&&found.clientId;
   if(cid&&window.CSHAssign&&typeof window.CSHAssign.clear==='function'){
@@ -410,7 +410,7 @@ function deleteClient(id){
  try{
   var item=loadClients().find(c=>String(c.id)===String(id));
   if(!item){toast('ملف المتدرب مش موجود في القايمة — اعمل تحديث للصفحة');return}
-  if(!confirm('ملف المتدرب هيروح لسلة المحذوفات لمدة ٣٠ يومًا. سجلاته وبرامجه مش هتتمسح. متأكد؟'))return;
+  if(!confirm('ملف المتدرب هيروح لسلة المحذوفات لمدة 30 يومًا. سجلاته وبرامجه مش هتتمسح. متأكد؟'))return;
   var staged=false;
   try{staged=cshStageDelete('trainee','csh_clients_v1',item,true)!==false}catch(e){staged=false}
   cshStore.removeClient(id);
@@ -566,7 +566,7 @@ function dateToday(){return cairoToday()}
 /* فرق الأيام بالتقويم: النهاردة = 0، بكرة = 1، امبارح = -1.
    كده كل الشاشات (الكروت، الرئيسية، لوحة الاشتراكات، والتذكير على الموبايل) بتقول نفس الرقم. */
 function daysUntil(date){if(!date)return null;var a=Date.parse(dateToday()+'T00:00:00Z'),b=Date.parse(String(date).slice(0,10)+'T00:00:00Z');if(!isFinite(a)||!isFinite(b))return null;return Math.round((b-a)/864e5)}
-/* قايمة قصيرة فوق قائمة المتدربين: مين اشتراكه بينتهي خلال ٧ أيام — من نفس membershipEnd */
+/* قايمة قصيرة فوق قائمة المتدربين: مين اشتراكه بينتهي خلال 7 أيام — من نفس membershipEnd */
 function expiringSoon(days){return loadClients().map(c=>({c:c,left:daysUntil(c.membershipEnd)})).filter(x=>x.left!==null&&x.left>=0&&x.left<=days).sort((a,b)=>a.left-b.left)}
 function renderExpiring(){
   const host=$('clientList'); if(!host||!host.parentNode) return;
@@ -574,7 +574,7 @@ function renderExpiring(){
   if(!box){box=document.createElement('div');box.id='cshExpiring';const anchor=host.closest('.panel')||host;anchor.parentNode.insertBefore(box,anchor)}
   try{if(host&&!host.__cshExpObs){const ob=new MutationObserver(()=>{try{renderExpiring()}catch(e){}});ob.observe(host,{childList:true});host.__cshExpObs=ob}}catch(e){}
   const list=expiringSoon(7);
-  box.innerHTML=list.length?('<div style="border:1px solid #e2b04e55;border-radius:14px;padding:10px 12px;margin:0 0 10px;background:#e2b04e12"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px"><strong style="font-size:14px">⏳ اشتراكات بتنتهي خلال ٧ أيام</strong><span style="font-size:12px;opacity:.75">'+list.length+'</span></div>'+list.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #ffffff14"><span style="font-size:13px;line-height:1.5"><strong>'+esc(x.c.name)+'</strong> — '+(x.left===0?'بينتهي النهاردة':'باقي '+x.left+' يوم')+' <small style="opacity:.7">('+esc(x.c.membershipEnd)+')</small></span><button type="button" class="btn" style="padding:5px 12px;white-space:nowrap" onclick="cshRenew(\''+x.c.id+'\')">تجدد</button></div>').join('')+'</div>'):'';
+  box.innerHTML=list.length?('<div style="border:1px solid #e2b04e55;border-radius:14px;padding:10px 12px;margin:0 0 10px;background:#e2b04e12"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px"><strong style="font-size:14px">⏳ اشتراكات بتنتهي خلال 7 أيام</strong><span style="font-size:12px;opacity:.75">'+list.length+'</span></div>'+list.map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #ffffff14"><span style="font-size:13px;line-height:1.5"><strong>'+esc(x.c.name)+'</strong> — '+(x.left===0?'بينتهي النهاردة':'باقي '+x.left+' يوم')+' <small style="opacity:.7">('+esc(x.c.membershipEnd)+')</small></span><button type="button" class="btn" style="padding:5px 12px;white-space:nowrap" onclick="cshRenew(\''+x.c.id+'\')">تجدد</button></div>').join('')+'</div>'):'';
 }
 function membershipState(c){let left=daysUntil(c.membershipEnd);if(c.membershipStatus==='منتهي'||(left!==null&&left<0))return {label:'منتهي',cls:'expired',left};if(left!==null&&left<=7)return {label:'ينتهي قريبًا',cls:'soon',left};return {label:c.membershipStatus||'غير محدد',cls:'',left}}
 function openMembership(id){go('membership');if($('membershipClient'))$('membershipClient').value=id||'';renderMembershipPage()}
@@ -686,8 +686,8 @@ function renderHomeDashboard(){
  const painList=(()=>{try{return JSON.parse(localStorage.getItem('csh_pain_v1')||'[]').filter(p=>!p.done)}catch(e){return []}})();
  const painItems=painList.slice(0,3).map(p=>{const c=clients.find(z=>z.id===p.clientId);return `<div class="home-item expired pain"><div><strong>${esc(c?c.name:'متدرب')}</strong><small>⚠️ ألم${p.exercise?' في «'+esc(p.exercise)+'»':''}${p.note?' — '+esc(p.note):''} • ${esc(p.date||'')}</small></div><button class="btn" onclick="openClientProfile('${esc(p.clientId)}')">الملف</button><button class="btn" onclick="cshPainReply('${esc(p.clientId)}')">رد سريع</button><button class="btn" onclick="cshPainDone('${esc(p.id)}')">تم ✓</button></div>`});
  const prItems=(typeof cshPrItems==='function'?cshPrItems(clients):[]).slice(0,3).map(p=>`<div class="home-item idle stall"><div><strong>${esc(p.c.name)}</strong><small>🏆 رقم قياسي: ${esc(p.exercise||'تمرين')} — ${num(p.w)} كجم (كان ${num(p.prev)})</small></div><button class="btn" onclick="cshPrCheer('${esc(p.id)}')">🔥 برافو</button><button class="btn" onclick="cshPrDone('${esc(p.id)}')">تم</button></div>`);
- const readyItems=(typeof cshReadyLow==='function'?cshReadyLow(clients):[]).map(x=>`<div class="home-item idle stall"><div><strong>${esc(x.c.name)}</strong><small>🩺 جاهزيته النهارده ضعيفة — خفّف أوزان حصته ١٠٪</small></div><button class="btn" onclick="openClientProfile('${esc(x.c.id)}')">الملف</button></div>`);
- const stallItems=(typeof cshStalled==='function'?cshStalled(clients,logs):[]).slice(0,3).map(x=>`<div class="home-item idle stall"><div><strong>${esc(x.c.name)}</strong><small>📌 راكد: «${esc(x.ex||'تمرين')}» ثابت على ${num(x.w)} كجم ٣ حصص ورا بعض — اختار حل بضغطة:</small></div><button class="btn" onclick="cshStallAct('${esc(x.c.id)}','${esc(x.id)}','deload')">📉 Deload</button><button class="btn" onclick="cshStallAct('${esc(x.c.id)}','${esc(x.id)}','break')">🔥 كسّر الثبات</button><button class="btn" onclick="openClientProfile('${esc(x.c.id)}')">الملف</button></div>`);
+ const readyItems=(typeof cshReadyLow==='function'?cshReadyLow(clients):[]).map(x=>`<div class="home-item idle stall"><div><strong>${esc(x.c.name)}</strong><small>🩺 جاهزيته النهارده ضعيفة — خفّف أوزان حصته 10٪</small></div><button class="btn" onclick="openClientProfile('${esc(x.c.id)}')">الملف</button></div>`);
+ const stallItems=(typeof cshStalled==='function'?cshStalled(clients,logs):[]).slice(0,3).map(x=>`<div class="home-item idle stall"><div><strong>${esc(x.c.name)}</strong><small>📌 راكد: «${esc(x.ex||'تمرين')}» ثابت على ${num(x.w)} كجم 3 حصص ورا بعض — اختار حل بضغطة:</small></div><button class="btn" onclick="cshStallAct('${esc(x.c.id)}','${esc(x.id)}','deload')">📉 Deload</button><button class="btn" onclick="cshStallAct('${esc(x.c.id)}','${esc(x.id)}','break')">🔥 كسّر الثبات</button><button class="btn" onclick="openClientProfile('${esc(x.c.id)}')">الملف</button></div>`);
  const attn=[...painItems,...(typeof cshRenewItems==='function'?cshRenewItems(clients):[]),...prItems,...readyItems,...memAlerts.map(x=>`<div class="home-item ${x.s.cls}"><div><strong>${esc(x.c.name)}</strong><small>${x.s.left===null?'':x.s.left<0?'الاشتراك منتهي منذ '+num(Math.abs(x.s.left))+' يوم':'باقي '+num(x.s.left)+' يوم على انتهاء الاشتراك'}</small></div><button class="btn" onclick="openMembership('${esc(x.c.id)}')">فتح</button></div>`),
   ...stallItems,...idle.slice(0,6).map(x=>`<div class="home-item idle"><div><strong>${esc(x.c.name)}</strong><small>آخر أداء مسجل من ${num(x.gap)} يوم</small></div><button class="btn" onclick="openClientProfile('${esc(x.c.id)}')">الملف</button></div>`)];
  if(el('homeAttention'))el('homeAttention').innerHTML=attn.length?attn.slice(0,6).join(''):`<div class="empty">${clients.length?'كله تمام — مفيش اشتراكات منتهية ولا متدربين غايبين.':'ضيف أول متدرب عشان تبدأ المتابعة هنا.'}</div>`;

@@ -403,7 +403,7 @@ async function cloudAuto(){
   for(i=0;i<sealed.data.length;i+=CH)parts.push(sealed.data.slice(i,i+CH));
   for(i=0;i<parts.length;i++)await M.Fs.setDoc(M.Fs.doc(M.db,BK,'p_'+gen+'_'+i),{d:parts[i],gen:gen,i:i});
   var at=Date.now(),keep=[],drop=[];
-  /* آخر ٧ نسخ + نسخة لكل شهر للأبد — نفس السياسة المشتركة */
+  /* آخر 7 نسخ + نسخة لكل شهر للأبد — نفس السياسة المشتركة */
   var dropNote='';
   if(window.CSHBkPolicy){var pl=window.CSHBkPolicy.plan(cur,{gen:gen,parts:parts.length,at:at,counts:counts},counts);
    keep=pl.keep.map(function(x){return {gen:x.gen,parts:x.parts,at:x.at,counts:x.counts,pinned:!!x.pinned}});drop=pl.drop;dropNote=pl.note||'';}
@@ -413,7 +413,7 @@ async function cloudAuto(){
     if(keep.some(function(x){return x.gen===k.gen})||drop.some(function(x){return x.gen===k.gen}))return;
     (at-Number(k.at||0)<BK_KEEP?keep:drop).push({gen:k.gen,parts:Number(k.parts)||0,at:Number(k.at)||0})});}
   await M.Fs.setDoc(dref,{v:1,gen:gen,parts:parts.length,z:sealed.z,salt:sealed.salt,iv:sealed.iv,updatedAt:at,device:devId(),size:sealed.data.length,auto:true,counts:counts,dropNote:dropNote,keep:keep});
-  /* عدد الأجزاء + ٣ عشان مايفضلش جزء يتيم من نسخة قديمة مسجّلة غلط */
+  /* عدد الأجزاء + 3 عشان مايفضلش جزء يتيم من نسخة قديمة مسجّلة غلط */
   for(i=0;i<drop.length;i++){var kk=drop[i],j,dn=(Number(kk.parts)||0)+3;for(j=0;j<dn;j++){try{await M.Fs.deleteDoc(M.Fs.doc(M.db,BK,'p_'+kk.gen+'_'+j))}catch(e){}}}
   try{rawStore(BK_AT,String(at));localStorage.removeItem(BK_SIG)}catch(e){}
   CLOUD.loaded=false;

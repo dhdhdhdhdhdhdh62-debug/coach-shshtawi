@@ -75,7 +75,7 @@
     +(r.behind?'<button class="btn" data-hx="wa" data-id="'+E(r.c.id)+'">واتساب</button>':'<span class="tag-mini">✓</span>')+'</div>'}).join('')
    :'<div class="empty">اربط متدربين بالجدول الأسبوعي عشان يظهر التزامهم هنا.</div>')
   +'</div></article>'
-  +'<article class="home-panel"><div class="home-panel-head"><div><h3>🏆 أرقام قياسية جديدة</h3><p>آخر ١٤ يوم — أعلى وزن اتسجل لكل تمرين</p></div></div><div class="home-list">'
+  +'<article class="home-panel"><div class="home-panel-head"><div><h3>🏆 أرقام قياسية جديدة</h3><p>آخر 14 يوم — أعلى وزن اتسجل لكل تمرين</p></div></div><div class="home-list">'
   +(prs.length?prs.map(function(p){return '<div class="home-item"><div><strong>'+E(p.name)+'</strong><small>'+E(p.ex)+' • '+E(p.d)+'</small></div><span class="tag-mini">'+N(p.w)+' كجم ▲ '+N(Math.round((p.w-p.prev)*10)/10)+'</span></div>'}).join(''):'<div class="empty">لسه مفيش أرقام قياسية جديدة. هتظهر هنا أول ما حد يكسر رقمه.</div>')
   +(dup?'<div class="home-item idle"><div><strong>🧹 '+N(dup)+' تسجيل حضور مكرر</strong><small>نفس المتدرب في نفس اليوم والحالة</small></div><button class="btn" data-hx="fix">نظّف</button></div>':'')
   +'</div></article>';
@@ -127,7 +127,7 @@
    var rl=rirLine(c.id);if(rl)L.push(rl);
     var w=weightInfo(c.id);if(w)L.push('⚖️ الوزن: '+w.w+' كجم'+(w.d?(w.d<0?' (▼ '+Math.abs(w.d)+' عن القياس السابق)':w.d>0?' (▲ '+w.d+' عن القياس السابق)':' (ثابت)'):''));
    L.push('كمّل كده وأي سؤال أنا موجود 👊');return L.join('\n')+sig}
-  if(t==='deload')return 'أهلًا '+f+' 👋\nشغلك آخر أسبوعين كان بشدة عالية جدًا، ودي أنسب لحظة لأسبوع ديلود (تخفيف) 🌿\nالأسبوع الجاي:\n• قلّل عدد الجولات حوالي النص\n• خفّف الأوزان حوالي ١٠٪\n• سيب كل جولة وانت لسه عندك ٣ تكرارات على الأقل (RIR 3+)\nوبعدها نرجع للبرنامج بقوة أكبر 💪'+sig;
+  if(t==='deload')return 'أهلًا '+f+' 👋\nشغلك آخر أسبوعين كان بشدة عالية جدًا، ودي أنسب لحظة لأسبوع ديلود (تخفيف) 🌿\nالأسبوع الجاي:\n• قلّل عدد الجولات حوالي النص\n• خفّف الأوزان حوالي 10٪\n• سيب كل جولة وانت لسه عندك 3 تكرارات على الأقل (RIR 3+)\nوبعدها نرجع للبرنامج بقوة أكبر 💪'+sig;
    if(t==='encourage')return 'يا '+f+' شغلك الفترة دي رائع 🔥\nالاستمرارية هي اللي بتفرق، كمّل بنفس القوة والنتيجة هتبان قريب 💪'+sig;
   if(t==='reminder')return 'أهلًا '+f+' 👋\nلاحظت إنك لسه مسجلتش كل تمارين الأسبوع'+(wk.planned?' ('+wk.done+' من '+wk.planned+' أيام)':'')+'.\nقولّي لو فيه حاجة عطلتك وأظبطلك البرنامج 💪'+sig;
   if(t==='renew'){var e=c.membershipEnd?(' (بينتهي '+c.membershipEnd+')'):'';return 'أهلًا '+f+' 👋\nاشتراكك'+e+' قرّب يخلص. تحب نجدده ونكمّل رحلة التطور؟ 💪'+sig}
@@ -233,7 +233,7 @@
  function planned(c){
   var l=rd('csh_online_links_v1',{})[c.id];if(l&&l.days>0)return l.days;
   var n=rd('csh_schedule_v1',[]).filter(function(x){return x.clientId===c.id}).length;return n>0?n:3}
- /* درجة الالتزام الأسبوعية: تمرين ٥٠٪ + أكل ٣٠٪ + مية ٢٠٪ — آخر ٧ أيام */
+ /* درجة الالتزام الأسبوعية: تمرين 50٪ + أكل 30٪ + مية 20٪ — آخر 7 أيام */
  function score(c,td,logs,habs,links){
   var from=addDays(td,-6),pl=planned(c),wg=waterGoal(c);
   var lg=logs.filter(function(x){return x.clientId===c.id&&x.date>=from&&x.date<=td});
@@ -280,9 +280,9 @@
   if(!rows.length){x.innerHTML='';return}
   var avg=Math.round(rows.reduce(function(a,r){return a+r.score},0)/rows.length),low=rows.filter(function(r){return r.score<40}).length;
   var shown=SHOWALL?rows:rows.slice(0,6);
-  x.innerHTML='<article class="home-panel hx2-wide ws-panel"><div class="home-panel-head"><div><h3>🔥 درجة الالتزام الأسبوعية</h3><p>تمرين ٥٠٪ + أكل ٣٠٪ + مية ٢٠٪ — آخر ٧ أيام • الأقل التزامًا فوق عشان تحفّزه</p></div><span class="tag-mini">متوسط '+N(avg)+(low?' • '+N(low)+' محتاج تحفيز':'')+'</span></div><div class="home-list">'
+  x.innerHTML='<article class="home-panel hx2-wide ws-panel"><div class="home-panel-head"><div><h3>🔥 درجة الالتزام الأسبوعية</h3><p>تمرين 50٪ + أكل 30٪ + مية 20٪ — آخر 7 أيام • الأقل التزامًا فوق عشان تحفّزه</p></div><span class="tag-mini">متوسط '+N(avg)+(low?' • '+N(low)+' محتاج تحفيز':'')+'</span></div><div class="home-list">'
    +shown.map(function(r){var k=cls(r.score);
-    return '<div class="home-item ws ws-'+k+'"><div class="ws-main"><strong>'+E(r.c.name)+'</strong> <span class="ws-l">'+lbl(r.score)+'</span><small>🏋️ '+N(r.days)+'/'+N(r.pl)+' • 🍽️ '+N(r.good)+' ملتزم من ٧ • 💧 '+(r.wAvg?N(r.wAvg)+'/'+N(r.wg):'—')+(r.gap!=null&&r.gap>0?' • آخر نشاط من '+N(r.gap)+' يوم':'')+'</small><div class="ws-bar"><i style="width:'+Math.max(2,r.score)+'%"></i></div></div><b class="wsn">'+N(r.score)+'</b>'
+    return '<div class="home-item ws ws-'+k+'"><div class="ws-main"><strong>'+E(r.c.name)+'</strong> <span class="ws-l">'+lbl(r.score)+'</span><small>🏋️ '+N(r.days)+'/'+N(r.pl)+' • 🍽️ '+N(r.good)+' ملتزم من 7 • 💧 '+(r.wAvg?N(r.wAvg)+'/'+N(r.wg):'—')+(r.gap!=null&&r.gap>0?' • آخر نشاط من '+N(r.gap)+' يوم':'')+'</small><div class="ws-bar"><i style="width:'+Math.max(2,r.score)+'%"></i></div></div><b class="wsn">'+N(r.score)+'</b>'
      +(r.score<70?'<button class="btn" data-w="wa" data-id="'+E(r.c.id)+'">تحفيز</button>':'')+'<button class="btn" data-w="open" data-id="'+E(r.c.id)+'">الملف</button></div>'}).join('')
    +'</div>'+(rows.length>6?'<button class="btn" style="width:100%;margin-top:10px" data-w="all">'+(SHOWALL?'عرض أقل':'عرض كل المتدربين ('+N(rows.length)+')')+'</button>':'')+'</article>'}
  /* تحدي الشهر: بيتحدد من هنا ويظهر عند المتدرب كشريط تقدّم (عدد حصص) */
@@ -293,7 +293,7 @@
    var b=e.target.closest('[data-ch]');if(!b)return;var a=b.dataset.ch,all=rd(CH,{}),cl=rd('csh_clients_v1',[]);
    if(a==='save'){
     var sel=document.getElementById('chC').value,title=(document.getElementById('chT').value||'').trim().slice(0,40)||'تحدي الشهر',n=parseInt(document.getElementById('chN').value,10);
-    if(!(n>=1&&n<=31)){say('اكتب عدد حصص من ١ لـ ٣١');return}
+    if(!(n>=1&&n<=31)){say('اكتب عدد حصص من 1 لـ 31');return}
     var td=cairoToday(),from=td.slice(0,8)+'01',last=new Date(+td.slice(0,4),+td.slice(5,7),0).getDate(),to=td.slice(0,8)+pad(last);
     var links=rd('csh_online_links_v1',{}),ids=sel==='*'?cl.filter(function(c){return links[c.id]}).map(function(c){return c.id}):[sel];
     if(!ids.length){say('مفيش متدربين عندهم رابط أونلاين');return}
@@ -340,8 +340,8 @@
   if(c.n<3)return 'محتاج RIR أكتر في التسجيل';
   if(c.lv==='high'&&p.lv==='high')return '🔴 خفّف — أسبوعين عالي، اعمل ديلود';
   if(c.lv==='high')return 'أسبوع عالي — كمّل أسبوع واحد وبعدها نزّل';
-  if(c.lv==='low')return '⬆️ ارفع الحمل (+٢.٥–٥٪ وزن أو جولة)';
-  return 'مناسب — زوّد الوزن ٢.٥٪ للوصول لعالية'}
+  if(c.lv==='low')return '⬆️ ارفع الحمل (+2.5–5٪ وزن أو جولة)';
+  return 'مناسب — زوّد الوزن 2.5٪ للوصول لعالية'}
  function loadRows(){
   var cl=rd('csh_clients_v1',[]),lg=rd('csh_logs_v1',[]),n=new Date(),d0=new Date(n.getFullYear(),n.getMonth(),n.getDate());
   var ago=function(k){var x=new Date(d0);x.setDate(x.getDate()-k);return ymd(x)},s1=ago(6),s0=ago(13),rows=[];
@@ -368,7 +368,7 @@
   var ws=wOf(c.id),lw=ws[ws.length-1];if(!lw)return {k:'nw',txt:'مفيش قياس وزن',cls:3};
   var pts=ws.filter(function(x){return dayN(lw.d)-dayN(x.d)<=21}),span=pts.length>1?dayN(pts[pts.length-1].d)-dayN(pts[0].d):0;
   var ago=Math.round(dayN(ymd(new Date()))-dayN(lw.d));
-  if(pts.length<2||span<7)return {k:'nw',txt:'محتاج قياسين وزن بينهم ٧ أيام',cls:3};
+  if(pts.length<2||span<7)return {k:'nw',txt:'محتاج قياسين وزن بينهم 7 أيام',cls:3};
   var xs=pts.map(function(p){return dayN(p.d)}),ys=pts.map(function(p){return p.w}),n=xs.length,mx=xs.reduce(function(a,b){return a+b},0)/n,my=ys.reduce(function(a,b){return a+b},0)/n,sxy=0,sxx=0;
   for(var i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)*(xs[i]-mx)}
   var slope=sxx?sxy/sxx*7:0,exp=Number(t.rate)||0,diff=slope-exp,corr=Math.max(-300,Math.min(300,Math.round(-diff*7700/7/50)*50)),min=t.sex==='m'?1500:1200,nk=t.kcal+corr,ad=adhOf(c.id);
@@ -395,10 +395,10 @@
  function paint(){
   var x=ensure();if(!x)return;
   var L=loadRows(),R=nutRows();
-  var h='<article class="home-panel"><div class="home-panel-head"><div><h3>⚖️ شدة الحمل</h3><p>آخر ٧ أيام من RIR المسجل — إمتى تزوّد وإمتى تخفّف</p></div></div><div class="home-list">'
+  var h='<article class="home-panel"><div class="home-panel-head"><div><h3>⚖️ شدة الحمل</h3><p>آخر 7 أيام من RIR المسجل — إمتى تزوّد وإمتى تخفّف</p></div></div><div class="home-list">'
   +(L.length?L.slice(0,8).map(function(r){var c=r.cur;
     return '<div class="home-item"><div style="flex:1;min-width:0"><strong>'+E(r.c.name)+'</strong><small>'+(c.lv?'<b style="color:'+LVC[c.lv]+'">'+LVT[c.lv]+'</b> • RIR '+N(c.avg)+' • ':'')+N(c.sets)+' جولة</small><small>'+E(tipOf(c,r.prev))+'</small></div>'+(c.lv==='high'&&r.prev&&r.prev.lv==='high'&&c.n>=3?'<button class="btn" data-ln="deload" data-id="'+E(r.c.id)+'">📩 رسالة ديلود</button>':'')+'<button class="btn" data-ln="prof" data-id="'+E(r.c.id)+'">الملف</button></div>'}).join('')
-   :'<div class="empty">لسه مفيش تمارين مسجلة آخر ٧ أيام.</div>')
+   :'<div class="empty">لسه مفيش تمارين مسجلة آخر 7 أيام.</div>')
   +'</div></article>'
   +'<article class="home-panel"><div class="home-panel-head"><div><h3>🍽️ التغذية</h3><p>حالة نظام كل متدرب — افتحه أو حمّل نظام جاهز</p></div><button data-ln="all">فتح التغذية ↗</button></div><div class="home-list">'
   +(R.length?R.slice(0,8).map(function(r){
@@ -434,10 +434,10 @@ window.cshReadyLine=function(cid){var R=[];try{R=JSON.parse(localStorage.getItem
  var cut=new Date(Date.now()-14*864e5).toISOString().slice(0,10),a=R.filter(function(r){return r.clientId===cid&&r.date>=cut});if(a.length<3)return '';
  var av=function(k){return Math.round(a.reduce(function(n,r){return n+(Number(r[k])||0)},0)/a.length/2*100)};
  var tot=Math.round(a.reduce(function(n,r){return n+(r.s+r.t+r.p)},0)/a.length/6*100),low=a.filter(function(r){return r.low}).length;
- return '<div class="ol-s">🩺 جاهزيته آخر ١٤ يوم ('+a.length+' مرة): نوم '+av('s')+'٪ • طاقة '+av('t')+'٪ • راحة العضلات '+av('p')+'٪ — '+(tot<50||low>=a.length/2?'⚠️ نازلة، فكّر في تخفيف الحمل':'✅ كويسة')+'</div>'};
+ return '<div class="ol-s">🩺 جاهزيته آخر 14 يوم ('+a.length+' مرة): نوم '+av('s')+'٪ • طاقة '+av('t')+'٪ • راحة العضلات '+av('p')+'٪ — '+(tot<50||low>=a.length/2?'⚠️ نازلة، فكّر في تخفيف الحمل':'✅ كويسة')+'</div>'};
 function cshNeed(){if(!window.cshOnline){window.toast&&window.toast('الإرسال الأونلاين مش جاهز — افتح «المتدربين أونلاين» الأول');return false}return true}
 window.cshStallAct=function(cid,exId,kind){if(!cshNeed())return;
- var t=kind==='deload'?'الأسبوع ده نزّل الوزن حوالي ١٠٪ ونفّذ النزول بتحكم ٣ ثواني — وبعدها نرجع نزوّد. 💪':'الوزن ثابت بقاله ٣ حصص — في آخر جولة جرّب Rest-Pause: لقرب الفشل، ارتاح ١٥ ثانية وكمّل تكرارات بنفس الوزن. 🔥';
+ var t=kind==='deload'?'الأسبوع ده نزّل الوزن حوالي 10٪ ونفّذ النزول بتحكم 3 ثواني — وبعدها نرجع نزوّد. 💪':'الوزن ثابت بقاله 3 حصص — في آخر جولة جرّب Rest-Pause: لقرب الفشل، ارتاح 15 ثانية وكمّل تكرارات بنفس الوزن. 🔥';
  window.cshOnline.fb(cid,'e'+exId,t)};
 window.cshPainReply=function(cid){if(!cshNeed())return;window.cshOnline.fb(cid,'general','وصلني بلاغ الألم 🙏 وقّف التمرين اللي بيوجعك وخليك على الخفيف لحد ما نظبطه سوا.')};
 window.cshPrCheck=function(cid,logs,l,did){if(!l||!l.exerciseId||!(Number(l.weight)>0))return;var prev=0,has=false;

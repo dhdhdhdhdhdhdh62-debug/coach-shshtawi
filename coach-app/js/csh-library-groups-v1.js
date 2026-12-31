@@ -42,7 +42,7 @@
     if(!s||document.getElementById('cshLibGroups'))return;
     var host=document.getElementById('page-library')||document;
     var secs=[],seen={};
-    /* المجموعات من قايمة «القسم العضلي» — كلها، مش بس اللي ظاهر منها في أول ٦٠ كارت */
+    /* المجموعات من قايمة «القسم العضلي» — كلها، مش بس اللي ظاهر منها في أول 60 كارت */
     var fsel=document.getElementById('filterSection');
     if(fsel)[].slice.call(fsel.options).forEach(function(o){
       var v=String(o.value||'').trim();if(!v)return;

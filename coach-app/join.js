@@ -133,7 +133,7 @@ function card(){
 }
 function num(s){return Number(String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d]/g,''))||0}
 function tidySplit(s){
-  /* «أمامي / خلفي — ٤ أيام — 4 أيام» ← الجزء المكرر بيتشال */
+  /* «أمامي / خلفي — 4 أيام — 4 أيام» ← الجزء المكرر بيتشال */
   const parts=String(s||'').replace(/\s+/g,' ').split('—').map(x=>x.trim()).filter(Boolean);
   const seen={},out=[];
   parts.forEach(p=>{const k=p.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s/g,'');if(seen[k])return;seen[k]=1;out.push(p)});

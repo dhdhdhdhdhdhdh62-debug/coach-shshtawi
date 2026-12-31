@@ -24,14 +24,14 @@
       var w=ms.filter(function(m){return m.clientId===c.id&&Number(m.weight)>0&&days(m.date)<=35}).sort(function(a,b){return a.date<b.date?-1:1});
       if(w.length>=3&&days(w[0].date)-days(w[w.length-1].date)>=21){
         var v=w.map(function(m){return Number(m.weight)});
-        if(Math.max.apply(0,v)-Math.min.apply(0,v)<0.5)add('s'+w[w.length-1].date,'وزنه ثابت من ٣ أسابيع',1);
+        if(Math.max.apply(0,v)-Math.min.apply(0,v)<0.5)add('s'+w[w.length-1].date,'وزنه ثابت من 3 أسابيع',1);
       }
       if(why.length){why.sort(function(a,b){return b.w-a.w});out.push({c:c,why:why})}
     });
     return out.sort(function(a,b){return b.why[0].w-a.why[0].w});
   }
   /* غياب حقيقي: أحدث تاريخ سجل من السحابة للمتدربين المربوطين (trainees/{tid}/logs) */
-  /* السحب من السحابة: مسحة كل ٣ ساعات بدل كل ١٠ دقايق، والتوقيت محفوظ في المتصفح
+  /* السحب من السحابة: مسحة كل 3 ساعات بدل كل 10 دقايق، والتوقيت محفوظ في المتصفح
      عشان فتح الصفحة أو الريفريش ما يعملش قراءة لكل متدرب من الأول. */
   var RKEY='csh_needs_lastseen_v1', RAT='csh_needs_pull_at_v1',
       remote=get(RKEY,{}), rAt=Number(get(RAT,0))||0, rBusy=false, WIN=3*36e5;
@@ -66,7 +66,7 @@
     }catch(e){failed=true;console.warn('needs remote',e)}
     finally{
       rBusy=false;
-      /* لو السحب فشل (نت أو صلاحية) ما نقفلش ٣ ساعات على الفاضي */
+      /* لو السحب فشل (نت أو صلاحية) ما نقفلش 3 ساعات على الفاضي */
       rAt=failed?0:Date.now();
       try{localStorage.setItem(RAT,String(rAt))}catch(e){}
     }

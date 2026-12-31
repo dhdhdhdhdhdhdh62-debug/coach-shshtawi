@@ -38,8 +38,8 @@
     <p class="sub">أرقام حقيقية من عدّاد الصفحة — بتزيد مع كل فتح وكل ضغطة. الصفحة دي للكابتن بس.</p>
     <div class="tabs hide" id="tabs" role="tablist">
       <button type="button" class="on" data-d="1" role="tab" aria-selected="true">النهاردة</button>
-      <button type="button" data-d="7" role="tab" aria-selected="false">٧ أيام</button>
-      <button type="button" data-d="30" role="tab" aria-selected="false">٣٠ يوم</button>
+      <button type="button" data-d="7" role="tab" aria-selected="false">7 أيام</button>
+      <button type="button" data-d="30" role="tab" aria-selected="false">30 يوم</button>
     </div>
   </div>
 </header>
@@ -68,7 +68,7 @@
     </div>
 
     <div class="sec">
-      <div class="sec-h"><h2>الباقات</h2><span>٤ باقات</span></div>
+      <div class="sec-h"><h2>الباقات</h2><span>4 باقات</span></div>
       <div class="pkgs" id="pkCards"></div>
       <div class="foot">«مشاهدة» = اللي فتحوا تفاصيل الباقة. «دوس اشتري» = اللي ضغطوا زرار التسجيل. «واتساب» = اللي ضغطوا لينك الواتساب. نسبة التحويل = الدوس ÷ المشاهدة.</div>
     </div>
@@ -102,7 +102,7 @@ const TOOLS=[
   ['chat','open','💬','الشات والـAI'],
   ['tool','calcLink','🔗','لينك الحاسبة'],
   ['tool','calcJoin','✅','اشترك من الحاسبة'],
-  ['offer','trial','🎁','جرّب الكابتن ٧ أيام مجانًا'],
+  ['offer','trial','🎁','جرّب الكابتن 7 أيام مجانًا'],
   ['tool.diet','open','🥗','تجربة نظام غذائي'],
   ['tool.train','open','🏋️','نظام تمرين'],
   ['pkg','view','📦','باقات الأشهر']
@@ -176,7 +176,7 @@ function render(){
     </div>`;
   }).join('');
 
-  $('rangeLbl').textContent = CUR===1?'النهاردة':(CUR===7?'آخر ٧ أيام':'آخر ٣٠ يوم');
+  $('rangeLbl').textContent = CUR===1?'النهاردة':(CUR===7?'آخر 7 أيام':'آخر 30 يوم');
   $('stamp').textContent='آخر تحديث: '+new Date().toLocaleString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo'})+' — الأرقام من تخزين يومي على كلاودفلير (مفيش كوكيز ولا بيانات شخصية).';
 }
 

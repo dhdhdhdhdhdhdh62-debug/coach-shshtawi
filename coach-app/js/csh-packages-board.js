@@ -145,7 +145,7 @@
     var body=el('div','pb-sec-body');body.id='cshBoardBody';body.hidden=!isOpen;
     box.appendChild(body);
     group(body,'m','الاشتراك الشهري','برنامج وغذاء لمدة شهر كامل • متابعة أسبوعية',all.filter(function(x){return !x.R.daily}));
-    group(body,'d','باقات التواصل اليومي','٣ شهور كل ١٥ يوم • ٦ شهور وسنة كل ١٠ أيام',all.filter(function(x){return x.R.daily}));
+    group(body,'d','باقات التواصل اليومي','3 شهور كل 15 يوم • 6 شهور وسنة كل 10 أيام',all.filter(function(x){return x.R.daily}));
     if(!all.length)body.appendChild(el('div','pb-empty','لسه مفيش متدربين نشطين على باقات.'));
   }
   window.cshPackages={collect:collect,urgency:urgency,late:late,focus:function(){var b=document.getElementById('cshBoard');if(b)b.scrollIntoView({behavior:'smooth',block:'start'})}};

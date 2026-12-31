@@ -227,7 +227,7 @@ try{ if(supported() && Notification.permission==='granted'){ setTimeout(function
 })();
 
 /* تصحيح ذاتي عند التحميل: لو فيه تسجيل عالق من غير عامل نشط، امسحه وسجّل من جديد مرة واحدة.
-   التسجيل اللي اتعمل النهارده (v285) بيقفل التثبيت في ١٥ ثانية كحد أقصى، فمحاولة واحدة كفاية. */
+   التسجيل اللي اتعمل النهارده (v285) بيقفل التثبيت في 15 ثانية كحد أقصى، فمحاولة واحدة كفاية. */
 function healRegistration(){
   if(!('serviceWorker' in navigator))return;
   var started=Date.now(),ticks=0,stuckSince=0,stuckWorker=null;
@@ -238,7 +238,7 @@ function healRegistration(){
       if(r && r.active){ clearInterval(timer); return; }
       /* ميت فعلاً: مفيش active ولا installing ولا waiting */
       var dead = r && !r.active && !r.installing && !r.waiting;
-      /* ولا عامل بيثبت/مستني بقاله أكتر من ٢٥ ثانية — بنتابع نفس العامل مش مجرد «مفيش active» */
+      /* ولا عامل بيثبت/مستني بقاله أكتر من 25 ثانية — بنتابع نفس العامل مش مجرد «مفيش active» */
       var w = r && (r.installing || r.waiting);
       if(w && !stuckSince){ stuckSince = Date.now(); stuckWorker = w; }
       if(w && stuckWorker === w && (Date.now() - stuckSince) > 25000){ dead = true; }

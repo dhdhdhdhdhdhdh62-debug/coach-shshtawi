@@ -128,13 +128,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 
 /* ==== csh-followup-board-v1.js ==== */
-/* لوحة المتابعة الأسبوعية: مين تمرّن ومين لأ، ونسبة الالتزام، والمتغيب من ٧ أيام فوق */
+/* لوحة المتابعة الأسبوعية: مين تمرّن ومين لأ، ونسبة الالتزام، والمتغيب من 7 أيام فوق */
 (function(){
 'use strict';
 var $=function(id){return document.getElementById(id)};
 var FIX='csh_fixture_board_v1';
 /* كاش نتيجة السحابة: نفس الحساب بالحرف، بس مش بنقرا كل حصص كل متدرب في كل فتحة.
-   ٣٠ دقيقة صلاحية، وبعدها بنجيب في الخلفية ونعيد الرسم. */
+   30 دقيقة صلاحية، وبعدها بنجيب في الخلفية ونعيد الرسم. */
 var CACHE='csh_board_cache_v2', TTL=30*60*1000;
 function cached(){try{var o=JSON.parse(localStorage.getItem(CACHE)||'null');return (o&&Array.isArray(o.rows)&&o.rows.length)?o:null}catch(e){return null}}
 function saveCache(rows){try{localStorage.setItem(CACHE,JSON.stringify({at:Date.now(),rows:rows}))}catch(e){}}
@@ -279,7 +279,7 @@ function render(host,rows,isFix){
      +'<div><b style="word-break:break-all">'+cshEscH(r.name)+'</b>'+(jn?' <span style="background:#0002;color:#333;border-radius:99px;padding:1px 8px;font-size:11.5px">بيانات ناقصة</span>':(r.absent?' <span style="background:#b3261e;color:#fff;border-radius:99px;padding:1px 8px;font-size:11.5px">متغيب '+(r.days===null?'من الأول':r.days+' يوم')+'</span>':''))
      +'<div class="muted" style="font-size:12.5px">'+(r.last?'آخر تمرين: '+r.last.toLocaleDateString('ar-EG-u-nu-latn'):'مفيش سجل')+'</div></div>'
      +(r.absent&&!jn?('<div style="margin-top:4px">'+(r.phone?'<button type="button" class="btn" data-msg="'+encodeURIComponent(r.name)+'" data-days="'+(r.days===null?'':r.days)+'" data-ph="'+encodeURIComponent(r.phone)+'" style="padding:5px 12px;font-size:12.5px">جهّز رسالة</button>':'<span class="muted" style="font-size:12px">مفيش رقم على الملف</span>')+'</div>'):'')
-     +'<div style="min-width:96px;text-align:left"><b>'+r.thisWeek+'</b> <span class="muted" style="font-size:12px">/ ٣ هذا الأسبوع</span>'
+     +'<div style="min-width:96px;text-align:left"><b>'+r.thisWeek+'</b> <span class="muted" style="font-size:12px">/ 3 هذا الأسبوع</span>'
      +'<div style="background:#0001;border-radius:4px;height:7px;margin-top:4px"><div style="width:'+pct+'%;height:7px;border-radius:4px;background:'+(r.absent?'#b3261e':'#2e7d32')+'"></div></div></div></div>';
    }).join(''):'<div class="muted">مفيش متدربين لسه.</div>')
   +'</div>';

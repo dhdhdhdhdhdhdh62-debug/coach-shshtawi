@@ -17,7 +17,7 @@
  function planned(c){
   var l=rd('csh_online_links_v1',{})[c.id];if(l&&l.days>0)return l.days;
   var n=rd('csh_schedule_v1',[]).filter(function(x){return x.clientId===c.id}).length;return n>0?n:3}
- /* درجة الالتزام الأسبوعية: تمرين ٥٠٪ + أكل ٣٠٪ + مية ٢٠٪ — آخر ٧ أيام */
+ /* درجة الالتزام الأسبوعية: تمرين 50٪ + أكل 30٪ + مية 20٪ — آخر 7 أيام */
  function score(c,td,logs,habs,links){
   var from=addDays(td,-6),pl=planned(c),wg=waterGoal(c);
   var lg=logs.filter(function(x){return x.clientId===c.id&&x.date>=from&&x.date<=td});
@@ -64,9 +64,9 @@
   if(!rows.length){x.innerHTML='';return}
   var avg=Math.round(rows.reduce(function(a,r){return a+r.score},0)/rows.length),low=rows.filter(function(r){return r.score<40}).length;
   var shown=SHOWALL?rows:rows.slice(0,6);
-  x.innerHTML='<article class="home-panel hx2-wide ws-panel"><div class="home-panel-head"><div><h3>🔥 درجة الالتزام الأسبوعية</h3><p>تمرين ٥٠٪ + أكل ٣٠٪ + مية ٢٠٪ — آخر ٧ أيام • الأقل التزامًا فوق عشان تحفّزه</p></div><span class="tag-mini">متوسط '+N(avg)+(low?' • '+N(low)+' محتاج تحفيز':'')+'</span></div><div class="home-list">'
+  x.innerHTML='<article class="home-panel hx2-wide ws-panel"><div class="home-panel-head"><div><h3>🔥 درجة الالتزام الأسبوعية</h3><p>تمرين 50٪ + أكل 30٪ + مية 20٪ — آخر 7 أيام • الأقل التزامًا فوق عشان تحفّزه</p></div><span class="tag-mini">متوسط '+N(avg)+(low?' • '+N(low)+' محتاج تحفيز':'')+'</span></div><div class="home-list">'
    +shown.map(function(r){var k=cls(r.score);
-    return '<div class="home-item ws ws-'+k+'"><div class="ws-main"><strong>'+E(r.c.name)+'</strong> <span class="ws-l">'+lbl(r.score)+'</span><small>🏋️ '+N(r.days)+'/'+N(r.pl)+' • 🍽️ '+N(r.good)+' ملتزم من ٧ • 💧 '+(r.wAvg?N(r.wAvg)+'/'+N(r.wg):'—')+(r.gap!=null&&r.gap>0?' • آخر نشاط من '+N(r.gap)+' يوم':'')+'</small><div class="ws-bar"><i style="width:'+Math.max(2,r.score)+'%"></i></div></div><b class="wsn">'+N(r.score)+'</b>'
+    return '<div class="home-item ws ws-'+k+'"><div class="ws-main"><strong>'+E(r.c.name)+'</strong> <span class="ws-l">'+lbl(r.score)+'</span><small>🏋️ '+N(r.days)+'/'+N(r.pl)+' • 🍽️ '+N(r.good)+' ملتزم من 7 • 💧 '+(r.wAvg?N(r.wAvg)+'/'+N(r.wg):'—')+(r.gap!=null&&r.gap>0?' • آخر نشاط من '+N(r.gap)+' يوم':'')+'</small><div class="ws-bar"><i style="width:'+Math.max(2,r.score)+'%"></i></div></div><b class="wsn">'+N(r.score)+'</b>'
      +(r.score<70?'<button class="btn" data-w="wa" data-id="'+E(r.c.id)+'">تحفيز</button>':'')+'<button class="btn" data-w="open" data-id="'+E(r.c.id)+'">الملف</button></div>'}).join('')
    +'</div>'+(rows.length>6?'<button class="btn" style="width:100%;margin-top:10px" data-w="all">'+(SHOWALL?'عرض أقل':'عرض كل المتدربين ('+N(rows.length)+')')+'</button>':'')+'</article>'}
  /* تحدي الشهر: بيتحدد من هنا ويظهر عند المتدرب كشريط تقدّم (عدد حصص) */
@@ -77,7 +77,7 @@
    var b=e.target.closest('[data-ch]');if(!b)return;var a=b.dataset.ch,all=rd(CH,{}),cl=rd('csh_clients_v1',[]);
    if(a==='save'){
     var sel=document.getElementById('chC').value,title=(document.getElementById('chT').value||'').trim().slice(0,40)||'تحدي الشهر',n=parseInt(document.getElementById('chN').value,10);
-    if(!(n>=1&&n<=31)){say('اكتب عدد حصص من ١ لـ ٣١');return}
+    if(!(n>=1&&n<=31)){say('اكتب عدد حصص من 1 لـ 31');return}
     var td=cairoToday(),from=td.slice(0,8)+'01',last=new Date(+td.slice(0,4),+td.slice(5,7),0).getDate(),to=td.slice(0,8)+pad(last);
     var links=rd('csh_online_links_v1',{}),ids=sel==='*'?cl.filter(function(c){return links[c.id]}).map(function(c){return c.id}):[sel];
     if(!ids.length){say('مفيش متدربين عندهم رابط أونلاين');return}

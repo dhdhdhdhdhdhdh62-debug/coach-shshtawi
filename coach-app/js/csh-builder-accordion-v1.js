@@ -6,10 +6,10 @@
   var OPEN_DEFAULT={'data':1};   /* اللي الكابتن بيبدأ بيه مفتوح، والباقي مقفول */
   var DEFS=[
     {k:'ready',  label:'📦 برامج جاهزة',              fact:factReady},
-    {k:'data',   label:'١. بيانات البرنامج',           fact:factData},
-    {k:'muscles',label:'٢. اختار العضلات المستهدفة',    fact:factMuscles},
-    {k:'ex',     label:'٣. ابحث واختر التمارين',        fact:factEx},
-    {k:'week',   label:'٤. محتوى البرنامج',            fact:factWeek},
+    {k:'data',   label:'1. بيانات البرنامج',           fact:factData},
+    {k:'muscles',label:'2. اختار العضلات المستهدفة',    fact:factMuscles},
+    {k:'ex',     label:'3. ابحث واختر التمارين',        fact:factEx},
+    {k:'week',   label:'4. محتوى البرنامج',            fact:factWeek},
     {k:'vol',    label:'الجولات الأسبوعية لكل عضلة',    fact:factVol}
   ];
   function state(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){return {}}}
@@ -81,7 +81,7 @@
     var hs=[].slice.call(A.querySelectorAll('h3'));
     /* المطابقة بتوحّد الأرقام الأول: العناوين بقت بأرقام لاتينية من csh-latin-nums، والـDEFS مكتوبة عربي */
     function find(t){var d=function(v){return String(v).replace(/[\u0660-\u0669]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-1632+48)})};t=d(t);for(var i=0;i<hs.length;i++){if(d(txt(hs[i])).indexOf(t)===0)return hs[i]}return null}
-    var h1=find('١. بيانات'),h2=find('٢. اختار'),h3=find('٣. ابحث');
+    var h1=find('1. بيانات'),h2=find('2. اختار'),h3=find('3. ابحث');
     if(h1&&h2&&h3){
       var kids=[].slice.call(A.children);
       var i1=kids.indexOf(h1),i2=kids.indexOf(h2),i3=kids.indexOf(h3);

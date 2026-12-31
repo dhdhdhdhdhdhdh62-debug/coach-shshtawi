@@ -38,7 +38,7 @@
     if (!mode) return null;
     var t = (el.textContent || '').replace(/\s+/g, ' ');
     if (mode === 'paren') {
-      var m = /\(([0-9٠-٩]+)\)/.exec(t);
+      var m = /\(([0-90-9]+)\)/.exec(t);
       return m ? norm(m[1]) : null;
     }
     var rows = el.querySelectorAll('.nm-row, .ab-row, .ch-today-item, .ch-today-row, .nj-row, .home-list > *').length;

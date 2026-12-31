@@ -45,7 +45,7 @@
   var old=$('cshPkgSheet');if(old)old.remove();
   var s=document.createElement('div');s.id='cshPkgSheet';document.body.appendChild(s);
   function grab(){var out=[];s.querySelectorAll('.pk-row').forEach(function(r){out.push({n:r.querySelector('[data-f=n]').value.trim(),m:Math.round(Number(r.querySelector('[data-f=m]').value)||0),p:Math.max(0,Number(r.querySelector('[data-f=p]').value)||0),o:r.querySelector('[data-f=o]').value.trim(),on:r.querySelector('[data-f=on]').checked?1:0})});return out}
-  function draw(){s.innerHTML='<div class="pk-box"><h3>⚙ الباقات والعروض</h3><div class="pk-s">كل باقة ليها مدة وسعر. لما تختارها في التجديد أو ملف المتدرب بتتحسب نهاية الاشتراك والسعر تلقائي، والباقات المفعّلة بتظهر للمتدرب في طلب التجديد. اكتب العرض في خانة العرض (مثال: خصم ١٠٪).</div>'
+  function draw(){s.innerHTML='<div class="pk-box"><h3>⚙ الباقات والعروض</h3><div class="pk-s">كل باقة ليها مدة وسعر. لما تختارها في التجديد أو ملف المتدرب بتتحسب نهاية الاشتراك والسعر تلقائي، والباقات المفعّلة بتظهر للمتدرب في طلب التجديد. اكتب العرض في خانة العرض (مثال: خصم 10٪).</div>'
    +rows.map(function(p,i){return '<div class="pk-row"><div class="pk-g"><label>الاسم<input type="text" data-f="n" maxlength="40" value="'+E(p.n)+'"></label><label>المدة (شهور)<input type="number" data-f="m" min="1" max="24" value="'+p.m+'"></label><label>السعر (جنيه)<input type="number" data-f="p" min="0" value="'+(p.p||'')+'"></label><label>العرض (اختياري)<input type="text" data-f="o" maxlength="60" value="'+E(p.o)+'"></label></div><div class="pk-r"><label style="flex:1"><input type="checkbox" data-f="on"'+(p.on?' checked':'')+'> مفعّلة</label><button type="button" class="btn" data-del="'+i+'">حذف</button></div></div>'}).join('')
    +'<div class="pk-r"><button type="button" class="btn" id="pkAdd">＋ باقة جديدة</button></div><div class="pk-r"><button type="button" class="btn primary" id="pkSave">حفظ</button><button type="button" class="btn" id="pkX">إلغاء</button></div></div>';
    s.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){rows=grab();rows.splice(Number(b.dataset.del),1);draw()}});
@@ -75,7 +75,7 @@
   if(W.length){var w=W[0],lw=low(w),trend=W.slice(0,4).reverse().map(function(x){return low(x)?'⚠️':'✅'}).join(' ');
    h+='<div class="ol-s">📋 تقييم الأسبوع • '+E(w.date||'')+'</div><div class="ol-lg b4-wk">😴 نوم: <b>'+WL.s[w.s]+'</b> • 🧠 توتر: <b>'+WL.t[w.t]+'</b> • 🍽 جوع: <b>'+WL.h[w.h]+'</b> • 🔋 طاقة: <b>'+WL.e[w.e]+'</b>'
     +(w.note?'<br>💬 '+E(w.note):'')+(W.length>1?'<br>آخر '+N(Math.min(4,W.length))+' أسابيع: '+trend:'')
-    +(lw?'<br>⚠️ <b>أسبوع تقيل</b> — يُقترح تخفيف الحمل حوالي ١٠٪ هذا الأسبوع'+(W.length>1&&low(W[1])?' (تكرر أسبوعين: فكّر في أسبوع ديلود)':'')+'. القرار ليك، والبرنامج ما بيتغيرش تلقائي.':'')+'</div>'}
+    +(lw?'<br>⚠️ <b>أسبوع تقيل</b> — يُقترح تخفيف الحمل حوالي 10٪ هذا الأسبوع'+(W.length>1&&low(W[1])?' (تكرر أسبوعين: فكّر في أسبوع ديلود)':'')+'. القرار ليك، والبرنامج ما بيتغيرش تلقائي.':'')+'</div>'}
   rd('csh_renew_req_v1').filter(function(r){return r.clientId===cid&&!r.done}).slice(0,1).forEach(function(r){
    h+='<div class="ol-s">🔄 طلب تجديد اشتراك</div><div class="ol-lg b4-wk">'+E(r.pkg||'')+(r.months?' • '+N(r.months)+' شهر':'')+(r.price?' • '+N(r.price)+' ج':'')+(r.note?'<br>💬 '+E(r.note):'')+'</div><div class="ol-r"><button class="ol-b" onclick="cshRenew(\''+E(cid)+'\')">تجديد الآن</button><button class="ol-b ol-g" onclick="cshRenewDismiss(\''+E(r.id)+'\')">تجاهل</button></div>'});
   return h};

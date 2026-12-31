@@ -271,9 +271,9 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
   (document.head||document.documentElement).appendChild(st);
 })();
 
-/* مكتبة التمارين ومنتقي التمارين: أول ٢٠ تمرين، وزر «المزيد» بيجيب ٢٠ كمان.
+/* مكتبة التمارين ومنتقي التمارين: أول 20 تمرين، وزر «المزيد» بيجيب 20 كمان.
    البحث والفلاتر بيشتغلوا على المجموعة كلها: لو فيه بحث أو فلتر شغّال بنعرض كل النتائج،
-   ولما البحث يتفرّغ بنرجع لأول ٢٠. */
+   ولما البحث يتفرّغ بنرجع لأول 20. */
 (function(){
   var PAGE=20;
   var TARGETS=[{sel:'#exerciseList',btn:'cshMoreLib',flt:'#search,#filterSection,#filterSchool,#filterEquipment,#filterFavorites',chk:''},{sel:'#builderChoices',btn:'cshMoreBuilder',flt:'#builderSearch',chk:'#muscleChoices input:checked'}];
@@ -410,7 +410,7 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
     var line=function(k,v){return '<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px dashed #d4a44333"><span style="font:600 12.5px Cairo,system-ui">'+k+'</span><b style="font:800 13px Cairo,system-ui;text-align:end">'+v+'</b></div>'};
     var money=total?total.toLocaleString('ar-EG-u-nu-latn')+' جنيه':'';
     return '<details style="border-top:1px solid #d4a44333">'
-      +'<summary style="padding:12px 14px;cursor:pointer;font:800 13.5px Cairo,system-ui">📊 تقرير الأسبوع <span style="font:600 11.5px Cairo,system-ui;color:#7a6a55">آخر ٧ أيام</span></summary>'
+      +'<summary style="padding:12px 14px;cursor:pointer;font:800 13.5px Cairo,system-ui">📊 تقرير الأسبوع <span style="font:600 11.5px Cairo,system-ui;color:#7a6a55">آخر 7 أيام</span></summary>'
       +'<div style="padding:0 14px 12px">'
       +line('متدربين جدد', news.length?(news.length+' — '+news.slice(0,3).map(function(c){return String(c.name||'')}).join('، ')):'مفيش جديد')
       +line('مدفوعات', pays.length?(pays.length+' دفعة — '+money):'مفيش مدفوعات')
@@ -457,8 +457,8 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
       +'<span id="cshTodayChev" style="margin-inline-start:auto;font-size:13px;color:#7a6a55">'+(openToday?'▲':'▼')+'</span></button>'
       +'<div id="cshTodayBody"'+(openToday?'':' style="display:none"')+'>'
       +row('📥','طلبات مستنية تأكيدك',[],'requests','افتح «طلبات» تشوف اللي مستني')
-      +row('👥','متدربين محتاجين متابعة',follow,'follow','مش باين من ٧ أيام')
-      +row('🔔','اشتراكات قربت تخلص',soon,'soon','مفيش اشتراك قرب يخلص في ٣ أيام')
+      +row('👥','متدربين محتاجين متابعة',follow,'follow','مش باين من 7 أيام')
+      +row('🔔','اشتراكات قربت تخلص',soon,'soon','مفيش اشتراك قرب يخلص في 3 أيام')
       +row('⏳','اشتراكات خلصت',expired,'expired','مفيش اشتراك خلص')
       +weekPanel()
       +'</div>';

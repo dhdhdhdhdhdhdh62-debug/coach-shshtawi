@@ -143,8 +143,8 @@ function renRows(){
 function renRender(rows){
  lastRen=rows||[];
  var h=renBlock();if(!h)return;
- var html='<details'+(lastRen.length?' open':'')+'><summary style="cursor:pointer;font-weight:800;font-size:15px">⏳ التجديد بعد ٧ أيام'+(lastRen.length?' <span style="display:inline-block;min-width:20px;padding:0 7px;border-radius:99px;background:#e2b04e;color:#1a1405;font-weight:800;font-size:13px;text-align:center">'+AR(lastRen.length)+'</span>':'')+'</summary>';
- if(!lastRen.length){h.innerHTML=html+'<div class="muted" style="margin-top:8px">مفيش اشتراكات هتخلص خلال ٧ أيام. البيانات من ملفات المتدربين المحفوظة على الجهاز ده.</div></details>';return}
+ var html='<details'+(lastRen.length?' open':'')+'><summary style="cursor:pointer;font-weight:800;font-size:15px">⏳ التجديد بعد 7 أيام'+(lastRen.length?' <span style="display:inline-block;min-width:20px;padding:0 7px;border-radius:99px;background:#e2b04e;color:#1a1405;font-weight:800;font-size:13px;text-align:center">'+AR(lastRen.length)+'</span>':'')+'</summary>';
+ if(!lastRen.length){h.innerHTML=html+'<div class="muted" style="margin-top:8px">مفيش اشتراكات هتخلص خلال 7 أيام. البيانات من ملفات المتدربين المحفوظة على الجهاز ده.</div></details>';return}
  html+='<div class="muted" style="margin:6px 0 8px;font-size:13px">من ملفات المتدربين على الجهاز ده — ابعت التذكير بضغطة.</div>';
  lastRen.forEach(function(r){
   var when=r.days<0?('متأخر '+AR(-r.days)+' يوم'):(r.days===0?'بينتهي النهارده':('باقي '+AR(r.days)+' يوم'));

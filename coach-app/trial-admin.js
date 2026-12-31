@@ -7,7 +7,7 @@ const DAY=86400000;
 let subs=null,soonOnly=false,showHidden=false,converted=null,convErr=false,db=null,F=null,unsub=null,unsubCfg=null,items=[],defDays=15,signed=false;
 const counts={}; /* tid -> {n, at} */
 const cntFail={}; /* tid -> true لو القراءة فشلت */
-/* كاش عدد المشتركين: مفيش استعلام عدّ غير لما صفحة التجريبيين تتفتح، وبحد أقصى مرة كل ١٠ دقايق */
+/* كاش عدد المشتركين: مفيش استعلام عدّ غير لما صفحة التجريبيين تتفتح، وبحد أقصى مرة كل 10 دقايق */
 const CNT_KEY='csh_tr_count_v1',CNT_TTL=600000;
 function cachedCount(){const c=LS(CNT_KEY,null);if(c&&typeof c.n==='number'){converted=c.n;convErr=false;return true}return false}
 const say=m=>{try{if(typeof window.toast==='function')return window.toast(m)}catch(e){}alert(m)};

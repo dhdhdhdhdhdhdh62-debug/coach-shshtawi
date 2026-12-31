@@ -126,7 +126,7 @@
       /* على اللابتوب/الديسكتوب: كارت واحد في الصف، الكلام يمين، والأزرار في صف أفقي واحد */
       + '@media (min-width:761px){'
       /* الكارت فيه تلات حاجات: عمود الكلام، الأزرار، وبلوك «البرنامج لسه ما وصلش».
-         البلوك التالت كان عريض ٩٨٢px وبيزق عمود الكلام لعرض صفر — فهو بينزل سطر لوحده. */
+         البلوك التالت كان عريض 982px وبيزق عمود الكلام لعرض صفر — فهو بينزل سطر لوحده. */
       + '#clientList .client-card{display:flex!important;flex-direction:row!important;align-items:flex-start!important;gap:10px 12px!important;width:100%!important;flex-wrap:wrap!important}'
       + '#clientList .client-card>div:first-child{flex:1 1 320px!important;min-width:220px!important}'
       + '#clientList .client-card .csh-online{flex:1 1 100%!important;width:100%!important;max-width:100%!important;order:9!important;margin:6px 0 0!important}'
@@ -162,7 +162,7 @@
     var tools = document.createElement('div');
     tools.className = 'cw-toolbar';
     tools.innerHTML = '<div class="field"><label for="clientSearchFilter">بحث بالاسم أو الهدف أو رقم الموبايل</label><input id="clientSearchFilter" type="search" inputmode="search" placeholder="اكتب اسم المتدرب أو هدفه أو رقمه" autocomplete="off"></div>' +
-      '<div class="field"><label for="clientStatusFilter">حالة الاشتراك</label><select id="clientStatusFilter"><option value="all">كل الحالات</option><option value="active">نشط</option><option value="soon">قرب ينتهي خلال ٧ أيام</option><option value="expired">منتهي</option><option value="suspended">معلق</option><option value="absent">بقاله ٧ أيام أو أكتر</option></select></div>' +
+      '<div class="field"><label for="clientStatusFilter">حالة الاشتراك</label><select id="clientStatusFilter"><option value="all">كل الحالات</option><option value="active">نشط</option><option value="soon">قرب ينتهي خلال 7 أيام</option><option value="expired">منتهي</option><option value="suspended">معلق</option><option value="absent">بقاله 7 أيام أو أكتر</option></select></div>' +
       '<div class="field"><label for="clientTypeFilter">نوع الاشتراك</label><select id="clientTypeFilter"><option value="">كل الأنواع</option></select></div>' +
       '<button class="btn cw-clear" id="clientFilterClear" type="button">مسح الفلاتر</button>' +
       '<div class="cw-count" id="clientFilterCount" aria-live="polite"></div>';

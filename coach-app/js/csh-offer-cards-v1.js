@@ -4,20 +4,20 @@
 var BASE=(function(){var cs=document.currentScript&&document.currentScript.src;
   if(!cs)return '../coach-app/cards/';return cs.replace(/[^\/]*$/,'').replace(/js\/$/,'')+'cards/';})();
 function src(f){return (window.CSH_CARDBASE||BASE)+f;}
-var AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+var AR=['0','1','2','3','4','5','6','7','8','9'];
 function ar(n){return String(n).split('').map(function(d){return AR[+d]||d}).join('')}
 var SYSTEMS=[
- 'فل بادي يومين','فل بادي ٣ أيام','دفع / سحب / رجل ٣ أيام','علوي / سفلي / فل ٣ أيام',
- '٥×٥ للمبتدئين','وزن الجسم ٣ أيام','أمامي / خلفي ٤ أيام','علوي / سفلي ٤ أيام',
- 'أرداف ورجل ٤ أيام','PHUL ٤ أيام','برو سبليت ٥ أيام','دفع / سحب / رجل ٦ أيام',
- 'أرنولد ٦ أيام'
+ 'فل بادي يومين','فل بادي 3 أيام','دفع / سحب / رجل 3 أيام','علوي / سفلي / فل 3 أيام',
+ '5×5 للمبتدئين','وزن الجسم 3 أيام','أمامي / خلفي 4 أيام','علوي / سفلي 4 أيام',
+ 'أرداف ورجل 4 أيام','PHUL 4 أيام','برو سبليت 5 أيام','دفع / سحب / رجل 6 أيام',
+ 'أرنولد 6 أيام'
 ];
 var PRICE=150;
 var ITEMS=[];
 /* البرنامج زي ما هو: الكارت بيقول كل حاجة عن البرنامج — ومابيقولش أي حاجة جواه */
 var SUF=/[\s\u0640\-–—]*من\s*صفحة\s*العرض\s*$/;
 function baseName(n){return String(n||'').replace(/[\u0640\u200c\u200f]/g,'').replace(SUF,'').trim()}
-function daysFromName(n){var m=String(n||'').match(/[٠-٩]/g);if(!m)return 0;
+function daysFromName(n){var m=String(n||'').match(/[0-9]/g);if(!m)return 0;
   var v=+m.map(function(c){return AR.indexOf(c)}).join('');return v>0?v:0}
 function toItem(x){
   if(x==null)return null;
@@ -37,7 +37,7 @@ function dedupe(its){
   });
 }
 /* شرح احتياطي للبرامج اللي جاية من الكابتن من غير وصف — سطرين بالكتير */
-var DESC_FALLBACK={'ARNOLD+UPPER':'٣ أيام أرنولد: صدر وضهر · كتف وذراع · رجل — ويوم رابع علوي.'};
+var DESC_FALLBACK={'ARNOLD+UPPER':'3 أيام أرنولد: صدر وضهر · كتف وذراع · رجل — ويوم رابع علوي.'};
 function descOf(it){var d=String(it.desc||'').trim();if(d)return d;return DESC_FALLBACK[nkey(it.name)]||''}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]})}
 var TILE_BY_NAME={'فلبادييومين':'t01','فلبادي3أيام':'t02','دفع/سحب/رجل3أيام':'t03','علوي/سفلي/فل3أيام':'t04','5×5للمبتدئين':'t05','وزنالجسم3أيام':'t06','أمامي/خلفي4أيام':'t07','علوي/سفلي4أيام':'t08','أردافورجل4أيام':'t09','PHUL4أيام':'t10','بروسبليت5أيام':'t11','دفع/سحب/رجل6أيام':'t12','أرنولد6أيام':'t13','Arnold+upper':'t14'};

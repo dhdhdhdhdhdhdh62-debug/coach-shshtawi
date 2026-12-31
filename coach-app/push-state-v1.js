@@ -33,7 +33,7 @@ function build(){
   c.innerHTML='<span class="ic">🔔</span><div class="cp"><h3>الإشعارات</h3><p>مش مفعّل</p></div>'
    +'<div class="act"><button type="button" id="cshNotifyBtn">تفعيل</button></div>';
   h.insertAdjacentElement('afterend',c);
-  /* حرس أخير: مهما حصل، الكارت ما يفضلش فاضي — بعد ٨ ثواني لو مفيش حالة مكتوبة، بنكتب «مش مفعّل» بزر تفعيل */
+  /* حرس أخير: مهما حصل، الكارت ما يفضلش فاضي — بعد 8 ثواني لو مفيش حالة مكتوبة، بنكتب «مش مفعّل» بزر تفعيل */
   setTimeout(function(){
     try{
       var el=document.getElementById(ID); if(!el) return;

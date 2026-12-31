@@ -97,7 +97,7 @@
 
 /* ==== csh-errview-v1.js ==== */
 /* csh-errview-v1: بانل «آخر الأخطاء» في تطبيق الكابتن.
-   - بيقرا csh_err_v1 من المتصفح (آخر ٢٠ خطأ) — وقت ما حد يدوس الزرار بس.
+   - بيقرا csh_err_v1 من المتصفح (آخر 20 خطأ) — وقت ما حد يدوس الزرار بس.
    - مفيش أي قراءة في الخلفية، ومفيش أي داتا متدربين ولا محتوى من التطبيق.
    - بيعرض: الرسالة، الملف، السطر، العمود، الوقت، الصفحة، والـstack، وزرار «انسخ». */
 (function(){
@@ -482,7 +482,7 @@
     if (!mode) return null;
     var t = (el.textContent || '').replace(/\s+/g, ' ');
     if (mode === 'paren') {
-      var m = /\(([0-9٠-٩]+)\)/.exec(t);
+      var m = /\(([0-90-9]+)\)/.exec(t);
       return m ? norm(m[1]) : null;
     }
     var rows = el.querySelectorAll('.nm-row, .ab-row, .ch-today-item, .ch-today-row, .nj-row, .home-list > *').length;

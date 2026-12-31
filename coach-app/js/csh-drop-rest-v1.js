@@ -1,15 +1,15 @@
 /* دروب سِت + الراحات حسب الهدف */
 (function(){
   'use strict';
-  var REST=[['تضخيم','٩٠–١٢٠ ث'],['قوة','١٨٠–٢٤٠ ث'],['تنشيف','٦٠–٩٠ ث'],['لياقة','٦٠–٩٠ ث']];
+  var REST=[['تضخيم','90–120 ث'],['قوة','180–240 ث'],['تنشيف','60–90 ث'],['لياقة','60–90 ث']];
   function restForGoal(g){
     g=String(g||'');
     for(var i=0;i<REST.length;i++){if(g.indexOf(REST[i][0])>=0)return REST[i][1]}
-    if(/الكتلة العضلية|بناء العضلات|زيادة الوزن|إعادة تشكيل/.test(g))return '٩٠–١٢٠ ث';
-    if(/قوة|القوة|انفجارية|الأداء الرياضي/.test(g))return '١٨٠–٢٤٠ ث';
-    if(/تنشيف|خسارة|المحافظة على الوزن/.test(g))return '٦٠–٩٠ ث';
-    if(/لياقة|التحمل|المرونة|العودة التدريجية|القلب/.test(g))return '٦٠–٩٠ ث';
-    return '٩٠–١٢٠ ث';
+    if(/الكتلة العضلية|بناء العضلات|زيادة الوزن|إعادة تشكيل/.test(g))return '90–120 ث';
+    if(/قوة|القوة|انفجارية|الأداء الرياضي/.test(g))return '180–240 ث';
+    if(/تنشيف|خسارة|المحافظة على الوزن/.test(g))return '60–90 ث';
+    if(/لياقة|التحمل|المرونة|العودة التدريجية|القلب/.test(g))return '60–90 ث';
+    return '90–120 ث';
   }
   function goalNow(){var g=document.getElementById('programGoal');return g?g.value:''}
   function items(){try{return (typeof PB!=='undefined'&&PB.items)||[]}catch(e){return []}}

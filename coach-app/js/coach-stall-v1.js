@@ -13,10 +13,10 @@ window.cshReadyLine=function(cid){var R=[];try{R=JSON.parse(localStorage.getItem
  var cut=new Date(Date.now()-14*864e5).toISOString().slice(0,10),a=R.filter(function(r){return r.clientId===cid&&r.date>=cut});if(a.length<3)return '';
  var av=function(k){return Math.round(a.reduce(function(n,r){return n+(Number(r[k])||0)},0)/a.length/2*100)};
  var tot=Math.round(a.reduce(function(n,r){return n+(r.s+r.t+r.p)},0)/a.length/6*100),low=a.filter(function(r){return r.low}).length;
- return '<div class="ol-s">🩺 جاهزيته آخر ١٤ يوم ('+a.length+' مرة): نوم '+av('s')+'٪ • طاقة '+av('t')+'٪ • راحة العضلات '+av('p')+'٪ — '+(tot<50||low>=a.length/2?'⚠️ نازلة، فكّر في تخفيف الحمل':'✅ كويسة')+'</div>'};
+ return '<div class="ol-s">🩺 جاهزيته آخر 14 يوم ('+a.length+' مرة): نوم '+av('s')+'٪ • طاقة '+av('t')+'٪ • راحة العضلات '+av('p')+'٪ — '+(tot<50||low>=a.length/2?'⚠️ نازلة، فكّر في تخفيف الحمل':'✅ كويسة')+'</div>'};
 function cshNeed(){if(!window.cshOnline){window.toast&&window.toast('الإرسال الأونلاين مش جاهز — افتح «المتدربين أونلاين» الأول');return false}return true}
 window.cshStallAct=function(cid,exId,kind){if(!cshNeed())return;
- var t=kind==='deload'?'الأسبوع ده نزّل الوزن حوالي ١٠٪ ونفّذ النزول بتحكم ٣ ثواني — وبعدها نرجع نزوّد. 💪':'الوزن ثابت بقاله ٣ حصص — في آخر جولة جرّب Rest-Pause: لقرب الفشل، ارتاح ١٥ ثانية وكمّل تكرارات بنفس الوزن. 🔥';
+ var t=kind==='deload'?'الأسبوع ده نزّل الوزن حوالي 10٪ ونفّذ النزول بتحكم 3 ثواني — وبعدها نرجع نزوّد. 💪':'الوزن ثابت بقاله 3 حصص — في آخر جولة جرّب Rest-Pause: لقرب الفشل، ارتاح 15 ثانية وكمّل تكرارات بنفس الوزن. 🔥';
  window.cshOnline.fb(cid,'e'+exId,t)};
 window.cshPainReply=function(cid){if(!cshNeed())return;window.cshOnline.fb(cid,'general','وصلني بلاغ الألم 🙏 وقّف التمرين اللي بيوجعك وخليك على الخفيف لحد ما نظبطه سوا.')};
 window.cshPrCheck=function(cid,logs,l,did){if(!l||!l.exerciseId||!(Number(l.weight)>0))return;var prev=0,has=false;

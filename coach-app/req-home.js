@@ -13,7 +13,7 @@
     if(s)return 'نظام تمرين — '+s[1].trim();
     return r.plan||'طلب جديد';
   }
-  function amtOf(r){if(Number(r.pkgPrice)>0)return Number(r.pkgPrice);const p=String(r.notes||'').match(/الباقة:[\s\S]*?([\d٠-٩]+)\s*جنيه/);if(p)return num(p[1]);return 0}
+  function amtOf(r){if(Number(r.pkgPrice)>0)return Number(r.pkgPrice);const p=String(r.notes||'').match(/الباقة:[\s\S]*?([\d0-9]+)\s*جنيه/);if(p)return num(p[1]);return 0}
   async function boot(){
     const host=document.getElementById('page-home');if(!host)return;
     const c=window.FIREBASE_CONFIG;if(!c||!c.apiKey)return;

@@ -74,7 +74,7 @@
     +(r.behind?'<button class="btn" data-hx="wa" data-id="'+E(r.c.id)+'">واتساب</button>':'<span class="tag-mini">✓</span>')+'</div>'}).join('')
    :'<div class="empty">اربط متدربين بالجدول الأسبوعي عشان يظهر التزامهم هنا.</div>')
   +'</div></article>'
-  +'<article class="home-panel"><div class="home-panel-head"><div><h3>🏆 أرقام قياسية جديدة</h3><p>آخر ١٤ يوم — أعلى وزن اتسجل لكل تمرين</p></div></div><div class="home-list">'
+  +'<article class="home-panel"><div class="home-panel-head"><div><h3>🏆 أرقام قياسية جديدة</h3><p>آخر 14 يوم — أعلى وزن اتسجل لكل تمرين</p></div></div><div class="home-list">'
   +(prs.length?prs.map(function(p){return '<div class="home-item"><div><strong>'+E(p.name)+'</strong><small>'+E(p.ex)+' • '+E(p.d)+'</small></div><span class="tag-mini">'+N(p.w)+' كجم ▲ '+N(Math.round((p.w-p.prev)*10)/10)+'</span></div>'}).join(''):'<div class="empty">لسه مفيش أرقام قياسية جديدة. هتظهر هنا أول ما حد يكسر رقمه.</div>')
   +(dup?'<div class="home-item idle"><div><strong>🧹 '+N(dup)+' تسجيل حضور مكرر</strong><small>نفس المتدرب في نفس اليوم والحالة</small></div><button class="btn" data-hx="fix">نظّف</button></div>':'')
   +'</div></article>';

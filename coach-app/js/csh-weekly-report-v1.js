@@ -171,7 +171,7 @@ function render(){
    +card('نسبة الالتزام',ar(o.avg)+'%','من '+ar(o.known)+' متدرب ببرنامج')
    +card('التزموا',ar(o.committed.length),'كمّلوا حصصهم')
    +card('غابوا',ar(o.missed.length),'صفر تمرين')
-   +card('اشتراك بيخلص',ar(o.ending.length),'خلال ٧ أيام')
+   +card('اشتراك بيخلص',ar(o.ending.length),'خلال 7 أيام')
    +'</div>';
   if(!o.rows.length){
     html+='<div class="empty" style="margin-top:12px">مفيش متدربين مربوطين بالتطبيق لسه.</div>';

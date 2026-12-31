@@ -36,7 +36,7 @@ function modalHTML(cid){
     +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">'
     +'<h3 style="margin:0;font-size:18px">🖼 قبل / بعد — '+esc(c.name)+'</h3>'
     +'<button class="btn" type="button" data-baclose="1" style="padding:4px 10px">×</button></div>'
-    +'<div class="muted" style="font-size:12.5px;margin:6px 0 8px">اختار من ٢ لـ ٤ صور — أول صورة في الشمال وآخر صورة في اليمين، والتواريخ وفرق الوزن بيتكتبوا لوحدهم.</div>'
+    +'<div class="muted" style="font-size:12.5px;margin:6px 0 8px">اختار من 2 لـ 4 صور — أول صورة في الشمال وآخر صورة في اليمين، والتواريخ وفرق الوزن بيتكتبوا لوحدهم.</div>'
     +(ps.length?'<div style="max-height:220px;overflow:auto">'+rows+'</div>':'<div class="empty">مفيش صور تقدم محفوظة للمتدرب ده.</div>')
     +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'
     +'<button class="btn primary" type="button" id="cshBaMake">اعمل الصورة</button>'
