@@ -65,6 +65,10 @@ if (which === 'coach') {
   // __CSH_BUILD في صفحة المتدرب لازم يتغيّر مع كل بيلد، وإلا الصفحة تفضل تقول رقم قديم
   bumpMarker('trainee-app/index.html');
   bumpQuery('trainee-app/index.html', 'csh-reviews-v1.js');
+  ['t-bundle-a-v1.js'].forEach(function (n) {
+    bumpQuery('trainee-app/index.html', n);
+    bumpQuery('trainee-app/sw.js', n);
+  });
 }
 
 console.log(`${which} -> ${next}`);

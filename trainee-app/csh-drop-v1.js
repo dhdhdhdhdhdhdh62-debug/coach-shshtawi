@@ -28,9 +28,28 @@
     }catch(e){}
     return realSave?realSave.apply(this,arguments):undefined;
   };
-  try{
-    Object.defineProperty(window,'__save',{configurable:true,get:function(){return wrapped},set:function(v){realSave=v}});
-  }catch(e){}
+  /* __save بيتعرّف جوه موديول متأخر (index.html)، وcsh-more بيلفّه كمان.
+     قبل كده كنا بنحط accessor على window.__save، فcsh-more كان بياخد اللفافة
+     بتاعتنا كأصل ويلفّها، والنتيجة إن اللفافتين بينادوا على بعض لحد
+     Maximum call stack size exceeded ومفيش سجل بيتكتب.
+     دلوقتي: بنستنى لحد ما __save يبقى دالة، بنحفظ الأصل في realSave،
+     وبنحط لفافتنا كأصل لـcsh-more (__cshSaveOrig) عشان السلسلة تبقى
+     csh-more → إحنا → الحفظ الحقيقي، من غير أي لفّة على نفسها. */
+  (function hookSave(){
+    var tries=0;
+    var t=setInterval(function(){
+      tries++;
+      var cur=window.__save;
+      if(typeof cur==='function' && cur!==wrapped){
+        realSave=cur;
+        try{ window.__cshSaveOrig=wrapped; }catch(e){}
+        window.__save=wrapped;
+        clearInterval(t);
+        return;
+      }
+      if(tries>300) clearInterval(t);
+    },100);
+  })();
   var CSS='.csh-dropbtn{margin:6px 0;border:1px dashed #e08f1c;color:#8a4b00;background:#fff6e6;border-radius:10px;padding:7px 10px;font:800 12.5px Changa,Tahoma,sans-serif;cursor:pointer}'
    +'.csh-dropbtn.on{background:#e08f1c;color:#fff;border-style:solid}'
    +'.csh-stages{margin:6px 0 10px;padding:10px;border:1px solid #e6c79a;border-radius:12px;background:#fff8ea}'
