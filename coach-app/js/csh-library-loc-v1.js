@@ -52,6 +52,10 @@
   }
   /* عدّ الاختيارات في مصمم البرامج: بنفس العضلات والبحث المختارين دلوقتي، من غير المكان. */
   function builderCounts(){
+    /* الأرقام الدقيقة بتيجي من مصمم البرامج نفسه (coach-tweaks) لأن عنده فلتر
+       المستوى الفرعي كمان — بنستخدمها لو موجودة. */
+    var pub=window.CSH_B_PLACE_COUNTS;
+    if(pub&&typeof pub.all==='number')return pub;
     var secs=[].slice.call(document.querySelectorAll('#muscleChoices input:checked')).map(function(i){return i.value});
     var box=document.getElementById('builderSearch'),q=box?box.value:'';
     var fit=window.CSH_FIT,isFit=window.CSH_isFit,match=window.cshExMatch;

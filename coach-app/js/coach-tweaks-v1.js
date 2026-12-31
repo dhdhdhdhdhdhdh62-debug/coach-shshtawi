@@ -31,9 +31,16 @@ window.renderBuilderChoices=function(){
   PB.ensure();
   const q=clean($('builderSearch').value).toLowerCase();
   const narrowed=new Set(EXERCISES.filter(e=>regions.has(e.region)).map(e=>e.section));
-  const list=EXERCISES.filter(e=>(window.CSH_FIT?window.CSH_isFit(e):(chosenMuscles.size===0||chosenMuscles.has(e.section))
+  /* فلتر مكان التمرين (جيم/بيت) بيتطبّق هنا كمان، والأرقام بتتحسب قبل الفلتر
+     عشان شرايط المكان تعرض عدّ كل جهة للعضلات والبحث المختارين دلوقتي. */
+  const placeOf=e=>(typeof window.cshExPlace==='function')?window.cshExPlace(e):((e&&e.loc&&e.loc.indexOf('home')>=0)?'home':'gym');
+  const base=EXERCISES.filter(e=>(window.CSH_FIT?window.CSH_isFit(e):(chosenMuscles.size===0||chosenMuscles.has(e.section))
     &&(!narrowed.has(e.section)||regions.has(e.region)))
     &&(!q||[e.ar,e.en,e.alias||'',e.primary,e.equipment].join(' ').toLowerCase().includes(q)));
+  const counts={all:base.length,gym:0,home:0};
+  for(let i=0;i<base.length;i++)counts[placeOf(base[i])]++;
+  window.CSH_B_PLACE_COUNTS=counts;
+  const list=window.CSH_PLACE?base.filter(e=>placeOf(e)===window.CSH_PLACE):base;
   const top=host.scrollTop;
   host.innerHTML=list.map(e=>{
     const other=usedElsewhere(e.id),here=PB.dayItems().some(x=>Number(x.id)===e.id);

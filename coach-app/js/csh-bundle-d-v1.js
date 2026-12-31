@@ -225,7 +225,7 @@
     readyProg: 'js/ready-programs.js?v=12',
     showcase: 'js/showcase-v1.js?v=13',
     bAcc: 'js/csh-builder-accordion-v1.js?v=14',
-    coachTweaks: 'js/coach-tweaks-v1.js?v=6',
+    coachTweaks: 'js/coach-tweaks-v1.js?v=7',
     methods: 'js/methods-v1.js?v=1',
     nutrition: 'js/csh-nutrition.js?v=2',
     diet: 'js/csh-diet.js?v=12',
@@ -248,7 +248,7 @@
 
   /* صفحة → الملفات اللي بتخدمها (بنفس ترتيب التحميل الأصلي) */
   var MAP = {
-    library: ['explain', 'enc', 'details', 'coachExplain', 'libGroups', 'libLoc'],
+    library: ['libLoc', 'explain', 'enc', 'details', 'coachExplain', 'libGroups'],
     builder: ['enc', 'libLoc', 'readyProg', 'coachTweaks', 'showcase', 'publish', 'bAcc'],
     saved: ['enc', 'readyProg', 'coachTweaks', 'showcase', 'savedTabs', 'publish'],
     methods: ['enc', 'methods'],
