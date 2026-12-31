@@ -78,7 +78,7 @@ function decorateSort(){
   day.querySelectorAll('.pb-item').forEach(c=>c.hidden=true);
   const ul=document.createElement('ol');ul.id='pbSortList';
   ul.innerHTML=items.map((it,k)=>{const e=EXERCISES.find(x=>x.id===Number(it.id));
-    return `<li><span class="grip" aria-hidden="true">☰</span><b>${k+1}</b><span class="nm" dir="auto">${escH(e?e.en:it.id)}</span><button type="button" class="btn" data-d="-1" aria-label="لأعلى"${k?'':' disabled'}>↑</button><button type="button" class="btn" data-d="1" aria-label="لأسفل"${k<items.length-1?'':' disabled'}>↓</button></li>`}).join('');
+    return `<li><span class="grip" aria-hidden="true">☰</span><b>${k+1}</b><span class="nm" dir="auto">${(e&&typeof cshExTitle==='function')?cshExTitle(e):escH(e?e.en:it.id)}</span><button type="button" class="btn" data-d="-1" aria-label="لأعلى"${k?'':' disabled'}>↑</button><button type="button" class="btn" data-d="1" aria-label="لأسفل"${k<items.length-1?'':' disabled'}>↓</button></li>`}).join('');
   btn.insertAdjacentElement('afterend',ul);
   [...ul.children].forEach((li,k)=>{
     li.querySelectorAll('button').forEach(b=>b.onclick=()=>reorder(k,k+Number(b.dataset.d)));

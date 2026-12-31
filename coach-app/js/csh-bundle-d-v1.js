@@ -225,7 +225,7 @@
     readyProg: 'js/ready-programs.js?v=11',
     showcase: 'js/showcase-v1.js?v=11',
     bAcc: 'js/csh-builder-accordion-v1.js?v=14',
-    coachTweaks: 'js/coach-tweaks-v1.js?v=5',
+    coachTweaks: 'js/coach-tweaks-v1.js?v=6',
     methods: 'js/methods-v1.js?v=1',
     nutrition: 'js/csh-nutrition.js?v=2',
     diet: 'js/csh-diet.js?v=12',
