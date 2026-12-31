@@ -5,7 +5,7 @@
  function rd(k){try{var v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return []}}
  function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
  function say(m){try{window.toast(m)}catch(e){alert(m)}}
- function todayIso(){try{return typeof cairoToday==='function'?cairoToday():new Date().toISOString().slice(0,10)}catch(e){return new Date().toISOString().slice(0,10)}}
+ function todayIso(){try{return typeof cairoToday==='function'?cairoToday():(typeof cairoToday==='function'?cairoToday():new Date().toISOString().slice(0,10))}catch(e){return (typeof cairoToday==='function'?cairoToday():new Date().toISOString().slice(0,10))}}
  function addM(iso,n){var p=iso.split('-').map(Number),t=new Date(Date.UTC(p[0],p[1]-1+n,1)),last=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+1,0)).getUTCDate();t.setUTCDate(Math.min(p[2],last));return t.toISOString().slice(0,10)}
 
  /* ===== الباقات والعروض ===== */

@@ -221,7 +221,7 @@ const dstr=d=>{try{return new Date(C.ts(d)).toLocaleDateString('ar-EG-u-nu-latn'
 const TE={
  st:()=>window.__CSH||null,
  logs:()=>TE.st()?TE.st().LOGS||[]:[],
- today:()=>TE.st()?TE.st().today():new Date().toISOString().slice(0,10),
+ today:()=>TE.st()?TE.st().today():(typeof cairoToday==='function'?cairoToday():new Date().toISOString().slice(0,10)),
  plan:()=>{const T=TE.st()&&TE.st().T;return (T&&T.loadPlan)||{}},
  items:()=>{const T=TE.st()&&TE.st().T;return (T&&T.program&&T.program.items)||[]},
  day:()=>TE.st()?TE.st().day:0,
@@ -232,7 +232,7 @@ const TE={
 const CS={cid:'',period:'30',sel:''};
 const CE={
  clients:()=>jget('csh_clients_v1',[]),
- today:()=>{try{return typeof cairoToday==='function'?cairoToday():new Date().toISOString().slice(0,10)}catch(_){return new Date().toISOString().slice(0,10)}},
+ today:()=>{try{return typeof cairoToday==='function'?cairoToday():(typeof cairoToday==='function'?cairoToday():new Date().toISOString().slice(0,10))}catch(_){return (typeof cairoToday==='function'?cairoToday():new Date().toISOString().slice(0,10))}},
  plan:cid=>jget('csh_lm_plan_'+cid,{}),
  items:cid=>{const ps=jget('coachShshtawyPrograms',[]).filter(p=>p&&p.clientId===cid&&Array.isArray(p.items));const o=[];ps.forEach(p=>p.items.forEach(it=>o.push(it)));return o},
  ready:cid=>jget('csh_ready_v1',[]).filter(r=>r.clientId===cid),
