@@ -262,6 +262,40 @@ async function refreshShowcase(env){
 }
 
 /* ===== تذكيرات المتدرب: تجديد + تمرين + تقرير أسبوعي ===== */
+/* ===== طابور التذكيرات اللي ميعادها بالظبط (راحة/مكملات) =====
+   التطبيق بيحط التذكير في KV بمفتاح dq:<وقت>:<عشوائي>، والـcron بيفحص كل دقيقة.
+   كل تذكير بيتمسح بعد ما يتبعت مرة واحدة، فمفيش تكرار. لو الطابور فاضي الخروج فورًا. */
+async function dueQueue(env){
+  const now = Date.now();
+  let list;
+  try{ list = await env.PUSH.list({prefix:'dq:'}); }catch(e){ return {sent:0} }
+  if(!list || !list.keys || !list.keys.length) return {sent:0};
+  let sent = 0;
+  for(const it of list.keys){
+    const when = Number(String(it.name).split(':')[1]) || 0;
+    if(when > now) continue;                     /* لسه ميعاده */
+    if(when < now - 6*3600*1000){ await env.PUSH.delete(it.name).catch(function(){}); continue; }  /* قديم جدًا */
+    const raw = await env.PUSH.get(it.name);
+    await env.PUSH.delete(it.name).catch(function(){});   /* بنمسحه الأول عشان ما يتبعتش مرتين */
+    if(!raw) continue;
+    let rec; try{ rec = JSON.parse(raw) }catch(e){ continue }
+    const tail = String(rec.tail||'');
+    if(!tail) continue;
+    const subRaw = await env.PUSH.get('s:'+tail);
+    if(!subRaw) continue;
+    let sub; try{ sub = JSON.parse(subRaw) }catch(e){ continue }
+    const payload = {title:String(rec.title||'تذكير').slice(0,80), body:String(rec.body||'').slice(0,180), url:String(rec.url||'https://coach-shshtawy.pages.dev/trainee-app/').slice(0,200), at: now};
+    await env.PUSH.put('last:'+tail, JSON.stringify(payload), {expirationTtl:86400});
+    try{
+      const r = await sendPush(env, sub);
+      await noteGone(env, tail, r);
+      if(r.ok) sent++;
+      else if(r.gone) await env.PUSH.delete('s:'+tail);
+    }catch(e){}
+  }
+  return {sent:sent};
+}
+
 async function traineeReminders(env){
   const list = await env.PUSH.list({prefix:'s:'});
   const subs = [];
@@ -625,6 +659,31 @@ export default {
       return json({ok:true, sent:sent, gone:gone, failed:failed, skipped:skipped, matched:matched, tid: tid||'all'});
     }
 
+    /* ===== حجز تذكير في ميعاد بالظبط (راحة/مكملات) =====
+       التطبيق بيحجز، والـcron (كل دقيقة) بيبعت في الميعاد ويمسح الحجز — مرة واحدة بس. */
+    if(url.pathname === '/schedule' && req.method === 'POST'){
+      const who = await verifyAppToken(String(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,''));
+      if(!who) return json({ok:false,err:'auth'},401);
+      const rl = 'sc:'+String(who.sub||'')+':'+Math.floor(Date.now()/3600000);
+      if(Number(await env.PUSH.get(rl) || 0) >= 60) return json({ok:false,err:'slow-down'},429);
+      await env.PUSH.put(rl,'1',{expirationTtl:3700});
+      let b; try{ b = await req.json(); }catch(e){ return json({ok:false,err:'bad-json'},400); }
+      const at = Number(b&&b.at)||0, now = Date.now();
+      if(!(at > now + 2000)) return json({ok:false,err:'past'},400);
+      if(at > now + 12*3600*1000) return json({ok:false,err:'far'},400);
+      const tail = String((b&&b.tail)||'').slice(-24);
+      if(!/^[A-Za-z0-9_\-]{10,24}$/.test(tail)) return json({ok:false,err:'tail'},400);
+      const meta = await metaOf(env, tail);
+      if(!meta || meta.role !== 'trainee') return json({ok:false,err:'device'},400);
+      const tid = String((b&&b.tid)||'').slice(0,40);
+      if(tid && String(meta.tid||'') !== tid) return json({ok:false,err:'tid'},400);
+      const rec = {tail:tail, title:String((b&&b.title)||'تذكير').slice(0,80), body:String((b&&b.body)||'').slice(0,180),
+        url:'https://coach-shshtawy.pages.dev/trainee-app/' + (tid ? ('#'+tid) : '')};
+      const key = 'dq:'+at+':'+Math.random().toString(36).slice(2,10);
+      await env.PUSH.put(key, JSON.stringify(rec), {expirationTtl: 86400});
+      return json({ok:true, at:at, key:key});
+    }
+
     /* ===== المتدرب يبلّغ الكابتن إنه بعت رسالة =====
        التوثيق بتوكن Firebase بتاع المتدرب (حساب مجهول)، والإشعار بيروح لأجهزة الكابتن بس.
        حد صارم لكل حساب (١٠ في الساعة) عشان ما حدش يقدر يزعّج الكابتن. */
@@ -868,13 +927,22 @@ export default {
 
   /* الميعاد اليومي: بيقرا الملخص اللي التطبيق خزّنه ويبعته لكل الأجهزة */
   async scheduled(event, env, ctx){
-    try{ await refreshShowcase(env); }catch(e){}
-    /* تذكيرات المتدرب بتتفحص في كل دورة، ومكررة الحماية بمفاتيح في KV */
-    try{ await traineeReminders(env); }catch(e){}
-    /* تنبيه الكابتن بالغايبين: مرة واحدة في اليوم، ١٢:٠٠ UTC = ٢:٠٠ الضهر بتوقيت القاهرة */
-    try{ if(new Date(Number(event && event.scheduledTime) || Date.now()).getUTCHours() === 12) await coachAbsence(env); }catch(e){}
-    /* تذكير الاشتراكات: أسبوع قبل الانتهاء، ويوم الانتهاء، وبعدها بيوم */
-    try{ await subsReminders(env); }catch(e){}
+    /* الـcron بقى كل دقيقة. الشغل التقيل (ملخص، تذكيرات، غايبين، اشتراكات) بيفضل على إيقاعه
+       القديم كل ٣ ساعات بالظبط، عشان ما نستهلكش حصة KV ولا نبعت تذكير مرتين.
+       الدقيقة اللي مفيش فيها شغل بتخرج فورًا من غير أي قراءة أو كتابة. */
+    const tickAt = new Date(Number(event && event.scheduledTime) || Date.now());
+    const heavy = (tickAt.getUTCMinutes() === 0) && (tickAt.getUTCHours() % 3 === 0);
+    if(heavy){
+      try{ await refreshShowcase(env); }catch(e){}
+      /* تذكيرات المتدرب بتتفحص في كل دورة، ومكررة الحماية بمفاتيح في KV */
+      try{ await traineeReminders(env); }catch(e){}
+      /* تنبيه الكابتن بالغايبين: مرة واحدة في اليوم، ١٢:٠٠ UTC = ٢:٠٠ الضهر بتوقيت القاهرة */
+      try{ if(tickAt.getUTCHours() === 12) await coachAbsence(env); }catch(e){}
+      /* تذكير الاشتراكات: أسبوع قبل الانتهاء، ويوم الانتهاء، وبعدها بيوم */
+      try{ await subsReminders(env); }catch(e){}
+    }
+    /* تذكيرات الميعاد بالظبط (راحة/مكملات) بتتفحص كل دقيقة من طابور KV — بترجع فورًا لو الطابور فاضي. */
+    try{ await dueQueue(env); }catch(e){}
     /* الملخص بيتبعت مرة واحدة في اليوم بس: الساعة 07:00 UTC = 09:00 القاهرة.
        الميعاد نفسه بيشتغل كل 3 ساعات عشان قائمة البرامج تتحدث لو الخدمة كانت واقعة. */
     const h = new Date(Number(event && event.scheduledTime) || Date.now()).getUTCHours();

@@ -140,6 +140,7 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
     const ms=best.t-now;
     if(ms>6*3600*1000) return;   /* المؤقتات الطويلة مش موثوقة — بنعيد التسليح بعد شوية */
     suppT=setTimeout(()=>{ try{ checkSuppReminders() }catch(_){} }, ms);
+    try{ scheduleServer(best.t,'💊 تذكير المكمل','ميعاد '+best.x.name+(best.x.dose?(' — '+best.x.dose):'')) }catch(_){}
     try{ if(navigator.serviceWorker&&navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({type:'csh-arm-supp',endAt:best.t,name:best.x.name,dose:best.x.dose||''}) }catch(_){}
   }
   function checkSuppReminders(){
@@ -154,6 +155,20 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
      لما الكابتن يبعت رسالة، الإشعار بيتبعت من السيرفر (الوركر) مش من الصفحة،
      عشان يوصل والمتدرب قافل التطبيق تمامًا. لو الصفحة نفسها هي اللي بعتت
      (يعني الكابتن موجود) الإشعار بيتبعت في نفس اللحظة. */
+  /* حجز تذكير في ميعاد بالظبط على السيرفر (يوصل والتطبيق مقفول) */
+  async function scheduleServer(at, title, body){
+    if(!traineeMode||!activeTid) return null;
+    try{
+      if(typeof Notification==='undefined'||Notification.permission!=='granted') return null;
+      const f=await firestore(); const u=f.auth&&f.auth.currentUser; if(!u) return null;
+      const reg=await navigator.serviceWorker.ready;
+      const sub=await reg.pushManager.getSubscription(); if(!sub) return null;
+      const tk=await u.getIdToken();
+      const r=await fetch('https://csh-push.cshcoach.workers.dev/schedule',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tk},body:JSON.stringify({tid:activeTid,tail:sub.endpoint.slice(-24),at:Number(at),title:String(title||'تذكير'),body:String(body||'')})});
+      return r.status;
+    }catch(_){ return null }
+  }
+  window.__cshSchedule=scheduleServer;
   /* إشعار الكابتن إن المتدرب بعت رسالة — من السيرفر عشان يوصل والكابتن قافل التطبيق */
   async function notifyCoach(tid, text){
     if(!traineeMode||!tid) return null;
