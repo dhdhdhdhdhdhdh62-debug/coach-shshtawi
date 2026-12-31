@@ -1,6 +1,6 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
 let OFFLINE_TEST = false; // للاختبار بس: بيخلي الـservice worker يخدم من الكاش كإن النت مقفول
-const CACHE_NAME = 'csh-coach-2026-12-31.137';
+const CACHE_NAME = 'csh-coach-2026-12-31.138';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const NETWORK_TIMEOUT = 4500;
 
@@ -23,7 +23,7 @@ function fetchT(url, ms){
    وده كان بيخلي register() يرجّع AbortError ومفيش عامل جديد يتفعّل خالص. */
 // الملفات الأساسية اللازمة لفتح التطبيق والصفحات الرئيسية دون اتصال.
 const APP_SHELL = [
-  './js/csh-needs-me.js?v=6','./js/csh-absent-v1.js?v=7','./js/csh-offline-bar-v1.js?v=18','./js/csh-prog-templates-v1.js?v=2','./js/csh-weekly-report-v1.js?v=9', './js/csh-numbers-v1.js?v=2','./js/csh-before-after-v1.js?v=4','./js/csh-home-merge-v1.js?v=1','./js/csh-week-board.js?v=1',
+  './js/csh-needs-me.js?v=6','./js/csh-absent-v1.js?v=7','./js/csh-offline-bar-v1.js?v=19','./js/csh-prog-templates-v1.js?v=2','./js/csh-weekly-report-v1.js?v=9', './js/csh-numbers-v1.js?v=2','./js/csh-before-after-v1.js?v=4','./js/csh-home-merge-v1.js?v=1','./js/csh-week-board.js?v=1',
   './js/coach-home-tidy-v1.js?v=2',
   './coach-home-v3.js?v=8',
   './coach-home-v3.css?v=10',
@@ -56,7 +56,7 @@ const APP_SHELL = [
   './js/csh-publish-v1.js?v=6',
   './js/csh-followup-board-v1.js?v=10',
   './js/csh-shell-v1.js?v=3',
-  './js/csh-sync-v1.js?v=18',
+  './js/csh-sync-v1.js?v=19',
   './js/csh-saved-tabs-v1.js?v=10',
   './js/csh-client-tabs-v1.js?v=1',
   './js/coach-load-nutrition.js?v=1',
@@ -112,6 +112,8 @@ APP_SHELL.push(
   './../assets/fonts/cairo-arabic.woff2',
   './../assets/fonts/cairo-latin.woff2',
   './req-home.js?v=4',
+  './../assets/logo/logo-mark.png',
+  './coach-hero.jpg',
   './coach-theme-cream.css?v=1',
   './csh-look.css?v=2',
   './assets/startup/startup-750x1334.jpg?v=4',
@@ -125,7 +127,7 @@ APP_SHELL.push(
   './assets/startup/startup-1206x2622.jpg?v=4',
   './assets/startup/startup-1320x2868.jpg?v=4',
   './../assets/csh-brand-lockup.css?v=3',
-  './js/csh-errcatch-v1.js?v=22',
+  './js/csh-errcatch-v1.js?v=23',
   './js/csh-latin-nums-v1.js?v=2',
   './../trainee-app/local-video-bindings.js?v=11',
   './js/csh-used-count-v1.js?v=2',
@@ -138,10 +140,10 @@ APP_SHELL.push(
   './coach-nav-v2.js?v=19',
   './push-config.js?v=2',
   './push-web.js?v=10',
-  './js/csh-clients-cloud-v1.js?v=21',
+  './js/csh-clients-cloud-v1.js?v=22',
   './js/csh-photo-cloud-v1.js?v=2',
   './push-state-v1.js?v=10',
-  './js/csh-bundle-d-v1.js?v=39',
+  './js/csh-bundle-d-v1.js?v=40',
   './js/csh-reviews-v1.js?v=20'
 );
 
@@ -200,15 +202,22 @@ async function cacheFirebase(cache, url, seen = new Set()) {
 
 async function precache() {
   const cache = await caches.open(CACHE_NAME);
+  let done = 0, failed = 0;
   await Promise.all(APP_SHELL.map(async path => {
     try {
-      const request = new Request(path, { cache: 'reload' });
+      /* الملف اللي متخزّن خلاص ما بنعيد تحميله — كده التخزين بيكمّل من حيث وقف
+         بدل ما يبدأ من الأول كل مرة (وده اللي كان بيخليه يتقطع عند مهلة التثبيت). */
+      const req = new Request(path);
+      if (await cache.match(req)) { done++; return; }
       const response = await fetchT(path, 6000);
-      await putIfValid(cache, request, response);
+      await putIfValid(cache, new Request(path, { cache: 'reload' }), response);
+      done++;
     } catch (_) {
       // بعض الملفات الاختيارية قد لا تكون موجودة في كل نسخة منشورة.
+      failed++;
     }
   }));
+  try { self.__cshPrecacheLeft = APP_SHELL.length - done; } catch (_) {}
 
   const seen = new Set();
   await Promise.all(FIREBASE_ENTRY.map(url => cacheFirebase(cache, url, seen)));
@@ -259,6 +268,7 @@ self.addEventListener('message', event => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
   if (event.data && event.data.type === 'CSH_NET_OFF') { OFFLINE_TEST = !!event.data.on; return; }
   if (event.data && event.data.type === 'CHECK_UPDATES') event.waitUntil(checkUpdates());
+  if (event.data && event.data.type === 'PRECACHE_TOPUP') event.waitUntil(precache().catch(() => {}));
 });
 
 // أي ملف صفحة أو كود اترفع من جديد يتحدّث في الكاش، حتى من غير تغيير رقم النسخة.
@@ -303,7 +313,9 @@ self.addEventListener('activate', event => {
     try {
       const cc = await caches.open(CACHE_NAME);
       const have = await cc.keys();
-      if (have.length < 5) await precache();
+      /* بنكمّل الناقص في كل تفعيل (مش بس لما الكاش فاضي): الملفات المتخزّنة بتتخطى،
+         فالتكلفة صفر لو مفيش ناقص، ولو التثبيت اتقطع عند المهلة بيكمّل من هنا. */
+      if (have.length < APP_SHELL.length) await precache();
     } catch (_) {}
   })());
 });
