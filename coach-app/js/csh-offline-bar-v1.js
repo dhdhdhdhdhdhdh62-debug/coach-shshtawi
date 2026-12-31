@@ -22,7 +22,11 @@ function paint(){
   }
   if(off){bar.textContent='🔌 أوفلاين — كل حاجة بتتحفظ على جهازك وهتترفع لوحدها لما النت يرجع'+(p.n?' · '+p.n+' عملية معلّقة':'');bar.style.display='block';return}
   if(busy){
-    bar.textContent='⏳ فيه تغييرات لسه ما اترفعت — بتترفع لوحدها'+(p.n?' · '+p.n+' عملية':'')+(p.err?' · اضغط تشوف السبب':'')+' — متقفلش التطبيق';
+    if(p.err==='signed-out'){
+      bar.textContent='🔑 مش مسجّل دخول — التغييرات محفوظة على جهازك بس ومش بتترفع. اضغط للتفاصيل';
+    } else {
+      bar.textContent='⏳ فيه تغييرات لسه ما اترفعت — بتترفع لوحدها'+(p.n?' · '+p.n+' عملية':'')+(p.err?' · اضغط تشوف السبب':'')+' — متقفلش التطبيق';
+    }
     bar.style.pointerEvents=p.err?'auto':'none';
     bar.style.cursor=p.err?'pointer':'default';
     bar.style.display='block';

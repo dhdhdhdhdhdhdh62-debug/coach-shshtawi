@@ -87,7 +87,18 @@ async function push(){
   if(busy)return {ok:false,why:'busy'};
   busy=true;dirty=false;lastTryAt=Date.now();
   try{
-    var F=await fsApi();if(!F)return {ok:false,why:'signed-out'};
+    var F=await fsApi();
+    if(!F){
+      /* مش مسجّل دخول: قبل كده كان بيرجع في صمت، فالشريط يفضل يقول «بتترفع لوحدها»
+         وهي مش بترفع حاجة. دلوقتي بنقولها صريحة ونسجّلها مرة واحدة. */
+      lastErr='signed-out';
+      if(!window.__cshSignedOutLogged){
+        window.__cshSignedOutLogged=true;
+        try{ if(window.cshErrLog)window.cshErrLog('sync stopped: signed-out (no coach session on this device)',{}); }catch(_){}
+      }
+      try{window.dispatchEvent(new Event('csh:sync-state'))}catch(_){}
+      return {ok:false,why:'signed-out'};
+    }
     var stores={},total=0,skipped=[];
     for(var i=0;i<KEYS.length;i++){
       var k=KEYS[i],v=get(k);
@@ -98,6 +109,7 @@ async function push(){
     }
     await F.setDoc(F.doc(db,COL,uid),{v:1,at:Date.now(),enc:'gzip-b64',keys:Object.keys(stores),skipped:skipped,stores:stores},{merge:true});
     lastPush=Date.now();lastErr='';fails=0;
+    try{window.__cshSignedOutLogged=false}catch(_){}
     try{localStorage.setItem('csh_sync_last_v1',String(lastPush))}catch(e){}
     try{window.dispatchEvent(new Event('csh:sync-state'))}catch(_){}
     return {ok:true,keys:Object.keys(stores),bytes:total,skipped:skipped};
