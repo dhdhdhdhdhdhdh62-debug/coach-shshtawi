@@ -22,3 +22,24 @@
  var oldGo=window.go;if(typeof oldGo==='function'&&!oldGo.__cf){window.go=function(page){oldGo(page);if(page==='communication')setTimeout(renderCommunication,0);if(page==='followup'){/* الحاوية بتتنقل للرئيسية كـ«مهام المتابعة»، فصفحة المتابعة كانت تفضل فاضية */var _p=document.getElementById('page-followup'),_h=document.getElementById('followupHost');if(_p&&_h&&_h.parentNode!==_p)_p.appendChild(_h);setTimeout(renderFollowup,0)}};window.go.__cf=1;}
  document.addEventListener('DOMContentLoaded',function(){renderNavBadges()});
 })();
+/* صفحة «المتابعة»: حاوية المتابعة بتتنقل للرئيسية كـ«مهام المتابعة»، والصفحة تفضل فاضية.
+   هنا بنرجع الحاوية لمكانها ونعرض الصفحة لما المستخدم يفتحها من القائمة. */
+(function(){
+ function showFollowup(){
+  var p=document.getElementById('page-followup'),h=document.getElementById('followupHost');
+  if(!p||!h)return;
+  if(h.parentNode!==p)p.appendChild(h);
+  var secs=document.querySelectorAll('main>section');
+  for(var i=0;i<secs.length;i++)secs[i].classList.add('hidden');
+  p.classList.remove('hidden');
+  document.querySelectorAll('.nav button').forEach(function(b){b.classList.toggle('active',b.dataset&&b.dataset.page==='followup')});
+  try{window.renderFollowup&&window.renderFollowup()}catch(e){}
+  try{window.scrollTo({top:0,behavior:'auto'})}catch(e){}
+ }
+ document.addEventListener('click',function(ev){
+  var b=ev.target&&ev.target.closest?ev.target.closest('.nav button[data-page="followup"],button[data-page="followup"]'):null;
+  if(!b)return;
+  setTimeout(showFollowup,60);setTimeout(showFollowup,600);
+ },true);
+ window.cshShowFollowup=showFollowup;
+})();

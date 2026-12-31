@@ -236,7 +236,7 @@
     publish: 'js/csh-publish-v1.js?v=6',
     trialAdmin: 'trial-admin.js?v=5',
     weekBoard: 'js/csh-week-board.js?v=1',
-    commFollow: 'js/csh-communication-followup-js.js?v=1',
+    commFollow: 'js/csh-communication-followup-js.js?v=2',
     
     clientExport: 'js/csh-client-export.js?v=1',
     clientWorkbench: './js/coach-client-workbench-v1.js?v=6',
