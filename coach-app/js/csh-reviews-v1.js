@@ -123,16 +123,27 @@
       + '<div class="muted">التقييم بيوصل هنا غير منشور. انت اللي تختار اللي يظهر على صفحة العرض.</div></div></div>'
       + '<div class="rv-sum" id="cshRevSum"></div><div class="rv-list" id="cshRevList"></div>';
     main.appendChild(sec);
-    /* زرار في القائمة الأصلية — الشريط السفلي و«أدوات» بيقروا منه */
-    var nav = document.querySelector('nav.nav');
-    if (nav && !nav.querySelector('button[data-page="reviews"]')) {
-      var b = document.createElement('button');
-      b.type = 'button'; b.setAttribute('data-page', 'reviews'); b.textContent = '⭐ تقييمات المتدربين';
-      b.onclick = function () { try { window.go('reviews') } catch (e) {} };
-      nav.appendChild(b);
-    }
+    navEntry();
     render();
     return sec;
+  }
+
+  /* مدخل الصفحة في «المزيد» (والشريط الجانبي لو موجود) — نفس نمط «أدوات وتقارير»
+     اللي التطبيق بيستخدمه، عشان يبان في القائمة ويشتغل بالضغط. */
+  function navEntry() {
+    var grids = [document.querySelector('#moreSheet .more-grid'), document.getElementById('cshSide')];
+    grids.forEach(function (g) {
+      if (!g || g.querySelector('[data-p="reviews"]')) return;
+      var k = document.createElement('button');
+      k.type = 'button';
+      k.dataset.p = 'reviews';
+      k.innerHTML = '<i>⭐</i><span>تقييمات المتدربين</span>';
+      k.addEventListener('click', function () {
+        try { var ms = document.getElementById('moreSheet'); if (ms) ms.classList.remove('open') } catch (e) {}
+        try { window.go('reviews') } catch (e) { console.error('[csh]', e) }
+      });
+      g.insertBefore(k, g.firstChild);
+    });
   }
 
   /* ربط صفحة التقييمات بدالة التنقل الحالية */
@@ -169,6 +180,7 @@
   function boot() {
     hookGo();
     section();
+    navEntry();
     load();
     if (!ready && ++tries < 40) setTimeout(boot, 800);
   }
