@@ -12,8 +12,15 @@ function pending(){
   try{var s=window.CSH_SYNC&&window.CSH_SYNC.status&&window.CSH_SYNC.status();if(s&&s.pending)sd=true;if(s&&s.lastErr)err=String(s.lastErr)}catch(e){}
   return {n:n,sd:sd,err:err};
 }
+/* الشريط بيظهر بس لو الحاجة المستنية عدّى عليها وقت فعلاً (20 ثانية).
+   الرفع بياخد ثواني بعد كل كتابة، فقبل كده الشريط كان بيلمع مع كل حفظ
+   حتى وهو بيرفع عادي. */
+var pendSince=0;
 function paint(){
   var off=(navigator.onLine===false),p=pending(),busy=(p.n>0||p.sd);
+  if(busy&&!pendSince)pendSince=Date.now();
+  if(!busy)pendSince=0;
+  if(!off&&busy&&(Date.now()-pendSince)<20000&&p.err!=='signed-out'){bar&&(bar.style.display='none');return}
   if(!bar){
     bar=document.createElement('div');bar.id='cshOffBar';bar.setAttribute('role','status');
     bar.style.cssText='position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:9998;border-radius:999px;padding:6px 12px;font:800 12px/1.7 Cairo,system-ui,sans-serif;text-align:center;background:#7a4a00;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.25);pointer-events:none;display:none';
