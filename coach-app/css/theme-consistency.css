@@ -54,3 +54,22 @@ html:not([data-theme="light"]) article.ti-note{background:#101a26 !important;col
 html[data-theme="light"] .ti-bar{background:#f2e2c9 !important}
 html[data-theme="light"] .bal-bar{background:#ece0cd !important}
 html:not([data-theme="light"]) .ti-bar{background:#21314b !important}
+
+/* ===== وسوم المكتبة وزر «مفضلة» =====
+   ألوان الوسوم كانت مكتوبة لغامق (أزرق/بيج فاتح)، وزر المفضلة كان غامق ثابت
+   في الثيمين، فكانوا شبه مختفيين على الكارت الفاتح. */
+html[data-theme="light"] .tg{border-color:#e0c49a!important;background:#fdf3e3!important}
+html[data-theme="light"] .tg.t-Compound{color:#1b4f8a!important}
+html[data-theme="light"] .tg.t-Isolation{color:#5b2f8a!important}
+html[data-theme="light"] .tg.d-Beginner{color:#1c6b3f!important}
+html[data-theme="light"] .tg.d-Intermediate{color:#8a5a00!important}
+html[data-theme="light"] .tg.d-Advanced{color:#9b2222!important}
+html[data-theme="light"] .tg.bad{color:#8a4b00!important;border-color:#d8a76a!important}
+html[data-theme="light"] .tg.ok{color:#1c6b3f!important}
+html[data-theme="light"] .favorite-btn{background:#fff6e6!important;color:#8a4b00!important;border:1px solid #e0b877!important}
+html[data-theme="light"] .favorite-btn *{color:#8a4b00!important}
+html:not([data-theme="light"]) .tg{background:#0f1a26!important;border-color:#2b3a4d!important}
+html:not([data-theme="light"]) .favorite-btn{background:#1b2836!important;color:#f0cf95!important;border:1px solid #33465c!important}
+html:not([data-theme="light"]) .favorite-btn *{color:#f0cf95!important}
+/* نص غامق على خلفية غامقة في الوضع الليلي */
+html:not([data-theme="light"]) .csh-feature-launch{color:#f3e3c9!important}
