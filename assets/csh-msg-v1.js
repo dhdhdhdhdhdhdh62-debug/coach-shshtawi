@@ -21,7 +21,22 @@
     if(!t) return;
     var warn=(opts.warn!=null)?!!opts.warn:WARN.test(t);
     var b=box();
+    /* مفيش تكديس: الرسالة العادية الجديدة بتحل مكان اللي قبلها (زي التوست القديم)،
+       والتحذير بيفضل — بس بحد أقصى 3 تحذيرات على الشاشة عشان ما يغطّوش التطبيق. */
+    try{
+      var kids=[].slice.call(b.children);
+      for(var i=0;i<kids.length;i++){
+        var k=kids[i];
+        if(k.getAttribute('data-msg')===t){k.remove();continue}
+        if(!warn&&!k.classList.contains('csh-msg-warn'))k.remove();
+      }
+      if(warn){
+        var ws=[].slice.call(b.children).filter(function(x){return x.classList.contains('csh-msg-warn')});
+        while(ws.length>=3){ws.shift().remove()}
+      }
+    }catch(e){}
     var el=document.createElement('div');
+    try{el.setAttribute('data-msg',t)}catch(e){}
     el.className='csh-msg'+(warn?' csh-msg-warn':'');
     el.style.cssText='pointer-events:auto;display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:14px;font:15px/1.6 system-ui;text-align:right;box-shadow:0 8px 24px rgba(0,0,0,.25);'+
       (warn?'background:#3a1414;color:#ffe7e7;border:2px solid #e04b4b':'background:#1f1a10;color:#f6e9cf;border:1px solid rgba(226,176,78,.45)');
