@@ -231,7 +231,18 @@
       for (var id in upload) {
         var row = m.list.filter(function (r) { return String(r.id) === String(id); })[0];
         if (!row) continue;
-        try { await writeRow(ctx, row); } catch (e) { failed.push(id); }
+        try { await writeRow(ctx, row); }
+        catch (e) {
+          failed.push(id);
+          var code = String((e && e.code) || (e && e.message) || e);
+          try {
+            if (window.cshErrLog && !(window.__cshRowErrLogged && window.__cshRowErrLogged[id])) {
+              window.__cshRowErrLogged = window.__cshRowErrLogged || {};
+              window.__cshRowErrLogged[id] = code;
+              window.cshErrLog('client upload failed: ' + code, {id: String(id), name: String((row && row.name) || '').slice(0, 40)});
+            }
+          } catch (_) {}
+        }
       }
       jset(DIRTY, failed);
       if (failed.length) {
@@ -244,6 +255,7 @@
       return { ok: true, count: m.list.length, list: m.list };
     } catch (e) {
       say('السحابة مردتش: ' + ((e && e.code) || (e && e.message) || 'خطأ') + ' — البيانات على الجهاز زي ما هي', true);
+      try { if (window.cshErrLog) window.cshErrLog('clients sync failed: ' + String((e && e.code) || (e && e.message) || e), {dirty: (jget(DIRTY, []) || []).length}); } catch (_) {}
       return { ok: false, why: 'error', error: String((e && e.message) || e) };
     } finally {
       busy = false;
@@ -268,6 +280,7 @@
       if (dirty.indexOf(String(row.id)) < 0) dirty.push(String(row.id));
       jset(DIRTY, dirty);
       say('اتحفظ على الجهاز بس — السحابة مردتش: ' + ((e && e.code) || 'خطأ') + '. حاول تاني.', true);
+      try { if (window.cshErrLog) window.cshErrLog('client save failed: ' + String((e && e.code) || (e && e.message) || e), {id: String(row.id)}); } catch (_) {}
       return { ok: false, why: 'upload-failed', error: String((e && e.message) || e) };
     }
   }
@@ -380,6 +393,13 @@
 
     /* أول مزامنة بعد التحميل، ومع رجوع النت */
     setTimeout(function(){ sync(); }, 4000);
+    /* أي عنصر فشل رفعه بيفضل في الطابور: بنعيد المحاولة لوحدنا كل دقيقة،
+       وبعد 5 دقايق لو لسه فاشل بنسجله في الأخطاء ونكمل محاولة (مش بنستسلم). */
+    setInterval(function(){
+      var d = jget(DIRTY, []) || [];
+      if (!d.length) return;
+      sync();
+    }, 60000);
     window.addEventListener('online', function(){ setTimeout(function(){ sync(); }, 1500); });
     document.addEventListener('visibilitychange', function(){
       if(document.visibilityState==='visible' && !busy) setTimeout(function(){ sync(); }, 800);

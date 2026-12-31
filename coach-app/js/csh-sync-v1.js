@@ -8,7 +8,7 @@
 var KEYS=['csh_clients_v1','coachShshtawyPrograms','csh_phones_v1','csh_nutrition_v1','csh_payments_v1',
           'csh_goals_v1','csh_attendance_v1','csh_online_links_v1','csh_link_prog_v1','csh_coach_profile_v1'];
 var COL='coachData', MAXDOC=900000;
-var timer=null, dirty=false, busy=false, ready=false, db=null, uid=null, lastPush=0, lastErr='', lastWrite=0;
+var timer=null, dirty=false, busy=false, ready=false, db=null, uid=null, lastPush=0, lastErr='', lastWrite=0, fails=0, lastTryAt=0;
 
 function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function set(k,v){try{localStorage.setItem(k,v)}catch(e){console.error("[csh]",e)}}
@@ -85,7 +85,7 @@ async function restore(){
 /* رفع: بياخد المحلي كله ويكتبه مرآة */
 async function push(){
   if(busy)return {ok:false,why:'busy'};
-  busy=true;dirty=false;
+  busy=true;dirty=false;lastTryAt=Date.now();
   try{
     var F=await fsApi();if(!F)return {ok:false,why:'signed-out'};
     var stores={},total=0,skipped=[];
@@ -97,11 +97,20 @@ async function push(){
       total+=b64.length;stores[k]={b64:b64,len:v.length,at:Date.now()};
     }
     await F.setDoc(F.doc(db,COL,uid),{v:1,at:Date.now(),enc:'gzip-b64',keys:Object.keys(stores),skipped:skipped,stores:stores},{merge:true});
-    lastPush=Date.now();lastErr='';
+    lastPush=Date.now();lastErr='';fails=0;
     try{localStorage.setItem('csh_sync_last_v1',String(lastPush))}catch(e){}
     try{window.dispatchEvent(new Event('csh:sync-state'))}catch(_){}
     return {ok:true,keys:Object.keys(stores),bytes:total,skipped:skipped};
-  }catch(e){lastErr=String(e&&e.code||e);dirty=true;try{window.dispatchEvent(new Event('csh:sync-state'))}catch(_){};return {ok:false,why:lastErr}}
+  }catch(e){
+    lastErr=String((e&&e.code)||(e&&e.message)||e);
+    fails++;
+    dirty=true;
+    try{
+      if(window.cshErrLog)window.cshErrLog('sync push failed: '+lastErr,{keys:Object.keys(stores||{}),bytes:total});
+    }catch(_){}
+    try{window.dispatchEvent(new Event('csh:sync-state'))}catch(_){}
+    return {ok:false,why:lastErr}
+  }
   finally{busy=false}
 }
 
@@ -112,7 +121,14 @@ async function boot(){
     ready=true;
     var r=await restore();
     await push();                                   /* backfill أول مرة + مرآة دائمة */
-    setInterval(function(){if(dirty)push()},20000);
+    /* إعادة المحاولة لوحدها بتباعد متزايد (20 ثانية → 5 دقايق) لحد ما تنجح،
+       بدل ما تستنى كتابة جديدة أو رجوع النت. */
+    setInterval(function(){
+      if(!dirty)return;
+      var wait=Math.min(300000,20000*Math.pow(2,Math.min(fails,4)));
+      if(Date.now()-lastTryAt<wait)return;
+      push();
+    },15000);
     window.CSH_SYNC={push:push,restore:restore,readDoc:readDoc,status:function(){return {uid:uid,ready:ready,lastPush:lastPush,lastErr:lastErr,dirty:!!dirty,busy:!!busy,pending:(lastWrite>lastPush)||!!lastErr}}};
     /* أول ما النت يرجع: ارفع اللي مستني على طول بدل ما نستنى كتابة جديدة */
     addEventListener('online',function(){dirty=true;setTimeout(function(){push()},1500)});

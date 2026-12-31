@@ -21,6 +21,15 @@
     return s.slice(0,max||400);
   }
   window.cshErrScrub=scrub;
+  /* تسجيل خطأ من أي موديول (زي فشل المزامنة) في نفس المخزن اللي بانل «آخر الأخطاء»
+     بيقراه، وبيترفع لمستند err_ في coachBackup زي باقي الأخطاء. */
+  window.cshErrLog=function(msg,extra){
+    try{
+      save({t:Date.now(), msg:scrub(msg,400), file:'sync', line:0, col:0, stack:scrub(extra?JSON.stringify(extra):'',600), page:String(location.pathname||''), ua:String(navigator.userAgent||'').slice(0,200)});
+      queue.push({t:Date.now(), msg:scrub(msg,400), file:'sync', line:0, col:0, stack:scrub(extra?JSON.stringify(extra):'',600), page:String(location.pathname||''), ua:String(navigator.userAgent||'').slice(0,200)});
+      tries=0; dead=false; schedule(1500);
+    }catch(e){}
+  };
   function save(o){
     try{
       var a=[];

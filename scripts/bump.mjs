@@ -55,6 +55,11 @@ if (which === 'coach') {
   bumpQuery('coach-app/sw.js', 'csh-bundle-d-v1.js');
   bumpQuery('coach-app/index.html', 'csh-reviews-v1.js');
   bumpQuery('trainee-app/index.html', 'csh-reviews-v1.js');
+  // ملفات المزامنة والأخطاء: تتغير نسختها مع كل بيلد عشان الكاش ما يخدمش نسخة قديمة
+  ['csh-sync-v1.js', 'csh-clients-cloud-v1.js', 'csh-offline-bar-v1.js', 'csh-errcatch-v1.js'].forEach(function (n) {
+    bumpQuery('coach-app/index.html', n);
+    bumpQuery('coach-app/sw.js', n);
+  });
 } else {
   bumpFile('trainee-app/sw.js', `csh-trainee-${cur}`, `csh-trainee-${next}`);
   // __CSH_BUILD في صفحة المتدرب لازم يتغيّر مع كل بيلد، وإلا الصفحة تفضل تقول رقم قديم
