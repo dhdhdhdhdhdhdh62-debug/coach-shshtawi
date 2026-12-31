@@ -2,7 +2,7 @@
  'use strict';
  var E=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
  var rd=function(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
- var N=function(n){return Number(n||0).toLocaleString('ar-EG')};
+ var N=function(n){return Number(n||0).toLocaleString('ar-EG-u-nu-latn')};
  var say=function(m){try{window.toast(m)}catch(e){alert(m)}};
  var CH='csh_challenges_v1',SHOWALL=false;
  var pad=function(n){return String(n).padStart(2,'0')};
@@ -92,7 +92,7 @@
  function paintCh(){
   var x=chBox();if(!x)return;var cl=rd('csh_clients_v1',[]),all=rd(CH,{}),logs=rd('csh_logs_v1',[]);
   if(!cl.length){x.innerHTML='';return}
-  var mon=new Date().toLocaleDateString('ar-EG',{month:'long',timeZone:'Africa/Cairo'});
+  var mon=new Date().toLocaleDateString('ar-EG-u-nu-latn',{month:'long',timeZone:'Africa/Cairo'});
   var rows=cl.filter(function(c){return all[c.id]}).map(function(c){var ch=all[c.id],p=chProg(c,ch,logs),over=cairoToday()>ch.to;
    return '<div class="home-item"><div style="flex:1;min-width:0"><strong>'+E(c.name)+'</strong><small>'+E(ch.title)+' • '+N(p.d)+' من '+N(ch.target)+' حصة'+(p.d>=ch.target?' • 🎉 خلّص':over?' • انتهى':'')+'</small><div style="height:6px;background:rgba(127,127,127,.28);border-radius:99px;margin-top:6px;overflow:hidden"><i style="display:block;height:100%;width:'+p.pct+'%;background:'+(p.d>=ch.target?'#7fe0a8':'#e2b04e')+';border-radius:99px"></i></div></div><button class="btn" data-ch="del" data-id="'+E(c.id)+'">مسح</button></div>'}).join('');
   x.innerHTML='<article class="home-panel hx2-wide"><div class="home-panel-head"><div><h3>🏁 تحدي الشهر</h3><p>حدد عدد الحصص — بيظهر للمتدرب كشريط تقدّم في صفحته</p></div></div>'

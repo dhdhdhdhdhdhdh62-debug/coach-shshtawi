@@ -193,7 +193,7 @@ async function rejectPay(id){
 function waChat(r,txt){return 'https://wa.me/'+normPhone(r.phone)+'?text='+encodeURIComponent(txt)}
 function rowHtml(r){
   const st=payState(r),b=buyOf(r);
-  const money=b.amt?(' — <b style="color:#8a4a12">'+b.amt.toLocaleString('ar-EG')+' جنيه</b>'):'';
+  const money=b.amt?(' — <b style="color:#8a4a12">'+b.amt.toLocaleString('ar-EG-u-nu-latn')+' جنيه</b>'):'';
   const pending=r.status!=='imported'&&r.payStatus!=='paid';
   return '<div class="jr" style="display:block">'
    +'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">'
@@ -273,7 +273,7 @@ function usageRows(){
   LS('csh_renew_req_v1',[]).forEach(q=>{const d=discOf({notes:q.note});if(d){const n=Number(q.price)||0,g=n?Math.round(n*100/(100-d.pct)):0;rows.push({code:d.code,pct:d.pct,name:nm(q.clientId),src:'تجديد'+(q.pkg?' — '+q.pkg:'')+(q.price?' — '+q.price+' ج':''),at:Number(q.at)||0,gross:g,net:n})}});
   return rows.sort((a,b)=>b.at-a.at)}
 function codesPanel(){
-  const use=usageRows(),cnt=c=>use.filter(u=>u.code===c).length,fm=n=>Number(n||0).toLocaleString('ar-EG'),agg=a=>({n:a.length,off:a.reduce((t,u)=>t+(u.gross&&u.net?u.gross-u.net:0),0),net:a.reduce((t,u)=>t+(u.net||0),0)}),tot=agg(use);
+  const use=usageRows(),cnt=c=>use.filter(u=>u.code===c).length,fm=n=>Number(n||0).toLocaleString('ar-EG-u-nu-latn'),agg=a=>({n:a.length,off:a.reduce((t,u)=>t+(u.gross&&u.net?u.gross-u.net:0),0),net:a.reduce((t,u)=>t+(u.net||0),0)}),tot=agg(use);
   const all=[{id:'CS30',pct:30,active:true,builtin:true}].concat(codes.filter(x=>x.id!=='CS30'));
   let h='<details id="jnCodes" style="margin-top:12px"'+(codesOpen?' open':'')+'><summary style="cursor:pointer;font-weight:800">🏷️ أكواد الخصم'+(use.length?' <span class="jb">'+use.length+'</span>':'')+'</summary>'
    +'<div class="muted" style="margin:6px 0">كل مرة متدرب يستخدم كود (في التسجيل أو التجديد) بيظهر هنا باسمه وبتاخد تنبيه.</div>'
@@ -283,7 +283,7 @@ function codesPanel(){
   h+='<div class="jr"><div style="display:flex;gap:6px;flex-wrap:wrap;width:100%"><input id="dcCode" maxlength="12" dir="ltr" placeholder="الكود (حروف وأرقام)" style="flex:2;min-width:120px"><input id="dcPct" type="number" min="1" max="90" inputmode="numeric" placeholder="الخصم %" style="flex:1;min-width:80px"><button class="btn primary" type="button" id="dcAdd">➕ إضافة كود</button></div></div>';
   if(authReady&&!signed)h+='<div class="muted">سجّل دخول الكابتن عشان تضيف أكواد جديدة.</div>';
   h+='<div style="margin-top:8px"><b>مين استخدم كود؟</b></div>';
-  h+=use.length?use.map(u=>'<div class="jr"><div><b>'+E(u.name)+'</b><small>'+E(u.code)+' ('+u.pct+'%) • '+E(u.src)+(u.at?' • '+new Date(u.at).toLocaleDateString('ar-EG'):'')+'</small></div></div>').join(''):'<div class="muted">لسه محدش استخدم كود.</div>';
+  h+=use.length?use.map(u=>'<div class="jr"><div><b>'+E(u.name)+'</b><small>'+E(u.code)+' ('+u.pct+'%) • '+E(u.src)+(u.at?' • '+new Date(u.at).toLocaleDateString('ar-EG-u-nu-latn'):'')+'</small></div></div>').join(''):'<div class="muted">لسه محدش استخدم كود.</div>';
   return h+'</details>'}
 async function addCode(){
   if(!signed||!F||!db){say('سجّل دخول الكابتن الأول');return}

@@ -1806,7 +1806,7 @@ function weekCard(w){
  return `<details class="cp cpd" data-cf="week"${CF.week?' open':''}><summary>📊 ملخص الأسبوع <small><bdi dir="ltr">${days} أيام • ${sets} جولة</bdi></small></summary><div class="cmgrid"><div><b>${days}</b><small>أيام تمرين</small></div><div><b>${sets}</b><small>جولة</small></div><div><b>${v>=1000?(v/1000).toFixed(1)+' طن':v+' كجم'}</b><small>حجم التدريب</small></div></div>${prs.length?`<div class="chg up">🏆 أرقام قياسية: ${prs.slice(0,3).map(p=>esc(p.n)+' '+esc(p.w)+' كجم').join('، ')}</div>`:''}</details>`
 }
 const CF={},HD={};
-function logHtml(l){return EDIT&&EDIT.id===l.id?editForm(l):`<div class="log"><div><b>${esc(logName(l))}</b><small>${esc(l.date)}${l.createdAt?' • '+esc(new Date(l.createdAt).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'})):''}${l.notes?' • '+esc(l.notes):''}${l.pending?' • بانتظار المزامنة':''}</small></div><div>${esc(l.sets)}×${esc(l.reps)}<br>${esc(l.weight)} كجم</div>${Array.isArray(l.perSet)&&l.perSet.length?`<div class="lx">${esc(fmtSets(l))}${l.rir?' • RIR '+esc(l.rir):''}</div>`:(l.rir?`<div class="lx">RIR ${esc(l.rir)}</div>`:'')}${l.coachNote&&l.coachNote.t?`<div class="lx cn">💬 الكابتن:${nw('hist',l.coachNote.at)} ${esc(l.coachNote.t)}</div><div class="lx">${repBox('log',l.id)}</div>`:''}${editBar(l)}</div>`}
+function logHtml(l){return EDIT&&EDIT.id===l.id?editForm(l):`<div class="log"><div><b>${esc(logName(l))}</b><small>${esc(l.date)}${l.createdAt?' • '+esc(new Date(l.createdAt).toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'})):''}${l.notes?' • '+esc(l.notes):''}${l.pending?' • بانتظار المزامنة':''}</small></div><div>${esc(l.sets)}×${esc(l.reps)}<br>${esc(l.weight)} كجم</div>${Array.isArray(l.perSet)&&l.perSet.length?`<div class="lx">${esc(fmtSets(l))}${l.rir?' • RIR '+esc(l.rir):''}</div>`:(l.rir?`<div class="lx">RIR ${esc(l.rir)}</div>`:'')}${l.coachNote&&l.coachNote.t?`<div class="lx cn">💬 الكابتن:${nw('hist',l.coachNote.at)} ${esc(l.coachNote.t)}</div><div class="lx">${repBox('log',l.id)}</div>`:''}${editBar(l)}</div>`}
 function histDays(w){
  const g=[],ix={};
  w.forEach(l=>{const d=String(l.date||'');if(!(d in ix)){ix[d]=g.length;g.push({d,a:[]})}g[ix[d]].a.push(l)});
@@ -1831,7 +1831,7 @@ function exportMyData(){
   const bd=B.map(l=>'<tr><td>'+esc(l.date)+'</td><td>'+esc(l.weight||'')+'</td><td>'+esc(l.waist||'')+'</td><td>'+esc(l.chest||'')+'</td><td>'+esc(l.arm||'')+'</td><td>'+esc(l.thigh||'')+'</td><td>'+esc(l.notes||'')+'</td></tr>').join('');
   const hb=H.map(l=>'<tr><td>'+esc(l.date)+'</td><td>'+esc(l.water||'')+'</td><td>'+esc(l.sleep||'')+'</td><td>'+esc(l.food==='good'?'ملتزم':l.food||'')+'</td></tr>').join('');
   let html='<div class="xhead"><img src="../assets/logo/logo-mark.webp" alt="CS" onerror="this.style.display=\'none\'"><div class="xbt"><b>COACH SHSHTAWY</b><small>Train Smart .. Get Stronger</small></div><div class="xtt">تقرير بياناتي</div></div><p class="xs">'+esc((T&&T.name)||'')+(p.name?' • البرنامج: '+esc(p.name):'')+(p.goal?' • الهدف: '+esc(p.goal):'')+'</p>'
-   +'<p class="xs">تاريخ التصدير: '+esc(new Date().toLocaleDateString('ar-EG'))+(first?' • من '+esc(first):'')+' • أيام التمرين: '+days.size+' • عدد السجلات: '+W.length+'</p>'
+   +'<p class="xs">تاريخ التصدير: '+esc(new Date().toLocaleDateString('ar-EG-u-nu-latn'))+(first?' • من '+esc(first):'')+' • أيام التمرين: '+days.size+' • عدد السجلات: '+W.length+'</p>'
    +(W.length?'<h2>التمارين</h2><table><tr><th>التاريخ</th><th>التمرين</th><th>الجولات (وزن×تكرار)</th><th>ملاحظة الكابتن</th></tr>'+wk+'</table>':'')
    +(B.length?'<h2>القياسات</h2><table><tr><th>التاريخ</th><th>الوزن</th><th>الوسط</th><th>الصدر</th><th>الذراع</th><th>الفخذ</th><th>ملاحظة</th></tr>'+bd+'</table>':'')
    +(H.length?'<h2>العادات اليومية</h2><table><tr><th>التاريخ</th><th>المية (كوباية)</th><th>النوم (ساعة)</th><th>الأكل</th></tr>'+hb+'</table>':'');
@@ -1872,7 +1872,7 @@ async function monthReport(btn){
   const st=[[String(days.size),'حصة اتسجلت'],[vol>=1000?(Math.round(vol/100)/10)+' طن':Math.round(vol)+' كجم','إجمالي الأوزان'],[pct==null?'—':pct+'٪','الالتزام بالجدول'],[dw==null?'—':dw===0?'ثابت':(dw>0?'زيادة ':'نقص ')+Math.abs(dw)+' كجم','تغيّر الوزن']];
   const W2=1080,MG=56,Y0=BRAND_HD+40,H2=Y0+380+30+104+Math.max(prs.length,1)*104+BRAND_FT+10;
   const cv=document.createElement('canvas');cv.width=W2;cv.height=H2;const c=cv.getContext('2d');
-  const K=brandPage(c,W2,H2,logo,'تقرير الشهر',[T&&T.name,new Date().toLocaleDateString('ar-EG',{month:'long',year:'numeric'})].filter(Boolean).join('  •  '));
+  const K=brandPage(c,W2,H2,logo,'تقرير الشهر',[T&&T.name,new Date().toLocaleDateString('ar-EG-u-nu-latn',{month:'long',year:'numeric'})].filter(Boolean).join('  •  '));
   st.forEach((s2,i)=>{const x=i%2?MG:MG+498,y=Y0+Math.floor(i/2)*190;brandCardBox(c,x,y,470,160,K);
    mrText(c,s2[0],x+235,y+80,'800 58px Cairo,sans-serif',K.em,'center',420);mrText(c,s2[1],x+235,y+130,'600 28px Cairo,sans-serif',K.meta,'center',420)});
   const by=Y0+380+30;brandBar(c,W2,by-12,K,'🏆 أرقامك القياسية','');
@@ -2355,7 +2355,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')xClose()});
 const pickKey=()=>'csh_pick_'+tid;
 function pickLoad(){try{const o=JSON.parse(localStorage.getItem(pickKey())||'{}')||{};return {like:Array.isArray(o.like)?o.like:[],no:Array.isArray(o.no)?o.no:[],at:o.at||0}}catch(e){return {like:[],no:[],at:0}}}
 function pickStore(o){try{localStorage.setItem(pickKey(),JSON.stringify(o))}catch(e){}}
-function pickCard(){if(typeof FOODS==='undefined')return '';const o=pickLoad();if(o.at&&Date.now()-o.at<7*864e5)return '';return `<section class="ex"><h3>🍽️ اختار أكلك</h3><div class="hmut">علّم الأكل اللي بتحبه واللي ما بتاكلوش، والكابتن يظبط لك الموازين.${o.at?'<br>آخر مرة بعت: '+esc(new Date(o.at).toLocaleDateString('ar-EG')):''}</div><button type="button" class="btn" data-pickopen="1">${o.at?'عدّل وابعت تاني':'اختار وابعت للكابتن'}</button></section>`}
+function pickCard(){if(typeof FOODS==='undefined')return '';const o=pickLoad();if(o.at&&Date.now()-o.at<7*864e5)return '';return `<section class="ex"><h3>🍽️ اختار أكلك</h3><div class="hmut">علّم الأكل اللي بتحبه واللي ما بتاكلوش، والكابتن يظبط لك الموازين.${o.at?'<br>آخر مرة بعت: '+esc(new Date(o.at).toLocaleDateString('ar-EG-u-nu-latn')):''}</div><button type="button" class="btn" data-pickopen="1">${o.at?'عدّل وابعت تاني':'اختار وابعت للكابتن'}</button></section>`}
 function pickSheet(){
  const o=pickLoad(),sh=b4Open('');
  sh.querySelector('.b4s').innerHTML=`<style>#pkList .tick{min-width:42px}#pkList .tick.on[data-pl]{background:#2e7d4f;border-color:#2e7d4f;color:#fff}#pkList .tick.on[data-pn]{background:#c0392b;border-color:#c0392b}</style><h3>🍽️ عاوز تاكل إيه؟</h3><div class="b4m">✓ = بحبه • 🚫 = ما باكلوش أو عندي حساسية</div><input id="pkQ" type="search" placeholder="ابحث عن صنف…" autocomplete="off" style="width:100%"><div id="pkList" style="max-height:45vh;overflow-y:auto"></div><div class="b4m" id="pkN"></div><button type="button" class="btn" id="pkSend">ابعت للكابتن</button><button type="button" class="btn b4alt" id="pkX">إغلاق</button>`;
@@ -2424,7 +2424,7 @@ function todayCard(){
  const h=habLoad(),w=Number(h.w)||0,sl=Number(h.s)||0,f=h.f||'';
  const fs={good:'ملتزم ✅',mid:'نص نص 🟡',bad:'مش ملتزم ❌'}[f]||'لسه مسجلتش';
  const d=new Date();
- return `<section class="ex"><h3>النهارده</h3><div class="hl" style="display:block"><b style="display:block">ملخص اليوم</b><span class="hmut" style="display:block;margin-top:2px">${esc(d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'}))}</span></div><div class="nm3"><div><b><bdi dir="ltr">${w}/8</bdi></b><small>كوباية مية</small></div><div><b>${fs}</b><small>التزام الأكل</small></div><div><b>${sl?esc(String(sl))+' س':'—'}</b><small>النوم</small></div></div><button type="button" class="btn" data-gohabits="1">سجّل حالك النهارده</button></section>`;
+ return `<section class="ex"><h3>النهارده</h3><div class="hl" style="display:block"><b style="display:block">ملخص اليوم</b><span class="hmut" style="display:block;margin-top:2px">${esc(d.toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long'}))}</span></div><div class="nm3"><div><b><bdi dir="ltr">${w}/8</bdi></b><small>كوباية مية</small></div><div><b>${fs}</b><small>التزام الأكل</small></div><div><b>${sl?esc(String(sl))+' س':'—'}</b><small>النوم</small></div></div><button type="button" class="btn" data-gohabits="1">سجّل حالك النهارده</button></section>`;
 }
 function renderFood(){
  const el=$('food');if(!el)return;const N=nutView();
@@ -2438,7 +2438,7 @@ function renderFood(){
  if(tg&&tg.kcal)h+=`<section class="ex"><h3>هدفي اليومي</h3><div class="nk"><b>${fN(tg.kcal)}</b><span>سعر</span></div><div class="nm3"><div><b>${fN(tg.protein)}</b><small>بروتين (جم)</small></div><div><b>${fN(tg.carbs)}</b><small>كارب (جم)</small></div><div><b>${fN(tg.fat)}</b><small>دهون (جم)</small></div></div></section>`;
  h+=fillCard(N);h+=adhCard();h+=N.meals.map((m,i)=>{const t=m.total||{};const _st=mealState(i,m,tk,itk);return `<section class="ex meal${_st.all?' ate':''}"><div class="mh"><div><h3>${esc(m.name)}</h3><small>${fN(t.k)} سعر • بروتين ${fN(t.p)} • كارب ${fN(t.c)} • دهون ${fN(t.f)}</small></div><button type="button" class="tick${_st.all?' on':''}" data-meal="${i}" aria-pressed="${_st.all?'true':'false'}">${_st.all?'✓ أكلتها':(_st.count?'جزئي '+_st.count+'/'+_st.total:'أكلتها')}</button></div>`+
   (m.items||[]).map((it,j)=>`<div class="mi"><button type="button" class="tick${itk[i+'-'+j]?' on':''}" data-item="${i}-${j}" aria-pressed="${itk[i+'-'+j]?'true':'false'}">${itk[i+'-'+j]?'✓':''}</button><div class="mn"><b>${esc(it.n)}</b><span>${fq(it)}${Number(it.k)>0?` • ${fN(it.k)} سعر`:""}</span></div>${(it.alts&&it.alts.length&&it.sel==null)?`<div class="ma"><button type="button" class="tick" data-sub="${i}-${j}-0">بدل: ${esc(it.alts[0].n)}</button></div>`:''}${it.sel!=null?`<div class="ma">بدل ${esc(it.was)} <button type="button" class="tick" data-sub="${i}-${j}-x">رجّع الأصلي</button></div>`:''}${it.alts&&it.alts.length?`<details data-d="${i}-${j}"><summary>بدائل (${it.alts.length})</summary>${it.alts.map((a,k)=>`<div class="ma">أو <b>${esc(a.n)}</b> — ${fq(a)} <small>• ${fN(a.k)} سعر</small> ${it.sel===k?'✓':`<button type="button" class="tick" data-sub="${i}-${j}-${k}">أكلت ده</button>`}</div>`).join('')}</details>`:''}</div>`).join('')+`</section>`}).join('');
- h+=pickCard();h+=xCard();h+=shopBtn();h+=`<button type="button" class="btn" data-fsave="1">سجّل التزامي النهارده</button><p class="nnote">القيم تقديرية. لو عندك مرض مزمن أو حمل راجع دكتور قبل ما تطبّق النظام.${N.sentAt?'<br>آخر تحديث من الكابتن: '+esc(new Date(N.sentAt).toLocaleDateString('ar-EG'))+'':''}</p>`;
+ h+=pickCard();h+=xCard();h+=shopBtn();h+=`<button type="button" class="btn" data-fsave="1">سجّل التزامي النهارده</button><p class="nnote">القيم تقديرية. لو عندك مرض مزمن أو حمل راجع دكتور قبل ما تطبّق النظام.${N.sentAt?'<br>آخر تحديث من الكابتن: '+esc(new Date(N.sentAt).toLocaleDateString('ar-EG-u-nu-latn'))+'':''}</p>`;
  el.innerHTML=h;window.CSH_X&&window.CSH_X.paint(el,N);
  el.querySelectorAll('details[data-d]').forEach(d=>{if(open.includes(d.dataset.d))d.open=true});habRender();try{checkProt(N,full)}catch(e){console.error(e)}}
 document.addEventListener('click',e=>{
@@ -2603,7 +2603,7 @@ document.addEventListener('click',e=>{
 setInterval(()=>{if(!EDIT&&LOGS.some(canEdit))renderHist()},60000); // يخفي الأزرار لما الوقت يخلص
 
 // ===== الوقت =====
-function tickClock(){const d=new Date();$('clockT').textContent=d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'});$('clockD').textContent=d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',timeZone:'Africa/Cairo'})}
+function tickClock(){const d=new Date();$('clockT').textContent=d.toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'});$('clockD').textContent=d.toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',timeZone:'Africa/Cairo'})}
 tickClock();setInterval(tickClock,15000);
 
 // ===== تايمر الراحة =====
@@ -2908,7 +2908,7 @@ function renderPhotos(){
  $('pf').onsubmit=e=>{e.preventDefault();if(!phData||!window.__savePhoto)return;const label=new FormData($('pf')).get('label')||'صورة';
   window.__savePhoto({date:today(),label:String(label).slice(0,40),data:phData});
    pAdd({id:Date.now()+'_'+Math.random().toString(36).slice(2,6),tid,ts:Date.now(),date:today(),label:String(label).slice(0,40),data:phData}).then(()=>{CMP.b=null;return renderCompare()}).catch(()=>{});
-  phSent.unshift({src:phData,label:String(label),time:new Date().toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'})});
+  phSent.unshift({src:phData,label:String(label),time:new Date().toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'})});
   try{phList.unshift({id:'local'+Date.now(),label:String(label),date:today(),data:phData});phPaint()}catch(err){}
   phData=null;$('pfile').value='';$('pprev').innerHTML='';$('psend').disabled=true;renderThumbs();toast('اتبعتت للكابتن ✓')};
 }
@@ -3228,7 +3228,7 @@ document.addEventListener('click',function(e){var l=e.target&&e.target.closest&&
     var card=document.createElement('section');card.id='cshPushCard';card.setAttribute('aria-live','polite');card.innerHTML='<div class="csh-push-icon" aria-hidden="true">🔔</div><div class="csh-push-copy"><h3>تنبيهات التمرين</h3><p>فعّل الإشعارات عشان يوصلك تحديث البرنامج ورسائل الكابتن والتنبيهات المهمة.</p><span class="csh-push-state" id="cshPushState">جارٍ فحص حالة الإشعارات…</span></div><button type="button" class="btn primary csh-push-btn" id="cshPushBtn">تفعيل الإشعارات</button>';
     host.insertBefore(card,host.firstChild);
     var b=card.querySelector('#cshPushBtn'),s=card.querySelector('#cshPushState');
-    function refresh(){var supported=window.CSHPush&&CSHPush.isSupported();if(!supported){s.textContent='المتصفح لا يدعم إشعارات الهاتف';b.disabled=true;return}var p=Notification.permission;if(p==='granted'){var at=window.CSHPush.getEnabledAt&&CSHPush.getEnabledAt();s.textContent='الإشعارات مفعّلة على هذا الجهاز'+(at?' • آخر تفعيل '+new Date(at).toLocaleDateString('ar-EG'):'');b.textContent='الإشعارات مفعّلة';b.disabled=true}else if(p==='denied'){s.textContent='الإشعارات مرفوضة. فعّلها من إعدادات المتصفح.';b.textContent='راجع إعدادات المتصفح';b.disabled=true}else{s.textContent='اضغط الزر للسماح بتنبيهات التمرين';}}
+    function refresh(){var supported=window.CSHPush&&CSHPush.isSupported();if(!supported){s.textContent='المتصفح لا يدعم إشعارات الهاتف';b.disabled=true;return}var p=Notification.permission;if(p==='granted'){var at=window.CSHPush.getEnabledAt&&CSHPush.getEnabledAt();s.textContent='الإشعارات مفعّلة على هذا الجهاز'+(at?' • آخر تفعيل '+new Date(at).toLocaleDateString('ar-EG-u-nu-latn'):'');b.textContent='الإشعارات مفعّلة';b.disabled=true}else if(p==='denied'){s.textContent='الإشعارات مرفوضة. فعّلها من إعدادات المتصفح.';b.textContent='راجع إعدادات المتصفح';b.disabled=true}else{s.textContent='اضغط الزر للسماح بتنبيهات التمرين';}}
     b.addEventListener('click',async function(){b.disabled=true;b.textContent='جاري التفعيل…';s.textContent='بنطلب إذن الإشعارات من المتصفح…';try{await window.CSHPush.enable();s.textContent='تم تفعيل الإشعارات على هذا الجهاز';b.textContent='الإشعارات مفعّلة';}catch(e){s.textContent=e&&e.message?e.message:'تعذر تفعيل الإشعارات';b.disabled=false;b.textContent='حاول مرة أخرى';refresh();}});
     window.addEventListener('csh:push-ready',refresh);window.addEventListener('csh:push-error',refresh);refresh();
   }

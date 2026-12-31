@@ -62,12 +62,12 @@
     function row(inner){ return '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--line)">'+inner+'</div>'; }
     function lbl(t,sub){ return '<div style="min-width:0"><div style="font:700 12.5px Cairo,system-ui;overflow-wrap:anywhere">'+esc(t)+'</div>'+(sub?'<div style="font:600 11px Cairo,system-ui;color:var(--muted)">'+esc(sub)+'</div>':'')+'</div>'; }
     var aRows=allowed.map(function(a){
-      return row(lbl(devShort(a.label), a.at?('اتضاف '+new Date(a.at).toLocaleDateString('ar-EG')):'مسموح')
+      return row(lbl(devShort(a.label), a.at?('اتضاف '+new Date(a.at).toLocaleDateString('ar-EG-u-nu-latn')):'مسموح')
         +'<button type="button" style="'+btn+'" onclick="cshDevRemove(\''+tid+'\',\''+esc(a.uid)+'\')">✕ إزالة</button>');
     }).join('');
     var pRows=pend.map(function(p){
       var safe=devShort(p.platform).replace(/'/g,'');
-      return row(lbl(devShort(p.platform), 'طالب يدخل'+(p.at?' • '+new Date(p.at).toLocaleDateString('ar-EG'):''))
+      return row(lbl(devShort(p.platform), 'طالب يدخل'+(p.at?' • '+new Date(p.at).toLocaleDateString('ar-EG-u-nu-latn'):''))
         +'<button type="button" style="'+okBtn+'" onclick="cshDevAllow(\''+tid+'\',\''+esc(p.uid)+'\',\''+esc(safe)+'\')">✓ اسمح</button>');
     }).join('');
     return '<div style="margin-top:8px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel)">'

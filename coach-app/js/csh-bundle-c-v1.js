@@ -276,7 +276,7 @@ function render(host,rows,isFix){
     var jn=junkName(r.name);
     return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #0002;padding:7px 0">'
      +'<div><b style="word-break:break-all">'+r.name+'</b>'+(jn?' <span style="background:#0002;color:#333;border-radius:99px;padding:1px 8px;font-size:11.5px">بيانات ناقصة</span>':(r.absent?' <span style="background:#b3261e;color:#fff;border-radius:99px;padding:1px 8px;font-size:11.5px">متغيب '+(r.days===null?'من الأول':r.days+' يوم')+'</span>':''))
-     +'<div class="muted" style="font-size:12.5px">'+(r.last?'آخر تمرين: '+r.last.toLocaleDateString('ar-EG'):'مفيش سجل')+'</div></div>'
+     +'<div class="muted" style="font-size:12.5px">'+(r.last?'آخر تمرين: '+r.last.toLocaleDateString('ar-EG-u-nu-latn'):'مفيش سجل')+'</div></div>'
      +(r.absent&&!jn?('<div style="margin-top:4px">'+(r.phone?'<button type="button" class="btn" data-msg="'+encodeURIComponent(r.name)+'" data-days="'+(r.days===null?'':r.days)+'" data-ph="'+encodeURIComponent(r.phone)+'" style="padding:5px 12px;font-size:12.5px">جهّز رسالة</button>':'<span class="muted" style="font-size:12px">مفيش رقم على الملف</span>')+'</div>'):'')
      +'<div style="min-width:96px;text-align:left"><b>'+r.thisWeek+'</b> <span class="muted" style="font-size:12px">/ ٣ هذا الأسبوع</span>'
      +'<div style="background:#0001;border-radius:4px;height:7px;margin-top:4px"><div style="width:'+pct+'%;height:7px;border-radius:4px;background:'+(r.absent?'#b3261e':'#2e7d32')+'"></div></div></div></div>';

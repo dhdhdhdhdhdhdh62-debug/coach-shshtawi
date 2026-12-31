@@ -246,7 +246,7 @@ function trialPanel(){
 }
 async function trialState(){
  const el=()=>$('tpTrial');if(!el())return;
- try{const {f,ref}=await fire(),d=(await f.getDoc(ref)).data()||{};el().textContent=d.trialEnds?'تجربة لحد '+new Date(d.trialEnds).toLocaleDateString('ar-EG'):'مفيش تجربة شغالة'}
+ try{const {f,ref}=await fire(),d=(await f.getDoc(ref)).data()||{};el().textContent=d.trialEnds?'تجربة لحد '+new Date(d.trialEnds).toLocaleDateString('ar-EG-u-nu-latn'):'مفيش تجربة شغالة'}
  catch(e){el().textContent='تعذر قراءة الحالة، تأكد من النت'}
 }
 async function setTrial(on){

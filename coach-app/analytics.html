@@ -177,7 +177,7 @@ function render(){
   }).join('');
 
   $('rangeLbl').textContent = CUR===1?'النهاردة':(CUR===7?'آخر ٧ أيام':'آخر ٣٠ يوم');
-  $('stamp').textContent='آخر تحديث: '+new Date().toLocaleString('ar-EG',{timeZone:'Africa/Cairo'})+' — الأرقام من تخزين يومي على كلاودفلير (مفيش كوكيز ولا بيانات شخصية).';
+  $('stamp').textContent='آخر تحديث: '+new Date().toLocaleString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo'})+' — الأرقام من تخزين يومي على كلاودفلير (مفيش كوكيز ولا بيانات شخصية).';
 }
 
 async function loadStats(){

@@ -50,7 +50,7 @@ async function applyTo(tid,cid){
   var pid=Date.now();
   var p={id:pid,name:t.name,clientId:String(c.id),goal:t.goal||'',level:t.level||'',
     notes:(t.note||'')+(t.note?'':'')+'',muscles:(t.muscles||[]).slice(0,6),
-    items:deepItems(t.items),created:new Date().toLocaleDateString('ar-EG'),updated:new Date().toISOString(),
+    items:deepItems(t.items),created:new Date().toLocaleDateString('ar-EG-u-nu-latn'),updated:new Date().toISOString(),
     fromTemplate:t.id};
   all.unshift(p);jset(PK,all);
   say('اتنسخ البرنامج لـ '+c.name+' ✓ — تقدر تعدّل عليه من غير ما القالب يتأثر');

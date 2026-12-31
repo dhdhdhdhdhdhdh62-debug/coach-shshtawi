@@ -70,7 +70,7 @@
    if(Math.abs(df)<0.3)eta='وصل لوزن الهدف تقريبًا ✓';
    else if(Math.abs(rate)<0.05)eta='المعدل قريب من الصفر — مش هيوصل للهدف بالسعرات دي';
    else if(df*rate<0)eta='السعرات دي عكس اتجاه الهدف';
-   else{var wk=Math.ceil(Math.abs(df/rate)),dt=new Date(Date.now()+wk*7*864e5);eta='حوالي '+wk+' أسبوع (تقريبًا '+dt.toLocaleDateString('ar-EG',{month:'long',year:'numeric'})+') — تقدير ثابت، راجعه كل أسبوع'}}
+   else{var wk=Math.ceil(Math.abs(df/rate)),dt=new Date(Date.now()+wk*7*864e5);eta='حوالي '+wk+' أسبوع (تقريبًا '+dt.toLocaleDateString('ar-EG-u-nu-latn',{month:'long',year:'numeric'})+') — تقدير ثابت، راجعه كل أسبوع'}}
   var tot=pk4+fk+ck||1,pp=pk4/tot*100,fpp=fk/tot*100,cp=ck/tot*100;
   last={sex:sex,age:age,height:h,weight:w,act:String(act),goal:$('nutGoal').value,adj:adj,adjK:adjK,protPerKg:pk,fatPct:fp,bf:bf||0,pBase:base,targetW:tw||0,rate:Math.round(rate*100)/100,bmr:Math.round(bmr),tdee:Math.round(tdee),kcal:Math.round(kcal),protein:Math.round(p),fat:Math.round(f),carbs:Math.round(c)};
   document.dispatchEvent(new Event('nut:calc'));
@@ -98,7 +98,7 @@
   var snap=Object.assign({},last);clearTimeout(saveT);
   saveT=setTimeout(function(){
    var o=rd();o[id]=Object.assign({},snap,{updated:new Date().toISOString()});
-   if(wr(o)){var e=$('nutAutoSave');if(e)e.textContent='اتحفظ تلقائيًا للمتدرب ✓ '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}},600)}
+   if(wr(o)){var e=$('nutAutoSave');if(e)e.textContent='اتحفظ تلقائيًا للمتدرب ✓ '+new Date().toLocaleTimeString('ar-EG-u-nu-latn',{hour:'2-digit',minute:'2-digit'})}},600)}
  function review(){
   var box=$('nutReviewBody');if(!box)return;
   var id=$('nutClient').value;

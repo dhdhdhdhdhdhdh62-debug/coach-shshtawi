@@ -7,7 +7,7 @@
  var nd=function(s){return String(s||'').replace(/[أإآ]/g,'ا').trim()};
  var WEEK=['السبت','الاحد','الاثنين','الثلاثاء','الاربعاء','الخميس','الجمعة'].map(nd);
  var dIdx=function(s){var x=nd(s);if(x==='الإثنين')x='الاثنين';return WEEK.indexOf(x)};
- var N=function(n){return Number(n||0).toLocaleString('ar-EG')};
+ var N=function(n){return Number(n||0).toLocaleString('ar-EG-u-nu-latn')};
 
  function compliance(){
   var cl=rd('csh_clients_v1',[]),sc=rd('csh_schedule_v1',[]),lg=rd('csh_logs_v1',[]);

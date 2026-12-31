@@ -3,7 +3,7 @@
  var X=function(){return window.__coachX};
  var E=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
  var rd=function(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
- var N=function(n){return Number(n||0).toLocaleString('ar-EG')};
+ var N=function(n){return Number(n||0).toLocaleString('ar-EG-u-nu-latn')};
  var say=function(m){try{window.toast(m)}catch(e){alert(m)}};
  var first=function(n){return String(n||'').trim().split(/\s+/)[0]||''};
  var CL=function(){return rd('csh_clients_v1',[])};

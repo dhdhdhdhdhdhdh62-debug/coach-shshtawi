@@ -1179,7 +1179,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
   function firstName(n){var a=String(n||'').trim().split(/\s+/);return a[0]||'متدرب'}
   function ar(n){try{return Number(n).toLocaleString('en-US')}catch(e){return String(n)}}
   function stars(n){var o='';for(var i=1;i<=5;i++)o+='<i style="'+(i<=n?'opacity:1':'')+'">★</i>';return o}
-  function when(ms){try{return new Date(Number(ms)).toLocaleDateString('ar-EG',{month:'long',year:'numeric'})}catch(e){return ''}}
+  function when(ms){try{return new Date(Number(ms)).toLocaleDateString('ar-EG-u-nu-latn',{month:'long',year:'numeric'})}catch(e){return ''}}
 
   function card(r){
     return '<article class="rc"><div class="rc-top"><div class="rc-name">'+E(firstName(r.name))+'</div>'

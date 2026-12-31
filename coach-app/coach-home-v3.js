@@ -251,7 +251,7 @@
         ];
         alertHost.innerHTML = alertTiles.map(function (a) { return '<button type="button" class="ch-alert-tile ' + a.state + '" data-chalert="' + a.key + '"><span class="ch-alert-icon">' + a.icon + '</span><span class="ch-alert-copy"><b>' + (Number(a.count) ? N(a.count) : '\u2014') + '</b><small>' + a.title + '</small><em>' + a.detail + '</em></span><span class="ch-alert-arrow" aria-hidden="true">←</span></button>'; }).join('');
       }
-      var dt = $('chDate'); if (dt) { try { dt.textContent = D.now.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Cairo' }); } catch (e) { dt.textContent = D.now.toLocaleDateString('ar-EG'); } }
+      var dt = $('chDate'); if (dt) { try { dt.textContent = D.now.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Cairo' }); } catch (e) { dt.textContent = D.now.toLocaleDateString('ar-EG-u-nu-latn'); } }
       var ch = $('chChart'); if (ch) {
         var ser = weekSeries(D.logs, D.now, RANGE);
         var hasActivity = ser.some(function (day) { return day.v > 0; });

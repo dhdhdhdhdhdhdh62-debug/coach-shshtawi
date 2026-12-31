@@ -162,7 +162,7 @@ function render(){
    +'<div style="font-size:23px;font-weight:900">'+n+'</div><div style="font-size:12.5px;margin-top:2px">'+t+'</div>'
    +(sub?'<div class="muted" style="font-size:11px;margin-top:3px">'+sub+'</div>':'')+'</div>'};
   var at=Math.max(o.at,fsAt());
-  var when=at?('آخر تحديث: '+new Date(at).toLocaleString('ar-EG',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})):'لسه مفيش تحديث — دوس «تحديث»';
+  var when=at?('آخر تحديث: '+new Date(at).toLocaleString('ar-EG-u-nu-latn',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})):'لسه مفيش تحديث — دوس «تحديث»';
   var html='<div class="panel">'
    +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'
    +'<span class="tag">أسبوع '+esc(o.ws)+'</span><button class="btn" type="button" id="wrRefresh">تحديث</button></div>'

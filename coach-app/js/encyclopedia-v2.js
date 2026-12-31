@@ -1257,7 +1257,7 @@ PB.deload=()=>{
  const p={id:Date.now(),name:src+' — تخفيف',clientId:$('builderClient')?.value||'',goal:$('programGoal')?.value||'',level:$('programLevel')?.value||'',
   notes:'أسبوع تخفيف (Deload) من «'+src+'»: '+(mode==='vol'?'نصف الجولات، نفس الأوزان':'جولات ×0.6 وأوزان −10%')+'، وRIR أعلى بـ 2. ارجع للبرنامج الأصلي بعد الأسبوع.',
   muscles:typeof chosenMuscles!=='undefined'?[...chosenMuscles]:[],days:PB.days.map(d=>({name:d.name,focus:d.focus||''})),items:PB.deloadItems(items,mode),
-  created:new Date().toLocaleDateString('ar-EG'),updated:new Date().toISOString()};
+  created:new Date().toLocaleDateString('ar-EG-u-nu-latn'),updated:new Date().toISOString()};
  const all=Core.programs();all.unshift(p);Core.write(KEYS.programs,all);
  try{const c=$('savedCount');if(c)c.textContent=all.length;if(typeof renderSaved==='function')renderSaved()}catch(e){}
  say('اتعمل برنامج «'+p.name+'» وهتلاقيه في البرامج المحفوظة — البرنامج الأصلي زي ما هو');

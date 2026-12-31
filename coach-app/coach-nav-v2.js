@@ -408,7 +408,7 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
     var reqN=null;
     try{var rq=$('cshReqHome');if(rq){var bq=rq.querySelector('h3 span');if(bq){var tq=String(bq.textContent).replace(/[\u0660-\u0669]/g,function(d){return '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d)});var nq=Number(tq);if(tq!==''&&!isNaN(nq))reqN=nq}}}catch(e){console.error("[csh]",e)}
     var line=function(k,v){return '<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px dashed #d4a44333"><span style="font:600 12.5px Cairo,system-ui">'+k+'</span><b style="font:800 13px Cairo,system-ui;text-align:end">'+v+'</b></div>'};
-    var money=total?total.toLocaleString('ar-EG')+' جنيه':'';
+    var money=total?total.toLocaleString('ar-EG-u-nu-latn')+' جنيه':'';
     return '<details style="border-top:1px solid #d4a44333">'
       +'<summary style="padding:12px 14px;cursor:pointer;font:800 13.5px Cairo,system-ui">📊 تقرير الأسبوع <span style="font:600 11.5px Cairo,system-ui;color:#7a6a55">آخر ٧ أيام</span></summary>'
       +'<div style="padding:0 14px 12px">'

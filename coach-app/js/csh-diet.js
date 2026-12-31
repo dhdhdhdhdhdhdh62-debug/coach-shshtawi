@@ -451,7 +451,7 @@
    if(!r.ok){toast(r.reason==='offline'?'مفيش نت دلوقتي':r.reason==='login'?'سجّل دخول الكابتن الأول':r.reason==='none'||r.reason==='nolink'?'المتدرب لسه ما بعتش اختياراته':'تعذّر جلب الاختيارات');return}
    var no=(r.pick.no||[]).map(Number).filter(function(i){return FM[i]});if(no.length)banIds(no,true);
    var old={};mine.forEach(function(p){old[p.fid]=p});mine=(r.pick.picks||[]).map(Number).filter(okFood).map(function(i){return old[i]||{fid:i,meal:null}});mineKeep();mineSel();mineList();
-   toast('اتحمّلت اختياراته بتاريخ '+new Date(r.pick.createdAt).toLocaleDateString('ar-EG')+': '+mine.length+' صنف'+(no.length?' • '+no.length+' ممنوع':''))}
+   toast('اتحمّلت اختياراته بتاريخ '+new Date(r.pick.createdAt).toLocaleDateString('ar-EG-u-nu-latn')+': '+mine.length+' صنف'+(no.length?' • '+no.length+' ممنوع':''))}
   function needTarget(){
    alert('لازم تحسب السعرات الأول: اختار المتدرب واكتب العمر والطول والوزن في الحاسبة اللي فوق.');
    var e=['nutAge','nutHeight','nutWeight'].map($).filter(function(x){return x&&!parseFloat(x.value)})[0]||$('nutAge');
@@ -577,7 +577,7 @@
    var prof={};try{prof=JSON.parse(localStorage.getItem('csh_coach_profile_v1')||'{}')||{}}catch(e){}
    var goal=tg&&tg.goal?{cut:'تخسيس',keep:'ثبات الوزن',bulk:'زيادة الكتلة'}[tg.goal]:'';
    var o={title:'النظام الغذائي',client:cid()?who():'',goal:goal||'',coach:prof.name||'Coach Shshtawy',wa:window.CSH_WA,
-    date:new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'}),days:days};
+    date:new Date().toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'}),days:days};
    doPrint(dietSheetHtml(o),'COACH SHSHTAWY - النظام الغذائي'+(o.client?' - '+o.client:''))}
   /*SHOP-START*/
   function shopQty(o){var f=o.f;
@@ -628,7 +628,7 @@
    var prof={};try{prof=JSON.parse(localStorage.getItem('csh_coach_profile_v1')||'{}')||{}}catch(e){}
    var n=0;x.cats.forEach(function(c){n+=c.items.length});
    var o={title:'قايمة المشتريات',client:cid()?who():'',period:(x.s.dT+x.s.dR)+' أيام',count:n,coach:prof.name||'Coach Shshtawy',wa:window.CSH_WA,cats:x.cats,
-    date:new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'})};
+    date:new Date().toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'})};
    closeShop();doPrint(shopSheetHtml(o),'COACH SHSHTAWY - قايمة المشتريات'+(o.client?' - '+o.client:''))}
   function shopCopy(){var x=shopData();if(!x.cats.length){toast('مفيش أصناف للنسخ');return}
    var txt=shopTxt(x);

@@ -109,7 +109,7 @@ function missing(p){const ids=new Set((typeof EXERCISES!=='undefined'?EXERCISES:
 function saveDirect(p){
   const b=build(p),KEY='coachShshtawyPrograms';let all=[];
   try{all=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){all=[]}
-  all.unshift(Object.assign({id:Date.now(),clientId:'',muscles:[],created:new Date().toLocaleDateString('ar-EG'),updated:new Date().toISOString()},b));
+  all.unshift(Object.assign({id:Date.now(),clientId:'',muscles:[],created:new Date().toLocaleDateString('ar-EG-u-nu-latn'),updated:new Date().toISOString()},b));
   localStorage.setItem(KEY,JSON.stringify(all));
   try{const c=$('savedCount');if(c)c.textContent=all.length;if(typeof renderSaved==='function')renderSaved()}catch(e){}
   say('اتحفظ «'+p.name+'» في البرامج المحفوظة — تقدر تبعته لأي متدرب');

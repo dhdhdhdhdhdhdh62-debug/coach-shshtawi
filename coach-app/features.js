@@ -65,7 +65,7 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
   function renderMessages(){
     const box = document.getElementById('cshMessages'); if(!box) return;
     const rows = messages();
-    box.innerHTML = rows.length ? rows.map((m,i) => `<div class="csh-msg ${m.from===role?'mine':''}"><b>${m.from==='coach'?'الكابتن':'المتدرب'}</b>${m.type==='audio'||m.audioUrl||m.audioData?`<span class="csh-audio-message"><span>رسالة صوتية</span><audio controls preload="metadata" src="${esc(m.audioUrl||m.audioData||'')}"></audio></span>`:`<span>${esc(m.text)}</span>`}<small>${new Date(m.createdAt).toLocaleString('ar-EG')} ${m.from===role?`<button type="button" class="csh-delete-msg" data-msg-del="${i}">مسح</button>`:''}</small></div>`).join('') : '<div class="csh-empty">مفيش رسائل لسه. ابدأ المحادثة.</div>';
+    box.innerHTML = rows.length ? rows.map((m,i) => `<div class="csh-msg ${m.from===role?'mine':''}"><b>${m.from==='coach'?'الكابتن':'المتدرب'}</b>${m.type==='audio'||m.audioUrl||m.audioData?`<span class="csh-audio-message"><span>رسالة صوتية</span><audio controls preload="metadata" src="${esc(m.audioUrl||m.audioData||'')}"></audio></span>`:`<span>${esc(m.text)}</span>`}<small>${new Date(m.createdAt).toLocaleString('ar-EG-u-nu-latn')} ${m.from===role?`<button type="button" class="csh-delete-msg" data-msg-del="${i}">مسح</button>`:''}</small></div>`).join('') : '<div class="csh-empty">مفيش رسائل لسه. ابدأ المحادثة.</div>';
     box.scrollTop = box.scrollHeight;
   }
   const dayKey = d => { d=d||new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };

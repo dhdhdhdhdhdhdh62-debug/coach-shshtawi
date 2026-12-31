@@ -204,7 +204,7 @@
       decorateCard(card, byId[id], today);
     });
     var count = $('clientFilterCount');
-    if (count) count.textContent = 'المعروض ' + visible.toLocaleString('ar-EG') + ' من ' + clients.length.toLocaleString('ar-EG');
+    if (count) count.textContent = 'المعروض ' + visible.toLocaleString('ar-EG-u-nu-latn') + ' من ' + clients.length.toLocaleString('ar-EG-u-nu-latn');
     var noMatch = $('clientFilterEmpty');
     if (noMatch) noMatch.hidden = !(clients.length && visible === 0);
   }

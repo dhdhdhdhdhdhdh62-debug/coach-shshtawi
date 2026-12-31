@@ -183,7 +183,7 @@ async function showRequests(snapshot){
     const title=document.createElement('strong');title.textContent=g.name?('طلب تفعيل رابط: '+g.name):'طلب تفعيل رابط متدرب';
     const tid=document.createElement('div');tid.className='muted';tid.textContent='معرّف المتدرب: '+g.tid;
     const dev=document.createElement('div');dev.textContent='عدد الأجهزة اللي طلبت: '+g.reqs.length;
-    const last=g.reqs[0].r,when=document.createElement('div');when.className='muted';when.textContent='آخر طلب: '+(last.requestedAt?new Date(last.requestedAt).toLocaleString('ar-EG'):'غير معروف')+' — '+String(last.platform||'جهاز غير محدد').slice(0,70);
+    const last=g.reqs[0].r,when=document.createElement('div');when.className='muted';when.textContent='آخر طلب: '+(last.requestedAt?new Date(last.requestedAt).toLocaleString('ar-EG-u-nu-latn'):'غير معروف')+' — '+String(last.platform||'جهاز غير محدد').slice(0,70);
     const button=document.createElement('button');button.type='button';button.disabled=navigator.onLine===false;button.textContent='تفعيل الرابط (مرة واحدة لكل الأجهزة)';
     button.addEventListener('click',()=>approve(g,button));
     card.append(title,tid,dev,when,button);requests.append(card);

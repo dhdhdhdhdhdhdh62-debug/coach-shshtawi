@@ -111,7 +111,7 @@
   }
   function line(e){
     var t=e&&e.t?String(e.t):'';
-    try{ t=new Date(e.t).toLocaleString('ar-EG',{hour12:false}) }catch(_){}
+    try{ t=new Date(e.t).toLocaleString('ar-EG-u-nu-latn',{hour12:false}) }catch(_){}
     return (e&&e.msg)||'(بدون رسالة)';
   }
   function asText(list){

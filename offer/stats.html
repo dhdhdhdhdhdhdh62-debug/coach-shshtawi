@@ -56,7 +56,7 @@ import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-ap
 import{getAuth,signInWithEmailAndPassword}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import{getFirestore,collection,getDocs}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const app=initializeApp(window.firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-const N=v=>(v||0).toLocaleString('ar-EG');
+const N=v=>(v||0).toLocaleString('ar-EG-u-nu-latn');
 const PL=[['p1','الانطلاقة (شهر)','شهري'],['p3','التحوّل (٣ شهور)','ربع سنوي'],['p6','الإتقان (٦ شهور)','نصف سنوي'],['p12','النخبة (سنة)','سنوي'],['diet','نظام غذائي بس','—'],['train','نظام تمرين بس','—']];
 document.getElementById('lf').addEventListener('submit',async e=>{
   e.preventDefault();const err=document.getElementById('err');err.textContent='';

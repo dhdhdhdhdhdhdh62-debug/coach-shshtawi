@@ -10,7 +10,7 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   };
-  var AR = function (n) { return Number(n || 0).toLocaleString('ar-EG') };
+  var AR = function (n) { return Number(n || 0).toLocaleString('ar-EG-u-nu-latn') };
   var rows = [], ready = false, sub = null, tries = 0, busy = {};
 
   function css() {
@@ -45,7 +45,7 @@
   }
   function dateTxt(ms) {
     if (!ms) return '';
-    try { return new Date(Number(ms)).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Cairo' }) } catch (e) { return '' }
+    try { return new Date(Number(ms)).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Cairo' }) } catch (e) { return '' }
   }
 
   function paint() {

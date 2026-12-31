@@ -228,7 +228,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     }
     if(d.lastMsg){
       var txt = String(d.lastMsg.text || (d.lastMsg.type === 'audio' ? '🎤 رسالة صوتية' : '')).slice(0, 70);
-      if(txt) top += tile('آخر رسالة', (d.lastMsg.from === 'coach' ? 'أنت: ' : 'المتدرب: ') + txt, d.lastMsg.createdAt ? new Date(d.lastMsg.createdAt).toLocaleDateString('ar-EG') : '');
+      if(txt) top += tile('آخر رسالة', (d.lastMsg.from === 'coach' ? 'أنت: ' : 'المتدرب: ') + txt, d.lastMsg.createdAt ? new Date(d.lastMsg.createdAt).toLocaleDateString('ar-EG-u-nu-latn') : '');
     }
 
     var sections = '';
@@ -392,7 +392,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     }
     if(d.lastMsg){
       var txt = String(d.lastMsg.text || (d.lastMsg.type === 'audio' ? '🎤 رسالة صوتية' : '')).slice(0, 70);
-      if(txt) top += tile('آخر رسالة', (d.lastMsg.from === 'coach' ? 'أنت: ' : 'المتدرب: ') + txt, d.lastMsg.createdAt ? new Date(d.lastMsg.createdAt).toLocaleDateString('ar-EG') : '');
+      if(txt) top += tile('آخر رسالة', (d.lastMsg.from === 'coach' ? 'أنت: ' : 'المتدرب: ') + txt, d.lastMsg.createdAt ? new Date(d.lastMsg.createdAt).toLocaleDateString('ar-EG-u-nu-latn') : '');
     }
 
     var sections = '';

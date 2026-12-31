@@ -4,7 +4,7 @@
 'use strict';
 var $=function(i){return document.getElementById(i)};
 var E=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
-var AR=function(n){return Number(n||0).toLocaleString('ar-EG')};
+var AR=function(n){return Number(n||0).toLocaleString('ar-EG-u-nu-latn')};
 var GIFT={'شهري':1,'ربع سنوي':2,'نصف سنوي':3,'سنوي':6};
 function ago(t){var d=Date.now()-Number(t||0);if(!t)return '';var m=Math.round(d/60000);
  if(m<60)return m<=1?'دلوقتي':AR(m)+' دقيقة';var h=Math.round(m/60);if(h<24)return AR(h)+' ساعة';return AR(Math.round(h/24))+' يوم'}
@@ -93,7 +93,7 @@ function refRender(rows){
  html+='<div class="muted" style="margin:6px 0 8px;font-size:13px">'+AR(lastRef.length)+' متدرب جابوا إحالات — '+AR(givenTot)+' شهر اتضافت'+(tot>givenTot?' و'+AR(tot-givenTot)+' مستحق لما يتأكد الدفع':'')+'. الشهور بتتضاف لوحدها من «طلبات»، واللي هنا للقراءة بس.</div>';
  lastRef.forEach(function(r){
   html+='<div style="padding:8px 0;border-top:1px solid rgba(226,176,78,.22)"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+E(r.name)+'</b><small>'+AR(r.count)+' إحالة • '+AR(r.months)+' شهر</small></div>'
-   +'<small style="opacity:.75">'+r.list.map(function(x){var m=Number(x.months)||GIFT[x.plan]||0;return E(x.name||'')+(x.plan?' — '+E(x.plan):'')+(m?' ('+AR(m)+' شهر'+(x.status==='given'?' ✓':' — مستحق')+')':'')+(x.at?' — '+new Date(x.at).toLocaleDateString('ar-EG'):'')}).join(' · ')+'</small></div>';
+   +'<small style="opacity:.75">'+r.list.map(function(x){var m=Number(x.months)||GIFT[x.plan]||0;return E(x.name||'')+(x.plan?' — '+E(x.plan):'')+(m?' ('+AR(m)+' شهر'+(x.status==='given'?' ✓':' — مستحق')+')':'')+(x.at?' — '+new Date(x.at).toLocaleDateString('ar-EG-u-nu-latn'):'')}).join(' · ')+'</small></div>';
  });
  h.innerHTML=html+'</details>';
 }

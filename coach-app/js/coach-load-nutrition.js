@@ -2,7 +2,7 @@
  'use strict';
  var E=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
  var rd=function(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
- var N=function(n){return Number(n||0).toLocaleString('ar-EG')};
+ var N=function(n){return Number(n||0).toLocaleString('ar-EG-u-nu-latn')};
  var pad=function(n){return String(n).padStart(2,'0')};
  var ymd=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
  var LVT={high:'🔥 عالية',mid:'⚡ متوسطة',low:'🌿 خفيفة'},LVC={high:'#ff8a8a',mid:'#e2b04e',low:'#7fe0a8'};

@@ -151,7 +151,7 @@ function restoreFromFile(file){
   if(!obj||typeof obj.data!=='object'||!obj.data)return fail('الملف مش نسخة من التطبيق ده');
   var keys=Object.keys(obj.data).filter(isDataKey);
   if(!keys.length)return fail('الملف لا يحتوي بيانات متوافقة');
-  var when='';try{when=obj.createdAt?new Date(obj.createdAt).toLocaleString('ar-EG'):''}catch(e){}
+  var when='';try{when=obj.createdAt?new Date(obj.createdAt).toLocaleString('ar-EG-u-nu-latn'):''}catch(e){}
   if(!confirm('استعادة '+keys.length+' مجموعة بيانات'+(when?' من نسخة بتاريخ '+when:'')+'؟\nالبيانات الحالية في نفس المجموعات هتتبدل. لو حصل خطأ هنرجّع بياناتك زي ما كانت.'))return;
   var snap={};keys.forEach(function(k){snap[k]=localStorage.getItem(k)});
   var raw=Array.isArray(obj.raw)?obj.raw:[];
@@ -236,7 +236,7 @@ function printHtml(p){
  var items=p.items||[],days=(Array.isArray(p.days)&&p.days.length)?p.days:[{name:'التمارين',focus:''}];
  var prof={};try{prof=JSON.parse(localStorage.getItem('csh_coach_profile_v1')||'{}')||{}}catch(e){}
  var coach=prof.name||'Coach Shshtawy',cl=clientName(p),R=null;try{R=window.CSH_ENC._internals}catch(e){}
- var date=new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'});
+ var date=new Date().toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'});
  function mus(id){try{var r=R.rec(id);return r?r.primary_muscles.map(function(k){return R.MUSCLES[k]?R.MUSCLES[k][0]:k}).join('، '):''}catch(e){return ''}}
  function mins(li){try{return window.PB.minutes(li)}catch(e){return 0}}
  var info=[['المتدرب',cl],['الهدف',p.goal],['المستوى',p.level],['الأيام',days.length>1?days.length+' أيام':''],['التاريخ',date]].filter(function(i){return i[1]})
@@ -390,7 +390,7 @@ async function cloudAuto(){
   if(!confirm('هنعمل نسخة سحابية جديدة مقفولة بمفتاح حسابك (من غير كلمة سر)، وتقدر تفتحها من أي جهاز تدخل بيه بحسابك.\nالنسخة القديمة مش هتتمسح غير لما النسخة الجديدة تنجح. نكمّل؟'))return;
   var dref=M.Fs.doc(M.db,BK,'meta'),ms=await M.Fs.getDoc(dref),cur=ms.exists()?ms.data():null;
   if(cur&&cur.device!==devId()&&Number(cur.updatedAt)>(Number(localStorage.getItem(BK_AT))||0)){
-   var when='';try{when=new Date(Number(cur.updatedAt)).toLocaleString('ar-EG')}catch(e){}
+   var when='';try{when=new Date(Number(cur.updatedAt)).toLocaleString('ar-EG-u-nu-latn')}catch(e){}
    if(!confirm('فيه نسخة سحابية أحدث من جهاز تاني'+(when?' ('+when+')':'')+'.\nتحب تكتب فوقها ببيانات الجهاز ده؟'))return;
   }
   var dataObj=collectForCloud(),counts=window.CSHBkPolicy?window.CSHBkPolicy.countsOf(dataObj):null;

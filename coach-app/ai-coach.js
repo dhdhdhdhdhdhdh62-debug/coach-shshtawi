@@ -220,7 +220,7 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
       const entries=Object.entries(links).filter(([,v])=>v&&v.tid);if(!entries.length){host.innerHTML='<p class="ai-muted">لا توجد روابط متدربين متصلة على هذا الجهاز حاليًا. افتح «المتدربين أونلاين» وانتظر المزامنة.</p>';return;}
       const byId=new Map(clients.map(c=>[String(c.id),c]));const results=await Promise.all(entries.map(async([cid,l])=>({cid,name:(byId.get(String(cid))||{}).name||l.name||'متدرب',...(await summarizeClient(byId.get(String(cid))||{id:cid,name:l.name},l))})));
       const all=results.map(r=>{if(r.error)return `<article class="ai-card"><b>${esc(r.name)}</b><p class="ai-bad">${esc(r.error)}</p></article>`;const badge=r.stalled?'<span class="ai-chip ai-warn">تنبيه ركود محتمل</span>':'<span class="ai-chip">متابعة</span>';return `<article class="ai-card"><b>${esc(r.name)}</b> ${badge}<div class="ai-summary"><div>${esc(r.line1)}</div><div>${esc(r.progress)}</div><div><b>${esc(r.action)}</b></div></div></article>`;}).join('');
-      host.innerHTML=`<p class="ai-muted">تُحسب تلقائيًا من السجلات السحابية الحديثة عند فتح اللوحة. آخر تحديث: ${new Date().toLocaleString('ar-EG')}.</p>${all}`;
+      host.innerHTML=`<p class="ai-muted">تُحسب تلقائيًا من السجلات السحابية الحديثة عند فتح اللوحة. آخر تحديث: ${new Date().toLocaleString('ar-EG-u-nu-latn')}.</p>${all}`;
     }
     async function refreshRequests(){
       if(!coachUser||!fs||!db)return;const next=Object.entries(links).filter(([,l])=>l&&l.tid);const alive=new Map(next.map(([cid,l])=>[cid,l.tid]));for(const [cid,entry]of unsubs){if(!alive.has(cid)||alive.get(cid)!==entry.tid){entry.stop();unsubs.delete(cid);cachedRequests=cachedRequests.filter(x=>x.cid!==cid);}}

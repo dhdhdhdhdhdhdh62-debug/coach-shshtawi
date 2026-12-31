@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><script id="csh-index-url-fix">/* لو الرابط جاي بصيغة /coach-app/index.html نحوله لصفحة المجلد عشان زرار الرجوع مايفتحش رابط redirect */(function(){try{var p=location.pathname;if(/\/index\.html$/i.test(p)){history.replaceState(history.state,"",p.replace(/index\.html$/i,"")+location.search+location.hash)}}catch(e){}})();</script><script id="csh-canon-domain">/* الدومين القديم (GitHub Pages) يحوّل على الدومين الجديد بنفس المسار والرمز */(function(){try{var h=(location.hostname||"").toLowerCase();if(!/(^|\.)github\.io$/.test(h))return;var p=location.pathname.replace(/^\/coach-shshtawi(?=\/|$)/i,"")||"/";location.replace("https://coach-shshtawy.pages.dev"+p+location.search+location.hash)}catch(e){}})();</script><script id="csh-canon-migrate">/* أي لينك قديم متخزن في بيانات المتدربين (دومين GitHub Pages) يتحوّل للدومين الجديد */(function(){try{var OLD=/https?:\/\/dhdhdhdhdhdhdh62-debug\.github\.io\/coach-shshtawi/gi;var BASE=/https?:\/\/dhdhdhdhdhdhdh62-debug\.github\.io\//gi;var NEW="https://coach-shshtawy.pages.dev";var n=0;for(var i=0;i<localStorage.length&&i<500;i++){var k=localStorage.key(i);if(!k)continue;var v=null;try{v=localStorage.getItem(k)}catch(e){continue}if(!v||v.indexOf("github.io")<0)continue;var nv=v.replace(OLD,NEW).replace(BASE,NEW+"/");if(nv!==v){try{localStorage.setItem(k,nv);n++}catch(e){}}}if(n)window.__cshLinkMigrated=n;}catch(e){}})();</script><script>window.__CSH_BUILD="2026-12-31.97";</script><script>/* تمرينات برامج الكابتن: بيتحفظوا أوفلاين الأول (صور + فيديو) قبل باقي المكتبة */
+<html lang="ar" dir="rtl"><head><script id="csh-index-url-fix">/* لو الرابط جاي بصيغة /coach-app/index.html نحوله لصفحة المجلد عشان زرار الرجوع مايفتحش رابط redirect */(function(){try{var p=location.pathname;if(/\/index\.html$/i.test(p)){history.replaceState(history.state,"",p.replace(/index\.html$/i,"")+location.search+location.hash)}}catch(e){}})();</script><script id="csh-canon-domain">/* الدومين القديم (GitHub Pages) يحوّل على الدومين الجديد بنفس المسار والرمز */(function(){try{var h=(location.hostname||"").toLowerCase();if(!/(^|\.)github\.io$/.test(h))return;var p=location.pathname.replace(/^\/coach-shshtawi(?=\/|$)/i,"")||"/";location.replace("https://coach-shshtawy.pages.dev"+p+location.search+location.hash)}catch(e){}})();</script><script id="csh-canon-migrate">/* أي لينك قديم متخزن في بيانات المتدربين (دومين GitHub Pages) يتحوّل للدومين الجديد */(function(){try{var OLD=/https?:\/\/dhdhdhdhdhdhdh62-debug\.github\.io\/coach-shshtawi/gi;var BASE=/https?:\/\/dhdhdhdhdhdhdh62-debug\.github\.io\//gi;var NEW="https://coach-shshtawy.pages.dev";var n=0;for(var i=0;i<localStorage.length&&i<500;i++){var k=localStorage.key(i);if(!k)continue;var v=null;try{v=localStorage.getItem(k)}catch(e){continue}if(!v||v.indexOf("github.io")<0)continue;var nv=v.replace(OLD,NEW).replace(BASE,NEW+"/");if(nv!==v){try{localStorage.setItem(k,nv);n++}catch(e){}}}if(n)window.__cshLinkMigrated=n;}catch(e){}})();</script><script>window.__CSH_BUILD="2026-12-31.98";</script><script>/* تمرينات برامج الكابتن: بيتحفظوا أوفلاين الأول (صور + فيديو) قبل باقي المكتبة */
 (function(){
  try{
   var raw=JSON.parse(localStorage.getItem('coachShshtawyPrograms')||'[]'),ids=[],seen={};
@@ -1040,7 +1040,7 @@ async function pull0(cid,opt){
 
 
 /* ===== v2: عدّاد السجلات الجديدة + سحب تلقائي ===== */
-function newText(n){n=Number(n)||0;const t=n.toLocaleString('ar-EG');if(n===1)return 'سجل جديد';if(n===2)return 'سجلان جديدان';return n>=3&&n<=10?t+' سجلات جديدة':t+' سجل جديد'}
+function newText(n){n=Number(n)||0;const t=n.toLocaleString('ar-EG-u-nu-latn');if(n===1)return 'سجل جديد';if(n===2)return 'سجلان جديدان';return n>=3&&n<=10?t+' سجلات جديدة':t+' سجل جديد'}
 const totalNew=()=>Object.values(S.newCounts).reduce((a,b)=>a+(Number(b)||0),0);
 function habLine(cid){
   const hs=jget('csh_habits_v1',[]).filter(x=>x.clientId===cid);if(!hs.length)return '';
@@ -1051,7 +1051,7 @@ function habLine(cid){
   const ok=a.filter(x=>x.food==='good').length,bad=a.filter(x=>x.food==='bad').length,w=avg('water'),sl=avg('sleep'),l=a[0],fl={good:'ملتزم',mid:'نص نص',bad:'مش ملتزم'};
   return `<div class="ol-s">🌿 عادات آخر ٧ أيام (${a.length} أيام متسجلة): 💧 ${w||'—'} كوباية${sl?' • 😴 '+sl+' ساعة':''} • 🍽️ ملتزم ${ok}${bad?' / مش ملتزم '+bad:''}<br>آخر تسجيل (${esc(l.date)}): 💧 ${l.water||0}${l.sleep?' • 😴 '+l.sleep+' س':''}${l.food?' • 🍽️ '+fl[l.food]:''}</div>`}
 function newChip(cid){const n=S.newCounts[cid];return n?` <span class="ol-new">🔔 ${esc(newText(n))}</span> <button class="ol-l" data-a="seen" data-c="${esc(cid)}">تمت المراجعة</button>`:''}
-function updateFab(){const f=$('onlineFab');if(f){const n=totalNew();f.textContent='🌐 المتدربين أونلاين'+(n?' • 🔔 '+n.toLocaleString('ar-EG'):'')}decorateClients()}
+function updateFab(){const f=$('onlineFab');if(f){const n=totalNew();f.textContent='🌐 المتدربين أونلاين'+(n?' • 🔔 '+n.toLocaleString('ar-EG-u-nu-latn'):'')}decorateClients()}
 function decorateClients(){
   document.querySelectorAll('#clientList .client-card').forEach(card=>{
     card.querySelectorAll('.csh-new,.csh-online').forEach(x=>x.remove());
@@ -1065,7 +1065,7 @@ function decorateClients(){
 function onlineTop(){
   const list=$('clientList');if(!list)return;let b=$('cshOnlineTop');
   if(!b){b=document.createElement('button');b.id='cshOnlineTop';b.type='button';b.className='btn';b.style.cssText='width:100%;margin:0 0 10px';b.onclick=()=>{S.msg='';open()};list.parentNode.insertBefore(b,list)}
-  const n=totalNew(),t='🌐 الأونلاين: الدخول وطلبات التسجيل والمزامنة'+(n?' • 🔔 '+n.toLocaleString('ar-EG'):'');if(b.textContent!==t)b.textContent=t;
+  const n=totalNew(),t='🌐 الأونلاين: الدخول وطلبات التسجيل والمزامنة'+(n?' • 🔔 '+n.toLocaleString('ar-EG-u-nu-latn'):'');if(b.textContent!==t)b.textContent=t;
   const ab=(window.cshAbsent&&window.cshAbsent.count)?Number(window.cshAbsent.count())||0:0;
   const nav=document.querySelector('.nav button[data-page="clients"],.nav button[data-door="clients"]');
   if(nav){var tot=Number(n||0)+Number(ab||0);nav.classList.toggle('csh-dot',tot>0);
@@ -1586,7 +1586,7 @@ async function sweepExpiredChatMessages(){
 }
 setInterval(sweepExpiredChatMessages,60000);
 window.addEventListener('online',sweepExpiredChatMessages);
-const fmtT=ts=>{try{return new Date(Number(ts)).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'})}catch(e){return ''}};
+const fmtT=ts=>{try{return new Date(Number(ts)).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short'})}catch(e){return ''}};
 function bkCard(){
   const pass=LS.getItem(BK_PASS),at=Number(LS.getItem(BK_AT))||0,m=S.bkMeta,autoOn=!!(m&&m.auto===true);
   let h='<div class="ol-c"><b>☁️ نسخة احتياطية سحابية مشفرة</b>';
@@ -1696,7 +1696,7 @@ async function restore(){
       pr.unshift({id:Date.now()+np,name:p.name||'برنامج',goal:p.goal||'',level:'',notes:p.notes||'',muscles:[],
         days:(Array.isArray(p.days)?p.days:[]).map(n=>({name:typeof n==='string'?n:((n&&n.name)||'يوم'),focus:''})),
         items:p.items.map(it=>({id:it.id,sets:it.sets,reps:it.reps,rest:it.rest,load:it.load,notes:it.notes||'',day:Number(it.day)||0})),
-        clientId:x.clientId,created:new Date().toLocaleDateString('ar-EG'),updated:new Date().toISOString()});np++}});
+        clientId:x.clientId,created:new Date().toLocaleDateString('ar-EG-u-nu-latn'),updated:new Date().toISOString()});np++}});
   jset('csh_clients_v1',cl);jset('coachShshtawyPrograms',pr);
   await syncLinks();
   cl.forEach(c=>{const l=S.links[c.id];if(l&&l.tid)LS.removeItem('csh_photo_pull_'+l.tid)});
@@ -2666,7 +2666,7 @@ var GL={'Hypertrophy':'تضخيم','Strength':'قوة','Endurance':'تحمل','C
 <script id="csh-v10-script">
 (function(){
   var clk=document.getElementById('homeClock');
-  function tick(){if(clk)clk.textContent=new Date().toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})}
+  function tick(){if(clk)clk.textContent=new Date().toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'})}
   tick();setInterval(tick,15000);
 })();
 function renderPhotoCompare(photos){

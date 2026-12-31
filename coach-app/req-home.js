@@ -48,7 +48,7 @@
       +'<a href="requests.html" style="margin-inline-start:auto;color:#f0cc87;font-weight:800;text-decoration:none;font-size:13px">افتح طلبات ›</a></div>'
       +'<div style="padding:4px 14px 12px">'+top.map(r=>'<a href="requests.html" style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;text-decoration:none;color:inherit;padding:8px 0;border-top:1px solid #d4a44333">'
         +'<b style="font-size:14px">'+esc(r.name)+'</b>'
-        +'<span style="color:#9ba8ba;font-size:12px;text-align:end">'+esc(whatOf(r))+(amtOf(r)?' • '+amtOf(r).toLocaleString('ar-EG')+' جنيه':'')+'<br><span style="color:#f0cc87;font-weight:800">في انتظار تأكيدك</span></span></a>').join('')
+        +'<span style="color:#9ba8ba;font-size:12px;text-align:end">'+esc(whatOf(r))+(amtOf(r)?' • '+amtOf(r).toLocaleString('ar-EG-u-nu-latn')+' جنيه':'')+'<br><span style="color:#f0cc87;font-weight:800">في انتظار تأكيدك</span></span></a>').join('')
       +(pend.length>3?'<a href="requests.html" style="display:block;margin-top:8px;color:#f0cc87;font-weight:700;text-decoration:none;font-size:12.5px">و'+(pend.length-3)+' طلب كمان ›</a>':'')
       +'</div>';
   }
