@@ -41,6 +41,14 @@ if (which === 'coach') {
   bumpQuery('coach-app/sw.js', 'csh-bundle-d-v1.js');
 } else {
   bumpFile('trainee-app/sw.js', `csh-trainee-${cur}`, `csh-trainee-${next}`);
+  // __CSH_BUILD في صفحة المتدرب لازم يتغيّر مع كل بيلد، وإلا الصفحة تفضل تقول رقم قديم
+  const idxPath = 'trainee-app/index.html';
+  if (fs.existsSync(idxPath)) {
+    const s = read(idxPath);
+    const fixed = s.replace(/window\.__CSH_BUILD="[^"]*"/, `window.__CSH_BUILD="${next}"`);
+    if (fixed !== s) write(idxPath, fixed);
+    else console.warn('تحذير: مفيش window.__CSH_BUILD في trainee-app/index.html');
+  }
 }
 
 console.log(`${which} -> ${next}`);
