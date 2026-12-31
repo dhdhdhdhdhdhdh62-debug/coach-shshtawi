@@ -267,9 +267,14 @@ async function refreshShowcase(env){
    كل تذكير بيتمسح بعد ما يتبعت مرة واحدة، فمفيش تكرار. لو الطابور فاضي الخروج فورًا. */
 async function dueQueue(env){
   const now = Date.now();
+  /* قراءة مفتاح واحد بس في الدقيقة: لو مفيش حاجة مستحقة بنخرج فورًا.
+     قائمة KV (list) حصة منفصلة وصغيرة، فمينفعش نعملها كل دقيقة. */
+  let nextAt = 0;
+  try{ nextAt = Number(await env.PUSH.get('dqnext')) || 0; }catch(e){ return {sent:0} }
+  if(!nextAt || nextAt > now) return {sent:0};
   let list;
   try{ list = await env.PUSH.list({prefix:'dq:'}); }catch(e){ return {sent:0} }
-  if(!list || !list.keys || !list.keys.length) return {sent:0};
+  if(!list || !list.keys || !list.keys.length){ try{ await env.PUSH.delete('dqnext') }catch(e){} return {sent:0} }
   let sent = 0;
   for(const it of list.keys){
     const when = Number(String(it.name).split(':')[1]) || 0;
@@ -293,6 +298,14 @@ async function dueQueue(env){
       else if(r.gone) await env.PUSH.delete('s:'+tail);
     }catch(e){}
   }
+  /* بنعيد حساب أقرب ميعاد بعد التنظيف — كتابة واحدة بس بعد دورة فيها شغل */
+  try{
+    const left = await env.PUSH.list({prefix:'dq:'});
+    let min = 0;
+    for(const k of (left.keys||[])){ const w = Number(String(k.name).split(':')[1])||0; if(w && (!min || w < min)) min = w; }
+    if(min) await env.PUSH.put('dqnext', String(min));
+    else await env.PUSH.delete('dqnext');
+  }catch(e){}
   return {sent:sent};
 }
 
@@ -681,6 +694,10 @@ export default {
         url:'https://coach-shshtawy.pages.dev/trainee-app/' + (tid ? ('#'+tid) : '')};
       const key = 'dq:'+at+':'+Math.random().toString(36).slice(2,10);
       await env.PUSH.put(key, JSON.stringify(rec), {expirationTtl: 86400});
+      try{
+        const cur = Number(await env.PUSH.get('dqnext')) || 0;
+        if(!cur || at < cur) await env.PUSH.put('dqnext', String(at));
+      }catch(e){}
       return json({ok:true, at:at, key:key});
     }
 
