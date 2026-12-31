@@ -1,5 +1,6 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-2026-12-31.67';
+const CACHE_NAME = 'csh-trainee-2026-12-31.70';
+let OFFLINE_TEST = false; // للاختبار بس: بيخدم من الكاش كإن النت مقفول
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
 const FONT_CACHE = 'csh-trainee-fonts-v1';
@@ -299,15 +300,25 @@ async function precache() {
     } catch (_) {}
   }
   const LIGHT = APP_SHELL.filter(p => !/assets\/(still|motion-v2)\/|assets\/\d+\.webp/.test(p));
+  /* بنتخطى المتخزّن خلاص ونحدّث الحالة، عشان الفتحة البطيئة تكمّل في التفعيل اللي بعده
+     بدل ما تبدأ من الصفر وتقطع عند المهلة — وده اللي كان بيخلي الأوفلاين يشتغل مرة ويفشل مرة. */
+  let done = 0;
   await Promise.all(LIGHT.map(async path => {
     try {
+      if (await cache.match(new Request(path))) { done++; return; }
       const request = new Request(path, { cache: 'reload' });
       const response = await fetch(request);
       await putIfValid(cache, request, response);
+      done++;
     } catch (_) {
       // بعض الملفات الاختيارية قد لا تكون موجودة في كل نسخة منشورة.
     }
   }));
+  try {
+    const total = LIGHT.length + 2;
+    if (done + 2 >= total) await cache.put(new Request('./__precache_ok'), new Response(String(Date.now())));
+    self.__cshLeft = Math.max(0, LIGHT.length - done);
+  } catch (_) {}
 
   const seen = new Set();
   await Promise.all(FIREBASE_ENTRY.map(url => cacheFirebase(cache, url, seen)));
@@ -344,6 +355,15 @@ self.addEventListener('message', event => {
   }
 
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (event.data && event.data.type === 'CSH_NET_OFF') { OFFLINE_TEST = !!event.data.on; return; }
+  if (event.data && event.data.type === 'CSH_PRECACHE_STATE') {
+    event.waitUntil((async () => {
+      let ok = false;
+      try { const c = await caches.open(CACHE_NAME); ok = !!(await c.match('./__precache_ok')); } catch (_) {}
+      try { if (event.source) event.source.postMessage({ type: 'CSH_PRECACHE_STATE', done: ok, left: Number(self.__cshLeft) || 0 }); } catch (_) {}
+    })());
+    return;
+  }
   if (event.data && event.data.type === 'CHECK_UPDATES') event.waitUntil(checkUpdates());
 });
 
@@ -382,6 +402,7 @@ function checkUpdates() {
 }
 
 self.addEventListener('activate', event => {
+  event.waitUntil((async () => { try { const c = await caches.open(CACHE_NAME); if (!(await c.match('./__precache_ok'))) { const cap=new Promise(r=>setTimeout(r,30000)); await Promise.race([precache().catch(()=>{}), cap]); } } catch (_) {} })());
   event.waitUntil((async () => {
     const keys = await caches.keys();
     const old = keys.filter(key => key.startsWith('csh-trainee-') && key !== CACHE_NAME && key !== FONT_CACHE && key !== META_CACHE);
@@ -544,6 +565,19 @@ async function staleWhileRevalidate(request, event) {
 }
 
 self.addEventListener('fetch', event => {
+  /* وضع اختبار الأوفلاين: كل حاجة من الكاش بس، وأي حاجة مش متخزّنة بترجع فشل —
+     نفس اللي بيحصل والنت مقفول بالظبط. */
+  if (OFFLINE_TEST) {
+    const u0 = new URL(event.request.url);
+    event.respondWith((async () => {
+      try {
+        const c = await caches.open(CACHE_NAME);
+        const hit = (await c.match(event.request, { ignoreSearch: true })) || (await c.match(u0.pathname, { ignoreSearch: true }));
+        return hit || Response.error();
+      } catch (_) { return Response.error(); }
+    })());
+    return;
+  }
   const { request } = event;
   if (request.method !== 'GET') return;
 
