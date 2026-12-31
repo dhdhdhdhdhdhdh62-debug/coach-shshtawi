@@ -55,7 +55,7 @@ S.cloudPush=function(items){
  });
 };
 S.pubRefuse=function(){
- try{if(typeof window.toast==='function')window.toast('مفيش برامج محفوظة على الجهاز ده — افتح من الجهاز اللي فيه برامجك');}catch(e){}
+ try{if(typeof window.toast==='function')window.toast('مفيش برامج منشورة على صفحة العرض لسه — انشر برنامج الأول وبعدين جرّب');}catch(e){}
  return {items:[],cloud:false,refused:true};
 };
 S.publish=function(item){

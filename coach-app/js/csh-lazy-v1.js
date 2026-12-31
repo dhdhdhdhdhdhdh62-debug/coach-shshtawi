@@ -12,7 +12,7 @@
     libGroups: 'js/csh-library-groups-v1.js?v=5',
     libLoc: 'js/csh-library-loc-v1.js?v=1',
     readyProg: 'js/ready-programs.js?v=11',
-    showcase: 'js/showcase-v1.js?v=11',
+    showcase: 'js/showcase-v1.js?v=12',
     bAcc: 'js/csh-builder-accordion-v1.js?v=14',
     coachTweaks: 'js/coach-tweaks-v1.js?v=6',
     methods: 'js/methods-v1.js?v=1',
