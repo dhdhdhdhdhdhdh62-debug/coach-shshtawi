@@ -1,5 +1,5 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-2026-12-31.63';
+const CACHE_NAME = 'csh-trainee-2026-12-31.64';
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
 const FONT_CACHE = 'csh-trainee-fonts-v1';
@@ -693,4 +693,46 @@ self.addEventListener('push', event => {
       data: { url: (d && d.url) || './' }
     });
   })());
+});
+
+/* ==== مؤقتات الصفحة: الراحة والمكملات ====
+   الصفحة بتسلّم العامل وقت النهاية، والعامل ينبّه في الميعاد حتى لو الصفحة اتجمّدت في الخلفية.
+   لو الصفحة نبّهت الأول، نفس الـtag بيمنع تكرار الإشعار. */
+let cshRestT = null, cshSuppT = null;
+self.addEventListener('message', event => {
+  const d = (event && event.data) || {};
+  try{
+    if(d.type === 'csh-arm-rest'){
+      const ms = Number(d.endAt) - Date.now();
+      if(cshRestT){ clearTimeout(cshRestT); cshRestT = null; }
+      if(!(ms > 0) || ms > 3*3600*1000) return;
+      cshRestT = setTimeout(() => {
+        cshRestT = null;
+        self.registration.showNotification('خلصت الراحة 💪', {
+          body: String(d.body || 'يلا للجولة الجاية').slice(0,120),
+          tag: 'csh-rest-done', renotify: true, vibrate: [200,100,200],
+          icon: './icon-192.png', badge: './icon-192.png', data: { url: './' }
+        }).catch(() => {});
+      }, ms);
+      return;
+    }
+    if(d.type === 'csh-cancel-rest'){
+      if(cshRestT){ clearTimeout(cshRestT); cshRestT = null; }
+      return;
+    }
+    if(d.type === 'csh-arm-supp'){
+      const ms = Number(d.endAt) - Date.now();
+      if(cshSuppT){ clearTimeout(cshSuppT); cshSuppT = null; }
+      if(!(ms > 0) || ms > 6*3600*1000) return;
+      cshSuppT = setTimeout(() => {
+        cshSuppT = null;
+        const nm = String(d.name || '').slice(0,60);
+        self.registration.showNotification('💊 تذكير المكمل', {
+          body: ('ميعاد ' + nm + (d.dose ? (' — ' + String(d.dose).slice(0,60)) : '')).slice(0,140),
+          tag: 'supp-' + nm, renotify: true, vibrate: [180,80,180],
+          icon: './icon-192.png', badge: './icon-192.png', data: { url: './' }
+        }).catch(() => {});
+      }, ms);
+    }
+  }catch(e){}
 });

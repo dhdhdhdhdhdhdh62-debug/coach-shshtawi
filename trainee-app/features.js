@@ -111,27 +111,129 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
     if(!activeTid) return;
     try{ const f=await firestore(); const snap=await f.getDoc(f.doc(f.db,'trainees',activeTid)); const r=snap.exists()&&snap.data().supplements; if(Array.isArray(r)){ const local=supplements(); const merged=r.map(rr=>{ const l=local.find(x=>x.name===rr.name&&x.createdAt===rr.createdAt); const log={...(rr.log||{}),...((l&&l.log)||{})}; return {...rr,...(l?{remind:l.remind}:{}),log}; }); write(key('supplements',activeTid),merged); renderSupplements(); } }catch(_){}
   }
-  let lastReminderKey='';
-  function checkSuppReminders(){
-    if(!traineeMode||!activeTid||!('Notification' in window)||Notification.permission!=='granted') return;
-    const now=new Date(), hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-    suppRows().forEach(x=>{
-      if(!x.remind||!/^\d{2}:\d{2}$/.test(x.time||'')||x.time!==hm||isDone(x)) return;
-      const k=dayKey()+'_'+x.name+'_'+hm; if(k===lastReminderKey) return; lastReminderKey=k;
-      const opts={body:'ميعاد '+x.name+(x.dose?' — '+x.dose:''),icon:'./icon-192.png',badge:'./icon-192.png',tag:'supp-'+x.name,data:{url:'./'}};
-      if(navigator.serviceWorker) navigator.serviceWorker.ready.then(r=>r.showNotification('💊 تذكير المكمل',opts)).catch(()=>{}); else new Notification('💊 تذكير المكمل',opts);
-    });
+  /* ===== تذكير المكملات =====
+     تلات طبقات عشان الميعاد ما يضيعش:
+     1) مؤقت على أقرب ميعاد بالظبط، مش فحص كل ٣٠ ثانية بس.
+     2) تعويض: لو التطبيق كان مقفول أو متجمّد وقت الميعاد، أول ما يرجع بيقول «فات ميعاد …» مرة واحدة.
+     3) نفس الميعاد بيتسلّم للـservice worker كمان، عشان ينبّه لو الصفحة اتجمّدت. */
+  const SUPPSEEN='csh_supp_seen_v1';
+  const seenMap=()=>{ try{ const o=JSON.parse(localStorage.getItem(SUPPSEEN)||'{}'); return o&&typeof o==='object'?o:{} }catch(_){ return {} } };
+  function markSeen(k){ const s=seenMap(); s[k]=Date.now(); const ks=Object.keys(s).sort((a,b)=>s[a]-s[b]).slice(-60); const o={}; ks.forEach(x=>o[x]=s[x]); try{ localStorage.setItem(SUPPSEEN,JSON.stringify(o)) }catch(_){} }
+  function suppNotify(title,x,late){
+    const opts={body:(late?'فات ميعاد ':'ميعاد ')+x.name+(x.dose?' — '+x.dose:''),icon:'./icon-192.png',badge:'./icon-192.png',tag:'supp-'+x.name,renotify:true,vibrate:[180,80,180],data:{url:'./'}};
+    try{
+      if(navigator.serviceWorker) navigator.serviceWorker.ready.then(r=>r.showNotification(title,opts)).catch(()=>{});
+      else if(typeof Notification!=='undefined') new Notification(title,opts);
+    }catch(_){}
   }
-  setInterval(checkSuppReminders,30000);
+  function suppDue(now){
+    const hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+    const out=[];
+    suppRows().forEach(x=>{
+      if(!x.remind||!/^\d{2}:\d{2}$/.test(x.time||'')) return;
+      const k=dayKey()+'_'+x.name+'_'+x.time;
+      if(seenMap()[k]) return;
+      if(x.time===hm){ out.push({x:x,k:k,late:false}); return }
+      const p=x.time.split(':').map(Number), at=new Date(now);
+      at.setHours(p[0],p[1],0,0);
+      const diff=now.getTime()-at.getTime();
+      if(diff>0 && diff<=3*3600*1000 && !isDone(x)) out.push({x:x,k:k,late:true});
+    });
+    return out;
+  }
+  let suppT=null;
+  function armSupp(){
+    if(suppT){ clearTimeout(suppT); suppT=null }
+    if(!traineeMode||!activeTid) return;
+    const now=Date.now(); let best=null;
+    suppRows().forEach(x=>{
+      if(!x.remind||!/^\d{2}:\d{2}$/.test(x.time||'')) return;
+      const p=x.time.split(':').map(Number), at=new Date();
+      at.setHours(p[0],p[1],0,0);
+      let t=at.getTime(); if(t<=now) t+=86400000;
+      if(!best||t<best.t) best={t:t,x:x};
+    });
+    if(!best) return;
+    const ms=best.t-now;
+    if(ms>6*3600*1000) return;   /* المؤقتات الطويلة مش موثوقة — بنعيد التسليح بعد شوية */
+    suppT=setTimeout(()=>{ try{ checkSuppReminders() }catch(_){} }, ms);
+    try{ if(navigator.serviceWorker&&navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({type:'csh-arm-supp',endAt:best.t,name:best.x.name,dose:best.x.dose||''}) }catch(_){}
+  }
+  function checkSuppReminders(){
+    if(!traineeMode||!activeTid||typeof Notification==='undefined'||Notification.permission!=='granted') return;
+    suppDue(new Date()).forEach(d=>{ markSeen(d.k); suppNotify(d.late?'💊 فاتك تذكير المكمل':'💊 تذكير المكمل',d.x,d.late) });
+    armSupp();
+  }
+  setInterval(()=>{ try{ checkSuppReminders() }catch(_){} },30000);
+  setTimeout(()=>{ try{ checkSuppReminders() }catch(_){} },2500);
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ try{ checkSuppReminders() }catch(_){} } });
+  /* ===== إشعار الشات =====
+     لما الكابتن يبعت رسالة، الإشعار بيتبعت من السيرفر (الوركر) مش من الصفحة،
+     عشان يوصل والمتدرب قافل التطبيق تمامًا. لو الصفحة نفسها هي اللي بعتت
+     (يعني الكابتن موجود) الإشعار بيتبعت في نفس اللحظة. */
+  /* إشعار الكابتن إن المتدرب بعت رسالة — من السيرفر عشان يوصل والكابتن قافل التطبيق */
+  async function notifyCoach(tid, text){
+    if(!traineeMode||!tid) return null;
+    try{
+      const f=await firestore();
+      const u=f.auth&&f.auth.currentUser; if(!u) return null;
+      const tk=await u.getIdToken();
+      const r=await fetch('https://csh-push.cshcoach.workers.dev/to-coach',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tk},body:JSON.stringify({tid:tid,text:String(text||'').slice(0,180)})});
+      return r.status;
+    }catch(_){ return null }
+  }
+  function pushNotify(tid, text){
+    try{ if(typeof window.notifSend === 'function') return window.notifSend(tid, text); }catch(_){}
+    return Promise.resolve(null);
+  }
+
+  /* ===== طابور الرسايل اللي ما اتبعتتش =====
+     لو الإرسال فشل (نت واقف وقت التحميل الأول، أو السيرفر رفض)، الرسالة بتتحفظ
+     هنا وبتتبعت لوحدها أول ما النت يرجع أو التطبيق يرجع للمقدمة — من غير أي ضغطة. */
+  const MSGOUT='csh_msg_outbox_v1';
+  const obRead=()=>{ try{ const a=JSON.parse(localStorage.getItem(MSGOUT)||'[]'); return Array.isArray(a)?a:[] }catch(_){ return [] } };
+  const obWrite=a=>{ try{ localStorage.setItem(MSGOUT, JSON.stringify(a.slice(-60))) }catch(_){} };
+  let obBusy=false;
+  async function flushOutbox(){
+    if(obBusy || navigator.onLine===false) return 0;
+    const q=obRead(); if(!q.length) return 0;
+    obBusy=true; const left=[]; let sent=0;
+    try{
+      for(const it of q){
+        try{
+          const f=await firestore();
+          await f.addDoc(f.collection(f.db,'trainees',it.tid,'messages'), it.msg);
+          sent++;
+          if(it.notify) pushNotify(it.tid, it.msg && it.msg.text);
+          else notifyCoach(it.tid, it.msg && it.msg.text);
+        }catch(_){ left.push(it) }
+      }
+      obWrite(left);
+      if(sent) status('اتبعثت '+sent+' رسالة كانت مستنية النت', true);
+    } finally { obBusy=false }
+    return sent;
+  }
+  window.__cshFlushMsgOutbox=flushOutbox;
+  addEventListener('online',()=>{ setTimeout(()=>{ flushOutbox().catch(()=>{}) },1200) });
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') flushOutbox().catch(()=>{}) });
+  setInterval(()=>{ try{ if(navigator.onLine!==false && obRead().length) flushOutbox().catch(()=>{}) }catch(_){} },45000);
+
   async function syncMessage(message){
-    if(!activeTid) return;
-    try { const f=await firestore(); const remote={...message}; await f.addDoc(f.collection(f.db,'trainees',activeTid,'messages'), remote); status('تمت مزامنة الرسالة مع Firestore', true); } catch(_){ status('الرسالة محفوظة محليًا وستحتاج Rules للمزامنة', false); }
+    if(!activeTid) return false;
+    try { const f=await firestore(); const remote={...message}; await f.addDoc(f.collection(f.db,'trainees',activeTid,'messages'), remote); status('تمت مزامنة الرسالة مع Firestore', true); return true; }
+    catch(_){
+      const q=obRead(); q.push({tid:activeTid, msg:{...message}, notify:!traineeMode, at:Date.now()}); obWrite(q);
+      status('الرسالة محفوظة على الجهاز — هتتبعت لوحدها أول ما النت يرجع', false);
+      return false;
+    }
   }
   async function sendMessage(text){
     text = String(text||'').trim(); if(!text) return;
     if(!traineeMode && !activeTid){ status('اختار متدرب من القائمة الأول',false); return; }
     const m={text,from:role,createdAt:Date.now(),id:crypto.randomUUID ? crypto.randomUUID() : String(Date.now())};
-    const rows=messages(); rows.push(m); write(key('chat',activeTid),rows); renderMessages(); await syncMessage(m);
+    const rows=messages(); rows.push(m); write(key('chat',activeTid),rows); renderMessages();
+    const ok=await syncMessage(m);
+    if(ok){ if(traineeMode) notifyCoach(activeTid, text); else pushNotify(activeTid, text); }
   }
   function audioDataUrl(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob)})}
   async function sendAudio(blob,duration){
@@ -172,7 +274,7 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
       const perm=Notification.permission==='granted'?'granted':await Notification.requestPermission();
       if(perm!=='granted'){ status('لازم تسمح بالإشعارات عشان التذكير يشتغل',false); return; }
     }
-    x.remind=!x.remind; saveSupps(rows); status(x.remind?'التذكير متفعّل — بيشتغل والتطبيق مفتوح أو في الخلفية':'تم إيقاف التذكير',x.remind);
+    x.remind=!x.remind; saveSupps(rows); status(x.remind?'التذكير متفعّل — بييجي في ميعاده والتطبيق في الخلفية، ولو الميعاد فات والتطبيق كان مقفول هتلاقي تنبيه أول ما تفتح':'تم إيقاف التذكير',x.remind);
   }
   function coachTrainees(){
     const clients=read('csh_clients_v1',[]), links=read('csh_online_links_v1',{});

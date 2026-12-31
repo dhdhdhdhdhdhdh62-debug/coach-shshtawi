@@ -625,6 +625,43 @@ export default {
       return json({ok:true, sent:sent, gone:gone, failed:failed, skipped:skipped, matched:matched, tid: tid||'all'});
     }
 
+    /* ===== المتدرب يبلّغ الكابتن إنه بعت رسالة =====
+       التوثيق بتوكن Firebase بتاع المتدرب (حساب مجهول)، والإشعار بيروح لأجهزة الكابتن بس.
+       حد صارم لكل حساب (١٠ في الساعة) عشان ما حدش يقدر يزعّج الكابتن. */
+    if(url.pathname === '/to-coach' && req.method === 'POST'){
+      const who = await verifyAppToken(String(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,''));
+      if(!who) return json({ok:false,err:'auth'},401);
+      const rlU = 'r2c:'+String(who.sub||'')+':'+Math.floor(Date.now()/3600000);
+      if(Number(await env.PUSH.get(rlU) || 0) >= 10) return json({ok:false,err:'slow-down'},429);
+      await env.PUSH.put(rlU,'1',{expirationTtl:3700});
+      let b; try{ b = await req.json(); }catch(e){ return json({ok:false,err:'bad-json'},400); }
+      const tid = String((b&&b.tid)||'').slice(0,40);
+      if(tid && !/^[a-z0-9]{8,40}$/i.test(tid)) return json({ok:false,err:'tid'},400);
+      const text = String((b&&b.text)||'').replace(/\s+/g,' ').trim().slice(0,180);
+      if(!text) return json({ok:false,err:'empty'},400);
+      const name = String((b&&b.name)||'').replace(/\s+/g,' ').trim().slice(0,40);
+      const rec = {title: name ? ('رسالة من '+name) : 'رسالة من متدرب', body: text, url: 'https://coach-shshtawy.pages.dev/coach-app/', at: Date.now()};
+      const list = await env.PUSH.list({prefix:'s:'});
+      let sent=0, gone=0, failed=0;
+      for(const it of list.keys){
+        const tail = it.name.slice(2);
+        const meta = await metaOf(env, tail);
+        if(meta && meta.role === 'trainee') continue;
+        const raw = await env.PUSH.get(it.name);
+        if(!raw) continue;
+        let sub; try{ sub = JSON.parse(raw) }catch(e){ continue }
+        await env.PUSH.put('last:'+tail, JSON.stringify(rec), {expirationTtl:86400});
+        try{
+          const r = await sendPush(env, sub);
+          await noteGone(env, tail, r);
+          if(r.ok) sent++;
+          else if(r.gone){ gone++; await env.PUSH.delete(it.name); }
+          else failed++;
+        }catch(e){ failed++; }
+      }
+      return json({ok:true, sent:sent, failed:failed, gone:gone});
+    }
+
     /* عدّادات الأجهزة المسجلة — للكابتن بس، ومن غير أي endpoint أو بيانات شخصية */
     if(url.pathname === '/subs' && req.method === 'GET'){
       const auth = req.headers.get('authorization') || '';
