@@ -1,5 +1,5 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-2026-12-31.66';
+const CACHE_NAME = 'csh-trainee-2026-12-31.67';
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
 const FONT_CACHE = 'csh-trainee-fonts-v1';
@@ -548,6 +548,24 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+
+  /* صور /assets/ (اللوجو) بره نطاق العامل، فالصفحة اللي هو مسيطر عليها بيجيله طلباتها كلها.
+     بنخدمها من كاش مشترك (csh-assets-v1) — اللوجو نفسه ملف واحد، مفيش أي نسخة تانية. */
+  if (url.origin === self.location.origin && url.pathname.indexOf('/assets/') === 0) {
+    event.respondWith((async () => {
+      const ac = await caches.open('csh-assets-v1');
+      const hit = (await ac.match(request, { ignoreSearch: true })) || (await ac.match(url.pathname, { ignoreSearch: true }));
+      if (hit) return hit;
+      try {
+        const res = await fetch(request);
+        if (res && res.ok) { try { await ac.put(url.pathname, res.clone()) } catch (_) {} }
+        return res;
+      } catch (_) {
+        return Response.error();
+      }
+    })());
+    return;
+  }
 
   /* صفحات HTML: الشبكة أولًا. الكاش للطوارئ وقت الأوفلاين بس */
   const isHtml = request.mode === 'navigate'
