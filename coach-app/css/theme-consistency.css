@@ -49,3 +49,8 @@ html[data-theme="light"] .cshGrpHead .cshSecCount{
 html[data-theme="light"] article.ti-note *{color:#3b2108 !important}
 html[data-theme="light"] .cshGrp.on .cshGrpHead .cshSecCount{background:#f0dcc0 !important}
 html:not([data-theme="light"]) article.ti-note{background:#101a26 !important;color:#f3e3c9 !important;border:1px solid #2b3a4d !important}
+
+/* أعمدة الرسوم: في الوضع الفاتح المسار فاتح والعمود دهبي */
+html[data-theme="light"] .ti-bar{background:#f2e2c9 !important}
+html[data-theme="light"] .bal-bar{background:#ece0cd !important}
+html:not([data-theme="light"]) .ti-bar{background:#21314b !important}
