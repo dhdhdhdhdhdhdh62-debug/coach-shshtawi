@@ -88,3 +88,19 @@ html:not([data-theme="light"]) main textarea{
 html:not([data-theme="light"]) main button:not([class]) *{color:#eef2f8!important}
 html:not([data-theme="light"]) main a{color:#8fc3ff!important}
 html:not([data-theme="light"]) main select option{background:#16202c!important;color:#eef2f8!important}
+
+/* ===== كارت المتدرب في «أدوات وتقارير» =====
+   كان كارت غامق (rgb(14,20,30)) بنص بني غامق في الوضع الفاتح، فالاسم مش باين. */
+html[data-theme="light"] .home-item.ws,
+html[data-theme="light"] .home-item.ws-low,
+html[data-theme="light"] .home-item.ws-mid,
+html[data-theme="light"] .home-item.ws-high{
+  background:#fffaf2!important;
+  color:#3b2108!important;
+  border:1px solid #dcb87a!important;
+}
+html[data-theme="light"] .home-item.ws *,
+html[data-theme="light"] .home-item.ws-low *,
+html[data-theme="light"] .home-item.ws-mid *,
+html[data-theme="light"] .home-item.ws-high *{color:#3b2108!important}
+html[data-theme="light"] .home-item.ws .ws-bar{background:rgba(120,90,50,.18)!important}
