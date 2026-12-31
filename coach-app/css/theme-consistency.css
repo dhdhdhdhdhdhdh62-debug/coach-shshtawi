@@ -34,3 +34,18 @@ html:not([data-theme="light"]) .in-box{
   color:#f3e3c9 !important;
   border:1px solid #2b3a4d !important;
 }
+
+/* كروت وشرائح كانت غامقة في الوضع الفاتح */
+html[data-theme="light"] article.ti-note,
+html[data-theme="light"] button.on,
+html[data-theme="light"] button.pb-tab,
+html[data-theme="light"] span.cshSecCount,
+html[data-theme="light"] .cshGrpHead .cshSecCount{
+  background:#fffaf2 !important;
+  background-image:none !important;
+  color:#3b2108 !important;
+  border:1px solid #dcb87a !important;
+}
+html[data-theme="light"] article.ti-note *{color:#3b2108 !important}
+html[data-theme="light"] .cshGrp.on .cshGrpHead .cshSecCount{background:#f0dcc0 !important}
+html:not([data-theme="light"]) article.ti-note{background:#101a26 !important;color:#f3e3c9 !important;border:1px solid #2b3a4d !important}
