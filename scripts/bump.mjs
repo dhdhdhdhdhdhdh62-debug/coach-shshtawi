@@ -23,8 +23,18 @@ const bumpFile = (p, from, to) => {
   return true;
 };
 
+// __CSH_BUILD في الهيدر لازم يتغيّر مع كل بيلد — بالقيمة الجديدة مباشرة، مش بالبحث عن القديمة
+const bumpMarker = p => {
+  if (!fs.existsSync(p)) { console.warn('تحذير: الملف مش موجود: ' + p); return false; }
+  const s = read(p);
+  const fixed = s.replace(/window\.__CSH_BUILD="[^"]*"/, `window.__CSH_BUILD="${next}"`);
+  if (fixed === s) { console.warn('تحذير: مفيش window.__CSH_BUILD في ' + p); return false; }
+  write(p, fixed);
+  return true;
+};
+
 if (which === 'coach') {
-  bumpFile('coach-app/index.html', cur, next);
+  bumpMarker('coach-app/index.html');
   bumpFile('coach-app/sw.js', cur, next);
   bumpFile('coach-app/sw.js', `csh-coach-${cur}`, `csh-coach-${next}`);
   // نسخ اللودرين: أي رفع بيغيّرها عشان خريطة الموديولات الجديدة توصل
@@ -42,13 +52,7 @@ if (which === 'coach') {
 } else {
   bumpFile('trainee-app/sw.js', `csh-trainee-${cur}`, `csh-trainee-${next}`);
   // __CSH_BUILD في صفحة المتدرب لازم يتغيّر مع كل بيلد، وإلا الصفحة تفضل تقول رقم قديم
-  const idxPath = 'trainee-app/index.html';
-  if (fs.existsSync(idxPath)) {
-    const s = read(idxPath);
-    const fixed = s.replace(/window\.__CSH_BUILD="[^"]*"/, `window.__CSH_BUILD="${next}"`);
-    if (fixed !== s) write(idxPath, fixed);
-    else console.warn('تحذير: مفيش window.__CSH_BUILD في trainee-app/index.html');
-  }
+  bumpMarker('trainee-app/index.html');
 }
 
 console.log(`${which} -> ${next}`);
