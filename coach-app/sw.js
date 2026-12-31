@@ -1,6 +1,6 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
 let OFFLINE_TEST = false; // للاختبار بس: بيخلي الـservice worker يخدم من الكاش كإن النت مقفول
-const CACHE_NAME = 'csh-coach-2026-12-31.136';
+const CACHE_NAME = 'csh-coach-2026-12-31.137';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const NETWORK_TIMEOUT = 4500;
 
@@ -23,7 +23,7 @@ function fetchT(url, ms){
    وده كان بيخلي register() يرجّع AbortError ومفيش عامل جديد يتفعّل خالص. */
 // الملفات الأساسية اللازمة لفتح التطبيق والصفحات الرئيسية دون اتصال.
 const APP_SHELL = [
-  './js/csh-needs-me.js?v=6','./js/csh-absent-v1.js?v=7','./js/csh-offline-bar-v1.js?v=17','./js/csh-prog-templates-v1.js?v=2','./js/csh-weekly-report-v1.js?v=9', './js/csh-numbers-v1.js?v=2','./js/csh-before-after-v1.js?v=4','./js/csh-home-merge-v1.js?v=1','./js/csh-week-board.js?v=1',
+  './js/csh-needs-me.js?v=6','./js/csh-absent-v1.js?v=7','./js/csh-offline-bar-v1.js?v=18','./js/csh-prog-templates-v1.js?v=2','./js/csh-weekly-report-v1.js?v=9', './js/csh-numbers-v1.js?v=2','./js/csh-before-after-v1.js?v=4','./js/csh-home-merge-v1.js?v=1','./js/csh-week-board.js?v=1',
   './js/coach-home-tidy-v1.js?v=2',
   './coach-home-v3.js?v=8',
   './coach-home-v3.css?v=10',
@@ -56,7 +56,7 @@ const APP_SHELL = [
   './js/csh-publish-v1.js?v=6',
   './js/csh-followup-board-v1.js?v=10',
   './js/csh-shell-v1.js?v=3',
-  './js/csh-sync-v1.js?v=17',
+  './js/csh-sync-v1.js?v=18',
   './js/csh-saved-tabs-v1.js?v=10',
   './js/csh-client-tabs-v1.js?v=1',
   './js/coach-load-nutrition.js?v=1',
@@ -104,6 +104,46 @@ const APP_SHELL = [
 
 // Animated exercise media shipped with the app; available without network.
 APP_SHELL.push(...[172,173,176,177,178,179,180,181,184,187,188,191,192,193,194,195,196,199,202,204,207,208,209,212,213,216,218,220,222,223,225,227,228,229,233,235,236,237,238,239,246,247,248,250,252,253,254,258,259,261,262,264,266,267,268,275,277,278,282,283,284,288,292,293,294,295,296,297,299,302,303,304,306,309,310,314,315,316,318,319,403,405,407,408,409,410,415,416,417,420,421,424,425,427,428,429,430,431,432,434].map(id => '../trainee-app/assets/motion-v2/' + id + '.svg'));
+
+/* ملفات بيحمّلها التطبيق مع أول فتحة (سكربتات الشات والمكتبة والصور والفيديوهات والستايلات)
+   وكانت بتتخزّن بس بعد ما الصفحة تستخدمها — فلو النت قطع بعد أول فتحة كانت تنقص.
+   ضفناها للتخزين المسبق عشان فتحة واحدة تكفي للأوفلاين. */
+APP_SHELL.push(
+  './../assets/fonts/cairo-arabic.woff2',
+  './../assets/fonts/cairo-latin.woff2',
+  './req-home.js?v=4',
+  './coach-theme-cream.css?v=1',
+  './csh-look.css?v=2',
+  './assets/startup/startup-750x1334.jpg?v=4',
+  './assets/startup/startup-828x1792.jpg?v=4',
+  './assets/startup/startup-1125x2436.jpg?v=4',
+  './assets/startup/startup-1170x2532.jpg?v=4',
+  './assets/startup/startup-1179x2556.jpg?v=4',
+  './assets/startup/startup-1242x2688.jpg?v=4',
+  './assets/startup/startup-1284x2778.jpg?v=4',
+  './assets/startup/startup-1290x2796.jpg?v=4',
+  './assets/startup/startup-1206x2622.jpg?v=4',
+  './assets/startup/startup-1320x2868.jpg?v=4',
+  './../assets/csh-brand-lockup.css?v=3',
+  './js/csh-errcatch-v1.js?v=22',
+  './js/csh-latin-nums-v1.js?v=2',
+  './../trainee-app/local-video-bindings.js?v=11',
+  './js/csh-used-count-v1.js?v=2',
+  './js/csh-bundle-a-v1.js?v=1',
+  './js/csh-ar-names-v1.js?v=10',
+  './js/csh-lib-focus-v1.js?v=5',
+  './js/csh-bundle-b-v1.js?v=1',
+  './js/csh-growth-v1.js?v=5',
+  './js/csh-bundle-c-v1.js?v=1',
+  './coach-nav-v2.js?v=19',
+  './push-config.js?v=2',
+  './push-web.js?v=10',
+  './js/csh-clients-cloud-v1.js?v=21',
+  './js/csh-photo-cloud-v1.js?v=2',
+  './push-state-v1.js?v=10',
+  './js/csh-bundle-d-v1.js?v=39',
+  './js/csh-reviews-v1.js?v=20'
+);
 
 const FIREBASE_ENTRY = [];  /* مفيش ملفات من نطاق تاني في التخزين المسبق */
 
