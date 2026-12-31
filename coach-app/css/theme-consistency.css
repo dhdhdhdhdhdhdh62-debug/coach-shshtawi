@@ -104,3 +104,33 @@ html[data-theme="light"] .home-item.ws-low *,
 html[data-theme="light"] .home-item.ws-mid *,
 html[data-theme="light"] .home-item.ws-high *{color:#3b2108!important}
 html[data-theme="light"] .home-item.ws .ws-bar{background:rgba(120,90,50,.18)!important}
+
+/* ===== «قواعد سريعة» في طرق التدريب =====
+   النص جوه الأقسام القابلة للفتح كان بلون الوضع الغامق (rgb(199,208,221))
+   على خلفية كريمي في الوضع الفاتح — شبه مختفي. */
+html[data-theme="light"] #page-methods details p,
+html[data-theme="light"] #page-methods details li,
+html[data-theme="light"] #page-methods details span,
+html[data-theme="light"] #page-methods details div,
+html[data-theme="light"] #page-methods details b,
+html[data-theme="light"] #page-methods details strong{color:#3b2108!important}
+html[data-theme="light"] #page-methods details summary{color:#8a4a12!important}
+
+/* ===== كروت طرق التدريب (Straight Sets / Pyramid / FST-7) =====
+   الكروت كانت بتستخدم تدرّج غامق ثابت (#172232 → #101620) في الثيمين،
+   ففي الوضع الفاتح تطلع كحلي غامق والعناوين البنية مش باينة. */
+html[data-theme="light"] .mt-card{
+  background:#fffaf2!important;
+  background-image:none!important;
+  border:1px solid #dcb87a!important;
+}
+html[data-theme="light"] .mt-card *,
+html[data-theme="light"] .mt-sum,
+html[data-theme="light"] .mt-pairs{color:#3b2108!important}
+html[data-theme="light"] .mt-block{background:#fff6e6!important;border-color:#dcb87a!important}
+html[data-theme="light"] .mt-block *{color:#3b2108!important}
+html[data-theme="light"] .mt-chip{background:#fdf3e3!important;color:#5c3a18!important;border-color:#e0c49a!important}
+html[data-theme="light"] .mt-hint{color:#6b4a2a!important}
+html[data-theme="light"] .mt-badge{color:#8a4a12!important;background:#f7e3c4!important;border-color:#e0c49a!important}
+html[data-theme="light"] #page-methods ul,
+html[data-theme="light"] #page-methods li{color:#3b2108!important}
