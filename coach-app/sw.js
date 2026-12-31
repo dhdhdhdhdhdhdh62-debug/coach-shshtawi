@@ -1,6 +1,6 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
 let OFFLINE_TEST = false; // للاختبار بس: بيخلي الـservice worker يخدم من الكاش كإن النت مقفول
-const CACHE_NAME = 'csh-coach-2026-12-31.141';
+const CACHE_NAME = 'csh-coach-2026-12-31.142';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const NETWORK_TIMEOUT = 4500;
 
@@ -23,7 +23,7 @@ function fetchT(url, ms){
    وده كان بيخلي register() يرجّع AbortError ومفيش عامل جديد يتفعّل خالص. */
 // الملفات الأساسية اللازمة لفتح التطبيق والصفحات الرئيسية دون اتصال.
 const APP_SHELL = [
-  './js/csh-needs-me.js?v=6','./js/csh-absent-v1.js?v=7','./js/csh-offline-bar-v1.js?v=22','./js/csh-prog-templates-v1.js?v=2','./js/csh-weekly-report-v1.js?v=9', './js/csh-numbers-v1.js?v=2','./js/csh-before-after-v1.js?v=4','./js/csh-home-merge-v1.js?v=1','./js/csh-week-board.js?v=1',
+  './js/csh-needs-me.js?v=6','./js/csh-absent-v1.js?v=7','./js/csh-offline-bar-v1.js?v=23','./js/csh-prog-templates-v1.js?v=2','./js/csh-weekly-report-v1.js?v=9', './js/csh-numbers-v1.js?v=2','./js/csh-before-after-v1.js?v=4','./js/csh-home-merge-v1.js?v=1','./js/csh-week-board.js?v=1',
   './js/coach-home-tidy-v1.js?v=2',
   './coach-home-v3.js?v=8',
   './coach-home-v3.css?v=10',
@@ -56,7 +56,7 @@ const APP_SHELL = [
   './js/csh-publish-v1.js?v=6',
   './js/csh-followup-board-v1.js?v=10',
   './js/csh-shell-v1.js?v=3',
-  './js/csh-sync-v1.js?v=22',
+  './js/csh-sync-v1.js?v=23',
   './js/csh-saved-tabs-v1.js?v=10',
   './js/csh-client-tabs-v1.js?v=1',
   './js/coach-load-nutrition.js?v=1',
@@ -127,7 +127,7 @@ APP_SHELL.push(
   './assets/startup/startup-1206x2622.jpg?v=4',
   './assets/startup/startup-1320x2868.jpg?v=4',
   './../assets/csh-brand-lockup.css?v=3',
-  './js/csh-errcatch-v1.js?v=26',
+  './js/csh-errcatch-v1.js?v=27',
   './js/csh-latin-nums-v1.js?v=2',
   './../trainee-app/local-video-bindings.js?v=11',
   './js/csh-used-count-v1.js?v=2',
@@ -140,10 +140,10 @@ APP_SHELL.push(
   './coach-nav-v2.js?v=19',
   './push-config.js?v=2',
   './push-web.js?v=10',
-  './js/csh-clients-cloud-v1.js?v=25',
+  './js/csh-clients-cloud-v1.js?v=26',
   './js/csh-photo-cloud-v1.js?v=2',
   './push-state-v1.js?v=10',
-  './js/csh-bundle-d-v1.js?v=43',
+  './js/csh-bundle-d-v1.js?v=44',
   './js/csh-reviews-v1.js?v=20'
 );
 
@@ -218,6 +218,7 @@ async function precache() {
     }
   }));
   try { self.__cshPrecacheLeft = APP_SHELL.length - done; } catch (_) {}
+  try { if (done >= APP_SHELL.length) await cache.put(new Request('./__precache_ok'), new Response(String(Date.now()))); } catch (_) {}
 
   const seen = new Set();
   await Promise.all(FIREBASE_ENTRY.map(url => cacheFirebase(cache, url, seen)));
@@ -269,6 +270,14 @@ self.addEventListener('message', event => {
   if (event.data && event.data.type === 'CSH_NET_OFF') { OFFLINE_TEST = !!event.data.on; return; }
   if (event.data && event.data.type === 'CHECK_UPDATES') event.waitUntil(checkUpdates());
   if (event.data && event.data.type === 'PRECACHE_TOPUP') event.waitUntil(precache().catch(() => {}));
+  if (event.data && event.data.type === 'CSH_PRECACHE_STATE') {
+    event.waitUntil((async () => {
+      let ok = false;
+      try { const c = await caches.open(CACHE_NAME); ok = !!(await c.match('./__precache_ok')); } catch (_) {}
+      try { if (event.source) event.source.postMessage({ type: 'CSH_PRECACHE_STATE', done: ok, left: Number(self.__cshPrecacheLeft) || 0 }); } catch (_) {}
+    })());
+    return;
+  }
 });
 
 // أي ملف صفحة أو كود اترفع من جديد يتحدّث في الكاش، حتى من غير تغيير رقم النسخة.
