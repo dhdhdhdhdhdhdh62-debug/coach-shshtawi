@@ -104,7 +104,7 @@
 
   function run(){
     try{
-      /* ١) الاسم المصري للتمرين تحت الاسم الإنجليزي */
+      /* 1) الاسم المصري للتمرين تحت الاسم الإنجليزي */
       var M=arMap();
       document.querySelectorAll('#prog article.ex h3').forEach(function(h){
         if(h.nextElementSibling&&h.nextElementSibling.className==='csh-ar')return;
@@ -114,7 +114,7 @@
         h.insertAdjacentElement('afterend',d);
       });
 
-      /* ٢) «سجّل أدائك» أول زرار في كارت التمرين */
+      /* 2) «سجّل أدائك» أول زرار في كارت التمرين */
       document.querySelectorAll('#prog article.ex').forEach(function(a){
         var log=null;
         a.querySelectorAll('details').forEach(function(d){if(!log&&/سجّل أدائك/.test(d.textContent))log=d});
@@ -122,7 +122,7 @@
         if(log&&pin&&pin.nextElementSibling!==log)pin.insertAdjacentElement('afterend',log);
       });
 
-      /* ٣) شرح RIR يتكتب مرة واحدة بدل ما يتكرر في كل كارت */
+      /* 3) شرح RIR يتكتب مرة واحدة بدل ما يتكرر في كل كارت */
       var arts=document.querySelectorAll('#prog article.ex');
       arts.forEach(function(a,i){
         a.querySelectorAll('.lmx .lm-last').forEach(function(d){
@@ -130,7 +130,7 @@
         });
       });
 
-      /* ٤) «فاتني اليوم» وإعدادات التمرين ينزلوا بعد التمارين */
+      /* 4) «فاتني اليوم» وإعدادات التمرين ينزلوا بعد التمارين */
       var host=document.getElementById('prog');
       if(host&&arts.length){
         var last=arts[arts.length-1];
@@ -140,18 +140,18 @@
         });
       }
 
-      /* ٥) «تعمل إيه النهارده؟» أول حاجة في الرئيسية */
+      /* 5) «تعمل إيه النهارده؟» أول حاجة في الرئيسية */
       var t=document.getElementById('cshToday'),ui=document.getElementById('uiTop');
       if(t&&ui&&ui.previousElementSibling!==t)ui.insertAdjacentElement('beforebegin',t);
 
-      /* ٦) اسم أوضح لكارت أيام الأسبوع */
+      /* 6) اسم أوضح لكارت أيام الأسبوع */
       document.querySelectorAll('#uiTop .ui-card').forEach(function(c){
         for(var n=c.firstChild;n;n=n.nextSibling){
           if(n.nodeType===3&&/أيام الأسبوع/.test(n.nodeValue)){n.nodeValue=n.nodeValue.replace('أيام الأسبوع','أيام التمرين');break}
         }
       });
 
-      /* ٧) نظامي: الفعل قبل رسالة «مفيش نظام» */
+      /* 7) نظامي: الفعل قبل رسالة «مفيش نظام» */
       var f=document.getElementById('food');
       if(f){
         var empty=null,act=null;
@@ -162,7 +162,7 @@
         if(empty&&act&&(empty.compareDocumentPosition(act)&Node.DOCUMENT_POSITION_FOLLOWING))f.insertBefore(act,empty);
       }
 
-      /* ٨) زرار الشات العائم ما يغطّيش الشريط السفلي (الستايل مكتوب inline بـ!important) */
+      /* 8) زرار الشات العائم ما يغطّيش الشريط السفلي (الستايل مكتوب inline بـ!important) */
       var fab=document.getElementById('cshFeaturesBtn');
       if(fab&&fab.style.bottom!=='calc(env(safe-area-inset-bottom, 0px) + 96px)')fab.style.setProperty('bottom','calc(env(safe-area-inset-bottom, 0px) + 96px)','important');
     }catch(e){console.error('cshEasy',e)}
@@ -194,7 +194,7 @@
   if(!st){st=document.createElement('style');st.id='csh-easy-v2-css';document.head.appendChild(st)}
   st.textContent=CSS;
 
-  /* ---------- ١) درج الأدوات: أهم ٣ فوق، والباقي في مجموعات مسمّاة ---------- */
+  /* ---------- 1) درج الأدوات: أهم 3 فوق، والباقي في مجموعات مسمّاة ---------- */
   var GROUPS=[
     ['الأكثر استخدامًا',[['ciFab'],['cshAiFab'],['سعراتي']]],
     ['متابعة تقدمك',[['تقريري'],['cshSocialBtn'],['الصور']]],
@@ -250,7 +250,7 @@
     var crd=p.querySelector('.csh-credit');if(crd)p.appendChild(crd);
   }
 
-  /* ---------- ٢) كارت تنبيهات التمرين تحت التمارين ---------- */
+  /* ---------- 2) كارت تنبيهات التمرين تحت التمارين ---------- */
   var pushRef=null;
   function pushDown(){
     var c=document.getElementById('cshPushCard');
@@ -267,7 +267,7 @@
     else if(c.style.display==='none')c.style.display='';
   }
 
-  /* ---------- ٣) قياساتي: آخر قياس مسجّل فوق الفورم ---------- */
+  /* ---------- 3) قياساتي: آخر قياس مسجّل فوق الفورم ---------- */
   function pretty(d){
     try{return new Date(String(d)+'T12:00:00').toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric'})}
     catch(e){return String(d)}
@@ -332,7 +332,7 @@
     '#cshAiFab2{position:fixed!important;right:14px!important;left:auto!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 96px)!important;width:56px!important;height:56px!important;min-width:56px!important;border-radius:50%!important;z-index:9988!important;display:grid!important;place-items:center!important;border:1px solid #e2b04e!important;cursor:pointer;background:linear-gradient(160deg,#f0c97a,#d8a63e)!important;box-shadow:0 8px 22px #00000066,0 0 0 3px #ffffff14!important;color:#1b1508!important;padding:0!important}',
     '#cshAiFab2:active{transform:scale(.93)}',
     '#cshAiFab2 svg{display:block}',
-    /* يغلب قاعدة csh-bell-fab-fix1 في index.html (٥ :root) من غير لمس الملف */
+    /* يغلب قاعدة csh-bell-fab-fix1 في index.html (5 :root) من غير لمس الملف */
     'html:root:root:root:root:root:root:root body #cshFeaturesBtn{display:none!important;visibility:hidden!important}',
     /* مساحة تحت فورم القياسات عشان «ملاحظة (اختياري)» وزرار الحفظ ميلاقوش تحت زراير عائمة */
     '@media (max-width:560px){html body #bf{padding-bottom:170px!important}}'
@@ -583,7 +583,7 @@
       }catch(e){ it.err = code(e); }
     });
     persist(a); paint();
-    /* اللي ما رجعش خطأ خلال ١٢ ثانية اعتبرناه وصل وبنشيله */
+    /* اللي ما رجعش خطأ خلال 12 ثانية اعتبرناه وصل وبنشيله */
     setTimeout(sweep, 13000);
   }
 
@@ -696,7 +696,7 @@
       }catch(e){ it.err = code(e); }
     });
     persist(a); paint();
-    /* اللي ما رجعش خطأ خلال ١٢ ثانية اعتبرناه وصل وبنشيله */
+    /* اللي ما رجعش خطأ خلال 12 ثانية اعتبرناه وصل وبنشيله */
     setTimeout(sweep, 14000);
   }
 

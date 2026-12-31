@@ -34,7 +34,7 @@
     mine.forEach(function (m) {
       if (FOODS.some(function (f) { return f.id === m.id; })) return;
       FOODS.push({ id: m.id, cat: CAT, name: m.name, unit: 'جرام', kcal: m.kcal, p: m.p, c: m.c, f: m.f,
-        eco: !!m.eco, mine: true, note: 'صنف أضفته بنفسك؛ القيم لكل ١٠٠ جم.' });
+        eco: !!m.eco, mine: true, note: 'صنف أضفته بنفسك؛ القيم لكل 100 جم.' });
     });
     window.CSH_MYFOOD_IDS = mine.map(function (m) { return m.id; });
     return true;
@@ -78,7 +78,7 @@
     o.innerHTML =
       '<div class="mf" role="dialog" aria-modal="true" aria-labelledby="mfT">' +
       '<h3 id="mfT">ضيف أكلك</h3>' +
-      '<p class="sub">اكتب القيم من ملصق المنتج (لكل ١٠٠ جم). الصنف هيظهر في البحث وفي «اختار أكلك» وفي اقتراحات «كمّل يومك».</p>' +
+      '<p class="sub">اكتب القيم من ملصق المنتج (لكل 100 جم). الصنف هيظهر في البحث وفي «اختار أكلك» وفي اقتراحات «كمّل يومك».</p>' +
       '<label for="mfN">اسم الصنف (مثال: زبادي يوناني دومتي)</label><input id="mfN" type="text" maxlength="60" autocomplete="off">' +
       '<div class="g4">' +
       '<div><label for="mfK">سعرات</label><input id="mfK" type="text" inputmode="decimal" autocomplete="off"></div>' +
@@ -114,9 +114,9 @@
       k = num($('mfK').value), p = num($('mfP').value), c = num($('mfC').value), f = num($('mfF').value),
       err = $('mfErr');
     if (name.length < 2) { err.textContent = 'اكتب اسم الصنف.'; return; }
-    if (isNaN(k) || k > 900) { err.textContent = 'السعرات لازم تكون رقم من 0 لـ 900 لكل ١٠٠ جم.'; return; }
+    if (isNaN(k) || k > 900) { err.textContent = 'السعرات لازم تكون رقم من 0 لـ 900 لكل 100 جم.'; return; }
     if (isNaN(p)) p = 0; if (isNaN(c)) c = 0; if (isNaN(f)) f = 0;
-    if (p > 100 || c > 100 || f > 100 || p + c + f > 105) { err.textContent = 'القيم غريبة: مجموع البروتين والكارب والدهون لكل ١٠٠ جم مينفعش يعدّي ١٠٠.'; return; }
+    if (p > 100 || c > 100 || f > 100 || p + c + f > 105) { err.textContent = 'القيم غريبة: مجموع البروتين والكارب والدهون لكل 100 جم مينفعش يعدّي 100.'; return; }
     if (typeof FOODS !== 'undefined' && FOODS.some(function (x) { return x.name === name && !x.mine; })) {
       err.textContent = 'الصنف ده موجود في المكتبة بنفس الاسم. غيّر الاسم لو ده منتج مختلف (الماركة مثلًا).'; return;
     }

@@ -206,7 +206,7 @@ const L=s=>'<bdi dir="ltr">'+s+'</bdi>';
 const rirHelp=()=>'<p class="lm-help">💡 <b>يعني إيه RIR؟</b> هو عدد التكرارات اللي كان لسه ممكن تعملها بعد آخر تكرار عملته، قبل ما تعجز خالص. مثال: لو وقفت وكنت تقدر تعمل تكراريين كمان اختار «2». لو مقدرتش تكمل ولا تكرار اختار «0». ومش لازم توصل للفشل في كل جولة.</p>';
 const GLOSS=()=>'<details class="lm-gl"><summary>❓ يعني إيه المصطلحات دي؟</summary><dl>'
  +'<dt>RIR</dt><dd>كام تكرار كان لسه ممكن تعمله قبل ما توصل للفشل في آخر جولة. RIR 2 يعني كنت تقدر تعمل تكراريين كمان.</dd>'
- +'<dt>RPE</dt><dd>مقياس الجهد من ١ لـ ١٠. بيتحسب كده: RPE = ١٠ − RIR، يعني RIR 2 = RPE 8.</dd>'
+ +'<dt>RPE</dt><dd>مقياس الجهد من 1 لـ 10. بيتحسب كده: RPE = 10 − RIR، يعني RIR 2 = RPE 8.</dd>'
  +'<dt>1RM التقديري (Estimated 1RM)</dt><dd>أقصى وزن تقدر ترفعه مرة واحدة بس. التطبيق بيقدّره من وزنك وتكراراتك، وهو مؤشر على قوتك من غير ما تجرّب وزن أقصى.</dd>'
  +'<dt>الحجم التدريبي (Volume)</dt><dd>الوزن × التكرارات × الجولات. بيقيس كمية الشغل اللي عملتها.</dd>'
  +'<dt>الرقم القياسي (PR)</dt><dd>أحسن أداء ليك في التمرين (أعلى وزن، أو أكتر تكرارات بوزن معين).</dd>'
@@ -385,7 +385,7 @@ function sheetHtml(exId){
  const pr=c.prs;
  let h=`<div class="lm-bg" data-lm-act="close"><div class="lm-sheet" role="dialog" aria-modal="true"><div class="lm-hd"><b>${esc(c.name)}</b><button type="button" class="lm-x" data-lm-act="close" aria-label="إغلاق">✕</button></div>`;
  h+=`<div class="lm-tgt"><div><small>الوزن المستهدف للحصة القادمة</small><b>${sugW!=null&&showAdv?C.fmtW(sugW,u):(a.W?C.fmtW(a.W,u):'—')}</b></div><div><small>المجموعات × التكرارات</small><b>${L(c.sets+' × '+(c.range?(c.range.lo===c.range.hi?c.range.lo:c.range.lo+'–'+c.range.hi):'—'))}</b></div><div><small>الراحة المقترحة</small><b>${C.fmtSec(c.restSec)}</b></div><div><small>RIR / RPE المستهدف</small><b>${L(c.rt.lo+'–'+c.rt.hi+' / '+(10-c.rt.hi)+'–'+(10-c.rt.lo))}</b></div></div>`;
- h+=`<p class="lm-why">RIR ${L(c.rt.lo+'–'+c.rt.hi)} يعني تسيب ${c.rt.lo}–${c.rt.hi} تكرار فاضلين في آخر جولة قبل الفشل، وRPE هو نفس الفكرة من ١٠ (RPE = ١٠ − RIR).</p><p class="lm-why">${esc(c.rest.why)}${c.restOver?' • محدّدة من الكابتن':' • مقترحة وقابلة للتعديل من الكابتن'}</p>`;
+ h+=`<p class="lm-why">RIR ${L(c.rt.lo+'–'+c.rt.hi)} يعني تسيب ${c.rt.lo}–${c.rt.hi} تكرار فاضلين في آخر جولة قبل الفشل، وRPE هو نفس الفكرة من 10 (RPE = 10 − RIR).</p><p class="lm-why">${esc(c.rest.why)}${c.restOver?' • محدّدة من الكابتن':' • مقترحة وقابلة للتعديل من الكابتن'}</p>`;
  /* التوصية */
  if(c.decActive){h+=`<div class="lm-rec" style="border-color:${COLORS[col]}"><b>${DOT[col]} قرار الكابتن: ${KIND_AR[c.dec.kind]}${c.dec.w>0?' → '+C.fmtW(c.dec.w,u):''}</b>${c.dec.note?`<p>${esc(c.dec.note)}</p>`:''}</div>`}
  else if(a.kind!=='none'){

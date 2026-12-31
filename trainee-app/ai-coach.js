@@ -369,8 +369,8 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
       const planned=Number(link.days)||((traineeDoc.program&&Array.isArray(traineeDoc.program.days))?traineeDoc.program.days.length:0);
       const adherence=planned?Math.min(100,Math.round(workoutDays.size/planned*100)):null;
       const bodies=logs.filter(x=>x.kind==='body'&&Number(x.weight)>0&&Number(x.createdAt)>=twentyOne).sort((a,b)=>(Number(a.createdAt)||0)-(Number(b.createdAt)||0));
-      let weightLine='الوزن: بيانات غير كافية خلال آخر ٣ أسابيع.';let weightStall=false;
-      if(bodies.length>=3&&(Number(bodies.at(-1).createdAt)-Number(bodies[0].createdAt))>=18*86400000){const delta=Number(bodies.at(-1).weight)-Number(bodies[0].weight);weightLine=`الوزن ${delta>0?'+':''}${delta.toFixed(1)} كجم خلال ٣ أسابيع.`;weightStall=Math.abs(delta)<0.3;}
+      let weightLine='الوزن: بيانات غير كافية خلال آخر 3 أسابيع.';let weightStall=false;
+      if(bodies.length>=3&&(Number(bodies.at(-1).createdAt)-Number(bodies[0].createdAt))>=18*86400000){const delta=Number(bodies.at(-1).weight)-Number(bodies[0].weight);weightLine=`الوزن ${delta>0?'+':''}${delta.toFixed(1)} كجم خلال 3 أسابيع.`;weightStall=Math.abs(delta)<0.3;}
       const byExercise=new Map();for(const x of logs.filter(x=>x.kind==='workout'&&!x.deleted&&Number(x.createdAt)>=twentyOne)){const k=String(x.exerciseId||x.exercise||x.name||'تمرين');if(!byExercise.has(k))byExercise.set(k,[]);const reps=Number(x.reps)||0,w=Number(x.weight)||0;let score=w*(1+Math.max(0,reps)/30);if(Array.isArray(x.perSet)){for(const set of x.perSet){const sw=Number(set.weight)||w,sr=Number(set.reps)||reps;score=Math.max(score,sw*(1+Math.max(0,sr)/30));}}byExercise.get(k).push({at:Number(x.createdAt)||0,score,w,name:x.exercise||x.name||k});}
       const stalls=[];for(const xs of byExercise.values()){xs.sort((a,b)=>a.at-b.at);const first=xs[0],last=xs.at(-1);if(xs.length>=3&&last.at-first.at>=18*86400000&&last.at>=now-8*86400000&&xs.every(z=>Math.abs(z.score-first.score)<Math.max(1,first.score*.02)))stalls.push(last.name);}
       const habits=logs.filter(x=>x.kind==='habit'&&Number(x.createdAt)>=seven);const pain=logs.some(x=>x.kind==='pain'&&Number(x.createdAt)>=seven);const dataEnough=logs.some(x=>x.kind==='workout'||x.kind==='body');
@@ -381,7 +381,7 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
       return {line1,progress,action,stalled:weightStall||stalls.length>0,adherence};
     }
     async function buildSummaries(){
-      if(!fs||!db)return;const host=sheet.querySelector('#cshAiSummaries');if(!host)return;host.innerHTML='<p class="ai-muted">بيتم تجميع آخر ٧ أيام من سجلات المتدربين المرتبطين…</p>';
+      if(!fs||!db)return;const host=sheet.querySelector('#cshAiSummaries');if(!host)return;host.innerHTML='<p class="ai-muted">بيتم تجميع آخر 7 أيام من سجلات المتدربين المرتبطين…</p>';
       const entries=Object.entries(links).filter(([,v])=>v&&v.tid);if(!entries.length){host.innerHTML='<p class="ai-muted">لا توجد روابط متدربين متصلة على هذا الجهاز حاليًا. افتح «المتدربين أونلاين» وانتظر المزامنة.</p>';return;}
       const byId=new Map(clients.map(c=>[String(c.id),c]));const results=await Promise.all(entries.map(async([cid,l])=>({cid,name:(byId.get(String(cid))||{}).name||l.name||'متدرب',...(await summarizeClient(byId.get(String(cid))||{id:cid,name:l.name},l))})));
       const all=results.map(r=>{if(r.error)return `<article class="ai-card"><b>${esc(r.name)}</b><p class="ai-bad">${esc(r.error)}</p></article>`;const badge=r.stalled?'<span class="ai-chip ai-warn">تنبيه ركود محتمل</span>':'<span class="ai-chip">متابعة</span>';return `<article class="ai-card"><b>${esc(r.name)}</b> ${badge}<div class="ai-summary"><div>${esc(r.line1)}</div><div>${esc(r.progress)}</div><div><b>${esc(r.action)}</b></div></div></article>`;}).join('');
@@ -392,7 +392,7 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
       for(const [cid,l]of next){if(unsubs.has(cid))continue;try{const {collection,query,where,orderBy,limit,onSnapshot}=fs;const q=query(collection(db,'trainees',l.tid,'aiRequests'),where('status','==','pending_review'),orderBy('createdAt','desc'),limit(10));const stop=onSnapshot(q,snap=>{const vals=snap.docs.map(d=>({id:d.id,cid,tid:l.tid,...d.data()}));cachedRequests=cachedRequests.filter(x=>x.cid!==cid).concat(vals);renderRequests();},()=>{});unsubs.set(cid,{tid:l.tid,stop});}catch(_){}}
     }
     function renderCoach(){
-      sheet.dataset.view='coach';sheet.innerHTML=head('مساعد الكابتن والتقارير')+`<p class="ai-muted">الردود لا تُرسل للمتدرب إلا بعد اعتمادك. الملخصات وتنبيهات الركود مبنية على سجلات آخر ٣ أسابيع، ولا تغيّر البرنامج تلقائيًا.</p><div class="ai-card"><h3>ملخص أسبوعي لكل عميل وتنبيهات الركود</h3><div id="cshAiSummaries">انتظر الاتصال…</div></div><div class="ai-card"><h3>طلبات تنتظر مراجعتك</h3><div id="cshAiPending">لا توجد طلبات معلقة.</div></div>`;
+      sheet.dataset.view='coach';sheet.innerHTML=head('مساعد الكابتن والتقارير')+`<p class="ai-muted">الردود لا تُرسل للمتدرب إلا بعد اعتمادك. الملخصات وتنبيهات الركود مبنية على سجلات آخر 3 أسابيع، ولا تغيّر البرنامج تلقائيًا.</p><div class="ai-card"><h3>ملخص أسبوعي لكل عميل وتنبيهات الركود</h3><div id="cshAiSummaries">انتظر الاتصال…</div></div><div class="ai-card"><h3>طلبات تنتظر مراجعتك</h3><div id="cshAiPending">لا توجد طلبات معلقة.</div></div>`;
       sheet.querySelector('[data-ai-close]').onclick=close;buildSummaries();renderRequests();
     }
     function renderRequests(){
@@ -406,7 +406,7 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
       host.querySelectorAll('[data-ai-approve]').forEach(b=>b.onclick=()=>approveQuestion(b.dataset.aiApprove));host.querySelectorAll('[data-ai-meal-approve]').forEach(b=>b.onclick=()=>approveMeal(b.dataset.aiMealApprove));
     }
     async function approveQuestion(requestId){
-      const r=cachedRequests.find(x=>x.id===requestId);if(!r)return;const response=sheet.querySelector(`[data-ai-response="${CSS.escape(requestId)}"]`)?.value.trim();if(!response)return notify('اكتب الرد أو اعتمد المسودة.');if(response.length>600)return notify('الرد طويل؛ اختصره إلى ٦٠٠ حرف كحد أقصى.');
+      const r=cachedRequests.find(x=>x.id===requestId);if(!r)return;const response=sheet.querySelector(`[data-ai-response="${CSS.escape(requestId)}"]`)?.value.trim();if(!response)return notify('اكتب الرد أو اعتمد المسودة.');if(response.length>600)return notify('الرد طويل؛ اختصره إلى 600 حرف كحد أقصى.');
       try{const {doc,collection,runTransaction}=fs;const reqRef=doc(db,'trainees',r.tid,'aiRequests',requestId),msgRef=doc(collection(db,'trainees',r.tid,'messages')),now=Date.now();await runTransaction(db,async tx=>{const snap=await tx.get(reqRef);if(!snap.exists()||snap.data().status!=='pending_review')throw new Error('الطلب اتراجع أو اتعالج بالفعل.');tx.update(reqRef,{status:'approved',response,reviewedAt:now,reviewerUid:coachUser.uid});tx.set(msgRef,{from:'coach',type:'text',text:response,createdAt:now,aiRequestId:requestId});});notify('تم اعتماد الرد وإرساله للمتدرب.');}
       catch(e){notify(e.message||'تعذر اعتماد الرد.');}
     }

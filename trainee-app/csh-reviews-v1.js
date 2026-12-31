@@ -1,5 +1,5 @@
 /* ===== كارت تقييم المتدرب =====
-   بيظهر بعد ما المتدرب يخلّص تمرين النهارده، مرة واحدة كل ٣٠ يوم.
+   بيظهر بعد ما المتدرب يخلّص تمرين النهارده، مرة واحدة كل 30 يوم.
    التقييم بيوصل للكابتن غير منشور، وهو اللي يوافق ينشره على صفحة العرض.
    الكارت ملف مستقل: مش بيلمس أي حاجة في التطبيق، وممكن يتقفل في أي وقت
    من غير ما يوقف التمرين. */
@@ -73,9 +73,9 @@
       + '<div class="cshr-hd"><h3 id="cshrT">قيّم تجربتك مع الكابتن</h3>'
       + '<button type="button" class="cshr-x" id="cshrX" aria-label="إغلاق">✕</button></div>'
       + '<p class="cshr-sub">رأيك اختياري خالص. لو كتبت جملة، بتساعد اللي لسه بيفكر يبدأ.</p>'
-      + '<div class="cshr-stars" id="cshrStars" role="group" aria-label="تقييمك من ٥">'
+      + '<div class="cshr-stars" id="cshrStars" role="group" aria-label="تقييمك من 5">'
       + [1, 2, 3, 4, 5].map(function (i) {
-        return '<button type="button" data-v="' + i + '" aria-label="' + i + ' من ٥"><i>★</i></button>';
+        return '<button type="button" data-v="' + i + '" aria-label="' + i + ' من 5"><i>★</i></button>';
       }).join('')
       + '</div>'
       + '<div class="cshr-word" id="cshrWord"></div>'

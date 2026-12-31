@@ -111,7 +111,7 @@ function show(r){
    +'<tr><td>بروتين</td><td><b>'+r.protein+'</b> جم</td></tr>'
    +'<tr><td>دهون</td><td><b>'+r.fat+'</b> جم</td></tr>'
    +'<tr><td>كارب</td><td><b>'+r.carbs+'</b> جم</td></tr></table>'
-   +'<p class="muted">الحساب: BMR = 10×الوزن + 6.25×الطول − 5×السن '+(r.sex==='m'?'+ 5':'− 161')+' = '+r.bmr+'، وبعدها × '+r.act+' (نشاط) = '+r.tdee+'، والهدف '+(r.goal==='cut'?'−٢٠٪':(r.goal==='gain'?'+١٠٪':'زي ما هو'))+' = '+r.kcal+'. بروتين ٢ جم/كجم، دهون ٢٥٪ من السعرات، والباقي كارب.</p>';
+   +'<p class="muted">الحساب: BMR = 10×الوزن + 6.25×الطول − 5×السن '+(r.sex==='m'?'+ 5':'− 161')+' = '+r.bmr+'، وبعدها × '+r.act+' (نشاط) = '+r.tdee+'، والهدف '+(r.goal==='cut'?'−20٪':(r.goal==='gain'?'+10٪':'زي ما هو'))+' = '+r.kcal+'. بروتين 2 جم/كجم، دهون 25٪ من السعرات، والباقي كارب.</p>';
 }
 ['age','height','weight','sex','goal','act'].forEach(id=>$(id).addEventListener('input',()=>show(calc())));
 ['age','height','weight'].forEach(id=>$(id).addEventListener('blur',()=>show(calc())));

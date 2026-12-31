@@ -403,7 +403,7 @@ body.csh-calc-open .bar{opacity:0!important;visibility:hidden!important;pointer-
 body.csh-calc-open{padding-bottom:0}
 </style><style id="csh-noanim">@media (prefers-reduced-motion:no-preference){.noanim{animation:none!important;transition:none!important}}</style><script id="csh-scroll-speed">/* الحركة بتشتغل بس لما السكرول يبقى سريع — البطيء بيعرض العناصر ثابتة */
 (function(){
- var FAST=1.0,HOLD=300,WIN=140; /* FAST: بكسل/مللي (١٠٠٠ بكسل في الثانية)، HOLD: تثبيت بعد آخر حركة سريعة، WIN: نافذة القياس */
+ var FAST=1.0,HOLD=300,WIN=140; /* FAST: بكسل/مللي (1000 بكسل في الثانية)، HOLD: تثبيت بعد آخر حركة سريعة، WIN: نافذة القياس */
  var fastUntil=0,buf=[];
  window.__cshFast=function(){try{return performance.now()<fastUntil}catch(e){return false}};
  function now(){return (window.performance&&performance.now)?performance.now():Date.now()}
@@ -423,14 +423,14 @@ body.csh-calc-open{padding-bottom:0}
     <div class="brand"><img src="../assets/logo/logo-mark.png" alt="شعار الكابتن ششتاوي" width="58" height="58"><b>الكابتن ششتاوي</b></div>
     <h1>تمرينك مش هيبقى تخمين تاني.</h1>
     <p class="sub">برنامج على مقاسك، وأكل محسوب، ومتابعة من الكابتن نفسه. كله في تطبيق باسمك على موبايلك.</p>
-    <p class="hero-price" style="margin:22px 0 0;font:800 19px/1.6 Changa,Tahoma,sans-serif;color:#3b2108">من ٢٥٠ جنيه في الشهر — أو جرّب ٧ أيام مجانًا</p>
+    <p class="hero-price" style="margin:22px 0 0;font:800 19px/1.6 Changa,Tahoma,sans-serif;color:#3b2108">من 250 جنيه في الشهر — أو جرّب 7 أيام مجانًا</p>
     <div class="hero-ctas">
-      <a class="btn" href="../trainee-app/join.html?mode=train&amp;plan=%D8%AA%D8%AC%D8%B1%D9%8A%D8%A8%D9%8A&amp;pkgLen=%D8%AA%D8%AC%D8%B1%D8%A8%D8%A9+%D9%85%D8%AC%D8%A7%D9%86%D9%8A%D8%A9+%D9%A7+%D8%A3%D9%8A%D8%A7%D9%85&amp;trial=1&amp;src=offer" data-track="site:heroTrial">جرّب ٧ أيام مجانًا</a>
+      <a class="btn" href="../trainee-app/join.html?mode=train&amp;plan=%D8%AA%D8%AC%D8%B1%D9%8A%D8%A8%D9%8A&amp;pkgLen=%D8%AA%D8%AC%D8%B1%D8%A8%D8%A9+%D9%85%D8%AC%D8%A7%D9%86%D9%8A%D8%A9+%D9%A7+%D8%A3%D9%8A%D8%A7%D9%85&amp;trial=1&amp;src=offer" data-track="site:heroTrial">جرّب 7 أيام مجانًا</a>
       <a class="btn alt" href="#plans" data-track="site:heroJoin">اشترك</a>
     </div>
     <p class="micro">التسجيل دقيقتين، وبيوصل للكابتن على طول.</p>
     <p style="margin:10px 0 0"><a class="ghost" id="cshCalcToggle" href="#calc" data-track="site:calcLink" aria-expanded="false" aria-controls="calc">احسب سعراتك مجانًا في 30 ثانية ‹</a></p>
-    <p class="micro" style="margin-top:6px">٧ أيام مجانًا، من غير كارت، وبعدها إنت اللي تقرر.</p>
+    <p class="micro" style="margin-top:6px">7 أيام مجانًا، من غير كارت، وبعدها إنت اللي تقرر.</p>
   </div>
 </header>
 
@@ -686,7 +686,7 @@ body.csh-calc-open{padding-bottom:0}
 
 <footer style="padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))"><div class="wrap">الكابتن ششتاوي · تدريب وتغذية ومتابعة</div><div class="csh-credit">ميديا التمارين من <a href="https://github.com/laurentwu/open-exercises-dataset" target="_blank" rel="noopener">Open Exercises Dataset</a> (CC BY 4.0)</div></footer>
 
-<div class="bar"><a class="btn" href="../trainee-app/join.html?mode=train&amp;plan=%D8%AA%D8%AC%D8%B1%D9%8A%D8%A8%D9%8A&amp;pkgLen=%D8%AA%D8%AC%D8%B1%D8%A8%D8%A9+%D9%85%D8%AC%D8%A7%D9%86%D9%8A%D8%A9+%D9%A7+%D8%A3%D9%8A%D8%A7%D9%85&amp;trial=1&amp;src=offer" data-track="site:barTrial">جرّب ٧ أيام مجانًا</a></div>
+<div class="bar"><a class="btn" href="../trainee-app/join.html?mode=train&amp;plan=%D8%AA%D8%AC%D8%B1%D9%8A%D8%A8%D9%8A&amp;pkgLen=%D8%AA%D8%AC%D8%B1%D8%A8%D8%A9+%D9%85%D8%AC%D8%A7%D9%86%D9%8A%D8%A9+%D9%A7+%D8%A3%D9%8A%D8%A7%D9%85&amp;trial=1&amp;src=offer" data-track="site:barTrial">جرّب 7 أيام مجانًا</a></div>
 <script src="../trainee-app/firebase-config.js"></script>
 <script>
 
@@ -1194,7 +1194,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
     rows.sort(function(a,b){return (Number(b.publishedAt||b.updatedAt)||0)-(Number(a.publishedAt||a.updatedAt)||0)});
     rows=rows.map(function(r){return {name:r.name,stars:r.stars,text:r.text,when:when(r.publishedAt||r.updatedAt||r.createdAt)}});
     var avg=rows.reduce(function(a,r){return a+(Number(r.stars)||0)},0)/rows.length;
-    $('revTop').innerHTML='<b dir="ltr">'+(Math.round(avg*10)/10).toFixed(1)+'<small> من ٥</small></b>'
+    $('revTop').innerHTML='<b dir="ltr">'+(Math.round(avg*10)/10).toFixed(1)+'<small> من 5</small></b>'
       +'<span class="st">'+stars(Math.round(avg))+'</span>'
       +'<span class="cn">'+ar(rows.length)+' متدرب قيّموا الكابتن</span>';
     var html=rows.map(card).join('');
@@ -1395,7 +1395,7 @@ window.__cshBarPaint=paint;})();</script>
         if(da!==db)return da-db;
         return (ORD[a.level]||9)-(ORD[b.level]||9);
       });
-      var DESC={'ARNOLD+UPPER':'٣ أيام أرنولد: صدر وضهر · كتف وذراع · رجل — ويوم رابع علوي.'};
+      var DESC={'ARNOLD+UPPER':'3 أيام أرنولد: صدر وضهر · كتف وذراع · رجل — ويوم رابع علوي.'};
       /* لو الكابتن نشر نفس البرنامج مرتين (واحد باسمه وواحد مكتوب عليه «من صفحة العرض»)
          بنسيب الأصلي ونشيل المكرر */
       var SUF=/[\s\u0640\-\u2013\u2014]*من\s*صفحة\s*العرض\s*$/;

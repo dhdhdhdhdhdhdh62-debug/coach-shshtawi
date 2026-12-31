@@ -1,15 +1,15 @@
 /* ==== csh-clarity-v1.js?v=1 ==== */
 /* وضوح تطبيق المتدرب — طبقة تحسينات خفيفة فوق التطبيق:
-   ١) الأزرار العايمة (أدوات / المساعد) تختفي أثناء النزول وترجع أول ما تقف أو تطلع، فمش بتغطي المحتوى.
-   ٢) «تقريري» يفتح دايمًا: بنستخدم تقرير التطبيق، ولو مش موجود بنعرض تقرير بسيط بديل.
-   ٣) نص توضيحي لكود الدعوة في صفحة الترتيب.
+   1) الأزرار العايمة (أدوات / المساعد) تختفي أثناء النزول وترجع أول ما تقف أو تطلع، فمش بتغطي المحتوى.
+   2) «تقريري» يفتح دايمًا: بنستخدم تقرير التطبيق، ولو مش موجود بنعرض تقرير بسيط بديل.
+   3) نص توضيحي لكود الدعوة في صفحة الترتيب.
    مفيش أي حذف لأي وظيفة — كل حاجة قديمة زي ما هي. */
 (function () {
   'use strict';
   if (window.__cshClarity) return;
   window.__cshClarity = 1;
 
-  /* ===== ١) إخفاء الأزرار العايمة أثناء التمرير ===== */
+  /* ===== 1) إخفاء الأزرار العايمة أثناء التمرير ===== */
   var css = document.createElement('style');
   css.id = 'cshClarityCss';
   css.textContent =
@@ -38,7 +38,7 @@
     });
   }, { passive: true });
 
-  /* ===== ٢) تقريري ===== */
+  /* ===== 2) تقريري ===== */
   function fallbackReport() {
     var logs = ((window.__CSH && window.__CSH.LOGS) || []).filter(function (l) { return l.kind === 'workout' && l.date; });
     var from = new Date(Date.now() - 6 * 864e5);
@@ -51,7 +51,7 @@
       .map(function (k) { return '<div class="row"><span>' + esc(k) + '</span><b>+' + Math.round((best[k] - old[k]) * 100) / 100 + ' كجم</b></div>'; }).join('');
     var m = document.createElement('div');
     m.id = 'cshRepSheet';
-    m.innerHTML = '<div class="sh"><h3>📊 آخر ٧ أيام</h3>'
+    m.innerHTML = '<div class="sh"><h3>📊 آخر 7 أيام</h3>'
       + '<p>أيام التمرين: <b>' + Object.keys(days).length + '</b> · التمارين المسجلة: <b>' + wk.length + '</b></p>'
       + (up || '<p>سجّل أوزانك كل مرة عشان تشوف تقدمك هنا.</p>')
       + '<button type="button" class="close">تمام</button></div>';
@@ -417,7 +417,7 @@ async function remind(){
 }
 const h=$('hist');if(h){new MutationObserver(compare).observe(h,{childList:true});compare()}
 setTimeout(remind,4000);setInterval(remind,30000);
-/* قفل التجربة المجانية: بعد المدة أو بعد ٣ أيام تمرين */
+/* قفل التجربة المجانية: بعد المدة أو بعد 3 أيام تمرين */
 function trial(){
  const T=window.__CSH&&window.__CSH.T;if(!T)return;
  let over=false;

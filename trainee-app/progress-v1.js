@@ -34,7 +34,7 @@ async function remind(){
 }
 const h=$('hist');if(h){new MutationObserver(compare).observe(h,{childList:true});compare()}
 setTimeout(remind,4000);setInterval(remind,30000);
-/* قفل التجربة المجانية: بعد المدة أو بعد ٣ أيام تمرين */
+/* قفل التجربة المجانية: بعد المدة أو بعد 3 أيام تمرين */
 function trial(){
  const T=window.__CSH&&window.__CSH.T;if(!T)return;
  let over=false;

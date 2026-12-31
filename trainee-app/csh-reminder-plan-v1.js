@@ -66,7 +66,7 @@
   }
 
   /* الالتزام والوزن: عدد أيام التمرين في الأسبوع الحالي (السبت → الجمعة) من سجلات المتدرب نفسه،
-     وتغيّر الوزن من آخر قياسين بينهم ٥ أيام على الأقل. */
+     وتغيّر الوزن من آخر قياسين بينهم 5 أيام على الأقل. */
   function cairoTodayYmd(){
     try{
       var p=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
@@ -145,7 +145,7 @@
       };
       var sig=JSON.stringify(Object.assign({},plan,{openedAt:0}));
       if(sig===lastSent&&!force) return true;
-      /* نفس الخطة بتتبعت تاني بس عشان تحديث «آخر فتح» — مرة كل ١٠ دقايق بالكتير */
+      /* نفس الخطة بتتبعت تاني بس عشان تحديث «آخر فتح» — مرة كل 10 دقايق بالكتير */
       if(sig===lastSent&&(Date.now()-lastPost)<600000) return true;
       var tk='';
       try{ if(S.auth&&S.auth.currentUser) tk=await S.auth.currentUser.getIdToken(); }catch(e){}

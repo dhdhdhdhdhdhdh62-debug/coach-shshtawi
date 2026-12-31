@@ -121,7 +121,7 @@ button.go:disabled{opacity:.6}
 
 <div class="card wiz-step" data-wiz-step="5"><h2>📝 حاجة تانية</h2>
 <label for="notes">أي ملاحظات للكابتن <small>(اختياري)</small></label><textarea id="notes" maxlength="800"></textarea>
-<label for="payRef">رقم عملية التحويل / آخر ٤ أرقام <small>(لو حوّلت)</small></label><input id="payRef" inputmode="numeric" maxlength="30" placeholder="مثال: 123456789"></div>
+<label for="payRef">رقم عملية التحويل / آخر 4 أرقام <small>(لو حوّلت)</small></label><input id="payRef" inputmode="numeric" maxlength="30" placeholder="مثال: 123456789"></div>
 
 
 <div class="card wiz-step" data-wiz-step="6" hidden>
@@ -228,7 +228,7 @@ if(TRAINMODE){
   var _q=new URLSearchParams(location.search),_pl=_q.get('plan')||'',_pr=_q.get('pkgPrice')||'',_ln=_q.get('pkgLen')||'';
   var _trial=(_pl==='تجريبي')||(_q.get('trial')==='1');
   var _what=_pl?('باقة '+_pl+(_ln?' — '+_ln:'')+(_pr?' — '+_pr+' جنيه':'')):'نظام تمرين بس';
-  var msg=_trial?('عايز أجرّب ٧ أيام مجانًا يا كابتن. الاسم: '+nm+' — واتساب: '+ph+' — بتمرن '+dp+' أيام في الأسبوع.')
+  var msg=_trial?('عايز أجرّب 7 أيام مجانًا يا كابتن. الاسم: '+nm+' — واتساب: '+ph+' — بتمرن '+dp+' أيام في الأسبوع.')
    :('عايز أشترك في '+_what+(SPLITNAME?' بتقسيم: '+SPLITNAME:'')+' يا كابتن. الاسم: '+nm+' — واتساب: '+ph+' — بتمرن '+dp+' أيام في الأسبوع.');
   window.open('https://wa.me/201211066612?text='+encodeURIComponent(msg),'_blank','noopener');
  },true);
@@ -245,7 +245,7 @@ if(PKGID){
  if(c1){
   const line=document.createElement('div');line.id='cshPkgLine';
   line.style.cssText='margin:0 0 10px;padding:7px 11px;border-radius:11px;background:#fff1d6;border:1px solid #e3b774;color:#6b3a0c;font:800 12.5px/1.6 Cairo,system-ui,sans-serif';
-  line.textContent=(PKGID==='تجريبي')?('التجربة المجانية: ٧ أيام، من غير كارت')
+  line.textContent=(PKGID==='تجريبي')?('التجربة المجانية: 7 أيام، من غير كارت')
     :('الباقة اللي اخترتها: '+PKGID+(PKGLEN?' — '+PKGLEN:'')+(PKGPRICE?' — '+PKGPRICE+' جنيه':''));
   c1.insertBefore(line,c1.firstChild);
  }
@@ -343,10 +343,10 @@ function renderPay(){
   const box=$('payBox');if(!box)return;
   if(isTrialPlan()){
     const nm=(val('name')||'').trim(),ph=(val('phone')||'').trim();
-    const tmsg='عايز أبدأ التجربة المجانية ٧ أيام يا كابتن. الاسم: '+nm+(ph?' — رقمي: '+ph:'')+'.';
+    const tmsg='عايز أبدأ التجربة المجانية 7 أيام يا كابتن. الاسم: '+nm+(ph?' — رقمي: '+ph:'')+'.';
     box.innerHTML='<div style="margin:14px 0 0;padding:13px;border-radius:15px;background:#fff1d6;border:1px solid #e3b774;text-align:start">'
       +'<div style="font:800 13px/1.7 Cairo,system-ui;color:#6b3a0c">التجربة المجانية</div>'
-      +'<div style="font:800 20px/1.5 Cairo,system-ui;color:#6b3a0c">٧ أيام مجانًا</div>'
+      +'<div style="font:800 20px/1.5 Cairo,system-ui;color:#6b3a0c">7 أيام مجانًا</div>'
       +'<div style="font:600 12.5px/1.8 Cairo,system-ui;color:#7a5a3a">مفيش أي دفع دلوقتي، ومفيش كارت. الكابتن هيكلمك على واتساب يفعّل التجربة ويجهّزلك خطتك.</div>'
       +'<a target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:10px;background:#25d366;color:#fff;border-radius:12px;padding:11px;font:800 14px Cairo,system-ui;text-decoration:none" href="https://wa.me/'+COACH_WA+'?text='+encodeURIComponent(tmsg)+'">كلّم الكابتن على واتساب</a></div>';
     return;
@@ -366,7 +366,7 @@ function renderPay(){
   h+='<a id="payWa" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:10px;background:#25d366;color:#fff;border-radius:12px;padding:11px;font:800 14px Cairo,system-ui;text-decoration:none">ابعت صورة التحويل على واتساب</a>'
    +'<div style="font:600 11.5px/1.7 Cairo,system-ui;color:#7a5a3a;margin-top:8px">حوّل على أي رقم من الاتنين، وبعدها اكتب رقم العملية في الخانة اللي تحت واضغط «حفظ». الاشتراك بيتفعّل بعد ما الكابتن يتأكد من التحويل بنفسه.</div>'
    +'<div style="margin-top:10px;padding-top:10px;border-top:1px dashed #e3b774">'
-   +'<label for="payRef" style="font:800 12.5px/1.7 Cairo,system-ui;color:#6b3a0c">رقم العملية أو آخر ٤ أرقام من التحويل</label>'
+   +'<label for="payRef" style="font:800 12.5px/1.7 Cairo,system-ui;color:#6b3a0c">رقم العملية أو آخر 4 أرقام من التحويل</label>'
    +'<div style="display:flex;gap:8px;margin-top:6px;align-items:stretch"><input id="payRef" maxlength="40" dir="ltr" autocomplete="off" placeholder="مثال: 1234" value="'+esc2(window.__cshPayRef||'')+'" style="flex:1;min-width:0;padding:10px;border:1px solid #d9a35c;border-radius:11px;font:700 14px Cairo,system-ui;background:#fff;color:#3b2108">'
    +'<button type="button" id="payRefSave" style="border:0;background:#6b3a0c;color:#fff;border-radius:11px;padding:0 16px;font:800 13px Cairo,system-ui;cursor:pointer;min-height:42px">حفظ</button></div>'
    +'<div id="payRefMsg" style="font:700 12px/1.7 Cairo,system-ui;margin-top:6px"></div></div></div>';

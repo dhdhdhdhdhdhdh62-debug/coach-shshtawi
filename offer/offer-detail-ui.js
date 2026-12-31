@@ -1,4 +1,4 @@
-/* شيت «تفاصيل الباقة» — ٣ سطور بس لكل باقة/برنامج (من offer-details.js).
+/* شيت «تفاصيل الباقة» — 3 سطور بس لكل باقة/برنامج (من offer-details.js).
    وبيضيف زرار «تفاصيل الباقة» جنب «اشتري» في كروت البرامج الجاهزة. */
 (function () {
   'use strict';
@@ -42,8 +42,8 @@
       cta = '';
       alt = '';
     } else {
-      sub = 'برنامج جاهز · ١٥٠ جنيه';
-      cta = '<a class="dtcta" target="_blank" rel="noopener" href="https://wa.me/' + (window.WA_NUMBER || '') + '?text=' + encodeURIComponent('عايز أشترك في برنامج ' + key + ' (150 جنيه) يا كابتن') + '">اشتري — ١٥٠ جنيه</a>';
+      sub = 'برنامج جاهز · 150 جنيه';
+      cta = '<a class="dtcta" target="_blank" rel="noopener" href="https://wa.me/' + (window.WA_NUMBER || '') + '?text=' + encodeURIComponent('عايز أشترك في برنامج ' + key + ' (150 جنيه) يا كابتن') + '">اشتري — 150 جنيه</a>';
       alt = '<a class="dtcta alt" href="../trainee-app/join.html?plan=' + encodeURIComponent('برنامج ' + key) + '&src=offer">أو سجّل بياناتك الأول</a>';
     }
     var m = document.createElement('div'); m.id = 'dtSheet';

@@ -575,10 +575,10 @@ function logsChanged(){
  const hc=sh!==_sH,bc=hb!==_sHb;_sH=sh;_sHb=hb;
  if(hc){renderHist();renderBody();renderHabits()}else if(bc){habRender();renderFood()}}
  async function start(){
-  /* ١) ارسم آخر نسخة محفوظة فورًا — قبل أي طلب شبكة */
+  /* 1) ارسم آخر نسخة محفوظة فورًا — قبل أي طلب شبكة */
   await new Promise(function(r){setTimeout(r,0)});
   try{const _c=loadCache();if(_c){T=_c.t;LOGS=Array.isArray(_c.logs)?_c.logs:[];renderAll();window.__cshPaint='cache';window.__cshStarted=1}}catch(_pe){console.warn('cache paint',_pe)}
-  /* ٢) حمّل Firebase في الخلفية؛ لو مفيش نت والكاش موجود، التطبيق يفضل شغال على الكاش */
+  /* 2) حمّل Firebase في الخلفية؛ لو مفيش نت والكاش موجود، التطبيق يفضل شغال على الكاش */
   try{await loadFB()}catch(fbError){
    window.__cshNoFB=1;
    if(!T){try{msg('<div class="empty"><b>محتاج نت مرة واحدة</b><br>أول فتح على الجهاز ده محتاج إنترنت عشان ينزّل بياناتك. بعد كده هيفتح من غير نت.');window.__cshStarted=1}catch(_){}}
@@ -937,7 +937,7 @@ function wkCard(){
  const dn=wkDone();
  if(dn){const low=wkLow(dn);return `<section class="rdy wkc"><div class="b4row"><b>📋 تقييم الأسبوع</b><span>${low?'⚠️ أسبوع تقيل — الكابتن هيراجع الحمل':'✅ اتسجل — تسلم'}</span></div></section>`}
  const d=wkDraft(),ok=WKQ.every(q=>d[q[0]]!=null),n=WKQ.filter(q=>d[q[0]]!=null).length,op=WKOPEN===null?true:WKOPEN;
- return `<section class="rdy wkc"><div class="b4row" data-wktg="1" role="button" tabindex="0" aria-expanded="${op}" style="cursor:pointer"><b>📋 تقييم الأسبوع</b><span>${n}/4 ${op?'▴':'▾'}</span></div>`+(op?`<div class="b4m">٣٠ ثانية في الأسبوع — بيساعد الكابتن يظبط حمل التمرين.</div>`+WKQ.map(q=>`<div class="rq"><span>${q[1]}</span>${q[2].map((t,v)=>`<button type="button" class="rb${d[q[0]]===v?' on':''}" data-wkq="${q[0]}" data-v="${v}">${t}</button>`).join('')}</div>`).join('')+`<input class="b4in" id="wkNote" maxlength="200" placeholder="ملاحظة للكابتن (اختياري)" value="${esc(d.note||'')}"><button type="button" class="btn" data-wksend="1"${ok?'':' style="opacity:.5"'}>ابعت التقييم</button>`:'')+`</section>`}
+ return `<section class="rdy wkc"><div class="b4row" data-wktg="1" role="button" tabindex="0" aria-expanded="${op}" style="cursor:pointer"><b>📋 تقييم الأسبوع</b><span>${n}/4 ${op?'▴':'▾'}</span></div>`+(op?`<div class="b4m">30 ثانية في الأسبوع — بيساعد الكابتن يظبط حمل التمرين.</div>`+WKQ.map(q=>`<div class="rq"><span>${q[1]}</span>${q[2].map((t,v)=>`<button type="button" class="rb${d[q[0]]===v?' on':''}" data-wkq="${q[0]}" data-v="${v}">${t}</button>`).join('')}</div>`).join('')+`<input class="b4in" id="wkNote" maxlength="200" placeholder="ملاحظة للكابتن (اختياري)" value="${esc(d.note||'')}"><button type="button" class="btn" data-wksend="1"${ok?'':' style="opacity:.5"'}>ابعت التقييم</button>`:'')+`</section>`}
 function wkClick(e){try{
  const t=e.target.closest&&e.target.closest('[data-wkq],[data-wktg],[data-wksend]');if(!t)return;
  if(t.dataset.wktg!==undefined){WKOPEN=!(WKOPEN===null?true:WKOPEN);wkRedraw();return}
@@ -1264,7 +1264,7 @@ function setsForm(it){
  <form data-ex="${esc(id)}" data-name="${esc(it.en||it.ar)}"><div class="sets">${rows}</div>
  <div class="sbtns"><button type="button" class="mini lastbtn" data-a="last">↺ زي المرة اللي فاتت</button><button type="button" class="mini" data-a="add">＋ جولة</button><button type="button" class="mini" data-a="del">− جولة</button></div>
  <details class="more"${(d.rir||d.notes)?' open':''}><summary>⚙️ خيارات إضافية</summary>
- <div class="sbtns"><button type="button" class="mini" data-a="copy">انسخ الجولة ١ للباقي</button>${extraBtn(it)}</div>
+ <div class="sbtns"><button type="button" class="mini" data-a="copy">انسخ الجولة 1 للباقي</button>${extraBtn(it)}</div>
  <label>RIR — كام تكرار كان لسه ممكن تعملهم في آخر جولة؟</label>
  <select name="rir">${rirs.map(v=>`<option value="${v}"${(d.rir||'')===v?' selected':''}>${rirTxt(v)}</option>`).join('')}</select>${window.CSHLM?window.CSHLM.rirHelp():''}
  <textarea name="notes" placeholder="ملاحظة (اختياري)" maxlength="400">${esc(d.notes||'')}</textarea></details>
@@ -1287,7 +1287,7 @@ function setsAct(f,a,btn){
   const ps=Array.isArray(l.perSet)&&l.perSet.length?l.perSet:Array.from({length:Math.max(1,Number(l.sets)||1)},()=>({weight:l.weight,reps:l.reps}));
   while(rows().length<Math.min(ps.length,20))box.insertAdjacentHTML('beforeend',setRow(rows().length,'','',true));
   rows().forEach((x,i)=>{const t=ps[Math.min(i,ps.length-1)];x.querySelector('[name=w]').value=rdyLow()?Math.round(num(t.weight)*0.9*2)/2:t.weight;x.querySelector('[name=r]').value=t.reps});
-  toast(rdyLow()?'اتملت زي المرة اللي فاتت بخصم ١٠٪ (جاهزيتك ضعيفة) ✓':'اتملت زي المرة اللي فاتت ✓')}
+  toast(rdyLow()?'اتملت زي المرة اللي فاتت بخصم 10٪ (جاهزيتك ضعيفة) ✓':'اتملت زي المرة اللي فاتت ✓')}
  else if(a==='copy'){const r0=rows()[0],w=r0.querySelector('[name=w]').value,r=r0.querySelector('[name=r]').value;rows().slice(1).forEach(x=>{x.querySelector('[name=w]').value=w;x.querySelector('[name=r]').value=r})}
  grab(f);updateLast();markRows(f)}
 const lastLogOf=id=>{const cur=sessIds(id);return LOGS.find(x=>x.kind==='workout'&&String(x.exerciseId)===String(id)&&!cur.has(x.id))};
@@ -1345,7 +1345,7 @@ function ciClose(skip){if(!ciEl)return;ciEl.classList.remove('on');window.__ciOp
 let ciStep=1;
 function ciDraw(){const p=ciPend();if(!ciEl)return;const both=!!(ciR&&ciW);
  const body=both?(ciStep===1?(ciR?rdyCard():''):(ciR?rdyCard():'')+(ciW?wkCard():'')):((ciR?rdyCard():'')+(ciW?wkCard():''));
- const head='<div class="b4row" style="margin-bottom:8px"><b>✅ تسجيل سريع'+(both?' — خطوة '+ciStep+' من ٢':'')+'</b></div>';
+ const head='<div class="b4row" style="margin-bottom:8px"><b>✅ تسجيل سريع'+(both?' — خطوة '+ciStep+' من 2':'')+'</b></div>';
  const next=(both&&ciStep===1)?'<button type="button" class="later" data-cinext="1" style="margin-inline-start:8px">التالي: تقييم الأسبوع ›</button>':'';
  ciEl.querySelector('.sh').innerHTML=head+body+next+'<button type="button" class="later" data-ci="later">بعدين</button>'}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cinext]');if(!b)return;e.preventDefault();e.stopPropagation();ciStep=2;ciDraw()});
@@ -1366,7 +1366,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  const bs=[...document.querySelectorAll('form[data-ex] .lastbtn')];
  if(!bs.length){toast('افتح تبويب التمرين وبعدين اضغط الزرار');return}
  let n=0;bs.forEach(x=>{const f=x.closest('form');if(f&&lastLogOf(f.dataset.ex)){x.click();n++}});
- toast(n?'اتخفّفت أوزان '+n+' تمرين ١٠٪ ✓':'مفيش أداء سابق أخفّف منه')});
+ toast(n?'اتخفّفت أوزان '+n+' تمرين 10٪ ✓':'مفيش أداء سابق أخفّف منه')});
 let rdyJust=false;
 function rdyOpen(){if(window.__ciOpen)return true;let v=null;try{v=localStorage.getItem('csh_rdy_open')}catch(e){}if(v==='1')return true;if(v==='0')return false;const r=rdyGet()||{};return rdyJust||!(r.s!=null&&r.t!=null&&r.p!=null)}
 function rdyCard(){
@@ -1374,14 +1374,14 @@ function rdyCard(){
  const row=(k,n)=>`<div class="rq"><span>${n}</span>${[0,1,2].map(v=>`<button type="button" class="rb${r[k]===v?' on':''}" data-rdy="${k}" data-v="${v}">${k==='p'?P[v]:L[v]}</button>`).join('')}</div>`;
  const done=r.s!=null&&r.t!=null&&r.p!=null;
  const op=rdyOpen(),sum=done?(rdyLow()?'⚠️ ضعيفة':'✅ كويسة'):(['s','t','p'].filter(k=>r[k]!=null).length+'/3');
- return `<section class="rdy rdyc${op?' open':''}"><div class="rh" data-rdytg="1" role="button" tabindex="0" aria-expanded="${op}" aria-label="فتح أو قفل جاهزيتك النهارده"><span>🩺 جاهزيتك النهارده</span><span class="rsum">${sum}</span><button type="button" class="mini rtg" tabindex="-1" aria-hidden="true">${op?'▴':'▾'}</button></div><div class="rbody"${op?'':' hidden'}>${Q.map(q=>row(q[0],q[1])).join('')}${done?(rdyLow()?'<p class="rlow">⚠️ جاهزيتك ضعيفة — خفّف الأوزان حوالي ١٠٪ والتزم بالتكنيك. لو في وجع حاد وقّف وبلّغ الكابتن.</p><button type="button" class="btn" data-deload="1" style="width:100%;margin-top:8px">⬇️ خفّف أوزان النهارده ١٠٪</button>':'<p class="rok">✅ جاهزيتك كويسة — كمّل بالخطة زي ما هي.</p>'):''}</div></section>`}
+ return `<section class="rdy rdyc${op?' open':''}"><div class="rh" data-rdytg="1" role="button" tabindex="0" aria-expanded="${op}" aria-label="فتح أو قفل جاهزيتك النهارده"><span>🩺 جاهزيتك النهارده</span><span class="rsum">${sum}</span><button type="button" class="mini rtg" tabindex="-1" aria-hidden="true">${op?'▴':'▾'}</button></div><div class="rbody"${op?'':' hidden'}>${Q.map(q=>row(q[0],q[1])).join('')}${done?(rdyLow()?'<p class="rlow">⚠️ جاهزيتك ضعيفة — خفّف الأوزان حوالي 10٪ والتزم بالتكنيك. لو في وجع حاد وقّف وبلّغ الكابتن.</p><button type="button" class="btn" data-deload="1" style="width:100%;margin-top:8px">⬇️ خفّف أوزان النهارده 10٪</button>':'<p class="rok">✅ جاهزيتك كويسة — كمّل بالخطة زي ما هي.</p>'):''}</div></section>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rdy]');if(!b)return;rdyJust=true;const r=rdyGet()||{};r[b.dataset.rdy]=Number(b.dataset.v);if(r.s!=null&&r.t!=null&&r.p!=null){const sg=''+r.s+r.t+r.p;if(r.sent!==sg&&window.__save){r.sent=sg;window.__save({kind:'ready',date:today(),s:r.s,t:r.t,p:r.p,low:(r.s+r.t+r.p)<=3})}}try{localStorage.setItem(RDYK(),JSON.stringify(r))}catch(_){}renderProg()});
 document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('[data-rdytg]');if(!h)return;const s=h.closest('.rdy');if(!s)return;const open=!s.classList.contains('open');s.classList.toggle('open',open);const bd=s.querySelector('.rbody');if(bd)bd.hidden=!open;h.setAttribute('aria-expanded',open);const g=h.querySelector('.rtg');if(g)g.textContent=open?'▴':'▾';try{localStorage.setItem('csh_rdy_open',open?'1':'0')}catch(_){}});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-rdytg]')){e.preventDefault();e.target.click()}});
 function mxBlock(it){const M=METH[it.method];return M&&M.ar?'<p class="mexp">'+esc(M.ar)+'</p>'+howBlock(it):''}
 /* ===== طرق التدريب: شرح + تجميع السوبر سيت ===== */
 const METH={"pyramid":{"en":"Pyramid","ar":"كل جولة بوزن أعلى وتكرارات أقل من اللي قبلها (تسخين تدريجي مدمج في الجولات).","how":["ابدأ بوزن متوسط وتكرارات أعلى (12 مثلًا).","زوّد الوزن وقلّل التكرارات في كل جولة (10 ← 8 ← 6).","ارتاح راحة كافية في الجولات الثقيلة."],"warn":"ما توصلش للفشل في الجولات الأولى عشان ما تتعبش قبل الجولات الأثقل."},"reverse_pyramid":{"en":"Reverse Pyramid (RPT)","ar":"الجولة الأثقل أولًا وانت مرتاح، وبعدها تنزّل الوزن شوية وتزوّد التكرارات.","how":["اعمل تسخين كافي، وبعدين الجولة الأثقل (مثلًا 6 تكرارات بجودة).","نزّل الوزن حوالي 10% وزوّد 1–2 تكرار في الجولة التالية.","كرر لجولتين أو تلاتة بعد الجولة الأولى مع راحة 2–3 د."],"warn":"الجولة الأولى لازم تتأدّى بتكنيك ممتاز؛ التسخين مهم جدًا."},"cluster":{"en":"Cluster Sets","ar":"تقسيم الجولة لمجموعات صغيرة (2–3 تكرارات) بينها راحة قصيرة 15–30 ثانية عشان تحافظ على وزن ثقيل.","how":["اختار وزن ثقيل (حوالي 85–90% من أقصى وزن).","اعمل 2–3 تكرارات وارتاح 15–30 ثانية والبار في مكانه.","كرر لحد ما تكمل 6–10 تكرارات كلها، وبعدها ارتاح راحة كاملة."],"warn":"يحتاج خبرة في التكنيك؛ استخدم راك أمان أو سبوتر."},"fst7":{"en":"FST-7","ar":"في آخر تمرين للعضلة: 7 جولات تكرارات متوسطة وراحة قصيرة جدًا لزيادة الضخ والتمدد العضلي.","how":["اختار تمرين عزل أو جهاز في آخر الجلسة للعضلة.","اعمل 7 جولات × 8–12 تكرار.","الراحة بين الجولات 30–45 ثانية فقط."],"warn":"تعب شديد وألم عضلي بعدها؛ استخدمها لعضلة أو عضلتين في الأسبوع بس."},"amrap":{"en":"AMRAP Set","ar":"آخر جولة بأكبر عدد تكرارات نظيفة بوزن ثابت — مقياس بسيط لتقدمك.","how":["اعمل الجولات العادية بشكل طبيعي.","في آخر جولة كمّل لحد ما تقف قبل الفشل بتكرار أو اتنين (تكنيك نضيف).","سجّل عدد التكرارات وحاول تكسره الجلسة الجاية."],"warn":"ما تكملش لو التكنيك بدأ يبوظ."},"drop":{"en":"Drop Set","ar":"تكمل بعد الفشل بتخفيف الوزن على طول من غير راحة تقريبًا.","how":["اعمل الجولة لحد ما تقارب الفشل.","نزّل الوزن 20–30% فورًا (راحة أقل من 10 ثواني).","كمّل لقرب الفشل تاني، وكرر 1–3 مرات (Drops)."],"warn":"ما تستخدمهاش في تمارين تحمّل الظهر الثقيلة (سكوات/ديدلفت). جولة Drop أو اتنين للعضلة في الجلسة كفاية."},"mech_drop":{"en":"Mechanical Drop Set","ar":"بدل ما تخفف الوزن، بتغيّر الوضع لنسخة أسهل من نفس التمرين وبنفس الوزن.","how":["ابدأ بالنسخة الأصعب لحد قرب الفشل.","غيّر فورًا للنسخة الأسهل بنفس الوزن (مثلًا من مائل لمستوي).","كمّل لقرب الفشل، وممكن تضيف نسخة تالتة."],"warn":"محتاج تجهيز المكان قبل ما تبدأ عشان ما تضيعش وقت في التغيير."},"rest_pause":{"en":"Rest-Pause","ar":"جولة لقرب الفشل ثم راحة قصيرة جدًا وتكمل بنفس الوزن لتكرارات إضافية.","how":["اعمل الجولة لقرب الفشل بتكنيك سليم.","ارتاح 10–20 ثانية والوزن ثابت.","اعمل تكرارات إضافية لقرب الفشل، وكرر مرتين أو تلاتة."],"warn":"شديدة على الجهاز العصبي؛ مرة واحدة في الجلسة وللمستوى المتقدم."},"myo":{"en":"Myo-Reps","ar":"جولة تنشيط كبيرة، وبعدها جولات صغيرة بتكرارات قليلة وراحة 5 أنفاس — حجم عالي في وقت قصير.","how":["جولة التنشيط: 12–20 تكرار لقرب الفشل.","ارتاح حوالي 5 أنفاس عميقة (10–15 ثانية).","اعمل 3–5 تكرارات بنفس الوزن، وكرر لحد 3–5 مرات أو لما تقل التكرارات عن 3."],"warn":"اختار تمرين بتكنيك ثابت؛ مش مناسبة للتمارين المركبة الثقيلة."},"forced":{"en":"Forced Reps","ar":"شريك يساعدك بخفة في آخر 1–3 تكرارات بعد ما توصل للفشل.","how":["اوصل للفشل في التكرارات العادية.","الشريك يساعد بأقل قوة ممكنة عشان تكمل 1–3 تكرارات.","النزول (السالب) تتحكم فيه بنفسك."],"warn":"للمتقدمين فقط ومع شريك واعي؛ ما تعملهاش في كل جلسة."},"partials":{"en":"Lengthened Partials","ar":"بعد الفشل في المدى الكامل بتكمل تكرارات جزئية في الجزء المُطال (قرب الإطالة) من الحركة.","how":["اعمل الجولة بالمدى الكامل لحد الفشل.","كمّل 5–8 تكرارات جزئية في النصف المُطال من الحركة.","اتحكم في الحركة وما تعتمدش على الارتداد."],"warn":"اختار حمل تقدر تتحكم فيه عند الإطالة؛ ما تستخدمهاش مع ألم مفصلي."},"superset":{"en":"Superset (Antagonist)","ar":"تمرينين لعضلتين متقابلتين ورا بعض بدون راحة، وبعدها راحة بعد الزوج كله.","how":["اختار عضلتين متقابلتين (صدر/ظهر، باي/تراي، فخذ أمامي/خلفي).","اعمل التمرين الأول وبعده التاني على طول.","ارتاح 60–90 ثانية بعد الزوج وكرر."],"warn":"رتّب الأجهزة قريبة من بعض؛ في الزحمة ممكن تضيع ميزة الوقت."},"compound_set":{"en":"Compound Set","ar":"تمرينين لنفس العضلة ورا بعض بدون راحة.","how":["اختار تمرينين لنفس العضلة بزاويتين مختلفتين.","اعمل التاني فورًا بعد الأول.","ارتاح 90–120 ثانية بعد الزوج."],"warn":"إجهاد موضعي كبير؛ قلل الوزن مقارنة بالجولات العادية."},"preexhaust":{"en":"Pre-Exhaust","ar":"تمرين عزل الأول لإجهاد العضلة، وبعده مباشرة تمرين مركّب لنفس العضلة.","how":["ابدأ بتمرين عزل لحد قرب الفشل.","انتقل فورًا للتمرين المركّب.","قلّل وزن المركّب عن المعتاد."],"warn":"الوزن في المركّب هيقل — ده طبيعي ومقصود."},"postexhaust":{"en":"Post-Exhaust","ar":"تمرين مركّب أولًا بوزن ثقيل وبعده مباشرة تمرين عزل لنفس العضلة.","how":["ابدأ بالتمرين المركّب بوزن ثقيل.","انتقل فورًا لتمرين عزل لنفس العضلة.","ارتاح بعد الزوج."],"warn":"قلّل وزن العزل؛ العضلة بتكون متعبة."},"triset":{"en":"Tri-Set","ar":"تلات تمارين ورا بعض بدون راحة (لنفس العضلة أو لعضلات مختلفة).","how":["اختار 3 تمارين متناسقة.","اعملهم ورا بعض بدون راحة.","ارتاح 90–120 ثانية بعد الثلاثة وكرر 2–3 مرات."],"warn":"قلل الأوزان عن المعتاد، وخلي التكنيك أولوية."},"giant":{"en":"Giant Set","ar":"أربع تمارين أو أكتر لنفس العضلة ورا بعض بدون راحة.","how":["اختار 4–5 تمارين لنفس العضلة بزوايا مختلفة.","اعملهم ورا بعض بدون راحة.","ارتاح 2–3 دقايق وكرر مرة أو مرتين."],"warn":"مجهودة جدًا؛ استخدم أوزان خفيفة نسبيًا وجلسة واحدة أسبوعيًا للعضلة."},"circuit":{"en":"Circuit","ar":"سلسلة من 5–8 تمارين تلف عليها بالتناوب بين عضلات مختلفة براحة قصيرة.","how":["اختار 5–8 تمارين لعضلات مختلفة.","اعمل كل تمرين 30–45 ثانية أو 12–15 تكرار.","ارتاح 15–30 ثانية بين التمارين و2 دقيقة بين الدورات (2–4 دورات)."],"warn":"مش الأنسب لبناء القوة القصوى؛ اختار أوزان خفيفة ومتوسطة."},"slow_neg":{"en":"Slow Negatives (Eccentric)","ar":"النزول (السالب) بطيء ومتحكم فيه 3–5 ثواني بدل ما تنزل بسرعة.","how":["اعمل الصعود بشكل عادي.","انزل في 3–5 ثواني بتحكم كامل.","اختار وزن أخف شوية عن المعتاد."],"warn":"بيزوّد الألم العضلي المتأخر؛ ادخلها تدريجيًا."},"pause":{"en":"Pause Reps","ar":"وقفة ثانية إلى 3 ثواني عند أصعب نقطة في الحركة من غير ارتداد.","how":["انزل بتحكم لنقطة الأصعب (غالبًا أسفل الحركة).","وقّف 1–3 ثواني مع الحفاظ على الشد.","اطلع بقوة ومن غير ارتداد."],"warn":"قلّل الوزن شوية عن الجولات العادية."},"twentyone":{"en":"21s","ar":"سبع تكرارات للنصف السفلي + سبع للنصف العلوي + سبع كاملة، من غير راحة.","how":["7 تكرارات من البداية لنص الحركة.","7 تكرارات من نص الحركة للنهاية.","7 تكرارات بالمدى الكامل — 21 تكرار متواصلة."],"warn":"استخدم حوالي 50–60% من وزن الكيرل المعتاد."}};
-const METH_AN={straight:'جولات عادية',pyramid:'هرم تصاعدي',reverse_pyramid:'هرم معكوس (RPT)',cluster:'كلستر ست',fst7:'FST-7 (٧ جولات)',amrap:'جولة لأقصى تكرارات',drop:'دروب سيت',mech_drop:'دروب سيت ميكانيكي',rest_pause:'ريست بوز',myo:'مايو ريبس',forced:'تكرارات إجبارية',partials:'تكرارات جزئية في الإطالة',superset:'سوبر سيت (عضلات متقابلة)',compound_set:'كومباوند سيت',preexhaust:'إجهاد مسبق',postexhaust:'إجهاد لاحق',triset:'تراي سيت',giant:'جاينت سيت',circuit:'سيركت',slow_neg:'نزول بطيء (Negatives)',pause:'تكرارات بوقفة',twentyone:'طريقة الـ21'};
+const METH_AN={straight:'جولات عادية',pyramid:'هرم تصاعدي',reverse_pyramid:'هرم معكوس (RPT)',cluster:'كلستر ست',fst7:'FST-7 (7 جولات)',amrap:'جولة لأقصى تكرارات',drop:'دروب سيت',mech_drop:'دروب سيت ميكانيكي',rest_pause:'ريست بوز',myo:'مايو ريبس',forced:'تكرارات إجبارية',partials:'تكرارات جزئية في الإطالة',superset:'سوبر سيت (عضلات متقابلة)',compound_set:'كومباوند سيت',preexhaust:'إجهاد مسبق',postexhaust:'إجهاد لاحق',triset:'تراي سيت',giant:'جاينت سيت',circuit:'سيركت',slow_neg:'نزول بطيء (Negatives)',pause:'تكرارات بوقفة',twentyone:'طريقة الـ21'};
 const mAn=(k,fb)=>METH_AN[k]||fb||'سوبر سيت';
 const grpOf=it=>String(it&&it.group||'').trim();
 function grpInfo(it){
@@ -1415,7 +1415,7 @@ function howBlock(it){
 }
 function extraBtn(it){
  const k=it.method;
- if(k==='drop')return '<button type="button" class="mini" data-a="drop">＋ دروب (−٢٠٪)</button>';
+ if(k==='drop')return '<button type="button" class="mini" data-a="drop">＋ دروب (−20٪)</button>';
  if(k==='mech_drop')return '<button type="button" class="mini" data-a="mini">＋ دروب (نفس الوزن)</button>';
  if(k==='rest_pause'||k==='myo'||k==='cluster')return '<button type="button" class="mini" data-a="mini">＋ ميني-ست (نفس الوزن)</button>';
  return '';
@@ -1438,7 +1438,7 @@ function exCard(it,tag,gi0){
  const rb=restBtn(it,gi),isNote=rb.startsWith('<div'),inner=(v=>{if(!v)return '';if(v.url&&!/youtu/.test(v.url))return '<video controls playsinline loop muted preload="none" style="display:block;width:auto;max-width:100%;height:min(38vh,320px);margin:0 auto 6px;border-radius:12px;background:#000" poster="'+esc(v.poster||'')+'" src="'+esc(v.url)+'"></video>';if(v.poster)return '<img class="csh-cover" src="'+esc(v.poster)+'" alt="" loading="lazy" decoding="async" style="display:block;width:auto;max-width:100%;height:min(38vh,320px);margin:0 auto 6px;border-radius:12px;background:#0b1220;object-fit:contain">';return ''})((window.CSH_REAL_VIDEOS||{})[String(it.id)])+xdInner(it),id=esc(it.id);
  const body=(isNote?'':rb)+inner;
  const mtb=tag?(it.methodNote?`<div class="mtb">${esc(it.methodNote)}</div>`:''):((it.methodName||it.group)?`<div class="mtb">⚡ ${esc(mAn(it.method,it.methodName))}${it.methodNote?' — '+esc(it.methodNote):''}${it.group?' ['+esc(it.group)+']':''}</div>`:'');
- return `<article class="ex" data-id="${id}"><h3 dir="auto">${tag?`<bdi class="gt" dir="ltr">${esc(tag)}</bdi> `:''}${exTitle(it)}</h3>${(!(window.CSH_REAL_VIDEOS&&window.CSH_REAL_VIDEOS[String(it.id)])&&[1,2,3,4,5,6,7,8,10,11,12,13,15,16,17,18,20,21,24,25,28,29,33,35,36,37,38,39].includes(Number(it.id)))?'<div class="video-pending">🎥 فيديو التمرين غير متاح حاليًا</div>':''}<div class="pmini">${(()=>{const _n=Object.keys(savedSets(id)).length,_p=plannedOf(id);return (_n?'✅ '+_n:'٠')+'/'+_p+' جولات'})()}</div><details class="xd2" data-xd2="${id}"><summary>🔎 التفاصيل والملاحظات</summary>${mtb}${tag?'':mxBlock(it)}
+ return `<article class="ex" data-id="${id}"><h3 dir="auto">${tag?`<bdi class="gt" dir="ltr">${esc(tag)}</bdi> `:''}${exTitle(it)}</h3>${(!(window.CSH_REAL_VIDEOS&&window.CSH_REAL_VIDEOS[String(it.id)])&&[1,2,3,4,5,6,7,8,10,11,12,13,15,16,17,18,20,21,24,25,28,29,33,35,36,37,38,39].includes(Number(it.id)))?'<div class="video-pending">🎥 فيديو التمرين غير متاح حاليًا</div>':''}<div class="pmini">${(()=>{const _n=Object.keys(savedSets(id)).length,_p=plannedOf(id);return (_n?'✅ '+_n:'0')+'/'+_p+' جولات'})()}</div><details class="xd2" data-xd2="${id}"><summary>🔎 التفاصيل والملاحظات</summary>${mtb}${tag?'':mxBlock(it)}
  <div class="meta">${m}</div><button type="button" class="mini painbtn" data-pain="${id}" data-pn="${esc(exName(it.id,it.ar||it.en)||'')}">⚠️ حسيت بألم</button>${isNote?rb:''}${body?`<details class="how xd" data-xd="${id}"${XD[it.id]?' open':''}><summary>ℹ️ تفاصيل التمرين${it.notes?' 📝':''}</summary>${body}</details>`:''}
  ${exFb(it)}<div class="last" data-ex="${id}"></div><div class="sug" data-ex="${id}"></div></details>${String(it.id)===FIRSTEX?wuBlock(it):''}
  ${setsForm(it)}</article>`;
@@ -1624,7 +1624,7 @@ function wuBlock(it){
  const id=String(it.id),b=wuBase(it),tk=wuTicks()[id]||[];let rows,n;
  if(b){n=WU_P.length;
   rows=`<div class="wun">مبني على ${b.src}: <b dir="ltr">${fmtW(b.w)} كجم</b> • مش بيتسجّل في سجلّك</div>`+WU_P.map((p,i)=>{const on=tk.includes(i);return `<button type="button" class="wur${on?' on':''}" data-wu="${esc(id)}" data-i="${i}" aria-pressed="${on?'true':'false'}"><span class="wuc">${on?'✓':i+1}</span><b dir="ltr">${fmtW(r25(b.w*p[0]))} كجم × ${p[1]}</b><small>${Math.round(p[0]*100)}٪</small></button>`}).join('')}
- else{const g=['٥ دقايق كارديو خفيف (مشي سريع أو عجلة)','جولة خفيفة جدًا ١٥ تكرار','جولة خفيفة ١٠ تكرار'];n=g.length;
+ else{const g=['5 دقايق كارديو خفيف (مشي سريع أو عجلة)','جولة خفيفة جدًا 15 تكرار','جولة خفيفة 10 تكرار'];n=g.length;
   rows=`<div class="wun">مفيش وزن سابق للتمرين ده — تسخين عام • مش بيتسجّل في سجلّك</div>`+g.map((t,i)=>{const on=tk.includes(i);return `<button type="button" class="wur${on?' on':''}" data-wu="${esc(id)}" data-i="${i}" aria-pressed="${on?'true':'false'}"><span class="wuc">${on?'✓':i+1}</span><b>${t}</b></button>`}).join('')}
  return `<details class="wu" data-wu-d="${esc(id)}" data-sig="${b?b.w:'g'}"${WUO[id]?' open':''}><summary>🔥 تسخين <span class="wucnt">${tk.filter(i=>i<n).length}/${n}</span></summary>${rows}</details>`}
 function wuRefresh(){
@@ -1679,7 +1679,7 @@ function pqRow(p,g){
 document.addEventListener('click',e=>{
  const b=e.target.closest&&e.target.closest('[data-pq]');if(!b)return;
  const g=b.dataset.pq==='in'?parseFloat(String((($('pqIn')||{}).value)||'').replace(',','.')):Number(b.dataset.pq);
- if(!(g>0&&g<=300)){toast('اكتب جرامات البروتين (من ١ لـ ٣٠٠)');return}
+ if(!(g>0&&g<=300)){toast('اكتب جرامات البروتين (من 1 لـ 300)');return}
  const a=xItems();a.push({cust:{name:'بروتين سريع',k:400,p:100,c:0,f:0},g:Math.round(g*10)/10});xStore(a);renderFood();toast('+'+fN(g)+' جم بروتين اتضافت')});
 function checkProt(N,tk){
  const g=Number(N&&N.target&&N.target.protein);if(!(g>0)||!window.__save)return;
@@ -1714,8 +1714,8 @@ function badgeList(){
  const mv=Math.round(Math.max(0,...Object.values(dv))),cs=n?commitStats():{dayStreak:0,fullWeeks:0,fullRun:0},st=cs.dayStreak,fg=Object.values(foodDayMap()).filter(v=>v==='good').length,pdN=new Set(LOGS.filter(l=>l.kind==='habit'&&l.prot).map(l=>l.date)).size;
  const B=(id,ic,t,d,have,max)=>({id,ic,t,d,ok:have>=max,p:Math.min(have,max),max});
  return [B('first','🌱','أول خطوة','سجّلت أول حصة',n,1),B('s10','💪','10 حصص','عشر أيام تمرين',n,10),B('s25','🔥','25 حصة','خمسة وعشرين يوم تمرين',n,25),B('s50','🏆','50 حصة','نص مية يوم تمرين',n,50),
-  B('str3','⚡','3 أيام ورا بعض','التزام متتالي',st,3),B('pr','🚀','رقم قياسي','كسرت رقمك السابق',pr?1:0,1),B('ton','🏋️','طن في يوم','١٠٠٠ كجم حجم تدريب في يوم',mv,1000),
-  B('wk1','📅','أسبوع كامل','قفلت كل حصص أسبوع',cs.fullWeeks,1),B('wk4','🗓️','٤ أسابيع كاملة','٤ أسابيع كاملة ورا بعض',cs.fullRun,4),B('food30','🥗','٣٠ يوم أكل','٣٠ يوم التزام بالأكل',fg,30),B('prot7','🥩','٧ أيام بروتين','حققت هدف البروتين ٧ أيام',pdN,7)]
+  B('str3','⚡','3 أيام ورا بعض','التزام متتالي',st,3),B('pr','🚀','رقم قياسي','كسرت رقمك السابق',pr?1:0,1),B('ton','🏋️','طن في يوم','1000 كجم حجم تدريب في يوم',mv,1000),
+  B('wk1','📅','أسبوع كامل','قفلت كل حصص أسبوع',cs.fullWeeks,1),B('wk4','🗓️','4 أسابيع كاملة','4 أسابيع كاملة ورا بعض',cs.fullRun,4),B('food30','🥗','30 يوم أكل','30 يوم التزام بالأكل',fg,30),B('prot7','🥩','7 أيام بروتين','حققت هدف البروتين 7 أيام',pdN,7)]
 }
 const BTIER={first:'b',s10:'b',s25:'s',s50:'g',str3:'s',pr:'g',ton:'g',wk1:'s',wk4:'g',food30:'g',prot7:'s'};let _mid=0;
 function medal(x){
@@ -1741,7 +1741,7 @@ document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closes
 function weekShare(){const from=Date.now()-6*864e5,d0=new Date(from);d0.setHours(0,0,0,0);
  const w=LOGS.filter(l=>l.kind==='workout'&&new Date(l.date+'T12:00:00')>=d0);if(!w.length){toast('سجّل تمرين الأول');return}
  const days=new Set(w.map(l=>l.date)).size,vol=Math.round(w.reduce((a,l)=>a+(Array.isArray(l.perSet)&&l.perSet.length?l.perSet.reduce((b,x)=>b+x.weight*x.reps,0):(Number(l.sets)||0)*(Number(l.reps)||0)*(Number(l.weight)||0)),0)),top=Math.max(0,...w.map(l=>Number(l.weight)||0));
- window.cshRecord&&window.cshRecord({head:'ملخص أسبوعي 📊',icon:String(days),exercise:'أيام تمرين في آخر ٧ أيام',desc:'إجمالي '+vol+' كجم • أعلى وزن '+top+' كجم',name:(T&&T.name)||'',date:today()})}
+ window.cshRecord&&window.cshRecord({head:'ملخص أسبوعي 📊',icon:String(days),exercise:'أيام تمرين في آخر 7 أيام',desc:'إجمالي '+vol+' كجم • أعلى وزن '+top+' كجم',name:(T&&T.name)||'',date:today()})}
 function startWorkout(){const el=[...document.querySelectorAll('[data-ex]')].find(x=>x.offsetParent);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});else toast('افتح تبويب التمرين الأول')}
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('#wkShare,#goFab');if(c)c.id==='wkShare'?weekShare():startWorkout()});
 function checkBadges(){
@@ -1776,7 +1776,7 @@ function askRating(){
   try{localStorage.setItem(ratedK(),'1')}catch(e){}
   b.remove();toast('اتبعت للكابتن ✓')}
 }
-/* ===== شدة الحمل التدريبي: من RIR (٠–١ عالية • ٢–٣ متوسطة • ٤+ خفيفة) ===== */
+/* ===== شدة الحمل التدريبي: من RIR (0–1 عالية • 2–3 متوسطة • 4+ خفيفة) ===== */
 const rirTxt=v=>({'':'مش محدد','0':'0 — وصلت للفشل','1':'1 — لسه تكرار واحد','2':'2 — لسه تكراريين','3':'3 — كنت مرتاح','4':'4 — سهل','5+':'5+ — سهل جدًا'})[v]||v;
 const rirNum=r=>{r=String(r==null?'':r);if(!r)return null;if(r==='5+')return 5;const v=parseFloat(r);return isFinite(v)?v:null};
 const LVT={high:'🔥 عالية',mid:'⚡ متوسطة',low:'🌿 خفيفة'};
@@ -1791,11 +1791,11 @@ function loadCard(w){
  const c=loadOf(cur),p=loadOf(prev);
  let tip,head;
  if(c.n<3){head='محتاج RIR';tip='سجّل RIR في آخر جولة لكل تمرين (من ⚙️ خيارات إضافية) عشان أحسب لك شدة الحمل وأقولك تزوّد ولا تخفّف.'}
- else if(c.lv==='high'&&p.lv==='high'){head='🔴 خفّف';tip='أسبوعين ورا بعض شدة عالية. اعمل ديلود الأسبوع الجاي: قلّل الجولات للنص وخلّي الأوزان أخف بحوالي ١٠٪، وخلّي RIR ٣ أو أكتر.'}
+ else if(c.lv==='high'&&p.lv==='high'){head='🔴 خفّف';tip='أسبوعين ورا بعض شدة عالية. اعمل ديلود الأسبوع الجاي: قلّل الجولات للنص وخلّي الأوزان أخف بحوالي 10٪، وخلّي RIR 3 أو أكتر.'}
  else if(c.lv==='high'){head='🔥 أسبوع عالي';tip='ماشي كويس. خلّيه أسبوع أو اتنين بس، وبعدهم ارجع متوسطة أو اعمل ديلود. ماتفضلش عالية كل الأسابيع.'}
- else if(c.lv==='low'){head='🌿 خفيفة';tip=(p.lv==='low'?'أسبوعين خفاف ورا بعض — ':'')+'ارفع الحمل: زوّد الوزن ٢.٥–٥٪ أو أضف جولة في الحركات الأساسية لحد ما RIR يبقى ٠–١ في آخر جولة.'}
- else{head='⚡ متوسطة';tip='مناسبة للبناء. عشان توصل لعالية: زوّد الوزن حوالي ٢.٥٪ أو تكرار في آخر جولة في الحركات الأساسية، بشرط نومك كويس ومفيش ألم. خليها عالية بعد ٢–٣ أسابيع متوسطة، وبعدها ديلود.'}
- return `<details class="cp cpd" data-cf="load"${CF.load?' open':''}><summary>⚖️ شدة الحمل <small>${head}</small></summary><div class="cmgrid"><div><b>${c.lv?LVT[c.lv].split(' ')[0]:'—'}</b><small>${c.lv?LVT[c.lv].split(' ')[1]:'غير محدد'}</small></div><div><b>${c.avg==null?'—':c.avg}</b><small>متوسط RIR</small></div><div><b>${c.sets}</b><small>جولة (٧ أيام)</small></div></div><div class="lvt">${esc(tip)}</div><div class="lvl">القاعدة: RIR ٠–١ = عالية • ٢–٣ = متوسطة • ٤+ = خفيفة. الأسبوع اللي فات: ${p.lv?LVT[p.lv]:'مفيش بيانات'}.</div></details>`}
+ else if(c.lv==='low'){head='🌿 خفيفة';tip=(p.lv==='low'?'أسبوعين خفاف ورا بعض — ':'')+'ارفع الحمل: زوّد الوزن 2.5–5٪ أو أضف جولة في الحركات الأساسية لحد ما RIR يبقى 0–1 في آخر جولة.'}
+ else{head='⚡ متوسطة';tip='مناسبة للبناء. عشان توصل لعالية: زوّد الوزن حوالي 2.5٪ أو تكرار في آخر جولة في الحركات الأساسية، بشرط نومك كويس ومفيش ألم. خليها عالية بعد 2–3 أسابيع متوسطة، وبعدها ديلود.'}
+ return `<details class="cp cpd" data-cf="load"${CF.load?' open':''}><summary>⚖️ شدة الحمل <small>${head}</small></summary><div class="cmgrid"><div><b>${c.lv?LVT[c.lv].split(' ')[0]:'—'}</b><small>${c.lv?LVT[c.lv].split(' ')[1]:'غير محدد'}</small></div><div><b>${c.avg==null?'—':c.avg}</b><small>متوسط RIR</small></div><div><b>${c.sets}</b><small>جولة (7 أيام)</small></div></div><div class="lvt">${esc(tip)}</div><div class="lvl">القاعدة: RIR 0–1 = عالية • 2–3 = متوسطة • 4+ = خفيفة. الأسبوع اللي فات: ${p.lv?LVT[p.lv]:'مفيش بيانات'}.</div></details>`}
 function weekCard(w){
  const n=new Date(),t0=cairoDay0();t0.setDate(t0.getDate()-(t0.getDay()+1)%7);const ws=ymd(t0);
  const cur=w.filter(l=>l.date>=ws);if(!cur.length)return '';
@@ -1946,11 +1946,11 @@ function habWeek(){
  const a=Object.values(seen);if(!a.length)return '';
  const avg=k=>{const v=a.map(x=>Number(x[k])).filter(n=>n>0);return v.length?Math.round(v.reduce((p,c)=>p+c,0)/v.length*10)/10:0};
  const w=avg('water'),sl=avg('sleep'),ok=a.filter(x=>x.food==='good').length;
- return `<p class="hmut">آخر ٧ أيام (${a.length} أيام متسجلة): 💧 متوسط ${w||'—'} كوباية${sl?' • 😴 '+sl+' ساعة':''} • 🍽️ ملتزم ${ok} من ${a.length}</p>`}
+ return `<p class="hmut">آخر 7 أيام (${a.length} أيام متسجلة): 💧 متوسط ${w||'—'} كوباية${sl?' • 😴 '+sl+' ساعة':''} • 🍽️ ملتزم ${ok} من ${a.length}</p>`}
 function habInner(){
  const h=habLoad(),dots=Array.from({length:habGoal()},(_,i)=>`<i class="${i<h.w?'on':''}"></i>`).join('');
  return `<h3>عاداتي النهارده</h3>
- <div class="hl"><b>💧 المية</b><span class="hmut">كوباية = ٢٥٠ مل • الهدف ${habGoal()} (${habGoal()*250} مل)</span></div>
+ <div class="hl"><b>💧 المية</b><span class="hmut">كوباية = 250 مل • الهدف ${habGoal()} (${habGoal()*250} مل)</span></div>
  <div class="hw"><button type="button" class="st" data-h="w-" aria-label="نقص كوباية">−</button><div class="hd">${dots}</div><b>${h.w}</b><button type="button" class="st" data-h="w+" aria-label="زوّد كوباية">+</button></div>
  <div class="hl"><b>😴 النوم</b><span class="hmut">كام ساعة نمت إمبارح؟</span></div>
  <div class="chips">${[4,5,6,7,8,9,10].map(n=>`<button type="button" class="chip${h.s===n?' on':''}" data-h="s${n}">${n}</button>`).join('')}</div>
@@ -2061,7 +2061,7 @@ function adhCard(){
  for(let i=0;i<7;i++){const k=ymd(d),f=m[k];if(f==='good')good++;
   dots+=`<div class="ad ${f||'none'}${k===today()?' td':''}"><i>${f==='good'?'✓':f==='mid'?'~':f==='bad'?'✗':''}</i><small>${nm[d.getDay()]}</small></div>`;d.setDate(d.getDate()+1)}
  const s=foodStreak(m),best=foodBestStreak(m);
- return `<section class="ex adh"><h3>التزامي بالأكل</h3><div class="hl"><b>${s?'🔥 '+s+' '+(s<11?'أيام':'يوم')+' التزام ورا بعض':'🔥 ابدأ سلسلة التزامك النهارده'}</b><span class="hmut">ملتزم ${good} من ٧ أيام${best>s?` • أطول سلسلة ${best} يوم`:""}</span></div><div class="adr">${dots}</div></section>`}
+ return `<section class="ex adh"><h3>التزامي بالأكل</h3><div class="hl"><b>${s?'🔥 '+s+' '+(s<11?'أيام':'يوم')+' التزام ورا بعض':'🔥 ابدأ سلسلة التزامك النهارده'}</b><span class="hmut">ملتزم ${good} من 7 أيام${best>s?` • أطول سلسلة ${best} يوم`:""}</span></div><div class="adr">${dots}</div></section>`}
 function checkFoodDone(){
  const N=nutView();if(!N||!Array.isArray(N.meals)||!N.meals.length)return;
  const tk=foodTicks(),itk0=itemTicks(),n=N.meals.length;let done=0,ek=0;
@@ -2124,7 +2124,7 @@ function xOverlay(){let o=$('xfPick');if(o)return o;o=document.createElement('di
  o.innerHTML='<div class="xfp"><div class="xfh"><strong id="xfT">أضف أكلة برّه النظام</strong><span><button type="button" class="xbk hidden" id="xfBk" data-xback="1">رجوع</button><button type="button" data-xclose="1" aria-label="إغلاق">✕</button></span></div>'
  +'<div class="xfm" id="xfM"><div id="xfAI" class="hidden"><textarea id="xfTxt" placeholder="اكتب اللي أكلته بالتفصيل — مثال: طبق كشري كبير وسندوتش شاورما فراخ وكوباية عصير مانجو" autocomplete="off"></textarea><button type="button" class="xai" id="xfGo" data-xai="1">🔍 دوّر واحسب</button><div class="xk" id="xfAIr"></div><button type="button" class="xlink" data-xman="1">أو اكتب الأكلة والجرامات يدوي</button></div>'
 +'<div id="xfManual"><input id="xfName" type="text" placeholder="اكتب الأكلة (كشري، فراخ مشوية، عيش…)" autocomplete="off"><input id="xfG" type="text" inputmode="decimal" placeholder="الكمية بالجرام" autocomplete="off"><div class="xk" id="xfRes"></div><div class="xfc" id="xfAlt"></div>'
-+'<div class="xman hidden" id="xfMan"><input id="xmK" type="text" inputmode="decimal" placeholder="سعرات / ١٠٠ جم"><input id="xmP" type="text" inputmode="decimal" placeholder="بروتين / ١٠٠ جم"><input id="xmC" type="text" inputmode="decimal" placeholder="كارب / ١٠٠ جم"><input id="xmF" type="text" inputmode="decimal" placeholder="دهون / ١٠٠ جم"><label class="xsv"><input type="checkbox" id="xmS" checked> احفظها في منتجاتي</label></div></div>'
++'<div class="xman hidden" id="xfMan"><input id="xmK" type="text" inputmode="decimal" placeholder="سعرات / 100 جم"><input id="xmP" type="text" inputmode="decimal" placeholder="بروتين / 100 جم"><input id="xmC" type="text" inputmode="decimal" placeholder="كارب / 100 جم"><input id="xmF" type="text" inputmode="decimal" placeholder="دهون / 100 جم"><label class="xsv"><input type="checkbox" id="xmS" checked> احفظها في منتجاتي</label></div></div>'
 +'<button type="button" class="xok" data-xok2="1">إضافة ليومي</button><div class="xtools"><button type="button" data-xscan="1">📷 سكان باركود</button></div><div id="xfMy"></div></div>'
   +'<div class="xfm hidden" id="xfV"><video id="xfVid" playsinline muted class="hidden"></video><div class="xk" id="xfVs"></div><input id="xfBC" type="text" inputmode="numeric" placeholder="أو اكتب رقم الباركود" autocomplete="off"><button type="button" class="xok" data-xcode="1" style="margin-top:8px">دوّر</button></div>'
  +'<input id="xfQ" type="search" placeholder="ابحث عن أكلة…" autocomplete="off" class="hidden"><div class="xfc hidden" id="xfC"></div><div class="xfl hidden" id="xfL"></div><div class="xfq hidden" id="xfS"></div></div>';
@@ -2145,10 +2145,10 @@ function xView(v){
 function xList(){
  if(typeof FOODS==='undefined'){$('xfL').innerHTML='<div class="empty" style="padding:16px">القائمة لسه ما اتحمّلتش.</div>';return}
  const q=xNorm($('xfQ').value.trim()),r=FOODS.filter(f=>(!xCat||f.cat===xCat)&&(!q||xNorm(f.name).indexOf(q)>-1)).slice(0,60);
- $('xfL').innerHTML=r.length?r.map(f=>`<div class="xr" data-xf="${f.id}"><div>${esc(f.name)}<small>${esc(f.cat)} • ${f.unit==='جرام'?'لكل ١٠٠ جم':'الوحدة: '+esc(f.unit)+' ('+f.uw+' جم)'}</small></div><b>${fN(Math.round(f.kcal))} سعر/١٠٠ جم</b></div>`).join(''):'<div class="empty" style="padding:16px">مفيش نتيجة.</div>'}
+ $('xfL').innerHTML=r.length?r.map(f=>`<div class="xr" data-xf="${f.id}"><div>${esc(f.name)}<small>${esc(f.cat)} • ${f.unit==='جرام'?'لكل 100 جم':'الوحدة: '+esc(f.unit)+' ('+f.uw+' جم)'}</small></div><b>${fN(Math.round(f.kcal))} سعر/100 جم</b></div>`).join(''):'<div class="empty" style="padding:16px">مفيش نتيجة.</div>'}
 function xMyRender(){const a=pList().slice(0,8);$('xfMy').innerHTML=a.length?'<div class="xlb">منتجاتي</div><div class="xfc">'+a.map((p,i)=>`<button type="button" data-xprod="${i}">${esc(p.name)}</button>`).join('')+'</div>':''}
 /* ===== جدول أكل مصري محلي: يحسب السعرات والماكروز من الكلام من غير سيرفر (شغّال أوفلاين) =====
-   القيم لكل ١٠٠ جم من الأكل المطبوخ، وsg = وزن الحصة المعتادة بالجرام. */
+   القيم لكل 100 جم من الأكل المطبوخ، وsg = وزن الحصة المعتادة بالجرام. */
 const XFOOD=[
  {n:'رز أبيض مطبوخ',a:['رز','أرز','rice','رزابيض','رز ابيض'],k:130,p:2.7,c:28,f:0.3,sg:200},
  {n:'كشري',a:['كشري','koshary'],k:180,p:6,c:33,f:3,sg:350},
@@ -2246,7 +2246,7 @@ async function xAIgo(){
    xAI.msg='';return true;
   }
   xAI.items=[];
-  xAI.msg='معرفتش أحسب «'+txt.slice(0,40)+'» — اكتب النوع والكمية (مثال: ٢٠٠ جرام فراخ ورغيف عيش)، أو اكتبها يدوي من تحت.';
+  xAI.msg='معرفتش أحسب «'+txt.slice(0,40)+'» — اكتب النوع والكمية (مثال: 200 جرام فراخ ورغيف عيش)، أو اكتبها يدوي من تحت.';
   return false;
  };
  try{
@@ -2278,9 +2278,9 @@ function xUpd(){
  $('xfMan').classList.toggle('hidden',!((n||xM.code)&&!s));
  $('xfAlt').innerHTML=xM.list.length>1?'<div class="xlb">أو قصدك:</div>'+xM.list.map((r,i)=>`<button type="button" data-xalt="${i}" class="${r===s?'on':''}">${esc(xRefName(r))}</button>`).join(''):'';
  if(!n&&!s){R.textContent=xM.note||'اكتب اسم الأكلة والكمية بالجرام وأنا أحسبها لك تلقائي.';return}
- if(!s){R.textContent='مش لاقي "'+n+'" في القائمة — اكتب القيم من ملصق المنتج (لكل ١٠٠ جم) مرة واحدة:';return}
+ if(!s){R.textContent='مش لاقي "'+n+'" في القائمة — اكتب القيم من ملصق المنتج (لكل 100 جم) مرة واحدة:';return}
  const K=xRefK(s),m=(g>0?g:100)/100,x={kcal:K.k*m,p:K.p*m,c:K.c*m,f:K.f*m};
- R.textContent=xRefName(s)+' — '+(g>0?fN(g)+' جم':'لكل ١٠٠ جم')+' ← '+xLine(x)}
+ R.textContent=xRefName(s)+' — '+(g>0?fN(g)+' جم':'لكل 100 جم')+' ← '+xLine(x)}
 function xAdd(){
  if(xAIon()&&!xAI.manual){if(xAI.items.length){xAIadd();return}toast('اكتب اللي أكلته واضغط "دوّر واحسب" الأول');return}
  const n=$('xfName').value.trim(),g=xNum($('xfG').value);
@@ -2289,7 +2289,7 @@ function xAdd(){
  const a=xItems(),s=xM.sel;
  if(s&&s.t==='f'){const f=s.f;a.push({fid:f.id,qty:f.unit==='جرام'?g:g/(f.uw||1),g:g})}
  else if(s){const p=s.p;a.push({cust:{name:p.name,k:p.k,p:p.p||0,c:p.c||0,f:p.f||0},g:g});if(p.fresh)pSave(p)}
- else{const k=xNum($('xmK').value);if(!(k>0)){toast('اكتب السعرات لكل ١٠٠ جم');return}
+ else{const k=xNum($('xmK').value);if(!(k>0)){toast('اكتب السعرات لكل 100 جم');return}
   const p={name:n,k:k,p:xNum($('xmP').value),c:xNum($('xmC').value),f:xNum($('xmF').value)};if(xM.code)p.code=xM.code;
   a.push({cust:{name:p.name,k:p.k,p:p.p,c:p.c,f:p.f},g:g});if($('xmS').checked)pSave(p)}
  xStore(a);xClose();renderFood();toast('اتضافت — واتحسبت في يومك')}
@@ -2495,7 +2495,7 @@ function commitStats(){
  let dayStreak=0;while(set.has(ymd(c))){dayStreak++;c.setDate(c.getDate()-1)}
  const last=[...set].sort().pop(),gap=last?Math.round((t0-pd(last))/864e5):null;
  const planned=T&&T.program&&Array.isArray(T.program.days)?T.program.days.length:0;
- // السلسلة بالأسابيع: الأسبوع بيتحسب لو حققت (المخطط − ١) حصة على الأقل = تجميد حصة واحدة. أيام الراحة المجدولة ما بتكسرش حاجة.
+ // السلسلة بالأسابيع: الأسبوع بيتحسب لو حققت (المخطط − 1) حصة على الأقل = تجميد حصة واحدة. أيام الراحة المجدولة ما بتكسرش حاجة.
  const need=Math.max(1,planned),keep=need>1?need-1:1;
  const wkOf=s=>{const d=pd(s);d.setDate(d.getDate()-(d.getDay()+1)%7);return ymd(d)};
  const wk={};set.forEach(k=>{const w=wkOf(k);wk[w]=(wk[w]||0)+1});
@@ -3514,13 +3514,13 @@ body.csh-gated #goFab,body.csh-gated #ciFab,body.csh-gated #cshSocialBtn,body.cs
   const by=new Map((window.CSH_EX||[]).map(e=>[e.id,e]));
   const el=(t,x,c)=>{const n=document.createElement(t);if(x)n.textContent=x;if(c)n.style.cssText=c;return n};
   const P=[
-   ['مبتدئ','٣ أيام · جولتين · ٤٠ ثانية شغل و٢٠ راحة',[[421,239,39,68,216,425],[422,264,24,89,214,434],[420,406,39,124,212,425]]],
-   ['متوسط','٣ أيام · ٣ جولات · ٤٠ شغل و٢٠ راحة',[[423,225,24,57,220,425],[424,236,92,248,207,426],[421,267,430,68,209,428]]],
-   ['متقدم','٤ أيام · ٤ جولات · ٤٥ شغل و١٥ راحة',[[423,314,315,40,416,319],[424,427,105,267,218,426],[420,432,24,431,429,428],[421,411,99,318,220,433]]]];
+   ['مبتدئ','3 أيام · جولتين · 40 ثانية شغل و20 راحة',[[421,239,39,68,216,425],[422,264,24,89,214,434],[420,406,39,124,212,425]]],
+   ['متوسط','3 أيام · 3 جولات · 40 شغل و20 راحة',[[423,225,24,57,220,425],[424,236,92,248,207,426],[421,267,430,68,209,428]]],
+   ['متقدم','4 أيام · 4 جولات · 45 شغل و15 راحة',[[423,314,315,40,416,319],[424,427,105,267,218,426],[420,432,24,431,429,428],[421,411,99,318,220,433]]]];
   const box=el('div','','position:fixed;inset:0;z-index:9999;background:var(--bg);color:var(--txt);overflow:auto;padding:48px 16px 90px;display:none;direction:rtl');
   const close=el('button','✕ إغلاق','padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--txt)');close.onclick=()=>box.style.display='none';box.appendChild(close);
   box.appendChild(el('h2','🔥 برنامج الفيتنس'));
-  box.appendChild(el('p','ابدأ كل يوم بإحماء ٥ دقايق (مشي أو عجلة) وخلّص بإطالة. سيب يوم راحة بين أيام المبتدئ والمتوسط. انقل للمستوى اللي بعده لما تخلص الجولات بأداء سليم لمدة ٣-٤ أسابيع. لو عندك مرض مزمن أو إصابة استشير دكتور الأول.'));
+  box.appendChild(el('p','ابدأ كل يوم بإحماء 5 دقايق (مشي أو عجلة) وخلّص بإطالة. سيب يوم راحة بين أيام المبتدئ والمتوسط. انقل للمستوى اللي بعده لما تخلص الجولات بأداء سليم لمدة 3-4 أسابيع. لو عندك مرض مزمن أو إصابة استشير دكتور الأول.'));
   const who=el('p','','font-weight:bold');box.appendChild(who);
   const levels={},KEY='csh_fit_level',pics=[];
   /* الصور بتتحط وقت الفتح: ملف الصور بيتحمّل بعد بناء الصفحة */

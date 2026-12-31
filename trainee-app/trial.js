@@ -91,7 +91,7 @@ function report(){
   logs.forEach(l=>{const m=l.date>=from?best:old,w=Number(l.weight)||0;m[l.exercise]=Math.max(m[l.exercise]||0,w)});
   const up=Object.keys(best).filter(k=>old[k]&&best[k]>old[k]).map(k=>'<div class="row"><span>'+esc(k)+'</span><b>+'+Math.round((best[k]-old[k])*100)/100+' كجم</b></div>').join('');
   const m=document.createElement('div');m.id='cshExMod';
-  m.innerHTML='<div class="sh"><h3>📊 آخر ٧ أيام</h3><p>أيام التمرين: <b>'+new Set(week.map(l=>l.date)).size+'</b> · التمارين المسجلة: <b>'+week.length+'</b></p><div class="lst">'+(up||'<p>سجّل أوزانك كل مرة عشان تشوف تقدمك هنا.</p>')+'</div><button type="button" class="close">تمام</button></div>';
+  m.innerHTML='<div class="sh"><h3>📊 آخر 7 أيام</h3><p>أيام التمرين: <b>'+new Set(week.map(l=>l.date)).size+'</b> · التمارين المسجلة: <b>'+week.length+'</b></p><div class="lst">'+(up||'<p>سجّل أوزانك كل مرة عشان تشوف تقدمك هنا.</p>')+'</div><button type="button" class="close">تمام</button></div>';
   m.onclick=e=>{if(e.target===m||e.target.closest('.close'))m.remove()};
   document.body.appendChild(m);
 }
@@ -199,7 +199,7 @@ function ensureProgUi(st){
   const empty=p.querySelector('.empty');
   if(!items.length&&empty&&!p.querySelector('.cshTrEmpty')){
     if(st.readOnly){empty.outerHTML='<div class="cshTrEmpty">مفيش تمارين متسجلة.</div>'}
-    else empty.outerHTML='<div class="cshTrEmpty"><b>ابدأ تمرينك 💪</b><br>أهلًا بيك! ١) اضغط «أضف تمرين» ٢) ظبّط الجولات والعدّات ٣) سجّل أوزانك كل تمرينة.</div>';
+    else empty.outerHTML='<div class="cshTrEmpty"><b>ابدأ تمرينك 💪</b><br>أهلًا بيك! 1) اضغط «أضف تمرين» 2) ظبّط الجولات والعدّات 3) سجّل أوزانك كل تمرينة.</div>';
   }
   const pn=(window.__CSH&&window.__CSH.T&&window.__CSH.T.program&&window.__CSH.T.program.name)||'';
   if(pn.indexOf('نظام جاهز')===0&&!p.querySelector(':scope>.cshTrEmpty')){
