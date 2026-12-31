@@ -231,7 +231,7 @@
     diet: 'js/csh-diet.js?v=12',
     trprog: 'js/trainee-progress-v1.js?v=10',
     phase1: 'js/phase1-training-intelligence.js?v=4',
-    loadmgmt: 'load-mgmt.js?v=3',
+    loadmgmt: 'load-mgmt.js?v=4',
     savedTabs: 'js/csh-saved-tabs-v1.js?v=10',
     publish: 'js/csh-publish-v1.js?v=6',
     trialAdmin: 'trial-admin.js?v=5',

@@ -797,6 +797,14 @@ if(IS_TRAINEE){
    s.innerHTML='<div class="sectionhead"><div><div class="eyebrow">TRAINING LOAD MANAGEMENT</div><h2>إدارة الحمل التدريبي</h2><div class="muted">الأحمال، الراحة، التدرج، التعب والاستشفاء — التوصيات اقتراحات والقرار لك</div></div></div><div id="lmCoachBody"></div>';
    pg.parentNode.insertBefore(s,pg.nextSibling);
   }
+  /* لو المستخدم داس «إدارة الحمل» قبل ما الملف يتحمّل، الصفحة كانت بتفضل فاضية
+     (القسم بيتعمل وهو مخفي). هنا بنعرضه ونرسمه لو هو الصفحة المطلوبة حاليًا. */
+  try{
+   if(window.__cshPage==='loadmgmt'){
+    var _s=$('page-loadmgmt');
+    if(_s){_s.classList.remove('hidden');try{coachRender();pullPlan(CS.cid)}catch(e){}}
+   }
+  }catch(e){}
   const nav=document.querySelector('.nav');
   if(nav&&!nav.querySelector('[data-page="loadmgmt"]')){const b=document.createElement('button');b.dataset.page='loadmgmt';b.setAttribute('onclick',"go('loadmgmt')");b.textContent='إدارة الحمل';const ref=nav.querySelector('[data-page="progress"]');ref?ref.after(b):nav.appendChild(b)}
   const g=window.go;

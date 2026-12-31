@@ -1,0 +1,36 @@
+/* اتساق الثيم: في الوضع الفاتح مفيش كروت/أزرار غامقة شاذة، وفي الغامق مفيش عناصر فاتحة شاذة.
+   الهيدر والبانر بيفضلوا غامقين في الثيمين (طلب المستخدم). */
+html[data-theme="light"] .mt-chip,
+html[data-theme="light"] .mt-ex,
+html[data-theme="light"] .mt-warn,
+html[data-theme="light"] main details,
+html[data-theme="light"] .in-kpis > div,
+html[data-theme="light"] .in-box,
+html[data-theme="light"] .pb-dayact .btn,
+html[data-theme="light"] .pb-day .btn,
+html[data-theme="light"] .pb-tc,
+html[data-theme="light"] .pb-tpl,
+html[data-theme="light"] .kpi,
+html[data-theme="light"] .stat,
+html[data-theme="light"] .csh-kpi{
+  background:#fffaf2 !important;
+  background-image:none !important;
+  color:#3b2108 !important;
+  border:1px solid #dcb87a !important;
+}
+html[data-theme="light"] .mt-chip *,
+html[data-theme="light"] .mt-ex *,
+html[data-theme="light"] .in-kpis > div *,
+html[data-theme="light"] .in-box *,
+html[data-theme="light"] .pb-dayact .btn *,
+html[data-theme="light"] .pb-day .btn *{
+  color:#3b2108 !important;
+}
+html:not([data-theme="light"]) .mt-chip,
+html:not([data-theme="light"]) .mt-ex,
+html:not([data-theme="light"]) .in-kpis > div,
+html:not([data-theme="light"]) .in-box{
+  background:#101a26 !important;
+  color:#f3e3c9 !important;
+  border:1px solid #2b3a4d !important;
+}
