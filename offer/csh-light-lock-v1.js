@@ -17,6 +17,8 @@ function parse(v){
 }
 function fixOne(el){
   if(!el||el.nodeType!==1)return;
+  /* الهيدر والبانر فوق بيفضلوا غامقين زي الأصل — مش بنلمسهم ولا أي حاجة جواهم. */
+  try{if(el.closest&&el.closest('header, .top, .top-v3, #homeHero, .home-hero'))return}catch(e){}
   var tag=el.tagName;
   if(tag==='IMG'||tag==='VIDEO'||tag==='CANVAS'||tag==='svg'||tag==='SVG'||tag==='PATH')return;
   var s=getComputedStyle(el), bg=parse(s.backgroundColor), img=s.backgroundImage||'';
@@ -50,23 +52,8 @@ function schedule(node){
 }
 /* الهيدر والبانر: صورة الخلفية الغامقة بتتشال وبيتحط سطح فاتح مكانها،
    واللوجو وصور العناصر جوه الهيدر بتفضل زي ما هي. */
-function bannerFix(){
-  var sel='header.top,header,.top,.top-v3,#homeHero,.home-hero,.hero,.cshBrand,.cshBar';
-  try{
-    var st=document.getElementById('cshLightBanner');
-    if(!st){st=document.createElement('style');st.id='cshLightBanner';document.head.appendChild(st)}
-    st.textContent='header.top,header,.top,.top-v3{background:#fffaf2!important;background-image:none!important;box-shadow:0 1px 0 #e8d8c2!important}'
-     +'header.top *,header .top *,.top *{color:#3b2108!important}'
-     +'header.top .cshBar-btn,header.top .cshBar-av{background:#f3e6d2!important;color:#3b2108!important;border-color:#e8d8c2!important}'
-     +'header.top img,.top img{filter:none!important}';
-    var nodes=document.querySelectorAll(sel);
-    for(var i=0;i<nodes.length;i++){
-      var el=nodes[i];
-      var bg=getComputedStyle(el).backgroundImage||'';
-      if(/url\(/i.test(bg)){el.style.setProperty('background-image','none','important');el.style.setProperty('background','#fffaf2','important');}
-    }
-  }catch(e){}
-}
+/* الهيدر والبانر بيفضلوا غامقين زي الأصل — مفيش أي تعديل عليهم. */
+function bannerFix(){}
 function start(){
   setLight();
   try{document.querySelectorAll('[data-theme-toggle],#themeToggle,#themeBtn,.theme-toggle,#cshThemeToggle').forEach(function(b){b.style.display='none'})}catch(e){}
