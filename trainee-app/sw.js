@@ -1,6 +1,6 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
 const LIGHT_LOCK='./csh-light-lock-v1.js?v=5';
-const CACHE_NAME = 'csh-trainee-2026-12-31.38';
+const CACHE_NAME = 'csh-trainee-2026-12-31.39';
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
 const FONT_CACHE = 'csh-trainee-fonts-v1';
