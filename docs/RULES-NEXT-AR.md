@@ -21,31 +21,30 @@
 **الكود اترفع خلاص** (trial.html بيكتب contactHash، ولو القواعد القديمة رفضت بيعيد المحاولة
 من غير الحقل عشان التجربة ما تقفش). يعني ينفع تنشر القواعد في أي وقت من غير ما تقطع التجارب.
 
-## ٢) قفل الاشتراك اللي خلص (سماح ٣ أيام)
+## ٢) قفل الاشتراك اللي خلص (سماح 3 أيام)
 المشكلة: القواعد بتفحص التجربة والتجميد بس، مفيش فحص لتاريخ نهاية الاشتراك.
 
-`trainees/{tid}.sub = {end: 'YYYY-MM-DD', status: 'نشط', ...}` — تاريخ نصي، والقواعد مش بتعرف
-تحوّل نص لتاريخ. فالحل: الكلاينت يكتب كمان `subEndTs` (Timestamp) مع أي تحديث للاشتراك.
+`sub.end` تاريخ نصي والقواعد مش بتعرف تحوّله، فالكود بقى يكتب معاه `subEndTs` (Timestamp)
+مع كل تجديد. القواعد تفحصه بسماح 3 أيام:
 
 ```javascript
     function subOpen(tid) {
       let t = tdoc(tid);
-      return !t.get('sub', {}).keys().hasAny(['end'])
-        || t.get('sub', {}).get('status', '') != 'نشط'
-        || !t.get('subEndTs', null) == false && request.time < t.subEndTs + duration.value(3, 'd');
+      return !t.get('subEndTs', null).hasAny()
+        || request.time < t.subEndTs + duration.value(3, 'd');
     }
 ```
-(الشكل النهائي بعد ما `subEndTs` يبقى موجود: `request.time < t.subEndTs + duration.value(3,'d')`.)
+(لو `subEndTs` مش موجود — يعني متدرب قديم أو اشتراك مفتوح — الوصول مفتوح زي الأول.)
 
-وتتحط في `canAccess` و`canWrite` كده:
+وتتحط في الدخول والكتابة:
 
 ```javascript
     function canAccess(tid) { return isCoach() || ((isMember(tid) || hasApprovedLink(tid)) && subOpen(tid)); }
     function canWrite(tid)  { return isCoach() || ((isMember(tid) || hasApprovedLink(tid)) && trialOpen(tid) && subOpen(tid)); }
 ```
 
-**الكود المطلوب قبل النشر:** أي مكان بيكتب `sub.end` يكتب معاه `subEndTs` كـTimestamp
-(٣ أيام سماح محسوبة في القواعد، مش في الكلاينت).
+**الكود اترفع خلاص:** join.js بيكتب `subEndTs` مع أي تجديد، ولو القواعد القديمة رفضت الحقل
+بيعيد الكتابة من غيره. يعني ينفع تنشر القواعد في أي وقت.
 
 ## ٣) نشر ملفات السيرفر يبقى يدوي
 مش موضوع قواعد — ده إعداد نشر: `csh-push.js` و`ai.js` المفروض ما ينشروش تلقائي مع أي push.

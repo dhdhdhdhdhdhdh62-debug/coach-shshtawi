@@ -85,7 +85,13 @@ async function creditGift(r){
   const newSub=Object.assign({},sub,{end:end,status:'نشط'});
   if(!RC.isYmd(newSub.start))newSub.start=today;
   const gift={months:months,at:Date.now(),from:String(r.name||'').slice(0,40),reqId:r.id,end:end};
-  await F.updateDoc(F.doc(db,'trainees',ref.id),{sub:newSub,referrals:list,giftLog:F.arrayUnion(gift),updatedAt:Date.now()});
+  /* subEndTs = تاريخ نهاية الاشتراك كـTimestamp، عشان القواعد تقدر تفحصه (مع 3 أيام سماح).
+     لو القواعد القديمة رفضت الحقل، بنعيد الكتابة من غيره عشان التجديد ما يقفش. */
+  var subEndTs=null;try{var dparts=String(end||'').split('-');if(dparts.length===3){var dObj=new Date(Date.UTC(+dparts[0],+dparts[1]-1,+dparts[2],21,0,0));if(!isNaN(dObj.getTime()))subEndTs=F.Timestamp.fromDate(dObj)}}catch(e){subEndTs=null}
+  var subPatch={sub:newSub,referrals:list,giftLog:F.arrayUnion(gift),updatedAt:Date.now()};
+  if(subEndTs)subPatch.subEndTs=subEndTs;
+  try{await F.updateDoc(F.doc(db,'trainees',ref.id),subPatch)}
+  catch(eSub){if(!subEndTs)throw eSub;delete subPatch.subEndTs;await F.updateDoc(F.doc(db,'trainees',ref.id),subPatch)}
   /* قايمة الكابتن على الجهاز لازم تعرف التاريخ الجديد كمان، وإلا المزامنة ترجّع القديم */
   const cid=ref.data.clientId||clientIdOfTid(ref.id);
   if(cid){
