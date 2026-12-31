@@ -277,11 +277,16 @@ $('go').addEventListener('click',async()=>{
     if(!db)throw new Error('no-db');
     if(!auth.currentUser)await Au.signInAnonymously(auth);
     const uid=auth.currentUser.uid,tid=newTid(),days=await trialDays(),h=await sha256Hex(c.key),now=Date.now();
-    const b=Fs.writeBatch(db);
-    b.set(Fs.doc(db,'trainees',tid),{name,contact:c.value,trial:true,trialDays:days,trialStartedAt:Fs.serverTimestamp(),ownerUid:uid,program:null,createdAt:now,updatedAt:now,source:'trial',...(/^[a-f0-9]{8}$/.test(REF)?{ref:REF}:{}),...($('from').value?{from:$('from').value}:{})});
-    b.set(Fs.doc(db,'trainees',tid,'members',uid),{role:'trial',createdAt:now});
-    b.set(Fs.doc(db,'trialContacts',h),{tid,uid,at:now});
-    await b.commit();
+    /* التجربة بترتبط بمفتاح الرقم (contactHash) عشان القواعد تمنع تكرار نفس الرقم.
+       لو القواعد لسه ما اتنشرتش، بنرجّع المحاولة من غير الحقل ده عشان التجربة ما تقفش. */
+    const trialDoc={name,contact:c.value,contactHash:h,trial:true,trialDays:days,trialStartedAt:Fs.serverTimestamp(),ownerUid:uid,program:null,createdAt:now,updatedAt:now,source:'trial',...(/^[a-f0-9]{8}$/.test(REF)?{ref:REF}:{}),...($('from').value?{from:$('from').value}:{})};
+    const mkBatch=(withHash)=>{const b=Fs.writeBatch(db);const doc=Object.assign({},trialDoc);if(!withHash)delete doc.contactHash;b.set(Fs.doc(db,'trainees',tid),doc);return b};
+    const addTo=(bb)=>{bb.set(Fs.doc(db,'trainees',tid,'members',uid),{role:'trial',createdAt:now});bb.set(Fs.doc(db,'trialContacts',h),{tid,uid,at:now});return bb};
+    try{await addTo(mkBatch(true)).commit()}
+    catch(err1){
+      /* القواعد القديمة مش بتعرف contactHash — بنعيد المحاولة من غيره */
+      await addTo(mkBatch(false)).commit();
+    }
     /* البرنامج بيتولّد بالتمارين الحقيقية — ولو المولّد وقع، بيفضل برنامج فاضي بأيامه */
     const p2=prog||{name:'تمريني — '+lvlName+' '+n+' أيام',days:Array.from({length:n},(_,i)=>'يوم '+(i+1)),items:[]};
     try{await Promise.race([Fs.updateDoc(Fs.doc(db,'trainees',tid),{program:p2,updatedAt:Date.now()}),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),8000))])}

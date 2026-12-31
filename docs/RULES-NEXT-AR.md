@@ -3,33 +3,23 @@
 ## ١) تجربة واحدة لكل رقم/إيميل
 المشكلة: القواعد بتسمح بإنشاء تجربة جديدة كل مرة، ومفيش شرط إن الرقم ما اتعملوش تجربة قبل كده.
 
-الحل: مجموعة جديدة `trialByContact/{key}` مفتاحها الرقم/الإيميل بعد التنضيف (حروف صغيرة وأرقام).
-الإنشاء مسموح مرة واحدة بس (`!exists`)، وإنشاء التجربة نفسه مش مقبول غير لو نفس الدفعة
-بتنشئ المفتاح ده وبيشاور على نفس الـtid.
+الكود بقى يكتب `contactHash` (هاش الرقم/الإيميل) على وثيقة التجربة، وكمان بينشئ
+`trialContacts/{contactHash}` في نفس الدفعة. القواعد لازم تتأكد إن الاتنين حصلوا مع بعض.
+
+في `validTrialCreate(tid)` نضيف الحقل والشرطين:
 
 ```javascript
-    match /trialByContact/{key} {
-      allow create: if isTrainee()
-        && key.size() >= 6 && key.size() <= 120
-        && request.resource.data.keys().hasOnly(['tid', 'uid', 'at'])
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.tid is string
-        && request.resource.data.at is number
-        && !exists(/databases/$(database)/documents/trialByContact/$(key));
-      allow read, update, delete: if isCoach();
-    }
+        && d.keys().hasOnly(['name','contact','contactHash','trial','trialDays','trialStartedAt','ownerUid','program','createdAt','updatedAt','source','from','ref'])
+        && d.contactHash is string && d.contactHash.size() == 64
+        && getAfter(/databases/$(database)/documents/trialContacts/$(d.contactHash)).data.tid == tid
 ```
 
-وفي `validTrialCreate(tid)` نضيف الحقل `contactKey` والشرط:
+`trialContacts` قاعدتها الحالية بتسمح بالإنشاء بس، وإنشاء وثيقة موجودة أصلاً بيفشل تلقائيًا —
+فلو نفس الرقم عمل تجربة قبل كده، الدفعة كلها هتفشل ومفيش تجربة تانية. (اتأكد إن قاعدتها فيها
+`request.resource.data.uid == request.auth.uid` زي ما هي.)
 
-```javascript
-        && d.keys().hasOnly(['name','contact','contactKey','trial','trialDays','trialStartedAt','ownerUid','program','createdAt','updatedAt','source','from','ref'])
-        && d.contactKey is string && d.contactKey.size() >= 6 && d.contactKey.size() <= 120
-        && getAfter(/databases/$(database)/documents/trialByContact/$(d.contactKey)).data.tid == tid
-```
-
-**الكود المطلوب قبل النشر:** فورم التسجيل يكتب `contactKey` على وثيقة التجربة + ينشئ
-`trialByContact/{contactKey}` في نفس الـbatch. من غير ده كل تجربة جديدة هتترفض.
+**الكود اترفع خلاص** (trial.html بيكتب contactHash، ولو القواعد القديمة رفضت بيعيد المحاولة
+من غير الحقل عشان التجربة ما تقفش). يعني ينفع تنشر القواعد في أي وقت من غير ما تقطع التجارب.
 
 ## ٢) قفل الاشتراك اللي خلص (سماح ٣ أيام)
 المشكلة: القواعد بتفحص التجربة والتجميد بس، مفيش فحص لتاريخ نهاية الاشتراك.
