@@ -373,6 +373,49 @@ service cloud.firestore {
       allow update: if isCoach();
     }
 
+    // ===== معرض البرامج المنشورة =====
+    // مستند واحد (showcase/main) فيه البرامج اللي الكابتن وافق ينشرها.
+    // الزائر بيقراه من غير تسجيل دخول (صفحة العرض)، والكتابة للكابتن بس.
+    match /showcase/main {
+      allow get: if true;
+      allow list, write: if isCoach();
+    }
+
+    // ===== تقييمات المتدربين =====
+    // مستند لكل متدرب باسم رقمه (reviews/{tid}): المتدرب يكتب تقييمه هو بس،
+    // وغير منشور. الكابتن هو اللي ينشر. والزائر يقدر يقرا المنشور بس.
+    match /reviews/{tid} {
+      allow get: if isCoach() || resource.data.get('published', false) == true;
+      allow list: if isCoach();
+      allow create: if isTrainee()
+        && (isMember(tid) || hasApprovedLink(tid))
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.get('published', false) == false
+        && request.resource.data.stars is int
+        && request.resource.data.stars >= 1
+        && request.resource.data.stars <= 5
+        && request.resource.data.get('name', '') is string
+        && request.resource.data.get('name', '').size() <= 40
+        && request.resource.data.get('text', '') is string
+        && request.resource.data.get('text', '').size() <= 300
+        && request.resource.data.createdAt is number
+        && request.resource.data.updatedAt is number;
+      allow update: if isCoach()
+        || (isTrainee()
+          && resource.data.uid == request.auth.uid
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.get('published', false) == false
+          && request.resource.data.stars is int
+          && request.resource.data.stars >= 1
+          && request.resource.data.stars <= 5
+          && request.resource.data.get('name', '') is string
+          && request.resource.data.get('name', '').size() <= 40
+          && request.resource.data.get('text', '') is string
+          && request.resource.data.get('text', '').size() <= 300
+          && request.resource.data.updatedAt is number);
+      allow delete: if isCoach();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
