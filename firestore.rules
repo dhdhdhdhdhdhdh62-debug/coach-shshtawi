@@ -26,12 +26,18 @@ service cloud.firestore {
         && (st.data.get('devicesOnly', false) != true
             || exists(/databases/$(database)/documents/trainees/$(tid)/devices/$(request.auth.uid)));
     }
-    function canAccess(tid) { return isCoach() || isMember(tid) || hasApprovedLink(tid); }
+    function canAccess(tid) { return isCoach() || ((isMember(tid) || hasApprovedLink(tid)) && subOpen(tid)); }
 
     // ===== وضع التجربة والتجميد =====
     // trial=true: حساب تجريبي. trialStartedAt (وقت السيرفر) + trialDays = تاريخ الانتهاء.
     // frozen=true: الكابتن موقف الحساب (تجريبي أو مشترك). المتدربين العاديين مالهمش حقل trial فمفيش أي تغيير عليهم.
     function tdoc(tid) { return get(/databases/$(database)/documents/trainees/$(tid)).data; }
+    // subOpen: الاشتراك مفتوح لو مفيش تاريخ انتهاء، أو لسه في أول 3 أيام بعد الانتهاء (سماح).
+    function subOpen(tid) {
+      let t = tdoc(tid);
+      return !t.get('subEndTs', null).hasAny()
+        || request.time < t.subEndTs + duration.value(3, 'd');
+    }
     function trialOpen(tid) {
       let t = tdoc(tid);
       return t.get('frozen', false) != true
@@ -40,7 +46,7 @@ service cloud.firestore {
     }
     function notTrial(tid) { return tdoc(tid).get('trial', false) != true; }
     function canWrite(tid) {
-      return isCoach() || ((isMember(tid) || hasApprovedLink(tid)) && trialOpen(tid));
+      return isCoach() || ((isMember(tid) || hasApprovedLink(tid)) && trialOpen(tid) && subOpen(tid));
     }
     function trialDaysDefault() {
       return exists(/databases/$(database)/documents/appConfig/trial)
@@ -51,7 +57,9 @@ service cloud.firestore {
       let d = request.resource.data;
       return isTrainee()
         && tid.matches('^[a-f0-9]{24}$')
-        && d.keys().hasOnly(['name', 'contact', 'trial', 'trialDays', 'trialStartedAt', 'ownerUid', 'program', 'createdAt', 'updatedAt', 'source', 'from', 'ref'])
+        && d.keys().hasOnly(['name', 'contact', 'contactHash', 'trial', 'trialDays', 'trialStartedAt', 'ownerUid', 'program', 'createdAt', 'updatedAt', 'source', 'from', 'ref'])
+        && d.contactHash is string && d.contactHash.size() == 64
+        && getAfter(/databases/$(database)/documents/trialContacts/$(d.contactHash)).data.tid == tid
         && d.keys().hasAll(['name', 'contact', 'trial', 'trialDays', 'trialStartedAt', 'ownerUid', 'createdAt'])
         && d.name is string && d.name.size() >= 2 && d.name.size() <= 60
         && d.contact is string && d.contact.size() >= 5 && d.contact.size() <= 80
