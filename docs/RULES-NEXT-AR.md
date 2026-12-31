@@ -30,7 +30,7 @@
 ```javascript
     function subOpen(tid) {
       let t = tdoc(tid);
-      return !t.get('subEndTs', null).hasAny()
+      return !t.keys().hasAny(['subEndTs'])
         || request.time < t.subEndTs + duration.value(3, 'd');
     }
 ```

@@ -60,6 +60,21 @@ try {
   else ok(`احتياطي مدة التجربة متسق (${rDefault} يوم في الصفحة والقواعد)`);
 } catch (e) { note('فحص احتياطي التجربة: ' + e.message) }
 
+/* 2c) ممنوع .hasAny() على قيمة مش keys() — لازم keys().hasAny([...]) */
+try {
+  const targets = ['firestore.rules', 'docs/RULES-NEXT-AR.md', 'docs/قواعد-التجربة-والاشتراك.md'];
+  let hits = [];
+  for (const f of targets) {
+    if (!exists(f)) continue;
+    const s = read(f);
+    const re = /\.get\([^)\n]{0,80}\)\.hasAny\(/g;
+    let m;
+    while ((m = re.exec(s))) hits.push(f + ': ' + m[0].slice(0, 70));
+  }
+  if (hits.length) fail('hasAny() على قيمة مش keys(): ' + hits.join(' | ') + ' — الصح keys().hasAny([\'field\'])');
+  else ok('كل استخدامات hasAny على keys()');
+} catch (e) { fail('فحص hasAny: ' + e.message) }
+
 /* 3) الحفظ عند المتدرب: ممنوع accessor على window.__save (كان بيسبب استدعاء ذاتي) */
 for (const f of ['trainee-app/t-bundle-a-v1.js', 'trainee-app/csh-drop-v1.js']) {
   if (!exists(f)) continue;
