@@ -46,6 +46,20 @@ try {
   if (noCover) note(`أغلفة ناقصة: ${noCover}`);
 } catch (e) { fail('فحص روابط الفيديو: ' + e.message) }
 
+/* 2b) الاحتياطي في صفحة التجربة لازم يطابق الاحتياطي في القواعد */
+try {
+  const rules = read('firestore.rules');
+  const page = read('trainee-app/trial.html');
+  const mRules = rules.match(/function trialDaysDefault\(\)[\s\S]{0,240}?data\.get\('days',\s*(\d+)\)[\s\S]{0,40}?:\s*(\d+)/);
+  const mPage = page.match(/async function trialDays\(\)[\s\S]{0,400}?return (\d+);/);
+  const rDefault = mRules ? Number(mRules[2]) : null;
+  const pDefault = mPage ? Number(mPage[1]) : null;
+  if (rDefault == null) note('مش قادر أقرا الاحتياطي من firestore.rules');
+  else if (pDefault == null) note('مش قادر أقرا الاحتياطي من صفحة التجربة');
+  else if (rDefault !== pDefault) fail(`احتياطي مدة التجربة مختلف: الصفحة ${pDefault} والقواعد ${rDefault}`);
+  else ok(`احتياطي مدة التجربة متسق (${rDefault} يوم في الصفحة والقواعد)`);
+} catch (e) { note('فحص احتياطي التجربة: ' + e.message) }
+
 /* 3) الحفظ عند المتدرب: ممنوع accessor على window.__save (كان بيسبب استدعاء ذاتي) */
 for (const f of ['trainee-app/t-bundle-a-v1.js', 'trainee-app/csh-drop-v1.js']) {
   if (!exists(f)) continue;

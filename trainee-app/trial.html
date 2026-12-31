@@ -249,7 +249,9 @@ async function boot(){
 }
 async function trialDays(){
   try{const s=await Fs.getDoc(Fs.doc(db,'appConfig','trial'));if(s.exists()){const d=Number(s.data().days);if(d>=1&&d<=365)return Math.round(d)}}catch(e){}
-  return 7;
+  /* الاحتياطي لازم يطابق trialDaysDefault() في firestore.rules (15) — لو اختلف،
+     التسجيل هيترفض لو مستند appConfig/trial اتمسح. الفحص الآلي بيتأكد من ده. */
+  return 15;
 }
 const ready=boot().then(async()=>{const d=await trialDays();$('daysLine').textContent='مدة التجربة: '+d+' يوم.'}).catch(e=>{console.error(e);say('تعذر الاتصال. تأكد من الإنترنت وحدّث الصفحة.')});
 
