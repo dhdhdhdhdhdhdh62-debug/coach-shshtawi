@@ -218,4 +218,33 @@
   }
 
   window.CSH_REVIEWS = { ask: ask, show: show, hide: function () { hide(false) }, _stars: function (n) { stars = n; paintStars() } };
+
+  /* ===== التشغيل التلقائي =====
+     الصفحة الجديدة مش بتنادي الكارت بنفسها، فبنسأل لوحده: يظهر بعد ما المتدرب
+     يسجّل تمرين النهارده (وفيه لوج بتاريخ النهارده). لو مفيش، مفيش كارت. */
+  function hasToday() {
+    try {
+      var c = window.__CSH; if (!c) return false;
+      var L = c.LOGS || [];
+      var t = (typeof c.today === 'function') ? String(c.today()) : new Date().toISOString().slice(0, 10);
+      for (var i = 0; i < L.length; i++) { if (L[i] && L[i].date === t && L[i].kind !== 'habit') return true }
+    } catch (e) { console.error('[csh]', e) }
+    return false;
+  }
+  function boot() {
+    if (document.getElementById('cshRev')) return true;
+    if (!hasToday()) return false;
+    try { ask() } catch (e) { console.error('[csh]', e) }
+    return true;
+  }
+  var boots = 0;
+  function startBoot() {
+    setTimeout(boot, 1500);
+    var t = setInterval(function () {
+      boots++;
+      if (boot() || boots > 20) clearInterval(t);
+    }, 15000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startBoot);
+  else startBoot();
 })();
