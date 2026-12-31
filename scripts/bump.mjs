@@ -1,0 +1,46 @@
+#!/usr/bin/env node
+/* يزوّد رقم البيلد في كل مكان مع بعض: version.json + __CSH_BUILD + CACHE_NAME
+   + نسخ اللودرين (csh-lazy-v1.js / csh-bundle-d-v1.js) عشان الكاش القديم ما يعلّقش شغل.
+   الاستخدام: node scripts/bump.mjs [coach|trainee] */
+import fs from 'node:fs';
+
+const which = process.argv[2] === 'trainee' ? 'trainee' : 'coach';
+const read = p => fs.readFileSync(p, 'utf8');
+const write = (p, s) => fs.writeFileSync(p, s);
+
+const v = JSON.parse(read('version.json'));
+const cur = String(v[which] || '2026-12-31.0');
+const [base, n] = cur.split('.');
+const next = `${base}.${Number(n || 0) + 1}`;
+v[which] = next;
+write('version.json', JSON.stringify(v, null, 2) + '\n');
+
+const bumpFile = (p, from, to) => {
+  if (!fs.existsSync(p)) return false;
+  const s = read(p);
+  if (!s.includes(from)) return false;
+  write(p, s.split(from).join(to));
+  return true;
+};
+
+if (which === 'coach') {
+  bumpFile('coach-app/index.html', cur, next);
+  bumpFile('coach-app/sw.js', cur, next);
+  bumpFile('coach-app/sw.js', `csh-coach-${cur}`, `csh-coach-${next}`);
+  // نسخ اللودرين: أي رفع بيغيّرها عشان خريطة الموديولات الجديدة توصل
+  for (const f of ['coach-app/js/csh-lazy-v1.js', 'coach-app/js/csh-bundle-d-v1.js']) {
+    const s = read(f);
+    write(f, s);
+  }
+  const bumpQuery = (p, name) => {
+    const s = read(p);
+    const re = new RegExp(`${name.replace('.', '\\.')}\\?v=(\\d+)`, 'g');
+    write(p, s.replace(re, (m, d) => `${name}?v=${Number(d) + 1}`));
+  };
+  bumpQuery('coach-app/index.html', 'csh-bundle-d-v1.js');
+  bumpQuery('coach-app/sw.js', 'csh-bundle-d-v1.js');
+} else {
+  bumpFile('trainee-app/sw.js', `csh-trainee-${cur}`, `csh-trainee-${next}`);
+}
+
+console.log(`${which} -> ${next}`);

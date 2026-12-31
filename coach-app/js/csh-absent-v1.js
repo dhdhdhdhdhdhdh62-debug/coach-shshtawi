@@ -109,7 +109,7 @@ function pullFirestore(force){
         var dt=String(o.date||'');
         if(!last){
           if(/^\d{4}-\d{2}-\d{2}$/.test(dt))last=dt;
-          else if(ms)last=new Date(ms).toISOString().slice(0,10);
+          else if(ms)last=new Date(ms).toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
         }
         if(o.kind==='workout'&&/^\d{4}-\d{2}-\d{2}$/.test(dt)&&dt>=ws)set[dt]=1;
         if(o.kind==='body'&&Number(o.weight)>0&&ms)bodies.push({ms:ms,w:Number(o.weight)});

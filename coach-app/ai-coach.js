@@ -34,7 +34,7 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
   modal.addEventListener('click',e=>{if(e.target===modal)close()});
   const head = title => `<button class="ai-close" data-ai-close>إغلاق</button><h2>${esc(title)}</h2>`;
   const notify = message => { if (typeof window.toast === 'function') window.toast(message); else alert(message); };
-  const dayKey = () => new Date().toISOString().slice(0,10);
+  const dayKey = () => (typeof cairoToday==='function'?cairoToday():new Date().toISOString().slice(0,10));
   const endpoint = () => String(window.CSH_AI_URL || '').trim();
   const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
   let fs=null, auth=null, db=null, apiReady=false, traineeId='';
