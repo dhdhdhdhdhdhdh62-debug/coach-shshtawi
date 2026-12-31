@@ -146,6 +146,16 @@
     sync();
   }
 
+  /* الشرايط مكانها فوق شرايط مجموعات المكتبة؛ لو المجموعات اتحمّلت بعدنا بننقلها فوقها. */
+  function place(){
+    try{
+      var box=document.getElementById('cshLibLoc'),groups=document.getElementById('cshLibGroups');
+      if(box&&groups&&groups.parentNode&&box.parentNode===groups.parentNode&&box.nextElementSibling!==groups){
+        groups.parentNode.insertBefore(box,groups);
+      }
+    }catch(e){}
+  }
+
   function boot(){
     window.CSH_PLACE=get();
     build();
@@ -155,7 +165,7 @@
        وبنحدّث الأرقام بس من غير ما نعيد رسم القايمة. */
     setInterval(function(){
       if(!document.getElementById('cshLibLoc')||!document.getElementById('cshBPlace'))build();
-      else sync();
+      else{place();sync()}
     },1500);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
