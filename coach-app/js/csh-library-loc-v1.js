@@ -150,7 +150,7 @@
   function place(){
     try{
       var box=document.getElementById('cshLibLoc'),groups=document.getElementById('cshLibGroups');
-      if(box&&groups&&groups.parentNode&&box.parentNode===groups.parentNode&&box.nextElementSibling!==groups){
+      if(box&&groups&&groups.parentNode&&box.nextElementSibling!==groups){
         groups.parentNode.insertBefore(box,groups);
       }
     }catch(e){}
