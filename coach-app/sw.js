@@ -1,6 +1,6 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
 let OFFLINE_TEST = false; // للاختبار بس: بيخلي الـservice worker يخدم من الكاش كإن النت مقفول
-const CACHE_NAME = 'csh-coach-2026-12-31.144';
+const CACHE_NAME = 'csh-coach-2026-12-31.145';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const NETWORK_TIMEOUT = 4500;
 
@@ -23,7 +23,7 @@ function fetchT(url, ms){
    وده كان بيخلي register() يرجّع AbortError ومفيش عامل جديد يتفعّل خالص. */
 // الملفات الأساسية اللازمة لفتح التطبيق والصفحات الرئيسية دون اتصال.
 const APP_SHELL = [
-  './js/csh-needs-me.js?v=6','./js/csh-absent-v1.js?v=7','./js/csh-offline-bar-v1.js?v=25','./js/csh-prog-templates-v1.js?v=2','./js/csh-weekly-report-v1.js?v=9', './js/csh-numbers-v1.js?v=2','./js/csh-before-after-v1.js?v=4','./js/csh-home-merge-v1.js?v=1','./js/csh-week-board.js?v=1',
+  './js/csh-needs-me.js?v=6','./js/csh-absent-v1.js?v=7','./js/csh-offline-bar-v1.js?v=26','./js/csh-prog-templates-v1.js?v=2','./js/csh-weekly-report-v1.js?v=9', './js/csh-numbers-v1.js?v=2','./js/csh-before-after-v1.js?v=4','./js/csh-home-merge-v1.js?v=1','./js/csh-week-board.js?v=1',
   './js/coach-home-tidy-v1.js?v=2',
   './coach-home-v3.js?v=8',
   './coach-home-v3.css?v=10',
@@ -41,7 +41,7 @@ const APP_SHELL = [
   './js/methods-v1.js?v=1',
   './js/csh-idb-store-v1.js?v=2','./js/csh-keep-state-v1.js?v=2',
   './js/csh-backup-policy-v1.js?v=2',
-  './js/data-safety-v7.js?v=7',
+  './js/data-safety-v7.js?v=8',
   './js/coach-ops-v2.js?v=1',
   './js/trainee-progress-v1.js?v=6',
   './js/coach-insights-v1.js?v=1',
@@ -57,7 +57,7 @@ const APP_SHELL = [
   './js/csh-publish-v1.js?v=6',
   './js/csh-followup-board-v1.js?v=10',
   './js/csh-shell-v1.js?v=3',
-  './js/csh-sync-v1.js?v=25',
+  './js/csh-sync-v1.js?v=26',
   './js/csh-saved-tabs-v1.js?v=10',
   './js/csh-client-tabs-v1.js?v=1',
   './js/coach-load-nutrition.js?v=1',
@@ -128,7 +128,7 @@ APP_SHELL.push(
   './assets/startup/startup-1206x2622.jpg?v=4',
   './assets/startup/startup-1320x2868.jpg?v=4',
   './../assets/csh-brand-lockup.css?v=3',
-  './js/csh-errcatch-v1.js?v=29',
+  './js/csh-errcatch-v1.js?v=30',
   './js/csh-latin-nums-v1.js?v=2',
   './../trainee-app/local-video-bindings.js?v=11',
   './js/csh-used-count-v1.js?v=2',
@@ -141,10 +141,10 @@ APP_SHELL.push(
   './coach-nav-v2.js?v=19',
   './push-config.js?v=2',
   './push-web.js?v=10',
-  './js/csh-clients-cloud-v1.js?v=28',
+  './js/csh-clients-cloud-v1.js?v=29',
   './js/csh-photo-cloud-v1.js?v=2',
   './push-state-v1.js?v=10',
-  './js/csh-bundle-d-v1.js?v=46',
+  './js/csh-bundle-d-v1.js?v=47',
   './js/csh-reviews-v1.js?v=20'
 );
 

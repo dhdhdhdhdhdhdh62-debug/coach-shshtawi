@@ -8,7 +8,10 @@ function say(m){try{toast(m)}catch(e){}}
 var _tt;
 /* اللوجو بيتحمّل بدري، عشان أي طباعة/PDF أول ما تدوس تلاقي الصورة جاهزة */
 try{var _cshLogo=new Image();_cshLogo.src='../assets/logo/logo-mark.png'}catch(e){}
-window.toast=function(msg){var t=$('toast');if(!t)return;t.textContent=msg;t.classList.remove('hidden');clearTimeout(_tt);_tt=setTimeout(function(){t.classList.add('hidden')},String(msg).length>60?4500:2600)};
+/* رسايل الكابتن بقت على الموديول الموحّد (assets/csh-msg-v1.js): العادية فوق الشاشة
+   3 ثواني، والتحذير بيفضل بإطار أحمر وزر إغلاق. اللوجو القديم تحت بيفضل كخطة احتياطية
+   لو الموديول ما اتحمّلش. */
+window.toast=function(msg){try{if(window.cshMsg)return window.cshMsg(msg)}catch(e){}var t=$('toast');if(!t)return;t.textContent=msg;t.classList.remove('hidden');clearTimeout(_tt);_tt=setTimeout(function(){t.classList.add('hidden')},String(msg).length>60?4500:2600)};
 
 /* ---------- حارس المساحة: أي حفظ يفشل بسبب امتلاء التخزين يطلّع تحذير واضح ---------- */
 var rawSet=Storage.prototype.setItem;
