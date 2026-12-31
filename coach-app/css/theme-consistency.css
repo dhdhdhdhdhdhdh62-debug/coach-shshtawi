@@ -73,3 +73,18 @@ html:not([data-theme="light"]) .favorite-btn{background:#1b2836!important;color:
 html:not([data-theme="light"]) .favorite-btn *{color:#f0cf95!important}
 /* نص غامق على خلفية غامقة في الوضع الليلي */
 html:not([data-theme="light"]) .csh-feature-launch{color:#f3e3c9!important}
+
+/* ===== عناصر من غير تنسيق في الوضع الغامق =====
+   أزرار وخانات وروابط في صفحات التجريبيين والاشتراكات كانت بتطلع بألوان المتصفح
+   الافتراضية (أبيض وأزرق) على خلفية غامقة. */
+html:not([data-theme="light"]) main button:not([class]),
+html:not([data-theme="light"]) main select,
+html:not([data-theme="light"]) main input:not([type="checkbox"]):not([type="radio"]),
+html:not([data-theme="light"]) main textarea{
+  background:#16202c!important;
+  color:#eef2f8!important;
+  border:1px solid #2b3a4d!important;
+}
+html:not([data-theme="light"]) main button:not([class]) *{color:#eef2f8!important}
+html:not([data-theme="light"]) main a{color:#8fc3ff!important}
+html:not([data-theme="light"]) main select option{background:#16202c!important;color:#eef2f8!important}
