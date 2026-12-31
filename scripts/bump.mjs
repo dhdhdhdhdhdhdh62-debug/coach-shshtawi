@@ -56,6 +56,12 @@ if (which === 'coach') {
   bumpQuery('coach-app/index.html', 'csh-reviews-v1.js');
   bumpQuery('trainee-app/index.html', 'csh-reviews-v1.js');
   // ملفات المزامنة والأخطاء: تتغير نسختها مع كل بيلد عشان الكاش ما يخدمش نسخة قديمة
+  ['exercises.js', 'csh-ar-names-v1.js'].forEach(function (n) {
+    bumpQuery('coach-app/index.html', n);
+  });
+  ['exercises.js'].forEach(function (n) {
+    bumpQuery('trainee-app/index.html', n);
+  });
   ['csh-sync-v1.js', 'csh-clients-cloud-v1.js', 'csh-offline-bar-v1.js', 'csh-errcatch-v1.js'].forEach(function (n) {
     bumpQuery('coach-app/index.html', n);
     bumpQuery('coach-app/sw.js', n);
