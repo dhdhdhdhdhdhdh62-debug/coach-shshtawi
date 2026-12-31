@@ -33,6 +33,15 @@ const bumpMarker = p => {
   return true;
 };
 
+const bumpQuery = (p, name) => {
+  if (!fs.existsSync(p)) return false;
+  const s = read(p);
+  const re = new RegExp(`${name.replace('.', '\\.')}\\?v=(\\d+)`, 'g');
+  const out = s.replace(re, (m, d) => `${name}?v=${Number(d) + 1}`);
+  if (out !== s) { write(p, out); return true }
+  return false;
+};
+
 if (which === 'coach') {
   bumpMarker('coach-app/index.html');
   bumpFile('coach-app/sw.js', cur, next);
@@ -42,17 +51,15 @@ if (which === 'coach') {
     const s = read(f);
     write(f, s);
   }
-  const bumpQuery = (p, name) => {
-    const s = read(p);
-    const re = new RegExp(`${name.replace('.', '\\.')}\\?v=(\\d+)`, 'g');
-    write(p, s.replace(re, (m, d) => `${name}?v=${Number(d) + 1}`));
-  };
   bumpQuery('coach-app/index.html', 'csh-bundle-d-v1.js');
   bumpQuery('coach-app/sw.js', 'csh-bundle-d-v1.js');
+  bumpQuery('coach-app/index.html', 'csh-reviews-v1.js');
+  bumpQuery('trainee-app/index.html', 'csh-reviews-v1.js');
 } else {
   bumpFile('trainee-app/sw.js', `csh-trainee-${cur}`, `csh-trainee-${next}`);
   // __CSH_BUILD في صفحة المتدرب لازم يتغيّر مع كل بيلد، وإلا الصفحة تفضل تقول رقم قديم
   bumpMarker('trainee-app/index.html');
+  bumpQuery('trainee-app/index.html', 'csh-reviews-v1.js');
 }
 
 console.log(`${which} -> ${next}`);
