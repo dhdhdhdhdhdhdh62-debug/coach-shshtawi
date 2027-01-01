@@ -515,11 +515,21 @@
   render();
 })();
 
-/* ===== بند 3: صندوق صادر لسجلات المتدرب اللي مش بتوصل للكابتن =====
-   أي سجل يترفض/يفشل في الكتابة على Firestore بيتخزن هنا ويتعاد إرساله لوحده،
-   والمتدرب بيشوف سطر واضح بدل ما السجل يضيع في صمت. */
+/* ===== صندوق صادر واحد لسجلات المتدرب (نسخة 2) =====
+   - أي سجل فشل في الكتابة بيتحفظ هنا ويتعاد إرساله لما النت يرجع.
+   - السجل مايتشالش من الطابور غير لما نتأكد إنه **وصل فعلًا** للسيرفر (مطابقة مع سجلات المتدرب).
+     قبل كده كان بيتشال بعد 12-20 ثانية من غير تأكيد، فكان ممكن يضيع من غير ما يوصل.
+   - أي سجل مرفوض نهائيًا (بيانات ناقصة أو نوع مش مسموح) بيتشال بعد محاولتين وبيتسجل
+     في csh_failed_v1 — بدل ما يفضل معلّق للأبد.
+   - وبننضف كمان قايمة csh_unsent_v1 اللي شريط «تسجيل محفوظ على الجهاز» بيقرا منها. */
 (function(){
-  var PREFIX = 'csh_outbox_v1_', MAX = 60;
+  'use strict';
+  var PREFIX = 'csh_outbox_v1_', FAILED = 'csh_failed_v1', UNSENT = 'csh_unsent_v1', MAX = 80;
+  var KINDS = ['workout','body','habit','pain','ready','dayclose','renew','weekly'];
+  var FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  var MOD = {};
+  function mod(n){ if(!MOD[n]){ try{ MOD[n] = import(FB + n); }catch(e){ return Promise.reject(e); } } return MOD[n]; }
+
   function tid(){
     try{
       var h = (location.hash || '').slice(1).trim();
@@ -531,14 +541,26 @@
   function key(){ return PREFIX + (tid() || 'x'); }
   function load(){ try{ var a = JSON.parse(localStorage.getItem(key()) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
   function persist(a){ try{ localStorage.setItem(key(), JSON.stringify(a.slice(-MAX))); }catch(e){} }
+  function unsentLoad(){ try{ var a = JSON.parse(localStorage.getItem(UNSENT) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+  function unsentSave(a){ try{ localStorage.setItem(UNSENT, JSON.stringify(a.slice(-MAX))); }catch(e){} }
+  function failedPush(rec){ try{ var a = JSON.parse(localStorage.getItem(FAILED) || '[]'); a.push(rec); localStorage.setItem(FAILED, JSON.stringify(a.slice(-30))); }catch(e){} }
   function code(e){ return String((e && (e.code || e.message)) || '').slice(0, 60); }
+  function permanent(c){ return /permission-denied|invalid-argument|failed-precondition|not-found|unauthenticated|unimplemented/i.test(String(c || '')); }
+  function validKind(d){ return !!(d && KINDS.indexOf(String(d.kind)) > -1); }
+  function sig(d){
+    if(!d) return '';
+    var parts = [d.kind, d.date];
+    if(d.kind === 'workout') parts.push(d.exerciseId, d.weight, d.sets, d.reps);
+    if(d.kind === 'habit') parts.push(d.habit);
+    if(d.kind === 'body') parts.push(d.weight, d.fat);
+    return parts.map(function(x){ return x == null ? '' : String(x) }).join('|');
+  }
 
   function add(data, err){
-    if(!data || !data.kind) return;
-    var now = Date.now(), sig = JSON.stringify(data), a = load();
-    /* نفس السجل خلال دقيقتين مايتكررش */
-    if(a.some(function(x){ return x.sig === sig && now - x.t < 120000; })) return;
-    a.push({ id: 'o' + now + Math.floor(Math.random() * 1000), t: now, n: 0, err: code(err), c: code(err), d: data, sig: sig });
+    if(!validKind(data)){ failedPush({ at: Date.now(), reason: 'نوع السجل مش مسموح', code: code(err), data: data }); return; }
+    var now = Date.now(), s = sig(data), a = load();
+    if(a.some(function(x){ return x.sig === s && now - x.t < 120000 })) return;
+    a.push({ id: 'o' + now + Math.floor(Math.random() * 1000), t: now, n: 0, err: code(err), c: code(err), d: data, sig: s });
     persist(a); paint();
   }
 
@@ -560,193 +582,121 @@
     el.hidden = false;
   }
 
-  function sweep(){
-    var b = load(), keep = b.filter(function(it){ return !(it.at && Date.now() - it.at >= 12000 && !it.err); });
-    if(keep.length !== b.length){ persist(keep); paint(); }
+  /* سجلات المتدرب من السيرفر — عشان نتأكد قبل ما نشيل أي حاجة من الطابور */
+  function serverLogs(){
+    return mod('firebase-firestore.js').then(function(F){
+      return mod('firebase-app.js').then(function(A){
+        var app = null;
+        try{ var apps = A.getApps ? A.getApps() : []; app = apps[0] || null; }catch(e){ app = null; }
+        if(!app || !tid()) return null;
+        var db = null;
+        try{ db = F.getFirestore(app); }catch(e){ return null; }
+        var q = F.query(F.collection(db, 'trainees', tid(), 'logs'), F.orderBy('createdAt', 'desc'), F.limit(60));
+        return F.getDocs(q).then(function(snap){
+          var out = [];
+          snap.forEach(function(doc){ out.push(doc.data() || {}); });
+          return out;
+        }, function(){ return null });
+      });
+    }).catch(function(){ return null });
   }
 
-  function retry(force){
+  function reconcile(){
     if(!navigator.onLine) return;
-    var orig = window.__cshSaveOrig;
-    if(typeof orig !== 'function') return;
     var a = load();
-    if(!a.length) return;
-    a.forEach(function(it){
-      if(!force && it.n >= 8) return;
-      it.n = (it.n || 0) + 1; it.at = Date.now(); it.err = '';
-      try{
-        orig(it.d, function(e){
-          it.err = code(e); it.c = code(e);
-          persist(load().map(function(x){ return x.id === it.id ? it : x; }));
-          paint();
-        });
-      }catch(e){ it.err = code(e); }
-    });
-    persist(a); paint();
-    /* اللي ما رجعش خطأ خلال 12 ثانية اعتبرناه وصل وبنشيله */
-    setTimeout(sweep, 13000);
-  }
-
-  function wrap(){
-    if(typeof window.__save !== 'function') return false;
-    if(window.__save === window.__cshSaveWrapped) return true;
-    if(!window.__cshSaveOrig) window.__cshSaveOrig = window.__save;
-    var orig = window.__cshSaveOrig;
-    var w = function(data, onFail){
-      return orig(data, function(e){
-        try{ add(data, e); }catch(_){}
-        if(typeof onFail === 'function'){ try{ onFail(e); }catch(_){} }
+    if(!a.length){ paint(); return; }
+    serverLogs().then(function(srv){
+      if(!srv) return;                       /* مفيش قراءة: منلمسش الطابور */
+      var counts = {};
+      srv.forEach(function(x){ var s = sig(x); if(s) counts[s] = (counts[s] || 0) + 1 });
+      var keep = [], dropped = 0;
+      a.forEach(function(it){
+        if(counts[it.sig] > 0){ counts[it.sig]--; dropped++; return; }   /* وصل فعلًا */
+        if(it.err && permanent(it.err) && (it.n || 0) >= 2){              /* مرفوض نهائيًا */
+          failedPush({ at: Date.now(), reason: 'السيرفر رفض السجل', code: it.err, data: it.d });
+          dropped++; return;
+        }
+        keep.push(it);
       });
-    };
-    window.__cshSaveWrapped = w;
-    window.__save = w;
-    return true;
-  }
-
-  window.__cshOutbox = { wrap: wrap, retry: retry, sweep: sweep, load: load, add: add, paint: paint };
-  setInterval(function(){ try{ if(wrap()) paint(); }catch(e){} }, 1500);
-  setInterval(function(){ try{ retry(false); }catch(e){} }, 45000);
-  addEventListener('online', function(){ try{ retry(true); }catch(e){} });
-  try{ setTimeout(paint, 3000); }catch(e){}
-})();
-
-/* ===== بند 3: صندوق صادر لسجلات المتدرب اللي مش بتوصل للكابتن =====
-   أي سجل يترفض/يفشل في الكتابة على Firestore بيتخزن هنا ويتعاد إرساله لوحده،
-   والمتدرب بيشوف سطر واضح بدل ما السجل يضيع في صمت. */
-(function(){
-  var PREFIX = 'csh_outbox_v1_', MAX = 60;
-  function tid(){
-    try{
-      var h = (location.hash || '').slice(1).trim();
-      if(/^[a-z0-9]{16,40}$/.test(h)) return h;
-      var s = localStorage.getItem('csh_tid') || '';
-      return /^[a-z0-9]{16,40}$/.test(s) ? s : '';
-    }catch(e){ return ''; }
-  }
-  function key(){ return PREFIX + (tid() || 'x'); }
-  function load(){ try{ var a = JSON.parse(localStorage.getItem(key()) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
-  function persist(a){ try{ localStorage.setItem(key(), JSON.stringify(a.slice(-MAX))); }catch(e){} }
-  function code(e){ return String((e && (e.code || e.message)) || '').slice(0, 60); }
-
-  function add(data, err){
-    if(!data || !data.kind) return;
-    var now = Date.now(), sig = JSON.stringify(data), a = load();
-    /* نفس السجل خلال دقيقتين مايتكررش */
-    if(a.some(function(x){ return x.sig === sig && now - x.t < 120000; })) return;
-    a.push({ id: 'o' + now + Math.floor(Math.random() * 1000), t: now, n: 0, err: code(err), c: code(err), d: data, sig: sig });
-    persist(a); paint();
-  }
-
-  function paint(){
-    var a = load(), el = document.getElementById('cshOutbox');
-    if(!a.length){ if(el) el.hidden = true; return; }
-    if(!el){
-      el = document.createElement('div');
-      el.id = 'cshOutbox';
-      el.setAttribute('role', 'status');
-      el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:78px;z-index:9999;background:#7a2b00;color:#fff;border-radius:14px;padding:6px 12px;font-size:11.5px;line-height:1.6;max-width:92vw;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer';
-      el.onclick = function(){ retry(true); };
-      try{ document.body.appendChild(el); }catch(e){ return; }
-    }
-    var perm = a.some(function(x){ return /permission|denied/i.test((x.err || '') + (x.c || '')); });
-    el.textContent = perm
-      ? '⚠️ ' + a.length + ' تسجيل مش واصل للكابتن — اضغط للمحاولة. لو فضل كده، اللينك محتاج تفعيل من الكابتن'
-      : '⏳ ' + a.length + ' تسجيل مستني إعادة إرسال — اضغط للمحاولة';
-    el.hidden = false;
-  }
-
-  /* السجل وصل فعلًا؟ بنطابقه مع اللي التطبيق شايفه (LOGS جاية من Firestore نفسها) */
-  function inLogs(it){
-    try{
-      var d = it.d || {}, L = (window.__CSH && window.__CSH.LOGS) || [];
-      return L.some(function(x){
-        if(!x || x.kind !== d.kind || String(x.date) !== String(d.date)) return false;
-        if(d.kind === 'workout') return Number(x.exerciseId) === Number(d.exerciseId) && Number(x.weight) === Number(d.weight) && Number(x.sets) === Number(d.sets);
-        return true;
-      });
-    }catch(e){ return false; }
-  }
-  function sweep(){
-    var b = load(), keep = b.filter(function(it){
-      if(it.err) return true;
-      if(inLogs(it)) return false;
-      if(it.at && Date.now() - it.at >= 20000) return false;
-      return true;
-    });
-    if(keep.length !== b.length){ persist(keep); paint(); }
-  }
-
-  function retry(force){
-    if(!navigator.onLine) return;
-    var orig = window.__cshSaveOrig;
-    if(typeof orig !== 'function') return;
-    var a = load();
-    if(!a.length) return;
-    a.forEach(function(it){
-      if(!force && it.n >= 8) return;
-      if(it.sending && Date.now() - it.sending < 20000) return;
-      it.sending = Date.now();
-      it.n = (it.n || 0) + 1; it.at = Date.now(); it.err = '';
-      try{
-        orig(it.d, function(e){
-          it.err = code(e); it.c = code(e);
-          persist(load().map(function(x){ return x.id === it.id ? it : x; }));
-          paint();
-        });
-      }catch(e){ it.err = code(e); }
-    });
-    persist(a); paint();
-    /* اللي ما رجعش خطأ خلال 12 ثانية اعتبرناه وصل وبنشيله */
-    setTimeout(sweep, 14000);
-  }
-
-  function wrap(){
-    if(typeof window.__save !== 'function') return false;
-    if(window.__save === window.__cshSaveWrapped) return true;
-    if(!window.__cshSaveOrig) window.__cshSaveOrig = window.__save;
-    var orig = window.__cshSaveOrig;
-    var w = function(data, onFail){
-      return orig(data, function(e){
-        try{ add(data, e); }catch(_){}
-        if(typeof onFail === 'function'){ try{ onFail(e); }catch(_){} }
-      });
-    };
-    window.__cshSaveWrapped = w;
-    window.__save = w;
-    return true;
-  }
-
-  window.__cshOutbox = { wrap: wrap, retry: retry, sweep: sweep, load: load, add: add, paint: paint };
-  setInterval(function(){ try{ if(wrap()) paint(); }catch(e){} }, 1500);
-  setInterval(function(){ try{ retry(false); }catch(e){} }, 45000);
-  setInterval(function(){ try{ sweep(); }catch(e){} }, 15000);
-  addEventListener('online', function(){ try{ retry(true); }catch(e){} });
-  try{ setTimeout(paint, 3000); }catch(e){}
-})();
-
-/* ===== مؤشر إن صف الفلاتر (شرائح العضلات) فيه المزيد ===== */
-(function(){
-  try{
-    var st=document.getElementById('csh-chips-more-css');
-    if(!st){st=document.createElement('style');st.id='csh-chips-more-css';document.head.appendChild(st)}
-    st.textContent='.chips[data-more="1"]{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 30px),transparent 100%);mask-image:linear-gradient(to left,#000 calc(100% - 30px),transparent 100%)}'
-      +'.chips[data-more="1"]::after{content:"";position:sticky;left:0;flex:0 0 0}'
-      +'.chips{-webkit-overflow-scrolling:touch}';
-    function upd(){
-      var all=document.querySelectorAll('.chips');
-      for(var i=0;i<all.length;i++){
-        var c=all[i];
-        var hidden=c.scrollWidth-c.clientWidth-Math.abs(c.scrollLeft||0);
-        var v=hidden>4?'1':'0';
-        if(c.getAttribute('data-more')!==v)c.setAttribute('data-more',v);
+      if(dropped){ persist(keep); paint(); }
+      /* نفس التنضيف لقايمة الشريط التاني */
+      var u = unsentLoad();
+      if(u.length){
+        var left = u.filter(function(it){ var s = sig(it.data); if(s && counts[s] > 0){ counts[s]--; return false } return true });
+        if(left.length !== u.length) unsentSave(left);
       }
-    }
-    window.cshChipsMore=upd;
-    setInterval(upd,1200);
-    addEventListener('resize',upd);
-    document.addEventListener('scroll',function(e){if(e.target&&e.target.classList&&e.target.classList.contains('chips'))upd()},true);
-    setTimeout(upd,1500);
-  }catch(e){}
+    }).catch(function(){});
+  }
+
+  function retry(force){
+    if(!navigator.onLine) return;
+    var orig = window.__cshSaveOrig;
+    if(typeof orig !== 'function') return;
+    var a = load();
+    if(!a.length) return;
+    var changed = false;
+    a.forEach(function(it){
+      if(!force && (it.n || 0) >= 200) return;   /* سقف عالي جدًا: مفيش سجل يتعلق للأبد */
+      if(it.sending && Date.now() - it.sending < 20000) return;
+      it.sending = Date.now(); it.n = (it.n || 0) + 1; it.at = Date.now(); it.err = '';
+      try{
+        var pr = orig(it.d, function(e){
+          it.err = code(e); it.c = code(e); it.sending = 0;
+          persist(load().map(function(x){ return x.id === it.id ? it : x; }));
+          paint();
+        });
+        /* وعد setDoc مش دليل إن السجل وصل السيرفر (بيتحل على الكتابة المحلية).
+           عشان كده مش بنشيل حاجة هنا — الشيل بيحصل في reconcile بعد مطابقة السيرفر. */
+        if(pr && typeof pr.then === 'function'){
+          pr.then(function(){ setTimeout(reconcile, 2500); }, function(){});
+        }
+      }catch(e){ it.err = code(e); it.sending = 0; }
+    });
+    persist(a); paint();
+    setTimeout(reconcile, 6000);
+  }
+
+  /* دفعة أقوى لما الطابور واقف: نعيد تشغيل شبكة Firestore عشان يبعت المعلّق */
+  function kick(){
+    if(!navigator.onLine) return;
+    if(!load().length) return;
+    mod('firebase-firestore.js').then(function(F){
+      return mod('firebase-app.js').then(function(A){
+        var app = null;
+        try{ var apps = A.getApps ? A.getApps() : []; app = apps[0] || null; }catch(e){ app = null; }
+        if(!app) return;
+        var db = null;
+        try{ db = F.getFirestore(app); }catch(e){ return; }
+        return F.disableNetwork(db).then(function(){ return new Promise(function(r){ setTimeout(r, 600) }) })
+          .then(function(){ return F.enableNetwork(db) }).catch(function(){});
+      });
+    }).catch(function(){});
+  }
+
+  function wrap(){
+    if(typeof window.__save !== 'function') return false;
+    if(window.__save === window.__cshSaveWrapped) return true;
+    if(!window.__cshSaveOrig) window.__cshSaveOrig = window.__save;
+    var orig = window.__cshSaveOrig;
+    var w = function(data, onFail){
+      return orig(data, function(e){
+        try{ add(data, e); }catch(_){}
+        if(typeof onFail === 'function'){ try{ onFail(e); }catch(_){} }
+      });
+    };
+    window.__cshSaveWrapped = w;
+    window.__save = w;
+    return true;
+  }
+
+  window.__cshOutbox = { wrap: wrap, retry: retry, reconcile: reconcile, kick: kick, load: load, add: add, paint: paint };
+  setInterval(function(){ try{ if(wrap()) paint(); }catch(e){} }, 1500);
+  setInterval(function(){ try{ retry(false); }catch(e){} }, 45000);
+  setInterval(function(){ try{ reconcile(); }catch(e){} }, 20000);
+  setInterval(function(){ try{ kick(); }catch(e){} }, 60000);
+  addEventListener('online', function(){ try{ retry(true); setTimeout(reconcile, 5000); }catch(e){} });
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible'){ try{ reconcile(); retry(false); }catch(e){} } });
+  try{ setTimeout(paint, 3000); setTimeout(reconcile, 8000); }catch(e){}
 })();
 
 /* ===== سبب الرفض الحقيقي + إصلاح الجلسة =====
