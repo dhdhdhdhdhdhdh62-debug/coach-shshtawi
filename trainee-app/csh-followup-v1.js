@@ -7,9 +7,86 @@
 (function () {
   'use strict';
   var DAY = 86400000;
+  var W = 'https://csh-push.cshcoach.workers.dev';
+  var FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
   var NUDGE_FROM = 18, NUDGE_AT = 21;      /* من 6 م لـ 9 م: نحدد تنبيه 9 م */
   var SUB_FROM = 9, SUB_AT = 17;           /* تنبيه الاشتراك 5 م */
   var WEEK_FROM = 12, WEEK_AT = 18;        /* ملخص الأسبوع يوم الجمعة 6 م */
+
+  function tidOf() {
+    try {
+      var h = decodeURIComponent(String(location.hash || '').replace(/^#/, '').split('?')[0]);
+      if (h) return h;
+    } catch (e) {}
+    try { return localStorage.getItem('csh_trainee_app_tid') || ''; } catch (e) { return ''; }
+  }
+
+  /* ===== إشعار الكابتن أول ما المتدرب يسجل تمرينه أو أكله =====
+     بنلف دالة الحفظ بتاعة التطبيق (window.__save) عشان ما نلمسش صفحة التطبيق.
+     النداء بيروح لـ /to-coach الموجود في الوركر بتوكن Firebase (حساب مجهول زي باقي التطبيق). */
+  var PING_AUTH = null;
+  function pingAuth() {
+    if (PING_AUTH) return PING_AUTH;
+    PING_AUTH = (async function () {
+      var cfg = window.FIREBASE_CONFIG || window.firebaseConfig;
+      if (!cfg || !cfg.apiKey) return null;
+      var A = await import(FB + 'firebase-app.js'), Au = await import(FB + 'firebase-auth.js');
+      var apps = [];
+      try { apps = A.getApps() || []; } catch (e) { apps = []; }
+      var app = null, i;
+      for (i = 0; i < apps.length; i++) { if (apps[i] && apps[i].name === 'cshReminder') { app = apps[i]; break; } }
+      if (!app) app = A.initializeApp(cfg, 'cshFollow');
+      var auth = Au.getAuth(app);
+      if (!auth.currentUser) { try { await Au.signInAnonymously(auth); } catch (e) { return null; } }
+      return auth;
+    })().catch(function () { return null; });
+    return PING_AUTH;
+  }
+
+  function pingCoach(kind) {
+    try {
+      if (kind !== 'workout' && kind !== 'food') return;
+      var gap = kind === 'workout' ? 3600000 : 7200000;   /* تمرين: مرة كل ساعة، أكل: كل ساعتين */
+      var key = 'csh_ping_' + kind, last = 0;
+      try { last = Number(localStorage.getItem(key)) || 0; } catch (e) {}
+      if (Date.now() - last < gap) return;
+      var tid = tidOf();
+      if (!tid) return;
+      pingAuth().then(function (auth) {
+        if (!auth || !auth.currentUser) return;
+        try { localStorage.setItem(key, String(Date.now())); } catch (e) {}
+        auth.currentUser.getIdToken().then(function (tk) {
+          var t = T();
+          return fetch(W + '/to-coach', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tk },
+            body: JSON.stringify({
+              tid: tid,
+              text: kind === 'workout' ? 'سجل تمرين النهارده ✅' : 'سجل أكله النهارده 🍽️',
+              name: (t && t.name) ? String(t.name).slice(0, 40) : ''
+            })
+          });
+        }).catch(function () {});
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  /* بنلف دالة الحفظ مرة واحدة، وبنعيد اللف لو التطبيق حطّها من جديد. */
+  function hookSave() {
+    try {
+      var orig = window.__save;
+      if (typeof orig !== 'function' || orig.__cshPingHook) return;
+      var wrapped = function (data, onFail) {
+        try {
+          if (data && data.kind === 'workout') pingCoach('workout');
+          else if (data && data.kind === 'habit' && (data.food || data.prot)) pingCoach('food');
+        } catch (e) {}
+        return orig.apply(this, arguments);
+      };
+      wrapped.__cshPingHook = 1;
+      window.__save = wrapped;
+    } catch (e) {}
+  }
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
@@ -217,6 +294,8 @@
 
   function boot() {
     css();
+    hookSave();
+    setInterval(hookSave, 5000);
     tick();
     try {
       var prog = document.getElementById('prog');
