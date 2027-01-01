@@ -1133,6 +1133,7 @@ function makeStore(env){
   const cache = new Map();
   const puts = new Map();
   const dels = new Set();
+  const fromKv = new Set();     /* مفاتيح لسه في KV — بنمسحها من هناك كمان لما تتشال */
   async function call(op, body){
     const r = await stub.fetch('https://do/' + op, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body || {})});
     const j = await r.json();
@@ -1148,7 +1149,7 @@ function makeStore(env){
       let v = null, found = false;
       try{ const j = await call('get', {k}); if(j.v != null){ v = j.v; found = true; } }catch(e){}
       if(!found){
-        try{ const kv = await env.PUSH.get(k); if(kv != null){ v = kv; found = true; puts.set(k, {v:kv, exp:0}); } }catch(e){}
+        try{ const kv = await env.PUSH.get(k); if(kv != null){ v = kv; found = true; fromKv.add(k); puts.set(k, {v:kv, exp:0}); } }catch(e){}
       }
       cache.set(k, found ? v : null);
       return found ? v : null;
@@ -1163,7 +1164,11 @@ function makeStore(env){
       dels.delete(k);
       cache.set(k, v);
     },
-    async delete(k){ k = String(k); puts.delete(k); dels.add(k); cache.set(k, null); },
+    async delete(k){
+      k = String(k); puts.delete(k); dels.add(k); cache.set(k, null);
+      /* لو المفتاح لسه في KV بنمسحه من هناك كمان — وإلا الاشتراك الميت يفضل يترجع في القوايم */
+      if(fromKv.has(k)){ fromKv.delete(k); try{ await env.PUSH.delete(k); }catch(e){} }
+    },
     async list(opts){
       const prefix = String((opts && opts.prefix) || '');
       const names = new Set();
@@ -1173,7 +1178,7 @@ function makeStore(env){
       }catch(e){}
       try{
         const kv = await env.PUSH.list({prefix, limit: 1000});
-        for(const it of (kv.keys || [])) names.add(it.name);
+        for(const it of (kv.keys || [])){ names.add(it.name); fromKv.add(it.name); }
       }catch(e){}
       return {keys: [...names].map(n => ({name:n})), list_complete: true};
     },

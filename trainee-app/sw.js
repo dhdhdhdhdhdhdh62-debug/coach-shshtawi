@@ -742,6 +742,10 @@ self.addEventListener('push', event => {
       body: body,
       tag: (d && d.tag) || 'csh-trainee-push',
       renotify: true,
+      /* صوت الإشعار: من غير silent، ومعاه اهتزاز — أندرويد بيشغّل نغمة الإشعار العادية */
+      silent: false,
+      vibrate: [300, 120, 300],
+      requireInteraction: false,
       icon: './icon-192.png',
       badge: './icon-192.png',
       data: { url: (d && d.url) || './' }
