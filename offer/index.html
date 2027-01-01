@@ -748,15 +748,19 @@ body.csh-calc-open{padding-bottom:0}
 
 <section class="ad" id="addons">
   <div class="wrap">
-    <div class="ad-folds">
-      <details class="csh-fold">
-        <summary>تمرين بس</summary>
-        <div class="csh-fold-in"><div class="addList" id="addListTrain"></div></div>
-      </details>
-      <details class="csh-fold">
-        <summary>نظام غذائي بس</summary>
-        <div class="csh-fold-in"><div class="addList" id="addListDiet"></div></div>
-      </details>
+    <div class="ad-box">
+      <div class="ad-seg" role="group" aria-label="تمرين بس أو نظام غذائي بس">
+        <button type="button" class="ad-tab" data-ad="train" aria-expanded="false" aria-controls="adPanelTrain">تمرين بس</button>
+        <button type="button" class="ad-tab" data-ad="diet" aria-expanded="false" aria-controls="adPanelDiet">نظام غذائي بس</button>
+      </div>
+      <div class="ad-panel" id="adPanelTrain" hidden>
+        <div class="addList" id="addListTrain"></div>
+        <p class="ad-sub">التقسيمات الجاهزة</p>
+        <ul class="ad-progs" id="adTrainProgs"></ul>
+      </div>
+      <div class="ad-panel" id="adPanelDiet" hidden>
+        <div class="addList" id="addListDiet"></div>
+      </div>
     </div>
   </div>
 </section>
@@ -1042,6 +1046,45 @@ function onAddClick(e){
   }else{openAdd(i,b)}
 }
 ['train','diet'].forEach(function(k){var bx=ADD_BOX[k];if(bx)bx.addEventListener('click',onAddClick)});
+/* التقسيمات الجاهزة: كروت مربعة بتتبني أول مرة «تمرين بس» يتفتح — نفس صور وبيانات برامج الكابتن */
+var AD_PROGS=document.getElementById('adTrainProgs');
+function buildAdProgs(){
+  if(!AD_PROGS||AD_PROGS.dataset.done)return;
+  var its=[],rp=(window.CSH_DETAILS&&window.CSH_DETAILS.rp)||{};
+  try{if(window.CSH_OFFER_CARDS&&window.CSH_OFFER_CARDS.items)its=window.CSH_OFFER_CARDS.items()||[]}catch(e){}
+  if(!its.length)its=Object.keys(rp).map(function(n){return {name:n,desc:rp[n]}});
+  if(!its.length)return;
+  AD_PROGS.innerHTML=its.map(function(it,ix){
+    var d=String(it.desc||rp[it.name]||'').trim();
+    var m=d.match(/^([^.\n]{0,34}?في الأسبوع\.)\s*(.*)$/);
+    var dn=(m&&m[1].match(/\d+/))?m[1].match(/\d+/)[0]:(it.days||0),rest=m?m[2]:d;
+    return '<li class="adp"><img class="adp-art" alt="'+E(it.name)+'" loading="lazy" decoding="async" src="'+tileOf(it.name,ix+1)+'">'
+      +'<span class="adp-b">'
+      +(rest?'<span class="adp-s">'+E(rest)+'</span>':'')
+      +(dn?'<span class="adp-d">'+lat(dn)+' أيام في الأسبوع</span>':'')+'</span></li>';
+  }).join('');
+  AD_PROGS.dataset.done='1';
+}
+var AD_PANEL={train:document.getElementById('adPanelTrain'),diet:document.getElementById('adPanelDiet')};
+var AD_TABS=[].slice.call(document.querySelectorAll('.ad-tab'));
+var AD_OPEN={train:false,diet:false};   /* كل نص بيفتح ويقفل لوحده — الاتنين ينفع يكونوا مفتوحين */
+function adPaint(){
+  AD_TABS.forEach(function(b){
+    var k=b.getAttribute('data-ad'),on=!!AD_OPEN[k];
+    b.classList.toggle('on',on);
+    b.setAttribute('aria-expanded',on?'true':'false');
+    if(AD_PANEL[k])AD_PANEL[k].hidden=!on;
+  });
+}
+AD_TABS.forEach(function(b){
+  b.addEventListener('click',function(){
+    var k=b.getAttribute('data-ad');
+    AD_OPEN[k]=!AD_OPEN[k];
+    adPaint();
+    if(AD_OPEN[k]){track(k,'open');if(k==='train')buildAdProgs();}
+  });
+});
+adPaint();
 function openAdd(i,from){
   var a=ADD[i];last=from;track(a.id,'open');
   var sum=ADD.reduce(function(t,x){return t+(x.price||0)},0),full=PK[0],fp=parseInt(String(full.price).replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}),10);
@@ -1227,12 +1270,25 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
 .csh-fold[open]>summary::after{content:"−"}
 .csh-fold[open]>summary{border-bottom-left-radius:0;border-bottom-right-radius:0;margin-bottom:0}
 .csh-fold-in{padding-top:10px}
-/* بلوكين مقفولين تحت الباقات على طول: تمرين بس / نظام غذائي بس — كل واحد بيفتح لوحده */
+/* صندوق مقفول تحت الباقات على طول، متقسم نصين: تمرين بس / نظام غذائي بس — تدوس على نص يفتح محتواه */
 .ad{padding:6px 0 56px}
-.ad-folds{display:grid;gap:10px}
-.ad-folds .csh-fold-in{padding:10px 0 0}
-.ad-folds .lz{margin-bottom:0}
-.ad-folds .csh-fold[open]>summary{border-radius:14px;border-bottom:1px solid var(--line)}
+.ad-box{border:1px solid var(--line);border-radius:16px;background:#fff8ec;padding:8px}
+.ad-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;background:rgba(125,66,14,.09);border:1px solid var(--line);border-radius:13px}
+.ad-tab{border:0;background:transparent;border-radius:10px;padding:11px 6px;min-height:46px;font:800 16px/1.2 Changa,Tahoma,sans-serif;color:#7d420e;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ad-tab.on{background:linear-gradient(180deg,#ffd88f,#f4a72a 55%,#e08f1c);color:#2a1504;box-shadow:0 3px 8px rgba(0,0,0,.18)}
+.ad-tab:focus-visible{outline:3px solid #7d420e;outline-offset:2px}
+.ad-panel{padding:12px 6px 6px}
+.ad-panel .lz{margin-bottom:0}
+/* قايمة التقسيمات الجاهزة اللي بتفتح جوه «تمرين بس» */
+.ad-sub{margin:16px 0 8px;font:800 13px/1.6 Changa,Tahoma,sans-serif;color:#8a5a12}
+.ad-progs{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0;padding:0}
+@media(max-width:760px){.ad-progs{grid-template-columns:repeat(2,1fr)}}
+.adp{display:flex;flex-direction:column;border:1.5px solid #cf9633;border-radius:12px;overflow:hidden;background:#140b02;box-shadow:0 6px 14px rgba(0,0,0,.18)}
+.adp-art{display:block;width:100%;height:auto;background:#140b02}
+.adp-b{display:flex;flex-direction:column;gap:5px;padding:9px 9px 10px}
+.adp-n{font:800 13px/1.35 Changa,Tahoma,sans-serif;color:#fbeed8}
+.adp-d{align-self:flex-start;background:rgba(200,145,47,.20);border:1px solid rgba(200,145,47,.55);color:#f4d7a4;font:800 10px/1.7 Changa,Tahoma,sans-serif;padding:0 7px;border-radius:99px;white-space:nowrap}
+.adp-s{font:600 11px/1.65 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#e7cfa9;opacity:.92}
 .csh-fold-gift>summary{margin-bottom:0}
 .csh-trial-btn{display:inline-block;margin:10px 0 0;padding:10px 18px;font-size:15px;border-radius:12px;text-decoration:none}
 @media(max-width:759px){.csh-fold>summary{font-size:16px;padding:13px 14px}}
@@ -1440,10 +1496,6 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
 #pkList .pkc:nth-child(2){--x:-90%;--y:-60%;--r:-14deg}
 #pkList .pkc:nth-child(3){--x:90%;--y:60%;--r:-14deg}
 #pkList .pkc:nth-child(4){--x:-90%;--y:60%;--r:14deg}
-.addList>.m-wait{opacity:0}
-.addList>.m-in{animation:mside 1s cubic-bezier(.22,.8,.3,1) .1s both}
-.addList>:nth-child(odd){--x:100%;--y:-45%;--r:9deg}
-.addList>:nth-child(even){--x:-100%;--y:45%;--r:9deg}
 @keyframes mside{from{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}to{opacity:1;transform:none}}
 #cRes:not([hidden]) .big,#cRes:not([hidden]) .mac>div{animation:mpop .6s cubic-bezier(.2,.9,.3,1.3) both}
 #cRes:not([hidden]) .big{animation-delay:.3s}
@@ -1455,8 +1507,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
 <script id="csh-reveal-cards">/* كروت الباقات والإضافات: الحركة بتتعاد كل مرة تدخل الشاشة */
 (function(){
  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
- var list=document.getElementById('pkList'),als=document.querySelectorAll('.addList');
- if(!list||!als.length)return;
+ var list=document.getElementById('pkList');
+ if(!list)return;
  function group(els,delay,firstAlways){
    if(!els.length)return;
    els.forEach(function(c,i){c.style.animationDelay=delay(i)+'s';c.classList.add('m-wait');if(firstAlways)c.dataset.first='1'});
@@ -1475,7 +1527,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
    els.forEach(function(c){io.observe(c)});
  }
  /* كروت الباقات مش بتتعملها حركة دخول — القسم ظاهر على طول */
- [].forEach.call(als,function(box){group([].slice.call(box.children),function(i){return .1+Math.min(i,6)*.06},true)});
+ /* كروت «تمرين بس / نظام غذائي بس» بتظهر على طول من غير حركة */
 })();</script>
 <style id="csh-split-reveal">@media (prefers-reduced-motion:no-preference){
 .sp-grid .sp-box.rv-wait{opacity:0}
