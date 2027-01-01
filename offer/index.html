@@ -802,21 +802,6 @@ body.csh-calc-open{padding-bottom:0}
       </ul>
     </div>
     <div id="pkList"></div>
-    <div class="pk-calc">
-      <h3>احسبها كده</h3>
-      <p>الشهر بيخلص بسرعة. وكل مرة بتسأل نفسك «أكمل ولا لأ؟» بتوقف أسبوع لحد ما تقرر. اللي بيدفع المدة كاملة بيتمرن من غير ما يفكر في التجديد.</p>
-      <div class="pk-days-h" data-gname="0">الانطلاقة</div>
-      <ul class="pk-days">
-        <li><span>شهر</span><em>250 جنيه</em><b>حوالي 8 جنيه في اليوم</b></li>
-        <li><span>3 شهور</span><em>500 جنيه</em><b>حوالي 5.5 جنيه في اليوم</b></li>
-      </ul>
-      <div class="pk-days-h" data-gname="1">النخبة</div>
-      <ul class="pk-days">
-        <li><span>6 شهور</span><em>750 جنيه</em><b>حوالي 4 جنيه في اليوم</b></li>
-        <li><span>سنة</span><em>1000 جنيه</em><b>حوالي 2.7 جنيه في اليوم</b></li>
-      </ul>
-      <p class="pk-fine">السعر المشطوب في كل باقة = نفس المدة لو دفعتها شهر ورا شهر (250 جنيه للشهر). كل الأرقام دي من أسعاري، مفيش رقم متحسّب على الماشي.</p>
-    </div>
     
   </div>
 </section>
@@ -829,12 +814,20 @@ body.csh-calc-open{padding-bottom:0}
         <button type="button" class="ad-tab" data-ad="diet" aria-expanded="false" aria-controls="adPanelDiet">نظام غذائي بس</button>
       </div>
       <div class="ad-panel" id="adPanelTrain" hidden>
-        <div class="addList" id="addListTrain"></div>
+        <p class="ad-desc">نظام تمرين جاهز حسب أيامك.</p>
+        <div class="ad-buyrow">
+          <span class="ad-price"><b>150</b> جنيه <i>في الشهر</i></span>
+          <a class="ad-cta" href="../trainee-app/join.html?mode=train&amp;src=offer" data-track="site:addTrain">اشترك الآن</a>
+        </div>
         <p class="ad-sub">التقسيمات الجاهزة</p>
         <ul class="ad-progs" id="adTrainProgs"></ul>
       </div>
       <div class="ad-panel" id="adPanelDiet" hidden>
-        <div class="addList" id="addListDiet"></div>
+        <p class="ad-desc">نظام غذائي حسب هدفك.</p>
+        <div class="ad-buyrow">
+          <span class="ad-price"><b>150</b> جنيه <i>في الشهر</i></span>
+          <a class="ad-cta" href="../trainee-app/nutrition-intake.html?system=%D9%86%D8%B8%D8%A7%D9%85%20%D8%BA%D8%B0%D8%A7%D8%A6%D9%8A%20%D8%A8%D8%B3&amp;src=offer" data-track="site:addDiet">اشترك الآن</a>
+        </div>
       </div>
     </div>
   </div>
@@ -1097,33 +1090,6 @@ function open(i,from){
   var cp=box.querySelector('[data-copy]');
   if(cp)cp.onclick=function(){var v=cp.getAttribute('data-copy');var done=function(){var o=cp.textContent;cp.textContent='اتنسخ ✓';setTimeout(function(){cp.textContent=o},1600)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(done,function(){prompt('انسخ الرقم:',v)});else prompt('انسخ الرقم:',v)};
 }
-var ADD_BOX={train:document.getElementById('addListTrain'),diet:document.getElementById('addListDiet')};
-var ICO_APPLE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.3c-1.1-1.6-3.3-2.2-5-1.1-2 1.3-2.4 4.2-1.3 6.9 1 2.4 2.6 4.4 4.3 4.4.8 0 1.3-.4 2-.4s1.2.4 2 .4c1.7 0 3.3-2 4.3-4.4 1.1-2.7.7-5.6-1.3-6.9-1.7-1.1-3.9-.5-5 1.1z"/><path d="M11.6 8.1c-.2-1.9.8-3.4 2.7-4-.1 1.9-1 3.3-2.7 4z"/></svg>';
-var ICO_DUMBBELL='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="9.5" width="2.6" height="5" rx="1"/><rect x="6" y="6.8" width="3.2" height="10.4" rx="1.2"/><rect x="14.8" y="6.8" width="3.2" height="10.4" rx="1.2"/><rect x="18.9" y="9.5" width="2.6" height="5" rx="1"/><rect x="9.2" y="10.8" width="5.6" height="2.4" rx="1"/></svg>';
-var ICO_TROPHY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.6h8v5.2a4 4 0 0 1-8 0V3.6z"/><path d="M8 5.2H5.4a2.6 2.6 0 0 0 2.6 2.6V5.2zM16 5.2h2.6a2.6 2.6 0 0 1-2.6 2.6V5.2z"/><rect x="11.1" y="12.4" width="1.8" height="3.2"/><rect x="7.6" y="15.6" width="8.8" height="2.2" rx="1.1"/><rect x="6.6" y="18.4" width="10.8" height="2.2" rx="1.1"/></svg>';
-var ICO_CAL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.6h1.8v2.2H7zM15.2 2.6H17v2.2h-1.8z"/><path d="M4 5.4h16a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1zm.8 5.2v8.6h14.4V10.6H4.8z"/></svg>';
-var ICO_CART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 4.2h2.6l1 2.4h14.2l-2.2 7.2H8.1L6.9 4.2H2.5z"/><circle cx="9.4" cy="18.6" r="1.7"/><circle cx="16.6" cy="18.6" r="1.7"/></svg>';
-var LZICON={diet:ICO_APPLE,train:ICO_DUMBBELL};
-ADD.forEach(function(a,i){
-  var d=document.createElement('div');d.className='lz';
-  d.innerHTML='<span class="lz-c">'+(LZICON[a.id]||'')+'</span>'
-   +'<span class="lz-m"><span class="lz-t">'+E(a.name)+'</span><span class="lz-s">'+ICO_CAL+E(a.len)+'</span>'
-   +'<span class="lz-a"><button type="button" class="lz-buy" data-i="'+i+'">'+ICO_CART+'اشتري الآن</button>'
-   +'<button type="button" class="lz-more" data-i="'+i+'">اعرف التفاصيل ›</button></span></span>'
-   +'<span class="lz-p"><b>'+E(lat(a.price))+'</b><i>جنيه مصري</i></span>';
-  (ADD_BOX[a.id]||document.getElementById('addons')).appendChild(d);
-});
-function onAddClick(e){
-  var b=e.target.closest?e.target.closest('button[data-i]'):null;if(!b)return;
-  var i=+b.getAttribute('data-i'),a=ADD[i];
-  if(b.classList.contains('lz-buy')){e.preventDefault();
-    /* الاشتراك بقى طلب جوه تطبيق الكابتن، مش رسالة واتساب */
-    location.href=(a.id==='diet')
-      ?('../trainee-app/nutrition-intake.html?system='+encodeURIComponent(a.name)+'&src=offer')
-      :('../trainee-app/join.html?mode=train&src=offer');
-  }else{openAdd(i,b)}
-}
-['train','diet'].forEach(function(k){var bx=ADD_BOX[k];if(bx)bx.addEventListener('click',onAddClick)});
 /* التقسيمات الجاهزة: كروت مربعة بتتبني أول مرة «تمرين بس» يتفتح — نفس صور وبيانات برامج الكابتن */
 var AD_PROGS=document.getElementById('adTrainProgs');
 function buildAdProgs(){
@@ -1367,6 +1333,13 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
 .ad-panel{padding:12px 6px 6px}
 .ad-panel .lz{margin-bottom:0}
 /* قايمة التقسيمات الجاهزة اللي بتفتح جوه «تمرين بس» */
+.ad-desc{margin:2px 0 0;font:600 14px/1.9 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#5a3d1c}
+.ad-buyrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,248,236,.9)}
+.ad-price{font:800 12.5px/1.4 Changa,Tahoma,sans-serif;color:#8a5a12}
+.ad-price b{font-size:19px;color:#3b2108;margin-inline-end:2px}
+.ad-price i{font-style:normal;font-weight:700;color:#8a6a45}
+.ad-cta{border:0;border-radius:99px;padding:10px 18px;font:800 13px/1 Changa,Tahoma,sans-serif;background:linear-gradient(180deg,#ffd88f,#f4a72a 55%,#e08f1c);color:#2a1504;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.16);-webkit-tap-highlight-color:transparent;text-decoration:none;display:inline-block}
+.ad-cta:active{transform:translateY(1px)}
 .ad-sub{margin:16px 0 8px;font:800 13px/1.6 Changa,Tahoma,sans-serif;color:#8a5a12}
 .ad-progs{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0;padding:0}
 @media(max-width:760px){.ad-progs{grid-template-columns:repeat(2,1fr)}}
