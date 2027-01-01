@@ -64,6 +64,7 @@
   }
 
   function build() {
+    if (window.__cshTakeScreen && !window.__cshTakeScreen('review')) { setTimeout(function () { try { ask() } catch (e) {} }, 5000); return }
     css();
     var old = $('cshRev'); if (old) old.remove();
     var ov = document.createElement('div');
@@ -106,6 +107,7 @@
   function hide(snooze) {
     var ov = $('cshRev');
     if (ov) ov.remove();
+    if (window.__cshFreeScreen) window.__cshFreeScreen('review');
     document.removeEventListener('keydown', onKey);
     if (snooze) stamp(K_SNOOZE, Date.now());
   }
@@ -192,7 +194,7 @@
     var waitFor = 0;
     (function tick() {
       if (document.getElementById('cshRev')) return;
-      var busy = document.getElementById('rate');
+      var busy = document.getElementById('rate') || (window.__cshScreen && window.__cshScreen.owner && window.__cshScreen.owner !== 'review');
       if (busy && waitFor < 120) { waitFor++; setTimeout(tick, 1000); return }
       show();
     })();
