@@ -45,8 +45,11 @@ service cloud.firestore {
             || request.time < t.trialStartedAt + duration.value(t.get('trialDays', 15), 'd'));
     }
     function notTrial(tid) { return tdoc(tid).get('trial', false) != true; }
+    /* قرار المستخدم (1 يناير 2027): تسجيل المتدرب يوصل ويتخزن دايمًا.
+       مفيش شرط اشتراك/تجريبي/تجميد على الكتابة — الشرط بقى إن الرابط متفعل بس.
+       (القراءة لسه عليها subOpen زي ما هي.) */
     function canWrite(tid) {
-      return isCoach() || ((isMember(tid) || hasApprovedLink(tid)) && trialOpen(tid) && subOpen(tid));
+      return isCoach() || isMember(tid) || hasApprovedLink(tid);
     }
     function trialDaysDefault() {
       return exists(/databases/$(database)/documents/appConfig/trial)
