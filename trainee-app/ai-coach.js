@@ -189,7 +189,7 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
         answer=String((r&&r.answer)||'').trim();refer=String((r&&r.refer)||'');
         if(!answer)throw new Error('empty');
       }catch(e){
-        try{await loadExercises();answer=localAnswer(q,typeof FOODS!=='undefined'?FOODS:[],EXERCISES,window.CSH_PLANS||[]);}catch(_){answer='';}
+        try{await loadExercises();answer=localAnswer(q,typeof FOODS!=='undefined'?FOODS:[],(typeof EXERCISES!=='undefined'?EXERCISES:(window.EXERCISES||[])),window.CSH_PLANS||[]);}catch(_){answer='';}
       }
       if(!answer){out.innerHTML='<p class="ai-bad">مش قادر أجاوب دلوقتي. جرّب تاني أو ابعت سؤالك للكابتن.</p>';return;}
       aiChat.push({q:q,a:answer});
