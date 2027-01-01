@@ -1,6 +1,6 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
 let OFFLINE_TEST = false; // للاختبار بس: بيخلي الـservice worker يخدم من الكاش كإن النت مقفول
-const CACHE_NAME = 'csh-coach-2026-12-31.186';
+const CACHE_NAME = 'csh-coach-2026-12-31.187';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const NETWORK_TIMEOUT = 4500;
 
@@ -152,7 +152,8 @@ APP_SHELL.push(
   './js/csh-bundle-d-v1.js?v=85',
   './js/csh-reviews-v1.js?v=20',
   './js/csh-photo-mark-v1.js?v=1',
-  './js/csh-before-after-pub-v1.js?v=1'
+  './js/csh-before-after-pub-v1.js?v=1',
+  './js/csh-dot-v1.js?v=1'
 );
 
 const FIREBASE_ENTRY = [];  /* مفيش ملفات من نطاق تاني في التخزين المسبق */
@@ -603,6 +604,11 @@ self.addEventListener('push', event => {
       const sub2 = await self.registration.pushManager.getSubscription();
       const kk = String(sub2 && sub2.endpoint || '').slice(-24);
       if(kk) await fetch(CSH_PUSH_WORKER + '/seen?k=' + encodeURIComponent(kk), {cache:'no-store'});
+    }catch(e){}
+    /* التطبيق مفتوح؟ نقطة على مكان الإشعار بدل صوت (المستخدم طلب كده) */
+    try{
+      const cs = await self.clients.matchAll({type:'window', includeUncontrolled:true});
+      for(const c of cs){ try{ c.postMessage({type:'csh-push', title:title, body:body, url:(d && d.url) || './'}); }catch(e){} }
     }catch(e){}
     await self.registration.showNotification(title, {
       body: body,
