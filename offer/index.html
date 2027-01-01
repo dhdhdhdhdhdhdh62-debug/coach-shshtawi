@@ -467,7 +467,7 @@ body.csh-calc-open{padding-bottom:0}
 .shots h2{margin:0 0 8px}
 .shots .note{margin:0 0 4px}
 .shots .sh-fine{margin:6px 0 0;font:600 11.5px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:var(--mute);opacity:.85}
-.sh-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.sh-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px;margin-top:16px}
 .sh-row figure{margin:0;background:var(--bg);border:1.5px solid var(--line);border-radius:18px;padding:7px;box-shadow:0 10px 26px rgba(0,0,0,.10)}
 .sh-row img{display:block;width:100%;height:auto;aspect-ratio:390/844;object-fit:cover;object-position:top center;border-radius:12px;background:#f7e7d0}
 .sh-row figcaption{padding:8px 4px 2px;text-align:center;font:800 12.5px/1.6 Changa,Tahoma,sans-serif;color:#6b3a0c}
@@ -479,13 +479,55 @@ body.csh-calc-open{padding-bottom:0}
 <section class="shots" id="shots">
   <div class="wrap">
     <h2>شوف التطبيق من جوه</h2>
-    <p class="note">دي صور حقيقية من التطبيق، مش رسمة. نظام أكلك، والشات اللي بينك وبين الكابتن، وتطور وزنك بالأرقام.</p>
+    <p class="note">دي صور حقيقية من التطبيق، مش رسمة. نظام أكلك، والشات اللي بينك وبين الكابتن، ومجتمع المتدربين، وتطور وزنك بالأرقام.</p>
     <div class="sh-row">
       <figure><img src="img/app/food.webp" alt="صفحة نظامي في تطبيق المتدرب: وجبات اليوم وسعراتها والماكروز" width="390" height="844" loading="lazy" decoding="async"><figcaption>نظام أكلك: وجبة وجبة بسعراتها</figcaption></figure>
       <figure><img src="img/app/chat.webp" alt="شات المتدرب مع الكابتن جوه التطبيق" width="390" height="844" loading="lazy" decoding="async"><figcaption>شات مع الكابتن جوه التطبيق</figcaption></figure>
+      <figure><img src="img/app/community.webp" alt="صفحة المجتمع في تطبيق المتدرب: بوستات وتعليقات ولايكات" width="390" height="844" loading="lazy" decoding="async"><figcaption>مجتمع المتدربين: بوستات وتعليقات</figcaption></figure>
       <figure><img src="img/app/progress.webp" alt="رسم بياني لتطور الوزن في صفحة قياساتي" width="390" height="844" loading="lazy" decoding="async"><figcaption>تطور وزنك بالأرقام</figcaption></figure>
     </div>
     <p class="sh-fine">دي صور التطبيق من جوه، وده اللي هيظهرلك على موبايلك لما تشترك.</p>
+  </div>
+</section>
+
+<style id="csh-rev-css">
+/* آراء المتدربين: شريط أفقي بيتحرك لوحده وبيتسحب بالإصبع.
+   بيظهر بس لما يكون فيه تقييمات، وبيختفي خالص لو مفيش. */
+.rev{background:var(--surf);border-block:1px solid var(--line);overflow:hidden}
+.rev .rev-hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.rev .rev-hd h2{margin:0}
+.rev .rev-avg{display:flex;align-items:center;gap:9px;margin-inline-start:auto;padding:8px 13px;background:var(--bg);border:1px solid var(--line);border-radius:14px}
+.rev .rev-avg b{font:800 26px/1 Changa,sans-serif;color:var(--gold)}
+.rev .rev-avg b small{font:600 12px/1 Changa,sans-serif;color:var(--mute)}
+.rev .rev-avg .st{color:#b8651a;font-size:15px;letter-spacing:2px;line-height:1}
+.rev .rev-avg .st i{font-style:normal;opacity:.22}
+.rev .rev-avg .cn{font:600 12px/1.4 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:var(--mute)}
+.rev .rev-strip{position:relative;margin:0 -20px;overflow:hidden}
+.rev .rev-strip::before,.rev .rev-strip::after{content:"";position:absolute;top:0;bottom:0;width:26px;z-index:2;pointer-events:none}
+.rev .rev-strip::before{right:0;background:linear-gradient(to left,var(--surf),transparent)}
+.rev .rev-strip::after{left:0;background:linear-gradient(to right,var(--surf),transparent)}
+.rev .rev-track{display:flex;gap:12px;padding:2px 20px 10px;will-change:transform;touch-action:pan-y;cursor:grab}
+.rev .rev-copy{display:flex;gap:12px;flex:none}
+.rev .rc{flex:0 0 auto;width:76vw;max-width:290px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 15px}
+.rev .rc-top{display:flex;align-items:baseline;gap:8px}
+.rev .rc-name{font:800 15px/1.4 Changa,sans-serif;color:var(--ink)}
+.rev .rc-when{margin-inline-start:auto;font:600 11.5px/1.5 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:var(--mute)}
+.rev .rc-stars{color:#b8651a;font-size:14px;letter-spacing:2px;margin:4px 0 0}
+.rev .rc-stars i{font-style:normal;opacity:.22}
+.rev .rc-text{margin:6px 0 0;font-size:15px;line-height:1.8;color:var(--ink)}
+@media(min-width:761px){.rev .rc{width:300px}}
+@media(prefers-reduced-motion:reduce){.rev .rev-track{cursor:default}}
+</style>
+
+<section class="rev" id="reviews" hidden>
+  <div class="wrap">
+    <div class="rev-hd">
+      <h2>آراء المتدربين</h2>
+      <div class="rev-avg" id="revTop"></div>
+    </div>
+    <div class="rev-strip" id="revStrip">
+      <div class="rev-track" id="revList" aria-label="آراء المتدربين"></div>
+    </div>
   </div>
 </section>
 
@@ -598,47 +640,6 @@ body.csh-calc-open{padding-bottom:0}
 
 
 
-
-
-<style id="csh-rev-css">
-/* آراء المتدربين: شريط أفقي بيتحرك لوحده وبيتسحب بالإصبع.
-   بيظهر بس لما يكون فيه تقييمات، وبيختفي خالص لو مفيش. */
-.rev{background:var(--surf);border-block:1px solid var(--line);overflow:hidden}
-.rev .rev-hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.rev .rev-hd h2{margin:0}
-.rev .rev-avg{display:flex;align-items:center;gap:9px;margin-inline-start:auto;padding:8px 13px;background:var(--bg);border:1px solid var(--line);border-radius:14px}
-.rev .rev-avg b{font:800 26px/1 Changa,sans-serif;color:var(--gold)}
-.rev .rev-avg b small{font:600 12px/1 Changa,sans-serif;color:var(--mute)}
-.rev .rev-avg .st{color:#b8651a;font-size:15px;letter-spacing:2px;line-height:1}
-.rev .rev-avg .st i{font-style:normal;opacity:.22}
-.rev .rev-avg .cn{font:600 12px/1.4 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:var(--mute)}
-.rev .rev-strip{position:relative;margin:0 -20px;overflow:hidden}
-.rev .rev-strip::before,.rev .rev-strip::after{content:"";position:absolute;top:0;bottom:0;width:26px;z-index:2;pointer-events:none}
-.rev .rev-strip::before{right:0;background:linear-gradient(to left,var(--surf),transparent)}
-.rev .rev-strip::after{left:0;background:linear-gradient(to right,var(--surf),transparent)}
-.rev .rev-track{display:flex;gap:12px;padding:2px 20px 10px;will-change:transform;touch-action:pan-y;cursor:grab}
-.rev .rev-copy{display:flex;gap:12px;flex:none}
-.rev .rc{flex:0 0 auto;width:76vw;max-width:290px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 15px}
-.rev .rc-top{display:flex;align-items:baseline;gap:8px}
-.rev .rc-name{font:800 15px/1.4 Changa,sans-serif;color:var(--ink)}
-.rev .rc-when{margin-inline-start:auto;font:600 11.5px/1.5 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:var(--mute)}
-.rev .rc-stars{color:#b8651a;font-size:14px;letter-spacing:2px;margin:4px 0 0}
-.rev .rc-stars i{font-style:normal;opacity:.22}
-.rev .rc-text{margin:6px 0 0;font-size:15px;line-height:1.8;color:var(--ink)}
-@media(min-width:761px){.rev .rc{width:300px}}
-@media(prefers-reduced-motion:reduce){.rev .rev-track{cursor:default}}
-</style>
-<section class="rev" id="reviews" hidden>
-  <div class="wrap">
-    <div class="rev-hd">
-      <h2>آراء المتدربين</h2>
-      <div class="rev-avg" id="revTop"></div>
-    </div>
-    <div class="rev-strip" id="revStrip">
-      <div class="rev-track" id="revList" aria-label="آراء المتدربين"></div>
-    </div>
-  </div>
-</section>
 
 <style>
 /* قسم الباقات — كلام الكابتن وأرقامه الحقيقية بس. كريمي وذهبي، هادي ومش مزدحم */
@@ -786,7 +787,12 @@ body.csh-calc-open{padding-bottom:0}
   </div>
 </section>
 
-<footer style="padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))"><div class="wrap">الكابتن ششتاوي · تدريب وتغذية ومتابعة</div><div class="csh-credit">ميديا التمارين من <a href="https://github.com/laurentwu/open-exercises-dataset" target="_blank" rel="noopener">Open Exercises Dataset</a> (CC BY 4.0)</div></footer>
+<style>
+.soc-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:10px}
+.soc-row a{display:inline-flex;align-items:center;gap:6px;font:700 12.5px/1.8 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#8a5a12;text-decoration:none;border-bottom:1px solid rgba(138,90,18,.32);padding-bottom:1px}
+.soc-row svg{width:15px;height:15px;fill:currentColor;flex:none}
+</style>
+<footer style="padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))"><div class="wrap">الكابتن ششتاوي · تدريب وتغذية ومتابعة<div class="soc-row"><a href="https://www.tiktok.com/@coach_shshtawy" target="_blank" rel="noopener" aria-label="تيك توك الكابتن ششتاوي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 5.82A5.6 5.6 0 0 1 15.3 3h-2.9v12.4a2.6 2.6 0 1 1-2.6-2.6c.27 0 .53.04.78.12V9.9a5.6 5.6 0 1 0 4.72 5.5V8.9a8.3 8.3 0 0 0 4.7 1.45V7.4a5.5 5.5 0 0 1-3.4-1.58z"/></svg>تيك توك — @coach_shshtawy</a></div><div class="csh-credit">ميديا التمارين من <a href="https://github.com/laurentwu/open-exercises-dataset" target="_blank" rel="noopener">Open Exercises Dataset</a> (CC BY 4.0)</div></div></footer>
 
 <div class="bar"><a class="btn" href="../trainee-app/join.html?mode=train&amp;plan=%D8%AA%D8%AC%D8%B1%D9%8A%D8%A8%D9%8A&amp;pkgLen=%D8%AA%D8%AC%D8%B1%D8%A8%D8%A9+%D9%85%D8%AC%D8%A7%D9%86%D9%8A%D8%A9+%D9%A7+%D8%A3%D9%8A%D8%A7%D9%85&amp;trial=1&amp;src=offer" data-track="site:barTrial">جرّب 7 أيام مجانًا</a></div>
 <script src="../trainee-app/firebase-config.js"></script>
