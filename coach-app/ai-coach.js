@@ -130,7 +130,7 @@ html body header .logo{width:46px;height:46px}`;document.head.appendChild(p);}
     async function askQuestion(){
       const q=sheet.querySelector('#cshAiQuestion').value.trim();if(!q)return notify('اكتب سؤالك الأول.');
       const out=sheet.querySelector('#cshAiDraft');out.textContent='بدوّر…';
-      try{await loadExercises();const answer=localAnswer(q,typeof FOODS!=='undefined'?FOODS:[],EXERCISES,window.CSH_PLANS||[]);
+      try{await loadExercises();const answer=localAnswer(q,typeof FOODS!=='undefined'?FOODS:[],(typeof EXERCISES!=='undefined'?EXERCISES:(window.EXERCISES||[])),window.CSH_PLANS||[]);
         pendingDraft.question={question:q,draft:answer.slice(0,600)};
         out.innerHTML=`<div class="ai-card"><p>${esc(answer).replace(/\n/g,'<br>')}</p><button id="cshAiSendQuestion">ابعت السؤال للكابتن</button></div>`;
         sheet.querySelector('#cshAiSendQuestion').onclick=async()=>{try{if(!user)user=await readyUser();await submitRequest('question',pendingDraft.question);}catch(e){notify('الإرسال فشل، جرّب تاني.');}};
