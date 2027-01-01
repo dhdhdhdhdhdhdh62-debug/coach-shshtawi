@@ -441,7 +441,7 @@ function showDone(imported){
   $('f').style.display='none';$('done').style.display='block';
   const buy=(typeof PKGID!=='undefined'&&PKGID)?(' — '+PKGID+(PKGLEN?' '+PKGLEN:'')+(PKGPRICE?' '+PKGPRICE+' جنيه':'')):((typeof SPLITNAME!=='undefined'&&SPLITNAME)?(' — '+SPLITNAME):'');
   $('doneT').textContent=(imported?'الكابتن استلم بياناتك':'وصلت بياناتك للكابتن')+buy;
-  $('doneP').textContent=imported?'اتضفت في قايمته وهيكمل معاك.':'طلبك محفوظ عند الكابتن في التطبيق — هو بيبص على الطلبات بنفسه ويرد عليك في خلال '+REPLY_WINDOW+'.';
+  $('doneP').textContent=imported?'اتضفت في قايمته وهيكمل معاك.':'طلبك محفوظ عند الكابتن في التطبيق — مش محتاج تبعته تاني. هو بيبص على الطلبات بنفسه ويرد عليك في خلال '+REPLY_WINDOW+'.';
   (async function(){
     try{
       if(!db||!uid)return;
