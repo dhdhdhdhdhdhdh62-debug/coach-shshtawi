@@ -53,7 +53,7 @@ const APP_SHELL = [
   './progress-v1.js?v=2',
   './csh-followup-v1.js?v=1',
   './csh-install-v1.js?v=2',
-  '../csh-community-v1.js?v=4',
+  '../csh-community-v1.js?v=5',
   './onboarding.js?v=1',
   './',
   './index.html',

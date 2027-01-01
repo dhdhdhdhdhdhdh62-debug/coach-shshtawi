@@ -634,6 +634,9 @@ function logsChanged(){
  const hc=sh!==_sH,bc=hb!==_sHb;_sH=sh;_sHb=hb;
  if(hc){renderHist();renderBody();renderHabits()}else if(bc){habRender();renderFood()}}
  async function start(){
+  /* التطبيق بدأ فعلًا (القشرة ظهرت) — نعلّم ده بدري عشان رسالة «الصفحة واقفة»
+     تظهر بس لو الصفحة ما قامتش خالص، مش وهي بتنزّل ملفاتها على نت بطيء. */
+  try{window.__cshStarted=1}catch(_e){}
   /* 1) ارسم آخر نسخة محفوظة فورًا — قبل أي طلب شبكة */
   await new Promise(function(r){setTimeout(r,0)});
   try{const _c=loadCache();if(_c){T=_c.t;LOGS=Array.isArray(_c.logs)?_c.logs:[];renderAll();window.__cshPaint='cache';window.__cshStarted=1}}catch(_pe){console.warn('cache paint',_pe)}
@@ -4227,9 +4230,12 @@ if(document.readyState==='complete')setTimeout(go,1200);else addEventListener('l
       };
     }catch(e){}
   }
-  setTimeout(function(){
+  var _tries=0;
+  function checkStuck(){
     try{
       if(window.__cshStarted) return;
+      /* الصفحة لسه بتنزّل ملفاتها؟ يبقى مش «واقفة» — نستنى بدل ما نغطي الشاشة برسالة */
+      if(document.readyState!=='complete' && _tries<3){ _tries++; setTimeout(checkStuck,15000); return; }
       if(!location.hash || location.hash.length<2) return box('الرابط مش مظبوط — مفيش كود متدرب في اللينك. اطلب من الكابتن يبعتلك اللينك تاني.');
       var said=false;
       try{
@@ -4244,10 +4250,11 @@ if(document.readyState==='complete')setTimeout(go,1200);else addEventListener('l
       }catch(e){}
       setTimeout(function(){ if(!said){ said=true; box('مقدرناش نحمّل بياناتك. لو النت شغال، اضغط «تحديث التطبيق» — بيمسح النسخة القديمة المحفوظة على جهازك وينزّل الجديدة.') } },2500);
     }catch(e){}
-  }, 20000);
+  }
+  setTimeout(checkStuck, 20000);
 })();
 </script>
-<script src="../csh-community-v1.js?v=4" defer></script>
+<script src="../csh-community-v1.js?v=5" defer></script>
 </body></html>
 
 
