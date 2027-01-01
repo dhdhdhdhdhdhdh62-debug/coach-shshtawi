@@ -64,11 +64,14 @@ html[data-theme="light"] .rest *,
 html[data-theme="light"] #rt *{color:#3b2108!important}
 html[data-theme="light"] .sug{border:1px solid #d8a76a!important}
 
-/* ===== كارت «أيام التمرين» (ui-card) =====
-   كان بخلفية بني غامق (rgb(92,58,24)) في الوضع الفاتح، وجاره كارت فاتح.
-   القاعدة: الهيدر والشريط السفلي بس غامقين، فالكارت بقى فاتح في الفاتح. */
-html[data-theme="light"] .ui-card{background:#fffaf2!important;color:#3b2108!important;border:1px solid #dcb87a!important}
-html[data-theme="light"] .ui-card *{color:#3b2108!important}
+/* ===== كارتَي «تمارين اليوم» و«أيام التمرين» (ui-card) =====
+   قرار الكابتن (1 يناير 2027): خلفية الكارتين بني محروق في الوضع النهاري —
+   نفس درجة بني الهيدر والشريط السفلي (#5c3a18)، والكلام والأرقام كريمي فاتح.
+   الوضع الغامق زي ما هو، مفيش أي تغيير فيه. */
+html[data-theme="light"] .ui-card,
+html[data-theme="light"] .ui-card+.ui-card{background:#5c3a18!important;color:#ffe9cc!important;border:1px solid #7d5223!important;--u-ac:#ffa64d!important;--u-track:#ffe9cc4d!important;--u-ink:#ffe9cc!important;--u-ink2:#ffe9cc!important}
+html[data-theme="light"] .ui-card *{color:#ffe9cc!important}
+html[data-theme="light"] .ui-card .ui-ring b{color:#fff4e4!important}
 </style>
 <title>Coach Shshtawy | صفحة المتدرب</title><meta property="og:type" content="website"><meta property="og:site_name" content="Coach Shshtawy"><meta property="og:locale" content="ar_EG"><meta property="og:url" content="https://coach-shshtawy.pages.dev/trainee-app/"><meta property="og:title" content="لوحة المتدرب | ششتاوي"><meta property="og:description" content="برنامجك التدريبي والتغذوي من الكابتن ششتاوي: تمارين اليوم، سجل الأداء، ومتابعة أسبوعية."><meta property="og:image" content="https://coach-shshtawy.pages.dev/assets/og/og-coach-shshtawy-1200x1200.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="1200"><meta property="og:image:alt" content="Coach Shshtawy"><meta property="og:image" content="https://coach-shshtawy.pages.dev/assets/og/og-coach-shshtawy-1200x630.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="لوحة المتدرب | ششتاوي"><meta name="twitter:description" content="برنامجك التدريبي والتغذوي من الكابتن ششتاوي: تمارين اليوم، سجل الأداء، ومتابعة أسبوعية."><meta name="twitter:image" content="https://coach-shshtawy.pages.dev/assets/og/og-coach-shshtawy-1200x630.jpg">
 
@@ -1324,6 +1327,10 @@ function skipAll(){try{return JSON.parse(localStorage.getItem(skipK())||'{}')||{
 const isSkipped=(d,ws=wkFrom())=>{const c=cloudSkip(d,ws);return (c!==null?c:((skipAll()[ws])||[]).includes(d))&&!dayClosed(d,ws)};
 function setSkip(d,on){const a=skipAll(),ws=wkFrom(),l=(a[ws]||[]).filter(x=>x!==d);if(on)l.push(d);a[ws]=l;Object.keys(a).sort().slice(0,-4).forEach(k=>delete a[k]);try{localStorage.setItem(skipK(),JSON.stringify(a))}catch(e){}if(cloudSkip(d,ws)!==on)cloudMark({ws,day:d,skip:true,on})}
 const skipCount=(ws=wkFrom())=>progDays().filter((_,i)=>isSkipped(i,ws)).length;
+/* ===== كارت «أيام التمرين»: بيعرض أيام اتعمل فيها تمرين فعلًا الأسبوع ده (مش الأيام المقفولة بس) ===== */
+const trainedDays=(ws=wkFrom())=>{const to=wkTo(ws),d={};LOGS.forEach(l=>{if(l.kind==='workout'&&l.date>=ws&&l.date<=to)d[l.date]=1});return Object.keys(d).length};
+/* اليوم المتخطّى يتشال من المطلوب بس لو مفيش فيه ولا تمرين — يوم اتعمل فيه تمرين مايتحسبش متخطّي */
+const skippedEmpty=(ws=wkFrom())=>progDays().filter((_,i)=>isSkipped(i,ws)&&dayItems(i).every(it=>weekLogs(i,it.id,ws).length===0)).length;
 const weekFinished=(ws=wkFrom())=>{const n=progDays().length;return n>0&&closedCount(ws)>0&&closedCount(ws)+skipCount(ws)===n};
 const wOf=l=>l.perSet&&l.perSet.length?l.perSet.map(q=>Number(q.weight)||0):[Number(l.weight)||0];
 function prCheck(){try{
@@ -1762,7 +1769,7 @@ function markDone(){
  const el=$('prog');if(!el)return;const td=today();let done=0,tot=0;
  el.querySelectorAll('article.ex[data-id]').forEach(a=>{tot++;const ok=exDone(a.dataset.id);a.classList.toggle('done',ok);if(ok)done++});
  let wkFired=false;
- {const t0=cairoDay0();t0.setDate(t0.getDate()-(t0.getDay()+1)%7);const wd=closedCount();const ring=(id,a,b)=>{const e=$(id);if(!e)return;e.style.setProperty('--p',b?Math.min(100,Math.round(a/b*100)):0);e.firstChild.textContent=a+'/'+b};const pl=(T&&T.program&&T.program.days&&T.program.days.length)||0;ring('r1',done,tot);const pl2=Math.max(0,pl-skipCount());ring('r2',wd,pl2);{const r2=$('r2');if(r2)r2.classList.toggle('full',pl2>0&&wd>=pl2)}wkFired=wkCelebrate(wd,pl2,ymd(t0))}
+ {const t0=cairoDay0();t0.setDate(t0.getDate()-(t0.getDay()+1)%7);const wd=trainedDays();const ring=(id,a,b)=>{const e=$(id);if(!e)return;e.style.setProperty('--p',b?Math.min(100,Math.round(a/b*100)):0);e.firstChild.textContent=a+'/'+b};const pl=(T&&T.program&&T.program.days&&T.program.days.length)||0;ring('r1',done,tot);const pl2=Math.max(0,pl-skippedEmpty());const wd2=pl2>0?Math.min(wd,pl2):wd;ring('r2',wd2,pl2);{const r2=$('r2');if(r2)r2.classList.toggle('full',pl2>0&&wd2>=pl2)}wkFired=wkCelebrate(wd2,pl2,ymd(t0))}
  if(tot&&done===tot){const k='csh_party_'+cairoToday()+'_'+day;let seen=1;try{seen=localStorage.getItem(k);if(!seen)localStorage.setItem(k,'1')}catch(e){}if(!seen&&!wkFired){fx('day');if(window.cshParty)window.cshParty()}}
  if(tot&&done===tot&&!marked(day,wkFrom())){const lk=lockK(),d=day;setTimeout(()=>{try{if(marked(d,wkFrom()))return;if(lockK()===lk&&tab==='prog')lockDay();else markClosed(d)}catch(e){console.error(e)}},6000)}
  try{if(!wkFired)chalCheck()}catch(e){console.error(e)}
