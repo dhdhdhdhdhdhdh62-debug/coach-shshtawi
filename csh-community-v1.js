@@ -385,7 +385,13 @@
       paint();
       return true;
     }).catch(function (e) {
-      S.err = (String((e && e.message) || '') === 'cm-slow') ? 'النت بطيء والبوستات مجتش — جرّب تاني.' : errText(e);
+      var code = String((e && (e.code || e.message)) || '');
+      /* القراءة اترفضت والعضوية مش مسجلة على الجهاز ده؟ نسجلها ونحاول مرة تانية */
+      if (/permission|insufficient/i.test(code) && S.ensureMember && !S.memRetry) {
+        S.memRetry = 1;
+        return S.ensureMember().then(function () { return fetchFeed(); });
+      }
+      S.err = (code === 'cm-slow') ? 'النت بطيء والبوستات مجتش — جرّب تاني.' : errText(e);
       paint();
       return false;
     });
@@ -723,10 +729,13 @@
         if (!u) { S.err = 'محتاج تكون فاتح التطبيق بحسابك عشان تشوف المجتمع.'; paint(); return; }
         S.tid = myTid();
         S.name = MODE === 'coach' ? 'الكابتن ششتاوي' : myName();
-        /* العضوية تتسجل مرة واحدة على الجهاز — مش كل فتحة */
-        var mem = (MODE === 'coach' || store('csh_cm_mem')) ? Promise.resolve() :
-          f.F.setDoc(f.F.doc(f.db, 'communityMembers', u.uid), { tid: S.tid || '', ts: Date.now() }, { merge: true })
-            .then(function () { store('csh_cm_mem', '1'); }).catch(function () {});
+        /* العضوية تتسجل مرة واحدة لكل حساب على الجهاز — مش كل فتحة */
+        var ensureMember = function () {
+          return f.F.setDoc(f.F.doc(f.db, 'communityMembers', u.uid), { tid: S.tid || '', ts: Date.now() }, { merge: true })
+            .then(function () { store('csh_cm_mem', u.uid); }).catch(function () {});
+        };
+        S.ensureMember = ensureMember; S.memRetry = 0;
+        var mem = (MODE === 'coach' || store('csh_cm_mem') === u.uid) ? Promise.resolve() : ensureMember();
         /* الاشتراك والبوستات في نفس الوقت — مش واحد ورا التاني */
         var subP = checkSub(f, S.tid).then(function (sub) {
           S.canPost = !!(sub && sub.ok);
@@ -773,7 +782,7 @@
           if (!u) throw new Error('no-user');
           var t = myTid();
           return F.setDoc(F.doc(f.db, 'communityMembers', u.uid), { tid: t || '', ts: Date.now() }, { merge: true })
-            .then(function () { store('csh_cm_mem', '1'); });
+            .then(function () { store('csh_cm_mem', u.uid); });
         });
       }
       return ready.then(function () {
