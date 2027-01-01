@@ -503,6 +503,26 @@ function openClientProfile(id){
  go('client-profile');
  if($('profileClient'))$('profileClient').value=activeProfileClientId;
  cshSafeProfileRender();
+ /* القايمة المنسدلة لازم تطابق المتدرب المفتوح حتى لو حاجة تانية (مزامنة أو إعادة رسم
+    للمنتقي) عدّلت الاختيار بعد الرسم — بنثبّتها هنا وبعد لحظة كمان. */
+ cshSyncProfileSelect();
+ setTimeout(cshSyncProfileSelect,60);
+ setTimeout(cshSyncProfileSelect,400);
+}
+/* بتخلي #profileClient دايماً على المتدرب المفتوح، وبتضيف اختياره لو مش موجود في القايمة. */
+function cshSyncProfileSelect(){
+ try{
+  var sel=$('profileClient'); if(!sel)return;
+  var id=activeProfileClientId?String(activeProfileClientId):'';
+  if(!id){ if(sel.value)sel.value=''; return }
+  var has=false;
+  for(var i=0;i<sel.options.length;i++){ if(String(sel.options[i].value)===id){has=true;break} }
+  if(!has){
+   var c=loadClients().find(function(x){return String(x.id)===id});
+   var o=document.createElement('option'); o.value=id; o.textContent=c?c.name:'متدرب'; sel.appendChild(o);
+  }
+  if(String(sel.value)!==id)sel.value=id;
+ }catch(e){}
 }
 function profileCreateProgram(){
  const c=loadClients().find(x=>x.id===activeProfileClientId);
@@ -522,10 +542,11 @@ function profileOpenAnalytics(){
 function renderClientProfile(){
  const sel=$('profileClient');
  if(sel){
-  const prev=activeProfileClientId||sel.value;
+  const prev=String(activeProfileClientId||sel.value||'');
   sel.innerHTML='<option value="">اختر المتدرب</option>'+loadClients().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
-  if(loadClients().some(c=>c.id===prev))sel.value=prev;
+  if(prev&&loadClients().some(c=>String(c.id)===prev))sel.value=prev;
   activeProfileClientId=sel.value||activeProfileClientId;
+  if(typeof cshSyncProfileSelect==='function')cshSyncProfileSelect();
  }
  const root=$('clientProfileContent');if(!root)return;
  const c=loadClients().find(x=>x.id===activeProfileClientId);
