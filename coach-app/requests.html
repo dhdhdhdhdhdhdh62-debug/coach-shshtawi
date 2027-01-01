@@ -80,4 +80,27 @@ button.p,.btn.primary{background:#b8651a;border-color:#8a4a12;color:#fff}
 <script src="firebase-config.js"></script>
 <script type="module" src="requests.js?v=5"></script>
 <script src="js/csh-referral-core.js"></script><script type="module" src="join.js?v=9"></script>
+
+<style>
+body{padding-bottom:78px}
+#rqBar{position:fixed;left:0;right:0;bottom:0;z-index:9000;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#3a2410,#2a1a0b);border-top:1px solid #8a4a12}
+#rqBar a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;color:#f3d9b0;text-decoration:none;font-size:12px;font-weight:700;line-height:1.2}
+#rqBar a.on{background:#ffa552;color:#2a1a0b}
+#rqOff{position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:9001;display:none;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:800;text-align:center;background:#7a4a00;color:#fff;box-shadow:0 4px 12px #0004}
+</style>
+<script>
+(function(){
+  var bar=document.createElement('div');bar.id='rqBar';
+  bar.innerHTML='<a href="index.html?go=home">🏠<span>الرئيسية</span></a>'
+   +'<a href="index.html?go=clients">👥<span>المتدربين</span></a>'
+   +'<a href="index.html?go=builder">🏋️<span>البرامج</span></a>'
+   +'<a class="on" href="requests.html">📥<span>طلبات</span></a>';
+  document.body.appendChild(bar);
+  var off=document.createElement('div');off.id='rqOff';
+  off.textContent='🔌 أوفلاين — الطلبات الجديدة هتظهر أول ما النت يرجع';
+  document.body.appendChild(off);
+  function paint(){off.style.display=(navigator.onLine===false)?'block':'none'}
+  addEventListener('online',paint);addEventListener('offline',paint);paint();
+})();
+</script>
 </body></html>
