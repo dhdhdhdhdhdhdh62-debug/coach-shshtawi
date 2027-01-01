@@ -1119,6 +1119,8 @@ export class Store {
 /* واجهة زي KV بالظبط (get/put/delete/list) لكن على المخزن الجديد، مع كاش داخل الطلب
    وكتابة واحدة مجمّعة في الآخر — عشان عدد الطلبات يفضل صغير. */
 function makeStore(env){
+  /* لو ربط المخزن مش موجود في الرفع (حصل مرة)، منوقعش الوركر كله: نرجع لـKV */
+  if(!env.STORE) return env.PUSH;
   const stub = env.STORE.get(env.STORE.idFromName('main'));
   const cache = new Map();
   const puts = new Map();

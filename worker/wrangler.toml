@@ -1,0 +1,22 @@
+# إعداد الوركر csh-push — أي رفع بـwrangler من الفولدر ده لازم يمشي على الملف ده
+# عشان الروابط (bindings) ما تتحذفش. الـsecrets (VAPID_PRIVATE/VAPID_PUBLIC/GEMINI_API_KEY/PAGE_TOKEN)
+# بتفضل في Cloudflare نفسها ومش بتتكتب هنا.
+name = "csh-push"
+main = "csh-push.js"
+compatibility_date = "2024-06-01"
+
+[[kv_namespaces]]
+binding = "PUSH"
+id = "be31110328114326983d44265f39c46c"
+
+[ai]
+binding = "AI"
+
+# مخزن الإشعارات (Durable Object) — من غيره الوركر بيقع 1101 على كل الطلبات
+[[durable_objects.bindings]]
+name = "STORE"
+class_name = "Store"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Store"]
