@@ -80,8 +80,8 @@ function css(){
    /* الإشعارات و«شغل النهاردة» في الرئيسية بس */
    +'body:has(#page-home.hidden) #cshNotifyCard,body:has(#page-home.hidden) #cshToday{display:none!important}'
    /* صف التبويبات سطر واحد بيتسحب بالصابع */
-   +'html:root body #cshDoorStrip:not(#_){flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none}'
-   +'html:root body #cshDoorStrip:not(#_)>*{flex:0 0 auto!important;white-space:nowrap}'
+   +'html:root body #cshDoorStrip:not(#_){flex-wrap:wrap!important;overflow-x:visible!important;gap:6px!important}'
+   +'html:root body #cshDoorStrip:not(#_)>*{flex:1 1 30%!important;min-width:0!important;white-space:nowrap!important;font-size:12.5px!important;padding:8px 6px!important}'
    +'}';
   /* صفحات ورقة النظام مكررة في «أدوات» */
   m.textContent+='#moreSheet .more-grid,#moreSheet .more-panel>h3{display:none!important}';
