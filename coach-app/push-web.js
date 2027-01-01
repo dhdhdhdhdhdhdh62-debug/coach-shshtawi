@@ -3,6 +3,7 @@
 (function(){
 'use strict';
 var CFG = window.CSH_PUSH_CFG || {worker:'', vapid:''};   /* تتحدد بعد اختيار الاستضافة */
+function storeBase(){ return String(CFG.store || CFG.worker || '').replace(/\/+$/,''); }
 var KEY = 'csh_push_sub_v1';
 
 function supported(){ return ('Notification' in window) && ('serviceWorker' in navigator) && ('PushManager' in window); }
@@ -140,6 +141,7 @@ try{ addEventListener('online',function(){ setTimeout(retryPending,1500) }); set
    بنجرب نفس المسار من على دومين التطبيق (/push) اللي بيعدي على Cloudflare Pages Function. */
 function bases(){
   var b=[];
+  try{ if(CFG.store) b.push(String(CFG.store).replace(/\/+$/,'')); }catch(e){}
   try{ if(CFG.worker) b.push(String(CFG.worker).replace(/\/+$/,'')); }catch(e){}
   try{ b.push(location.origin+'/push'); }catch(e){}
   return b;

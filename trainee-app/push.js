@@ -4,6 +4,8 @@
  * - المفتاح العام بس هنا. المفتاح الخاص على السيرفر ومش موجود في الكود.
  */
 const CSH_PUSH_WORKER = 'https://csh-push.cshcoach.workers.dev';
+/* مخزن الاشتراكات المستقل — التسجيل وفحص الحالة عليه، مش على الوركر اللي بيترفع كتير */
+const CSH_STORE = 'https://csh-store.cshcoach.workers.dev';
 const CSH_PUSH_VAPID = 'BAcnetzDcwj9Zt1bMiFKUb5lQU0ASjgdglhpBzXY0jDhclXqNapzFSpOF1POPErBLK1jGhy1YOmvem-SMCR_P1o';
 const CSH_PUSH_KEY = 'csh_trainee_push_v1';
 
@@ -88,7 +90,7 @@ async function pSubscribe(reg){
 }
 
 async function pSend(sub){
-  var r = await fetch(CSH_PUSH_WORKER + '/subscribe', {
+  var r = await fetch(CSH_STORE + '/subscribe', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ sub: sub.toJSON(), ua: navigator.userAgent, role: 'trainee', tid: pTid() })
@@ -104,7 +106,7 @@ async function pRepair(){
   if(!sub) return false;
   var j = null;
   try{
-    var h = await fetch(CSH_PUSH_WORKER + '/health?k=' + encodeURIComponent(pTail(sub.endpoint)), { cache: 'no-store' });
+    var h = await fetch(CSH_STORE + '/health?k=' + encodeURIComponent(pTail(sub.endpoint)), { cache: 'no-store' });
     j = h.ok ? await h.json() : null;
   }catch(e){ return false; }
   if(!(j && j.ok === true && j.gone === true)) return false;
@@ -133,7 +135,7 @@ async function enable(){
   try{
     var oldSub = await reg.pushManager.getSubscription();
     if(oldSub){
-      var hh = await fetch(CSH_PUSH_WORKER + '/health?k=' + encodeURIComponent(pTail(oldSub.endpoint)), { cache: 'no-store' });
+      var hh = await fetch(CSH_STORE + '/health?k=' + encodeURIComponent(pTail(oldSub.endpoint)), { cache: 'no-store' });
       var jj = hh.ok ? await hh.json() : null;
       if(jj && jj.ok === true && jj.gone === true){ try{ await oldSub.unsubscribe(); }catch(e){} }
     }

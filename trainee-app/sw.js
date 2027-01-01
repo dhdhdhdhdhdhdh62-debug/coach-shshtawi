@@ -1,5 +1,5 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-2026-12-31.97';
+const CACHE_NAME = 'csh-trainee-2026-12-31.98';
 let OFFLINE_TEST = false; // للاختبار بس: بيخدم من الكاش كإن النت مقفول
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
@@ -211,7 +211,7 @@ const APP_SHELL = [
   './exercise-explain.js?v=5',
   './firebase-config.js',
   './trainee.webmanifest',
-  './push.js',
+  './push.js?v=2',
   './features.js',
   './load-mgmt.js',
   './social.js',
@@ -717,6 +717,16 @@ self.addEventListener('fetch', event => {
    نفس نمط coach-app/sw.js بس بمسارات وأيقونات تطبيق المتدرب.
    الرسالة ممكن تيجي معبّاة في الـpush نفسه، ولو فاضية بنجيب آخر رسالة محفوظة عند الوركر. */
 const CSH_PUSH_WORKER = 'https://csh-push.cshcoach.workers.dev';
+const CSH_STORE = 'https://csh-store.cshcoach.workers.dev';
+async function pushFetch(path, opts){
+  const list = [CSH_STORE, CSH_PUSH_WORKER];
+  let last = null;
+  for(const b of list){
+    try{ const r = await fetch(b + path, opts); if(r && r.ok) return r; last = r; }catch(e){ last = e; }
+  }
+  if(last && last.status) return last;
+  throw last || new Error('push-unreachable');
+}
 self.addEventListener('push', event => {
   event.waitUntil((async () => {
     let d = null;
@@ -729,7 +739,7 @@ self.addEventListener('push', event => {
     if (!d || !d.title) {
       try {
         if (k) {
-          const r = await fetch(CSH_PUSH_WORKER + '/last?k=' + encodeURIComponent(k), { cache: 'no-store' });
+          const r = await pushFetch('/last?k=' + encodeURIComponent(k), { cache: 'no-store' });
           if (r.ok) d = await r.json();
         }
       } catch (e) {}
@@ -737,7 +747,7 @@ self.addEventListener('push', event => {
     const title = (d && d.title) || 'الكابتن ششتاوي';
     const body = (d && d.body) || 'فيه تحديث جديد على التطبيق.';
     /* بلّغ السيرفر إن الإشعار وصل فعلًا واتعرض على الجهاز */
-    try { if (k) await fetch(CSH_PUSH_WORKER + '/seen?k=' + encodeURIComponent(k), { cache: 'no-store' }); } catch (e) {}
+    try { if (k) await pushFetch('/seen?k=' + encodeURIComponent(k), { cache: 'no-store' }); } catch (e) {}
     await self.registration.showNotification(title, {
       body: body,
       tag: (d && d.tag) || 'csh-trainee-push',

@@ -1,6 +1,6 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
 let OFFLINE_TEST = false; // للاختبار بس: بيخلي الـservice worker يخدم من الكاش كإن النت مقفول
-const CACHE_NAME = 'csh-coach-2026-12-31.188';
+const CACHE_NAME = 'csh-coach-2026-12-31.189';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const NETWORK_TIMEOUT = 4500;
 
@@ -144,8 +144,8 @@ APP_SHELL.push(
   './js/csh-bundle-c-v1.js?v=1',
   './coach-nav-v2.js?v=20',
   '../csh-community-v1.js?v=4',
-  './push-config.js?v=2',
-  './push-web.js?v=11',
+  './push-config.js?v=3',
+  './push-web.js?v=12',
   './js/csh-clients-cloud-v1.js?v=67',
   './js/csh-photo-cloud-v1.js?v=2',
   './push-state-v1.js?v=11',
@@ -583,6 +583,17 @@ self.addEventListener('fetch', event => {
 });
 /* ==== Web Push من سيرفرنا (VAPID) — لازم يكون فيه مستمع push وإلا الإشعار بيتمسح بصمت ==== */
 const CSH_PUSH_WORKER = 'https://csh-push.cshcoach.workers.dev';
+const CSH_STORE = 'https://csh-store.cshcoach.workers.dev';
+/* بنجرب المخزن المستقل الأول، وبعده الوركر — عشان رفعات csh-push ما توقفش الإشعارات */
+async function pushFetch(path, opts){
+  const list = [CSH_STORE, CSH_PUSH_WORKER];
+  let last = null;
+  for(const b of list){
+    try{ const r = await fetch(b + path, opts); if(r && r.ok) return r; last = r; }catch(e){ last = e; }
+  }
+  if(last && last.status) return last;
+  throw last || new Error('push-unreachable');
+}
 self.addEventListener('push', event => {
   event.waitUntil((async () => {
     let d = null;
@@ -592,7 +603,7 @@ self.addEventListener('push', event => {
         const sub = await self.registration.pushManager.getSubscription();
         const k = String(sub && sub.endpoint || '').slice(-24);
         if (k) {
-          const r = await fetch(CSH_PUSH_WORKER + '/last?k=' + encodeURIComponent(k), { cache: 'no-store' });
+          const r = await pushFetch('/last?k=' + encodeURIComponent(k), { cache: 'no-store' });
           if (r.ok) d = await r.json();
         }
       } catch (e) {}
@@ -603,7 +614,7 @@ self.addEventListener('push', event => {
     try{
       const sub2 = await self.registration.pushManager.getSubscription();
       const kk = String(sub2 && sub2.endpoint || '').slice(-24);
-      if(kk) await fetch(CSH_PUSH_WORKER + '/seen?k=' + encodeURIComponent(kk), {cache:'no-store'});
+      if(kk) await pushFetch('/seen?k=' + encodeURIComponent(kk), {cache:'no-store'});
     }catch(e){}
     /* التطبيق مفتوح؟ نقطة على مكان الإشعار بدل صوت (المستخدم طلب كده) */
     try{
@@ -627,7 +638,7 @@ self.addEventListener('push', event => {
     try {
       const sub = await self.registration.pushManager.getSubscription();
       const k = String((sub && sub.endpoint) || '').slice(-24);
-      if (k) await fetch(CSH_PUSH_WORKER + '/last?k=' + encodeURIComponent(k), { cache: 'no-store' });
+      if (k) await pushFetch('/last?k=' + encodeURIComponent(k), { cache: 'no-store' });
     } catch (e) {}
   })());
 });
