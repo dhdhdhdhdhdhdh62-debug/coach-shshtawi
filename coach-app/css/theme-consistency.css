@@ -148,3 +148,10 @@ header.top.top-v3 .cshBar-av{width:78px!important;height:78px!important}
 /* زرار «أدوات» (☰) كان قاعد على الاسم COACH SHSHTAWY؛ اتنقل في الفراغ بين الاسم واللوجو اللي على اليمين */
 header.top.top-v3 #cshHdrTools{left:auto!important;right:calc(3.2% + 84px)!important;transform:translateY(-50%)!important;width:34px!important;height:34px!important;min-width:34px!important}
 @media(max-width:400px){header.top.top-v3 #cshHdrTools{right:calc(3.2% + 80px)!important;width:30px!important;height:30px!important;min-width:30px!important}}
+
+/* شريط التابات الفرعي (تصميم برنامج / برامجي المحفوظة …) ما يتقطعش على الموبايل */
+.pg-tabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+.pg-tabs::-webkit-scrollbar{display:none}
+.pg-tabs>button{flex:0 0 auto!important;white-space:nowrap!important}
+/* شريط «فيه نسخة جديدة» كان بيقعد فوق زرار «أدوات» في الهيدر؛ اتنقل فوق الشريط السفلي */
+#updBar{top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 86px)!important}
