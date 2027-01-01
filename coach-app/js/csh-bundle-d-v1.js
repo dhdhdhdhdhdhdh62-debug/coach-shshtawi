@@ -763,3 +763,69 @@
   });
 })();
 
+
+/* ==== تحديث تلقائي من غير ما الكابتن يدوس حاجة ====
+   - بيفحص نسخة جديدة أول ما التطبيق يفتح، وكل 10 دقايق وهو مفتوح.
+   - لو لقى نسخة جديدة بيستنى لحد ما الشاشة تبقى مستقرة (مفيش كتابة ولا نافذة مفتوحة)
+     وبعدين يفعّلها ويعمل إعادة تحميل واحدة.
+   - بيخفي شريط «فيه نسخة جديدة» لأن مفيش داعي يطلب من المستخدم يدوس. */
+(function () {
+  if (!('serviceWorker' in navigator)) return;
+  var applied = false, lastAct = Date.now(), ticks = 0;
+  ['click', 'keydown', 'input', 'scroll', 'touchstart'].forEach(function (e) {
+    addEventListener(e, function () { lastAct = Date.now(); }, { passive: true });
+  });
+  function busy() {
+    try {
+      if (document.visibilityState !== 'visible') return true;
+      var ae = document.activeElement;
+      if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return true;
+      if (document.querySelector('dialog[open],[role=dialog]:not([hidden]),.ob-back,#logSheet,.sheet,.modal')) return true;
+      if (document.body.classList.contains('csh-busy')) return true;
+      return (Date.now() - lastAct) < 4000;
+    } catch (e) { return false }
+  }
+  function apply(reg) {
+    if (applied) return;
+    try {
+      var last = Number(sessionStorage.getItem('csh_autoupd_at') || 0);
+      if (Date.now() - last < 90000) return;      /* إعادة تحميل واحدة كل دقيقة ونص بالكتير */
+      sessionStorage.setItem('csh_autoupd_at', String(Date.now()));
+    } catch (e) {}
+    applied = true;
+    try { if (reg && reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+    setTimeout(function () { location.reload(); }, 900);
+  }
+  function check() {
+    if (applied || ticks > 200) return;
+    ticks++;
+    navigator.serviceWorker.getRegistration().then(function (reg) {
+      if (!reg) return;
+      try { reg.update().catch(function () {}); } catch (e) {}
+      if (reg.waiting && navigator.serviceWorker.controller) {
+        if (busy()) setTimeout(check, 6000); else apply(reg);
+      }
+    }).catch(function () {});
+  }
+  navigator.serviceWorker.ready.then(function (reg) {
+    try {
+      reg.addEventListener('updatefound', function () {
+        var n = reg.installing; if (!n) return;
+        n.addEventListener('statechange', function () {
+          if (n.state === 'installed' && navigator.serviceWorker.controller) setTimeout(check, 1200);
+        });
+      });
+    } catch (e) {}
+    setTimeout(check, 3500);
+    setInterval(check, 600000);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') setTimeout(check, 1500) });
+    addEventListener('online', function () { setTimeout(check, 1500) });
+  }).catch(function () {});
+  /* شريط «فيه نسخة جديدة» مش محتاجينه */
+  try {
+    new MutationObserver(function () {
+      var b = document.getElementById('updBar');
+      if (b && b.style.display !== 'none') b.style.display = 'none';
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  } catch (e) {}
+})();
