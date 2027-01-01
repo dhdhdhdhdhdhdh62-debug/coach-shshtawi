@@ -756,3 +756,61 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 
+
+/* ===== كل روابط المتدربين مفعّلة دايمًا (قرار المستخدم، 1 يناير 2027) =====
+   مفيش خطوة تفعيل يدوية: أول ما الكابتن يفتح التطبيق، أي رابط ناقص أو مقفول
+   بيبقى مفعّل أوتوماتيك. الكتابة للكابتن بس حسب قواعد Firestore.
+   بيشتغل مرة كل 12 ساعة، وبيعدّي على روابط المتدربين المحفوظة على جهازه. */
+(function(){
+  'use strict';
+  function S(){ return window.__cshS || null; }
+  function api(){ var s = S(); return s && s.api ? s.api : null; }
+  function db(){ var s = S(); return s && s.db ? s.db : null; }
+  function tids(){
+    var out = [];
+    try{
+      var m = JSON.parse(localStorage.getItem('csh_online_links_v1') || '{}') || {};
+      Object.keys(m).forEach(function(k){ var t = m[k] && m[k].tid; if(t && out.indexOf(t) < 0) out.push(t); });
+    }catch(e){}
+    return out;
+  }
+  var KEY = 'csh_link_auto_v1';
+  function recent(){ try{ return Date.now() - Number(localStorage.getItem(KEY) || 0) < 12 * 3600 * 1000 }catch(e){ return false } }
+  function stamp(){ try{ localStorage.setItem(KEY, String(Date.now())) }catch(e){} }
+
+  async function run(){
+    if(recent()) return;
+    var A = api(), D = db();
+    if(!A || !D) return;
+    var list = tids();
+    if(!list.length){ stamp(); return; }
+    var fixed = 0;
+    for(var i = 0; i < list.length; i++){
+      var tid = list[i];
+      try{
+        var snap = await A.getDoc(A.doc(D, 'trainees', tid, 'linkAccess', 'status'));
+        var d = snap && snap.exists ? snap.data() : null;
+        if(d && d.enabled === true) continue;
+        await A.setDoc(A.doc(D, 'trainees', tid, 'linkAccess', 'status'),
+          { enabled: true, devicesOnly: false, approvedAt: Date.now(), approvedBy: 'coach', autoEnabled: true },
+          { merge: true });
+        fixed++;
+      }catch(e){ /* مشكلة نت أو صلاحية: نحاول في الفتحة الجاية */ }
+    }
+    stamp();
+    try{
+      if(fixed && typeof window.toast === 'function') window.toast('روابط ' + fixed + ' متدرب اتفعّلت أوتوماتيك ✓');
+    }catch(e){}
+  }
+
+  var tries = 0;
+  var t = setInterval(function(){
+    tries++;
+    var s = S();
+    if(s && s.user && api() && db()){ clearInterval(t); run().catch(function(){}); }
+    else if(tries > 120) clearInterval(t);
+  }, 1500);
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'visible'){ try{ run().catch(function(){}) }catch(e){} }
+  });
+})();
