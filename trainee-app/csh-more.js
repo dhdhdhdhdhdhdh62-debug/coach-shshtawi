@@ -750,12 +750,13 @@
 })();
 
 /* ===== سبب الرفض الحقيقي + إصلاح الجلسة =====
-   لما Firestore يرفض تسجيل (permission-denied) بنعمل حاجتين:
-   1) نجدّد جلسة الدخول المجهولة (أو نسجّل واحدة جديدة) ونعيد المحاولة مرة واحدة —
+   لما Firestore يرفض تسجيل (permission-denied):
+   1) بنجدّد جلسة الدخول المجهولة (أو نسجّل واحدة جديدة) ونعيد المحاولة مرة واحدة،
       لأن الرفض ساعات بيكون إن الجلسة لسه مش جاهزة وقت الكتابة.
-   2) نقرا حالة الرابط من trainees/{tid}/linkAccess/status وبنقول للمتدرب السبب
-      الحقيقي بالعربي: الرابط مش متفعل / الاشتراك خلص أو الحساب متوقف.
-   الرسائل كلها عربي بسيط، مفيش أي كود إنجليزي في واجهة المتدرب. */
+   2) بنقرا حالة الرابط (linkAccess/status) وحالة المتدرب نفسه (trainees/{tid})،
+      وبنقول السبب الحقيقي بالعربي: الرابط مش متفعل / الفترة التجريبية خلصت /
+      الاشتراك خلص / الحساب متوقف عند الكابتن.
+   مفيش أي كود إنجليزي بيظهر للمتدرب. */
 (function(){
   'use strict';
   var FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
@@ -769,15 +770,17 @@
       return /^[a-z0-9]{16,40}$/.test(s) ? s : '';
     }catch(e){ return ''; }
   }
-  function hasPerm(){ return /permission|denied/i.test(String((document.getElementById('cshOutbox') || {}).textContent || '')) ; }
   function boxShown(id){ var e = document.getElementById(id); return !!(e && e.style.display !== 'none' && !e.hidden); }
 
-  var reason = null, busy = false, lastTry = 0, lastPaint = '';
+  var reason = null, busy = false, lastTry = 0;
 
   function msg(){
     if(reason === 'nolink') return 'الرابط لسه مش متفعل عند الكابتن — كلّمه يفعّله، وبعدها اضغط للمحاولة';
-    if(reason === 'closed') return 'التسجيل مش واصل للسيرفر — ممكن الاشتراك خلص أو الحساب متوقف. السجل محفوظ على جهازك ومش هيضيع، وكلّم الكابتن';
-    return 'التسجيل مش واصل للكابتن — بنحاول تاني. لو فضل كده كلّم الكابتن';
+    if(reason === 'trial') return 'الفترة التجريبية خلصت — كلّم الكابتن يفعّل اشتراكك، وبعدها اضغط للمحاولة';
+    if(reason === 'sub') return 'اشتراكك خلص — كلّم الكابتن يجدده، وبعدها اضغط للمحاولة';
+    if(reason === 'frozen') return 'حسابك متوقف عند الكابتن — كلّمه يفعّله، وبعدها اضغط للمحاولة';
+    if(reason === 'other') return 'السيرفر رافض حفظ السجل — كلّم الكابتن. السجل محفوظ على جهازك ومش هيضيع';
+    return 'مش قادر أوصل للسيرفر — السجل محفوظ على جهازك ومش هيضيع، وبنحاول لوحدنا';
   }
 
   function appInst(){
@@ -800,16 +803,29 @@
     }).catch(function(){ return false });
   }
 
-  function readStatus(){
+  /* بترجع سبب الرفض: nolink / trial / sub / frozen / other / unknown */
+  function diagnose(){
     return mod('firebase-firestore.js').then(function(F){
       return appInst().then(function(app){
-        if(!app || !tid()) return 'unknown';
+        var id = tid();
+        if(!app || !id) return 'unknown';
         var db = null;
         try{ db = F.getFirestore(app); }catch(e){ return 'unknown'; }
-        return F.getDoc(F.doc(db, 'trainees', tid(), 'linkAccess', 'status')).then(function(s){
-          if(!s.exists()) return 'nolink';
-          var d = s.data() || {};
-          return d.enabled === true ? 'closed' : 'nolink';
+        return F.getDoc(F.doc(db, 'trainees', id, 'linkAccess', 'status')).then(function(ls){
+          var d = ls.exists() ? (ls.data() || {}) : null;
+          if(!d || d.enabled !== true) return 'nolink';
+          /* الرابط متفعل — نشوف المتدرب نفسه: متوقف؟ تجريبي خلص؟ اشتراك خلص؟ */
+          return F.getDoc(F.doc(db, 'trainees', id)).then(function(ts){
+            if(!ts.exists()) return 'other';
+            var t = ts.data() || {}, now = Date.now();
+            if(t.frozen === true) return 'frozen';
+            if(t.trial === true){
+              var days = Number(t.trialDays || 15), st = Number(t.trialStartedAt || 0);
+              if(!st || now > st + days * 86400000) return 'trial';
+            }
+            if(t.subEndTs && now > Number(t.subEndTs) + 3 * 86400000) return 'sub';
+            return 'other';
+          }, function(){ return 'sub' });
         }, function(){ return 'unknown' });
       });
     }).catch(function(){ return 'unknown' });
@@ -818,20 +834,22 @@
   function apply(){
     var want = msg();
     var o = document.getElementById('cshOutbox');
-    if(o && /تسجيل مش واصل للكابتن/.test(o.textContent || '') && o.textContent !== want){
-      var n = (o.textContent.match(/^\s*\S+\s+(\d+)/) || [])[1];
-      o.textContent = (n ? '⚠️ ' + n + ' ' : '⚠️ ') + want;
+    if(o && /تسجيل مش واصل للكابتن/.test(o.textContent || '')){
+      var n = (o.textContent.match(/(\d+)\s*تسجيل/) || [])[1];
+      var next = (n ? '⚠️ ' + n + ' تسجيل مش واصل للكابتن — ' : '⚠️ ') + want;
+      if(o.textContent !== next) o.textContent = next;
     }
     var b = document.getElementById('cshSaveErr');
     if(b){
       var m = b.querySelector('div');
-      if(m && /الرابط مش مفعّل|مش قادر أوصّل|مش اتحفظ/.test(m.textContent || '')){
-        var permMsg = reason === 'closed'
-          ? 'السجل مش اتحفظ — ممكن الاشتراك خلص أو الحساب متوقف. السجل محفوظ على جهازك ومش هيضيع، وكلّم الكابتن.'
-          : (reason === 'nolink'
-              ? 'الرابط لسه مش متفعل عند الكابتن — كلّمه يفعّله، وبعدها اضغط «إعادة المحاولة».'
-              : 'السجل مش اتحفظ عند الكابتن — محفوظ على جهازك ومش هيضيع. بنحاول تلقائي.');
-        if(m.textContent !== permMsg) m.textContent = permMsg;
+      if(m && /الرابط مش مفعّل|مش قادر أوصّل|مش اتحفظ|الاشتراك|الحساب متوقف|التجريبية|متفعل/.test(m.textContent || '')){
+        var line = reason === 'nolink' ? 'الرابط لسه مش متفعل عند الكابتن — كلّمه يفعّله، وبعدها اضغط «إعادة المحاولة».'
+          : reason === 'trial' ? 'الفترة التجريبية خلصت — كلّم الكابتن يفعّل اشتراكك، وبعدها اضغط «إعادة المحاولة». السجل محفوظ على جهازك ومش هيضيع.'
+          : reason === 'sub' ? 'اشتراكك خلص — كلّم الكابتن يجدده، وبعدها اضغط «إعادة المحاولة». السجل محفوظ على جهازك ومش هيضيع.'
+          : reason === 'frozen' ? 'حسابك متوقف عند الكابتن — كلّمه يفعّله، وبعدها اضغط «إعادة المحاولة». السجل محفوظ على جهازك ومش هيضيع.'
+          : reason === 'other' ? 'السيرفر رافض حفظ السجل — كلّم الكابتن. السجل محفوظ على جهازك ومش هيضيع.'
+          : 'السجل محفوظ على جهازك ومش هيضيع — بنحاول تلقائي.';
+        if(m.textContent !== line) m.textContent = line;
       }
     }
   }
@@ -841,7 +859,7 @@
     var now = Date.now();
     if(now - lastTry < 45000) return;
     lastTry = now; busy = true;
-    refreshSession().then(function(){ return readStatus() }).then(function(r){
+    refreshSession().then(function(){ return diagnose() }).then(function(r){
       reason = r;
       apply();
       try{ if(window.__cshOutbox && window.__cshOutbox.retry) window.__cshOutbox.retry(true); }catch(e){}
@@ -852,8 +870,7 @@
   setInterval(function(){
     try{
       var o = document.getElementById('cshOutbox');
-      var b = boxShown('cshSaveErr');
-      var perm = (o && /تسجيل مش واصل للكابتن/.test(o.textContent || '')) || b;
+      var perm = (o && /تسجيل مش واصل للكابتن/.test(o.textContent || '')) || boxShown('cshSaveErr');
       if(!perm) return;
       apply();
       recover();
