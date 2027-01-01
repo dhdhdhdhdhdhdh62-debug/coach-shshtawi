@@ -139,11 +139,12 @@ html[data-theme="light"] #page-methods li{color:#3b2108!important}
    شيب الحساب (.coach-chip) كان ملزوق في حافة الهيدر فالصورة بتطلع مقصوصة،
    وصورة الحساب على اليمين كانت أطول من الهيدر فبتتقص من تحت. */
 header.top.top-v3 .coach-chip{left:12px!important}
-/* اللوجو في الهيدر بقى واحد بس: البراند (اللوجو + الاسم) في النص.
-   النسخة المكرّرة اللي كانت على اليمين اتشالت من الهيدر، ونسخة صغيرة منها بقت جوه «أدوات».
-   واللوجو نفسه بقى أصغر شوية. */
-header.top.top-v3 .cshBrand{left:50%!important;transform:translate(-50%,-50%)!important}
-header.top.top-v3 .cshBrand-mark{width:56px!important;height:56px!important}
-header.top.top-v3 .cshBrand-word{font-size:10.5px!important}
-/* زرار «أدوات» (☰) كان قاعد على الاسم COACH SHSHTAWY؛ اتنقل آخر الهيدر على اليمين عشان مفيش حاجة تحته */
-header.top.top-v3 #cshHdrTools{left:92%!important}
+/* اللوجوهات الاتنين في مكانهم القديم بالظبط — مفيش شيل ومفيش نقل.
+   التغيير الوحيد في المقاس: اللوجو اللي في النص 72 → 64، والاسم 11.5 → 11،
+   واللوجو المدوّر اللي على اليمين 86 → 78. */
+header.top.top-v3 .cshBrand-mark{width:64px!important;height:64px!important}
+header.top.top-v3 .cshBrand-word{font-size:11px!important}
+header.top.top-v3 .cshBar-av{width:78px!important;height:78px!important}
+/* زرار «أدوات» (☰) كان قاعد على الاسم COACH SHSHTAWY؛ اتنقل في الفراغ بين الاسم واللوجو اللي على اليمين */
+header.top.top-v3 #cshHdrTools{left:auto!important;right:calc(3.2% + 84px)!important;transform:translateY(-50%)!important;width:34px!important;height:34px!important;min-width:34px!important}
+@media(max-width:400px){header.top.top-v3 #cshHdrTools{right:calc(3.2% + 80px)!important;width:30px!important;height:30px!important;min-width:30px!important}}
