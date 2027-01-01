@@ -712,14 +712,8 @@ body.csh-calc-open{padding-bottom:0}
 .pk-days li b{margin-inline-start:auto;font:800 14px/1.4 Changa,Tahoma,sans-serif;color:#3b2108}
 .pk-days li em{font-style:normal;color:#8a6a45}
 .pk-fine{margin:12px 0 0;font:600 11px/1.9 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#8a6a45}
-.pk-close{margin-top:18px;border:1px solid #e3b774;border-radius:18px;padding:16px;background:linear-gradient(180deg,#fff8ec,#f8e8d1)}
-.pk-close h3{margin:0;font:800 16px/1.5 Changa,Tahoma,sans-serif;color:#3b2108}
-.pk-close p{margin:7px 0 0;font:600 13px/1.95 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#5a3d1c}
-.pk-wa{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;border-radius:14px;padding:13px;background:linear-gradient(180deg,#ffd88f,#f4a72a 55%,#e08f1c);color:#2a1504;text-decoration:none;font:800 14.5px/1 Changa,Tahoma,sans-serif}
-.pk-wa svg{width:17px;height:17px;fill:currentColor;flex:none}
-.pk-close small{display:block;margin:10px 0 0;font:600 11.5px/1.85 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#8a6a45}
 </style>
-<section class="pk" id="plans" style="padding-bottom:96px">
+<section class="pk" id="plans" style="padding-bottom:34px">
   <div class="wrap">
     <p class="pk-eyebrow">اختار باقتك</p>
     <h2>الفرق بين الباقات مش في الشغل — في قد إيه أنا معاك</h2>
@@ -749,25 +743,22 @@ body.csh-calc-open{padding-bottom:0}
       </ul>
       <p class="pk-fine">السعر المشطوب في كل باقة = نفس المدة لو دفعتها شهر ورا شهر (250 جنيه للشهر). كل الأرقام دي من أسعاري، مفيش رقم متحسّب على الماشي.</p>
     </div>
-    <div class="pk-close">
-      <h3>مش عارف تختار؟</h3>
-      <p>ابعتلي هدفك وعدد الأيام اللي تقدر تتمرن، وأنا أقولك أنهي باقة تكفي وأيها زيادة عليك. مش هبيعلك أكتر من اللي محتاجه.</p>
-      <a class="pk-wa" id="pkWa" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-2.9.8.8-2.8-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.6-1.2.1-.2 0-.4 0-.5s-.6-1.5-.8-2-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3A2.9 2.9 0 0 0 7 9.4a5 5 0 0 0 1.1 2.7 11 11 0 0 0 4.2 3.7c1.6.7 2.2.7 2.9.6a2.5 2.5 0 0 0 1.7-1.2 2 2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>كلّم الكابتن على واتساب</a>
-      <small>ولو مش متأكد، ابدأ بالشهر الأول وقرر بعدها.</small>
-    </div>
+    
   </div>
 </section>
 
 <section class="ad" id="addons">
   <div class="wrap">
-    <details class="csh-fold">
-      <summary>نظام غذائي بس أو تمرين بس</summary>
-      <div class="csh-fold-in">
-        <h2>محتاج حاجة واحدة بس؟</h2>
-        <p class="note">لو عايز نظام غذائي بس أو نظام تمرين بس، ده اختيارك.</p>
-        <div id="addList"></div>
-      </div>
-    </details>
+    <div class="ad-folds">
+      <details class="csh-fold">
+        <summary>تمرين بس</summary>
+        <div class="csh-fold-in"><div class="addList" id="addListTrain"></div></div>
+      </details>
+      <details class="csh-fold">
+        <summary>نظام غذائي بس</summary>
+        <div class="csh-fold-in"><div class="addList" id="addListDiet"></div></div>
+      </details>
+    </div>
   </div>
 </section>
 
@@ -804,7 +795,7 @@ body.csh-calc-open{padding-bottom:0}
 .soc-row a{display:inline-flex;align-items:center;gap:6px;font:700 12.5px/1.8 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#8a5a12;text-decoration:none;border-bottom:1px solid rgba(138,90,18,.32);padding-bottom:1px}
 .soc-row svg{width:15px;height:15px;fill:currentColor;flex:none}
 </style>
-<footer style="padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))"><div class="wrap">الكابتن ششتاوي · تدريب وتغذية ومتابعة<div class="soc-row"><a href="https://www.tiktok.com/@coach_shshtawy" target="_blank" rel="noopener" aria-label="تيك توك الكابتن ششتاوي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 5.82A5.6 5.6 0 0 1 15.3 3h-2.9v12.4a2.6 2.6 0 1 1-2.6-2.6c.27 0 .53.04.78.12V9.9a5.6 5.6 0 1 0 4.72 5.5V8.9a8.3 8.3 0 0 0 4.7 1.45V7.4a5.5 5.5 0 0 1-3.4-1.58z"/></svg>تيك توك — @coach_shshtawy</a></div><div class="csh-credit">ميديا التمارين من <a href="https://github.com/laurentwu/open-exercises-dataset" target="_blank" rel="noopener">Open Exercises Dataset</a> (CC BY 4.0)</div></div></footer>
+<footer style="padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))"><div class="wrap">الكابتن ششتاوي · تدريب وتغذية ومتابعة<div class="soc-row"><a href="https://wa.me/201211066612?text=%D8%B9%D9%86%D8%AF%D9%8A%20%D8%B3%D8%A4%D8%A7%D9%84%20%D9%8A%D8%A7%20%D9%83%D8%A7%D8%A8%D8%AA%D9%86" target="_blank" rel="noopener" aria-label="واتساب الكابتن ششتاوي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-2.9.8.8-2.8-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.6-1.2.1-.2 0-.4 0-.5s-.6-1.5-.8-2-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3A2.9 2.9 0 0 0 7 9.4a5 5 0 0 0 1.1 2.7 11 11 0 0 0 4.2 3.7c1.6.7 2.2.7 2.9.6a2.5 2.5 0 0 0 1.7-1.2 2 2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>واتساب</a><a href="https://www.tiktok.com/@coach_shshtawy" target="_blank" rel="noopener" aria-label="تيك توك الكابتن ششتاوي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 5.82A5.6 5.6 0 0 1 15.3 3h-2.9v12.4a2.6 2.6 0 1 1-2.6-2.6c.27 0 .53.04.78.12V9.9a5.6 5.6 0 1 0 4.72 5.5V8.9a8.3 8.3 0 0 0 4.7 1.45V7.4a5.5 5.5 0 0 1-3.4-1.58z"/></svg>تيك توك — @coach_shshtawy</a></div><div class="csh-credit">ميديا التمارين من <a href="https://github.com/laurentwu/open-exercises-dataset" target="_blank" rel="noopener">Open Exercises Dataset</a> (CC BY 4.0)</div></div></footer>
 
 <div class="bar"><a class="btn" href="../trainee-app/join.html?mode=train&amp;plan=%D8%AA%D8%AC%D8%B1%D9%8A%D8%A8%D9%8A&amp;pkgLen=%D8%AA%D8%AC%D8%B1%D8%A8%D8%A9+%D9%85%D8%AC%D8%A7%D9%86%D9%8A%D8%A9+%D9%A7+%D8%A3%D9%8A%D8%A7%D9%85&amp;trial=1&amp;src=offer" data-track="site:barTrial">جرّب 7 أيام مجانًا</a></div>
 <script src="../trainee-app/firebase-config.js"></script>
@@ -1028,7 +1019,7 @@ function open(i,from){
   var cp=box.querySelector('[data-copy]');
   if(cp)cp.onclick=function(){var v=cp.getAttribute('data-copy');var done=function(){var o=cp.textContent;cp.textContent='اتنسخ ✓';setTimeout(function(){cp.textContent=o},1600)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(done,function(){prompt('انسخ الرقم:',v)});else prompt('انسخ الرقم:',v)};
 }
-var AL=document.getElementById('addList');
+var ADD_BOX={train:document.getElementById('addListTrain'),diet:document.getElementById('addListDiet')};
 var ICO_APPLE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.3c-1.1-1.6-3.3-2.2-5-1.1-2 1.3-2.4 4.2-1.3 6.9 1 2.4 2.6 4.4 4.3 4.4.8 0 1.3-.4 2-.4s1.2.4 2 .4c1.7 0 3.3-2 4.3-4.4 1.1-2.7.7-5.6-1.3-6.9-1.7-1.1-3.9-.5-5 1.1z"/><path d="M11.6 8.1c-.2-1.9.8-3.4 2.7-4-.1 1.9-1 3.3-2.7 4z"/></svg>';
 var ICO_DUMBBELL='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="9.5" width="2.6" height="5" rx="1"/><rect x="6" y="6.8" width="3.2" height="10.4" rx="1.2"/><rect x="14.8" y="6.8" width="3.2" height="10.4" rx="1.2"/><rect x="18.9" y="9.5" width="2.6" height="5" rx="1"/><rect x="9.2" y="10.8" width="5.6" height="2.4" rx="1"/></svg>';
 var ICO_TROPHY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.6h8v5.2a4 4 0 0 1-8 0V3.6z"/><path d="M8 5.2H5.4a2.6 2.6 0 0 0 2.6 2.6V5.2zM16 5.2h2.6a2.6 2.6 0 0 1-2.6 2.6V5.2z"/><rect x="11.1" y="12.4" width="1.8" height="3.2"/><rect x="7.6" y="15.6" width="8.8" height="2.2" rx="1.1"/><rect x="6.6" y="18.4" width="10.8" height="2.2" rx="1.1"/></svg>';
@@ -1042,15 +1033,16 @@ ADD.forEach(function(a,i){
    +'<span class="lz-a"><button type="button" class="lz-buy" data-i="'+i+'">'+ICO_CART+'اشتري الآن</button>'
    +'<button type="button" class="lz-more" data-i="'+i+'">اعرف التفاصيل ›</button></span></span>'
    +'<span class="lz-p"><b>'+E(lat(a.price))+'</b><i>جنيه مصري</i></span>';
-  AL.appendChild(d);
+  (ADD_BOX[a.id]||document.getElementById('addons')).appendChild(d);
 });
-AL.addEventListener('click',function(e){
+function onAddClick(e){
   var b=e.target.closest?e.target.closest('button[data-i]'):null;if(!b)return;
   var i=+b.getAttribute('data-i'),a=ADD[i];
   if(b.classList.contains('lz-buy')){e.preventDefault();
     window.open(waLink('عايز أشترك في '+a.name+' ('+a.len+' - '+a.price+' جنيه) يا كابتن'),'_blank','noopener');
   }else{openAdd(i,b)}
-});
+}
+['train','diet'].forEach(function(k){var bx=ADD_BOX[k];if(bx)bx.addEventListener('click',onAddClick)});
 function openAdd(i,from){
   var a=ADD[i];last=from;track(a.id,'open');
   var sum=ADD.reduce(function(t,x){return t+(x.price||0)},0),full=PK[0],fp=parseInt(String(full.price).replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}),10);
@@ -1236,6 +1228,12 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
 .csh-fold[open]>summary::after{content:"−"}
 .csh-fold[open]>summary{border-bottom-left-radius:0;border-bottom-right-radius:0;margin-bottom:0}
 .csh-fold-in{padding-top:10px}
+/* بلوكين مقفولين تحت الباقات على طول: تمرين بس / نظام غذائي بس — كل واحد بيفتح لوحده */
+.ad{padding:6px 0 56px}
+.ad-folds{display:grid;gap:10px}
+.ad-folds .csh-fold-in{padding:10px 0 0}
+.ad-folds .lz{margin-bottom:0}
+.ad-folds .csh-fold[open]>summary{border-radius:14px;border-bottom:1px solid var(--line)}
 .csh-fold-gift>summary{margin-bottom:0}
 .csh-trial-btn{display:inline-block;margin:10px 0 0;padding:10px 18px;font-size:15px;border-radius:12px;text-decoration:none}
 @media(max-width:759px){.csh-fold>summary{font-size:16px;padding:13px 14px}}
@@ -1443,10 +1441,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
 #pkList .pkc:nth-child(2){--x:-90%;--y:-60%;--r:-14deg}
 #pkList .pkc:nth-child(3){--x:90%;--y:60%;--r:-14deg}
 #pkList .pkc:nth-child(4){--x:-90%;--y:60%;--r:14deg}
-#addList>.m-wait{opacity:0}
-#addList>.m-in{animation:mside 1s cubic-bezier(.22,.8,.3,1) .1s both}
-#addList>:nth-child(odd){--x:100%;--y:-45%;--r:9deg}
-#addList>:nth-child(even){--x:-100%;--y:45%;--r:9deg}
+.addList>.m-wait{opacity:0}
+.addList>.m-in{animation:mside 1s cubic-bezier(.22,.8,.3,1) .1s both}
+.addList>:nth-child(odd){--x:100%;--y:-45%;--r:9deg}
+.addList>:nth-child(even){--x:-100%;--y:45%;--r:9deg}
 @keyframes mside{from{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}to{opacity:1;transform:none}}
 #cRes:not([hidden]) .big,#cRes:not([hidden]) .mac>div{animation:mpop .6s cubic-bezier(.2,.9,.3,1.3) both}
 #cRes:not([hidden]) .big{animation-delay:.3s}
@@ -1458,8 +1456,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
 <script id="csh-reveal-cards">/* كروت الباقات والإضافات: الحركة بتتعاد كل مرة تدخل الشاشة */
 (function(){
  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
- var list=document.getElementById('pkList'),al=document.getElementById('addList');
- if(!list||!al)return;
+ var list=document.getElementById('pkList'),als=document.querySelectorAll('.addList');
+ if(!list||!als.length)return;
  function group(els,delay,firstAlways){
    if(!els.length)return;
    els.forEach(function(c,i){c.style.animationDelay=delay(i)+'s';c.classList.add('m-wait');if(firstAlways)c.dataset.first='1'});
@@ -1478,7 +1476,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
    els.forEach(function(c){io.observe(c)});
  }
  /* كروت الباقات مش بتتعملها حركة دخول — القسم ظاهر على طول */
- group([].slice.call(al.children),function(i){return .1+Math.min(i,6)*.06},true);
+ [].forEach.call(als,function(box){group([].slice.call(box.children),function(i){return .1+Math.min(i,6)*.06},true)});
 })();</script>
 <style id="csh-split-reveal">@media (prefers-reduced-motion:no-preference){
 .sp-grid .sp-box.rv-wait{opacity:0}
