@@ -252,7 +252,7 @@
         '<div class="cm-top"><div><h2>مجتمع ششتاوي</h2><p>' + (MODE === 'coach' ? 'نفس البوستات اللي في تطبيق المتدربين.' : 'شوف تمرين الشباب وأكلهم، وانشر انت كمان.') + '</p></div>' +
         '<button class="cm-new" type="button"><svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:#3b2108;fill:none;stroke-width:2.4;stroke-linecap:round"><path d="M12 5v14M5 12h14"/></svg>منشور جديد</button></div>' +
         '<div class="cm-chips"><button class="cm-chip on" type="button" data-k="">الكل</button><button class="cm-chip" type="button" data-k="gym">الجيم</button><button class="cm-chip" type="button" data-k="food">الأكل</button></div>' +
-        '<div id="cmLock"></div><div id="cmFeed"><div class="cm-empty">بنجيب البوستات…</div></div>' +
+        '<div id="cmLock"></div><div id="cmFeed"><div class="cm-empty">' + (navigator.onLine === false ? 'مفيش نت دلوقتي — البوستات هتظهر أول ما النت يرجع.' : 'بنجيب البوستات…') + '</div></div>' +
         '<button class="cm-more" type="button" id="cmMore" style="display:none">شوف الأقدم</button>' +
       '</div>';
     $('.cm-new', h).onclick = function () { openComposer(); };
@@ -286,6 +286,9 @@
         '<button class="cm-act cmts" type="button"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4Z"/></svg><span>' + cmtLabel(p.nComments || 0) + '</span></button>' +
       '</div></article>';
   }
+
+  addEventListener('offline', function () { try { paint() } catch (e) {} });
+  addEventListener('online', function () { try { paint() } catch (e) {} });
 
   function paint() {
     var h = host(); if (!h) return;
