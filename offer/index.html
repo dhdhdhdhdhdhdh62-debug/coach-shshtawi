@@ -436,30 +436,8 @@ body.csh-calc-open{padding-bottom:0}
 
 
 
-<style>
-.pkstrip{background:var(--surf);border-block:1px solid var(--line);padding:14px 0 10px}
-.pks-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-@media(max-width:640px){.pks-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.pks-chip{display:grid;gap:1px;justify-items:center;padding:9px 6px;border-radius:14px;border:1.5px solid var(--line);
- background:var(--card,#fff);color:inherit;font-family:inherit;cursor:pointer;text-align:center}
-.pks-chip:active{transform:scale(.98)}
-.pks-chip b{font:800 14px/1.35 Changa,Tahoma,sans-serif}
-.pks-id{font:600 10.5px/1.4 Changa,Tahoma,sans-serif;opacity:.62}
-.pks-pr{font:800 15px/1.3 Changa,Tahoma,sans-serif;color:#8a5a12;margin-top:3px}
-.pks-pr i{font:600 10.5px Changa,Tahoma,sans-serif;font-style:normal}
-.pks-per{font:600 10px/1.4 Changa,Tahoma,sans-serif;opacity:.7}
-.pks-chip .pks-per{font:700 11px/1.5 Changa,Tahoma,sans-serif;opacity:.85;color:#8a5a12;margin-top:2px}
-.pks-hit{outline:3px solid var(--gold);outline-offset:4px;animation:pksHit 2s ease}
-@keyframes pksHit{0%{transform:translateY(3px)}35%{transform:none}100%{transform:none}}
-.pks-note{margin:9px 0 0;text-align:center;font:600 11.5px/1.7 Changa,Tahoma,sans-serif;opacity:.75}
-.pks-note a{color:inherit}
-</style>
-<section class="pkstrip" id="pkstrip">
-  <div class="wrap">
-    <div class="pks-row" id="pkStripRow"></div>
-    <p class="pks-note">الأسعار كلها في «اختار باقتك» تحت · الدفع إنستاباي أو فودافون كاش · <a href="#plans">شوف الباقات</a></p>
-  </div>
-</section>
+
+
 
 <section class="refsec">
   <div class="wrap">
@@ -665,15 +643,6 @@ body.csh-calc-open{padding-bottom:0}
 <style>
 /* قسم الباقات — كلام الكابتن وأرقامه الحقيقية بس. كريمي وذهبي، هادي ومش مزدحم */
 #plans .wrap{max-width:780px}
-.pk2-pricebox{padding:12px 15px 4px;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
-.pk2-pricebox .pk2-p b{font-size:32px}
-.pk2-pricebox .pk2-p s{font:700 14px/1 Changa,Tahoma,sans-serif;color:#ad9070;text-decoration-thickness:1.5px}
-.pk2-pricebox .pk2-p s:empty{display:none}
-.pk2-pricebox .pk2-was:has(s:empty){display:none}
-.pk2-was{font:700 13px/1 Changa,Tahoma,sans-serif;color:#8a6b48;margin-inline-start:6px}
-.pk2-per{font:700 12px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#5a3d1c}
-.pk2-save2{align-self:flex-start;margin-top:3px;background:#2f6b45;color:#fff8ec;border-radius:99px;padding:2px 10px;font:800 10.5px/1.9 Changa,Tahoma,sans-serif}
-.pk2-save2:empty{display:none}
 .pk-eyebrow{margin:0 0 6px;font:800 11.5px/1.6 Changa,Tahoma,sans-serif;letter-spacing:.12em;color:#b8862c}
 #plans h2{margin:0}
 .pk-lead{margin:10px 0 0;font:600 14px/1.95 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#5a3d1c}
@@ -684,25 +653,36 @@ body.csh-calc-open{padding-bottom:0}
 .pk-fixed li::before{content:"\2713";color:#2f6b45;font-weight:800;font-size:12px}
 #pkList{display:grid;gap:12px;grid-template-columns:1fr;margin-top:16px}
 @media(min-width:861px){#pkList{grid-template-columns:1fr 1fr;align-items:stretch}}
-.pk2{display:flex;flex-direction:column;background:var(--card,#fff);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-align:start}
+/* كروت الباقات — بنّي محروق، تدرّج خفيف من فوق لتحت، نصوص كريمي وذهبي */
+.pk2{display:flex;flex-direction:column;border:1px solid #6b4a22;border-radius:18px;overflow:hidden;text-align:start;
+ background:linear-gradient(180deg,#3d2611 0%,#33200d 42%,#241405 100%);color:#f2e2cb}
 .pk2-h{display:flex;align-items:baseline;gap:8px;padding:15px 15px 0}
-.pk2-h h3{margin:0;font:800 20px/1.3 Changa,Tahoma,sans-serif;color:#3b2108}
-.pk2-fu{align-self:flex-start;margin:9px 15px 0;padding:2px 10px;border-radius:99px;background:#f2e2c9;color:#6b3a0c;font:800 11.5px/1.9 Changa,Tahoma,sans-serif}
-.pk2-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:10px 15px 0;padding:4px;background:#f4e6d0;border-radius:12px}
-.pk2-switch button{display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:transparent;border-radius:9px;padding:9px 4px;font:800 13px/1 Changa,Tahoma,sans-serif;color:#7a5a3a;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.pk2-switch button.on{background:linear-gradient(180deg,#ffd88f,#f4a72a 60%,#e08f1c);color:#2a1504;box-shadow:0 3px 8px rgba(224,143,28,.22)}
-.pk2-switch .best{font:800 9.5px/1.7 Changa,Tahoma,sans-serif;background:#2f6b45;color:#fff8ec;border-radius:99px;padding:0 6px}
-.pk2-who{margin:12px 15px 0;font:600 13px/1.85 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#5a3d1c}
+.pk2-h h3{margin:0;font:800 20px/1.3 Changa,Tahoma,sans-serif;color:#fff4e3}
+.pk2-fu{align-self:flex-start;margin:9px 15px 0;padding:2px 10px;border-radius:99px;background:rgba(255,164,81,.16);border:1px solid rgba(255,164,81,.45);color:#ffcf9e;font:800 11.5px/1.9 Changa,Tahoma,sans-serif}
+.pk2-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:10px 15px 0;padding:4px;background:rgba(0,0,0,.30);border:1px solid rgba(255,255,255,.10);border-radius:12px}
+.pk2-switch button{display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:transparent;border-radius:9px;padding:9px 4px;font:800 13px/1 Changa,Tahoma,sans-serif;color:#e6cba6;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pk2-switch button.on{background:linear-gradient(180deg,#ffc078,#ffa451 55%,#f0912f);color:#2a1504;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.pk2-switch .best{font:800 9.5px/1.7 Changa,Tahoma,sans-serif;background:#2a5c3c;color:#eafff2;border-radius:99px;padding:0 6px}
+.pk2-who{margin:12px 15px 0;font:600 13px/1.85 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#e2c9a6}
 .pk2-list{margin:11px 15px 0;padding:0;list-style:none;display:grid;gap:4px}
-.pk2-list li{display:flex;gap:7px;font:600 12.5px/1.8 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#3f2a12}
-.pk2-list li::before{content:"\2713";color:#b8862c;font-weight:800;flex:none;font-size:12px;line-height:1.8}
+.pk2-list li{display:flex;gap:7px;font:600 12.5px/1.8 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#f2e2cb}
+.pk2-list li::before{content:"\2713";color:#ffb066;font-weight:800;flex:none;font-size:12px;line-height:1.8}
 .pk2-note:empty{display:none}
-.pk2-note{margin:10px 15px 0;font:700 11.5px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#8a6a45}
-.pk2-buy{margin-top:auto;padding:12px 15px 14px;border-top:1px solid var(--line);background:linear-gradient(180deg,#fffdf8,#fdf4e6);display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.pk2-note{margin:10px 15px 0;font:700 11.5px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#c7a884}
+.pk2-buy{margin-top:auto;padding:12px 15px 14px;border-top:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.22);display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.pk2-pricebox{padding:12px 15px 4px;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
 .pk2-p{display:flex;align-items:baseline;gap:6px}
-.pk2-p b{font:800 28px/1 Changa,Tahoma,sans-serif;color:#3b2108}
-.pk2-p i{font:700 11.5px/1 Changa,Tahoma,sans-serif;color:#7a5a3a;font-style:normal}
-.pk2-cta{margin-inline-start:auto;border:0;border-radius:12px;padding:12px 18px;font:800 14px/1 Changa,Tahoma,sans-serif;cursor:pointer;background:linear-gradient(180deg,#ffd88f,#f4a72a 55%,#e08f1c);color:#2a1504;box-shadow:0 6px 14px rgba(224,143,28,.28)}
+.pk2-p b{font:800 28px/1 Changa,Tahoma,sans-serif;color:#fff6e9}
+.pk2-pricebox .pk2-p b{font-size:32px}
+.pk2-p i{font:700 11.5px/1 Changa,Tahoma,sans-serif;color:#e0c3a0;font-style:normal}
+.pk2-pricebox .pk2-p s{font:700 14px/1 Changa,Tahoma,sans-serif;color:#b8926a;text-decoration-thickness:1.5px}
+.pk2-pricebox .pk2-p s:empty{display:none}
+.pk2-pricebox .pk2-was:has(s:empty){display:none}
+.pk2-was{font:700 13px/1 Changa,Tahoma,sans-serif;color:#b8926a;margin-inline-start:6px}
+.pk2-per{font:700 12px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#d8b992}
+.pk2-save2{align-self:flex-start;margin-top:3px;background:#2f7d52;color:#eafff2;border-radius:99px;padding:2px 10px;font:800 10.5px/1.9 Changa,Tahoma,sans-serif;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.pk2-save2:empty{display:none}
+.pk2-cta{margin-inline-start:auto;border:0;border-radius:12px;padding:12px 18px;font:800 14px/1 Changa,Tahoma,sans-serif;cursor:pointer;background:linear-gradient(180deg,#ffd88f,#f4a72a 55%,#e08f1c);color:#2a1504;box-shadow:0 6px 14px rgba(0,0,0,.35)}
 .pk2-cta:active{transform:translateY(1px)}
 .pk-calc{margin-top:18px;border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;background:var(--surf)}
 .pk-calc h3{margin:0;font:800 15px/1.5 Changa,Tahoma,sans-serif;color:#3b2108}
@@ -983,16 +963,6 @@ function pkPaint(){
 }
 pkPaint();
 /* شريط الباقات المختصر فوق — نفس المسار: بيفتح نفس الشيت */
-var SR=document.getElementById('pkStripRow');
-if(SR){PK.forEach(function(p,i){
-  var c=document.createElement('button');c.type='button';c.className='pks-chip';
-  c.innerHTML='<b>'+E(p.name)+'</b><span class="pks-id">'+E(p.id)+'</span><span class="pks-per">'+E(lat(p.len))+'</span>';
-  /* الشريط فوق مش بيعرض أسعار — بياخد الزائر على الباقة في قسم «اختار باقتك» اللي فيه السعر */
-  c.onclick=function(){var sec=document.getElementById('plans');if(sec)sec.scrollIntoView({behavior:'smooth',block:'start'});
-    var card=document.querySelectorAll('#pkList .pkc')[i];
-    if(card){setTimeout(function(){card.classList.add('pks-hit');setTimeout(function(){card.classList.remove('pks-hit')},2000)},320)}};
-  SR.appendChild(c);
-})}
 /* ============ كود الخصم: الصفحة دي مش بتقرأ Firestore خالص — بتمسك الكود وبتمشّيه لصفحة التسجيل، والتحقق والخصم بيحصلوا هناك بعد الدخول ============ */
 var curCode='';
 function cleanCode(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12)}
@@ -1204,7 +1174,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
    },{threshold:[0,TH]});
    els.forEach(function(x){x.classList.add(cls);io.observe(x)});
  }
- bind([].slice.call(document.querySelectorAll('body>section:not(.calc):not(.refsec)')),'rv');
+ bind([].slice.call(document.querySelectorAll('body>section:not(.calc):not(.refsec):not(.pk)')),'rv');
  bind([].slice.call(document.querySelectorAll('.pc')),'slide');
  bind([].slice.call(document.querySelectorAll('#calc .wrap > *:not(#cRes)')),'rv');
 })();</script>
@@ -1489,7 +1459,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
    },{threshold:[0,0.15]});
    els.forEach(function(c){io.observe(c)});
  }
- group([].slice.call(list.querySelectorAll('.pkc')),function(i){return (i===0||i===3)?.1:.65});
+ /* كروت الباقات مش بتتعملها حركة دخول — القسم ظاهر على طول */
  group([].slice.call(al.children),function(i){return .1+Math.min(i,6)*.06},true);
 })();</script>
 <style id="csh-split-reveal">@media (prefers-reduced-motion:no-preference){
