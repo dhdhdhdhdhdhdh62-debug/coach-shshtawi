@@ -7,7 +7,7 @@
   if (window.__cshRevBtn) return;
   window.__cshRevBtn = 1;
 
-  var DAY = 86400000, EVERY = 15 * DAY, SNOOZE = 7 * DAY;   /* مرتين في الشهر */
+  var DAY = 86400000, EVERY = 30 * DAY, SNOOZE = 7 * DAY;
   var K_AT = 'csh_review_at', K_SNOOZE = 'csh_review_snooze';
 
   function num(k) { try { return Number(localStorage.getItem(k)) || 0; } catch (e) { return 0; } }

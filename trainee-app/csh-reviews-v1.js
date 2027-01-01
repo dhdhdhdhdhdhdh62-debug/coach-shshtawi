@@ -5,7 +5,7 @@
    من غير ما يوقف التمرين. */
 (function () {
   'use strict';
-  var DAY = 86400000, EVERY = 15 * DAY, SNOOZE = 7 * DAY;   /* مرتين في الشهر */
+  var DAY = 86400000, EVERY = 30 * DAY, SNOOZE = 7 * DAY;
   var K_AT = 'csh_review_at', K_SNOOZE = 'csh_review_snooze', K_DRAFT = 'csh_review_draft';
   var $ = function (id) { return document.getElementById(id) };
   var esc = function (s) {
@@ -188,7 +188,7 @@
 
   /* يظهر بعد ما يقفل تقييم الحصة (لو ظاهر)، عشان مفيش اتنين فوق بعض */
   function ask() {
-    if (snoozed()) return;   /* الحد بيتقرا من السيرفر جوه show() عشان زرار الكابتن يفتحه */
+    if (snoozed() || recentLocal()) return;
     var waitFor = 0;
     (function tick() {
       if (document.getElementById('cshRev')) return;
@@ -210,11 +210,8 @@
       return c.F.getDoc(c.F.doc(c.db, 'reviews', tid));
     }).then(function (snap) {
       if (snap && snap.exists()) {
-        var d = snap.data() || {};
-        var at = Number(d.updatedAt) || 0;
-        var reopened = Number(d.reopenAt) || 0;
-        /* الحد: مرتين في الشهر — إلا لو الكابتن فتحله تقييم بزرار من تطبيقه */
-        if (at && Date.now() - at < EVERY && !(reopened && reopened >= at)) { stamp(K_AT, at); return }
+        var at = Number(snap.data().updatedAt) || 0;
+        if (at && Date.now() - at < EVERY) { stamp(K_AT, at); return }
       }
       build();
     }).catch(function () { build() });
