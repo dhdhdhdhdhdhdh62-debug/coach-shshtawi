@@ -320,6 +320,24 @@
     });
   }
 
+  /* كارت الإنجاز (prCard) جاي من index.html عن طريق window.cshRecord.
+     بنلفّه بقفل الشاشة عشان ما يطلعش فوق الجولة أو كارت تاني. */
+  (function () {
+    function wrap() {
+      var orig = window.cshRecord;
+      if (!orig || orig.__cshGuarded) return !!orig;
+      var g = function (o) {
+        if (SCREEN.owner && SCREEN.owner !== 'pr') { setTimeout(function () { g(o) }, 4000); return }
+        if (!takeScreen('pr')) { setTimeout(function () { g(o) }, 4000); return }
+        try { return orig(o) } finally { setTimeout(function () { freeScreen('pr') }, 8000) }
+      };
+      g.__cshGuarded = true;
+      window.cshRecord = g;
+      return true;
+    }
+    if (!wrap()) { var n = 0, t = setInterval(function () { if (wrap() || ++n > 60) clearInterval(t) }, 500) }
+  })();
+
   /* ---------- 1) الجولة التعريفية (خطوتين) ---------- */
   var TOUR = [
     { sel: '#tabs', title: 'تنقّل بين الأقسام', text: 'من الشريط اللي تحت: برنامجي، نظامي، عاداتي، سجلّي، قياساتي، وصوري.' },
@@ -439,71 +457,4 @@ function trial(){
  document.body.append(o);
 }
 setInterval(trial,2000);
-})();
-
-/* ===== قفل الشاشة على كارت «أول خطوة/أول حصة» وكارت المشاركة (prCard) =====
-   القفل المشترك (window.__cshScreen) كان بيحمي الجولة والتعريف والتقييم بس.
-   كارت المشاركة (prCard) وكارت «أول خطوة» بيطلعوا من غير قفل، فكانوا بيطلعوا فوق
-   الجولة أو التقييم في أول فتح. هنا بياخدوا نفس القفل: يطلع واحد بس، والباقي يستنى
-   لما اللي قبله يتقفل، وبعدها يظهر عادي. */
-(function(){
-  'use strict';
-  if(!window.__cshTakeScreen || !window.__cshFreeScreen) return;
-  var OWN = 'prcard';
-  var waiting = null, watcher = null;
-
-  function visible(el){
-    try{
-      if(!el || !el.isConnected) return false;
-      var cs = getComputedStyle(el);
-      return cs.display !== 'none' && cs.visibility !== 'hidden' && Number(cs.opacity || 1) > 0;
-    }catch(e){ return false; }
-  }
-  function show(el){ try{ el.style.removeProperty('display') }catch(e){} }
-  function hide(el){ try{ el.style.setProperty('display','none','important') }catch(e){} }
-
-  function releaseIfGone(){
-    if(!document.getElementById('prCard') && window.__cshScreen && window.__cshScreen.owner === OWN){
-      window.__cshFreeScreen(OWN);
-    }
-  }
-
-  function gate(){
-    var el = document.getElementById('prCard');
-    if(!el) { releaseIfGone(); return; }
-    if(el.getAttribute('data-csh-gate') === 'shown') return;
-
-    /* لسه حد تاني على الشاشة؟ نخبيه ونستنى */
-    if(!window.__cshTakeScreen(OWN)){
-      if(el.getAttribute('data-csh-gate') !== 'waiting'){
-        el.setAttribute('data-csh-gate','waiting');
-        hide(el);
-      }
-      if(!watcher){
-        watcher = setInterval(function(){
-          var card = document.getElementById('prCard');
-          if(!card){ clearInterval(watcher); watcher = null; releaseIfGone(); return; }
-          if(!window.__cshScreen || !window.__cshScreen.owner || window.__cshScreen.owner === OWN){
-            clearInterval(watcher); watcher = null;
-            if(window.__cshTakeScreen(OWN)){
-              card.setAttribute('data-csh-gate','shown');
-              show(card);
-            }
-          }
-        }, 700);
-      }
-      return;
-    }
-    el.setAttribute('data-csh-gate','shown');
-    show(el);
-  }
-
-  function scan(){
-    if(waiting){ clearTimeout(waiting); }
-    waiting = setTimeout(gate, 120);
-  }
-  try{
-    new MutationObserver(scan).observe(document.documentElement, {childList:true, subtree:true});
-  }catch(e){}
-  setInterval(gate, 1200);
 })();
