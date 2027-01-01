@@ -811,11 +811,13 @@
         if(!app || !id) return 'unknown';
         var db = null;
         try{ db = F.getFirestore(app); }catch(e){ return 'unknown'; }
-        return F.getDoc(F.doc(db, 'trainees', id, 'linkAccess', 'status')).then(function(ls){
+        /* قراءة من السيرفر بس: كاش الموبايل ممكن يرجع «مفيش مستند» فيقول سبب غلط */
+        var readOne = F.getDocFromServer ? F.getDocFromServer : F.getDoc;
+        return readOne(F.doc(db, 'trainees', id, 'linkAccess', 'status')).then(function(ls){
           var d = ls.exists() ? (ls.data() || {}) : null;
           if(!d || d.enabled !== true) return 'nolink';
           /* الرابط متفعل — نشوف المتدرب نفسه: متوقف؟ تجريبي خلص؟ اشتراك خلص؟ */
-          return F.getDoc(F.doc(db, 'trainees', id)).then(function(ts){
+          return readOne(F.doc(db, 'trainees', id)).then(function(ts){
             if(!ts.exists()) return 'other';
             var t = ts.data() || {}, now = Date.now();
             if(t.frozen === true) return 'frozen';
