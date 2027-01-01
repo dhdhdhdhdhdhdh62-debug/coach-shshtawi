@@ -31,8 +31,9 @@ async function reg(){
      بنمسح بس التسجيل الميت: مفيش active ومفيش installing ومفيش waiting. */
   if(existing){
     var dead = !existing.active && !existing.installing && !existing.waiting;
-    if(dead && !(await hasPushSub(existing))){ try{ await existing.unregister(); }catch(e){} }
-    else{
+    /* ممنوع unregister خالص: إلغاء التسجيل بيلغي اشتراك الإشعارات (410) وكمان بيضيّع
+       الأوفلاين. register() لوحده بيعيد تسجيل العامل الميت. */
+    if(!dead){
       try{ await Promise.race([navigator.serviceWorker.ready, new Promise(function(z){setTimeout(z,20000)})]); }catch(e){}
       var again = await navigator.serviceWorker.getRegistration('./');
       if(again && (again.active || again.installing || again.waiting)) return again;
@@ -252,6 +253,8 @@ function healRegistration(){
   var started=Date.now(),ticks=0,stuckSince=0,stuckWorker=null;
   var timer=setInterval(async function(){
     ticks++;
+    /* أوفلاين: مفيش تسجيل جديد ولا إصلاح ذاتي — بنستنى النت يرجع */
+    if(!navigator.onLine) return;
     try{
       var r=await navigator.serviceWorker.getRegistration('./');
       if(r && r.active){ clearInterval(timer); return; }
@@ -264,8 +267,8 @@ function healRegistration(){
       if(!w){ stuckSince = 0; stuckWorker = null; }
       if(dead){
         clearInterval(timer);
-        /* ممنوع نشيل التسجيل لو فيه اشتراك إشعارات — ده بيلغي الاشتراك عند خدمة الإشعارات (410) */
-        if(!(await hasPushSub(r))){ try{ await r.unregister(); }catch(e){} }
+        /* ممنوع unregister: بيلغي اشتراك الإشعارات (410) وبيضيّع الأوفلاين.
+           register() لوحده بيعيد تسجيل العامل الميت. */
         try{ await navigator.serviceWorker.register('./sw.js',{scope:'./'}); }catch(e){}
         return;
       }
