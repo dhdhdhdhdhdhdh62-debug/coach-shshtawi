@@ -424,6 +424,15 @@ service cloud.firestore {
       allow delete: if isCoach();
     }
 
+    // ===== قبل وبعد =====
+    // كل مستند فيه صورة قبل وصورة بعد لمتدرب. الكابتن وحده يكتب،
+    // والزائر يقرا اللي الكابتن نشره بس (published == true).
+    match /beforeafter/{id} {
+      allow get: if isCoach() || resource.data.get('published', false) == true;
+      allow list: if isCoach() || resource.data.get('published', false) == true;
+      allow create, update, delete: if isCoach();
+    }
+
     // ===== مجتمع ششتاوي =====
     // بوستات وصور المتدربين المشتركين. البوست بيظهر فورًا من غير مراجعة.
     // القراءة: أي متدرب فتح المجتمع مرة (عضو في communityMembers) أو الكابتن.

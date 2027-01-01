@@ -38,7 +38,14 @@
       + '#page-reviews .rv-show{margin:9px 0 0;font:700 12px/1.7 Cairo,sans-serif;color:var(--muted)}'
       + '#page-reviews .rv-show b{color:var(--txt)}'
       + '#page-reviews .rv-acts .btn.anon.on{background:#b8651a1f;border-color:var(--gold);color:var(--gold2)}'
-      + '#page-reviews .rv-empty{padding:18px 14px;border:1px dashed var(--line);border-radius:16px;color:var(--muted);font:600 13.5px/1.8 Cairo,sans-serif;text-align:center}';
+      + '#page-reviews .rv-empty{padding:18px 14px;border:1px dashed var(--line);border-radius:16px;color:var(--muted);font:600 13.5px/1.8 Cairo,sans-serif;text-align:center}'
+      + '#page-reviews .rv-photos{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:10px 0 0}'
+      + '#page-reviews .rv-ph{position:relative;width:74px;height:74px;flex:none}'
+      + '#page-reviews .rv-ph img{width:100%;height:100%;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block;background:var(--panel2);cursor:zoom-in}'
+      + '#page-reviews .rv-ph .rv-del{position:absolute;top:-6px;inset-inline-start:-6px;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:#a33;font:700 12px/1 Cairo,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}'
+      + '#page-reviews .rv-add{width:74px;height:74px;flex:none;border:1.5px dashed var(--gold);border-radius:12px;background:var(--panel2);color:var(--gold2);font:800 10.5px/1.35 Cairo,sans-serif;cursor:pointer;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}'
+      + '#page-reviews .rv-add i{font-style:normal;font-size:17px;line-height:1}'
+      + '#page-reviews .rv-phint{margin:7px 0 0;font:600 11.5px/1.7 Cairo,sans-serif;color:var(--muted)}';
     document.head.appendChild(s);
   }
 
@@ -80,6 +87,7 @@
         + '<span class="rv-tag' + (r.published ? ' on' : '') + '">' + (r.published ? '✓ منشور' : 'مش منشور') + '</span></div>'
         + '<div class="rv-stars">' + stars(Number(r.stars) || 0) + '</div>'
         + (r.text ? '<p class="rv-text">' + E(r.text) + '</p>' : '')
+        + photosBlock(r)
         + '<p class="rv-show">على صفحة العرض هيظهر باسم: <b>' + (anon ? 'متدرب' : E(firstWord(r.name))) + '</b>'
         + (r.published ? '' : ' — لسه مش منشور') + '</p>'
         + '<div class="rv-acts">'
@@ -90,10 +98,15 @@
         + (anon ? 'إظهار الاسم' : 'إخفاء الاسم') + '</button>'
         + '</div></article>';
     }).join('');
+    [].forEach.call(box.querySelectorAll('[data-rvzoom]'), function (im) {
+      im.onclick = function () { zoomPhoto(im.getAttribute('data-rvzoom')) };
+    });
     [].forEach.call(box.querySelectorAll('[data-rv]'), function (b) {
       b.onclick = function () {
         var act = b.getAttribute('data-rv'), id = b.getAttribute('data-id');
         if (act === 'anon') setAnon(id, b);
+        else if (act === 'add') pickPhotos(id);
+        else if (act === 'delp') dropPhoto(id, Number(b.getAttribute('data-i')));
         else toggle(id, act === 'on', b);
       };
     });
@@ -110,7 +123,7 @@
       await S.api.updateDoc(S.api.doc(S.db, 'reviews', id), on
         ? { published: true, publishedAt: Date.now() }
         : { published: false, publishedAt: null });
-      try { var row = null; for (var i = 0; i < rows.length; i++) { if (String(rows[i].id) === id) { row = rows[i]; break } } if (row) { row.published = on; publishIds(rows); row.published = !on } } catch (e) {}
+      try { var rw = null; for (var i2 = 0; i2 < rows.length; i2++) { if (String(rows[i2].id) === id) { rw = rows[i2]; break } } if (rw) { rw.published = on; publishIds(rows); rw.published = !on } } catch (e) {}
       toast(on ? 'اتنشر على صفحة العرض ✓' : 'اتشال من صفحة العرض');
     } catch (e) {
       btn.disabled = false; btn.textContent = old;
@@ -142,9 +155,114 @@
     delete busy[key];
   }
 
-  /* ===== قائمة المنشور للزوار =====
-     القواعد بتمنع الزائر يعدّد التقييمات، فبنكتب أرقام المنشور بس في المستند
-     العام showcase/main (اللي الزائر بيقراه)، وصفحة العرض بتجيب كل واحد برقمه. */
+  /* ===== صور التقييم =====
+     الكابتن بيضيف صور (سكرين شوت من واتس مثلًا). كل صورة بتتصغّر وبتتاخد عليها
+     شارة اللوجو لوحدها قبل الحفظ، فبتظهر على صفحة العرض وهي متعلمة. */
+  var MAX_PHOTOS = 6, PHOTO_BUDGET = 760000;
+
+  function photosOf(r) {
+    return (Array.isArray(r.photos) ? r.photos : []).filter(function (x) { return typeof x === 'string' && x.length > 40 });
+  }
+
+  function photosBlock(r) {
+    var ph = photosOf(r), id = String(r.id);
+    if (!ph.length) {
+      return '<div class="rv-photos"><button class="rv-add" type="button" data-rv="add" data-id="' + E(id) + '"><i>📷</i><span>أضف صورة</span></button></div>'
+        + '<p class="rv-phint">سكرين شوت من واتس أو غيره. الصورة بتاخد شعار الكابتن لوحدها قبل ما تتنشر.</p>';
+    }
+    var html = '<div class="rv-photos">';
+    ph.forEach(function (src, i) {
+      html += '<div class="rv-ph"><img src="' + E(src) + '" alt="صورة مع التقييم" data-rvzoom="' + E(src) + '">'
+        + '<button class="rv-del" type="button" data-rv="delp" data-id="' + E(id) + '" data-i="' + i + '" aria-label="شيل الصورة">✕</button></div>';
+    });
+    if (ph.length < MAX_PHOTOS) {
+      html += '<button class="rv-add" type="button" data-rv="add" data-id="' + E(id) + '"><i>＋</i><span>صورة</span></button>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function pickPhotos(id) {
+    var S = window.__cshS;
+    if (!S || !S.db || !S.api || !S.user) { toast('سجّل دخول الكابتن الأول'); return }
+    var inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true;
+    inp.style.display = 'none';
+    inp.onchange = function () { addPhotos(id, [].slice.call(inp.files || [])); try { inp.remove() } catch (e) {} };
+    document.body.appendChild(inp);
+    inp.click();
+  }
+
+  function readFile(f) {
+    return new Promise(function (ok, no) {
+      var r = new FileReader();
+      r.onload = function () { ok(r.result) };
+      r.onerror = no;
+      r.readAsDataURL(f);
+    });
+  }
+
+  async function addPhotos(id, files) {
+    var row = null;
+    for (var i = 0; i < rows.length; i++) { if (String(rows[i].id) === String(id)) { row = rows[i]; break } }
+    if (!row || !files.length) return;
+    var have = photosOf(row).slice(0, MAX_PHOTOS);
+    var room = MAX_PHOTOS - have.length;
+    if (room <= 0) { toast('الحد ' + MAX_PHOTOS + ' صور للتقييم الواحد'); return }
+    files = files.slice(0, room);
+    toast('بنجهز الصور…');
+    var total = have.reduce(function (a, p) { return a + p.length }, 0);
+    var keep = [];
+    for (var j = 0; j < files.length; j++) {
+      if (!/^image\//.test(files[j].type || '')) continue;
+      try {
+        var raw = await readFile(files[j]);
+        var out = window.cshMarkPhoto ? await window.cshMarkPhoto(raw) : raw;
+        if (total + out.length > PHOTO_BUDGET) { toast('مساحة التقييم مليت — شيل صورة وجرّب'); break }
+        total += out.length; keep.push(out);
+      } catch (e) {}
+    }
+    if (!keep.length) { toast('مقدرتش أقرا الصورة — جرّب تانية'); return }
+    await savePhotos(id, have.concat(keep));
+  }
+
+  async function dropPhoto(id, idx) {
+    var row = null;
+    for (var i = 0; i < rows.length; i++) { if (String(rows[i].id) === String(id)) { row = rows[i]; break } }
+    if (!row) return;
+    var ph = photosOf(row).slice();
+    if (!(idx >= 0 && idx < ph.length)) return;
+    ph.splice(idx, 1);
+    await savePhotos(id, ph);
+  }
+
+  async function savePhotos(id, arr) {
+    var S = window.__cshS;
+    if (!S || !S.db || !S.api || !S.user) { toast('سجّل دخول الكابتن الأول'); return }
+    var row = null;
+    for (var i = 0; i < rows.length; i++) { if (String(rows[i].id) === String(id)) { row = rows[i]; break } }
+    if (!row) return;
+    var before = Array.isArray(row.photos) ? row.photos.slice() : [];
+    row.photos = arr; paint();
+    try {
+      await S.api.updateDoc(S.api.doc(S.db, 'reviews', id), { photos: arr, photosAt: Date.now() });
+      toast(arr.length ? 'الصور اتحفظت ✓' : 'الصورة اتشالت');
+    } catch (e) {
+      row.photos = before; paint();
+      toast('مش عارف أحفظ الصور دلوقتي — جرّب تاني');
+    }
+  }
+
+  function zoomPhoto(src) {
+    var old = $('cshRevZoom'); if (old) old.remove();
+    var d = document.createElement('div');
+    d.id = 'cshRevZoom';
+    d.style.cssText = 'position:fixed;inset:0;z-index:9998;background:#000000e0;display:flex;align-items:center;justify-content:center;padding:14px';
+    d.innerHTML = '<img src="' + E(src) + '" alt="" style="max-width:100%;max-height:88vh;border-radius:12px">';
+    d.onclick = function () { d.remove() };
+    document.body.appendChild(d);
+  }
+
   function publishIds(list) {
     var S = window.__cshS;
     if (!S || !S.db || !S.api || !S.user) return;
@@ -246,5 +364,5 @@
   else setTimeout(boot, 400);
   setInterval(function () { if (!ready) boot() }, 3000);
 
-  window.CSH_REVIEWS_COACH = { render: render, toggle: toggle };
+  window.CSH_REVIEWS_COACH = { render: render, toggle: toggle, addPhotos: addPhotos, photosOf: photosOf };
 })();

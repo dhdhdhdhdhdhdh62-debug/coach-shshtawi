@@ -546,6 +546,11 @@ body.csh-calc-open{padding-bottom:0}
 .rev .rc-stars{color:#b8651a;font-size:14px;letter-spacing:2px;margin:4px 0 0}
 .rev .rc-stars i{font-style:normal;opacity:.22}
 .rev .rc-text{margin:6px 0 0;font-size:15px;line-height:1.8;color:var(--ink)}
+.rev .rc-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}
+.rev .rc-photos img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:9px;border:1px solid var(--line);background:var(--bg);cursor:zoom-in}
+#cshZoom{position:fixed;inset:0;z-index:9999;background:#000000e6;display:flex;align-items:center;justify-content:center;padding:14px}
+#cshZoom img{max-width:100%;max-height:88vh;border-radius:12px;box-shadow:0 18px 50px #000a}
+#cshZoom button{position:absolute;top:12px;inset-inline-end:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#3b2108;font:800 20px/1 sans-serif;cursor:pointer}
 @media(min-width:761px){.rev .rc{width:300px}}
 @media(prefers-reduced-motion:reduce){.rev .rev-track{cursor:default}}
 </style>
@@ -561,6 +566,76 @@ body.csh-calc-open{padding-bottom:0}
     </div>
   </div>
 </section>
+
+<style id="csh-ba-css">
+/* قبل وبعد: بطاقة فيها الصورتين جنب بعض. القسم كله بيتشال لو مفيش صور منشورة. */
+.ba .ba-sub{margin:0 0 20px;color:var(--mute);font-size:16px}
+.ba .ba-grid{display:grid;gap:14px}
+@media(min-width:760px){.ba .ba-grid{grid-template-columns:1fr 1fr}}
+.ba .bac{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:10px;box-shadow:0 10px 24px #3b21081f}
+.ba .bac-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ba .bac-pair figure{margin:0;position:relative}
+.ba .bac-pair img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:var(--bg);cursor:zoom-in}
+.ba .bac-pair figcaption{position:absolute;top:7px;inset-inline-start:7px;background:#3b2108d9;color:#ffe9c7;font:800 11.5px/1.4 Changa,sans-serif;padding:4px 10px;border-radius:999px}
+.ba .bac-pair figure:last-child figcaption{background:#7d420e;color:#fff7ea}
+.ba .bac-foot{display:flex;align-items:center;gap:8px;margin-top:11px}
+.ba .bac-name{font:800 16px/1.3 Changa,sans-serif;color:var(--ink)}
+.ba .bac-dur{margin-inline-start:auto;background:#ffa5522e;border:1px solid var(--line);color:#7d420e;font:700 12px/1 Changa,sans-serif;padding:6px 11px;border-radius:999px}
+.ba .bac-note{margin:9px 0 0;font-size:15px;line-height:1.8;color:var(--mute)}
+</style>
+
+<section class="ba" id="beforeafter" hidden>
+  <div class="wrap">
+    <h2>قبل وبعد</h2>
+    <p class="ba-sub">صور حقيقية لمتدربين مع الكابتن، قبل وبعد. الاسم بيظهر لو مش مخفي.</p>
+    <div class="ba-grid" id="baGrid"></div>
+  </div>
+</section>
+
+<script>/* قبل وبعد على صفحة العرض: بتُقرأ من اللي الكابتن وافق ينشره بس.
+   لو مفيش ولا واحدة منشورة، القسم كله بيتشال. */
+(function(){
+  var FB='https://www.gstatic.com/firebasejs/10.12.2/';
+  function $(i){return document.getElementById(i)}
+  function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function firstName(n){var a=String(n||'').trim().split(/\s+/);return a[0]||'متدرب'}
+
+  function card(r){
+    return '<article class="bac">'
+      +'<div class="bac-pair">'
+      +'<figure><img src="'+r.before+'" alt="قبل" loading="lazy" decoding="async" data-zoom="1"><figcaption>قبل</figcaption></figure>'
+      +'<figure><img src="'+r.after+'" alt="بعد" loading="lazy" decoding="async" data-zoom="1"><figcaption>بعد</figcaption></figure>'
+      +'</div>'
+      +'<div class="bac-foot"><b class="bac-name">'+E(r.anon?'متدرب':firstName(r.name))+'</b>'
+      +(r.dur?'<span class="bac-dur">'+E(r.dur)+'</span>':'')+'</div>'
+      +(r.note?'<p class="bac-note">'+E(r.note)+'</p>':'')
+      +'</article>';
+  }
+
+  function render(list){
+    var rows=(list||[]).filter(function(r){return r&&r.published&&typeof r.before==='string'&&r.before.length>40&&typeof r.after==='string'&&r.after.length>40});
+    if(!rows.length){var s=$('beforeafter');if(s)s.hidden=true;return}
+    rows.sort(function(a,b){return (Number(b.publishedAt||b.updatedAt)||0)-(Number(a.publishedAt||a.updatedAt)||0)});
+    $('baGrid').innerHTML=rows.map(card).join('');
+    var sec=$('beforeafter'); if(sec) sec.hidden=false;
+  }
+  window.CSH_BA_OFFER={render:render};
+
+  function load(){
+    Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-firestore.js')]).then(function(m){
+      var App=m[0],F=m[1];
+      var app=(App.getApps&&App.getApps().length)?App.getApp():App.initializeApp(window.firebaseConfig||window.FIREBASE_CONFIG);
+      var db=window.cshDb?window.cshDb(F,app):F.getFirestore(app);
+      return F.getDocs(F.query(F.collection(db,'beforeafter'),F.where('published','==',true)));
+    }).then(function(snap){
+      render(snap.docs.map(function(d){var o=d.data()||{};o.id=d.id;return o}));
+    }).catch(function(e){
+      /* مفيش قراءة: القسم يفضل مخفي */
+      console.warn('beforeafter',e&&e.code);
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',load);else load();
+})();</script>
 
 <section class="shots" id="shots">
   <div class="wrap">
@@ -702,6 +777,15 @@ body.csh-calc-open{padding-bottom:0}
 .pk2-save2:empty{display:none}
 .pk2-cta{margin-inline-start:auto;border:0;border-radius:12px;padding:12px 18px;font:800 14px/1 Changa,Tahoma,sans-serif;cursor:pointer;background:linear-gradient(180deg,#ffd88f,#f4a72a 55%,#e08f1c);color:#2a1504;box-shadow:0 6px 14px rgba(0,0,0,.35)}
 .pk2-cta:active{transform:translateY(1px)}
+.pk-calc{margin-top:18px;border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;background:var(--surf)}
+.pk-calc h3{margin:0;font:800 15px/1.5 Changa,Tahoma,sans-serif;color:#3b2108}
+.pk-calc p{margin:7px 0 0;font:600 13px/1.95 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#5a3d1c}
+.pk-days-h{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font:800 12.5px/1.6 Changa,Tahoma,sans-serif;color:#8a5a12}
+.pk-days{list-style:none;margin:2px 0 0;padding:0}
+.pk-days li{display:flex;align-items:baseline;gap:10px;padding:7px 0;font:600 12.5px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#5a3d1c}
+.pk-days li b{margin-inline-start:auto;font:800 14px/1.4 Changa,Tahoma,sans-serif;color:#3b2108}
+.pk-days li em{font-style:normal;color:#8a6a45}
+.pk-fine{margin:12px 0 0;font:600 11px/1.9 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#8a6a45}
 </style>
 <section class="pk" id="plans" style="padding-bottom:34px">
   <div class="wrap">
@@ -718,7 +802,21 @@ body.csh-calc-open{padding-bottom:0}
       </ul>
     </div>
     <div id="pkList"></div>
-
+    <div class="pk-calc">
+      <h3>احسبها كده</h3>
+      <p>الشهر بيخلص بسرعة. وكل مرة بتسأل نفسك «أكمل ولا لأ؟» بتوقف أسبوع لحد ما تقرر. اللي بيدفع المدة كاملة بيتمرن من غير ما يفكر في التجديد.</p>
+      <div class="pk-days-h" data-gname="0">الانطلاقة</div>
+      <ul class="pk-days">
+        <li><span>شهر</span><em>250 جنيه</em><b>حوالي 8 جنيه في اليوم</b></li>
+        <li><span>3 شهور</span><em>500 جنيه</em><b>حوالي 5.5 جنيه في اليوم</b></li>
+      </ul>
+      <div class="pk-days-h" data-gname="1">النخبة</div>
+      <ul class="pk-days">
+        <li><span>6 شهور</span><em>750 جنيه</em><b>حوالي 4 جنيه في اليوم</b></li>
+        <li><span>سنة</span><em>1000 جنيه</em><b>حوالي 2.7 جنيه في اليوم</b></li>
+      </ul>
+      <p class="pk-fine">السعر المشطوب في كل باقة = نفس المدة لو دفعتها شهر ورا شهر (250 جنيه للشهر). كل الأرقام دي من أسعاري، مفيش رقم متحسّب على الماشي.</p>
+    </div>
     
   </div>
 </section>
@@ -731,20 +829,12 @@ body.csh-calc-open{padding-bottom:0}
         <button type="button" class="ad-tab" data-ad="diet" aria-expanded="false" aria-controls="adPanelDiet">نظام غذائي بس</button>
       </div>
       <div class="ad-panel" id="adPanelTrain" hidden>
-        <p class="ad-desc">نظام تمرين جاهز حسب أيامك.</p>
-        <div class="ad-buyrow">
-          <span class="ad-price"><b>150</b> جنيه <i>في الشهر</i></span>
-          <button type="button" class="ad-cta" data-ad-buy="train">اشترك الآن</button>
-        </div>
+        <div class="addList" id="addListTrain"></div>
         <p class="ad-sub">التقسيمات الجاهزة</p>
         <ul class="ad-progs" id="adTrainProgs"></ul>
       </div>
       <div class="ad-panel" id="adPanelDiet" hidden>
-        <p class="ad-desc">نظام غذائي حسب هدفك.</p>
-        <div class="ad-buyrow">
-          <span class="ad-price"><b>150</b> جنيه <i>في الشهر</i></span>
-          <button type="button" class="ad-cta" data-ad-buy="diet">اشترك الآن</button>
-        </div>
+        <div class="addList" id="addListDiet"></div>
       </div>
     </div>
   </div>
@@ -840,28 +930,11 @@ var STAT_IDS={'diet':'diet','train':'train','شهري':'p1','ربع سنوي':'p
 var PKSLUG={'شهري':'monthly','ربع سنوي':'quarterly','نصف سنوي':'half-year','سنوي':'yearly'};
 var KV_BASE='https://csh-push.cshcoach.workers.dev';
 function kvId(){try{var v=sessionStorage.getItem('kvid');if(!v){v=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);sessionStorage.setItem('kvid',v)}return v}catch(e){return 'x'+Math.random().toString(36).slice(2,8)}}
-/* كل أحداث الزيارة بتتجمع في الذاكرة وبتتبعت في طلب واحد — عشان كتابة KV اليومية تفضل قليلة */
-var TRQ=[],TRT=0;
-function trFlush(){
-  TRT=0;
-  if(!TRQ.length)return;
-  var ev=TRQ.slice(0,40);TRQ=[];
-  var body=JSON.stringify({v:kvId(),ev:ev});
-  try{
-    if(navigator.sendBeacon&&navigator.sendBeacon(KV_BASE+'/track',new Blob([body],{type:'text/plain;charset=UTF-8'})))return;
-  }catch(e){}
-  try{ fetch(KV_BASE+'/track',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:body}).catch(function(){}) }catch(err){}
-}
 function trackKV(s,e){
-  try{
-    if(!s||!e)return;
-    TRQ.push([String(s),String(e)]);
-    if(TRQ.length>=40){trFlush();return}
-    if(!TRT)TRT=setTimeout(trFlush,25000);
+  try{ if(!s||!e)return;
+    fetch(KV_BASE+'/track',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({s:s,e:e,v:kvId()})}).catch(function(){});
   }catch(err){}
 }
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')trFlush()});
-window.addEventListener('pagehide',trFlush);
 function kvOf(docId,field){
   if(docId==='site'){ if(field==='view')return['offer','view']; if(field==='calc')return['tool','calc']; if(field==='calcLink')return['tool','calcLink']; if(field==='calcJoin')return['tool','calcJoin']; if(field==='trial')return['offer','trial']; return null }
   if(docId==='p1'||docId==='p3'||docId==='p6'||docId==='p12')return['pk.'+docId,field];
@@ -1024,15 +1097,30 @@ function open(i,from){
   var cp=box.querySelector('[data-copy]');
   if(cp)cp.onclick=function(){var v=cp.getAttribute('data-copy');var done=function(){var o=cp.textContent;cp.textContent='اتنسخ ✓';setTimeout(function(){cp.textContent=o},1600)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(done,function(){prompt('انسخ الرقم:',v)});else prompt('انسخ الرقم:',v)};
 }
-/* شراء «تمرين بس / نظام غذائي بس» من الزرار الرفيع — نفس مسار الواتساب اللي كان على الكارت القديم */
-[].forEach.call(document.querySelectorAll('[data-ad-buy]'),function(b){
-  b.addEventListener('click',function(){
-    var k=b.getAttribute('data-ad-buy'),a=null;
-    for(var i=0;i<ADD.length;i++)if(ADD[i].id===k)a=ADD[i];
-    if(!a)return;
-    window.open(waLink('عايز أشترك في '+a.name+' ('+a.len+' - '+a.price+' جنيه) يا كابتن'),'_blank','noopener');
-  });
+var ADD_BOX={train:document.getElementById('addListTrain'),diet:document.getElementById('addListDiet')};
+var ICO_APPLE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.3c-1.1-1.6-3.3-2.2-5-1.1-2 1.3-2.4 4.2-1.3 6.9 1 2.4 2.6 4.4 4.3 4.4.8 0 1.3-.4 2-.4s1.2.4 2 .4c1.7 0 3.3-2 4.3-4.4 1.1-2.7.7-5.6-1.3-6.9-1.7-1.1-3.9-.5-5 1.1z"/><path d="M11.6 8.1c-.2-1.9.8-3.4 2.7-4-.1 1.9-1 3.3-2.7 4z"/></svg>';
+var ICO_DUMBBELL='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="9.5" width="2.6" height="5" rx="1"/><rect x="6" y="6.8" width="3.2" height="10.4" rx="1.2"/><rect x="14.8" y="6.8" width="3.2" height="10.4" rx="1.2"/><rect x="18.9" y="9.5" width="2.6" height="5" rx="1"/><rect x="9.2" y="10.8" width="5.6" height="2.4" rx="1"/></svg>';
+var ICO_TROPHY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.6h8v5.2a4 4 0 0 1-8 0V3.6z"/><path d="M8 5.2H5.4a2.6 2.6 0 0 0 2.6 2.6V5.2zM16 5.2h2.6a2.6 2.6 0 0 1-2.6 2.6V5.2z"/><rect x="11.1" y="12.4" width="1.8" height="3.2"/><rect x="7.6" y="15.6" width="8.8" height="2.2" rx="1.1"/><rect x="6.6" y="18.4" width="10.8" height="2.2" rx="1.1"/></svg>';
+var ICO_CAL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.6h1.8v2.2H7zM15.2 2.6H17v2.2h-1.8z"/><path d="M4 5.4h16a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1zm.8 5.2v8.6h14.4V10.6H4.8z"/></svg>';
+var ICO_CART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 4.2h2.6l1 2.4h14.2l-2.2 7.2H8.1L6.9 4.2H2.5z"/><circle cx="9.4" cy="18.6" r="1.7"/><circle cx="16.6" cy="18.6" r="1.7"/></svg>';
+var LZICON={diet:ICO_APPLE,train:ICO_DUMBBELL};
+ADD.forEach(function(a,i){
+  var d=document.createElement('div');d.className='lz';
+  d.innerHTML='<span class="lz-c">'+(LZICON[a.id]||'')+'</span>'
+   +'<span class="lz-m"><span class="lz-t">'+E(a.name)+'</span><span class="lz-s">'+ICO_CAL+E(a.len)+'</span>'
+   +'<span class="lz-a"><button type="button" class="lz-buy" data-i="'+i+'">'+ICO_CART+'اشتري الآن</button>'
+   +'<button type="button" class="lz-more" data-i="'+i+'">اعرف التفاصيل ›</button></span></span>'
+   +'<span class="lz-p"><b>'+E(lat(a.price))+'</b><i>جنيه مصري</i></span>';
+  (ADD_BOX[a.id]||document.getElementById('addons')).appendChild(d);
 });
+function onAddClick(e){
+  var b=e.target.closest?e.target.closest('button[data-i]'):null;if(!b)return;
+  var i=+b.getAttribute('data-i'),a=ADD[i];
+  if(b.classList.contains('lz-buy')){e.preventDefault();
+    window.open(waLink('عايز أشترك في '+a.name+' ('+a.len+' - '+a.price+' جنيه) يا كابتن'),'_blank','noopener');
+  }else{openAdd(i,b)}
+}
+['train','diet'].forEach(function(k){var bx=ADD_BOX[k];if(bx)bx.addEventListener('click',onAddClick)});
 /* التقسيمات الجاهزة: كروت مربعة بتتبني أول مرة «تمرين بس» يتفتح — نفس صور وبيانات برامج الكابتن */
 var AD_PROGS=document.getElementById('adTrainProgs');
 function buildAdProgs(){
@@ -1054,7 +1142,7 @@ function buildAdProgs(){
 }
 var AD_PANEL={train:document.getElementById('adPanelTrain'),diet:document.getElementById('adPanelDiet')};
 var AD_TABS=[].slice.call(document.querySelectorAll('.ad-tab'));
-var AD_OPEN={train:false,diet:false};   /* واحد بس مفتوح في المرة */
+var AD_OPEN={train:false,diet:false};   /* كل نص بيفتح ويقفل لوحده — الاتنين ينفع يكونوا مفتوحين */
 function adPaint(){
   AD_TABS.forEach(function(b){
     var k=b.getAttribute('data-ad'),on=!!AD_OPEN[k];
@@ -1067,7 +1155,6 @@ AD_TABS.forEach(function(b){
   b.addEventListener('click',function(){
     var k=b.getAttribute('data-ad');
     AD_OPEN[k]=!AD_OPEN[k];
-    if(AD_OPEN[k])AD_OPEN[k==='train'?'diet':'train']=false;   /* اختيار واحد بس في المرة */
     adPaint();
     if(AD_OPEN[k]){track(k,'open');if(k==='train')buildAdProgs();}
   });
@@ -1266,13 +1353,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
 .ad-tab.on{background:linear-gradient(180deg,#ffd88f,#f4a72a 55%,#e08f1c);color:#2a1504;box-shadow:0 3px 8px rgba(0,0,0,.18)}
 .ad-tab:focus-visible{outline:3px solid #7d420e;outline-offset:2px}
 .ad-panel{padding:12px 6px 6px}
-.ad-desc{margin:2px 0 0;font:600 14px/1.9 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#5a3d1c}
-.ad-buyrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,248,236,.9)}
-.ad-price{font:800 12.5px/1.4 Changa,Tahoma,sans-serif;color:#8a5a12}
-.ad-price b{font-size:19px;color:#3b2108;margin-inline-end:2px}
-.ad-price i{font-style:normal;font-weight:700;color:#8a6a45}
-.ad-cta{border:0;border-radius:99px;padding:10px 18px;font:800 13px/1 Changa,Tahoma,sans-serif;background:linear-gradient(180deg,#ffd88f,#f4a72a 55%,#e08f1c);color:#2a1504;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.16);-webkit-tap-highlight-color:transparent}
-.ad-cta:active{transform:translateY(1px)}
+.ad-panel .lz{margin-bottom:0}
 /* قايمة التقسيمات الجاهزة اللي بتفتح جوه «تمرين بس» */
 .ad-sub{margin:16px 0 8px;font:800 13px/1.6 Changa,Tahoma,sans-serif;color:#8a5a12}
 .ad-progs{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0;padding:0}
@@ -1413,14 +1494,18 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
     return '<article class="rc"><div class="rc-top"><div class="rc-name">'+E(r.anon?'متدرب':firstName(r.name))+'</div>'
       +(r.when?'<div class="rc-when">'+E(r.when)+'</div>':'')+'</div>'
       +'<div class="rc-stars">'+stars(Number(r.stars)||0)+'</div>'
-      +(r.text?'<p class="rc-text">'+E(r.text)+'</p>':'')+'</article>';
+      +(r.text?'<p class="rc-text">'+E(r.text)+'</p>':'')
+      +(r.photos&&r.photos.length?'<div class="rc-photos">'+r.photos.map(function(p){return '<img src="'+p+'" alt="صورة مع تقييم '+E(r.name)+'" loading="lazy" decoding="async" data-zoom="1">'}).join('')+'</div>':'')
+      +'</article>';
   }
 
   function render(list){
     var rows=(list||[]).filter(function(r){return r&&r.published&&Number(r.stars)>0});
     if(!rows.length){var s=$('reviews');if(s)s.hidden=true;return}
     rows.sort(function(a,b){return (Number(b.publishedAt||b.updatedAt)||0)-(Number(a.publishedAt||a.updatedAt)||0)});
-    rows=rows.map(function(r){return {name:r.name,anon:r.anon===true,stars:r.stars,text:r.text,when:when(r.publishedAt||r.updatedAt||r.createdAt)}});
+    rows=rows.map(function(r){return {name:r.name,anon:r.anon===true,stars:r.stars,text:r.text,
+      photos:(Array.isArray(r.photos)?r.photos.filter(function(p){return typeof p==='string'&&p.length>40}).slice(0,6):[]),
+      when:when(r.publishedAt||r.updatedAt||r.createdAt)}});
     var avg=rows.reduce(function(a,r){return a+(Number(r.stars)||0)},0)/rows.length;
     $('revTop').innerHTML='<b dir="ltr">'+(Math.round(avg*10)/10).toFixed(1)+'<small> من 5</small></b>'
       +'<span class="st">'+stars(Math.round(avg))+'</span>'
@@ -1466,9 +1551,6 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
     requestAnimationFrame(loop);
   }
 
-  /* لو القواعد ماسمحتش للزائر يعدّد التقييمات، بنقرا مستند عام فيه أرقام
-     التقييمات المنشورة (showcase/main.rev)، وبنجيب كل واحد بالرقم بتاعه —
-     والقراءة بالرقم مسموحة للمنشور بس. */
   function byIds(F,db){
     return F.getDoc(F.doc(db,'showcase','main')).then(function(s){
       var raw=s&&s.exists()?(s.data().rev||''):'';
@@ -1495,11 +1577,23 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
         })
         .catch(function(e){ console.warn('reviews',e&&e.code); return byIds(F,db) });
     }).then(function(list){ render(list||[]) }).catch(function(e){
-      /* مفيش قراءة خالص: القسم يفضل مخفي */
       console.warn('reviews',e&&e.code);
     });
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',load);else load();
+})();
+/* تكبير أي صورة في الصفحة بالضغط عليها (صور التقييمات وقبل وبعد) */
+(function(){
+  document.addEventListener('click',function(e){
+    var im=e.target.closest&&e.target.closest('img[data-zoom]');
+    if(!im)return;
+    e.preventDefault();
+    var old=document.getElementById('cshZoom');if(old)old.remove();
+    var d=document.createElement('div');d.id='cshZoom';
+    d.innerHTML='<img src="'+(im.currentSrc||im.src)+'" alt="'+(im.alt||'')+'"><button type="button" aria-label="إغلاق">×</button>';
+    d.addEventListener('click',function(){d.remove()});
+    document.body.appendChild(d);
+  });
 })();</script>
 <style>/* حركة الباقات ونتيجة الحاسبة */
 @media (prefers-reduced-motion:no-preference){
