@@ -1124,40 +1124,27 @@ export class Store {
   }
 }
 
-/* واجهة زي KV بالظبط (get/put/delete/list) لكن على المخزن الجديد، مع كاش داخل الطلب
-   وكتابة واحدة مجمّعة في الآخر — عشان عدد الطلبات يفضل صغير. */
-/* المخزن المستقل بيتقرا من بروكسي على دومين التطبيق: الوركر مايقدرش يعمل fetch لوركر
-   تاني على نفس النطاق (workers.dev) — Cloudflare بترفضها بـ1042. */
-const STORE_URL = 'https://coach-shshtawy.pages.dev/store';
-async function storeGet(k){
-  try{
-    const r = await fetch(STORE_URL + '/get?k=' + encodeURIComponent(k), {headers:{'accept':'application/json'}});
-    if(!r.ok) return null;
-    const j = await r.json();
-    return (j && j.ok && j.v != null) ? String(j.v) : null;
-  }catch(e){ return null; }
-}
-async function storeDump(){
-  try{
-    const r = await fetch(STORE_URL + '/dump', {headers:{'accept':'application/json'}});
-    if(!r.ok) return [];
-    const j = await r.json();
-    return (j && j.ok && Array.isArray(j.items)) ? j.items : [];
-  }catch(e){ return []; }
-}
+/* =====================================================================
+   واجهة تخزين زي KV بالظبط، لكن كلها على المخزن المستقل csh-store (عن بعد).
+   ليه؟ لأن الوركر ده بيترفع من أكتر من وكيل، وكل رفعة كانت بتمسح ربط المخزن
+   المحلي. المخزن المستقل محدش بيلمسه، فالتسجيل والإرسال مايتأثروش بالرفعات.
+   كاش داخل الطلب + كتابة واحدة مجمّعة في الآخر = طلبات قليلة.
+   ===================================================================== */
+const STORE_URL = 'https://coach-shshtawy.pages.dev/store';   /* بروكسي على دومين التطبيق (fetch بين وركرين على نفس النطاق ممنوع) */
 
 function makeStore(env){
-  /* لو ربط المخزن مش موجود في الرفع (حصل مرة)، منوقعش الوركر كله: نرجع لـKV */
-  if(!env.STORE) return env.PUSH;
-  const stub = env.STORE.get(env.STORE.idFromName('main'));
   const cache = new Map();
   const puts = new Map();
   const dels = new Set();
-  const fromKv = new Set();     /* مفاتيح لسه في KV — بنمسحها من هناك كمان لما تتشال */
-  async function call(op, body){
-    const r = await stub.fetch('https://do/' + op, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body || {})});
+  async function call(path, body, method){
+    const r = await fetch(STORE_URL + path, {
+      method: method || (body ? 'POST' : 'GET'),
+      headers: {'content-type':'application/json'},
+      body: body ? JSON.stringify(body) : undefined
+    });
+    if(!r.ok) throw new Error('store-' + path + ' ' + r.status);
     const j = await r.json();
-    if(!j || j.ok !== true) throw new Error('store-' + op);
+    if(!j || j.ok !== true) throw new Error('store-' + path);
     return j;
   }
   return {
@@ -1167,14 +1154,9 @@ function makeStore(env){
       if(dels.has(k)) return null;
       if(cache.has(k)) return cache.get(k);
       let v = null, found = false;
-      try{ const j = await call('get', {k}); if(j.v != null){ v = j.v; found = true; } }catch(e){}
+      try{ const j = await call('/get?k=' + encodeURIComponent(k)); if(j.v != null){ v = String(j.v); found = true; } }catch(e){}
       if(!found){
-        try{ const kv = await env.PUSH.get(k); if(kv != null){ v = kv; found = true; fromKv.add(k); puts.set(k, {v:kv, exp:0}); } }catch(e){}
-      }
-      if(!found){
-        /* المخزن المستقل (csh-store) — بيحفظ التسجيل حتى لو الوركر ده اترفع من غيره */
-        const sv = await storeGet(k);
-        if(sv != null){ v = sv; found = true; puts.set(k, {v:sv, exp:0}); }
+        try{ const kv = await env.PUSH.get(k); if(kv != null){ v = kv; found = true; puts.set(k, {v:kv, exp:0}); } }catch(e){}
       }
       cache.set(k, found ? v : null);
       return found ? v : null;
@@ -1184,38 +1166,30 @@ function makeStore(env){
       const ttl = Number((opts && opts.expirationTtl) || 0);
       const exp = ttl ? Date.now() + ttl * 1000 : 0;
       const prev = puts.has(k) ? puts.get(k).v : (cache.has(k) ? cache.get(k) : undefined);
-      if(prev === v) return;          /* نفس القيمة موجودة: مش بنكتب تاني */
+      if(prev === v) return;          /* نفس القيمة: مش بنكتب تاني */
       puts.set(k, {v, exp});
       dels.delete(k);
       cache.set(k, v);
     },
-    async delete(k){
-      k = String(k); puts.delete(k); dels.add(k); cache.set(k, null);
-      /* لو المفتاح لسه في KV بنمسحه من هناك كمان — وإلا الاشتراك الميت يفضل يترجع في القوايم */
-      if(fromKv.has(k)){ fromKv.delete(k); try{ await env.PUSH.delete(k); }catch(e){} }
-    },
+    async delete(k){ k = String(k); puts.delete(k); dels.add(k); cache.set(k, null); },
     async list(opts){
       const prefix = String((opts && opts.prefix) || '');
       const names = new Set();
       try{
-        const j = await call('list', {prefix, also: prefix === 's:' ? 'meta:' : ''});
+        const j = await call('/list?prefix=' + encodeURIComponent(prefix));
         for(const it of (j.items || [])){ names.add(it.k); cache.set(it.k, it.v); }
       }catch(e){}
       try{
         const kv = await env.PUSH.list({prefix, limit: 1000});
-        for(const it of (kv.keys || [])){ names.add(it.name); fromKv.add(it.name); }
+        for(const it of (kv.keys || [])) names.add(it.name);
       }catch(e){}
-      if(prefix === 's:'){
-        const items = await storeDump();
-        for(const it of items){ if(String(it.k).indexOf(prefix) === 0){ names.add(it.k); cache.set(it.k, it.v); } }
-      }
       return {keys: [...names].map(n => ({name:n})), list_complete: true};
     },
     async flush(){
       if(!puts.size && !dels.size) return true;
       const body = {puts: [...puts.entries()].map(([k,o]) => ({k, v:o.v, exp:o.exp})), dels: [...dels]};
       puts.clear(); dels.clear();
-      await call('batch', body);
+      await call('/batch', body, 'POST');
       return true;
     }
   };

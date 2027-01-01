@@ -122,6 +122,23 @@ export default {
         return json(Object.assign({ok:true}, JSON.parse(v)));
       }
 
+      /* كتابة مجمّعة — الوركر التاني بيحفظ بها (آخر إشعار، علامة «وصل»، «انتهى») */
+      if(url.pathname === '/batch' && req.method === 'POST'){
+        let b; try{ b = await req.json(); }catch(e){ return json({ok:false, err:'bad-json'}, 400); }
+        const puts = (Array.isArray(b.puts) ? b.puts : []).map(x => ({k:String(x.k||''), v:String(x.v==null?'':x.v), exp:Number(x.exp||0)})).filter(x => x.k);
+        const dels = (Array.isArray(b.dels) ? b.dels : []).map(String).filter(Boolean);
+        if(puts.length) await call('batch', {puts});
+        if(dels.length) await call('batch', {dels});
+        return json({ok:true, n: puts.length, d: dels.length});
+      }
+
+      /* قايمة مفاتيح ببادئة معيّنة */
+      if(url.pathname === '/list'){
+        const prefix = url.searchParams.get('prefix') || '';
+        const j = await call('list', {prefix});
+        return json({ok:true, items: (j.items||[]).map(it => ({k:it.k, v:it.v}))});
+      }
+
       /* قراءة مفتاح واحد — للوركر التاني (csh-push) لما يدور على اشتراك مش عنده */
       if(url.pathname === '/get'){
         const k = url.searchParams.get('k') || '';
