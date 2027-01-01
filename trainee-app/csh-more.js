@@ -555,7 +555,7 @@
     }
     var perm = a.some(function(x){ return /permission|denied/i.test((x.err || '') + (x.c || '')); });
     el.textContent = perm
-      ? '⚠️ ' + a.length + ' تسجيل مش واصل للكابتن — اللينك محتاج تفعيل. اضغط للمحاولة'
+      ? '⚠️ ' + a.length + ' تسجيل مش واصل للكابتن — اضغط للمحاولة. لو فضل كده، اللينك محتاج تفعيل من الكابتن'
       : '⏳ ' + a.length + ' تسجيل مستني إعادة إرسال — اضغط للمحاولة';
     el.hidden = false;
   }
@@ -650,7 +650,7 @@
     }
     var perm = a.some(function(x){ return /permission|denied/i.test((x.err || '') + (x.c || '')); });
     el.textContent = perm
-      ? '⚠️ ' + a.length + ' تسجيل مش واصل للكابتن — اللينك محتاج تفعيل. اضغط للمحاولة'
+      ? '⚠️ ' + a.length + ' تسجيل مش واصل للكابتن — اضغط للمحاولة. لو فضل كده، اللينك محتاج تفعيل من الكابتن'
       : '⏳ ' + a.length + ' تسجيل مستني إعادة إرسال — اضغط للمحاولة';
     el.hidden = false;
   }
