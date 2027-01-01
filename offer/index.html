@@ -507,7 +507,7 @@ body.csh-calc-open{padding-bottom:0}
       <figure><img src="img/app/chat.webp" alt="شات المتدرب مع الكابتن جوه التطبيق" width="390" height="844" loading="lazy" decoding="async"><figcaption>شات مع الكابتن جوه التطبيق</figcaption></figure>
       <figure><img src="img/app/progress.webp" alt="رسم بياني لتطور الوزن في صفحة قياساتي" width="390" height="844" loading="lazy" decoding="async"><figcaption>تطور وزنك بالأرقام</figcaption></figure>
     </div>
-    <p class="sh-fine">الصور دي من حساب متدرب تجريبي عند الكابتن، مش من بيانات حد حقيقي.</p>
+    <p class="sh-fine">دي صور التطبيق من جوه، وده اللي هيظهرلك على موبايلك لما تشترك.</p>
   </div>
 </section>
 
@@ -662,11 +662,100 @@ body.csh-calc-open{padding-bottom:0}
   </div>
 </section>
 
+<style>
+/* قسم الباقات — كلام الكابتن وأرقامه الحقيقية بس. كريمي وذهبي، هادي ومش مزدحم */
+#plans .wrap{max-width:780px}
+.pk2-pricebox{padding:12px 15px 4px;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.pk2-pricebox .pk2-p b{font-size:32px}
+.pk2-pricebox .pk2-p s{font:700 14px/1 Changa,Tahoma,sans-serif;color:#ad9070;text-decoration-thickness:1.5px}
+.pk2-pricebox .pk2-p s:empty{display:none}
+.pk2-pricebox .pk2-was:has(s:empty){display:none}
+.pk2-was{font:700 13px/1 Changa,Tahoma,sans-serif;color:#8a6b48;margin-inline-start:6px}
+.pk2-per{font:700 12px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#5a3d1c}
+.pk2-save2{align-self:flex-start;margin-top:3px;background:#2f6b45;color:#fff8ec;border-radius:99px;padding:2px 10px;font:800 10.5px/1.9 Changa,Tahoma,sans-serif}
+.pk2-save2:empty{display:none}
+.pk-eyebrow{margin:0 0 6px;font:800 11.5px/1.6 Changa,Tahoma,sans-serif;letter-spacing:.12em;color:#b8862c}
+#plans h2{margin:0}
+.pk-lead{margin:10px 0 0;font:600 14px/1.95 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#5a3d1c}
+.pk-fixed{margin:16px 0 0;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--surf)}
+.pk-fixed>b{display:block;font:800 12px/1.6 Changa,Tahoma,sans-serif;color:#7a5a3a}
+.pk-fixed ul{display:flex;flex-wrap:wrap;gap:4px 16px;list-style:none;margin:6px 0 0;padding:0}
+.pk-fixed li{display:flex;align-items:center;gap:6px;font:600 12.5px/1.9 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#3f2a12}
+.pk-fixed li::before{content:"\2713";color:#2f6b45;font-weight:800;font-size:12px}
+#pkList{display:grid;gap:12px;grid-template-columns:1fr;margin-top:16px}
+@media(min-width:861px){#pkList{grid-template-columns:1fr 1fr;align-items:stretch}}
+.pk2{display:flex;flex-direction:column;background:var(--card,#fff);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-align:start}
+.pk2-h{display:flex;align-items:baseline;gap:8px;padding:15px 15px 0}
+.pk2-h h3{margin:0;font:800 20px/1.3 Changa,Tahoma,sans-serif;color:#3b2108}
+.pk2-fu{align-self:flex-start;margin:9px 15px 0;padding:2px 10px;border-radius:99px;background:#f2e2c9;color:#6b3a0c;font:800 11.5px/1.9 Changa,Tahoma,sans-serif}
+.pk2-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:10px 15px 0;padding:4px;background:#f4e6d0;border-radius:12px}
+.pk2-switch button{display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:transparent;border-radius:9px;padding:9px 4px;font:800 13px/1 Changa,Tahoma,sans-serif;color:#7a5a3a;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pk2-switch button.on{background:linear-gradient(180deg,#ffd88f,#f4a72a 60%,#e08f1c);color:#2a1504;box-shadow:0 3px 8px rgba(224,143,28,.22)}
+.pk2-switch .best{font:800 9.5px/1.7 Changa,Tahoma,sans-serif;background:#2f6b45;color:#fff8ec;border-radius:99px;padding:0 6px}
+.pk2-who{margin:12px 15px 0;font:600 13px/1.85 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#5a3d1c}
+.pk2-list{margin:11px 15px 0;padding:0;list-style:none;display:grid;gap:4px}
+.pk2-list li{display:flex;gap:7px;font:600 12.5px/1.8 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#3f2a12}
+.pk2-list li::before{content:"\2713";color:#b8862c;font-weight:800;flex:none;font-size:12px;line-height:1.8}
+.pk2-note:empty{display:none}
+.pk2-note{margin:10px 15px 0;font:700 11.5px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#8a6a45}
+.pk2-buy{margin-top:auto;padding:12px 15px 14px;border-top:1px solid var(--line);background:linear-gradient(180deg,#fffdf8,#fdf4e6);display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.pk2-p{display:flex;align-items:baseline;gap:6px}
+.pk2-p b{font:800 28px/1 Changa,Tahoma,sans-serif;color:#3b2108}
+.pk2-p i{font:700 11.5px/1 Changa,Tahoma,sans-serif;color:#7a5a3a;font-style:normal}
+.pk2-cta{margin-inline-start:auto;border:0;border-radius:12px;padding:12px 18px;font:800 14px/1 Changa,Tahoma,sans-serif;cursor:pointer;background:linear-gradient(180deg,#ffd88f,#f4a72a 55%,#e08f1c);color:#2a1504;box-shadow:0 6px 14px rgba(224,143,28,.28)}
+.pk2-cta:active{transform:translateY(1px)}
+.pk-calc{margin-top:18px;border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;background:var(--surf)}
+.pk-calc h3{margin:0;font:800 15px/1.5 Changa,Tahoma,sans-serif;color:#3b2108}
+.pk-calc p{margin:7px 0 0;font:600 13px/1.95 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#5a3d1c}
+.pk-days-h{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font:800 12.5px/1.6 Changa,Tahoma,sans-serif;color:#8a5a12}
+.pk-days{list-style:none;margin:2px 0 0;padding:0}
+.pk-days li{display:flex;align-items:baseline;gap:10px;padding:7px 0;font:600 12.5px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#5a3d1c}
+.pk-days li b{margin-inline-start:auto;font:800 14px/1.4 Changa,Tahoma,sans-serif;color:#3b2108}
+.pk-days li em{font-style:normal;color:#8a6a45}
+.pk-fine{margin:12px 0 0;font:600 11px/1.9 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#8a6a45}
+.pk-close{margin-top:18px;border:1px solid #e3b774;border-radius:18px;padding:16px;background:linear-gradient(180deg,#fff8ec,#f8e8d1)}
+.pk-close h3{margin:0;font:800 16px/1.5 Changa,Tahoma,sans-serif;color:#3b2108}
+.pk-close p{margin:7px 0 0;font:600 13px/1.95 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#5a3d1c}
+.pk-wa{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;border-radius:14px;padding:13px;background:linear-gradient(180deg,#ffd88f,#f4a72a 55%,#e08f1c);color:#2a1504;text-decoration:none;font:800 14.5px/1 Changa,Tahoma,sans-serif}
+.pk-wa svg{width:17px;height:17px;fill:currentColor;flex:none}
+.pk-close small{display:block;margin:10px 0 0;font:600 11.5px/1.85 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#8a6a45}
+</style>
 <section class="pk" id="plans" style="padding-bottom:96px">
   <div class="wrap">
-    <h2>اختار باقتك</h2>
-    <p class="note">كل باقة ليها شخصيتها ومميزاتها. اضغط على أي باقة تشوف كل تفاصيلها.</p>
+    <p class="pk-eyebrow">اختار باقتك</p>
+    <h2>الفرق بين الباقات مش في الشغل — في قد إيه أنا معاك</h2>
+    <p class="pk-lead">الشغل واحد في الأربعة: تمرين على مقاسك، وأكل يناسب يومك، والتطبيق باسمك. اللي بيتغيّر هو قرب المتابعة منك، وقد إيه بتستنى رد.</p>
+    <div class="pk-fixed">
+      <b>ثابت في كل باقة، من أرخصها لأغلاها</b>
+      <ul>
+        <li>تمرين على مقاسك</li>
+        <li>نظام غذائي على جسمك</li>
+        <li>التطبيق باسمك</li>
+        <li>تعديل على الخطة</li>
+      </ul>
+    </div>
     <div id="pkList"></div>
+    <div class="pk-calc">
+      <h3>احسبها كده</h3>
+      <p>الشهر بيخلص بسرعة. وكل مرة بتسأل نفسك «أكمل ولا لأ؟» بتوقف أسبوع لحد ما تقرر. اللي بيدفع المدة كاملة بيتمرن من غير ما يفكر في التجديد.</p>
+      <div class="pk-days-h" data-gname="0">الانطلاقة</div>
+      <ul class="pk-days">
+        <li><span>شهر</span><em>250 جنيه</em><b>حوالي 8 جنيه في اليوم</b></li>
+        <li><span>3 شهور</span><em>500 جنيه</em><b>حوالي 5.5 جنيه في اليوم</b></li>
+      </ul>
+      <div class="pk-days-h" data-gname="1">النخبة</div>
+      <ul class="pk-days">
+        <li><span>6 شهور</span><em>750 جنيه</em><b>حوالي 4 جنيه في اليوم</b></li>
+        <li><span>سنة</span><em>1000 جنيه</em><b>حوالي 2.7 جنيه في اليوم</b></li>
+      </ul>
+      <p class="pk-fine">السعر المشطوب في كل باقة = نفس المدة لو دفعتها شهر ورا شهر (250 جنيه للشهر). كل الأرقام دي من أسعاري، مفيش رقم متحسّب على الماشي.</p>
+    </div>
+    <div class="pk-close">
+      <h3>مش عارف تختار؟</h3>
+      <p>ابعتلي هدفك وعدد الأيام اللي تقدر تتمرن، وأنا أقولك أنهي باقة تكفي وأيها زيادة عليك. مش هبيعلك أكتر من اللي محتاجه.</p>
+      <a class="pk-wa" id="pkWa" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-2.9.8.8-2.8-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.6-1.2.1-.2 0-.4 0-.5s-.6-1.5-.8-2-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3A2.9 2.9 0 0 0 7 9.4a5 5 0 0 0 1.1 2.7 11 11 0 0 0 4.2 3.7c1.6.7 2.2.7 2.9.6a2.5 2.5 0 0 0 1.7-1.2 2 2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>كلّم الكابتن على واتساب</a>
+      <small>ولو مش متأكد، ابدأ بالشهر الأول وقرر بعدها.</small>
+    </div>
   </div>
 </section>
 
@@ -812,20 +901,87 @@ track('site','view',true);
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!seen){seen=true;trackKV('pkg','view');io.disconnect()}})},{threshold:0.2});
   io.observe(el);
 }catch(e){}})();
-var PK=[{"id": "شهري", "t": 1, "name": "الانطلاقة", "len": "شهر كامل", "price": "250", "per": "حوالي 8 جنيه في اليوم", "save": "", "for": "لو أول مرة تتمرن بنظام، أو عايز تجرب الكابتن قبل ما تلتزم بمدة أطول.", "hi": ["تحديث البرنامج خلال الشهر", "متابعة أسبوعية"], "feat": [["برنامج تمرين على مقاسك", "مكتوب على هدفك وعدد أيامك ومكان تمرينك، وكل تمرينة بشرح وحركة."], ["البرنامج بيتغيّر خلال الشهر", "بنغيّره قبل ما جسمك يتعود عليه، علشان التقدم ما يقفش."], ["نظام غذائي بيتحدّث خلال الشهر", "سعراتك وماكروزك متحسبة على جسمك وهدفك، وبتتظبط مع تقدمك."], ["متابعة أسبوعية مع الكابتن", "مرة كل أسبوع بتكلمه وتراجعوا أرقامك سوا."], ["التطبيق كامل باسمك", "بتسجّل كل سيت، وتشوف تطورك بالأرقام في أي وقت."]], "how": "بتتكلم مع الكابتن مرة في الأسبوع، وبين المرات دي التطبيق بيمشّيك خطوة بخطوة.", "join": "../trainee-app/join.html?plan=شهري"}, {"id": "ربع سنوي", "t": 2, "name": "التحوّل", "len": "3 شهور", "price": "500", "per": "حوالي 167 جنيه في الشهر", "save": "بتوفر 250 جنيه عن الاشتراك الشهري", "for": "لو عايز نتيجة تبان فعلاً، ومحتاج حد تسأله في أي يوم، مش مرة في الأسبوع.", "hi": ["تواصل يومي", "تعديل فوري"], "feat": [["تواصل يومي مع الكابتن", "اسأل في أي يوم عن تمرينة أو وجبة، وتلاقي ردّ برسالة عادية أو صوتية."], ["تعديل فوري على خطتك", "لو حسيت بألم أو وزنك وقف، الخطة بتتغير على طول من غير ما تستنى ميعاد."], ["برنامج وغذاء بيتجددوا كل 15 يوم", "مبنيين على اللي سجلته فعلاً، مش على تخمين."], ["تعليق الكابتن على تمارينك", "بيراجع تسجيلك ويقولك تظبط إيه في كل تمرينة."], ["تقييم أسبوعي", "وزنك وإحساسك بيتراجعوا كل أسبوع، والخطة بتتظبط عليهم."]], "how": "التواصل يومي، يعني مفيش سؤال بيستنى لآخر الأسبوع.", "join": "../trainee-app/join.html?plan=ربع سنوي"}, {"id": "نصف سنوي", "t": 3, "name": "الإتقان", "len": "6 شهور", "price": "750", "per": "حوالي 125 جنيه في الشهر", "save": "بتوفر 750 جنيه عن الاشتراك الشهري", "for": "لو ناوي تبني جسمك صح على مدى طويل، وعايز خطتك تتحرك معاك بسرعة.", "hi": ["تحديث البرنامج كل 10 أيام", "مراجعة شهرية"], "feat": [["برنامج وغذاء بيتجددوا كل 10 أيام", "خطتك بتتغير أسرع، يعني تقدمك أسرع، ومفيش وقت بيضيع في تمرين جسمك اتعوّد عليه."], ["مراجعة شهرية بالأرقام", "كل شهر تشوف وزنك والتزامك وتطور أوزانك قدامك، وتعرف رايح فين."], ["تواصل يومي مع الكابتن", "رسايل عادية وصوتية في أي وقت."], ["تعديل فوري عند الألم أو التثبيت", "الخطة بتتغير أول ما يحصل، مش بعد أسبوعين."], ["جدول مكملاتك ومواعيدها", "متسجل في التطبيق، فمتنساش حاجة."], ["تعليق على تمارينك وتقييم أسبوعي", "متابعة تفصيلية، مش مجرد برنامج."]], "how": "خطتك بتتغير كل 10 أيام، وكل شهر بتقعد مع أرقامك وتشوف اللي اتحقق.", "join": "../trainee-app/join.html?plan=نصف سنوي"}, {"id": "سنوي", "t": 4, "name": "النخبة", "len": "سنة كاملة", "price": "1000", "per": "حوالي 83 جنيه في الشهر", "save": "الاشتراك الشهري هيكلفك 3000، يعني بتوفر 2000 جنيه", "tag": "الأوفر والأشمل", "for": "لو عايز تغيير حقيقي ومستمر، وعايز الكابتن معاك طول السنة بأولوية، حتى في رمضان والسفر.", "hi": ["أولوية في الرد", "خطة رمضان والسفر"], "feat": [["برنامج وغذاء بيتجددوا كل 10 أيام", "خطتك بتتحرك معاك بسرعة، دايماً على آخر أرقامك."], ["أولوية في الرد", "رسايلك بتتردّ الأول، من غير ما تستنى."], ["تقييم بداية شامل", "في أول أسبوع بنقعد على قياساتك وأهدافك وإصاباتك، ونبني السنة كلها على أساس صح."], ["خطة على مراحل للسنة كلها", "بناء، وبعدين تنشيف، وبعدين تثبيت. متخطط من البداية مش بالصدفة."], ["خطة رمضان والسفر والمناسبات", "الظروف دي بتبوّظ أي نظام عادي. معاك الخطة بتتغير على قدها بدل ما تقطع وترجع من الأول."], ["مكالمة تقييم كل 3 شهور", "صوت أو فيديو، نقيّم اللي فات ونظبط المرحلة اللي جاية."], ["تواصل يومي وتعديل فوري وتعليق على تمارينك", "كل مميزات المتابعة اللصيقة، وتقييم أسبوعي، وجدول مكملاتك."]], "how": "الكابتن معاك طول السنة، بأولوية، وخطة السنة كلها قدامك من أول يوم.", "join": "../trainee-app/join.html?plan=سنوي"}];
+var PK=[{"id": "شهري", "t": 1, "name": "الانطلاقة", "len": "شهر كامل", "price": "250", "per": "حوالي 8 جنيه في اليوم", "save": "", "for": "لو أول مرة تتمرن بنظام، أو عايز تجرب الكابتن قبل ما تلتزم بمدة أطول.", "hi": ["تحديث البرنامج خلال الشهر", "متابعة أسبوعية"], "feat": [["برنامج تمرين على مقاسك", "مكتوب على هدفك وعدد أيامك ومكان تمرينك، وكل تمرينة بشرح وحركة."], ["البرنامج بيتغيّر خلال الشهر", "بنغيّره قبل ما جسمك يتعود عليه، علشان التقدم ما يقفش."], ["نظام غذائي بيتحدّث خلال الشهر", "سعراتك وماكروزك متحسبة على جسمك وهدفك، وبتتظبط مع تقدمك."], ["متابعة أسبوعية مع الكابتن", "مرة كل أسبوع بتكلمه وتراجعوا أرقامك سوا."], ["التطبيق كامل باسمك", "بتسجّل كل سيت، وتشوف تطورك بالأرقام في أي وقت."]], "how": "بتتكلم مع الكابتن مرة في الأسبوع، وبين المرات دي التطبيق بيمشّيك خطوة بخطوة.", "join": "../trainee-app/join.html?plan=شهري"}, {"id": "ربع سنوي", "t": 2, "name": "الانطلاقة", "len": "3 شهور", "price": "500", "per": "حوالي 167 جنيه في الشهر", "save": "بتوفر 250 جنيه عن الاشتراك الشهري", "for": "لو عايز تبدأ وتشوف شغلي بنفسك، وتلتزم مدة تكفي إن النتيجة تبان.", "hi": ["متابعة أسبوعية", "مراجعة أسبوعية"], "feat": [["متابعة أسبوعية مع الكابتن", "بتكلمه مرة كل أسبوع وتراجعوا أرقامك سوا، وبين المرات دي التطبيق بيمشّيك خطوة بخطوة."], ["مراجعة أسبوعية لأرقامك", "وزنك والتزامك وتطور أوزانك بيتراجعوا كل أسبوع، والخطة بتتظبط عليهم."], ["الغذاء بيتجدد كل 15 يوم، والتمرين بيتغيّر على حسب هدفك", "الغذاء مبني على اللي سجلته فعلاً، والتمرين بيتظبط على هدفك."], ["برنامج تمرين على مقاسك", "مكتوب على هدفك وعدد أيامك ومكان تمرينك، وكل تمرينة بشرح وحركة."], ["التطبيق كامل باسمك", "بتسجّل كل سيت، وتشوف تطورك بالأرقام في أي وقت."]], "how": "بنتكلم مرة في الأسبوع، وبين المرات دي التطبيق بيمشّيك، وكل حاجة متسجلة باسمك.", "join": "../trainee-app/join.html?plan=ربع سنوي"}, {"id": "نصف سنوي", "t": 3, "name": "النخبة", "len": "6 شهور", "price": "750", "per": "حوالي 125 جنيه في الشهر", "save": "بتوفر 750 جنيه عن الاشتراك الشهري", "for": "لو ناوي تبني جسمك صح على مدى طويل، وعايز خطتك تتحرك معاك بسرعة.", "hi": ["تحديث الغذاء كل 10 أيام", "مراجعة شهرية"], "feat": [["الغذاء بيتجدد كل 10 أيام، والتمرين بيتغيّر على حسب هدفك", "غذاؤك بيتحرك أسرع مع تقدمك، والتمرين بيتظبط على هدفك."], ["مراجعة شهرية بالأرقام", "كل شهر تشوف وزنك والتزامك وتطور أوزانك قدامك، وتعرف رايح فين."], ["تواصل يومي مع الكابتن", "رسايل عادية وصوتية في أي وقت."], ["تعديل فوري عند الألم أو التثبيت", "الخطة بتتغير أول ما يحصل، مش بعد أسبوعين."], ["جدول مكملاتك ومواعيدها", "متسجل في التطبيق، فمتنساش حاجة."], ["تعليق على تمارينك وتقييم أسبوعي", "متابعة تفصيلية، مش مجرد برنامج."]], "how": "غذاؤك بيتغيّر كل 10 أيام، والتمرين بيتغيّر على حسب هدفك، وكل شهر بتقعد مع أرقامك وتشوف اللي اتحقق.", "join": "../trainee-app/join.html?plan=نصف سنوي"}, {"id": "سنوي", "t": 4, "name": "النخبة", "len": "سنة كاملة", "price": "1000", "per": "حوالي 83 جنيه في الشهر", "save": "الاشتراك الشهري هيكلفك 3000، يعني بتوفر 2000 جنيه", "tag": "الأوفر والأشمل", "for": "لو عايز تغيير حقيقي ومستمر، وعايز الكابتن معاك طول السنة بأولوية، حتى في رمضان والسفر.", "hi": ["أولوية في الرد", "خطة رمضان والسفر"], "feat": [["الغذاء بيتجدد كل 10 أيام، والتمرين بيتغيّر على حسب هدفك", "غذاؤك بيتحرك معاك بسرعة، دايماً على آخر أرقامك."], ["أولوية في الرد", "رسايلك بتتردّ الأول، من غير ما تستنى."], ["تقييم بداية شامل", "في أول أسبوع بنقعد على قياساتك وأهدافك وإصاباتك، ونبني السنة كلها على أساس صح."], ["خطة على مراحل للسنة كلها", "بناء، وبعدين تنشيف، وبعدين تثبيت. متخطط من البداية مش بالصدفة."], ["خطة رمضان والسفر والمناسبات", "الظروف دي بتبوّظ أي نظام عادي. معاك الخطة بتتغير على قدها بدل ما تقطع وترجع من الأول."], ["مكالمة تقييم كل 3 شهور", "صوت أو فيديو، نقيّم اللي فات ونظبط المرحلة اللي جاية."], ["تواصل يومي وتعديل فوري وتعليق على تمارينك", "كل مميزات المتابعة اللصيقة، وتقييم أسبوعي، وجدول مكملاتك."]], "how": "الكابتن معاك طول السنة، بأولوية، وخطة السنة كلها قدامك من أول يوم.", "join": "../trainee-app/join.html?plan=سنوي"}];
 (function(){
 var L=document.getElementById('pkList'),sh=document.getElementById('sheet'),box=document.getElementById('shBox'),last=null;
 function PKJOIN(p){return '../trainee-app/join.html?mode=train&plan='+encodeURIComponent(p.id)+'&pkgLen='+encodeURIComponent(p.len)+'&pkgPrice='+encodeURIComponent(lat(p.price))+'&src=offer'}
 function E(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML}
-PK.forEach(function(p,i){
-  var b=document.createElement('button');b.type='button';b.className='pc pkc t'+p.t;
-  var PKSAVE=['','وفّر 250 عن الشهري','وفّر 750 عن الشهري','وفّر 2000 عن الشهري'],PKPER=['شهر كامل','يعني 167 جنيه في الشهر','يعني 125 جنيه في الشهر','حوالي 83 جنيه في الشهر'];
-  b.innerHTML='<span class="pkc-art"><img src="../coach-app/cards/p'+(i+1)+'.webp" alt="'+E(p.name)+'" loading="lazy"></span>'
-   +'<span class="pkc-strip"><span class="pkc-price">'+E(lat(p.price))+' <i>جنيه</i></span>'
-   +(PKSAVE[i]?'<span class="pkc-save">'+E(lat(PKSAVE[i]))+'</span>':'<span></span>')
-   +'<span class="pkc-per">'+E(lat(PKPER[i]))+'</span></span>';
-  b.onclick=function(){open(i,b)};L.appendChild(b);
-});
+/* ===== قسم الباقات: المحتوى =====
+   كارتين: «التأسيس» (شهر / 3 شهور، متابعة أسبوعية) و«الاستمرار» (6 شهور / سنة، متابعة يومية).
+   نوع المتابعة والشرح ثابت جوه الكارت، والسويتش بيغيّر السعر والشطب والمدة والتجديد بس.
+   كل خيار هو باقة حقيقية في PK، وزرار الاشتراك بيفتح شيت الباقة المتختارة بالظبط.
+   الأرقام حقيقية: 250 / 500 / 750 / 1000، والتجديد 30 / 15 / 10 / 10 يوم.
+   السعر المشطوب = 250 × عدد الشهور (نفس المدة لو دفعتها شهر ورا شهر). */
+var PKG=[
+ {name:'الانطلاقة',fu:'متابعة أسبوعية معايا',sel:1,
+  who:'لو أول مرة تتمرن بنظام، أو عايز تبدأ وتشوف شغلي بنفسك.',
+  base:['برنامج تمرين على مقاسك، على هدفك وأيامك','نظام غذائي على جسمك، مش قائمة جاهزة','مراجعة أسبوعية لأرقامك','التطبيق باسمك على موبايلك'],
+  opts:[
+   {i:0,dur:'شهر',pkg:'باقة الانطلاقة',price:'250',old:'',best:false,per:'يعني 250 جنيه في الشهر',save:'',
+    extras:['البرنامج والغذاء بيتحدّثوا خلال الشهر'],
+    note:'شهر واحد. تشوف شغلي، وتقرر بعدها.'},
+   {i:1,dur:'3 شهور',pkg:'باقة الانطلاقة',price:'500',old:'750',best:true,per:'يعني حوالي 167 جنيه في الشهر',save:'وفّر 250 جنيه عن الشهري',
+    extras:['الغذاء بيتجدّد كل 15 يوم، والتمرين بيتغيّر على حسب هدفك'],
+    note:'نفس المتابعة، بمدة أطول وسعر أقل في اليوم.'}
+  ]},
+ {name:'النخبة',fu:'متابعة يومية معايا',sel:1,
+  who:'لو ناوي تبني جسمك على مدى طويل، ومحتاج تسألني في أي يوم.',
+  base:['برنامج تمرين على مقاسك، على هدفك وأيامك','نظام غذائي على جسمك، مش قائمة جاهزة','تعديل فوري لو وقفت أو اتألمت','تعليقي على تمارينك'],
+  opts:[
+   {i:2,dur:'6 شهور',pkg:'باقة النخبة',price:'750',old:'1500',best:false,per:'يعني حوالي 125 جنيه في الشهر',save:'وفّر 750 جنيه عن الشهري',
+    extras:['الغذاء بيتغيّر كل 10 أيام، والتمرين بيتغيّر على حسب هدفك','مراجعة شهرية بالأرقام','جدول مكملاتك ومواعيده'],
+    note:''},
+   {i:3,dur:'سنة',pkg:'باقة النخبة',price:'1000',old:'3000',best:true,per:'يعني حوالي 83 جنيه في الشهر',save:'وفّر 2000 جنيه عن الشهري',
+    extras:['الغذاء بيتغيّر كل 10 أيام، والتمرين بيتغيّر على حسب هدفك','أولوية في الرد','تقييم بداية شامل، ومكالمة تقييم كل 3 شهور','خطة السنة على مراحل: بناء، تنشيف، تثبيت','خطة رمضان والسفر والمناسبات'],
+    note:'سنة كاملة من غير ما تفكر في التجديد.'}
+  ]}
+];
+function pkCard(g,gi){
+  return '<article class="pk2 pkc" data-g="'+gi+'">'
+   +'<div class="pk2-h"><h3>'+E(g.name)+'</h3></div>'
+   +'<span class="pk2-fu">'+E(g.fu)+'</span>'
+   +'<div class="pk2-switch" role="group" aria-label="مدة الاشتراك">'+g.opts.map(function(o,k){
+      return '<button type="button" data-opt="'+k+'" aria-pressed="false">'+E(o.dur)+(o.best?'<span class="best">الأوفر</span>':'')+'</button>'}).join('')+'</div>'
+   +'<div class="pk2-pricebox"><div class="pk2-p"><b data-price></b><i>جنيه</i><span class="pk2-was">بدل <s data-old></s></span></div>'
+   +'<div class="pk2-per" data-per></div><span class="pk2-save2" data-save></span></div>'
+   +'<p class="pk2-who" data-who></p>'
+   +'<ul class="pk2-list" data-list></ul>'
+   +'<p class="pk2-note" data-note></p>'
+   +'<div class="pk2-buy"><button type="button" class="pk2-cta" data-buy>اشترك الآن</button></div>'
+   +'</article>';
+}
+function pkPaintCard(card,g){
+  var o=g.opts[g.sel],q=function(s){return card.querySelector(s)};
+  card.querySelectorAll('[data-opt]').forEach(function(b,k){
+    var on=k===g.sel;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');
+  });
+  var dur=q('[data-dur]');if(dur)dur.textContent=o.dur;
+  q('[data-who]').textContent=g.who;
+  q('[data-list]').innerHTML=g.base.concat(o.extras).map(function(f){return '<li><span>'+E(f)+'</span></li>'}).join('');
+  var note=q('[data-note]');if(note)note.textContent=o.note;
+  q('[data-price]').textContent=o.price;
+  var old=q('[data-old]');if(old)old.textContent=o.old||'';
+  var per=q('[data-per]');if(per)per.textContent=o.per||'';
+  var sv=q('[data-save]');if(sv)sv.textContent=o.save||'';
+}
+function pkPaint(){
+  L.innerHTML=PKG.map(pkCard).join('');
+  var cards=L.querySelectorAll('.pk2');
+  PKG.forEach(function(g,gi){
+    var card=cards[gi];
+    card.querySelectorAll('[data-opt]').forEach(function(b){
+      b.onclick=function(){g.sel=+b.getAttribute('data-opt');pkPaintCard(card,g)};
+    });
+    /* زرار الاشتراك بيفتح شيت الباقة المتختارة بالظبط — نفس مسار الشراء اللي كان قبل كده */
+    card.querySelector('[data-buy]').onclick=function(){open(g.opts[g.sel].i,card.querySelector('[data-buy]'))};
+    pkPaintCard(card,g);
+  });
+  /* أسماء الكارتات مصدرها واحد: PKG — تغيير الاسم بيحصل في مكان واحد بس */
+  document.querySelectorAll('[data-gname]').forEach(function(el){var g=PKG[+el.getAttribute('data-gname')];if(g)el.textContent=g.name});
+  var wa=document.getElementById('pkWa');
+  if(wa)wa.href=waLink('عايز أعرف أنهي باقة تناسبني يا كابتن — ده هدفي وعدد الأيام اللي أقدر أتمرن فيها:');
+}
+pkPaint();
 /* شريط الباقات المختصر فوق — نفس المسار: بيفتح نفس الشيت */
 var SR=document.getElementById('pkStripRow');
 if(SR){PK.forEach(function(p,i){
