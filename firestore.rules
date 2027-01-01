@@ -395,7 +395,8 @@ service cloud.firestore {
     match /reviews/{tid} {
       allow get: if isCoach() || resource.data.get('published', false) == true;
       allow list: if isCoach() || resource.data.get('published', false) == true;
-      allow create: if isTrainee()
+      allow create: if isCoach()
+        || (isTrainee()
         && (isMember(tid) || hasApprovedLink(tid))
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.get('published', false) == false
@@ -407,7 +408,7 @@ service cloud.firestore {
         && request.resource.data.get('text', '') is string
         && request.resource.data.get('text', '').size() <= 300
         && request.resource.data.createdAt is number
-        && request.resource.data.updatedAt is number;
+        && request.resource.data.updatedAt is number);
       allow update: if isCoach()
         || (isTrainee()
           && resource.data.uid == request.auth.uid

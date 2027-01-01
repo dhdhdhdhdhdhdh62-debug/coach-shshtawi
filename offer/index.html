@@ -1493,23 +1493,26 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
   function card(r){
     return '<article class="rc"><div class="rc-top"><div class="rc-name">'+E(r.anon?'متدرب':firstName(r.name))+'</div>'
       +(r.when?'<div class="rc-when">'+E(r.when)+'</div>':'')+'</div>'
-      +'<div class="rc-stars">'+stars(Number(r.stars)||0)+'</div>'
+      +(Number(r.stars)>0?'<div class="rc-stars">'+stars(Number(r.stars))+'</div>':'')
       +(r.text?'<p class="rc-text">'+E(r.text)+'</p>':'')
       +(r.photos&&r.photos.length?'<div class="rc-photos">'+r.photos.map(function(p){return '<img src="'+p+'" alt="صورة مع تقييم '+E(r.name)+'" loading="lazy" decoding="async" data-zoom="1">'}).join('')+'</div>':'')
       +'</article>';
   }
 
   function render(list){
-    var rows=(list||[]).filter(function(r){return r&&r.published&&Number(r.stars)>0});
+    var rows=(list||[]).filter(function(r){return r&&r.published});
     if(!rows.length){var s=$('reviews');if(s)s.hidden=true;return}
     rows.sort(function(a,b){return (Number(b.publishedAt||b.updatedAt)||0)-(Number(a.publishedAt||a.updatedAt)||0)});
     rows=rows.map(function(r){return {name:r.name,anon:r.anon===true,stars:r.stars,text:r.text,
       photos:(Array.isArray(r.photos)?r.photos.filter(function(p){return typeof p==='string'&&p.length>40}).slice(0,6):[]),
       when:when(r.publishedAt||r.updatedAt||r.createdAt)}});
-    var avg=rows.reduce(function(a,r){return a+(Number(r.stars)||0)},0)/rows.length;
-    $('revTop').innerHTML='<b dir="ltr">'+(Math.round(avg*10)/10).toFixed(1)+'<small> من 5</small></b>'
-      +'<span class="st">'+stars(Math.round(avg))+'</span>'
-      +'<span class="cn">'+ar(rows.length)+' متدرب قيّموا الكابتن</span>';
+    var rated=rows.filter(function(r){return Number(r.stars)>0});
+    var avg=rated.length?rated.reduce(function(a,r){return a+(Number(r.stars)||0)},0)/rated.length:0;
+    $('revTop').innerHTML=(rated.length
+        ? '<b dir="ltr">'+(Math.round(avg*10)/10).toFixed(1)+'<small> من 5</small></b>'
+          +'<span class="st">'+stars(Math.round(avg))+'</span>'
+        : '')
+      +'<span class="cn">'+ar(rows.length)+(rated.length?' متدرب قيّموا الكابتن':' رأي من متدربين')+'</span>';
     var html=rows.map(card).join('');
     /* نسختين ورا بعض عشان الشريط يلف من غير ما يبان قطع */
     $('revList').innerHTML='<div class="rev-copy">'+html+'</div><div class="rev-copy" aria-hidden="true">'+html+'</div>';
