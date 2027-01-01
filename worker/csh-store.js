@@ -122,6 +122,25 @@ export default {
         return json(Object.assign({ok:true}, JSON.parse(v)));
       }
 
+      /* قراءة مفتاح واحد — للوركر التاني (csh-push) لما يدور على اشتراك مش عنده */
+      if(url.pathname === '/get'){
+        const k = url.searchParams.get('k') || '';
+        if(!k) return json({ok:false, err:'k'}, 400);
+        let v = null;
+        try{ const j = await call('get', {k}); v = j.v; }catch(e){}
+        if(v == null){ try{ v = await env.PUSH.get(k); }catch(e){} }
+        return json({ok:true, v: v});
+      }
+
+      /* كل الاشتراكات مرة واحدة — الوركر التاني بيبعت على أساسها */
+      if(url.pathname === '/dump'){
+        const items = [];
+        for(const pre of ['s:', 'meta:']){
+          try{ const j = await call('list', {prefix: pre}); for(const it of (j.items||[])) items.push(it); }catch(e){}
+        }
+        return json({ok:true, items});
+      }
+
       if(url.pathname === '/newest'){
         try{ const j = await call('get', {k:'newest'}); return json(j.v ? Object.assign({ok:true}, JSON.parse(j.v)) : {ok:true, at:0}); }
         catch(e){ return json({ok:false, err:'busy'}, 503); }

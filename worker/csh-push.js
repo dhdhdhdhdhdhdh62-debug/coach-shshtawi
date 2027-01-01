@@ -1126,6 +1126,26 @@ export class Store {
 
 /* واجهة زي KV بالظبط (get/put/delete/list) لكن على المخزن الجديد، مع كاش داخل الطلب
    وكتابة واحدة مجمّعة في الآخر — عشان عدد الطلبات يفضل صغير. */
+/* المخزن المستقل بيتقرا من بروكسي على دومين التطبيق: الوركر مايقدرش يعمل fetch لوركر
+   تاني على نفس النطاق (workers.dev) — Cloudflare بترفضها بـ1042. */
+const STORE_URL = 'https://coach-shshtawy.pages.dev/store';
+async function storeGet(k){
+  try{
+    const r = await fetch(STORE_URL + '/get?k=' + encodeURIComponent(k), {headers:{'accept':'application/json'}});
+    if(!r.ok) return null;
+    const j = await r.json();
+    return (j && j.ok && j.v != null) ? String(j.v) : null;
+  }catch(e){ return null; }
+}
+async function storeDump(){
+  try{
+    const r = await fetch(STORE_URL + '/dump', {headers:{'accept':'application/json'}});
+    if(!r.ok) return [];
+    const j = await r.json();
+    return (j && j.ok && Array.isArray(j.items)) ? j.items : [];
+  }catch(e){ return []; }
+}
+
 function makeStore(env){
   /* لو ربط المخزن مش موجود في الرفع (حصل مرة)، منوقعش الوركر كله: نرجع لـKV */
   if(!env.STORE) return env.PUSH;
@@ -1150,6 +1170,11 @@ function makeStore(env){
       try{ const j = await call('get', {k}); if(j.v != null){ v = j.v; found = true; } }catch(e){}
       if(!found){
         try{ const kv = await env.PUSH.get(k); if(kv != null){ v = kv; found = true; fromKv.add(k); puts.set(k, {v:kv, exp:0}); } }catch(e){}
+      }
+      if(!found){
+        /* المخزن المستقل (csh-store) — بيحفظ التسجيل حتى لو الوركر ده اترفع من غيره */
+        const sv = await storeGet(k);
+        if(sv != null){ v = sv; found = true; puts.set(k, {v:sv, exp:0}); }
       }
       cache.set(k, found ? v : null);
       return found ? v : null;
@@ -1180,6 +1205,10 @@ function makeStore(env){
         const kv = await env.PUSH.list({prefix, limit: 1000});
         for(const it of (kv.keys || [])){ names.add(it.name); fromKv.add(it.name); }
       }catch(e){}
+      if(prefix === 's:'){
+        const items = await storeDump();
+        for(const it of items){ if(String(it.k).indexOf(prefix) === 0){ names.add(it.k); cache.set(it.k, it.v); } }
+      }
       return {keys: [...names].map(n => ({name:n})), list_complete: true};
     },
     async flush(){
