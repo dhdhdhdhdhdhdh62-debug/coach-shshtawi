@@ -13,6 +13,25 @@ try{var _cshLogo=new Image();_cshLogo.src='../assets/logo/logo-mark.png'}catch(e
    لو الموديول ما اتحمّلش. */
 window.toast=function(msg){try{if(window.cshMsg)return window.cshMsg(msg)}catch(e){}var t=$('toast');if(!t)return;t.textContent=msg;t.classList.remove('hidden');clearTimeout(_tt);_tt=setTimeout(function(){t.classList.add('hidden')},String(msg).length>60?4500:2600)};
 
+/* ---------- تنظيف النسخ المؤقتة قبل الدمج ----------
+   كل مرة cshDedupePrograms بتشيل تكرار بتكتب نسخة كاملة من البرامج قبل المسح
+   بمفتاح csh_backup_before_dedupe_<time> — ومحدش بيقراها بعد كده، فبتتراكم وتاكل
+   من حد localStorage (5 ميجا) لحد ما الكتابة تبدأ تفشل. بنسيب أحدث نسخة واحدة
+   كأمان ونشيل الباقي. البرامج نفسها في مكانها وفي النسخة السحابية. */
+function cshCleanupDedupeBackups(){
+ try{
+  var keys=[];
+  for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('csh_backup_before_dedupe_')===0)keys.push(k)}
+  if(keys.length<2)return 0;
+  keys.sort();
+  var removed=0;
+  for(var j=0;j<keys.length-1;j++){try{localStorage.removeItem(keys[j]);removed++}catch(e){}}
+  return removed;
+ }catch(e){return 0}
+}
+window.cshCleanupDedupeBackups=cshCleanupDedupeBackups;
+try{setTimeout(function(){try{var n=cshCleanupDedupeBackups();if(n)window.__cshDedupeCleaned=n}catch(e){}},1200)}catch(e){}
+
 /* ---------- حارس المساحة: أي حفظ يفشل بسبب امتلاء التخزين يطلّع تحذير واضح ---------- */
 var rawSet=Storage.prototype.setItem;
 (function(){
