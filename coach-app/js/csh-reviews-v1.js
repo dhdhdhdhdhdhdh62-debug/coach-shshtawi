@@ -110,6 +110,7 @@
       await S.api.updateDoc(S.api.doc(S.db, 'reviews', id), on
         ? { published: true, publishedAt: Date.now() }
         : { published: false, publishedAt: null });
+      try { var row = null; for (var i = 0; i < rows.length; i++) { if (String(rows[i].id) === id) { row = rows[i]; break } } if (row) { row.published = on; publishIds(rows); row.published = !on } } catch (e) {}
       toast(on ? 'اتنشر على صفحة العرض ✓' : 'اتشال من صفحة العرض');
     } catch (e) {
       btn.disabled = false; btn.textContent = old;
@@ -139,6 +140,22 @@
       toast('مش عارف أنفّذها دلوقتي — جرّب تاني');
     }
     delete busy[key];
+  }
+
+  /* ===== قائمة المنشور للزوار =====
+     القواعد بتمنع الزائر يعدّد التقييمات، فبنكتب أرقام المنشور بس في المستند
+     العام showcase/main (اللي الزائر بيقراه)، وصفحة العرض بتجيب كل واحد برقمه. */
+  function publishIds(list) {
+    var S = window.__cshS;
+    if (!S || !S.db || !S.api || !S.user) return;
+    var ids = (list || []).filter(function (r) { return r && r.published }).map(function (r) { return String(r.id) }).sort();
+    var key = ids.join(',');
+    if (window.__cshRevPub === key) return;
+    try {
+      S.api.setDoc(S.api.doc(S.db, 'showcase', 'main'), { rev: JSON.stringify(ids), revAt: Date.now() }, { merge: true })
+        .then(function () { window.__cshRevPub = key })
+        .catch(function () {});
+    } catch (e) {}
   }
 
   function render(list) {
@@ -208,7 +225,9 @@
     try {
       sub = S.api.onSnapshot(S.api.collection(S.db, 'reviews'), function (snap) {
         ready = true;
-        render(snap.docs.map(function (d) { var o = d.data() || {}; o.id = d.id; return o }));
+        var list = snap.docs.map(function (d) { var o = d.data() || {}; o.id = d.id; return o });
+        render(list);
+        publishIds(list);
       }, function (err) {
         var box = $('cshRevList');
         if (box && !rows.length) box.innerHTML = '<div class="rv-empty">مش عارف أقرأ التقييمات دلوقتي (' + E((err && err.code) || 'خطأ') + ').<br>لو ده أول تشغيل، محتاج قاعدة <b>reviews</b> تتنشر في Firestore.</div>';

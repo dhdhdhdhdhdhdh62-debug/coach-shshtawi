@@ -1466,16 +1466,36 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
     requestAnimationFrame(loop);
   }
 
+  /* لو القواعد ماسمحتش للزائر يعدّد التقييمات، بنقرا مستند عام فيه أرقام
+     التقييمات المنشورة (showcase/main.rev)، وبنجيب كل واحد بالرقم بتاعه —
+     والقراءة بالرقم مسموحة للمنشور بس. */
+  function byIds(F,db){
+    return F.getDoc(F.doc(db,'showcase','main')).then(function(s){
+      var raw=s&&s.exists()?(s.data().rev||''):'';
+      var ids=[];try{ids=JSON.parse(raw||'[]')}catch(e){}
+      if(!Array.isArray(ids)||!ids.length)return [];
+      return Promise.all(ids.slice(0,60).map(function(id){
+        return F.getDoc(F.doc(db,'reviews',String(id))).then(function(d){
+          if(!d.exists())return null;var o=d.data()||{};o.id=d.id;return o;
+        }).catch(function(){return null});
+      })).then(function(a){return a.filter(Boolean)});
+    }).catch(function(){return []});
+  }
+
   function load(){
     Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-firestore.js')]).then(function(m){
       var App=m[0],F=m[1];
       var app=(App.getApps&&App.getApps().length)?App.getApp():App.initializeApp(window.firebaseConfig||window.FIREBASE_CONFIG);
       var db=window.cshDb?window.cshDb(F,app):F.getFirestore(app);
-      return F.getDocs(F.query(F.collection(db,'reviews'),F.where('published','==',true)));
-    }).then(function(snap){
-      render(snap.docs.map(function(d){var o=d.data()||{};o.id=d.id;return o}));
-    }).catch(function(e){
-      /* مفيش قراءة (القواعد لسه ما اتنشرتش أو النت قطع): القسم يفضل مخفي */
+      return F.getDocs(F.query(F.collection(db,'reviews'),F.where('published','==',true)))
+        .then(function(snap){
+          var list=snap?snap.docs.map(function(d){var o=d.data()||{};o.id=d.id;return o}):[];
+          if(list.length)return list;
+          return byIds(F,db);
+        })
+        .catch(function(e){ console.warn('reviews',e&&e.code); return byIds(F,db) });
+    }).then(function(list){ render(list||[]) }).catch(function(e){
+      /* مفيش قراءة خالص: القسم يفضل مخفي */
       console.warn('reviews',e&&e.code);
     });
   }

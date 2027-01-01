@@ -44,7 +44,7 @@ S.cloudPush=function(items){
  var fsP=import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js').then(function(app){
   return import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js').then(function(Fs){
    var a=app.getApp(),db=(window.cshDb?window.cshDb(Fs,a):Fs.getFirestore(a));
-   return Fs.setDoc(Fs.doc(db,'showcase','main'),{items:JSON.stringify(items),at:Date.now()}).then(function(){return true});
+   return Fs.setDoc(Fs.doc(db,'showcase','main'),{items:JSON.stringify(items),at:Date.now()},{merge:true}).then(function(){return true});
   });
  }).catch(function(e){try{console.warn('showcase cloud',e&&e.code||e)}catch(_){}return false});
  return fsP.then(function(fsOk){
