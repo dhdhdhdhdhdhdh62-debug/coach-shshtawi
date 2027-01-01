@@ -998,3 +998,24 @@ addEventListener('popstate',e=>{
 });
 })();
 
+
+/* رسائل المتدرب عربي بسيط من غير أكواد زي [permission-denied]. الكود بيفضل مسجّل
+   في csh_lasterr لو احتجناه في الفحص، بس مايظهرش للمتدرب. */
+(function(){
+  function wrap(){
+    try{
+      var t = window.toast;
+      if(typeof t !== 'function' || t.__cshClean) return;
+      var w = function(m){
+        try{ m = String(m == null ? '' : m).replace(/\s*\[[A-Za-z0-9._\-]{2,40}\]\s*$/, '') }catch(e){}
+        var args = [].slice.call(arguments); args[0] = m;
+        return t.apply(this, args);
+      };
+      w.__cshClean = true;
+      try{ window.toast = w }catch(e){}
+    }catch(e){}
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(wrap, 0) });
+  else setTimeout(wrap, 0);
+  setTimeout(wrap, 2500);
+})();
