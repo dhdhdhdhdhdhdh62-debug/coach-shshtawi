@@ -139,5 +139,11 @@ html[data-theme="light"] #page-methods li{color:#3b2108!important}
    شيب الحساب (.coach-chip) كان ملزوق في حافة الهيدر فالصورة بتطلع مقصوصة،
    وصورة الحساب على اليمين كانت أطول من الهيدر فبتتقص من تحت. */
 header.top.top-v3 .coach-chip{left:12px!important}
-/* صورة الحساب بتتوسّط بـ top:50% + translateY(-50%)، فبنغيّر المقاس بس ونسيب التوسيط */
-header.top.top-v3 .cshBar-av{height:86px!important;width:86px!important}
+/* اللوجو في الهيدر بقى واحد بس: البراند (اللوجو + الاسم) في النص.
+   النسخة المكرّرة اللي كانت على اليمين اتشالت من الهيدر، ونسخة صغيرة منها بقت جوه «أدوات».
+   واللوجو نفسه بقى أصغر شوية. */
+header.top.top-v3 .cshBrand{left:50%!important;transform:translate(-50%,-50%)!important}
+header.top.top-v3 .cshBrand-mark{width:56px!important;height:56px!important}
+header.top.top-v3 .cshBrand-word{font-size:10.5px!important}
+/* زرار «أدوات» (☰) كان قاعد على الاسم COACH SHSHTAWY؛ اتنقل آخر الهيدر على اليمين عشان مفيش حاجة تحته */
+header.top.top-v3 #cshHdrTools{left:92%!important}

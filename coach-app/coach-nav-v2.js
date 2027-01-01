@@ -34,6 +34,9 @@ function css(){
   +'body.cshToolsOpen #cshMiniPanel{display:grid}'
   +'#cshMiniPanel .hd{grid-column:1/-1;font:800 13px Cairo,system-ui,sans-serif;color:var(--muted);padding:2px 2px 4px}'
   +'#cshMiniPanel .hd2{margin-top:6px;border-top:1px solid var(--line);padding-top:8px}'
+  /* لوجو البراند جوه «أدوات» — النسخة اللي اتشالت من الهيدر */
+  +'#cshMiniPanel .hd.csh-tools-hd{display:flex;align-items:center;gap:8px}'
+  +'#cshMiniPanel .csh-tools-logo{width:26px;height:26px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold);background:#0b0906;flex:0 0 auto;display:block}'
   +'#cshMiniPanel .grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}'
   +'#cshMiniPanel .acts{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}'
   +'#cshMiniPanel .acts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:60px;'
@@ -137,7 +140,7 @@ function build(){
     t.setAttribute('aria-expanded','false');t.setAttribute('aria-label','أدوات');
     t.innerHTML='<span class="cshMiniIco">\u2630</span><span>أدوات</span>';
     var panel=document.createElement('div');panel.id='cshMiniPanel';
-    panel.innerHTML='<div class="hd">أدوات</div><div class="grid">'+TOOLS.map(function(it){
+    panel.innerHTML='<div class="hd csh-tools-hd"><img class="csh-tools-logo" src="../assets/logo/logo-mark.png?v=2" alt="Coach Shshtawy"><span>أدوات</span></div><div class="grid">'+TOOLS.map(function(it){
       return '<button type="button" data-p="'+it[0]+'"><i>'+it[1]+'</i><span>'+it[2]+'</span></button>';
     }).join('')+'</div><div class="hd hd2">أزرار التطبيق</div><div class="acts"></div>';
     wrap.appendChild(t);wrap.appendChild(panel);
