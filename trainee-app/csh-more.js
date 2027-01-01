@@ -748,3 +748,115 @@
     setTimeout(upd,1500);
   }catch(e){}
 })();
+
+/* ===== سبب الرفض الحقيقي + إصلاح الجلسة =====
+   لما Firestore يرفض تسجيل (permission-denied) بنعمل حاجتين:
+   1) نجدّد جلسة الدخول المجهولة (أو نسجّل واحدة جديدة) ونعيد المحاولة مرة واحدة —
+      لأن الرفض ساعات بيكون إن الجلسة لسه مش جاهزة وقت الكتابة.
+   2) نقرا حالة الرابط من trainees/{tid}/linkAccess/status وبنقول للمتدرب السبب
+      الحقيقي بالعربي: الرابط مش متفعل / الاشتراك خلص أو الحساب متوقف.
+   الرسائل كلها عربي بسيط، مفيش أي كود إنجليزي في واجهة المتدرب. */
+(function(){
+  'use strict';
+  var FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  var MOD = {};
+  function mod(n){ if(!MOD[n]){ try{ MOD[n] = import(FB + n); }catch(e){ return Promise.reject(e); } } return MOD[n]; }
+  function tid(){
+    try{
+      var h = (location.hash || '').slice(1).trim();
+      if(/^[a-z0-9]{16,40}$/.test(h)) return h;
+      var s = localStorage.getItem('csh_tid') || '';
+      return /^[a-z0-9]{16,40}$/.test(s) ? s : '';
+    }catch(e){ return ''; }
+  }
+  function hasPerm(){ return /permission|denied/i.test(String((document.getElementById('cshOutbox') || {}).textContent || '')) ; }
+  function boxShown(id){ var e = document.getElementById(id); return !!(e && e.style.display !== 'none' && !e.hidden); }
+
+  var reason = null, busy = false, lastTry = 0, lastPaint = '';
+
+  function msg(){
+    if(reason === 'nolink') return 'الرابط لسه مش متفعل عند الكابتن — كلّمه يفعّله، وبعدها اضغط للمحاولة';
+    if(reason === 'closed') return 'التسجيل مش واصل للسيرفر — ممكن الاشتراك خلص أو الحساب متوقف. السجل محفوظ على جهازك ومش هيضيع، وكلّم الكابتن';
+    return 'التسجيل مش واصل للكابتن — بنحاول تاني. لو فضل كده كلّم الكابتن';
+  }
+
+  function appInst(){
+    return mod('firebase-app.js').then(function(A){
+      try{ var a = A.getApps ? A.getApps() : []; return a[0] || null; }catch(e){ return null; }
+    }).catch(function(){ return null });
+  }
+
+  function refreshSession(){
+    return mod('firebase-auth.js').then(function(A){
+      return appInst().then(function(app){
+        if(!app) return false;
+        var auth = null;
+        try{ auth = A.getAuth(app); }catch(e){ return false; }
+        if(auth.currentUser){
+          return auth.currentUser.getIdToken(true).then(function(){ return true }, function(){ return true });
+        }
+        return A.signInAnonymously(auth).then(function(){ return true }, function(){ return false });
+      });
+    }).catch(function(){ return false });
+  }
+
+  function readStatus(){
+    return mod('firebase-firestore.js').then(function(F){
+      return appInst().then(function(app){
+        if(!app || !tid()) return 'unknown';
+        var db = null;
+        try{ db = F.getFirestore(app); }catch(e){ return 'unknown'; }
+        return F.getDoc(F.doc(db, 'trainees', tid(), 'linkAccess', 'status')).then(function(s){
+          if(!s.exists()) return 'nolink';
+          var d = s.data() || {};
+          return d.enabled === true ? 'closed' : 'nolink';
+        }, function(){ return 'unknown' });
+      });
+    }).catch(function(){ return 'unknown' });
+  }
+
+  function apply(){
+    var want = msg();
+    var o = document.getElementById('cshOutbox');
+    if(o && /تسجيل مش واصل للكابتن/.test(o.textContent || '') && o.textContent !== want){
+      var n = (o.textContent.match(/^\s*\S+\s+(\d+)/) || [])[1];
+      o.textContent = (n ? '⚠️ ' + n + ' ' : '⚠️ ') + want;
+    }
+    var b = document.getElementById('cshSaveErr');
+    if(b){
+      var m = b.querySelector('div');
+      if(m && /الرابط مش مفعّل|مش قادر أوصّل|مش اتحفظ/.test(m.textContent || '')){
+        var permMsg = reason === 'closed'
+          ? 'السجل مش اتحفظ — ممكن الاشتراك خلص أو الحساب متوقف. السجل محفوظ على جهازك ومش هيضيع، وكلّم الكابتن.'
+          : (reason === 'nolink'
+              ? 'الرابط لسه مش متفعل عند الكابتن — كلّمه يفعّله، وبعدها اضغط «إعادة المحاولة».'
+              : 'السجل مش اتحفظ عند الكابتن — محفوظ على جهازك ومش هيضيع. بنحاول تلقائي.');
+        if(m.textContent !== permMsg) m.textContent = permMsg;
+      }
+    }
+  }
+
+  function recover(){
+    if(busy) return;
+    var now = Date.now();
+    if(now - lastTry < 45000) return;
+    lastTry = now; busy = true;
+    refreshSession().then(function(){ return readStatus() }).then(function(r){
+      reason = r;
+      apply();
+      try{ if(window.__cshOutbox && window.__cshOutbox.retry) window.__cshOutbox.retry(true); }catch(e){}
+      setTimeout(function(){ busy = false; }, 6000);
+    }).catch(function(){ busy = false });
+  }
+
+  setInterval(function(){
+    try{
+      var o = document.getElementById('cshOutbox');
+      var b = boxShown('cshSaveErr');
+      var perm = (o && /تسجيل مش واصل للكابتن/.test(o.textContent || '')) || b;
+      if(!perm) return;
+      apply();
+      recover();
+    }catch(e){}
+  }, 2500);
+})();
