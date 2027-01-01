@@ -1,6 +1,6 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
 let OFFLINE_TEST = false; // للاختبار بس: بيخلي الـservice worker يخدم من الكاش كإن النت مقفول
-const CACHE_NAME = 'csh-coach-2026-12-31.164';
+const CACHE_NAME = 'csh-coach-2026-12-31.165';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const NETWORK_TIMEOUT = 4500;
 
@@ -23,7 +23,7 @@ function fetchT(url, ms){
    وده كان بيخلي register() يرجّع AbortError ومفيش عامل جديد يتفعّل خالص. */
 // الملفات الأساسية اللازمة لفتح التطبيق والصفحات الرئيسية دون اتصال.
 const APP_SHELL = [
-  './js/csh-needs-me.js?v=6','./js/csh-absent-v1.js?v=7','./js/csh-offline-bar-v1.js?v=44','./js/csh-prog-templates-v1.js?v=2','./js/csh-weekly-report-v1.js?v=9', './js/csh-numbers-v1.js?v=2','./js/csh-before-after-v1.js?v=4','./js/csh-home-merge-v1.js?v=1','./js/csh-week-board.js?v=1',
+  './js/csh-needs-me.js?v=6','./js/csh-absent-v1.js?v=7','./js/csh-offline-bar-v1.js?v=45','./js/csh-prog-templates-v1.js?v=2','./js/csh-weekly-report-v1.js?v=9', './js/csh-numbers-v1.js?v=2','./js/csh-before-after-v1.js?v=4','./js/csh-home-merge-v1.js?v=1','./js/csh-week-board.js?v=1',
   './js/coach-home-tidy-v1.js?v=2',
   './coach-home-v3.js?v=8',
   './coach-home-v3.css?v=10',
@@ -58,7 +58,7 @@ const APP_SHELL = [
   './js/csh-publish-v1.js?v=6',
   './js/csh-followup-board-v1.js?v=10',
   './js/csh-shell-v1.js?v=3',
-  './js/csh-sync-v1.js?v=44',
+  './js/csh-sync-v1.js?v=45',
   './js/csh-saved-tabs-v1.js?v=10',
   './js/csh-client-tabs-v1.js?v=1',
   './js/coach-load-nutrition.js?v=1',
@@ -132,7 +132,7 @@ APP_SHELL.push(
   './assets/startup/startup-1206x2622.jpg?v=4',
   './assets/startup/startup-1320x2868.jpg?v=4',
   './../assets/csh-brand-lockup.css?v=3',
-  './js/csh-errcatch-v1.js?v=48',
+  './js/csh-errcatch-v1.js?v=49',
   './js/csh-latin-nums-v1.js?v=2',
   './../trainee-app/local-video-bindings.js?v=11',
   './js/csh-used-count-v1.js?v=2',
@@ -143,13 +143,13 @@ APP_SHELL.push(
   './js/csh-growth-v1.js?v=5',
   './js/csh-bundle-c-v1.js?v=1',
   './coach-nav-v2.js?v=20',
-  '../csh-community-v1.js?v=2',
+  '../csh-community-v1.js?v=3',
   './push-config.js?v=2',
   './push-web.js?v=10',
-  './js/csh-clients-cloud-v1.js?v=47',
+  './js/csh-clients-cloud-v1.js?v=48',
   './js/csh-photo-cloud-v1.js?v=2',
   './push-state-v1.js?v=10',
-  './js/csh-bundle-d-v1.js?v=65',
+  './js/csh-bundle-d-v1.js?v=66',
   './js/csh-reviews-v1.js?v=20'
 );
 

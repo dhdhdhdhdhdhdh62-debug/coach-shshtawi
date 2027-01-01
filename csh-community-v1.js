@@ -37,6 +37,13 @@
     if (dd < 30) return 'منذ ' + dd + ' يوم';
     return 'منذ ' + Math.floor(dd / 30) + ' شهر';
   }
+  function cmtLabel(n) {
+    n = Number(n) || 0;
+    if (n === 0) return 'تعليقات';
+    if (n === 1) return '1 تعليق';
+    if (n === 2) return '2 تعليقين';
+    return num(n) + ' تعليقات';
+  }
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 
   /* ---------- CSS ---------- */
@@ -181,23 +188,24 @@
 
   /* المشترك بيقدر ينشر؟ (نفس منطق الصلاحيات: الاشتراك مفتوح + مش موقوف) */
   function checkSub(f, tid) {
-    if (MODE === 'coach') return Promise.resolve(true);
-    if (!tid) return Promise.resolve(true);
+    if (MODE === 'coach') return Promise.resolve({ ok: true, name: 'الكابتن ششتاوي' });
+    if (!tid) return Promise.resolve({ ok: true, name: '' });
     return f.F.getDoc(f.F.doc(f.db, 'trainees', tid)).then(function (d) {
       var v = d.exists() ? (d.data() || {}) : {};
-      if (v.frozen === true) return false;
+      var nm = String(v.name || v.fullName || '').trim().slice(0, 40);
       var now = Date.now();
+      if (v.frozen === true) return { ok: false, name: nm };
       if (v.trial === true) {
         var days = Number(v.trialDays || 15) || 15;
         var st = Number(v.trialStartedAt || 0);
-        if (st && now > st + days * 86400000) return false;
+        if (st && now > st + days * 86400000) return { ok: false, name: nm };
       }
       if (v.subEndTs) {
         var end = Number(v.subEndTs) || 0;
-        if (end && now > end + 3 * 86400000) return false;
+        if (end && now > end + 3 * 86400000) return { ok: false, name: nm };
       }
-      return true;
-    }).catch(function () { return true; });
+      return { ok: true, name: nm };
+    }).catch(function () { return { ok: true, name: '' }; });
   }
 
   /* ---------- الضغط ---------- */
@@ -271,7 +279,7 @@
       (p.text ? '<p class="cm-cap">' + esc(p.text) + '</p>' : '') +
       '<div class="cm-acts">' +
         '<button class="cm-act like' + (liked ? ' liked' : '') + '" type="button"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.3-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.7-7 9-7 9Z"/></svg><span>' + num((p.likes || []).length) + '</span></button>' +
-        '<button class="cm-act cmts" type="button"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4Z"/></svg><span>' + num(p.nComments || 0) + ' تعليقات</span></button>' +
+        '<button class="cm-act cmts" type="button"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4Z"/></svg><span>' + cmtLabel(p.nComments || 0) + '</span></button>' +
       '</div></article>';
   }
 
@@ -633,8 +641,9 @@
         var idx = (MODE === 'coach') ? Promise.resolve() :
           f.F.setDoc(f.F.doc(f.db, 'communityMembers', u.uid), { tid: S.tid || '', ts: Date.now() }, { merge: true }).catch(function () {});
         return idx.then(function () {
-          return checkSub(f, S.tid).then(function (ok) {
-            S.canPost = ok;
+          return checkSub(f, S.tid).then(function (sub) {
+            S.canPost = !!(sub && sub.ok);
+            if (sub && sub.name) S.name = sub.name;
             return load().then(function () {
               paint();
               var newest = S.posts.length ? S.posts[0].ts : 0;
