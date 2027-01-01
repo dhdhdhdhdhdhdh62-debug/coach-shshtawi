@@ -292,7 +292,7 @@
     var feed = $('#cmFeed', h); if (!feed) return;
     var list = S.posts.filter(function (p) { return !S.filter || p.kind === S.filter; });
     if (!list.length) {
-      feed.innerHTML = '<div class="cm-empty">' + (S.done ? 'مفيش بوستات لسه.<br>ابدأ انت وانشر أول صورة من الجيم أو الأكل.' : 'بنجيب البوستات…') + '</div>';
+      feed.innerHTML = '<div class="cm-empty">' + (S.done ? 'مفيش بوستات لسه.<br>ابدأ انت وانشر أول صورة من الجيم أو الأكل.' : (navigator.onLine === false ? 'مفيش نت دلوقتي — البوستات هتظهر أول ما النت يرجع.' : 'بنجيب البوستات…')) + '</div>';
     } else {
       feed.innerHTML = list.map(postHTML).join('');
       [].forEach.call(feed.querySelectorAll('.cm-post'), function (el) {
