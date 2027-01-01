@@ -680,6 +680,9 @@ async function pushFetch(path, opts){
 }
 self.addEventListener('push', event => {
   event.waitUntil((async () => {
+    /* الإشعار بيصحّي العامل والتطبيق مقفول: نستغلها إننا ننزّل نسخة جديدة
+       من التطبيق في الخلفية، فلما الكابتن يفتح يلاقيها جاهزة بدل القديمة. */
+    try { await self.registration.update(); } catch (e) {}
     let d = null;
     try { d = event.data ? event.data.json() : null; } catch (e) { d = null; }
     if (!d || !d.title) {
