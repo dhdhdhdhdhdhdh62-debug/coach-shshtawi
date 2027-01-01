@@ -423,6 +423,7 @@ body.csh-calc-open{padding-bottom:0}
     <div class="brand"><img src="../assets/logo/logo-mark.png" alt="شعار الكابتن ششتاوي" width="58" height="58"><b>الكابتن ششتاوي</b></div>
     <h1>تمرينك مش هيبقى تخمين تاني.</h1>
     <p class="sub">برنامج على مقاسك، وأكل محسوب، ومتابعة من الكابتن نفسه. كله في تطبيق باسمك على موبايلك.</p>
+    <p style="margin:20px 0 0"><a class="ghost" href="#calc" data-calc-toggle data-track="site:calcLink" aria-controls="calc" aria-expanded="false" style="margin:0;font-size:16px">احسب سعراتك مجانًا</a></p>
   </div>
 </header>
 
@@ -439,7 +440,6 @@ body.csh-calc-open{padding-bottom:0}
         <p>أكتر حاجة بتضايقني هي اللي بيبدأ بحماس ويختفي بعد أسبوعين. وده مش لأنه مش عايز، ده لأن محدش بيسأل عليه بعد ما ياخد البرنامج ويمشي.</p>
         <p>عشان كده عملت التطبيق. تمرينك قدامي، والأوزان قدامي، ولو لقيتك واقف بكلّمك وأعدّل معاك على طول.</p>
         <p>مش هسيبك لوحدك في نص الطريق. ولو غبت، أنا اللي هكلّمك.</p>
-        <p>جرّب 7 أيام وشوف بنفسك.</p>
       </div>
   </div>
 </section>
@@ -605,7 +605,7 @@ body.csh-calc-open{padding-bottom:0}
         <a class="btn" href="../trainee-app/join.html?mode=train&amp;plan=%D8%AA%D8%AC%D8%B1%D9%8A%D8%A8%D9%8A&amp;pkgLen=%D8%AA%D8%AC%D8%B1%D8%A8%D8%A9+%D9%85%D8%AC%D8%A7%D9%86%D9%8A%D8%A9+%D9%A7+%D8%A3%D9%8A%D8%A7%D9%85&amp;trial=1&amp;src=offer" data-track="site:heroTrial">جرّب 7 أيام مجانًا</a>
         <a class="btn alt" href="#plans" data-track="site:heroJoin">اشترك</a>
       </div>
-      <p class="trial-calc"><a class="ghost" id="cshCalcToggle" href="#calc" data-track="site:calcLink" aria-expanded="false" aria-controls="calc">احسب سعراتك مجانًا في 30 ثانية ‹</a></p>
+      <p class="trial-calc"><a class="ghost" id="cshCalcToggle" href="#calc" data-calc-toggle data-track="site:calcLink" aria-expanded="false" aria-controls="calc">احسب سعراتك مجانًا في 30 ثانية ‹</a></p>
       <p class="trial-fine">7 أيام مجانًا، من غير كارت، وبعدها إنت اللي تقرر.</p>
     </div>
   </div>
@@ -1518,27 +1518,32 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
  paint();
 })();</script>
 <script id="csh-calc-toggle">(function(){
-  var link=document.getElementById('cshCalcToggle'), sec=document.getElementById('calc');
-  if(!link||!sec)return;
-  /* الحاسبة مقفولة افتراضيًا — السطر هو اللي يفتحها ويقفلها */
+  /* كل لينكات «احسب سعراتك» في الصفحة بتفتح نفس الحاسبة */
+  var links=[].slice.call(document.querySelectorAll('[data-calc-toggle]')), sec=document.getElementById('calc');
+  if(!links.length||!sec)return;
+  /* الحاسبة مقفولة افتراضيًا — اللينك هو اللي يفتحها ويقفلها */
   sec.hidden=true;
-  /* العداد على الفتح بس، مش على القفل */
-  link.removeAttribute('data-track');
   function count(){ try{ if(typeof track==='function')track('site','calcLink') }catch(e){} }
-  link.addEventListener('click',function(e){
-    e.preventDefault();
-    var willOpen=sec.hidden;
-    sec.hidden=!willOpen;
-    document.body.classList.toggle('csh-calc-open', willOpen);
-    try{ if(window.__cshBarPaint)window.__cshBarPaint() }catch(_){}
-    link.setAttribute('aria-expanded', willOpen?'true':'false');
-    if(willOpen){
-      count();
-      try{ sec.querySelectorAll('.rv').forEach(function(x){x.classList.add('in')}) }catch(_){}
-      try{ sec.scrollIntoView({behavior:'smooth',block:'start'}) }catch(_){ sec.scrollIntoView() }
-    }else{
-      try{ link.scrollIntoView({behavior:'smooth',block:'center'}) }catch(_){}
-    }
+  function aria(){ links.forEach(function(l){ l.setAttribute('aria-expanded', sec.hidden?'false':'true') }) }
+  aria();
+  links.forEach(function(link){
+    /* العداد على الفتح بس، مش على القفل */
+    link.removeAttribute('data-track');
+    link.addEventListener('click',function(e){
+      e.preventDefault();
+      var willOpen=sec.hidden;
+      sec.hidden=!willOpen;
+      document.body.classList.toggle('csh-calc-open', willOpen);
+      try{ if(window.__cshBarPaint)window.__cshBarPaint() }catch(_){}
+      aria();
+      if(willOpen){
+        count();
+        try{ sec.querySelectorAll('.rv').forEach(function(x){x.classList.add('in')}) }catch(_){}
+        try{ sec.scrollIntoView({behavior:'smooth',block:'start'}) }catch(_){ sec.scrollIntoView() }
+      }else{
+        try{ link.scrollIntoView({behavior:'smooth',block:'center'}) }catch(_){}
+      }
+    });
   });
 })();</script>
 <script id="csh-bar-vis">/* الزرار الثابت يظهر بس لما زرار أول الصفحة يختفي، وبيختفي خالص وقت فتح الحاسبة */
