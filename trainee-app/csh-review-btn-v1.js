@@ -7,13 +7,13 @@
   if (window.__cshRevBtn) return;
   window.__cshRevBtn = 1;
 
-  var DAY = 86400000, SNOOZE = 7 * DAY;
+  var DAY = 86400000, EVERY = 15 * DAY, SNOOZE = 7 * DAY;   /* مرتين في الشهر */
   var K_AT = 'csh_review_at', K_SNOOZE = 'csh_review_snooze';
 
   function num(k) { try { return Number(localStorage.getItem(k)) || 0; } catch (e) { return 0; } }
   function ready() {
     var now = Date.now();
-    /* مفيش شرط مدة بين التقييمات: الزرار يظهر في أي وقت، إلا لو قال «مش دلوقتي» */
+    if (now - num(K_AT) < EVERY) return false;
     if (now - num(K_SNOOZE) < SNOOZE) return false;
     return true;
   }
