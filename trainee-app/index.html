@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><script id="csh-canon-domain">/* الدومين القديم (GitHub Pages) يحوّل على الدومين الجديد بنفس المسار والرمز */(function(){try{var h=(location.hostname||"").toLowerCase();if(!/(^|\.)github\.io$/.test(h))return;var p=location.pathname.replace(/^\/coach-shshtawi(?=\/|$)/i,"")||"/";location.replace("https://coach-shshtawy.pages.dev"+p+location.search+location.hash)}catch(e){}})();</script><script id="csh-hash-from-query">/* لو الكود جه في الكويري بدل الهاش (?t=/?tid=/?code=) بنحوّله لهاش قبل ما التطبيق يقرا */(function(){try{if(location.hash&&location.hash.length>2)return;var q=new URLSearchParams(location.search),c=q.get('t')||q.get('tid')||q.get('code')||'';if(!c)return;if(!/^[A-Za-z0-9_-]{6,40}$/.test(c))return;location.replace(location.pathname+'#'+encodeURIComponent(c));}catch(e){}})();</script><script>window.__CSH_BUILD="2026-12-31.103";</script><script>window.CSH_MERGED_IDS={'736':407};</script><script>/* تنضيف كاش Firestore مرة واحدة على كل جهاز — مفاتيح firestore_* بس، مش بيانات التطبيق */
+<html lang="ar" dir="rtl"><head><script id="csh-canon-domain">/* الدومين القديم (GitHub Pages) يحوّل على الدومين الجديد بنفس المسار والرمز */(function(){try{var h=(location.hostname||"").toLowerCase();if(!/(^|\.)github\.io$/.test(h))return;var p=location.pathname.replace(/^\/coach-shshtawi(?=\/|$)/i,"")||"/";location.replace("https://coach-shshtawy.pages.dev"+p+location.search+location.hash)}catch(e){}})();</script><script id="csh-hash-from-query">/* لو الكود جه في الكويري بدل الهاش (?t=/?tid=/?code=) بنحوّله لهاش قبل ما التطبيق يقرا */(function(){try{if(location.hash&&location.hash.length>2)return;var q=new URLSearchParams(location.search),c=q.get('t')||q.get('tid')||q.get('code')||'';if(!c)return;if(!/^[A-Za-z0-9_-]{6,40}$/.test(c))return;location.replace(location.pathname+'#'+encodeURIComponent(c));}catch(e){}})();</script><script>window.__CSH_BUILD="2027-01-01.104";</script><script>window.CSH_MERGED_IDS={'736':407};</script><script>/* تنضيف كاش Firestore مرة واحدة على كل جهاز — مفاتيح firestore_* بس، مش بيانات التطبيق */
 try{if(!localStorage.getItem('csh_fs_clean_v1')){var _fsk=[];for(var _fsi=0;_fsi<localStorage.length;_fsi++){var _fkk=localStorage.key(_fsi);if(_fkk&&_fkk.indexOf('firestore')===0)_fsk.push(_fkk);}for(var _fsj=0;_fsj<_fsk.length;_fsj++){try{localStorage.removeItem(_fsk[_fsj])}catch(_e){}}localStorage.setItem('csh_fs_clean_v1',String(Date.now()));}}catch(_e){}</script><script src="../coach-app/js/csh-idb-store-v1.js?v=3"></script><script id="csh-canon-migrate">/* أي لينك قديم متخزن في بيانات المتدربين (دومين GitHub Pages) يتحوّل للدومين الجديد */(function(){try{var OLD=/https?:\/\/dhdhdhdhdhdhdh62-debug\.github\.io\/coach-shshtawi/gi;var BASE=/https?:\/\/dhdhdhdhdhdhdh62-debug\.github\.io\//gi;var NEW="https://coach-shshtawy.pages.dev";var n=0;for(var i=0;i<localStorage.length&&i<500;i++){var k=localStorage.key(i);if(!k)continue;var v=null;try{v=localStorage.getItem(k)}catch(e){continue}if(!v||v.indexOf("github.io")<0)continue;var nv=v.replace(OLD,NEW).replace(BASE,NEW+"/");if(nv!==v){try{localStorage.setItem(k,nv);n++}catch(e){}}}if(n)window.__cshLinkMigrated=n;}catch(e){}})();</script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c0b09">
@@ -964,7 +964,16 @@ addEventListener('offline',()=>{netCached=true;$('sync').textContent='أوفلا
    window.__cshNotifyCoach=(text)=>{try{
      if(!text||String(text).length>390)return null;
      const ref=doc(collection(db,'trainees',tid,'messages'));
-     return setDoc(ref,{type:'text',from:'trainee',text:String(text),createdAt:Date.now()}).catch(()=>null);
+     const w=setDoc(ref,{type:'text',from:'trainee',text:String(text),createdAt:Date.now()}).catch(()=>null);
+     /* إشعار على موبايل الكابتن نفسه — الرسالة في الشات لوحدها مش كفاية لو التطبيق مقفول */
+     try{
+       if(auth&&auth.currentUser){
+         auth.currentUser.getIdToken().then(tk=>fetch('https://csh-push.cshcoach.workers.dev/to-coach',{method:'POST',
+           headers:{'content-type':'application/json',authorization:'Bearer '+tk},
+           body:JSON.stringify({tid:tid,text:String(text).slice(0,180)})})).catch(()=>{});
+       }
+     }catch(_){}
+     return w;
    }catch(e){return null}};
 }
 
@@ -1122,11 +1131,52 @@ function renderAll(){window.__cshRendered=true;
  {const k=JSON.stringify([T.program,T.feedback,T.goal,T.challenge,T.sub,T.referrals,T.giftLog,T.assessOpenAt]);if(k!==progKey){progKey=k;renderProg()}}renderHist();renderBody();renderPhotos();renderFood();renderHabits();updBadges();try{saveCache()}catch(_){}
 }
 let SETOPEN=false;
+/* شاشة المتدرب الجديد: بدل ما يشوف صفحة فاضية، يعرف إن برنامجه بيتجهز ومين اللي هيجيبه. */
+function emptyProgCard(){
+  var trial=!!(T&&T.trial);
+  var wa='https://wa.me/201211066612?text='+encodeURIComponent('أنا مستني برنامجي يا كابتن');
+  return '<style id="cshEpCss">'
+   +'#prog .cshEp{margin:14px 12px;padding:18px 16px;border:1px solid var(--line,#22304a);border-radius:18px;'
+   +'background:linear-gradient(180deg,var(--panel2,#111d33),var(--panel,#0d1626));text-align:center;'
+   +'font-family:Cairo,system-ui,Tahoma,sans-serif;color:var(--txt,#eef2f8)}'
+   +'#prog .cshEp .ic{width:64px;height:64px;margin:0 auto 10px;border-radius:50%;display:flex;align-items:center;'
+   +'justify-content:center;font-size:30px;background:radial-gradient(circle at 30% 25%,#f0c97a,#e2b04e);color:#1b1408;'
+   +'box-shadow:0 8px 20px rgba(226,176,78,.25)}'
+   +'#prog .cshEp h2{margin:0 0 6px;font-size:19px;font-weight:800;color:var(--gold2,#f0c97a)}'
+   +'#prog .cshEp p{margin:0 0 12px;font-size:13.5px;line-height:1.75;color:var(--txt,#eef2f8);font-weight:600}'
+   +'#prog .cshEp ol{margin:0 0 14px;padding:0;list-style:none;text-align:right}'
+   +'#prog .cshEp li{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;font-weight:700;color:var(--mut,#93a1b8);'
+   +'line-height:1.6;padding:7px 0;border-top:1px dashed var(--line,#22304a)}'
+   +'#prog .cshEp li:first-child{border-top:0}'
+   +'#prog .cshEp li i{flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:var(--gold,#e2b04e);color:#1b1408;'
+   +'font-style:normal;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:2px}'
+   +'#prog .cshEp a{display:block;text-decoration:none;background:var(--gold,#e2b04e);color:#1b1408;font-weight:800;'
+   +'font-size:14px;padding:12px;border-radius:12px}'
+   +'#prog .cshEp small{display:block;margin-top:10px;font-size:11.5px;font-weight:700;color:var(--mut,#93a1b8)}'
+   +'html[data-theme=light] #prog .cshEp{background:linear-gradient(180deg,#fff8ea,#f7e7d0);color:#3b2108}'
+   +'html[data-theme=light] #prog .cshEp p{color:#3b2108}'
+   +'</style>'
+   +'<div class="cshEp">'
+   +'<div class="ic">🏋️</div>'
+   +'<h2>برنامجك بيتجهز</h2>'
+   +'<p>'+(trial
+      ? 'حسابك التجريبي جاهز، والكابتن ششتاوي بيجهز برنامجك. أول ما يخلص هيظهر هنا على طول.'
+      : 'الكابتن ششتاوي بيبني برنامجك دلوقتي. أول ما يخلص هيوصلك إشعار، والبرنامج هيظهر هنا على طول.')
+   +'</p>'
+   +'<ol>'
+   +'<li><i>1</i><span>الكابتن بيراجع بياناتك وهدفك</span></li>'
+   +'<li><i>2</i><span>بيجهز التمارين والأكل على مقاسك</span></li>'
+   +'<li><i>3</i><span>هيوصلك البرنامج والرابط — من غير ما تعمل حاجة</span></li>'
+   +'</ol>'
+   +'<a href="'+wa+'" target="_blank" rel="noopener">كلّم الكابتن على واتساب</a>'
+   +'<small>مش محتاج تسجّل تاني — حسابك محفوظ زي ما هو.</small>'
+   +'</div>';
+}
 function renderProg(){
  try{applyCycle()}catch(e){}
  const p=T&&T.program,el=$('prog');draftLoad();
  window.CSH_PROGRAM_IDS=((p&&p.items)||[]).map(it=>String(it.id));window.dispatchEvent(new Event('csh:program'));
- if(!p||!Array.isArray(p.items)||(!p.items.length&&!(T.trial&&p.days&&p.days.length>1))){el.innerHTML='<div class="empty">لسه الكابتن مأضفلكش برنامج. هيظهر هنا أول ما يتبعت.</div>';return}
+ if(!p||!Array.isArray(p.items)||(!p.items.length&&!(T.trial&&p.days&&p.days.length>1))){el.innerHTML=emptyProgCard();return}
  const days=Array.isArray(p.days)&&p.days.length?p.days:['البرنامج'];
  if(!dayPicked){try{const s=JSON.parse(localStorage.getItem('csh_day_'+tid));if(s&&s.d===today()){day=s.i;dayPicked=true}}catch(e){}}
  if(day>=days.length)day=0;
@@ -3690,7 +3740,8 @@ body.csh-gated #goFab,body.csh-gated #ciFab,body.csh-gated #cshSocialBtn,body.cs
 })();
 </script>
 <script defer src="t-bundle-c-v1.js?v=1"></script><script  defer src="trial.js?v=16"></script>
-<script  defer src="csh-install-v1.js?v=1"></script><script id="csh-resume">/* يرجّعك لنفس المكان بعد ما تخرج للتطبيق التاني */
+<script  defer src="csh-install-v1.js?v=2">
+<script  defer src="csh-followup-v1.js?v=1"></script><script id="csh-resume">/* يرجّعك لنفس المكان بعد ما تخرج للتطبيق التاني */
 (function(){const K='csh_pos';let ready=false;
 function save(){if(!ready)return;try{localStorage.setItem(K,JSON.stringify({t:Date.now(),y:scrollY,o:[...document.querySelectorAll('#prog details[data-ex][open],#prog details[data-xd][open]')].map(d=>d.dataset.ex!==undefined?'ex:'+d.dataset.ex:'xd:'+d.dataset.xd)}))}catch(e){}}
 let tm;addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(save,250)},{passive:true});
