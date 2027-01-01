@@ -163,7 +163,23 @@
   var sheet;
   /* قفل شاشة واحد: يمنع إن أكتر من كارت يطلع فوق بعض في أول فتح */
   var SCREEN = window.__cshScreen = window.__cshScreen || { owner: null, at: 0 };
-  function takeScreen(who) { if (SCREEN.owner && Date.now() - SCREEN.at < 90000) return false; SCREEN.owner = who; SCREEN.at = Date.now(); return true; }
+  /* كروت index.html اللي مش بتتبع القفل (شيك-إن وb4) — لو واحدة منهم مفتوحة، استنى */
+  function domBusy() {
+    var ids = ['cshCi', 'cshB4Sheet'];
+    for (var i = 0; i < ids.length; i++) {
+      var e = document.getElementById(ids[i]);
+      if (!e) continue;
+      var s = getComputedStyle(e);
+      if (s.display !== 'none' && s.visibility !== 'hidden' && e.getClientRects().length) return true;
+    }
+    return false;
+  }
+  window.__cshDomBusy = domBusy;
+  function takeScreen(who) {
+    if (SCREEN.owner && Date.now() - SCREEN.at < 90000) return false;
+    if (domBusy()) return false;
+    SCREEN.owner = who; SCREEN.at = Date.now(); return true;
+  }
   function freeScreen(who) { if (!who || SCREEN.owner === who) { SCREEN.owner = null; SCREEN.at = 0; } }
   window.__cshTakeScreen = takeScreen; window.__cshFreeScreen = freeScreen;
   function closeSheet() { if (sheet) { sheet.remove(); sheet = null; if (SCREEN.owner === 'cheer' || SCREEN.owner === 'tour') freeScreen(SCREEN.owner); } }
@@ -326,9 +342,11 @@
     function wrap() {
       var orig = window.cshRecord;
       if (!orig || orig.__cshGuarded) return !!orig;
+      var tries = 0;
       var g = function (o) {
-        if (SCREEN.owner && SCREEN.owner !== 'pr') { setTimeout(function () { g(o) }, 4000); return }
-        if (!takeScreen('pr')) { setTimeout(function () { g(o) }, 4000); return }
+        if (tries > 30) return;
+        if (SCREEN.owner && SCREEN.owner !== 'pr') { tries++; setTimeout(function () { g(o) }, 4000); return }
+        if (!takeScreen('pr')) { tries++; setTimeout(function () { g(o) }, 4000); return }
         try { return orig(o) } finally { setTimeout(function () { freeScreen('pr') }, 8000) }
       };
       g.__cshGuarded = true;
@@ -389,6 +407,12 @@
     '.ob-tour{position:fixed;inset:0;z-index:99997;background:#0008;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}.ob-tcard{pointer-events:auto;width:100%;max-width:560px;margin:0 0 calc(86px + env(safe-area-inset-bottom,0px));background:var(--panel);color:var(--txt);border:1px solid var(--gold);border-radius:18px;padding:16px;box-sizing:border-box}' +
     '.ob-hl{position:relative;z-index:99998!important;outline:3px solid var(--gold);outline-offset:3px;border-radius:12px;animation:obp 1.2s ease-in-out infinite}@keyframes obp{50%{outline-color:transparent}}';
   var st = el('style'); st.textContent = css; document.head.appendChild(st);
+  /* #cshCi (الشيك-إن) بيتفتح من index.html بـz-index 10001 — أقل من كل الكروت، فكان ممكن يتدفن تحتها. نرفعه فوق الكل. */
+  (function () {
+    var z = document.createElement('style'); z.id = 'csh-layers-v1';
+    z.textContent = '#cshCi{z-index:100050!important}';
+    document.head.appendChild(z);
+  })();
   applyFs();
 
   /* ---------- تشغيل ---------- */
