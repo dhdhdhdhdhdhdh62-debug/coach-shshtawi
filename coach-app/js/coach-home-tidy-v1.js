@@ -53,7 +53,7 @@
   function lineFor(st) {
     var out = [];
     if (st.pct >= 70) {
-      out.push({ k: st.pct >= 90 ? 'bad' : 'warn', run: 'data', act: 'نظّف صور قديمة',
+      out.push({ k: st.pct >= 90 ? 'bad' : 'warn', run: 'data', act: 'راجع التخزين',
         a: 'المساحة المستخدمة ', n: st.pct + '٪', b: ' (' + mb(st.used) + ' من ' + mb(st.quota) + ' ميجا)' });
     }
     if (st.bk === 'bad' && st.has && !st.nudged) {

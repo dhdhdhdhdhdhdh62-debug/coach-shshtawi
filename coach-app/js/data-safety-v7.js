@@ -115,6 +115,31 @@ function hasData(){return allKeys().some(function(k){if(!isDataKey(k)||k==='csh_
 function lastBackup(){try{var v=localStorage.getItem(LAST);var d=v?new Date(v):null;return d&&!isNaN(d)?d:null}catch(e){return null}}
 function daysSince(d){return Math.floor((Date.now()-d.getTime())/864e5)}
 function fmtSize(n){return n>=1e6?(n/1e6).toFixed(1)+' ميجا':Math.round(n/1e3)+' كيلو'}
+/* مساحة الجهاز الحقيقية (IndexedDB + الكاش + الكل) من المتصفح نفسه — مش تقدير.
+   localStorage سقفه 5 ميجا بس، فبنعرضه كسطر فرعي لما يقرب من حدّه، والرقم الأساسي
+   هو مساحة الجهاز عشان ما يبانش إن التطبيق متملي وهو مش متملي. */
+var DEV={usage:0,quota:0,pct:0,at:0};
+function refreshDevEstimate(cb){
+ try{
+  if(!navigator.storage||!navigator.storage.estimate){if(cb)cb();return}
+  navigator.storage.estimate().then(function(e){
+   DEV.usage=e.usage||0;DEV.quota=e.quota||0;
+   DEV.pct=DEV.quota?Math.min(100,Math.round(DEV.usage/DEV.quota*100)):0;
+   DEV.at=Date.now();
+   if(cb)cb();
+  }).catch(function(){if(cb)cb()});
+ }catch(e){if(cb)cb()}
+}
+/* نصيحة على حسب اللي مالي المكان فعلًا — ممنوع نقول «احذف صور» وده مش السبب */
+function spaceAdvice(top){
+ var l=String(top&&top.label||'');
+ if(/صور التقدم/.test(l))return 'صغّر الصور القديمة من الزرار اللي تحت';
+ if(/قبل الدمج/.test(l))return 'نسخ مؤقتة قديمة بتتنضف لوحدها مع فتح التطبيق';
+ if(/صور التمارين/.test(l))return 'صور التمارين — صغّرها من الزرار اللي تحت';
+ if(l)return 'الأكبر: '+l+' — خد نسخة احتياطية قبل أي تنظيف';
+ return 'شوف أكبر بند تحت';
+}
+
 function status(){
  var used=usage(),pct=Math.min(100,Math.round(used/QUOTA*100)),lb=lastBackup(),has=hasData(),bk,cb=Number(localStorage.getItem('cshx_bk_at'))||0,cloud=false;
  if(cb&&(!lb||cb>lb.getTime())){lb=new Date(cb);cloud=true}
@@ -141,10 +166,11 @@ function refreshCard(){
  c.innerHTML='<div class="home-panel-head"><div><h3>حماية بياناتك</h3><p>'+(Number(localStorage.getItem('cshx_bk_at'))?'بياناتك على الجهاز ده ومعاها نسخة سحابية مشفرة بتتحدث تلقائيًا':'بياناتك محفوظة على الجهاز ده فقط — النسخة الاحتياطية هي أمانك')+'</p></div><span class="csh-pill '+s.worst+'">'+pill+'</span></div>'
   +'<div class="csh-row"><span class="csh-dot '+s.bk.level+'"></span><span>'+E(s.bk.text)+'</span></div>'
   +'<div class="csh-bar '+s.sl+'" role="progressbar" aria-valuenow="'+s.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="المساحة المستخدمة في التخزين المحلي"><i style="width:'+Math.max(2,s.pct)+'%"></i></div>'
-  +'<div class="csh-sub">التخزين المحلي (localStorage): '+s.pct+'٪ — '+fmtSize(s.used)+' من 5 ميجا'+(s.top&&s.pct>=30?' • الأكبر: '+E(s.top.label):'')+(s.sl!=='ok'?' — احذف صور قديمة بعد ما تاخد نسخة':'')+' • الصور والسجلات الكبيرة محفوظة في مخزن IndexedDB على نفس الجهاز ومش محسوبة هنا</div>'
+  +'<div class="csh-sub">'+((DEV.quota)?('مساحة الجهاز: '+fmtSize(DEV.usage)+' من '+(Math.round(DEV.quota/1e9*10)/10)+' جيجا ('+DEV.pct+'٪) • '):'')+'التخزين المحلي (localStorage): '+s.pct+'٪ من 5 ميجا'+(s.top&&s.pct>=30?' • الأكبر: '+E(s.top.label):'')+(s.sl!=='ok'?' — '+E(spaceAdvice(s.top)):'')+' • الصور والسجلات الكبيرة في مخزن IndexedDB على نفس الجهاز ومش محسوبة في رقم localStorage</div>'
   +'<div class="csh-row" id="cshCloudRow"><span class="csh-dot" id="cshCloudDot"></span><span id="cshCloudTxt">النسخة السحابية: بنتحقق…</span></div>'
   +'<div class="csh-actions"><button type="button" class="btn primary" id="cshCloudBtn" data-csh="cloudauto">تشغيل النسخ التلقائي</button><button type="button" class="btn" data-csh="export">نسخة احتياطية الآن</button><button type="button" class="btn" data-csh="restore">استعادة نسخة</button><button type="button" class="btn" data-csh="trash">سلة المحذوفات</button><button type="button" class="btn" data-csh="audit">سجل التغييرات</button><button type="button" class="btn" data-shrink>صغّر الصور القديمة</button></div>';
  try{cloudStatus()}catch(e){}
+ try{if(Date.now()-DEV.at>60000)refreshDevEstimate(function(){try{refreshCard()}catch(e){}})}catch(e){}
 }
 
 /* ---------- تصدير ---------- */
