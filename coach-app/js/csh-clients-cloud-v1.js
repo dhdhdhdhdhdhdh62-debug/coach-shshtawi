@@ -172,6 +172,33 @@
     } catch (e) {}
   }
 
+  /* ملفات اتعدت حد المحاولات: بنوريها في شريط شاشة المتدربين بالسبب الحقيقي
+     وزرار إعادة محاولة، بدل ما الطابور يفضل يعيد للأبد كل دقيقة. */
+  function showStuck() {
+    var stuck = jget(STUCK, {}) || {}, ids = Object.keys(stuck);
+    if (!ids.length) return;
+    var code = (stuck[ids[0]] && stuck[ids[0]].code) || '';
+    say('⚠️ ' + ids.length + ' ملف مش قادر يترفع للسحابة' + (code ? ' — السبب: ' + code : '') + '. البيانات محفوظة على جهازك. اضغط «إعادة المحاولة».', true);
+    try {
+      var el = document.getElementById('cshSyncStrip');
+      if (el && !el.querySelector('#cshStuckRetry')) {
+        var b = document.createElement('button');
+        b.id = 'cshStuckRetry'; b.type = 'button'; b.textContent = 'إعادة المحاولة';
+        b.style.cssText = 'margin:6px 0 0;border:1px solid #9b2c22;background:#fff;color:#9b2c22;border-radius:10px;padding:5px 12px;font:700 12px Cairo,system-ui;cursor:pointer';
+        b.onclick = function () { retryStuck(); };
+        el.appendChild(b);
+      }
+    } catch (e) {}
+  }
+  function retryStuck() {
+    var stuck = jget(STUCK, {}) || {}, d = jget(DIRTY, []) || [];
+    Object.keys(stuck).forEach(function (id) { if (d.indexOf(id) < 0) d.push(id) });
+    jset(STUCK, {}); jset(TRIES, {}); jset(DIRTY, d);
+    try { var el = document.getElementById('cshSyncStrip'); var b = el && el.querySelector('#cshStuckRetry'); if (b && b.parentNode) b.parentNode.removeChild(b) } catch (e) {}
+    say('بحاول تاني…');
+    sync();
+  }
+
   async function readCloud(ctx) {
     var fs = ctx.fs;
     var q = fs.query(fs.collection(ctx.db, COLLECTION), fs.where('kind', '==', KIND));
@@ -186,11 +213,44 @@
     return { rows: rows, tombs: tombs };
   }
 
+  /* ===== تنقية المستند قبل الرفع =====
+     فايرستور بيرفض المستند كله لأسباب محددة: قيمة undefined، أو مستند أكبر من 1 ميجا.
+     دالة الدمج mergeRow بترجّع undefined لأي حقل موجود في السحابة ومش موجود في نسخة
+     الجهاز (لما الصف المحلي أحدث)، والمستند كله كان بيترفض بـ invalid-argument والملف
+     يفضل معلّق للأبد من غير سبب واضح. بننضّف النسخة اللي بتطلع للسحابة بس — اللي على
+     الجهاز مايتلمسش. */
+  var MAXDOC = 800000;                 /* أقل من حد فايرستور 1,048,576 بهامش */
+  var TRIES = 'csh_clients_tries_v1', STUCK = 'csh_clients_stuck_v1', MAXTRIES = 8;
+  var lastCode = '', lastKB = 0;
+  function bytes(o) { try { return JSON.stringify(o).length } catch (e) { return 0 } }
+  function clean(row) {
+    var out = {};
+    Object.keys(row || {}).forEach(function (k) {
+      var v = row[k];
+      if (k === 'dup' || v === undefined) return;
+      if (typeof v === 'number' && !isFinite(v)) return;
+      out[k] = v;
+    });
+    return out;
+  }
+
   async function writeRow(ctx, row) {
     var fs = ctx.fs;
-    var body = Object.assign({}, row, { kind: KIND, ownerUid: ctx.uid, serverUpdatedAt: Date.now() });
-    delete body.dup;
-    await fs.setDoc(fs.doc(ctx.db, COLLECTION, PREFIX + String(row.id)), body, { merge: true });
+    var body = clean(row);
+    body.kind = KIND; body.ownerUid = ctx.uid; body.serverUpdatedAt = Date.now();
+    /* صورة قديمة كبيرة جوّه الملف بتخلي المستند يتعدى الحد: بنشيلها من نسخة السحابة
+       (الصورة نفسها بتفضل على الجهاز) بدل ما الملف كله يفضل معلّق. */
+    if (bytes(body) > MAXDOC && typeof body.photo === 'string' && body.photo) body.photo = '';
+    lastKB = Math.round(bytes(body) / 1024);
+    try {
+      await fs.setDoc(fs.doc(ctx.db, COLLECTION, PREFIX + String(row.id)), body, { merge: true });
+      lastCode = '';
+    } catch (e) {
+      lastCode = String((e && e.code) || (e && e.message) || e);
+      var err = new Error(lastCode);
+      err.code = lastCode; err.kb = lastKB;
+      throw err;
+    }
   }
 
   async function sync() {
@@ -227,28 +287,41 @@
       }
       var upload = {};
       needUpload.concat(m.needUpload, jget(DIRTY, [])).forEach(function (id) { upload[String(id)] = 1; });
-      var failed = [];
+      var failed = [], code = '';
       for (var id in upload) {
         var row = m.list.filter(function (r) { return String(r.id) === String(id); })[0];
         if (!row) continue;
         try { await writeRow(ctx, row); }
         catch (e) {
           failed.push(id);
-          var code = String((e && e.code) || (e && e.message) || e);
+          code = String((e && e.code) || (e && e.message) || e);
           try {
             if (window.cshErrLog && !(window.__cshRowErrLogged && window.__cshRowErrLogged[id])) {
               window.__cshRowErrLogged = window.__cshRowErrLogged || {};
               window.__cshRowErrLogged[id] = code;
-              window.cshErrLog('client upload failed: ' + code, {id: String(id), name: String((row && row.name) || '').slice(0, 40)});
+              window.cshErrLog('client upload failed: ' + code, {id: String(id), name: String((row && row.name) || '').slice(0, 40), kb: (e && e.kb) || 0});
             }
           } catch (_) {}
         }
       }
-      jset(DIRTY, failed);
-      if (failed.length) {
-        say('اتحفظ على الجهاز بس — السحابة مردتش (' + failed.length + ' ملف). البيانات مش ضايعة.', true);
-        return { ok: false, why: 'upload-failed', failed: failed, list: m.list };
+      /* المحاولات: بعد MAXTRIES فشل متتالي للملف الواحد بنطلّعه من الطابور لسلة
+         «مش قادر يترفع» عشان مايفضلش يعيد للأبد كل دقيقة. البيانات على الجهاز
+         مايتلمسش، وفيه زرار إعادة محاولة. */
+      var tr = jget(TRIES, {}) || {}, stuck = jget(STUCK, {}) || {}, keep = [];
+      failed.forEach(function (id) {
+        var n = (Number(tr[id]) || 0) + 1;
+        if (n >= MAXTRIES) { stuck[id] = { code: code, kb: lastKB, at: Date.now() }; delete tr[id]; }
+        else { tr[id] = n; keep.push(id); }
+      });
+      Object.keys(tr).forEach(function (id) { if (failed.indexOf(id) < 0) delete tr[id] });
+      jset(TRIES, tr); jset(STUCK, stuck);
+      jset(DIRTY, keep);
+      if (keep.length) {
+        say('اتحفظ على الجهاز بس — السحابة مردتش (' + keep.length + ' ملف). البيانات مش ضايعة.' + (code ? ' · السبب: ' + code : ''), true);
+        return { ok: false, why: 'upload-failed', failed: keep, code: code, list: m.list };
       }
+      if (Object.keys(stuck).length) { showStuck(); return { ok: false, why: 'upload-failed', failed: failed, stuck: true, code: code, list: m.list }; }
+      try { var _el = document.getElementById('cshSyncStrip'); var _b = _el && _el.querySelector('#cshStuckRetry'); if (_b) _b.parentNode.removeChild(_b) } catch (e) {}
       try { window.__cshCloudSynced = true } catch (e) {}
       say('متزامن — ' + m.list.length + ' متدرب');
       jset('csh_clients_sync_at', Date.now());
@@ -393,6 +466,8 @@
 
     /* أول مزامنة بعد التحميل، ومع رجوع النت */
     setTimeout(function(){ sync(); }, 4000);
+    /* لو فيه ملفات كانت اتعدت حد المحاولات قبل كده، بنوريها بالسبب */
+    setTimeout(function(){ showStuck(); }, 6000);
     /* أي عنصر فشل رفعه بيفضل في الطابور: بنعيد المحاولة لوحدنا كل دقيقة،
        وبعد 5 دقايق لو لسه فاشل بنسجله في الأخطاء ونكمل محاولة (مش بنستسلم). */
     setInterval(function(){
@@ -408,5 +483,5 @@
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', wire);
   else wire();
 
-  window.CSHClientsCloud = { merge: merge, sync: sync, saveOne: saveOne, removeOne: removeOne, unbury: unbury, clearTomb: clearTomb, KEY: KEY };
+  window.CSHClientsCloud = { merge: merge, sync: sync, saveOne: saveOne, removeOne: removeOne, unbury: unbury, clearTomb: clearTomb, clean: clean, KEY: KEY };
 })();
