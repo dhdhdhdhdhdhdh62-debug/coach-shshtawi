@@ -5,7 +5,7 @@
    من غير ما يوقف التمرين. */
 (function () {
   'use strict';
-  var DAY = 86400000, EVERY = 30 * DAY, SNOOZE = 7 * DAY;
+  var DAY = 86400000, SNOOZE = 7 * DAY;
   var K_AT = 'csh_review_at', K_SNOOZE = 'csh_review_snooze', K_DRAFT = 'csh_review_draft';
   var $ = function (id) { return document.getElementById(id) };
   var esc = function (s) {
@@ -184,7 +184,7 @@
 
   /* ===== متى يظهر ===== */
   function snoozed() { return Date.now() - num(K_SNOOZE) < SNOOZE }
-  function recentLocal() { return Date.now() - num(K_AT) < EVERY }
+  function recentLocal() { return false }   /* مفيش شرط مدة: المتدرب يقيّم أو يعدّل في أي وقت */
 
   /* يظهر بعد ما يقفل تقييم الحصة (لو ظاهر)، عشان مفيش اتنين فوق بعض */
   function ask() {
@@ -209,10 +209,6 @@
     fb().then(function (c) {
       return c.F.getDoc(c.F.doc(c.db, 'reviews', tid));
     }).then(function (snap) {
-      if (snap && snap.exists()) {
-        var at = Number(snap.data().updatedAt) || 0;
-        if (at && Date.now() - at < EVERY) { stamp(K_AT, at); return }
-      }
       build();
     }).catch(function () { build() });
   }
