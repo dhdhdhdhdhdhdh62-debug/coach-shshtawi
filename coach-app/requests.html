@@ -99,7 +99,7 @@ body{padding-bottom:78px}
   var off=document.createElement('div');off.id='rqOff';
   off.textContent='🔌 أوفلاين — الطلبات الجديدة هتظهر أول ما النت يرجع';
   document.body.appendChild(off);
-  function paint(){off.style.display=(navigator.onLine===false)?'block':'none'}
+  function paint(){var on=(navigator.onLine===false);off.style.display=on?'block':'none';document.body.style.paddingTop=on?'46px':''}
   addEventListener('online',paint);addEventListener('offline',paint);paint();
 })();
 </script>
