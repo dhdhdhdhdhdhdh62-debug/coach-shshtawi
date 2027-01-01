@@ -14,6 +14,7 @@
 
 import { handleAI } from './ai.js';
 
+const RL = Object.create(null);   /* حد بسيط في الذاكرة لكل IP — من غير أي كتابة في KV */
 const enc = new TextEncoder();
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64uStr = (s) => b64u(enc.encode(s));
@@ -467,27 +468,40 @@ export default {
       return json({ok:true});
     }
 
-    /* ===== تتبع الاستخدام (من غير كوكيز ومن غير بيانات شخصية) ===== */
+    /* ===== تتبع الاستخدام (من غير كوكيز ومن غير بيانات شخصية) =====
+       كل أحداث الزيارة بتوصل في طلب واحد، وبتتكتب في مفتاح واحد لكل يوم.
+       السبب: ليميت Cloudflare KV المجاني ١٠٠٠ كتابة في اليوم — الكتابة لكل حدث
+       كانت بتخلص الليميت وتوقف العدّاد. دلوقتي: كتابة واحدة لكل زيارة تقريبًا. */
     if(url.pathname === '/track' && req.method === 'POST'){
       try{
+        let b;
+        try{ b = JSON.parse(await req.text()); }catch(e){ return json({ok:false,err:'bad-json'},400); }
         const ip = req.headers.get('cf-connecting-ip') || '0';
-        const rl = 'rl4:' + ip + ':' + Math.floor(Date.now()/60000);
-        const hits = Number(await env.PUSH.get(rl) || 0);
-        if(hits >= 90) return json({ok:false,err:'slow'},429);
-        await env.PUSH.put(rl, String(hits+1), {expirationTtl:120});
-        let b; try{ b = await req.json(); }catch(e){ return json({ok:false,err:'bad-json'},400); }
+        const now = Date.now();
+        const prev = RL[ip];
+        RL[ip] = (prev && now - prev.t < 60000) ? {t:prev.t, n:prev.n+1} : {t:now, n:1};
+        if(RL[ip].n > 30) return json({ok:false,err:'slow'},429);
         const clean = v => String(v||'').replace(/[^\w\u0600-\u06FF:.\- ]/g,'').trim().slice(0,48);
-        const s2 = clean(b && b.s), e2 = clean(b && b.e), v2 = String((b&&b.v)||'').replace(/[^A-Za-z0-9]/g,'').slice(0,24);
-        if(!s2 || !e2) return json({ok:false,err:'args'},400);
+        const v2 = String((b&&b.v)||'').replace(/[^A-Za-z0-9]/g,'').slice(0,24);
+        const list = Array.isArray(b && b.ev) ? b.ev.slice(0,40) : [[b && b.s, b && b.e]];
         const day = cairoDayStr();
-        const key = 'tr:' + day + ':' + s2 + ':' + e2;
-        let rec = {n:0, last:0, u:[]};
-        try{ const raw = await env.PUSH.get(key); if(raw) rec = JSON.parse(raw) || rec; }catch(e){}
-        rec.n = Number(rec.n||0) + 1;
-        rec.last = Date.now();
-        if(v2){ rec.u = Array.isArray(rec.u)?rec.u:[]; if(rec.u.indexOf(v2) < 0 && rec.u.length < 1500) rec.u.push(v2); }
-        await env.PUSH.put(key, JSON.stringify(rec), {expirationTtl: 3456000});
-        return json({ok:true});
+        const key = 'trs:' + day;
+        let all = {};
+        try{ const raw = await env.PUSH.get(key); if(raw) all = JSON.parse(raw) || {}; }catch(e){ all = {}; }
+        let touched = 0;
+        for(const it of list){
+          const s2 = clean(it && it[0]), e2 = clean(it && it[1]);
+          if(!s2 || !e2) continue;
+          const k = s2 + '|' + e2;
+          const rec = all[k] || {n:0,last:0,u:[]};
+          rec.n = Number(rec.n||0) + Math.max(1, Math.min(50, Number(it && it[2]) || 1));
+          rec.last = now;
+          if(v2){ rec.u = Array.isArray(rec.u) ? rec.u : []; if(rec.u.indexOf(v2) < 0 && rec.u.length < 800) rec.u.push(v2); }
+          all[k] = rec; touched++;
+        }
+        if(!touched) return json({ok:false,err:'args'},400);
+        await env.PUSH.put(key, JSON.stringify(all), {expirationTtl: 3456000});
+        return json({ok:true, n:touched});
       }catch(e){ return json({ok:false,err:'track-failed',m:String((e&&e.message)||e).slice(0,140)},500); }
     }
 
@@ -501,6 +515,21 @@ export default {
         const d = new Date(base.getTime() - i*86400000);
         const day = cairoDayStr(d);
         const rows = [];
+        /* الشكل الجديد: مفتاح واحد لليوم فيه كل الأحداث */
+        try{
+          const raw = await env.PUSH.get('trs:' + day);
+          if(raw){
+            const all = JSON.parse(raw) || {};
+            for(const k in all){
+              const cut = k.indexOf('|');
+              if(cut < 1) continue;
+              const r = all[k] || {};
+              const uu = Array.isArray(r.u) ? r.u : [];
+              rows.push({s:k.slice(0,cut), e:k.slice(cut+1), n:Number(r.n||0), un:uu.length, u:uu.slice(0,1500), last:Number(r.last||0)});
+            }
+          }
+        }catch(e){}
+        /* الشكل القديم (مفتاح لكل حدث) — لأيام ما قبل التحديث */
         let cursor;
         for(let guard=0; guard<8; guard++){
           const list = await env.PUSH.list({prefix:'tr:'+day+':', cursor: cursor});

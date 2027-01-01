@@ -840,11 +840,28 @@ var STAT_IDS={'diet':'diet','train':'train','شهري':'p1','ربع سنوي':'p
 var PKSLUG={'شهري':'monthly','ربع سنوي':'quarterly','نصف سنوي':'half-year','سنوي':'yearly'};
 var KV_BASE='https://csh-push.cshcoach.workers.dev';
 function kvId(){try{var v=sessionStorage.getItem('kvid');if(!v){v=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);sessionStorage.setItem('kvid',v)}return v}catch(e){return 'x'+Math.random().toString(36).slice(2,8)}}
+/* كل أحداث الزيارة بتتجمع في الذاكرة وبتتبعت في طلب واحد — عشان كتابة KV اليومية تفضل قليلة */
+var TRQ=[],TRT=0;
+function trFlush(){
+  TRT=0;
+  if(!TRQ.length)return;
+  var ev=TRQ.slice(0,40);TRQ=[];
+  var body=JSON.stringify({v:kvId(),ev:ev});
+  try{
+    if(navigator.sendBeacon&&navigator.sendBeacon(KV_BASE+'/track',new Blob([body],{type:'text/plain;charset=UTF-8'})))return;
+  }catch(e){}
+  try{ fetch(KV_BASE+'/track',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:body}).catch(function(){}) }catch(err){}
+}
 function trackKV(s,e){
-  try{ if(!s||!e)return;
-    fetch(KV_BASE+'/track',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({s:s,e:e,v:kvId()})}).catch(function(){});
+  try{
+    if(!s||!e)return;
+    TRQ.push([String(s),String(e)]);
+    if(TRQ.length>=40){trFlush();return}
+    if(!TRT)TRT=setTimeout(trFlush,25000);
   }catch(err){}
 }
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')trFlush()});
+window.addEventListener('pagehide',trFlush);
 function kvOf(docId,field){
   if(docId==='site'){ if(field==='view')return['offer','view']; if(field==='calc')return['tool','calc']; if(field==='calcLink')return['tool','calcLink']; if(field==='calcJoin')return['tool','calcJoin']; if(field==='trial')return['offer','trial']; return null }
   if(docId==='p1'||docId==='p3'||docId==='p6'||docId==='p12')return['pk.'+docId,field];
