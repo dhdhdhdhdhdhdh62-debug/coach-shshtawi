@@ -46,6 +46,39 @@
   }
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 
+  /* ---------- كاش آخر بوستات على الجهاز (المجتمع يفتح فورًا قبل أي شبكة) ---------- */
+  var CK = 'csh_cm_feed_v1';
+  function cacheGet() {
+    try {
+      var r = localStorage.getItem(CK); if (!r) return null;
+      var o = JSON.parse(r);
+      if (!o || !Array.isArray(o.p) || !o.p.length) return null;
+      if (Date.now() - Number(o.at || 0) > 7 * 86400000) return null;
+      return o.p;
+    } catch (e) { return null; }
+  }
+  function cacheSet(list) {
+    try {
+      var budget = 240000, out = [];
+      for (var i = 0; i < list.length && i < 10; i++) {
+        var p = list[i], img = String(p.img || '');
+        if (img.length > 90000 || img.length > budget) img = '';
+        budget -= img.length;
+        out.push({ id: p.id, tid: p.tid, uid: p.uid, name: p.name, text: p.text, kind: p.kind, img: img, ts: p.ts, likes: p.likes || [], nComments: p.nComments || 0 });
+      }
+      localStorage.setItem(CK, JSON.stringify({ at: Date.now(), p: out }));
+    } catch (e) {}
+  }
+  /* أي طلب شبكة له سقف وقت — مفيش «بنجيب…» بلا نهاية */
+  function withTimeout(p, ms, tag) {
+    return new Promise(function (res, rej) {
+      var done = false;
+      var t = setTimeout(function () { if (done) return; done = true; rej(new Error(tag || 'timeout')); }, ms);
+      p.then(function (v) { if (done) return; done = true; clearTimeout(t); res(v); },
+             function (e) { if (done) return; done = true; clearTimeout(t); rej(e); });
+    });
+  }
+
   /* ---------- CSS ---------- */
   function css() {
     if (document.getElementById('cmCss')) return;
@@ -295,7 +328,10 @@
     var feed = $('#cmFeed', h); if (!feed) return;
     var list = S.posts.filter(function (p) { return !S.filter || p.kind === S.filter; });
     if (!list.length) {
-      feed.innerHTML = '<div class="cm-empty">' + (S.done ? 'مفيش بوستات لسه.<br>ابدأ انت وانشر أول صورة من الجيم أو الأكل.' : (navigator.onLine === false ? 'مفيش نت دلوقتي — البوستات هتظهر أول ما النت يرجع.' : 'بنجيب البوستات…')) + '</div>';
+      feed.innerHTML = '<div class="cm-empty">' + (S.done ? 'مفيش بوستات لسه.<br>ابدأ انت وانشر أول صورة من الجيم أو الأكل.' : (navigator.onLine === false ? 'مفيش نت دلوقتي — البوستات هتظهر أول ما النت يرجع.' : (S.err || 'بنجيب البوستات…'))) + '</div>' +
+        (S.err && navigator.onLine !== false ? '<button class="cm-more" type="button" id="cmRetry">جرّب تاني</button>' : '');
+      var rb = $('#cmRetry', h);
+      if (rb) rb.onclick = function () { S.err = ''; paint(); fetchFeed(); };
     } else {
       feed.innerHTML = list.map(postHTML).join('');
       [].forEach.call(feed.querySelectorAll('.cm-post'), function (el) {
@@ -338,6 +374,20 @@
       S.last = snap.docs.length ? snap.docs[snap.docs.length - 1] : null;
       S.done = snap.docs.length < 10;
       return true;
+    });
+  }
+
+  /* جلب البوستات بسقف وقت + حفظها على الجهاز عشان الفتحة الجاية تبقى فورية */
+  function fetchFeed() {
+    return withTimeout(load(), 11000, 'cm-slow').then(function () {
+      S.err = '';
+      cacheSet(S.posts);
+      paint();
+      return true;
+    }).catch(function (e) {
+      S.err = (String((e && e.message) || '') === 'cm-slow') ? 'النت بطيء والبوستات مجتش — جرّب تاني.' : errText(e);
+      paint();
+      return false;
     });
   }
 
@@ -663,39 +713,45 @@
     if (S.started) { if (S.stale) { S.stale = false; refresh(); } return; }
     S.started = true;
     css(); shell(h);
+    /* 1) اعرض آخر بوستات محفوظة على الجهاز فورًا — قبل أي شبكة */
+    var cached = cacheGet();
+    if (cached) { S.posts = cached; S.done = cached.length < 10; paint(); }
+    /* 2) وبعدين هات الجديد في الخلفية */
     fb().then(function (f) {
       return waitUser(f).then(function (u) {
         S.user = u;
-        if (!u) { var fd = document.getElementById('cmFeed'); if (fd) fd.innerHTML = '<div class="cm-empty">محتاج تكون فاتح التطبيق بحسابك عشان تشوف المجتمع.</div>'; return; }
+        if (!u) { S.err = 'محتاج تكون فاتح التطبيق بحسابك عشان تشوف المجتمع.'; paint(); return; }
         S.tid = myTid();
         S.name = MODE === 'coach' ? 'الكابتن ششتاوي' : myName();
-        var idx = (MODE === 'coach') ? Promise.resolve() :
-          f.F.setDoc(f.F.doc(f.db, 'communityMembers', u.uid), { tid: S.tid || '', ts: Date.now() }, { merge: true }).catch(function () {});
-        return idx.then(function () {
-          return checkSub(f, S.tid).then(function (sub) {
-            S.canPost = !!(sub && sub.ok);
-            if (sub && sub.name) S.name = sub.name;
-            return load().then(function () {
-              paint();
-              var newest = S.posts.length ? S.posts[0].ts : 0;
-              S.seen = Number(store('csh_cm_seen') || 0);
-              if (newest > S.seen) store('csh_cm_seen', String(newest));
-              dot(false);
-              prune();
-            });
-          });
+        /* العضوية تتسجل مرة واحدة على الجهاز — مش كل فتحة */
+        var mem = (MODE === 'coach' || store('csh_cm_mem')) ? Promise.resolve() :
+          f.F.setDoc(f.F.doc(f.db, 'communityMembers', u.uid), { tid: S.tid || '', ts: Date.now() }, { merge: true })
+            .then(function () { store('csh_cm_mem', '1'); }).catch(function () {});
+        /* الاشتراك والبوستات في نفس الوقت — مش واحد ورا التاني */
+        var subP = checkSub(f, S.tid).then(function (sub) {
+          S.canPost = !!(sub && sub.ok);
+          if (sub && sub.name) S.name = sub.name;
+        }).catch(function () {});
+        var feedP = mem.then(function () { return fetchFeed(); });
+        return Promise.all([subP, feedP]).then(function () {
+          paint();
+          var newest = S.posts.length ? S.posts[0].ts : 0;
+          S.seen = Number(store('csh_cm_seen') || 0);
+          if (newest > S.seen) store('csh_cm_seen', String(newest));
+          dot(false);
+          try { prune(); } catch (e) {}
         });
       });
     }).catch(function (err) {
-      var fd = document.getElementById('cmFeed');
-      if (fd) fd.innerHTML = '<div class="cm-empty">' + errText(err) + '</div>';
+      S.err = errText(err);
+      paint();
     });
   }
 
   function refresh() {
     if (!S.started) return boot();
     if (!S.user) return;
-    load().then(function () { paint(); }).catch(function () {});
+    fetchFeed();
   }
 
   /* نقطة حمرا على تاب المجتمع لو فيه بوستات جديدة */
