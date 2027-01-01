@@ -224,12 +224,24 @@
   var lastCode = '', lastKB = 0;
   function bytes(o) { try { return JSON.stringify(o).length } catch (e) { return 0 } }
   function clean(row) {
+    function fix(v, depth) {
+      if (v === undefined) return undefined;
+      if (typeof v === 'number') return isFinite(v) ? v : undefined;
+      if (v === null || typeof v !== 'object' || depth > 6) return v;
+      if (Array.isArray(v)) {
+        var a = [];
+        for (var i = 0; i < v.length; i++) { var x = fix(v[i], depth + 1); a.push(x === undefined ? null : x) }
+        return a;
+      }
+      var o = {};
+      Object.keys(v).forEach(function (k) { var x = fix(v[k], depth + 1); if (x !== undefined) o[k] = x });
+      return o;
+    }
     var out = {};
     Object.keys(row || {}).forEach(function (k) {
-      var v = row[k];
-      if (k === 'dup' || v === undefined) return;
-      if (typeof v === 'number' && !isFinite(v)) return;
-      out[k] = v;
+      if (k === 'dup') return;
+      var x = fix(row[k], 0);
+      if (x !== undefined) out[k] = x;
     });
     return out;
   }
