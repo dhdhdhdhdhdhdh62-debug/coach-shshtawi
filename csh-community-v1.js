@@ -127,10 +127,12 @@
       '.cm-mbtn.ghost{background:transparent;color:#7a5a3a;justify-content:center}',
       '.cm-badge{position:absolute;top:2px;inset-inline-end:2px;width:9px;height:9px;border-radius:50%;background:#ff5a3c;border:1.5px solid #3b2410}',
       '@media(min-width:761px){.cm{max-width:760px;margin:0 auto}}',
-      'html:root body nav#tabs button[data-t]{position:relative!important}',
-      'html:root body nav#tabs button[data-t]{min-width:40px!important;padding:0 7px!important}',
-      'html:root body nav#tabs button[data-t].on{padding:0 10px!important}',
-      'html:root body nav#tabs{max-width:min(560px,calc(100vw - 16px))!important}'
+      /* شريط التابات: 7 تابات + زرار الإضافة. الأيقونة فوق والاسم تحت، والخط بيصغر مع عرض الشاشة
+         عشان كل اسم يبان كامل من غير قص على أي موبايل. */
+      'html:root body nav#tabs{display:flex!important;gap:1px!important;padding:5px 4px!important;left:4px!important;right:4px!important;max-width:min(560px,calc(100vw - 8px))!important;justify-content:space-between!important}',
+      'html:root body nav#tabs button[data-t],html:root body nav#tabs button:not([data-t]){position:relative!important;flex:1 1 0!important;min-width:0!important;width:auto!important;padding:0 1px!important;flex-direction:column!important;gap:1px!important;height:47px!important;border-radius:14px!important}',
+      'html:root body nav#tabs button span{font-size:min(10px,2.55vw)!important;line-height:1.15!important;white-space:nowrap!important;overflow:visible!important;display:block!important;letter-spacing:-.2px!important}',
+      'html:root body nav#tabs button svg{width:18px!important;height:18px!important}'
     ].join('\n');
     (document.body || document.head).appendChild(s);
   }
