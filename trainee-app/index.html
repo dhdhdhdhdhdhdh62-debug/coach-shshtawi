@@ -4191,13 +4191,13 @@ if(document.readyState==='complete')setTimeout(go,1200);else addEventListener('l
 <script src="csh-reviews-v1.js?v=118" defer></script>
 
 <script>
-/* حماية من «الهيكل العظمي» المعلّق: لو التطبيق ما بدأش خلال 12 ثانية، بنقول للمتدرب
+/* حماية من «الهيكل العظمي» المعلّق: لو التطبيق ما بدأش خلال 20 ثانية، بنقول للمتدرب
    بالعربي إيه اللي حصل ونديه زرين — إعادة المحاولة، أو تحديث التطبيق (يمسح الكاش
    القديم ويعيد التحميل) لأن الكاش القديم هو أشهر سبب لصفحة واقفة. */
 (function(){
   var shown=false;
   function box(msg){
-    if(shown)return; shown=true;
+    if(shown||window.__cshStarted)return; shown=true;
     try{
       var d=document.createElement('div');
       d.id='cshStuckBox';
@@ -4207,6 +4207,16 @@ if(document.readyState==='complete')setTimeout(go,1200);else addEventListener('l
         '<button id="cshStuckRetry" style="display:block;width:100%;margin:0 0 10px;padding:14px;border:0;border-radius:12px;background:#8a5a1e;color:#fff;font:inherit;font-weight:700">إعادة المحاولة</button>'+
         '<button id="cshStuckFix" style="display:block;width:100%;padding:14px;border:1px solid #8a5a1e;border-radius:12px;background:transparent;color:#8a5a1e;font:inherit;font-weight:700">تحديث التطبيق</button></div>';
       document.body.appendChild(d);
+      /* أول ما التطبيق يقوم (window.__cshStarted) نشيل الرسالة من الشاشة ونوقف المؤقت */
+      try{
+        var _wt=setInterval(function(){
+          if(!window.__cshStarted)return;
+          try{clearInterval(_wt)}catch(e){}
+          _wt=null;
+          var _b=document.getElementById('cshStuckBox');
+          if(_b&&_b.parentNode)_b.parentNode.removeChild(_b);
+        },800);
+      }catch(e){}
       var r=document.getElementById('cshStuckRetry'), fx=document.getElementById('cshStuckFix');
       if(r) r.onclick=function(){ location.reload() };
       if(fx) fx.onclick=async function(){
@@ -4234,7 +4244,7 @@ if(document.readyState==='complete')setTimeout(go,1200);else addEventListener('l
       }catch(e){}
       setTimeout(function(){ if(!said){ said=true; box('مقدرناش نحمّل بياناتك. لو النت شغال، اضغط «تحديث التطبيق» — بيمسح النسخة القديمة المحفوظة على جهازك وينزّل الجديدة.') } },2500);
     }catch(e){}
-  }, 12000);
+  }, 20000);
 })();
 </script>
 <script src="../csh-community-v1.js?v=4" defer></script>
