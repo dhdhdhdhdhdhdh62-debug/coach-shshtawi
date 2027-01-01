@@ -15,6 +15,11 @@ function b64ToU8(b){
   for(var i=0;i<raw.length;i++) out[i]=raw.charCodeAt(i);
   return out;
 }
+/* اشتراك الإشعارات بيموت لو تسجيل عامل الخدمة اتشال — فقبل أي unregister نتأكد إن مفيش اشتراك */
+async function hasPushSub(r){
+  try{ return !!(r && r.pushManager && await r.pushManager.getSubscription()); }catch(e){ return false; }
+}
+
 async function reg(){
   /* سيرفيس وركر واحد بس للنطاق: sw.js هو اللي فيه مستمع push وبيجيب نص الطلب من الوركر.
      لو فيه تسجيل موجود أصلاً بنستخدمه زي ما هو — من غير register() تاني.
@@ -26,7 +31,7 @@ async function reg(){
      بنمسح بس التسجيل الميت: مفيش active ومفيش installing ومفيش waiting. */
   if(existing){
     var dead = !existing.active && !existing.installing && !existing.waiting;
-    if(dead){ try{ await existing.unregister(); }catch(e){} }
+    if(dead && !(await hasPushSub(existing))){ try{ await existing.unregister(); }catch(e){} }
     else{
       try{ await Promise.race([navigator.serviceWorker.ready, new Promise(function(z){setTimeout(z,20000)})]); }catch(e){}
       var again = await navigator.serviceWorker.getRegistration('./');
@@ -259,7 +264,8 @@ function healRegistration(){
       if(!w){ stuckSince = 0; stuckWorker = null; }
       if(dead){
         clearInterval(timer);
-        try{ await r.unregister(); }catch(e){}
+        /* ممنوع نشيل التسجيل لو فيه اشتراك إشعارات — ده بيلغي الاشتراك عند خدمة الإشعارات (410) */
+        if(!(await hasPushSub(r))){ try{ await r.unregister(); }catch(e){} }
         try{ await navigator.serviceWorker.register('./sw.js',{scope:'./'}); }catch(e){}
         return;
       }
