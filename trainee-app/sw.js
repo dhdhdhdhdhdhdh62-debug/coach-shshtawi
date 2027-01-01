@@ -1,5 +1,5 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-2027-01-01.110';
+const CACHE_NAME = 'csh-trainee-2027-01-01.111';
 let OFFLINE_TEST = false; // للاختبار بس: بيخدم من الكاش كإن النت مقفول
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
@@ -295,6 +295,75 @@ async function cacheFirebase(cache, url, seen = new Set()) {
   }
 }
 
+/* ===== نسخة الأوفلاين المضمونة =====
+   صفحة التطبيق نفسها بتتحفظ في كاش منفصل عمره ما بيتمسح مع تحديث العامل،
+   فحتى لو النسخة الجديدة لسه بتنزّل ملفاتها، التطبيق بيفتح أوفلاين بالصفحة المحفوظة. */
+const KEEP_CACHE = 'csh-shell-keep-v1';
+function isRootDoc(request) {
+  try {
+    const p = new URL(request.url).pathname.replace(/index\.html$/i, '');
+    return p === new URL(self.registration.scope).pathname;
+  } catch (_) { return false; }
+}
+async function storeDoc(response) {
+  try {
+    const clean = plainResponse(response);
+    if (!clean || !clean.ok) return false;
+    const body = await clean.clone().arrayBuffer();
+    const headers = clean.headers;
+    const cache = await caches.open(CACHE_NAME);
+    const keep = await caches.open(KEEP_CACHE);
+    for (const key of ['./', './index.html']) {
+      await cache.put(new Request(key), new Response(body, { status: 200, headers: headers }));
+      await keep.put(new Request(key), new Response(body, { status: 200, headers: headers }));
+    }
+    return true;
+  } catch (_) { return false; }
+}
+async function ensureDoc() {
+  try {
+    const cache = await caches.open(CACHE_NAME);
+    if (await cache.match('./', { ignoreSearch: true })) return true;
+    const keep = await caches.open(KEEP_CACHE);
+    const hit = await keep.match('./', { ignoreSearch: true });
+    if (hit) return await storeDoc(hit);
+  } catch (_) {}
+  return false;
+}
+async function primeDoc() {
+  try {
+    const res = await withTimeout(fetch(new Request('./', { cache: 'reload' })), 12000);
+    if (res && res.ok && await storeDoc(res)) return true;
+  } catch (_) {}
+  return await ensureDoc();
+}
+function offlinePage() {
+  const html = '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">'
+    + '<meta name="viewport" content="width=device-width,initial-scale=1"><title>الكابتن ششتاوي</title>'
+    + '<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0c0b09;color:#f3e2c7;font:16px/1.8 system-ui;text-align:center;padding:24px">'
+    + '<div><div style="font-size:19px;font-weight:800;color:#d7ad62;margin-bottom:8px">التطبيق لسه بيجهّز نسخته للأوفلاين</div>'
+    + '<p style="margin:0 0 14px">افتح التطبيق مرة والنت شغال وسيبه شوية لحد ما يخلص، وبعدها هيفتح من غير نت.</p>'
+    + '<button onclick="location.reload()" style="padding:12px 22px;border:0;border-radius:12px;background:#c9a24a;color:#1b1408;font:inherit;font-weight:700">إعادة المحاولة</button></div>';
+  return new Response(html, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
+async function navigationFallback(request) {
+  const tryCaches = [CACHE_NAME, KEEP_CACHE];
+  try {
+    for (const k of await caches.keys()) {
+      if (tryCaches.indexOf(k) === -1 && k !== 'csh-exercise-videos-v1' && k !== 'csh-assets-v1' && k !== 'csh-trainee-fonts-v1') tryCaches.push(k);
+    }
+  } catch (_) {}
+  for (const name of tryCaches) {
+    let c = null;
+    try { c = await caches.open(name); } catch (_) { continue; }
+    for (const key of ['./', './index.html']) {
+      try { const hit = await c.match(key, { ignoreSearch: true }); if (hit) return plainResponse(hit); } catch (_) {}
+    }
+    try { const hit = await c.match(request, { ignoreSearch: true }); if (hit) return plainResponse(hit); } catch (_) {}
+  }
+  return offlinePage();
+}
+
 async function precache() {
   const cache = await caches.open(CACHE_NAME);
   /* أهم خطوتين: صفحة التطبيق نفسها، قبل أي ملف تاني — عشان أوفلاين يشتغل بأسرع ما يمكن. */
@@ -337,11 +406,14 @@ async function precache() {
 }
 
 self.addEventListener('install', event => {
-  /* التخزين المسبق محاولة مش شرط: ملف ناقص أو شبكة بطيئة مايمنعوش تفعيل العامل الجديد.
-     قبل كده كان throw، ولو التثبيت فشل مفيش عامل نشط يعني مفيش أي إشعارات خالص. */
+  /* أول حاجة: صفحة التطبيق نفسها في الكاش المضمون — من غيرها مفيش أوفلاين خالص.
+     بعدها التخزين المسبق محاولة مش شرط: ملف ناقص أو شبكة بطيئة مايمنعوش تفعيل العامل الجديد. */
   self.skipWaiting();
-  const cap = new Promise(resolve => setTimeout(resolve, 45000));
-  event.waitUntil(Promise.race([precache().catch(() => {}), cap]).catch(() => {}));
+  event.waitUntil((async () => {
+    try { await withTimeout(primeDoc(), 14000); } catch (_) {}
+    const cap = new Promise(resolve => setTimeout(resolve, 45000));
+    try { await Promise.race([precache().catch(() => {}), cap]); } catch (_) {}
+  })());
 });
 
 // الصفحة تعرض للمستخدم خيار التحديث؛ لذلك لا نستبدل النسخة الحالية تلقائيًا.
@@ -355,8 +427,21 @@ self.addEventListener('message', event => {
         const cache = await caches.open(CACHE_NAME);
         const url = String(event.data.url || './');
         const res = await fetch(new Request(url, { cache: 'force-cache' }));
-        if (res && res.ok) await cache.put(new Request(url, { cache: 'reload' }), res.clone());
+        if (res && res.ok) {
+          await cache.put(new Request(url, { cache: 'reload' }), res.clone());
+          try { if (isRootDoc(new Request(url))) await storeDoc(res.clone()); } catch (_) {}
+        }
       } catch (_) {}
+    })());
+  }
+
+  /* الصفحة بتطلب ده قبل إعادة التحميل بعد تحديث: نزّل الصفحة الجديدة واحفظها،
+     بدل ما الصفحة تمسح الكاش كله (وده اللي كان بيضيّع نسخة الأوفلاين). */
+  if (event.data && event.data.type === 'REFRESH_SHELL') {
+    event.waitUntil((async () => {
+      let ok = false;
+      try { ok = await primeDoc(); } catch (_) {}
+      try { if (event.ports && event.ports[0]) event.ports[0].postMessage({ ok: ok }); } catch (_) {}
     })());
   }
 
@@ -410,6 +495,8 @@ function checkUpdates() {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => { try { const c = await caches.open(CACHE_NAME); if (!(await c.match('./__precache_ok'))) { const cap=new Promise(r=>setTimeout(r,30000)); await Promise.race([precache().catch(()=>{}), cap]); } } catch (_) {} })());
   event.waitUntil((async () => {
+    /* نتأكد إن صفحة التطبيق موجودة في الكاش الجديد قبل ما نمسح القديم */
+    try { await ensureDoc(); } catch (_) {}
     const keys = await caches.keys();
     const old = keys.filter(key => key.startsWith('csh-trainee-') && key !== CACHE_NAME && key !== FONT_CACHE && key !== META_CACHE);
     await Promise.all(old.map(key => caches.delete(key)));
@@ -453,15 +540,7 @@ self.addEventListener('notificationclick', event => {
   })());
 });
 
-async function navigationFallback(request) {
-  const cache = await caches.open(CACHE_NAME);
-  const cached = await cache.match(request, { ignoreSearch: true });
-  if (cached) return cached;
-
-  const path = new URL(request.url).pathname.toLowerCase();
-  const page = './index.html';
-  return (await cache.match(page)) || Response.error();
-}
+/* (navigationFallback اتنقلت فوق مع باقي دوال الأوفلاين) */
 
 async function networkFirstNavigation(request) {
   try {
@@ -512,7 +591,11 @@ async function fastNavigation(request, event) {
   }
   try {
     const fresh = plainResponse(await withTimeout(fetch(req), NETWORK_TIMEOUT));
-    if (fresh && fresh.ok) bg(cache.put(req, fresh.clone()));
+    if (fresh && fresh.ok) {
+      bg(cache.put(req, fresh.clone()));
+      /* كل فتحة ناجحة بتحدّث نسخة الأوفلاين المضمونة كمان */
+      if (isRootDoc(req)) { try { storeDoc(fresh.clone()); } catch (_) {} }
+    }
     return fresh;
   } catch (_) {
     return navigationFallback(req);
