@@ -178,6 +178,11 @@ export default {
         if(String(k).length < 8) return json({ok:false, err:'k'}, 400);
         await call('batch', {dels:['s:'+k, 'meta:'+k, 'last:'+k, 'seen:'+k, 'gone:'+k]});
         try{ await env.PUSH.delete('s:'+k); }catch(e){}
+        /* لو المفتاح ده هو «آخر جهاز سجّل»، بنشيل العلامة عشان ما تفضلش مضللة */
+        try{
+          const j = await call('get', {k:'newest'});
+          if(j.v && String(JSON.parse(j.v).tail||'') === k) await call('batch', {dels:['newest']});
+        }catch(e){}
         return json({ok:true});
       }
 
