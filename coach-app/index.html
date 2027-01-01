@@ -3668,7 +3668,7 @@ if(document.readyState==='complete')setTimeout(go,1200);else addEventListener('l
       var r=document.getElementById('cshStuckRetry'), fx=document.getElementById('cshStuckFix');
       if(r) r.onclick=function(){ location.reload() };
       if(fx) fx.onclick=async function(){ fx.disabled=true; fx.textContent='بيحدّث…';
-        try{ if(navigator.serviceWorker){ var rs=await navigator.serviceWorker.getRegistrations(); for(var i=0;i<rs.length;i++){ try{ await rs[i].unregister() }catch(e){} } } }catch(e){}
+        try{ if(navigator.serviceWorker){ var rs=await navigator.serviceWorker.getRegistrations(); for(var i=0;i<rs.length;i++){ try{ var _ps=rs[i].pushManager&&rs[i].pushManager.getSubscription?await rs[i].pushManager.getSubscription():null; if(_ps) continue; await rs[i].unregister() }catch(e){} } } }catch(e){}
         try{ var ks=await caches.keys(); for(var j=0;j<ks.length;j++){ try{ await caches.delete(ks[j]) }catch(e){} } }catch(e){}
         location.reload(); };
     }catch(e){}
