@@ -146,7 +146,7 @@ APP_SHELL.push(
   '../csh-community-v1.js?v=4',
   './push-config.js?v=3',
   './push-web.js?v=13',
-  './js/csh-clients-cloud-v1.js?v=81',
+  './js/csh-clients-cloud-v1.js?v=82',
   './js/csh-photo-cloud-v1.js?v=2',
   './push-state-v1.js?v=11',
   './js/csh-bundle-d-v1.js?v=99',
