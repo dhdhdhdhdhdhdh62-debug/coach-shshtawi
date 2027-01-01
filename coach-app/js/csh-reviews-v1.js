@@ -34,6 +34,10 @@
       + '#page-reviews .rv-text{margin:6px 0 0;font:500 14px/1.75 Cairo,sans-serif;color:var(--txt)}'
       + '#page-reviews .rv-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}'
       + '#page-reviews .rv-acts .btn{min-height:40px;font-size:13px}'
+      + '#page-reviews .rv-chip{display:inline-block;margin-inline-start:7px;padding:3px 8px;border-radius:999px;background:#b8651a1f;border:1px solid var(--gold);color:var(--gold2);font:800 10.5px/1.6 Cairo,sans-serif;vertical-align:middle}'
+      + '#page-reviews .rv-show{margin:9px 0 0;font:700 12px/1.7 Cairo,sans-serif;color:var(--muted)}'
+      + '#page-reviews .rv-show b{color:var(--txt)}'
+      + '#page-reviews .rv-acts .btn.anon.on{background:#b8651a1f;border-color:var(--gold);color:var(--gold2)}'
       + '#page-reviews .rv-empty{padding:18px 14px;border:1px dashed var(--line);border-radius:16px;color:var(--muted);font:600 13.5px/1.8 Cairo,sans-serif;text-align:center}';
     document.head.appendChild(s);
   }
@@ -47,6 +51,8 @@
     if (!ms) return '';
     try { return new Date(Number(ms)).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Cairo' }) } catch (e) { return '' }
   }
+  /* الاسم اللي صفحة العرض بتعرضه = أول كلمة بس، فالبروفة هنا بنفس الشكل */
+  function firstWord(n) { var a = String(n || '').trim().split(/\s+/); return a[0] || 'متدرب' }
 
   function paint() {
     var box = $('cshRevList');
@@ -66,20 +72,30 @@
     }
     box.innerHTML = rows.map(function (r) {
       var id = String(r.id);
+      var anon = r.anon === true;
       return '<article class="rv-card' + (r.published ? '' : ' new') + '">'
-        + '<div class="rv-top"><div><div class="rv-name">' + E(r.name || 'متدرب') + '</div>'
+        + '<div class="rv-top"><div><div class="rv-name">' + E(r.name || 'متدرب')
+        + (anon ? '<span class="rv-chip">الاسم مخفي</span>' : '') + '</div>'
         + '<div class="rv-meta">' + E(dateTxt(r.updatedAt || r.createdAt)) + '</div></div>'
         + '<span class="rv-tag' + (r.published ? ' on' : '') + '">' + (r.published ? '✓ منشور' : 'مش منشور') + '</span></div>'
         + '<div class="rv-stars">' + stars(Number(r.stars) || 0) + '</div>'
         + (r.text ? '<p class="rv-text">' + E(r.text) + '</p>' : '')
+        + '<p class="rv-show">على صفحة العرض هيظهر باسم: <b>' + (anon ? 'متدرب' : E(firstWord(r.name))) + '</b>'
+        + (r.published ? '' : ' — لسه مش منشور') + '</p>'
         + '<div class="rv-acts">'
         + (r.published
           ? '<button class="btn" type="button" data-rv="off" data-id="' + E(id) + '">شيل من الصفحة</button>'
           : '<button class="btn primary" type="button" data-rv="on" data-id="' + E(id) + '">انشر على صفحة العرض</button>')
+        + '<button class="btn anon' + (anon ? ' on' : '') + '" type="button" data-rv="anon" data-id="' + E(id) + '" aria-pressed="' + (anon ? 'true' : 'false') + '">'
+        + (anon ? 'إظهار الاسم' : 'إخفاء الاسم') + '</button>'
         + '</div></article>';
     }).join('');
     [].forEach.call(box.querySelectorAll('[data-rv]'), function (b) {
-      b.onclick = function () { toggle(b.getAttribute('data-id'), b.getAttribute('data-rv') === 'on', b) };
+      b.onclick = function () {
+        var act = b.getAttribute('data-rv'), id = b.getAttribute('data-id');
+        if (act === 'anon') setAnon(id, b);
+        else toggle(id, act === 'on', b);
+      };
     });
   }
 
@@ -102,6 +118,29 @@
     delete busy[id];
   }
 
+  /* إخفاء/إظهار اسم المتدرب: بيتحفظ على التقييم نفسه (anon)،
+     وصفحة العرض بتقراه وبتكتب «متدرب» بدل الاسم. بيشتغل قبل النشر وبعده. */
+  async function setAnon(id, btn) {
+    var S = window.__cshS;
+    if (!S || !S.db || !S.api) { toast('سجّل دخول الكابتن الأول'); return }
+    var key = 'anon:' + id;
+    if (busy[key]) return;
+    var row = null;
+    for (var i = 0; i < rows.length; i++) { if (String(rows[i].id) === id) { row = rows[i]; break } }
+    if (!row) return;
+    var next = row.anon !== true;
+    busy[key] = 1;
+    row.anon = next; paint();
+    try {
+      await S.api.updateDoc(S.api.doc(S.db, 'reviews', id), { anon: next, anonAt: next ? Date.now() : null });
+      toast(next ? 'الاسم اتخفي — هيظهر «متدرب» على صفحة العرض' : 'الاسم هيظهر على صفحة العرض');
+    } catch (e) {
+      row.anon = !next; paint();
+      toast('مش عارف أنفّذها دلوقتي — جرّب تاني');
+    }
+    delete busy[key];
+  }
+
   function render(list) {
     if (list) rows = list;
     rows = rows.slice().sort(function (a, b) {
@@ -120,7 +159,7 @@
     sec.id = 'page-reviews';
     sec.className = 'hidden';
     sec.innerHTML = '<div class="sectionhead"><div><div class="eyebrow">TRAINEE REVIEWS</div><h2>تقييمات المتدربين</h2>'
-      + '<div class="muted">التقييم بيوصل هنا غير منشور. انت اللي تختار اللي يظهر على صفحة العرض.</div></div></div>'
+      + '<div class="muted">التقييم بيوصل هنا غير منشور. انت اللي تختار اللي يظهر على صفحة العرض، وتقدر تخفي اسم المتدرب قبل النشر.</div></div></div>'
       + '<div class="rv-sum" id="cshRevSum"></div><div class="rv-list" id="cshRevList"></div>';
     main.appendChild(sec);
     navEntry();

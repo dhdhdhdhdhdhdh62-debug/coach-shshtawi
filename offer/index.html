@@ -1345,7 +1345,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
   function when(ms){try{return new Date(Number(ms)).toLocaleDateString('ar-EG-u-nu-latn',{month:'long',year:'numeric'})}catch(e){return ''}}
 
   function card(r){
-    return '<article class="rc"><div class="rc-top"><div class="rc-name">'+E(firstName(r.name))+'</div>'
+    return '<article class="rc"><div class="rc-top"><div class="rc-name">'+E(r.anon?'متدرب':firstName(r.name))+'</div>'
       +(r.when?'<div class="rc-when">'+E(r.when)+'</div>':'')+'</div>'
       +'<div class="rc-stars">'+stars(Number(r.stars)||0)+'</div>'
       +(r.text?'<p class="rc-text">'+E(r.text)+'</p>':'')+'</article>';
@@ -1355,7 +1355,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
     var rows=(list||[]).filter(function(r){return r&&r.published&&Number(r.stars)>0});
     if(!rows.length){var s=$('reviews');if(s)s.hidden=true;return}
     rows.sort(function(a,b){return (Number(b.publishedAt||b.updatedAt)||0)-(Number(a.publishedAt||a.updatedAt)||0)});
-    rows=rows.map(function(r){return {name:r.name,stars:r.stars,text:r.text,when:when(r.publishedAt||r.updatedAt||r.createdAt)}});
+    rows=rows.map(function(r){return {name:r.name,anon:r.anon===true,stars:r.stars,text:r.text,when:when(r.publishedAt||r.updatedAt||r.createdAt)}});
     var avg=rows.reduce(function(a,r){return a+(Number(r.stars)||0)},0)/rows.length;
     $('revTop').innerHTML='<b dir="ltr">'+(Math.round(avg*10)/10).toFixed(1)+'<small> من 5</small></b>'
       +'<span class="st">'+stars(Math.round(avg))+'</span>'
