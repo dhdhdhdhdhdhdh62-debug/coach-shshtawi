@@ -1019,3 +1019,36 @@ addEventListener('popstate',e=>{
   else setTimeout(wrap, 0);
   setTimeout(wrap, 2500);
 })();
+
+/* مفيش أي كود إنجليزي في وش المتدرب: بنشيل أي حاجة زي [permission-denied]
+   من رسايل التطبيق نفسها (المكان اللي بيعرض فيه الرسايل) ومن شرايط الحفظ. */
+(function(){
+  var RE = /\[\s*[A-Za-z][A-Za-z0-9._\/\-]{1,40}\s*\]/g;
+  var IDS = ['cshMsgTop', 'cshSaveErr', 'cshOutbox'];
+  function clean(node){
+    try{
+      if(!node || node.nodeType !== 3) return;
+      var v = node.nodeValue;
+      if(!v || v.indexOf('[') < 0) return;
+      var n = v.replace(RE, '').replace(/[ \t]{2,}/g, ' ').replace(/\s+$/,'');
+      if(n !== v) node.nodeValue = n;
+    }catch(e){}
+  }
+  function sweep(root){
+    try{
+      if(!root) return;
+      var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
+      while((n = w.nextNode())) clean(n);
+    }catch(e){}
+  }
+  function all(){
+    for(var i = 0; i < IDS.length; i++){
+      var el = document.getElementById(IDS[i]);
+      if(el) sweep(el);
+    }
+  }
+  setInterval(all, 400);
+  try{
+    new MutationObserver(all).observe(document.body, {childList: true, subtree: true, characterData: true});
+  }catch(e){}
+})();
