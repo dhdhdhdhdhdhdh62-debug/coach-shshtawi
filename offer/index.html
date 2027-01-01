@@ -36,6 +36,9 @@ p{margin:0 0 14px}
 .brand{display:flex;align-items:center;gap:12px;margin-bottom:34px}
 .brand img{width:58px;height:auto;display:block}
 .brand b{font:800 20px Changa,sans-serif;color:var(--gold)}
+.brand-txt{display:flex;flex-direction:column;line-height:1.15}
+.brand-tag{font:600 11.5px/1.5 "IBM Plex Sans Arabic",Tahoma,sans-serif;font-style:normal;color:#8a6a45;letter-spacing:.2px;margin-top:3px}
+@media(max-width:420px){.brand-tag{font-size:10.5px;margin-top:2px}}
 .hero h1{font-size:clamp(38px,10vw,60px);font-weight:800;margin-bottom:16px}
 .hero p.sub{font-size:19px;color:var(--mute);max-width:34ch}
 .micro{font-size:14.5px;color:var(--mute);margin-top:14px}
@@ -419,7 +422,7 @@ body.csh-calc-open{padding-bottom:0}
 
 <header class="hero">
   <div class="wrap">
-    <div class="brand"><img src="../assets/logo/logo-mark.png" alt="شعار الكابتن ششتاوي" width="58" height="58"><b>الكابتن ششتاوي</b></div>
+    <div class="brand"><img src="../assets/logo/logo-mark.png" alt="شعار الكابتن ششتاوي" width="58" height="58"><span class="brand-txt"><b>الكابتن ششتاوي</b><i class="brand-tag">مفيش تخمين… التزم… هتتطور</i></span></div>
     <h1>تمرينك مش هيبقى تخمين تاني.</h1>
     <p class="sub">برنامج على مقاسك، وأكل محسوب، ومتابعة من الكابتن نفسه. كله في تطبيق باسمك على موبايلك.</p>
     <p style="margin:20px 0 0"><a class="ghost" href="#calc" data-calc-toggle data-track="site:calcLink" aria-controls="calc" aria-expanded="false" style="margin:0;font-size:16px">احسب سعراتك مجانًا</a></p>
