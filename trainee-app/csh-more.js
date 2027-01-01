@@ -517,11 +517,14 @@
 
 /* ===== صندوق صادر واحد لسجلات المتدرب (نسخة 2) =====
    - أي سجل فشل في الكتابة بيتحفظ هنا ويتعاد إرساله لما النت يرجع.
-   - السجل مايتشالش من الطابور غير لما نتأكد إنه **وصل فعلًا** للسيرفر (مطابقة مع سجلات المتدرب).
-     قبل كده كان بيتشال بعد 12-20 ثانية من غير تأكيد، فكان ممكن يضيع من غير ما يوصل.
-   - أي سجل مرفوض نهائيًا (بيانات ناقصة أو نوع مش مسموح) بيتشال بعد محاولتين وبيتسجل
-     في csh_failed_v1 — بدل ما يفضل معلّق للأبد.
-   - وبننضف كمان قايمة csh_unsent_v1 اللي شريط «تسجيل محفوظ على الجهاز» بيقرا منها. */
+   - طابور واحد بس: csh_unsent_v1. الإضافة والإرسال في index.html (__save / __cshFlushUnsent)،
+     والموديول ده بيقرا نفس الطابور وبيستخدمه في الشريط وزرار «إعادة المحاولة».
+   - كل تسجيل له رقم ثابت (it.id) من أول لحظة، فإعادة الإرسال بتكتب على نفس المستند
+     بـ setDoc — مفيش نسخ مكررة على السيرفر.
+   - السجل مايتشالش غير لما نتأكد إنه وصل: setDoc نجح، أو getDoc لقى المستند موجود
+     (ده بيحصل لما الكتابة تكون وصلت والسيرفر رفض التعديل عليها).
+   - رفض الصلاحية (permission-denied) مايتشالش أبدًا — بيانات المتدرب متضيعش؛
+     والسبب الحقيقي بيتقاله بالعربي من موديول «سبب الرفض الحقيقي» تحت. */
 (function(){
   'use strict';
   var PREFIX = 'csh_outbox_v1_', FAILED = 'csh_failed_v1', UNSENT = 'csh_unsent_v1', MAX = 80;
@@ -539,8 +542,8 @@
     }catch(e){ return ''; }
   }
   function key(){ return PREFIX + (tid() || 'x'); }
-  function load(){ try{ var a = JSON.parse(localStorage.getItem(key()) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
-  function persist(a){ try{ localStorage.setItem(key(), JSON.stringify(a.slice(-MAX))); }catch(e){} }
+  /* الطابور الوحيد هو csh_unsent_v1 (الإضافة والإرسال في index.html) */
+  function load(){ return unsentLoad(); }
   function unsentLoad(){ try{ var a = JSON.parse(localStorage.getItem(UNSENT) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
   function unsentSave(a){ try{ localStorage.setItem(UNSENT, JSON.stringify(a.slice(-MAX))); }catch(e){} }
   function failedPush(rec){ try{ var a = JSON.parse(localStorage.getItem(FAILED) || '[]'); a.push(rec); localStorage.setItem(FAILED, JSON.stringify(a.slice(-30))); }catch(e){} }
@@ -557,11 +560,8 @@
   }
 
   function add(data, err){
-    if(!validKind(data)){ failedPush({ at: Date.now(), reason: 'نوع السجل مش مسموح', code: code(err), data: data }); return; }
-    var now = Date.now(), s = sig(data), a = load();
-    if(a.some(function(x){ return x.sig === s && now - x.t < 120000 })) return;
-    a.push({ id: 'o' + now + Math.floor(Math.random() * 1000), t: now, n: 0, err: code(err), c: code(err), d: data, sig: s });
-    persist(a); paint();
+    if(!validKind(data)) failedPush({ at: Date.now(), reason: 'نوع السجل مش مسموح', code: code(err), data: data });
+    setTimeout(paint, 0);
   }
 
   function paint(){
@@ -582,78 +582,11 @@
     el.hidden = false;
   }
 
-  /* سجلات المتدرب من السيرفر — عشان نتأكد قبل ما نشيل أي حاجة من الطابور */
-  function serverLogs(){
-    return mod('firebase-firestore.js').then(function(F){
-      return mod('firebase-app.js').then(function(A){
-        var app = null;
-        try{ var apps = A.getApps ? A.getApps() : []; app = apps[0] || null; }catch(e){ app = null; }
-        if(!app || !tid()) return null;
-        var db = null;
-        try{ db = F.getFirestore(app); }catch(e){ return null; }
-        var q = F.query(F.collection(db, 'trainees', tid(), 'logs'), F.orderBy('createdAt', 'desc'), F.limit(60));
-        return F.getDocs(q).then(function(snap){
-          var out = [];
-          snap.forEach(function(doc){ out.push(doc.data() || {}); });
-          return out;
-        }, function(){ return null });
-      });
-    }).catch(function(){ return null });
-  }
+  function reconcile(){ paint(); }
 
-  function reconcile(){
-    if(!navigator.onLine) return;
-    var a = load();
-    if(!a.length){ paint(); return; }
-    serverLogs().then(function(srv){
-      if(!srv) return;                       /* مفيش قراءة: منلمسش الطابور */
-      var counts = {};
-      srv.forEach(function(x){ var s = sig(x); if(s) counts[s] = (counts[s] || 0) + 1 });
-      var keep = [], dropped = 0;
-      a.forEach(function(it){
-        if(counts[it.sig] > 0){ counts[it.sig]--; dropped++; return; }   /* وصل فعلًا */
-        if(it.err && permanent(it.err) && (it.n || 0) >= 2){              /* مرفوض نهائيًا */
-          failedPush({ at: Date.now(), reason: 'السيرفر رفض السجل', code: it.err, data: it.d });
-          dropped++; return;
-        }
-        keep.push(it);
-      });
-      if(dropped){ persist(keep); paint(); }
-      /* نفس التنضيف لقايمة الشريط التاني */
-      var u = unsentLoad();
-      if(u.length){
-        var left = u.filter(function(it){ var s = sig(it.data); if(s && counts[s] > 0){ counts[s]--; return false } return true });
-        if(left.length !== u.length) unsentSave(left);
-      }
-    }).catch(function(){});
-  }
-
-  function retry(force){
-    if(!navigator.onLine) return;
-    var orig = window.__cshSaveOrig;
-    if(typeof orig !== 'function') return;
-    var a = load();
-    if(!a.length) return;
-    var changed = false;
-    a.forEach(function(it){
-      if(!force && (it.n || 0) >= 200) return;   /* سقف عالي جدًا: مفيش سجل يتعلق للأبد */
-      if(it.sending && Date.now() - it.sending < 20000) return;
-      it.sending = Date.now(); it.n = (it.n || 0) + 1; it.at = Date.now(); it.err = '';
-      try{
-        var pr = orig(it.d, function(e){
-          it.err = code(e); it.c = code(e); it.sending = 0;
-          persist(load().map(function(x){ return x.id === it.id ? it : x; }));
-          paint();
-        });
-        /* وعد setDoc مش دليل إن السجل وصل السيرفر (بيتحل على الكتابة المحلية).
-           عشان كده مش بنشيل حاجة هنا — الشيل بيحصل في reconcile بعد مطابقة السيرفر. */
-        if(pr && typeof pr.then === 'function'){
-          pr.then(function(){ setTimeout(reconcile, 2500); }, function(){});
-        }
-      }catch(e){ it.err = code(e); it.sending = 0; }
-    });
-    persist(a); paint();
-    setTimeout(reconcile, 6000);
+  function retry(){
+    if(!navigator.onLine || typeof window.__cshFlushUnsent !== 'function') return;
+    window.__cshFlushUnsent().then(paint, function(){});
   }
 
   /* دفعة أقوى لما الطابور واقف: نعيد تشغيل شبكة Firestore عشان يبعت المعلّق */
