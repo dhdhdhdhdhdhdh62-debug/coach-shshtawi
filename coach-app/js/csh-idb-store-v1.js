@@ -44,7 +44,10 @@
     'coachShshtawyPrograms',       /* البرامج المحفوظة */
     'csh_ready_v1',                /* الجاهزية */
     'csh_measurements_v1',         /* القياسات */
-    'csh-videos-stamp'             /* ختم فيديوهات التمارين */
+    'csh-videos-stamp'             /* ختم فيديوهات التمارين */,
+    /* مفاتيح بيانات لسه في localStorage — بتتقرا من index.html بس (فيه الشيم) */
+    'csh_fs_trainees_v1',          /* نسخة المتدربين من Firestore */
+    'csh_recycle_bin_v1'           /* سلة المحذوفات (بتتنقل مش بتتمسح) */
   ];
   var PREFIXES = ['cshx_replies_'];   /* ردود المتدربين لكل ملف */
 
