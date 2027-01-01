@@ -25,6 +25,18 @@ function afterOff(plan,pct){const p=PRICE[plan];return p?Math.round(p*(100-pct)/
 /* نص الخطة للعرض: القيمة «تجريبي» تظهر للكابتن والمتدرب بالنص الكامل */
 const PLAN_TXT={'تجريبي':'تجربة مجانية — الكابتن هيكلمك','جلسات':'باقة جلسات — السعر على واتساب'};
 const planTxt=p=>PLAN_TXT[String(p||'').trim()]||String(p||'');
+/* مصدر الطلب: تجربة مجانية / باقة (شهري، 3، 6، سنة) / تمرين بس / تغذية بس — بيتعرض في الصف وجوه الاستمارة */
+function srcOf(r){
+  r=r||{};
+  const notes=String(r.notes||''),plan=String(r.plan||'').trim(),pkgLen=String(r.pkgLen||'');
+  if(r.trial||/تجريبي|تجربة/.test(plan)||/تجربة/.test(pkgLen))return {k:'trial',t:'تجربة مجانية ٧ أيام'};
+  if(/غذائ|تغذي/.test(plan)||/غذائ|تغذي/.test(String(r.pkg||'')))return {k:'diet',t:'نظام غذائي بس'};
+  if(r.split||/تمرين بس/.test(plan)||/تمرين بس/.test(notes))return {k:'train',t:'نظام تمرين بس'};
+  const M={'شهري':'اشتراك شهري','ربع سنوي':'باقة ٣ شهور','نصف سنوي':'باقة ٦ شهور','سنوي':'باقة سنة'};
+  if(M[plan])return {k:'pkg',t:M[plan]};
+  return {k:'other',t:plan||'طلب'};
+}
+const SRC_CHIP={trial:'background:#efe6ff;color:#4b2f7a;border:1px solid #b7a3d8',pkg:'background:#fdeccd;color:#7a4a08;border:1px solid #d8a24a',train:'background:#e6eefb;color:#1f3f7a;border:1px solid #9fb6d8',diet:'background:#e7f3e9;color:#1f5c39;border:1px solid #9cc9a8',other:'background:#eee;color:#444;border:1px solid #ccc'};
 let codes=[],unsubCodes=null,codesOpen=false;
 const mTxt=n=>n===1?'شهر':n===2?'شهرين':n+' شهور';
 async function findReferrer(code){
@@ -206,6 +218,7 @@ function rowHtml(r){
      +'<b style="font-size:15px">'+E(r.name)+'</b>'
      +(r.phone?'<small dir="ltr" style="color:var(--muted);font-size:12.5px">'+E(r.phone)+'</small>':'')
    +'</div>'
+   +'<div style="margin-top:5px"><span style="font:800 11.5px/1.9 Cairo,system-ui;padding:2px 9px;border-radius:99px;'+SRC_CHIP[srcOf(r).k]+'">'+E(srcOf(r).t)+'</span></div>'
    +'<div style="margin-top:3px;font-size:13px;line-height:1.7">'+E(b.label)+money+'</div>'
    +((r.splitName||r.split)?'<div style="margin-top:2px;font-size:12.5px;color:#7d420e">النظام اللي اختاره: <b>'+E(r.splitName||r.split)+'</b>'+(r.splitDays?(' · '+E(r.splitDays)+' أيام'):'')+'</div>':'')
    +((r.level||r.goal)?'<div style="margin-top:2px;font-size:12.5px;color:#6b5335">'+[r.level,r.goal].filter(Boolean).map(E).join(' · ')+'</div>':'')
@@ -215,7 +228,7 @@ function rowHtml(r){
      +(pending?'<button class="btn primary" type="button" data-cp="'+E(r.id)+'" style="flex:1 1 150px">أكّد الدفع</button>':'')
      +(st.k==='paid'?'<button class="btn" type="button" data-cu="'+E(r.id)+'">تراجع</button>':'')
      +(st.k!=='rej'?'<button class="btn" type="button" data-cr="'+E(r.id)+'">رفض</button>':'')
-     +'<button class="btn" type="button" data-jv="'+E(r.id)+'">عرض وإضافة</button>'
+     +'<button class="btn" type="button" data-jv="'+E(r.id)+'">📋 استمارة التسجيل</button>'
      +'<button class="btn" type="button" data-jw="'+E(r.id)+'">واتساب</button>'
      +'<button class="btn" type="button" data-jd="'+E(r.id)+'">حذف</button>'
    +'</div></div>';
@@ -314,7 +327,7 @@ function close(){const m=$('cshJoinMod');if(m)m.remove()}
 function open(id){
   const r=items.find(x=>x.id===id);if(!r)return;close();
   const m=document.createElement('div');m.id='cshJoinMod';
-  const body=[['الاسم',r.name],['الواتساب',r.phone],['السن',r.age],['الطول',r.height&&r.height+' سم'],['الوزن',r.weight&&r.weight+' كجم']].filter(x=>x[1]).map(x=>x[0]+': '+x[1]).concat(lines(r)).join('\n');
+  const body=['المصدر: '+srcOf(r).t,['الاسم',r.name],['الواتساب',r.phone],['السن',r.age],['الطول',r.height&&r.height+' سم'],['الوزن',r.weight&&r.weight+' كجم']].filter(x=>x[1]).map(x=>Array.isArray(x)?x[0]+': '+x[1]:x).concat(lines(r)).join('\n');
   m.innerHTML='<div class="sh"><h3 style="margin:0">'+E(r.name)+'</h3><pre>'+E(body)+'</pre><div class="ac"><button class="btn primary" type="button" id="jmAdd">➕ إضافة كمتدرب</button><button class="btn" type="button" id="jmWa">واتساب</button><button class="btn" type="button" id="jmDel">حذف الطلب</button><button class="btn" type="button" id="jmX">قفل</button></div></div>';
   m.addEventListener('click',e=>{if(e.target===m)close()});document.body.appendChild(m);
   if(r.ref){const pre=m.querySelector('pre');findReferrer(r.ref).then(x=>{if(!pre)return;pre.textContent+='\n'+(x?'🎁 صاحب الكود: '+x.data.name+(giftOf(r)?' — هديته '+mTxt(giftOf(r))+' مجانًا لما يتفعّل اشتراكك':''):'⚠️ الكود مش مطابق لأي متدرب')}).catch(()=>{})}

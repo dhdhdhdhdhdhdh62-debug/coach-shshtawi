@@ -1089,7 +1089,7 @@ function open(i,from){
    +'<div style="display:flex;gap:8px;margin:2px 0 10px">'
    +'<button type="button" class="btn alt" style="flex:1" data-dt="'+E(p.id)+'">تفاصيل الباقة</button></div>'
    +'<a class="btn sh-cta" href="'+PKJOIN(p)+'" data-track="'+sid+':join">اشترك في '+E(p.name)+' (سجّل بياناتك)</a>'
-   +'<a class="btn alt sh-cta" target="_blank" rel="noopener" href="'+E(waLink('عايز أشترك في باقة '+p.name+' ('+p.len+' - '+p.price+' جنيه) يا كابتن'))+'" data-track="'+sid+':wa">أو كلّم الكابتن على واتساب</a>'
+   +'<a class="ghost" style="display:block;text-align:center;margin-top:12px;font-size:14px" target="_blank" rel="noopener" href="'+E(waLink('عندي سؤال عن باقة '+p.name+' ('+p.len+') يا كابتن'))+'" data-track="'+sid+':wa">عندك سؤال؟ كلّم الكابتن على واتساب</a>'
    +'<p class="sh-fine">التسجيل دقيقتين، وبيوصل للكابتن على طول.</p>';
   sh.hidden=false;document.body.classList.add('lock');box.scrollTop=0;box.querySelector('.sh-x').focus();
   var dtb=box.querySelector('[data-dt]');if(dtb)dtb.onclick=function(){try{window.CSH_OPEN_DETAILS&&window.CSH_OPEN_DETAILS('pk',dtb.getAttribute('data-dt'))}catch(e){}};
@@ -1117,7 +1117,10 @@ function onAddClick(e){
   var b=e.target.closest?e.target.closest('button[data-i]'):null;if(!b)return;
   var i=+b.getAttribute('data-i'),a=ADD[i];
   if(b.classList.contains('lz-buy')){e.preventDefault();
-    window.open(waLink('عايز أشترك في '+a.name+' ('+a.len+' - '+a.price+' جنيه) يا كابتن'),'_blank','noopener');
+    /* الاشتراك بقى طلب جوه تطبيق الكابتن، مش رسالة واتساب */
+    location.href=(a.id==='diet')
+      ?('../trainee-app/nutrition-intake.html?system='+encodeURIComponent(a.name)+'&src=offer')
+      :('../trainee-app/join.html?mode=train&src=offer');
   }else{openAdd(i,b)}
 }
 ['train','diet'].forEach(function(k){var bx=ADD_BOX[k];if(bx)bx.addEventListener('click',onAddClick)});
@@ -1184,14 +1187,23 @@ function openAdd(i,from){
     }).join('')+'</div>';
   }
   if(sum&&fp&&sum>fp)h+='<div class="sh-up">الاتنين لوحدهم '+E(fmt(sum))+' جنيه. باقة '+E(full.name)+' بـ '+E(full.price)+' جنيه فيها الاتنين ومتابعة أسبوعية مع الكابتن.</div>';
-  h+='<a class="btn sh-cta" id="addWa" target="_blank" rel="noopener" data-track="'+a.id+':wa" href="#">كلّم الكابتن على واتساب</a><p class="sh-fine">بنتفق على التفاصيل على واتساب.</p>';
+  h+='<a class="btn sh-cta" id="addGo" data-track="'+a.id+':join" href="#">سجّل بياناتك — الطلب يوصل للكابتن في تطبيقه</a>'
+   +'<a class="ghost" style="display:block;text-align:center;margin-top:10px;font-size:14px" target="_blank" rel="noopener" href="'+E(waLink('عندي سؤال عن '+a.name+' يا كابتن'))+'">عندك سؤال؟ كلّم الكابتن على واتساب</a>'
+   +'<p class="sh-fine">مفيش دفع على واتساب. الطلب بيفضل «في انتظار تأكيد الكابتن» لحد ما يتأكد.</p>';
   box.innerHTML=h;
-  var wa=box.querySelector('#addWa');
+  var wa=box.querySelector('#addGo');
   function upd(){
-    var t='عايز أشترك في '+a.name+(a.price?' ('+a.len+' - '+fmt(a.price)+' جنيه)':'');
-    var r=box.querySelector('input[name=split]:checked');
-    if(a.splits&&r){var x=a.splits[+r.value];t+=' بتقسيم: '+x[0]}
-    wa.href=waLink(t+' يا كابتن')
+    var q;
+    if(a.id==='diet'){q='../trainee-app/nutrition-intake.html?system='+encodeURIComponent(a.name)+'&src=offer'}
+    else{
+      q='../trainee-app/join.html?mode=train&src=offer';
+      var r=box.querySelector('input[name=split]:checked');
+      if(a.splits&&r){var x=a.splits[+r.value];
+        q+='&split='+encodeURIComponent(x[0]+(x[2]?' — '+x[2]:''))+'&sn='+encodeURIComponent(x[0])
+          +(x[5]?'&sp='+encodeURIComponent(x[5]):'')+(x[6]?'&sd='+encodeURIComponent(x[6]):'')
+          +(x[1]?'&sl='+encodeURIComponent(x[1]):'');}
+    }
+    wa.href=q
   }
   box.addEventListener('change',upd);upd();
   var spg=box.querySelector('.sp-grid');
@@ -1278,7 +1290,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sh.hidden)
   var tr=OFFER.trial;
   if(tr&&tr.enabled){
     out+='<div class="box"><b>'+el(tr.title.replace('%d',Number(tr.days).toLocaleString('en-US')))+'</b><p>'+el(tr.text||'')+'</p>'
-      +'<a class="btn" target="_blank" rel="noopener" data-track="site:trial" href="'+el(waLink('عايز أجرب التجربة المجانية يا كابتن'))+'">اطلب التجربة على واتساب</a></div>';
+      +'<a class="btn" data-track="site:trial" href="../trainee-app/join.html?trial=1&amp;src=offer">اطلب التجربة — الطلب يوصل للكابتن في تطبيقه</a></div>';
   }
   if(out){box.innerHTML=out;sec.hidden=false}
 })();

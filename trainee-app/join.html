@@ -252,24 +252,13 @@ if(TRAINMODE){
   var wn=document.getElementById('wizNav');if(wn)wn.style.display='none';
   var go=document.getElementById('go');if(go)go.hidden=false;
  })();
- document.getElementById('f').addEventListener('submit',function(){
-  if(this.dataset.waOpened==='1')return;
-  var nm=(document.getElementById('name').value||'').trim();
-  var ph=(document.getElementById('phone').value||'').replace(/\D/g,'');
-  var dp=(document.querySelector('input[name=dpw]:checked')||{}).value||'';
-  if(nm.length<2||ph.length<10||!dp)return;
-  this.dataset.waOpened='1';
-  var _q=new URLSearchParams(location.search),_pl=_q.get('plan')||'',_pr=_q.get('pkgPrice')||'',_ln=_q.get('pkgLen')||'';
-  var _trial=(_pl==='تجريبي')||(_q.get('trial')==='1');
-  var _what=_pl?('باقة '+_pl+(_ln?' — '+_ln:'')+(_pr?' — '+_pr+' جنيه':'')):'نظام تمرين بس';
-  var msg=_trial?('عايز أجرّب 7 أيام مجانًا يا كابتن. الاسم: '+nm+' — واتساب: '+ph+' — بتمرن '+dp+' أيام في الأسبوع.')
-   :('عايز أشترك في '+_what+(SPLITNAME?' بتقسيم: '+SPLITNAME:'')+' يا كابتن. الاسم: '+nm+' — واتساب: '+ph+' — بتمرن '+dp+' أيام في الأسبوع.');
-  window.open('https://wa.me/201211066612?text='+encodeURIComponent(msg),'_blank','noopener');
- },true);
+ /* مفيش فتح واتساب عند الإرسال: الطلب بيتسجل في تطبيق الكابتن وبس.
+    واتساب بقى للسؤال بس، والزرار الصغير تحت خانة الدفع. */
 }
 /* الباقة اللي الزائر جاي منها: تظهر فوق الحقول وتتحفظ مع الطلب */
 const PKGQ=new URLSearchParams(location.search);
-const PKGID=(PKGQ.get('plan')||'').slice(0,30);
+const TRIALQ=PKGQ.get('trial')==='1';
+const PKGID=(PKGQ.get('plan')||(TRIALQ?'تجريبي':'')).slice(0,30);
 const PKGLEN=(PKGQ.get('pkgLen')||'').slice(0,30);
 const PKGPRICE=String(PKGQ.get('pkgPrice')||'').replace(/[^\d0-9]/g,'').slice(0,10);
 if(PKGID){
@@ -382,8 +371,9 @@ function renderPay(){
     box.innerHTML='<div style="margin:14px 0 0;padding:13px;border-radius:15px;background:#fff1d6;border:1px solid #e3b774;text-align:start">'
       +'<div style="font:800 13px/1.7 Cairo,system-ui;color:#6b3a0c">التجربة المجانية</div>'
       +'<div style="font:800 20px/1.5 Cairo,system-ui;color:#6b3a0c">7 أيام مجانًا</div>'
-      +'<div style="font:600 12.5px/1.8 Cairo,system-ui;color:#7a5a3a">مفيش أي دفع دلوقتي، ومفيش كارت. الكابتن هيكلمك على واتساب يفعّل التجربة ويجهّزلك خطتك.</div>'
-      +'<a target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:10px;background:#25d366;color:#fff;border-radius:12px;padding:11px;font:800 14px Cairo,system-ui;text-decoration:none" href="https://wa.me/'+COACH_WA+'?text='+encodeURIComponent(tmsg)+'">كلّم الكابتن على واتساب</a></div>';
+      +'<div style="font:600 12.5px/1.8 Cairo,system-ui;color:#7a5a3a">مفيش أي دفع دلوقتي، ومفيش كارت. طلبك بيتسجل عند الكابتن على طول وهو بيفعّل التجربة ويجهّزلك خطتك.</div>'
+      +'<div style="margin-top:10px;background:#eef7f0;border:1px solid #bfe0c8;border-radius:11px;padding:9px 11px;font:700 12px/1.7 Cairo,system-ui;color:#1f5c39">مش محتاج تبعت أي حاجة على واتساب — الطلب وصلك للكابتن في تطبيقه.</div>'
+      +'<div style="text-align:center;margin-top:9px"><a target="_blank" rel="noopener" style="font:700 12px Cairo,system-ui;color:#7a5a3a;text-decoration:underline" href="https://wa.me/'+COACH_WA+'?text='+encodeURIComponent(tmsg)+'">عندك سؤال؟ كلّم الكابتن على واتساب</a></div></div>';
     return;
   }
   const amt=payAmount(),label=payLabel();
@@ -398,13 +388,14 @@ function renderPay(){
   if(amt&&DISC.pct>0){const before=Math.round(amt*100/(100-DISC.pct));h+='<div style="font:700 12.5px/1.7 Cairo,system-ui;color:#7a5a3a"><s>'+before.toLocaleString('ar-EG-u-nu-latn')+' جنيه</s> — كود '+esc2(DISC.code)+' خصم '+DISC.pct+'%</div>'}
   if(amt)h+='<div style="font:800 20px/1.5 Cairo,system-ui;color:#6b3a0c">'+amt.toLocaleString('ar-EG-u-nu-latn')+' جنيه</div>';
   h+=line('إنستاباي',ip,'ip')+line('فودافون كاش',vc,'vc');
-  h+='<a id="payWa" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:10px;background:#25d366;color:#fff;border-radius:12px;padding:11px;font:800 14px Cairo,system-ui;text-decoration:none">ابعت صورة التحويل على واتساب</a>'
-   +'<div style="font:600 11.5px/1.7 Cairo,system-ui;color:#7a5a3a;margin-top:8px">حوّل على أي رقم من الاتنين، وبعدها اكتب رقم العملية في الخانة اللي تحت واضغط «حفظ». الاشتراك بيتفعّل بعد ما الكابتن يتأكد من التحويل بنفسه.</div>'
+  h+='<div style="margin-top:10px;background:#eef7f0;border:1px solid #bfe0c8;border-radius:11px;padding:9px 11px;font:700 12px/1.8 Cairo,system-ui;color:#1f5c39">حوّل على أي رقم من الاتنين، وبعدها اكتب رقم العملية تحت واضغط «حفظ» — الطلب بيوصل للكابتن في تطبيقه على طول، مش محتاج تبعت حاجة على واتساب.</div>'
+   +'<div style="font:600 11.5px/1.7 Cairo,system-ui;color:#7a5a3a;margin-top:8px">الاشتراك بيتفعّل بعد ما الكابتن يتأكد من التحويل بنفسه.</div>'
    +'<div style="margin-top:10px;padding-top:10px;border-top:1px dashed #e3b774">'
    +'<label for="payRef" style="font:800 12.5px/1.7 Cairo,system-ui;color:#6b3a0c">رقم العملية أو آخر 4 أرقام من التحويل</label>'
    +'<div style="display:flex;gap:8px;margin-top:6px;align-items:stretch"><input id="payRef" maxlength="40" dir="ltr" autocomplete="off" placeholder="مثال: 1234" value="'+esc2(window.__cshPayRef||'')+'" style="flex:1;min-width:0;padding:10px;border:1px solid #d9a35c;border-radius:11px;font:700 14px Cairo,system-ui;background:#fff;color:#3b2108">'
    +'<button type="button" id="payRefSave" style="border:0;background:#6b3a0c;color:#fff;border-radius:11px;padding:0 16px;font:800 13px Cairo,system-ui;cursor:pointer;min-height:42px">حفظ</button></div>'
-   +'<div id="payRefMsg" style="font:700 12px/1.7 Cairo,system-ui;margin-top:6px"></div></div></div>';
+   +'<div id="payRefMsg" style="font:700 12px/1.7 Cairo,system-ui;margin-top:6px"></div></div>'
+   +'<div style="text-align:center;margin-top:9px"><a id="payWa" target="_blank" rel="noopener" style="font:700 12px Cairo,system-ui;color:#7a5a3a;text-decoration:underline">عندك سؤال؟ كلّم الكابتن على واتساب</a></div></div>';
   box.innerHTML=h;
   box.querySelectorAll('[data-copy]').forEach(function(b){
     b.onclick=function(){
@@ -438,7 +429,7 @@ function renderPay(){
   };
   const wa=$('payWa');
   if(wa){const nm=(val('name')||'').trim(),ph=(val('phone')||'').trim();
-    const msg='عايز أأكد تحويل '+(label||'الاشتراك')+(amt?' بمبلغ '+amt+' جنيه':'')+'. الاسم: '+nm+(ph?' — رقمي: '+ph:'')+'. هبعت صورة التحويل هنا.';
+    const msg='عندي سؤال عن الاشتراك '+(label||'')+(amt?' ('+amt+' جنيه)':'')+' يا كابتن. الاسم: '+nm+(ph?' — رقمي: '+ph:'');
     wa.href='https://wa.me/'+COACH_WA+'?text='+encodeURIComponent(msg)}
 }
 window.__cshRenderPay=function(){try{renderPay()}catch(e){}};
@@ -450,7 +441,7 @@ function showDone(imported){
   $('f').style.display='none';$('done').style.display='block';
   const buy=(typeof PKGID!=='undefined'&&PKGID)?(' — '+PKGID+(PKGLEN?' '+PKGLEN:'')+(PKGPRICE?' '+PKGPRICE+' جنيه':'')):((typeof SPLITNAME!=='undefined'&&SPLITNAME)?(' — '+SPLITNAME):'');
   $('doneT').textContent=(imported?'الكابتن استلم بياناتك':'وصلت بياناتك للكابتن')+buy;
-  $('doneP').textContent=imported?'اتضفت في قايمته وهيكمل معاك على الواتساب.':'الكابتن بيبص على الطلبات بنفسه — الرد بيوصلك على واتساب في خلال '+REPLY_WINDOW+'.';
+  $('doneP').textContent=imported?'اتضفت في قايمته وهيكمل معاك.':'طلبك محفوظ عند الكابتن في التطبيق — هو بيبص على الطلبات بنفسه ويرد عليك في خلال '+REPLY_WINDOW+'.';
   (async function(){
     try{
       if(!db||!uid)return;
