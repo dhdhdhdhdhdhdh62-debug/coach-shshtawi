@@ -120,12 +120,12 @@
       '.cm-mbtn.ghost{background:transparent;color:#7a5a3a;justify-content:center}',
       '.cm-badge{position:absolute;top:2px;inset-inline-end:2px;width:9px;height:9px;border-radius:50%;background:#ff5a3c;border:1.5px solid #3b2410}',
       '@media(min-width:761px){.cm{max-width:760px;margin:0 auto}}',
-      'html:root body nav#tabs button{position:relative!important}',
-      'html:root body nav#tabs button{min-width:40px!important;padding:0 7px!important}',
-      'html:root body nav#tabs button.on{padding:0 10px!important}',
+      'html:root body nav#tabs button[data-t]{position:relative!important}',
+      'html:root body nav#tabs button[data-t]{min-width:40px!important;padding:0 7px!important}',
+      'html:root body nav#tabs button[data-t].on{padding:0 10px!important}',
       'html:root body nav#tabs{max-width:min(560px,calc(100vw - 16px))!important}'
     ].join('\n');
-    document.head.appendChild(s);
+    (document.body || document.head).appendChild(s);
   }
 
   /* ---------- Firebase ---------- */
@@ -241,7 +241,7 @@
         '<div class="cm-chips"><button class="cm-chip on" type="button" data-k="">الكل</button><button class="cm-chip" type="button" data-k="gym">الجيم</button><button class="cm-chip" type="button" data-k="food">الأكل</button></div>' +
         '<div id="cmLock"></div><div id="cmFeed"><div class="cm-empty">بنجيب البوستات…</div></div>' +
         '<button class="cm-more" type="button" id="cmMore" style="display:none">شوف الأقدم</button>' +
-        '<p class="cm-foot">البوستات القديمة بتتشال لوحدها (بنحتفظ بأحدث ' + MAX_KEEP + ') عشان المجتمع يفضل مجاني وسريع.</p>' +
+        '<p class="cm-foot">البوستات القديمة بتتشال لوحدها — بنسيب أحدث ' + MAX_KEEP + ' بس عشان يفضل مجاني.</p>' +
       '</div>';
     $('.cm-new', h).onclick = function () { openComposer(); };
     var chips = h.querySelectorAll('.cm-chip');
@@ -670,7 +670,19 @@
     if (MODE === 'coach') return;
     fb().then(function (f) {
       var F = f.F;
-      return F.getDocs(F.query(F.collection(f.db, 'community'), F.orderBy('ts', 'desc'), F.limit(1))).then(function (snap) {
+      var ready = Promise.resolve();
+      /* أول مرة: نسجل العضوية عشان القراءة تتسمح، وبعد كده بنفتكرها على الجهاز */
+      if (!store('csh_cm_mem')) {
+        ready = waitUser(f).then(function (u) {
+          if (!u) throw new Error('no-user');
+          var t = myTid();
+          return F.setDoc(F.doc(f.db, 'communityMembers', u.uid), { tid: t || '', ts: Date.now() }, { merge: true })
+            .then(function () { store('csh_cm_mem', '1'); });
+        });
+      }
+      return ready.then(function () {
+        return F.getDocs(F.query(F.collection(f.db, 'community'), F.orderBy('ts', 'desc'), F.limit(1)));
+      }).then(function (snap) {
         var ts = snap.docs.length ? Number((snap.docs[0].data() || {}).ts || 0) : 0;
         var seen = Number(store('csh_cm_seen') || 0);
         if (ts > seen) dot(true); else dot(false);
@@ -699,6 +711,8 @@
         .observe(_h, { attributes: true, attributeFilter: ['class'] });
     }
   } catch (e) {}
+
+  if (document.body) { try { css(); } catch (e) {} } else { document.addEventListener('DOMContentLoaded', function () { try { css(); } catch (e) {} }); }
 
   setTimeout(function () {
     var h = host();
