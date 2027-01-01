@@ -722,17 +722,23 @@ async function handleFetch(req, env){
       let b; try{ b = await req.json(); }catch(e){ return json({ok:false,err:'bad-json'},400); }
       const at = Number(b&&b.at)||0, now = Date.now();
       if(!(at > now + 2000)) return json({ok:false,err:'past'},400);
-      if(at > now + 12*3600*1000) return json({ok:false,err:'far'},400);
+      /* 8 أيام: عشان التقرير الأسبوعي يتحجز مقدمًا ويتبعت والجهاز مقفول */
+      if(at > now + 8*24*3600*1000) return json({ok:false,err:'far'},400);
       const tail = String((b&&b.tail)||'').slice(-24);
       if(!/^[A-Za-z0-9_\-]{10,24}$/.test(tail)) return json({ok:false,err:'tail'},400);
       const meta = await metaOf(env, tail);
-      if(!meta || meta.role !== 'trainee') return json({ok:false,err:'device'},400);
+      if(!meta || (meta.role !== 'trainee' && meta.role !== 'coach')) return json({ok:false,err:'device'},400);
+      const isCoach = (meta.role === 'coach');
       const tid = String((b&&b.tid)||'').slice(0,40);
-      if(tid && String(meta.tid||'') !== tid) return json({ok:false,err:'tid'},400);
+      /* جهاز الكابتن مالوش متدرب: بنتخطى شرط التطابق، وبنوجّه الإشعار لتطبيق الكابتن */
+      if(!isCoach && tid && String(meta.tid||'') !== tid) return json({ok:false,err:'tid'},400);
       const rec = {tail:tail, title:String((b&&b.title)||'تذكير').slice(0,80), body:String((b&&b.body)||'').slice(0,180),
-        url:'https://coach-shshtawy.pages.dev/trainee-app/' + (tid ? ('#'+tid) : '')};
+        url: isCoach ? 'https://coach-shshtawy.pages.dev/coach-app/'
+                     : ('https://coach-shshtawy.pages.dev/trainee-app/' + (tid ? ('#'+tid) : ''))};
       const key = 'dq:'+at+':'+Math.random().toString(36).slice(2,10);
-      await env.PUSH.put(key, JSON.stringify(rec), {expirationTtl: 86400});
+      /* المفتاح لازم يعيش لحد ميعاده + هامش، مش يوم واحد بس */
+      const ttl = Math.max(86400, Math.ceil((at - now)/1000) + 3*86400);
+      await env.PUSH.put(key, JSON.stringify(rec), {expirationTtl: ttl});
       try{
         const cur = Number(await env.PUSH.get('dqnext')) || 0;
         if(!cur || at < cur) await env.PUSH.put('dqnext', String(at));
