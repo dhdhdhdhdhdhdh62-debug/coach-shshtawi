@@ -114,7 +114,10 @@
       '.cm-cbody b{font-size:12.5px}.cm-cbody p{margin:1px 0 0;font-size:12.8px;line-height:1.5;word-break:break-word}.cm-cbody small{font-size:10.5px;color:#8a6a48}',
       '.cm-cbody.coach{background:#fff4e2;border-color:#e2b04e}',
       'html:not([data-theme="light"]) .cm-cbody.coach{background:#1b2436;border-color:#7a5a36}',
-      '.cm-cdel{position:absolute;top:6px;left:6px;font-size:10.5px;font-weight:700;color:#9b2c22;background:#fdeceb;border:1px solid #e8a9a2;border-radius:99px;padding:2px 8px;cursor:pointer}',
+      '.cm-cbody.cm-hasdots{padding-left:40px}',
+      '.cm-cdots{position:absolute;top:5px;left:5px;width:28px;height:28px;border-radius:50%;background:var(--c-soft);border:1px solid var(--c-line);display:grid;place-items:center;cursor:pointer;padding:0}',
+      '.cm-cdots svg{width:15px;height:15px;stroke:#5c3a18;fill:none;stroke-width:2.4;stroke-linecap:round}',
+      'html:not([data-theme="light"]) .cm-cdots svg{stroke:var(--c-ink)}',
       '.cm-cin{display:flex;gap:8px;align-items:center;margin-top:8px}',
       '.cm-cin input{flex:1;border:1px solid #d4b48a;border-radius:99px;background:#fff8;color:#3b2108;font-family:inherit;font-size:13px;padding:10px 15px}',
       'html:not([data-theme="light"]) .cm-cin input{background:#16233b;color:#eef2f8;border-color:#22304a}',
@@ -483,15 +486,15 @@
         var isC = v.tid === 'coach';
         return '<div class="cm-cmt" data-id="' + esc(d.id) + '">' +
           '<span class="cm-av' + (isC ? ' coach' : '') + '">' + esc(String(v.name || '؟').charAt(0)) + '</span>' +
-          '<div class="cm-cbody' + (isC ? ' coach' : '') + '">' +
+          '<div class="cm-cbody' + (isC ? ' coach' : '') + (MODE === 'coach' ? ' cm-hasdots' : '') + '">' +
             '<b>' + esc(v.name || 'متدرب') + '</b><p>' + esc(v.text || '') + '</p><small>' + ago(v.ts) + '</small>' +
-            (MODE === 'coach' ? '<button class="cm-cdel" type="button">حذف</button>' : '') +
+            (MODE === 'coach' ? '<button class="cm-cdots" type="button" aria-label="خيارات"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/></svg></button>' : '') +
           '</div></div>';
       }).join('');
       if (MODE === 'coach') {
         [].forEach.call(list.querySelectorAll('.cm-cmt'), function (el) {
-          var b = el.querySelector('.cm-cdel');
-          if (b) b.onclick = function () { delComment(p, el.getAttribute('data-id'), w, paintComments); };
+          var b = el.querySelector('.cm-cdots');
+          if (b) b.onclick = function () { openCommentMenu(p, el.getAttribute('data-id'), w, paintComments); };
         });
       }
     }
@@ -545,10 +548,34 @@
     }).catch(function () {}).then(function () {
       return F.deleteDoc(ref);
     }).then(function () {
-      S.posts = S.posts.filter(function (x) { return x.id !== p.id; });
-      if (w) w.close();
-      paint(); toast('اتحذف');
+      dropPost(p, w);
     }).catch(function (err) { toast(errText(err)); });
+  }
+
+  function openCommentMenu(p, cid, parentW, repaint) {
+    var w = overlay(
+      '<h3>تعليق<button class="cm-x" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h3>' +
+      '<button class="cm-mbtn danger" type="button" id="cmCmtDel"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>حذف التعليق</button>' +
+      '<button class="cm-mbtn ghost" type="button" id="cmCmtCancel">إلغاء</button>'
+    );
+    $('.cm-x', w).onclick = function () { w.close(); };
+    $('#cmCmtCancel', w).onclick = function () { w.close(); };
+    $('#cmCmtDel', w).onclick = function () { w.close(); delComment(p, cid, parentW, repaint); };
+  }
+
+  /* البوست بيتشال من الشاشة على طول، وبعدين بنقرا القائمة من السيرفر تاني
+     عشان مايفضلش ظاهر حاجة اتحذفت */
+  function dropPost(p, w) {
+    S.posts = S.posts.filter(function (x) { return x.id !== p.id; });
+    if (w) w.close();
+    var h = host();
+    if (h) {
+      var el = h.querySelector('.cm-post[data-id="' + p.id + '"]');
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+    }
+    paint();
+    toast('اتحذف');
+    load().then(function () { paint(); }).catch(function () {});
   }
 
   function delComment(p, cid, w, repaint) {

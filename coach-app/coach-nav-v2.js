@@ -113,11 +113,9 @@ function build(){
     b.addEventListener('click',function(){press(it[0]);paint()});
     bar.appendChild(b);
   });
-  /* «أدوات» خانة خامسة في الشريط على الفون بدل الزرار العايم */
-  var tb=document.createElement('button');tb.type='button';tb.id='cshBarTools';
-  tb.innerHTML='<i>\u2630</i><span>أدوات</span>';
-  tb.addEventListener('click',function(e){e.stopPropagation();togglePanel()});
-  bar.appendChild(tb);
+  /* «أدوات» اتنقلت للهيدر (زي جرس التنبيهات والشات). الشريط بقى خمس خانات بس
+     وبيفتح نفس لوحة الأدوات زي الأول، والزرار العايم القديم بيتشال. */
+  headerTools();
   document.body.appendChild(bar);
   if(!$('cshSide')){
     var side=document.createElement('div');side.id='cshSide';
@@ -155,6 +153,24 @@ function build(){
   }
   paint();
 }
+/* زرار «أدوات» في الهيدر: نفس مقاس وشكل أيقونات الجرس والشات، وبيفتح نفس اللوحة */
+function headerTools(){
+  if($('cshHdrTools'))return;
+  var hdr=document.querySelector('#cshHdr')||document.querySelector('header.top')||document.querySelector('header');
+  if(!hdr)return;
+  var b=document.createElement('button');
+  b.type='button';b.id='cshHdrTools';b.title='أدوات';b.setAttribute('aria-label','أدوات');
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+  b.style.cssText='position:absolute;top:50%;left:67%;transform:translate(-50%,-50%);width:36px;height:36px;min-width:36px;'
+   +'border-radius:50%;background:linear-gradient(180deg,#f0c97a,#e2b04e);border:1px solid #c9963c;color:#3b2108;display:flex;align-items:center;'
+   +'justify-content:center;z-index:6;cursor:pointer;padding:0;margin:0;box-shadow:none';
+  var sv=b.querySelector('svg'); if(sv) sv.style.cssText='width:20px;height:20px;display:block';
+  b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();togglePanel()});
+  try{ var st=getComputedStyle(hdr); if(st.position==='static') hdr.style.position='relative'; }catch(e){}
+  hdr.appendChild(b);
+  var miniBtn=$('cshMiniBtn'); if(miniBtn) miniBtn.style.display='none';
+}
+
 function togglePanel(on){
   var open=(typeof on==='boolean')?on:!document.body.classList.contains('cshToolsOpen');
   document.body.classList.toggle('cshToolsOpen',open);
