@@ -413,3 +413,7 @@ html:not([data-theme=light]) #hmMore{color:#F0B66E!important}
 /* وضوح القراءة: نصوص صغيرة كانت باهتة على الكريمي */
 #chHome #chToday .ch-today-copy small,#chHome #chToday .ch-card-h p,#chHome .ch-chart-empty p{font-size:12px}
 #chHome .ch-today-copy b{font-size:14px}
+
+/* 2027-01-01: شات وجرس مكررين في الهيدر — نسيب اللي في الهيدر بس (زرار الشات والجرس الذهبي) */
+header.top-v3 #cshTopActions #cshFeaturesBtn{display:none!important}
+header.top-v3 .ch-bell{display:none!important}
