@@ -18,7 +18,9 @@ function css(){
   +'font:800 12.5px Cairo,system-ui,sans-serif;cursor:pointer;white-space:nowrap}'
   +'#'+ID+'.bad{border-color:#b5382b66}'
   +'#'+ID+'.bad h3{color:#e0655a}'
-  +'#'+ID+'.good h3{color:var(--green)}';
+  +'#'+ID+'.good h3{color:var(--green)}'
+  +'#'+ID+'.warn{border-color:#c99a2e66}'
+  +'#'+ID+'.warn h3{color:#c99a2e}';
   document.head.appendChild(s);
 }
 function host(){
@@ -84,10 +86,26 @@ async function paint(){
   }catch(e){ st={k:'down',t:'',why:'مش قادر أقرأ حالة الإشعارات دلوقتي'} }
   if(!st || !st.k) st={k:'off',t:'',why:'محتاجة إذن منك مرة واحدة'};
   if(st.k==='down'){await new Promise(function(r){setTimeout(r,4000)});try{st=await window.CSHNotify.state()}catch(e2){}}
-  c.classList.remove('bad','good');
-  /* متفعّل = مخفي. ولو السيرفر مش راد والجهاز متسجل قبل كده، برضه منزعجش المستخدم */
-  if(st.k==='ok' || st.k==='unproven' || (st.k==='down' && registered) || (st.k==='pending' && registered)){
+  c.classList.remove('bad','good','warn');
+  /* متفعّل = مخفي. ولو السيرفر مش راد والجهاز متسجل، منزعجش المستخدم بإنذار أحمر:
+     بنقول الحقيقة بهدوء (كهرماني) — الجهاز متسجل ومستني تأكيد السيرفر. */
+  var hasSub=false;
+  try{ if(window.CSHNotify && window.CSHNotify.currentSub) hasSub=!!(await window.CSHNotify.currentSub()); }catch(e){}
+  if(st.k==='ok' || st.k==='unproven'){
     c.hidden=true;return;
+  }else if((st.k==='pending' || st.k==='down') && (hasSub || registered)){
+    c.hidden=false;
+    c.classList.add('warn');
+    p.textContent=(st.k==='pending')
+      ? 'الجهاز متسجل — لسه بيوصل للسيرفر. هيتفعّل لوحده أول ما الاتصال يرجع.'
+      : 'الجهاز متسجل — مش قادرين نتأكد من السيرفر دلوقتي.';
+    b.hidden=false;b.disabled=false;b.textContent='تأكيد';
+    b.onclick=async function(){
+      b.disabled=true;b.textContent='بنتأكد…';
+      try{ await paint(); }catch(e){}
+      b.disabled=false;
+    };
+    return;
   }else{
     b.disabled=false;
     c.hidden=false;
@@ -111,8 +129,13 @@ async function paint(){
         settled=true;clearTimeout(guard);
         /* النص التقني بيتسجل في سجل الأخطاء بس — المستخدم بيشوف كلام عربي عادي */
         try{ if(typeof window.cshLogErr==='function') cshLogErr('push.enable',e); else console.error('push.enable',e); }catch(_){}
-        var friendly=(e&&e.code==='cshPushNet')?'مش قادرين نوصلك الإشعارات دلوقتي — جرّب تاني':'الإشعارات مش راضية تتفعّل على المتصفح ده — جرّب تاني';
-        c.classList.remove('good');c.classList.add('bad');
+        var busy=(e&&e.code==='cshPushBusy'), net=(e&&e.code==='cshPushNet');
+        var friendly=busy
+          ? 'السيرفر مزحوم دلوقتي — الجهاز متسجل وهيتفعّل لوحده. جرّب بعد شوية.'
+          : net?'مش قادرين نوصل للسيرفر دلوقتي — جرّب تاني'
+          :'الإشعارات مش راضية تتفعّل على المتصفح ده — جرّب تاني';
+        c.classList.remove('good','bad','warn');
+        c.classList.add((busy||net)?'warn':'bad');
         p.textContent=friendly;
         b.disabled=false;b.textContent='حاول تاني';
       }

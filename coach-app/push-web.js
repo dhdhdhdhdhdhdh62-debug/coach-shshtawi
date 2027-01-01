@@ -76,7 +76,9 @@ async function renew(oldSub){
     method:'POST', headers:{'content-type':'application/json'},
     body: JSON.stringify({sub: sub.toJSON(), ua: navigator.userAgent, role:'coach'})
   });
-  if(!res.ok){ try{ await sub.unsubscribe(); }catch(e){} throw new Error('السيرفر رد '+res.status); }
+  /* السيرفر مش راد؟ منلغييش اشتراك الجهاز — بنسيبه «مستني» وبنعيد لوحدنا.
+     الإلغاء هنا كان بيخلي كل محاولة فاشلة تسيب اشتراك ميت وراها. */
+  if(!res.ok){ save({at:Date.now(), ep: sub.endpoint.slice(-24), pending:true}); throw new Error('السيرفر رد '+res.status); }
   save({at:Date.now(), ep: sub.endpoint.slice(-24)});
   return sub;
 }
@@ -90,9 +92,10 @@ async function state(tried){
   var sub = await currentSub();
   if(!sub) return {k:'nosub', t:'الإشعارات متوقفة', why:'الجهاز مش مسجل — اضغط تفعيل'};
   try{
-    var r = await fetch(CFG.worker.replace(/\/$/,'')+'/health?k='+encodeURIComponent(sub.endpoint.slice(-24)), {cache:'no-store', signal: (typeof AbortSignal!=='undefined'&&AbortSignal.timeout)?AbortSignal.timeout(5000):undefined});
-    if(!r.ok) return {k:'down', t:'الإشعارات متوقفة', why:'السيرفر مش راد دلوقتي — جرّب بعد شوية'};
-    var j = await r.json();
+    /* نفس مسارات التسجيل بالظبط: الوركر، وبعده بروكسي /push على دومين التطبيق.
+       قبل كده كان بيسأل الوركر بس، فشبكة بتمنع workers.dev كانت بتخلي الحالة «متوقفة» غلط. */
+    var j = await healthOf(sub);
+    if(!j) return {k:'down', t:'الإشعارات متوقفة', why:'السيرفر مش راد دلوقتي — جرّب بعد شوية'};
     /* السيرفر عنده الاشتراك ده ميت (خدمة الإشعارات رفضته) → اشتراك جديد فورًا */
     if(j && j.ok===true && j.gone===true && sub && !tried){
       try{ await renew(sub); return await state(true); }
@@ -141,7 +144,7 @@ function bases(){
   try{ b.push(location.origin+'/push'); }catch(e){}
   return b;
 }
-function netError(cause){ var e=new Error('push-unreachable'); e.code='cshPushNet'; e.cause=cause; return e; }
+function netError(cause){ var e=new Error('push-unreachable'); e.code=(cause&&cause.busy)?'cshPushBusy':'cshPushNet'; e.cause=cause; return e; }
 async function postSub(sub){
   var body=JSON.stringify({sub: sub.toJSON(), role: 'coach'}), list=bases(), last=null;
   for(var i=0;i<list.length;i++){
@@ -151,6 +154,8 @@ async function postSub(sub){
           method:'POST', headers:{'content-type':'application/json'}, body:body});
         if(res.ok) return res;
         last=new Error('السيرفر رد '+res.status); last.status=res.status;
+        /* 503 = السيرفر مزحوم مؤقتًا. بنوقف المحاولات فورًا ونسيب الاشتراك مستني. */
+        if(res.status===503){ last.busy=true; break; }
         if(res.status<500) break;
       }catch(e){ last=e; await new Promise(function(r){setTimeout(r,700)}); }
     }
@@ -221,7 +226,14 @@ async function disable(){
 }
 function b64u(u8){ var s=''; for(var i=0;i<u8.length;i++) s+=String.fromCharCode(u8[i]); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
 window.CSHNotify={state:state, enable:enable, disable:disable, isSupported:supported, currentSub:currentSub};
-try{ if(supported() && Notification.permission==='granted'){ setTimeout(function(){ enable().catch(function(){}); },1200); } }catch(e){}
+try{ if(supported() && Notification.permission==='granted'){ setTimeout(function(){
+  state().then(function(st){
+    if(!st) return;
+    /* بنفعّل بس لو الجهاز فعلاً محتاج — مش كل فتح للتطبيق */
+    if(st.k==='off' || st.k==='nosub' || st.k==='unknown' || st.k==='gone') return enable();
+    if(st.k==='pending') return retryPending();
+  }).catch(function(){});
+},1500); } }catch(e){}
 /* فحص ذاتي عند كل فتح: لو الاشتراك مات عند خدمة الإشعارات، state() بتعمل اشتراك جديد لوحدها */
 try{ if(supported() && Notification.permission==='granted'){ setTimeout(function(){ state().catch(function(){}); },4000); } }catch(e){}
 })();

@@ -452,8 +452,7 @@ async function coachAbsence(env){
   return {n:found.length, sent:sent};
 }
 
-export default {
-  async fetch(req, env){
+async function handleFetch(req, env){
     const url = new URL(req.url);
     const cors = {'access-control-allow-origin':'*','access-control-allow-headers':'content-type,authorization','access-control-allow-methods':'GET,POST,OPTIONS'};
     if(req.method === 'OPTIONS') return new Response(null,{status:204,headers:cors});
@@ -465,6 +464,9 @@ export default {
       await env.PUSH.put('s:'+tailOf(sub.endpoint), JSON.stringify(sub));
       await env.PUSH.put('meta:'+tailOf(sub.endpoint), JSON.stringify({at:Date.now(), ua:String(b.ua||'').slice(0,120),
         role:(b.role==='trainee'?'trainee':'coach'), tid:String(b.tid||'').slice(0,40)}));
+      /* الكتابة لازم تخلص قبل ما نقول «تم» — لو المخزن رفض، التطبيق يعرف ويعيد لوحده */
+      try{ if(env.PUSH.flush) await env.PUSH.flush(); }
+      catch(e){ return json({ok:false,err:'busy'},503); }
       return json({ok:true});
     }
 
@@ -1008,10 +1010,10 @@ export default {
     }catch(e){ return json({ok:false,err:'ai-failed'},502); }
 
     return json({ok:false,err:'not-found'},404);
-  },
+}
 
-  /* الميعاد اليومي: بيقرا الملخص اللي التطبيق خزّنه ويبعته لكل الأجهزة */
-  async scheduled(event, env, ctx){
+async function handleScheduled(event, env){
+  {
     /* الـcron بقى كل دقيقة. الشغل التقيل (ملخص، تذكيرات، غايبين، اشتراكات) بيفضل على إيقاعه
        القديم كل ٣ ساعات بالظبط، عشان ما نستهلكش حصة KV ولا نبعت تذكير مرتين.
        الدقيقة اللي مفيش فيها شغل بتخرج فورًا من غير أي قراءة أو كتابة. */
@@ -1058,5 +1060,140 @@ export default {
         if(!r.ok && r.gone) await env.PUSH.delete(it.name);
       }catch(e){}
     }
+  }
+}
+
+
+/* =====================================================================
+   مخزن الإشعارات — Durable Object (SQLite) بدل KV
+   السبب: حساب Cloudflare المجاني عليه 1000 كتابة KV في اليوم، وكان
+   بيتعدّى بسرعة (تسجيل أجهزة + آخر إشعار + علامات «وصل» + سجل الأخطاء + التتبع)،
+   وبعدها كل تسجيل جهاز جديد بيرجع خطأ والتطبيق يقول «مش قادرين نوصلك الإشعارات».
+   المخزن ده مش عليه الحد اليومي، والقراءة بترجع لـKV لو المفتاح لسه هناك (ترحيل تلقائي).
+   ===================================================================== */
+export class Store {
+  constructor(ctx, env){
+    this.ctx = ctx;
+    this.sql = ctx.storage.sql;
+    this.sql.exec("CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT, exp INTEGER)");
+  }
+  async fetch(req){
+    const u = new URL(req.url);
+    const op = u.pathname.slice(1);
+    let b = {};
+    if(req.method === 'POST'){ try{ b = await req.json(); }catch(e){} }
+    const now = Date.now();
+    try{
+      if(op === 'get'){
+        const rows = [...this.sql.exec("SELECT v FROM kv WHERE k = ? AND (exp = 0 OR exp > ?)", String(b.k||''), now)];
+        return json({ok:true, v: rows.length ? rows[0].v : null});
+      }
+      if(op === 'list'){
+        const p = String(b.prefix||'');
+        const items = [...this.sql.exec("SELECT k,v FROM kv WHERE k >= ? AND k < ? AND (exp = 0 OR exp > ?)", p, p + '\uffff', now)]
+          .map(r => ({k:r.k, v:r.v}));
+        const also = String(b.also||'');
+        if(also){
+          const more = [...this.sql.exec("SELECT k,v FROM kv WHERE k >= ? AND k < ? AND (exp = 0 OR exp > ?)", also, also + '\uffff', now)]
+            .map(r => ({k:r.k, v:r.v}));
+          for(const m of more) items.push(m);
+        }
+        return json({ok:true, items});
+      }
+      if(op === 'batch'){
+        const puts = Array.isArray(b.puts) ? b.puts : [];
+        const dels = Array.isArray(b.dels) ? b.dels : [];
+        for(const it of puts){
+          const k = String(it.k||'');
+          if(!k) continue;
+          this.sql.exec("INSERT OR REPLACE INTO kv (k,v,exp) VALUES (?,?,?)", k, String(it.v == null ? '' : it.v), Number(it.exp||0));
+        }
+        for(const k of dels) this.sql.exec("DELETE FROM kv WHERE k = ?", String(k));
+        return json({ok:true, n: puts.length, d: dels.length});
+      }
+      return json({ok:false, err:'op'}, 400);
+    }catch(e){ return json({ok:false, err:String((e&&e.message)||e)}, 500); }
+  }
+}
+
+/* واجهة زي KV بالظبط (get/put/delete/list) لكن على المخزن الجديد، مع كاش داخل الطلب
+   وكتابة واحدة مجمّعة في الآخر — عشان عدد الطلبات يفضل صغير. */
+function makeStore(env){
+  const stub = env.STORE.get(env.STORE.idFromName('main'));
+  const cache = new Map();
+  const puts = new Map();
+  const dels = new Set();
+  async function call(op, body){
+    const r = await stub.fetch('https://do/' + op, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body || {})});
+    const j = await r.json();
+    if(!j || j.ok !== true) throw new Error('store-' + op);
+    return j;
+  }
+  return {
+    async get(k){
+      k = String(k);
+      if(puts.has(k)) return puts.get(k).v;
+      if(dels.has(k)) return null;
+      if(cache.has(k)) return cache.get(k);
+      let v = null, found = false;
+      try{ const j = await call('get', {k}); if(j.v != null){ v = j.v; found = true; } }catch(e){}
+      if(!found){
+        try{ const kv = await env.PUSH.get(k); if(kv != null){ v = kv; found = true; puts.set(k, {v:kv, exp:0}); } }catch(e){}
+      }
+      cache.set(k, found ? v : null);
+      return found ? v : null;
+    },
+    async put(k, v, opts){
+      k = String(k); v = String(v);
+      const ttl = Number((opts && opts.expirationTtl) || 0);
+      const exp = ttl ? Date.now() + ttl * 1000 : 0;
+      const prev = puts.has(k) ? puts.get(k).v : (cache.has(k) ? cache.get(k) : undefined);
+      if(prev === v) return;          /* نفس القيمة موجودة: مش بنكتب تاني */
+      puts.set(k, {v, exp});
+      dels.delete(k);
+      cache.set(k, v);
+    },
+    async delete(k){ k = String(k); puts.delete(k); dels.add(k); cache.set(k, null); },
+    async list(opts){
+      const prefix = String((opts && opts.prefix) || '');
+      const names = new Set();
+      try{
+        const j = await call('list', {prefix, also: prefix === 's:' ? 'meta:' : ''});
+        for(const it of (j.items || [])){ names.add(it.k); cache.set(it.k, it.v); }
+      }catch(e){}
+      try{
+        const kv = await env.PUSH.list({prefix, limit: 1000});
+        for(const it of (kv.keys || [])) names.add(it.name);
+      }catch(e){}
+      return {keys: [...names].map(n => ({name:n})), list_complete: true};
+    },
+    async flush(){
+      if(!puts.size && !dels.size) return true;
+      const body = {puts: [...puts.entries()].map(([k,o]) => ({k, v:o.v, exp:o.exp})), dels: [...dels]};
+      puts.clear(); dels.clear();
+      await call('batch', body);
+      return true;
+    }
+  };
+}
+
+export default {
+  async fetch(req, env, ctx){
+    const S = makeStore(env);
+    const E = Object.assign({}, env, {PUSH: S});
+    let res;
+    try{
+      res = await handleFetch(req, E);
+    }catch(e){
+      res = json({ok:false, err:'server', m:String((e && e.message) || e).slice(0, 160)}, 500);
+    }
+    try{ await S.flush(); }catch(e){}
+    return res;
+  },
+  async scheduled(event, env, ctx){
+    const S = makeStore(env);
+    const E = Object.assign({}, env, {PUSH: S});
+    try{ await handleScheduled(event, E); }catch(e){}
+    try{ await S.flush(); }catch(e){}
   }
 };
