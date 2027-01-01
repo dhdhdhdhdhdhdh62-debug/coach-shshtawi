@@ -464,6 +464,8 @@ async function handleFetch(req, env){
       await env.PUSH.put('s:'+tailOf(sub.endpoint), JSON.stringify(sub));
       await env.PUSH.put('meta:'+tailOf(sub.endpoint), JSON.stringify({at:Date.now(), ua:String(b.ua||'').slice(0,120),
         role:(b.role==='trainee'?'trainee':'coach'), tid:String(b.tid||'').slice(0,40)}));
+      try{ await env.PUSH.put('newest', JSON.stringify({at:Date.now(), tail:tailOf(sub.endpoint),
+        role:(b.role==='trainee'?'trainee':'coach')})); }catch(e){}
       /* الكتابة لازم تخلص قبل ما نقول «تم» — لو المخزن رفض، التطبيق يعرف ويعيد لوحده */
       try{ if(env.PUSH.flush) await env.PUSH.flush(); }
       catch(e){ return json({ok:false,err:'busy'},503); }
@@ -547,6 +549,12 @@ async function handleFetch(req, env){
         out.push({day:day, rows:rows});
       }
       return json({ok:true, days:out});
+    }
+
+    /* آخر جهاز سجّل نفسه — للدعم بس: مفيش فيه غير وقت وذيل الرابط ودور الجهاز */
+    if(url.pathname === '/newest'){
+      try{ const v = await env.PUSH.get('newest'); return json(v ? Object.assign({ok:true}, JSON.parse(v)) : {ok:true, at:0}); }
+      catch(e){ return json({ok:false, err:'busy'}, 503); }
     }
 
     if(url.pathname === '/health'){
