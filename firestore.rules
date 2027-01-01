@@ -424,6 +424,72 @@ service cloud.firestore {
       allow delete: if isCoach();
     }
 
+    // ===== مجتمع ششتاوي =====
+    // بوستات وصور المتدربين المشتركين. البوست بيظهر فورًا من غير مراجعة.
+    // القراءة: أي متدرب فتح المجتمع مرة (عضو في communityMembers) أو الكابتن.
+    // النشر والتعليق: المشترك اللي اشتراكه لسه مفتوح. الحذف: الكابتن، وأي عضو
+    // يقدر يشيل بوست أقدم من 45 يوم عشان المساحة المجانية تفضل مظبوطة.
+    function communityMember() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/communityMembers/$(request.auth.uid));
+    }
+    function activeMember(tid) {
+      return isTrainee() && (isMember(tid) || hasApprovedLink(tid)) && trialOpen(tid) && subOpen(tid);
+    }
+
+    match /communityMembers/{uid} {
+      allow get: if signedIn() && uid == request.auth.uid;
+      allow create, update: if isTrainee()
+        && uid == request.auth.uid
+        && request.resource.data.tid is string
+        && (isMember(request.resource.data.tid) || hasApprovedLink(request.resource.data.tid));
+      allow list, delete: if isCoach();
+    }
+
+    match /community/{pid} {
+      allow read: if isCoach() || communityMember();
+      allow create: if (isCoach() && request.resource.data.tid == 'coach')
+        || (isTrainee() && communityMember()
+          && request.resource.data.uid == request.auth.uid
+          && activeMember(request.resource.data.tid)
+          && request.resource.data.text is string && request.resource.data.text.size() <= 140
+          && request.resource.data.img is string && request.resource.data.img.size() <= 260000
+          && request.resource.data.kind is string && request.resource.data.kind.size() <= 12
+          && request.resource.data.name is string && request.resource.data.name.size() <= 40
+          && request.resource.data.ts is number
+          && request.resource.data.likes is list && request.resource.data.likes.size() == 0
+          && request.resource.data.nComments is int && request.resource.data.nComments == 0
+          && (request.resource.data.text.size() > 0 || request.resource.data.img.size() > 0));
+      allow update: if isCoach()
+        || (isTrainee() && communityMember()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'nComments'])
+          && request.resource.data.likes is list
+          && request.resource.data.likes.size() <= 2000
+          && request.resource.data.nComments is int
+          && request.resource.data.nComments >= 0);
+      allow delete: if isCoach()
+        || (isTrainee() && communityMember()
+          && resource.data.ts < request.time.toMillis() - duration.value(45, 'd'));
+
+      match /comments/{cid} {
+        allow read: if isCoach() || communityMember();
+        allow create: if (isCoach() && request.resource.data.tid == 'coach')
+          || (isTrainee() && communityMember()
+            && request.resource.data.uid == request.auth.uid
+            && activeMember(request.resource.data.tid)
+            && request.resource.data.text is string
+            && request.resource.data.text.size() > 0
+            && request.resource.data.text.size() <= 300
+            && request.resource.data.name is string && request.resource.data.name.size() <= 40
+            && request.resource.data.ts is number);
+        allow update: if false;
+        allow delete: if isCoach()
+          || (isTrainee() && communityMember()
+            && resource.data.uid == request.auth.uid
+            && resource.data.ts < request.time.toMillis() - duration.value(45, 'd'));
+      }
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

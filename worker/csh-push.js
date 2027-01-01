@@ -738,6 +738,45 @@ export default {
       return json({ok:true, sent:sent, failed:failed, gone:gone});
     }
 
+    /* ===== إشعار تعليق في المجتمع =====
+       المتدرب (أو الكابتن) بيعلّق على بوست، فبنبعت إشعار لصاحب البوست بس.
+       توثيق بتوكن Firebase، وحد 15 في الساعة لكل حساب عشان ما حدش يزعّج حد. */
+    if(url.pathname === '/community-notify' && req.method === 'POST'){
+      const who = await verifyAppToken(String(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,''));
+      if(!who) return json({ok:false,err:'auth'},401);
+      const rlC = 'rcm:'+String(who.sub||'')+':'+Math.floor(Date.now()/3600000);
+      if(Number(await env.PUSH.get(rlC) || 0) >= 15) return json({ok:false,err:'slow-down'},429);
+      await env.PUSH.put(rlC,'1',{expirationTtl:3700});
+      let b; try{ b = await req.json(); }catch(e){ return json({ok:false,err:'bad-json'},400); }
+      const tid = String((b&&b.tid)||'').slice(0,40);
+      if(!/^[a-z0-9]{8,40}$/i.test(tid)) return json({ok:false,err:'tid'},400);
+      const title = String((b&&b.title)||'تعليق جديد على بوستك').slice(0,80).trim();
+      const bodyTxt = String((b&&b.body)||'').slice(0,180).trim();
+      if(!bodyTxt) return json({ok:false,err:'empty'},400);
+      const target = String((b&&b.url)||('https://coach-shshtawy.pages.dev/trainee-app/#'+tid)).slice(0,200);
+      const rec = {title:title, body:bodyTxt, url:target, at:Date.now()};
+      const list = await env.PUSH.list({prefix:'s:'});
+      let sent=0, gone=0, failed=0, skipped=0, matched=0;
+      for(const it of list.keys){
+        const tail = it.name.slice(2);
+        const meta = await metaOf(env, tail);
+        if(!meta || meta.role !== 'trainee' || String(meta.tid||'') !== tid){ skipped++; continue; }
+        matched++;
+        const raw = await env.PUSH.get(it.name);
+        if(!raw) continue;
+        let sub; try{ sub = JSON.parse(raw) }catch(e){ continue }
+        await env.PUSH.put('last:'+tail, JSON.stringify(rec), {expirationTtl:86400});
+        try{
+          const r = await sendPush(env, sub);
+          await noteGone(env, tail, r);
+          if(r.ok) sent++;
+          else if(r.gone){ gone++; await env.PUSH.delete(it.name); }
+          else failed++;
+        }catch(e){ failed++; }
+      }
+      return json({ok:true, sent:sent, failed:failed, gone:gone, matched:matched});
+    }
+
     /* عدّادات الأجهزة المسجلة — للكابتن بس، ومن غير أي endpoint أو بيانات شخصية */
     if(url.pathname === '/subs' && req.method === 'GET'){
       const auth = req.headers.get('authorization') || '';

@@ -12,7 +12,7 @@ function css(){
    /* الشريط القديم بيتشال من الشاشة، أزراره بتفضل شغالة */
    'html:root body nav.nav:not(#_):not(#__):not(#___){display:none!important}'
   +'html:root body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 74px)!important}'
-  +'#'+BAR+'{position:fixed;left:0;right:0;bottom:0;z-index:9990;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;'
+  +'#'+BAR+'{position:fixed;left:0;right:0;bottom:0;z-index:9990;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;'
   +'padding:7px 8px calc(env(safe-area-inset-bottom,0px) + 7px);background:var(--panel);border-top:1px solid var(--line);'
   +'box-shadow:0 -8px 24px #0003}'
   +'#'+BAR+' button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;'
@@ -84,7 +84,7 @@ function css(){
   m.textContent+='#moreSheet .more-grid,#moreSheet .more-panel>h3{display:none!important}';
   document.head.appendChild(m);
 }
-var MAIN=[['home','🏠','الرئيسية'],['requests','📥','طلبات'],['clients','👥','المتدربين'],['builder','🏋️','البرامج']];
+var MAIN=[['home','🏠','الرئيسية'],['requests','📥','طلبات'],['clients','👥','المتدربين'],['builder','🏋️','البرامج'],['community','🌐','المجتمع']];
 var TOOLS=[['communication','💬','التواصل'],['library','📚','مكتبة التمارين'],['methods','🧩','طرق التدريب'],
   ['membership','🎟️','الحضور والاشتراكات'],['schedule','🗓️','الجدول'],['progress','📈','التطور والأداء'],['trprog','📉','تطور المتدرب'],
   ['nutrition','🥗','التغذية'],['trials','🎁','التجريبيين واللينكات'],['guide','📘','دليل الاستخدام'],
