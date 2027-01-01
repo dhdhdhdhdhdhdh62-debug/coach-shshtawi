@@ -209,6 +209,29 @@ async function rejectPay(id){
   catch(e){console.error(e);say('تعذر الرفض')}
 }
 function waChat(r,txt){return 'https://wa.me/'+normPhone(r.phone)+'?text='+encodeURIComponent(txt)}
+let DUP={};
+/* طلبات مكررة بنفس الرقم: بنعلّم الأقدم بس، والأحدث هو اللي بيتابع عليه */
+function computeDup(){
+  DUP={};
+  const by={};
+  (items||[]).forEach(r=>{
+    const p=String(r.phone||'').replace(/\D/g,'').slice(-10);
+    if(p.length<8)return;
+    (by[p]=by[p]||[]).push(r);
+  });
+  Object.keys(by).forEach(p=>{
+    const arr=by[p].slice().sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
+    if(arr.length<2)return;
+    arr.forEach((r,i)=>{if(i>0)DUP[r.id]={n:arr.length,newer:arr[0]}});
+  });
+}
+function dupHtml(r){
+  const d=DUP[r.id];if(!d)return '';
+  const when=Number(d.newer.createdAt)?new Date(Number(d.newer.createdAt)).toLocaleDateString('ar-EG-u-nu-latn'):'';
+  return '<div style="margin-top:5px">'
+   +'<span style="font:800 11.5px/1.9 Cairo,system-ui;padding:2px 9px;border-radius:99px;background:#f7d9d9;color:#7a1f1f;border:1px solid #e0b0b0">🔁 طلب مكرر — نفس الرقم ('+d.n+')</span>'
+   +'<div style="margin-top:3px;font-size:12px;line-height:1.6;color:#7a1f1f">فيه طلب أحدث بنفس الرقم'+(when?' بتاريخ '+when:'')+' — ده الأقدم، راجعه قبل ما تأكده.</div></div>';
+}
 function rowHtml(r){
   const st=payState(r),b=buyOf(r);
   const money=b.amt?(' — <b style="color:#8a4a12">'+b.amt.toLocaleString('ar-EG-u-nu-latn')+' جنيه</b>'):'';
@@ -219,6 +242,7 @@ function rowHtml(r){
      +(r.phone?'<small dir="ltr" style="color:var(--muted);font-size:12.5px">'+E(r.phone)+'</small>':'')
    +'</div>'
    +'<div style="margin-top:5px"><span style="font:800 11.5px/1.9 Cairo,system-ui;padding:2px 9px;border-radius:99px;'+SRC_CHIP[srcOf(r).k]+'">'+E(srcOf(r).t)+'</span></div>'
+   +dupHtml(r)
    +'<div style="margin-top:3px;font-size:13px;line-height:1.7">'+E(b.label)+money+'</div>'
    +((r.splitName||r.split)?'<div style="margin-top:2px;font-size:12.5px;color:#7d420e">النظام اللي اختاره: <b>'+E(r.splitName||r.split)+'</b>'+(r.splitDays?(' · '+E(r.splitDays)+' أيام'):'')+'</div>':'')
    +((r.level||r.goal)?'<div style="margin-top:2px;font-size:12.5px;color:#6b5335">'+[r.level,r.goal].filter(Boolean).map(E).join(' · ')+'</div>':'')
@@ -239,6 +263,7 @@ function wireCodes(c){
 function copyJoin(say2){const l=joinLink();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(l).then(()=>say('تم نسخ الرابط'),()=>prompt('انسخ الرابط:',l));else prompt('انسخ الرابط:',l)}
 function render(){
   const c=card();if(!c)return;
+  computeDup();
   if(!$('reqRoot')){renderMini(c);return}
   const pend=items.filter(r=>r.status!=='imported'),done=items.filter(r=>r.status==='imported');
   const wait=pend.filter(r=>payState(r).k==='wait'),paid=pend.filter(r=>payState(r).k==='paid');
