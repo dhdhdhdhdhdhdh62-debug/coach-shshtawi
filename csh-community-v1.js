@@ -254,7 +254,6 @@
         '<div class="cm-chips"><button class="cm-chip on" type="button" data-k="">الكل</button><button class="cm-chip" type="button" data-k="gym">الجيم</button><button class="cm-chip" type="button" data-k="food">الأكل</button></div>' +
         '<div id="cmLock"></div><div id="cmFeed"><div class="cm-empty">بنجيب البوستات…</div></div>' +
         '<button class="cm-more" type="button" id="cmMore" style="display:none">شوف الأقدم</button>' +
-        '<p class="cm-foot">البوستات القديمة بتتشال لوحدها — بنسيب أحدث ' + MAX_KEEP + ' بس عشان يفضل مجاني.</p>' +
       '</div>';
     $('.cm-new', h).onclick = function () { openComposer(); };
     var chips = h.querySelectorAll('.cm-chip');
