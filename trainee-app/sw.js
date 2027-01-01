@@ -1,5 +1,5 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-2027-01-01.104';
+const CACHE_NAME = 'csh-trainee-2027-01-01.106';
 let OFFLINE_TEST = false; // للاختبار بس: بيخدم من الكاش كإن النت مقفول
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
@@ -42,6 +42,8 @@ try {
 
 // الملفات الأساسية اللازمة لفتح التطبيق والصفحات الرئيسية دون اتصال.
 const APP_SHELL = [
+  './csh-followup-v1.js?v=1',
+  './csh-install-v1.js?v=2',
   './../assets/csh-msg-v1.js?v=2',
   '../assets/fonts/cairo-arabic.woff2',
   '../assets/fonts/cairo-latin.woff2',
