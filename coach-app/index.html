@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><script id="csh-index-url-fix">/* لو الرابط جاي بصيغة /coach-app/index.html نحوله لصفحة المجلد عشان زرار الرجوع مايفتحش رابط redirect */(function(){try{var p=location.pathname;if(/\/index\.html$/i.test(p)){history.replaceState(history.state,"",p.replace(/index\.html$/i,"")+location.search+location.hash)}}catch(e){}})();</script><script id="csh-canon-domain">/* الدومين القديم (GitHub Pages) يحوّل على الدومين الجديد بنفس المسار والرمز */(function(){try{var h=(location.hostname||"").toLowerCase();if(!/(^|\.)github\.io$/.test(h))return;var p=location.pathname.replace(/^\/coach-shshtawi(?=\/|$)/i,"")||"/";location.replace("https://coach-shshtawy.pages.dev"+p+location.search+location.hash)}catch(e){}})();</script><script id="csh-canon-migrate">/* أي لينك قديم متخزن في بيانات المتدربين (دومين GitHub Pages) يتحوّل للدومين الجديد */(function(){try{var OLD=/https?:\/\/dhdhdhdhdhdhdh62-debug\.github\.io\/coach-shshtawi/gi;var BASE=/https?:\/\/dhdhdhdhdhdhdh62-debug\.github\.io\//gi;var NEW="https://coach-shshtawy.pages.dev";var n=0;for(var i=0;i<localStorage.length&&i<500;i++){var k=localStorage.key(i);if(!k)continue;var v=null;try{v=localStorage.getItem(k)}catch(e){continue}if(!v||v.indexOf("github.io")<0)continue;var nv=v.replace(OLD,NEW).replace(BASE,NEW+"/");if(nv!==v){try{localStorage.setItem(k,nv);n++}catch(e){}}}if(n)window.__cshLinkMigrated=n;}catch(e){}})();</script><script>window.__CSH_BUILD="2026-12-31.197";</script><script>/* تمرينات برامج الكابتن: بيتحفظوا أوفلاين الأول (صور + فيديو) قبل باقي المكتبة */
+<html lang="ar" dir="rtl"><head><script id="csh-index-url-fix">/* لو الرابط جاي بصيغة /coach-app/index.html نحوله لصفحة المجلد عشان زرار الرجوع مايفتحش رابط redirect */(function(){try{var p=location.pathname;if(/\/index\.html$/i.test(p)){history.replaceState(history.state,"",p.replace(/index\.html$/i,"")+location.search+location.hash)}}catch(e){}})();</script><script id="csh-canon-domain">/* الدومين القديم (GitHub Pages) يحوّل على الدومين الجديد بنفس المسار والرمز */(function(){try{var h=(location.hostname||"").toLowerCase();if(!/(^|\.)github\.io$/.test(h))return;var p=location.pathname.replace(/^\/coach-shshtawi(?=\/|$)/i,"")||"/";location.replace("https://coach-shshtawy.pages.dev"+p+location.search+location.hash)}catch(e){}})();</script><script id="csh-canon-migrate">/* أي لينك قديم متخزن في بيانات المتدربين (دومين GitHub Pages) يتحوّل للدومين الجديد */(function(){try{var OLD=/https?:\/\/dhdhdhdhdhdhdh62-debug\.github\.io\/coach-shshtawi/gi;var BASE=/https?:\/\/dhdhdhdhdhdhdh62-debug\.github\.io\//gi;var NEW="https://coach-shshtawy.pages.dev";var n=0;for(var i=0;i<localStorage.length&&i<500;i++){var k=localStorage.key(i);if(!k)continue;var v=null;try{v=localStorage.getItem(k)}catch(e){continue}if(!v||v.indexOf("github.io")<0)continue;var nv=v.replace(OLD,NEW).replace(BASE,NEW+"/");if(nv!==v){try{localStorage.setItem(k,nv);n++}catch(e){}}}if(n)window.__cshLinkMigrated=n;}catch(e){}})();</script><script>window.__CSH_BUILD="2026-12-31.199";</script><script>/* تمرينات برامج الكابتن: بيتحفظوا أوفلاين الأول (صور + فيديو) قبل باقي المكتبة */
 (function(){
  try{
   var raw=JSON.parse(localStorage.getItem('coachShshtawyPrograms')||'[]'),ids=[],seen={};
@@ -1473,6 +1473,155 @@ async function restoreCloud(pass){
   const n=k=>Array.isArray(d[k])?d[k].length:0;
   return {clients:n('csh_clients_v1'),programs:n('coachShshtawyPrograms'),payments:n('csh_payments_v1')};
 }
+/* ===== إضافات: إلغاء الرابط، صور التقدم في النسخة المشفرة، تقرير الأسبوع، إصلاحات جولة الأزرار ===== */
+/* 1) إلغاء الرابط نهائيًا من غير إصدار رابط جديد */
+async function cxRevokeLink(cid){
+  const l=S.links[cid];
+  if(!l||!l.tid){say('مفيش رابط للمتدرب ده');return}
+  const nm=nameOf(cid)||'المتدرب';
+  if(!confirm('هنلغي رابط '+nm+' نهائيًا: أي حد معاه الرابط مش هيفتحه تاني.\nبرنامجه وسجلاته وصوره بتتسحب عندك الأول ومش بتتمسح من عندك. نكمّل؟'))return;
+  try{await pull(cid,{inc:true})}catch(e){console.warn('revoke pull',e)}
+  try{
+    await S.api.setDoc(S.api.doc(S.db,'trainees',l.tid,'linkAccess','status'),{enabled:false,revokedAt:Date.now(),revokedBy:'coach'},{merge:true});
+  }catch(e){say('تعذر إلغاء الرابط: '+((e&&e.code)||'خطأ'));return}
+  try{await S.api.setDoc(S.api.doc(S.db,'trainees',l.tid),{revoked:true,updatedAt:Date.now()},{merge:true})}catch(e){}
+  delete S.links[cid];
+  try{jset(LINK_KEY,S.links)}catch(e){}
+  say('رابط '+nm+' اتلغى — تقدر تعمله رابط جديد وقت ما تحب من «إنشاء رابط للمتدرب»');
+  try{render()}catch(e){}
+}
+window.cshRevokeLink=cxRevokeLink;
+
+/* 2) صور التقدم داخل النسخة المشفرة (مستندات منفصلة عشان الحجم) */
+const CX_PH='csh_progress_photos_v1',CX_PH_META='ph_meta',CX_PH_MAX=6000000,CX_PH_SIG='cshx_ph_sig';
+async function cxBackupPhotos(manual,pass){
+  let raw='';try{raw=LS.getItem(CX_PH)||''}catch(e){}
+  if(!raw)return {skip:'empty'};
+  let arr=[];try{arr=JSON.parse(raw)}catch(e){arr=[]}
+  if(!Array.isArray(arr)||!arr.length)return {skip:'empty'};
+  if(raw.length>CX_PH_MAX)return {skip:'big',size:raw.length};
+  const sg=sig(raw);
+  if(!manual&&sg===LS.getItem(CX_PH_SIG))return {skip:'same'};
+  const sealed=await seal(raw,pass),CH=600000,parts=[];
+  for(let i=0;i<sealed.data.length;i+=CH)parts.push(sealed.data.slice(i,i+CH));
+  const gen=Date.now().toString(36);
+  for(let i=0;i<parts.length;i++)await S.api.setDoc(S.api.doc(S.db,BK,'ph_'+gen+'_'+i),{d:parts[i],gen,i});
+  let prev=null;
+  try{const m=await S.api.getDoc(S.api.doc(S.db,BK,CX_PH_META));prev=m.exists()?m.data():null}catch(e){}
+  await S.api.setDoc(S.api.doc(S.db,BK,CX_PH_META),{gen,parts:parts.length,z:sealed.z,salt:sealed.salt,iv:sealed.iv,at:Date.now(),size:raw.length,count:arr.length,prev:(prev&&prev.gen&&prev.gen!==gen)?{gen:prev.gen,parts:Number(prev.parts)||0}:null});
+  if(prev&&prev.prev&&prev.prev.gen){const n=(Number(prev.prev.parts)||0)+2;for(let i=0;i<n;i++){try{await S.api.deleteDoc(S.api.doc(S.db,BK,'ph_'+prev.prev.gen+'_'+i))}catch(e){}}}
+  try{LS.setItem(CX_PH_SIG,sg)}catch(e){}
+  return {ok:true,count:arr.length,size:raw.length};
+}
+async function cxRestorePhotos(pass){
+  const m=await S.api.getDoc(S.api.doc(S.db,BK,CX_PH_META));
+  if(!m.exists())return {n:0,total:0};
+  const md=m.data();let b='';
+  for(let i=0;i<md.parts;i++){const p=await S.api.getDoc(S.api.doc(S.db,BK,'ph_'+md.gen+'_'+i));if(!p.exists())throw new Error('نسخة الصور ناقصة');b+=p.data().d}
+  const txt=await unseal(md,b,pass);
+  let arr=[];try{arr=JSON.parse(txt)||[]}catch(e){arr=[]}
+  if(!Array.isArray(arr)||!arr.length)return {n:0,total:0};
+  const cur=jget(CX_PH,[]),have={};let add=0;
+  cur.forEach(p=>{if(p&&p.id)have[p.id]=1});
+  arr.forEach(p=>{if(!p||!p.id||have[p.id])return;have[p.id]=1;cur.unshift(p);add++});
+  if(add){try{LS.setItem(CX_PH,JSON.stringify(cur))}catch(e){throw new Error('مساحة الجهاز مش كافية لصور النسخة')}}
+  return {n:add,total:cur.length};
+}
+window.cshPhotoBackupInfo=()=>{let raw='[]';try{raw=LS.getItem(CX_PH)||'[]'}catch(e){}return {count:(jget(CX_PH,[])||[]).length,size:raw.length}};
+{
+  const bn0=backupNow;
+  backupNow=async function(manual){
+    const r=await bn0(manual);
+    try{
+      if(S.user){
+        const pass=((S.bkMeta&&S.bkMeta.auto===true)||!LS.getItem(BK_PASS))?autoKey(S.user.uid):LS.getItem(BK_PASS);
+        const p=await cxBackupPhotos(manual,pass);
+        if(p&&p.ok)say('صور التقدم اتحفظت في النسخة المشفرة ('+p.count+' صورة)');
+        else if(p&&p.skip==='big')console.warn('photos backup skipped: too big',p.size);
+      }
+    }catch(e){console.warn('bk photos',e)}
+    return r;
+  };
+  const rc0=restoreCloud;
+  restoreCloud=async function(pass){
+    const r=await rc0(pass);
+    try{
+      if(S.user){
+        const pp=pass||((S.bkMeta&&S.bkMeta.auto===true)?autoKey(S.user.uid):LS.getItem(BK_PASS));
+        if(pp){const ph=await cxRestorePhotos(pp);if(ph&&ph.n)say('اترجعت '+ph.n+' صورة تقدم من النسخة')}
+      }
+    }catch(e){console.warn('restore photos',e)}
+    return r;
+  };
+}
+
+/* 3) شريط الحالة المكرر بيتشال — شريط «غير متصل» اللي بيتحقق فعليًا هو المصدر الوحيد */
+try{
+  const st=document.createElement('style');st.id='csh-netpill-fix';
+  st.textContent='#cshNetStatus{display:none!important}';
+  document.head.appendChild(st);
+}catch(e){}
+
+/* 4) زرار الفيديوهات كان مش موصّل بأي تنفيذ */
+document.addEventListener('click',async e=>{
+  const b=e.target&&e.target.closest?e.target.closest('[data-a="vid"]'):null;
+  if(!b)return;
+  e.preventDefault();e.stopPropagation();
+  const cid=b.dataset.c,l=S.links[cid];
+  if(!l||!l.tid){say('مفيش رابط للمتدرب ده');return}
+  const on=!l.vid;
+  try{
+    await S.api.updateDoc(S.api.doc(S.db,'trainees',l.tid),{videosOn:on,updatedAt:Date.now()});
+    l.vid=on;try{jset(LINK_KEY,S.links)}catch(e){}
+    say(on?'الفيديوهات اتفتحت عند المتدرب':'الفيديوهات اتقفلت عند المتدرب');
+    try{render()}catch(e){}
+  }catch(err){say('تعذر تغيير حالة الفيديوهات: '+((err&&err.code)||'خطأ'))}
+},true);
+
+/* 5) تقرير الأسبوع */
+function cxDay(d){d=d||new Date();const p=n=>String(n).length<2?'0'+n:String(n);return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+function cxWeekReport(){
+  const win=[],t=Date.now();for(let i=0;i<7;i++)win.push(cxDay(new Date(t-i*86400000)));
+  const w={};win.forEach(d=>{w[d]=1});
+  const logs=jget('csh_logs_v1',[])||[],habs=jget('csh_habits_v1',[])||[],phs=jget(CX_PH,[])||[];
+  const cl=clients()||[],nm=id=>{const c=cl.filter(x=>x.id===id)[0];return (c&&c.name)||'متدرب'};
+  const work={},food={};let photos=0,workCount=0,foodCount=0;
+  logs.forEach(x=>{if(!x||!w[x.date])return;workCount++;work[x.clientId]=(work[x.clientId]||0)+1});
+  habs.forEach(x=>{if(!x||!w[x.date])return;foodCount++;food[x.clientId]=(food[x.clientId]||0)+1});
+  phs.forEach(p=>{if(!p||!w[p.date])return;photos++});
+  const active={};Object.keys(work).forEach(k=>{active[k]=1});Object.keys(food).forEach(k=>{active[k]=1});
+  const idle=[];Object.keys(S.links||{}).forEach(cid=>{if(!active[cid])idle.push(nm(cid))});
+  const lines=['تقرير الأسبوع ('+win[6]+' → '+win[0]+')'];
+  lines.push('• '+Object.keys(work).length+' متدرب سجلوا تمرين — '+workCount+' تمرين.');
+  lines.push('• '+Object.keys(food).length+' متدرب سجلوا أكل ومية — '+foodCount+' تسجيل.');
+  if(photos)lines.push('• '+photos+' صورة تقدم جديدة.');
+  if(idle.length)lines.push('• محتاجين متابعة ('+idle.length+'): '+idle.slice(0,6).join('، ')+(idle.length>6?'…':''));
+  if(!workCount&&!foodCount)lines.push('• مفيش تسجيلات الأسبوع ده — ابعت تذكير للمتدربين.');
+  return {text:lines.join('\n'),at:Date.now(),work:Object.keys(work).length,food:Object.keys(food).length,idle};
+}
+window.cshWeekReport=()=>{const r=cxWeekReport();try{LS.setItem('csh_weekly_report_v1',JSON.stringify(r))}catch(e){}alert(r.text);return r};
+async function cxWeeklyTick(){
+  try{
+    if(!S.user||!S.api||!S.db)return;
+    const now=new Date(),today=cxDay(now);
+    if((LS.getItem('cshx_weekly_sent')||'')===today)return;
+    if(now.getDay()!==5)return;
+    const r=cxWeekReport();
+    try{LS.setItem('csh_weekly_report_v1',JSON.stringify(r));LS.setItem('cshx_weekly_sent',today)}catch(e){}
+    const ls=r.text.split('\n');
+    say('📊 '+ls[0]+' — '+(ls[1]||''));
+    try{
+      if(window.Notification&&Notification.permission==='granted'){
+        const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+        const opt={body:ls.slice(1,4).join(' • '),tag:'weekly-'+today,icon:'icon-192.png',data:{url:'./'}};
+        if(reg&&reg.showNotification)await reg.showNotification('تقرير الأسبوع',opt);else new Notification('تقرير الأسبوع',opt);
+      }
+    }catch(e){}
+  }catch(e){console.warn('weekly',e)}
+}
+setTimeout(cxWeeklyTick,7000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(cxWeeklyTick,2000)});
+
 /* نص رسالة التعارض: بيقول الفرق بالعدد بدل التحذير العام */
 function conflictText(cur){
   const c=(cur&&cur.counts)||{};
@@ -1940,7 +2089,7 @@ document.addEventListener('click',async e=>{
   if(a==='liveall')return act(syncAllContent,r=>`اتحدّث ${r.np} برنامج و${r.nd} نظام غذائي عند المتدربين ✓`);
   if(a==='liveauto'){LS.setItem(AUTO_KEY,autoOn()?'0':'1');S.msg=autoOn()?'التحديث التلقائي اشتغل ✓':'التحديث التلقائي اتوقف — استخدم زرار تحديث المحتوى';return render()}
   if(a==='pull')return act(async()=>{const n=await pull(cid);markSeen(cid);return n},n=>n?`اتضاف ${n} سجل جديد لملف المتدرب`:'مفيش سجلات جديدة');
-  if(a==='revoke'){return cshRevokeLink(cid)}
+  if(a==='revoke'){return cxRevokeLink(cid)}
   if(a==='rotate'){if(!confirm('هيتلغي الرابط القديم لهذا المتدرب وهيتعمل رابط جديد. سجلاته وصوره هتتسحب عندك الأول وبرنامجه هيتنقل للرابط الجديد. متأكد؟'))return;return act(()=>rotate(cid),()=>'تم إلغاء الرابط القديم وعمل رابط جديد — ابعته للمتدرب (إرسال الرابط واتساب)')}
   if(a==='restore'){await act(restore,r=>`اتسترجع ${r.nc} متدرب و${r.np} برنامج و${r.nl} سجل/صورة — التطبيق هيتحدث دلوقتي`);if(/اتسترجع/.test(S.msg))setTimeout(()=>location.reload(),2500);return}
   if(a==='fb_gen'||a==='fb_gen_del'){const t=a==='fb_gen'?((($('olg_'+cid)||{}).value)||'').trim().slice(0,600):'';if(a==='fb_gen'&&!t){S.msg='اكتب الملاحظة الأول';return render()}return act(()=>setFb(cid,'general',t),()=>t?'اتبعتت الملاحظة العامة — هتظهر عند المتدرب فورًا':'اتمسحت الملاحظة العامة')}
@@ -2297,7 +2446,7 @@ html[data-theme="light"] .enc-filters input[type="checkbox"]{accent-color:#b8862
   <button id="cshOfflineRetry" type="button">إعادة المحاولة</button>
 </div><div id="cshSplash" aria-hidden="true">
 <div class="cs-stage"><img class="cs-shot cs-lap" src="assets/splash-laptop.jpg?v=6" alt="" loading="lazy" decoding="async"><img class="cs-shot cs-ph" src="assets/splash-phone.jpg?v=6" srcset="assets/splash-phone.jpg?v=6 1080w, assets/splash-phone-1440.jpg?v=6 1440w" sizes="100vw" alt="" loading="lazy" decoding="async"><span class="cs-tag"><b>لوحة الكابتن</b><i class="cs-dot"></i></span></div>
-<p id="cshSlowNet" style="display:none;margin:10px 0 0;font:600 13px/1.6 system-ui,Tahoma,sans-serif;color:var(--sm,#93a1b8);text-align:center">النت بطيء شوية… بنحمّل، استنى ثانية</p><script>(function(){var el=document.getElementById("cshSplash"),n=document.getElementById("cshSlowNet");if(!el||!n)return;setTimeout(function(){try{if(el.classList.contains("cs-out")||getComputedStyle(el).visibility==="hidden")return}catch(e){}n.style.display="block"},3200)})();</script><script src="js/csh-errcatch-v1.js?v=75"></script><script src="js/csh-latin-nums-v1.js?v=2"></script>
+<p id="cshSlowNet" style="display:none;margin:10px 0 0;font:600 13px/1.6 system-ui,Tahoma,sans-serif;color:var(--sm,#93a1b8);text-align:center">النت بطيء شوية… بنحمّل، استنى ثانية</p><script>(function(){var el=document.getElementById("cshSplash"),n=document.getElementById("cshSlowNet");if(!el||!n)return;setTimeout(function(){try{if(el.classList.contains("cs-out")||getComputedStyle(el).visibility==="hidden")return}catch(e){}n.style.display="block"},3200)})();</script><script src="js/csh-errcatch-v1.js?v=77"></script><script src="js/csh-latin-nums-v1.js?v=2"></script>
 
 <style id="csh-offline-icon">
 #cshOfflineStatus{top:auto;right:auto;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);transform:none;width:44px;height:44px;padding:0;justify-content:center;align-items:center!important;border-radius:50%;cursor:pointer}
@@ -2672,7 +2821,7 @@ window.cshEnsureExercises=function(){
   if(typeof EXERCISES!=='undefined')return Promise.resolve();
   if(window.cshExLoading)return window.cshExLoading;
   window.cshExLoading=new Promise(function(res){
-    var s=document.createElement('script');s.src='exercises.js?v=71';
+    var s=document.createElement('script');s.src='exercises.js?v=73';
     s.onload=function(){window.cshExLoading=null;var q=window.__cshExQ.slice();window.__cshExQ.length=0;q.forEach(function(f){try{f()}catch(e){console.error(e)}});try{window.dispatchEvent(new Event('csh:exercises-ready'))}catch(e){}res(true)};
     s.onerror=function(){window.cshExLoading=null;res(false)};
     document.head.appendChild(s);
@@ -2728,7 +2877,7 @@ window.addEventListener('csh:exercises-ready',function(){
    else{changed.forEach(function(n){if(n.nodeValue===n.__eg)n.nodeValue=n.__en});changed.clear()}}});
 })();
 </script>
-<script src="js/app-main.js?v=36"></script><script src="js/csh-keep-state-v1.js?v=2"></script><script  defer src="js/csh-used-count-v1.js?v=2"></script><script defer src="js/csh-bundle-a-v1.js?v=2"></script><script  defer src="js/csh-ar-names-v1.js?v=64"></script><script  defer src="js/csh-lib-focus-v1.js?v=5"></script><script>document.addEventListener("DOMContentLoaded",()=>{try{renderGoalGuide()}catch(e){}});</script>
+<script src="js/app-main.js?v=36"></script><script src="js/csh-keep-state-v1.js?v=2"></script><script  defer src="js/csh-used-count-v1.js?v=2"></script><script defer src="js/csh-bundle-a-v1.js?v=2"></script><script  defer src="js/csh-ar-names-v1.js?v=66"></script><script  defer src="js/csh-lib-focus-v1.js?v=5"></script><script>document.addEventListener("DOMContentLoaded",()=>{try{renderGoalGuide()}catch(e){}});</script>
 
 
 <style id="wv-css">
@@ -3352,7 +3501,7 @@ draw();setInterval(()=>{if(!document.hidden)draw()},5000);
 <script defer src="js/csh-absent-v1.js?v=7"></script>
 <script defer src="js/csh-weekly-report-v1.js?v=9"></script>
 <script defer src="js/csh-before-after-v1.js?v=4"></script>
-<script defer src="js/csh-offline-bar-v1.js?v=71"></script>
+<script defer src="js/csh-offline-bar-v1.js?v=73"></script>
 <script defer src="js/csh-home-merge-v1.js?v=1"></script>
 <script defer src="js/csh-packages-board.js?v=7"></script>
 <script defer src="js/csh-subs-watch-v1.js?v=1"></script>
@@ -3420,7 +3569,7 @@ html body #builderChoices .builder-choice{grid-template-columns:minmax(0,1fr)!im
 html body #builderChoices .builder-choice>img{width:100%!important;height:104px;object-fit:cover}
 html body #builderChoices .builder-choice>.btn{position:static!important}
 </style>
-<script defer src="js/csh-bundle-c-v1.js?v=1"></script><script  defer src="js/csh-sync-v1.js?v=72"></script>
+<script defer src="js/csh-bundle-c-v1.js?v=1"></script><script  defer src="js/csh-sync-v1.js?v=74"></script>
 <script>/* التمارين بتتحمّل عند أول صفحة محتاجاها، والصفحة بتترسم بعدها */
 (function(){var g=window.go;if(typeof g!=='function')return;var busy=false,tries=0;
 window.go=function(page){
@@ -3439,18 +3588,18 @@ window.go=function(page){
 <script  defer src="coach-nav-v2.js?v=21"></script>
 <script  defer src="push-config.js?v=3"></script>
 <script  defer src="push-web.js?v=12"></script>
-<script  defer src="js/csh-clients-cloud-v1.js?v=74"></script><script  defer src="js/csh-photo-cloud-v1.js?v=2"></script>
+<script  defer src="js/csh-clients-cloud-v1.js?v=76"></script><script  defer src="js/csh-photo-cloud-v1.js?v=2"></script>
 <script  defer src="push-state-v1.js?v=11"></script>
 
 
 
-<script defer src="js/csh-bundle-d-v1.js?v=92"></script>
+<script defer src="js/csh-bundle-d-v1.js?v=94"></script>
 <script id="csh-prime-cache">/* اطلب من عامل الخدمة يحفظ الصفحة دي في الكاش بعد الفتح، فالفتحة الجاية تبقى فورية */
 (function(){try{if(!('serviceWorker' in navigator))return;
 function go(){try{navigator.serviceWorker.ready.then(function(reg){var sw=navigator.serviceWorker.controller||(reg&&reg.active);if(!sw)return;
 sw.postMessage({type:'STORE_PAGE',url:location.pathname+location.search})}).catch(function(){})}catch(e){}}
 if(document.readyState==='complete')setTimeout(go,1200);else addEventListener('load',function(){setTimeout(go,1200)});}catch(e){}})();</script>
-<script src="js/csh-reviews-v1.js?v=74" defer></script>
+<script src="js/csh-reviews-v1.js?v=76" defer></script>
 <script src="js/csh-photo-mark-v1.js?v=1" defer></script>
 <script src="js/csh-before-after-pub-v1.js?v=1" defer></script>
 <script src="js/csh-dot-v1.js?v=2" defer></script>
@@ -3496,169 +3645,7 @@ if(document.readyState==='complete')setTimeout(go,1200);else addEventListener('l
   }, 12000);
 })();
 </script>
-<script id="csh-coach-extras-v1">
-/* ===== إضافات تطبيق الكابتن: إلغاء الرابط، صور التقدم في النسخة المشفرة، تقرير الأسبوع، إصلاحات جولة الأزرار ===== */
-(function(){
-'use strict';
-var LS=localStorage;
-function jg(k,d){try{var v=JSON.parse(LS.getItem(k));return v==null?d:v}catch(e){return d}}
-function tell(m){try{window.say?window.say(m):0}catch(e){}}
-function pad(n){return String(n).length<2?'0'+n:String(n)}
-function dayStr(d){d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
-function last7(){var a=[],t=Date.now();for(var i=0;i<7;i++)a.push(dayStr(new Date(t-i*86400000)));return a}
 
-/* ---------- 1) إلغاء الرابط نهائيًا من غير إصدار رابط جديد ---------- */
-window.cshRevokeLink=async function(cid){
-  var l=(S.links||{})[cid];
-  if(!l||!l.tid){tell('مفيش رابط للمتدرب ده');return}
-  var nm=(typeof nameOf==='function'?nameOf(cid):'')||'المتدرب';
-  if(!confirm('هنلغي رابط '+nm+' نهائيًا: أي حد معاه الرابط مش هيفتحه تاني.\nبرنامجه وسجلاته وصوره بتتسحب عندك الأول ومش بتتمسح من عندك. نكمّل؟'))return;
-  try{await pull(cid,{inc:true})}catch(e){}
-  try{
-    await S.api.setDoc(S.api.doc(S.db,'trainees',l.tid,'linkAccess','status'),{enabled:false,revokedAt:Date.now(),revokedBy:'coach'},{merge:true});
-  }catch(e){tell('تعذر إلغاء الرابط: '+((e&&e.code)||'خطأ'));return}
-  try{await S.api.setDoc(S.api.doc(S.db,'trainees',l.tid),{revoked:true,updatedAt:Date.now()},{merge:true})}catch(e){}
-  delete S.links[cid];
-  try{jset(LINK_KEY,S.links)}catch(e){}
-  tell('رابط '+nm+' اتلغى ✓ — تقدر تعمله رابط جديد وقت ما تحب من «إنشاء رابط للمتدرب»');
-  try{render()}catch(e){}
-};
-
-/* ---------- 2) صور التقدم في النسخة المشفرة (مستندات منفصلة عشان الحجم) ---------- */
-var PH_KEY='csh_progress_photos_v1',PH_META='ph_meta',PH_MAX=6000000,PH_SIGK='cshx_ph_sig';
-async function bkPhotos(manual,pass){
-  var raw=LS.getItem(PH_KEY)||'';
-  if(!raw)return {skip:'empty'};
-  var arr=[];try{arr=JSON.parse(raw)}catch(e){arr=[]}
-  if(!Array.isArray(arr)||!arr.length)return {skip:'empty'};
-  if(raw.length>PH_MAX)return {skip:'big',size:raw.length};
-  var sg=sig(raw);
-  if(!manual&&sg===LS.getItem(PH_SIGK))return {skip:'same'};
-  var sealed=await seal(raw,pass),CH=600000,parts=[],i;
-  for(i=0;i<sealed.data.length;i+=CH)parts.push(sealed.data.slice(i,i+CH));
-  var gen=Date.now().toString(36);
-  for(i=0;i<parts.length;i++)await S.api.setDoc(S.api.doc(S.db,BK,'ph_'+gen+'_'+i),{d:parts[i],gen:gen,i:i});
-  var prev=null;
-  try{var m=await S.api.getDoc(S.api.doc(S.db,BK,PH_META));prev=m.exists()?m.data():null}catch(e){}
-  await S.api.setDoc(S.api.doc(S.db,BK,PH_META),{gen:gen,parts:parts.length,z:sealed.z,salt:sealed.salt,iv:sealed.iv,at:Date.now(),size:raw.length,count:arr.length,prev:(prev&&prev.gen&&prev.gen!==gen)?{gen:prev.gen,parts:Number(prev.parts)||0}:null});
-  if(prev&&prev.prev&&prev.prev.gen){var n=(Number(prev.prev.parts)||0)+2;for(i=0;i<n;i++){try{await S.api.deleteDoc(S.api.doc(S.db,BK,'ph_'+prev.prev.gen+'_'+i))}catch(e){}}}
-  try{LS.setItem(PH_SIGK,sg)}catch(e){}
-  return {ok:true,count:arr.length,size:raw.length};
-}
-async function phRestore(pass){
-  var m=await S.api.getDoc(S.api.doc(S.db,BK,PH_META));
-  if(!m.exists())return {n:0,total:0};
-  var md=m.data(),b='',i;
-  for(i=0;i<md.parts;i++){var p=await S.api.getDoc(S.api.doc(S.db,BK,'ph_'+md.gen+'_'+i));if(!p.exists())throw new Error('نسخة الصور ناقصة');b+=p.data().d}
-  var txt=await unseal(md,b,pass),arr=[];try{arr=JSON.parse(txt)||[]}catch(e){arr=[]}
-  if(!Array.isArray(arr)||!arr.length)return {n:0,total:0};
-  var cur=jg(PH_KEY,[]),have={},add=0;
-  cur.forEach(function(p){if(p&&p.id)have[p.id]=1});
-  arr.forEach(function(p){if(!p||!p.id||have[p.id])return;have[p.id]=1;cur.unshift(p);add++});
-  if(add){try{LS.setItem(PH_KEY,JSON.stringify(cur))}catch(e){throw new Error('مساحة الجهاز مش كافية لصور النسخة')}}
-  return {n:add,total:cur.length};
-}
-window.cshPhotoBackupInfo=function(){var raw=LS.getItem(PH_KEY)||'[]';return {count:(jg(PH_KEY,[])||[]).length,size:raw.length}};
-try{
-  var _bn=backupNow;
-  backupNow=async function(manual){
-    var r=await _bn(manual);
-    try{
-      if(S.user){
-        var pass=((S.bkMeta&&S.bkMeta.auto===true)||!LS.getItem(BK_PASS))?autoKey(S.user.uid):LS.getItem(BK_PASS);
-        var p=await bkPhotos(manual,pass);
-        if(p&&p.ok)tell('صور التقدم اتحفظت في النسخة المشفرة ('+p.count+' صورة)');
-        else if(p&&p.skip==='big')console.warn('photos backup skipped: too big',p.size);
-      }
-    }catch(e){console.warn('bk photos',e)}
-    return r;
-  };
-}catch(e){console.warn('extras: backup wrap',e)}
-try{
-  var _rc=restoreCloud;
-  restoreCloud=async function(pass){
-    var r=await _rc(pass);
-    try{
-      if(S.user){
-        var pp=pass||((S.bkMeta&&S.bkMeta.auto===true)?autoKey(S.user.uid):LS.getItem(BK_PASS));
-        if(pp){var ph=await phRestore(pp);if(ph&&ph.n)tell('اترجعت '+ph.n+' صورة تقدم من النسخة')}
-      }
-    }catch(e){console.warn('restore photos',e)}
-    return r;
-  };
-}catch(e){console.warn('extras: restore wrap',e)}
-
-/* ---------- 3) شريط الحالة المكرر: مصدر واحد للحقيقة هو شريط «غير متصل» اللي بيتحقق فعليًا ---------- */
-try{
-  var st=document.createElement('style');st.id='csh-netpill-fix';
-  st.textContent='#cshNetStatus{display:none!important}';
-  document.head.appendChild(st);
-}catch(e){}
-
-/* ---------- 4) زرار «🎥 اقفل/افتح الفيديوهات» كان مش موصّل بأي تنفيذ ---------- */
-document.addEventListener('click',async function(e){
-  var b=e.target&&e.target.closest?e.target.closest('[data-a="vid"]'):null;
-  if(!b)return;
-  e.preventDefault();e.stopPropagation();
-  var cid=b.dataset.c,l=(S.links||{})[cid];
-  if(!l||!l.tid){tell('مفيش رابط للمتدرب ده');return}
-  var on=!l.vid;
-  try{
-    await S.api.updateDoc(S.api.doc(S.db,'trainees',l.tid),{videosOn:on,updatedAt:Date.now()});
-    l.vid=on;try{jset(LINK_KEY,S.links)}catch(_){}
-    tell(on?'الفيديوهات اتفتحت عند المتدرب':'الفيديوهات اتقفلت عند المتدرب');
-    try{render()}catch(_){}
-  }catch(err){tell('تعذر تغيير حالة الفيديوهات: '+((err&&err.code)||'خطأ'))}
-},true);
-
-/* ---------- 5) تقرير الأسبوع ---------- */
-function weekReport(){
-  var win=last7(),w={},i;for(i=0;i<win.length;i++)w[win[i]]=1;
-  var logs=jg('csh_logs_v1',[])||[],habs=jg('csh_habits_v1',[])||[],phs=jg(PH_KEY,[])||[];
-  var cl=(typeof clients==='function'?clients():[])||[],nameOf_=function(id){var c=cl.filter(function(x){return x.id===id})[0];return (c&&c.name)||'متدرب'};
-  var work={},food={},photos=0,workCount=0,foodCount=0;
-  logs.forEach(function(x){if(!x||!w[x.date])return;workCount++;work[x.clientId]=(work[x.clientId]||0)+1});
-  habs.forEach(function(x){if(!x||!w[x.date])return;foodCount++;food[x.clientId]=(food[x.clientId]||0)+1});
-  phs.forEach(function(p){if(!p||!w[p.date])return;photos++});
-  var active={},k;
-  for(k in work)active[k]=1;for(k in food)active[k]=1;
-  var idle=[];
-  Object.keys(S.links||{}).forEach(function(cid){if(!active[cid])idle.push(nameOf_(cid))});
-  var lines=[];
-  lines.push('تقرير الأسبوع ('+win[6]+' → '+win[0]+')');
-  lines.push('• '+Object.keys(work).length+' متدرب سجلوا تمرين — '+workCount+' تمرين.');
-  lines.push('• '+Object.keys(food).length+' متدرب سجلوا أكل ومية — '+foodCount+' تسجيل.');
-  if(photos)lines.push('• '+photos+' صورة تقدم جديدة.');
-  if(idle.length)lines.push('• محتاجين متابعة ('+idle.length+'): '+idle.slice(0,6).join('، ')+(idle.length>6?'…':''));
-  if(!workCount&&!foodCount)lines.push('• مفيش تسجيلات الأسبوع ده — ابعت تذكير للمتدربين.');
-  return {text:lines.join('\n'),at:Date.now(),work:Object.keys(work).length,food:Object.keys(food).length,idle:idle};
-}
-window.cshWeekReport=function(){var r=weekReport();jg('csh_weekly_report_v1',null);try{LS.setItem('csh_weekly_report_v1',JSON.stringify(r))}catch(e){}alert(r.text);return r};
-async function weeklyTick(){
-  try{
-    if(!S.user||!S.api||!S.db)return;
-    var now=new Date(),today=dayStr(now),last=LS.getItem('cshx_weekly_sent')||'';
-    if(last===today)return;
-    /* الجمعة = يوم 5. لو الكابتن فتح التطبيق بعد الجمعة وماوصلهوش، بيوصله أول فتحة. */
-    var isFri=now.getDay()===5;
-    if(!isFri)return;
-    var r=weekReport();
-    try{LS.setItem('csh_weekly_report_v1',JSON.stringify(r))}catch(e){}
-    try{LS.setItem('cshx_weekly_sent',today)}catch(e){}
-    tell('📊 '+r.text.split('\n')[0]+' — '+r.text.split('\n')[1]);
-    try{
-      if(window.Notification&&Notification.permission==='granted'){
-        var reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
-        var opt={body:r.text.split('\n').slice(1,4).join(' • '),tag:'weekly-'+today,icon:'icon-192.png',data:{url:'./'}};
-        if(reg&&reg.showNotification)await reg.showNotification('تقرير الأسبوع',opt);else new Notification('تقرير الأسبوع',opt);
-      }
-    }catch(e){}
-  }catch(e){console.warn('weekly',e)}
-}
-setTimeout(weeklyTick,6000);
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(weeklyTick,1500)});
-})();
-</script>
 
 <script>window.CSH_COMMUNITY_MODE="coach";</script>
 <script src="../csh-community-v1.js?v=4" defer></script>
