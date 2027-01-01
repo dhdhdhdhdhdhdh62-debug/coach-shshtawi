@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><script id="csh-canon-domain">/* الدومين القديم (GitHub Pages) يحوّل على الدومين الجديد بنفس المسار والرمز */(function(){try{var h=(location.hostname||"").toLowerCase();if(!/(^|\.)github\.io$/.test(h))return;var p=location.pathname.replace(/^\/coach-shshtawi(?=\/|$)/i,"")||"/";location.replace("https://coach-shshtawy.pages.dev"+p+location.search+location.hash)}catch(e){}})();</script><script id="csh-hash-from-query">/* لو الكود جه في الكويري بدل الهاش (?t=/?tid=/?code=) بنحوّله لهاش قبل ما التطبيق يقرا */(function(){try{if(location.hash&&location.hash.length>2)return;var q=new URLSearchParams(location.search),c=q.get('t')||q.get('tid')||q.get('code')||'';if(!c)return;if(!/^[A-Za-z0-9_-]{6,40}$/.test(c))return;location.replace(location.pathname+'#'+encodeURIComponent(c));}catch(e){}})();</script><script>window.__CSH_BUILD="2026-12-31.98";</script><script>window.CSH_MERGED_IDS={'736':407};</script><script>/* تنضيف كاش Firestore مرة واحدة على كل جهاز — مفاتيح firestore_* بس، مش بيانات التطبيق */
+<html lang="ar" dir="rtl"><head><script id="csh-canon-domain">/* الدومين القديم (GitHub Pages) يحوّل على الدومين الجديد بنفس المسار والرمز */(function(){try{var h=(location.hostname||"").toLowerCase();if(!/(^|\.)github\.io$/.test(h))return;var p=location.pathname.replace(/^\/coach-shshtawi(?=\/|$)/i,"")||"/";location.replace("https://coach-shshtawy.pages.dev"+p+location.search+location.hash)}catch(e){}})();</script><script id="csh-hash-from-query">/* لو الكود جه في الكويري بدل الهاش (?t=/?tid=/?code=) بنحوّله لهاش قبل ما التطبيق يقرا */(function(){try{if(location.hash&&location.hash.length>2)return;var q=new URLSearchParams(location.search),c=q.get('t')||q.get('tid')||q.get('code')||'';if(!c)return;if(!/^[A-Za-z0-9_-]{6,40}$/.test(c))return;location.replace(location.pathname+'#'+encodeURIComponent(c));}catch(e){}})();</script><script>window.__CSH_BUILD="2026-12-31.99";</script><script>window.CSH_MERGED_IDS={'736':407};</script><script>/* تنضيف كاش Firestore مرة واحدة على كل جهاز — مفاتيح firestore_* بس، مش بيانات التطبيق */
 try{if(!localStorage.getItem('csh_fs_clean_v1')){var _fsk=[];for(var _fsi=0;_fsi<localStorage.length;_fsi++){var _fkk=localStorage.key(_fsi);if(_fkk&&_fkk.indexOf('firestore')===0)_fsk.push(_fkk);}for(var _fsj=0;_fsj<_fsk.length;_fsj++){try{localStorage.removeItem(_fsk[_fsj])}catch(_e){}}localStorage.setItem('csh_fs_clean_v1',String(Date.now()));}}catch(_e){}</script><script src="../coach-app/js/csh-idb-store-v1.js?v=3"></script><script id="csh-canon-migrate">/* أي لينك قديم متخزن في بيانات المتدربين (دومين GitHub Pages) يتحوّل للدومين الجديد */(function(){try{var OLD=/https?:\/\/dhdhdhdhdhdhdh62-debug\.github\.io\/coach-shshtawi/gi;var BASE=/https?:\/\/dhdhdhdhdhdhdh62-debug\.github\.io\//gi;var NEW="https://coach-shshtawy.pages.dev";var n=0;for(var i=0;i<localStorage.length&&i<500;i++){var k=localStorage.key(i);if(!k)continue;var v=null;try{v=localStorage.getItem(k)}catch(e){continue}if(!v||v.indexOf("github.io")<0)continue;var nv=v.replace(OLD,NEW).replace(BASE,NEW+"/");if(nv!==v){try{localStorage.setItem(k,nv);n++}catch(e){}}}if(n)window.__cshLinkMigrated=n;}catch(e){}})();</script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c0b09">
@@ -2026,7 +2026,7 @@ function habLoad(){
  HAB=Object.assign({date:today(),w:0,s:0,f:''},o||{},{date:today()});return HAB}
 function habStore(){try{localStorage.setItem(habKey(),JSON.stringify(HAB))}catch(e){}}
 let habT=null;
-function habPush(){try{const h=habLoad();if(!h.w&&!h.s&&!h.f)return;const o={water:h.w};if(h.s)o.sleep=h.s;if(h.f)o.food=h.f;const cur=LOGS.find(l=>l.kind==='habit'&&l.date===today());if(cur&&window.__upd){window.__upd(cur.id,o)}else{const nw={kind:'habit',date:today()};Object.assign(nw,o);window.__save(addMl(nw))}}catch(e){}}
+function habPush(){pushHabit()}
 function habSoon(){clearTimeout(habT);habT=setTimeout(habPush,2000)}
 function habWeek(){
  const t0=cairoDay0();t0.setDate(t0.getDate()-6);const from=ymd(t0),seen={};
@@ -2094,8 +2094,7 @@ document.addEventListener('click',e=>{
  else if(a[0]==='f'){h.f=h.f===a.slice(1)?'':a.slice(1);h.auto=0;if(h.f==='good'||h.f==='mid')fx('eat')}
  else if(a==='save'){
   if(!h.w&&!h.s&&!h.f){toast('سجّل حاجة واحدة على الأقل');return}
-  const o={kind:'habit',date:today(),water:h.w};if(h.s)o.sleep=h.s;if(h.f)o.food=h.f;
-  window.__save(addMl(o));toast('اتسجل ✓');habStore();habRender();return}
+  habStore();pushHabit(true);toast('اتسجل ✓');habRender();return}
  habStore();habSoon();habRender()});
 // ===== نظامي الغذائي: بيتبعت من الكابتن في T.nutrition. تعليم الوجبات محلي لكل يوم، وزرار التسجيل بيحوّله لسجل "الأكل" في عاداتي =====
 const DK=()=>'csh_dtype_'+tid+'_'+today();
@@ -2503,6 +2502,66 @@ function mlOf(date){const N=T&&T.nutrition;if(!N||!Array.isArray(N.meals))return
  if(!best)return null;const ms=best.sf==='_r'?N.rest&&N.rest.meals:best.sf?N.week&&N.week[Number(best.sf.slice(2))-1]&&N.week[Number(best.sf.slice(2))-1].meals:N.meals;
  if(!ms||!ms.length)return null;return {n:ms.map(m=>String(m.name).slice(0,40)),a:ms.map((m,i)=>best.tk[i]?1:0)}}
 function addMl(o){const m=mlOf(o.date);if(m)o.ml=m;return o}
+/* ===== رفع الأكل والعادات للكابتن تلقائيًا =====
+   كل ما المتدرب يعلّم وجبة أو يزوّد مية، بنبعت ملخص اليوم (سعرات وماكروز ووجبات
+   والزيادة اللي أكلها بره النظام) في سجل عادات جديد، والكابتن بيشوفه لوحده.
+   بنعمل سجل جديد بدل التعديل لأن قواعد Firebase بتسمح بالتعديل على سجلات التمرين بس. */
+function foodSnap(){
+  try{
+    const N=nutView();if(!N||!Array.isArray(N.meals)||!N.meals.length)return null;
+    const tk=foodTicks(),itk=itemTicks(),n=N.meals.length;let done=0,ek=0,ep=0,ec=0,ef=0;
+    N.meals.forEach((m,i)=>{const st=mealState(i,m,tk,itk),t=m.total||{};
+      if(st.all){done++;ek+=Number(t.k)||0;ep+=Number(t.p)||0;ec+=Number(t.c)||0;ef+=Number(t.f)||0}
+      else if(st.total){const r=st.count/st.total;ek+=(Number(t.k)||0)*r;ep+=(Number(t.p)||0)*r;ec+=(Number(t.c)||0)*r;ef+=(Number(t.f)||0)*r}});
+    const x=xTotals();ek+=x.kcal;ep+=x.p;ec+=x.c;ef+=x.f;
+    const tg=N.target||{};
+    const mi=xItems().map(it=>{const v=xItem(it);return v&&v.name?{n:String(v.name).slice(0,32),k:Math.round(Number(v.kcal)||0)}:null}).filter(Boolean).slice(0,10);
+    const o={k:{k:Math.round(ek),p:Math.round(ep),c:Math.round(ec),f:Math.round(ef)},nx:done,nm:n};
+    if(Number(tg.kcal)>0)o.tg={k:Math.round(tg.kcal),p:Math.round(Number(tg.protein)||0),c:Math.round(Number(tg.carbs)||0),f:Math.round(Number(tg.fat)||0)};
+    if(mi.length)o.mi=mi;
+    return o;
+  }catch(e){return null}
+}
+function habitPayload(){
+  const h=habLoad(),o={kind:'habit',date:today(),water:Number(h.w)||0};
+  if(h.s)o.sleep=Number(h.s)||0;
+  if(h.f)o.food=h.f;
+  const m=mlOf(today());if(m)o.ml=m;
+  const f=foodSnap();if(f)Object.assign(o,f);
+  return o;
+}
+let habT2=null;
+/* pushHabit(): مجمّعة (15 ثانية) — عشان عشر لمسات ورا بعض ميعملوش عشر سجلات.
+   pushHabit(true): ترفع على طول (زرار «سجّل»). */
+function pushHabitSoon(){clearTimeout(habT2);habT2=setTimeout(pushHabit,5000)}
+function pushHabit(force){
+  if(force){clearTimeout(habT2);pushHabitNow(true);return}
+  clearTimeout(habT2);habT2=setTimeout(function(){pushHabitNow(false)},15000);
+}
+function pushHabitNow(force){
+  try{
+    if(!window.__save||!tid)return;
+    const o=habitPayload();
+    if(!o.water&&!o.sleep&&!o.food&&!o.ml&&!o.k)return;
+    const K='csh_habit_sent_'+tid+'_'+today();
+    const sig=JSON.stringify(o),fsig=JSON.stringify([o.k||null,o.ml||null,o.nx||0,o.nm||0,o.mi||null,o.food||'']);
+    let last='',lastF='',cnt=0;
+    try{last=localStorage.getItem(K)||'';lastF=localStorage.getItem(K+'f')||'';cnt=Number(localStorage.getItem(K+'_n')||0)||0}catch(e){}
+    if(sig===last)return;
+    /* تغيير مية/نوم بس: مفيش داعي لسجل جديد — بيركب مع أول تسجيل أكل */
+    if(!force&&fsig===lastF)return;
+    if(cnt>=12)return;              /* سقف يومي بسيط عشان سجلات المتدرب تفضل خفيفة */
+    window.__save(o);
+    try{localStorage.setItem(K,sig);localStorage.setItem(K+'f',fsig);localStorage.setItem(K+'_n',String(cnt+1))}catch(e){}
+  }catch(e){}
+}
+/* أي لمسة في «نظامي» أو «عاداتي» بتجهّز رفع الملخص بعد 5 ثواني (مجمّعة) */
+document.addEventListener('click',function(e){
+  try{const t=e.target;if(t&&t.closest&&t.closest('#food,#habc,#hada,#habits'))pushHabitSoon()}catch(_){}
+},true);
+setTimeout(function(){pushHabitNow(false)},14000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(function(){pushHabitNow(false)},3000)});
+window.addEventListener('online',function(){setTimeout(function(){pushHabitNow(false)},4000)});
 function autoMl(){if(!tid||!T||!window.__save||!navigator.onLine)return;const d=cairoDay0();d.setDate(d.getDate()-1);const y=ymd(d),key='csh_mlsent_'+tid;
  try{if(localStorage.getItem(key)===y)return}catch(e){return}const m=mlOf(y);if(!m)return;
  const l=LOGS.find(x=>x.kind==='habit'&&x.date===y),done=m.a.filter(Boolean).length;
@@ -2537,8 +2596,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.item!=null){const itk2=itemTicks(),k=b.dataset.item,p=String(k).split('-'),mi=Number(p[0]),ji=Number(p[1]),tk2=foodTicks(),mm=(nutView().meals||[])[mi]||{},items=mm.items||[];if(tk2[mi]){delete tk2[mi];items.forEach((_,j)=>{if(j!==ji)itk2[mi+'-'+j]=1});delete itk2[k];try{localStorage.setItem(FK(),JSON.stringify(tk2))}catch(x){}}else{if(itk2[k])delete itk2[k];else itk2[k]=1}try{localStorage.setItem(IK(),JSON.stringify(itk2))}catch(x){}const allItems=items.length>0&&items.every((_,j)=>itk2[mi+'-'+j]);if(allItems)tk2[mi]=1;else delete tk2[mi];try{localStorage.setItem(FK(),JSON.stringify(tk2))}catch(x){}const st=mealState(mi,mm,tk2,itk2);renderFood();if(st.all){fx('eat');checkFoodDone()}return}if(b.dataset.meal!=null){const tk=foodTicks(),i=b.dataset.meal,itk3=itemTicks();if(tk[i])delete tk[i];else{tk[i]=1;const its=((nutView().meals||[])[i]||{}).items||[];its.forEach((_,j)=>{delete itk3[i+'-'+j]});try{localStorage.setItem(IK(),JSON.stringify(itk3))}catch(x){}}try{localStorage.setItem(FK(),JSON.stringify(tk))}catch(x){}renderFood();if(tk[i]){fx('eat');checkFoodDone()}return}
  const tk=foodTicks(),n=N.meals.length,done=Object.keys(tk).filter(k=>tk[k]&&+k<n).length;
  if(!done){toast('علّم الوجبات اللي أكلتها الأول');return}
- const f=done===n?'good':(done*2>=n?'mid':'bad'),h=habLoad();h.f=f;habStore();
- const o={kind:'habit',date:today(),water:h.w};if(h.s)o.sleep=h.s;o.food=f;window.__save(addMl(o));
+ const f=done===n?'good':(done*2>=n?'mid':'bad'),h=habLoad();h.f=f;habStore();pushHabit(true);
  toast('اتسجل التزامك: '+({good:'ملتزم ✅',mid:'نص نص 🟡',bad:'مش ملتزم ❌'})[f]);habRender();renderFood()});
 function bodyCompare(b){
  const rows=[['weight','الوزن','كجم'],['waist','الوسط','سم'],['chest','الصدر','سم'],['arm','الذراع','سم'],['thigh','الفخذ','سم']];
