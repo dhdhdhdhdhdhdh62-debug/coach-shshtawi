@@ -229,7 +229,7 @@
           : '<button class="btn primary" type="button" data-rv="on" data-id="' + E(id) + '">انشر على صفحة العرض</button>')
         + '<button class="btn anon' + (anon ? ' on' : '') + '" type="button" data-rv="anon" data-id="' + E(id) + '" aria-pressed="' + (anon ? 'true' : 'false') + '">'
         + (anon ? 'إظهار الاسم' : 'إخفاء الاسم') + '</button>'
-
+        + '<button class="btn" type="button" data-rv="reopen" data-id="' + E(id) + '">افتح له تقييم تاني</button>'
         + '</div></article>';
     }).join('');
     [].forEach.call(box.querySelectorAll('[data-rvzoom]'), function (im) {
@@ -241,7 +241,7 @@
         if (act === 'anon') setAnon(id, b);
         else if (act === 'add') pickPhotos(id);
         else if (act === 'delp') dropPhoto(id, Number(b.getAttribute('data-i')));
-
+        else if (act === 'reopen') reopen(id, b);
         else toggle(id, act === 'on', b);
       };
     });
@@ -269,6 +269,24 @@
 
   /* إخفاء/إظهار اسم المتدرب: بيتحفظ على التقييم نفسه (anon)،
      وصفحة العرض بتقراه وبتكتب «متدرب» بدل الاسم. بيشتغل قبل النشر وبعده. */
+  /* فتح تقييم تاني للمتدرب من غير ما يستنى ميعاد الحد */
+  async function reopen(id, btn) {
+    var S = window.__cshS;
+    if (!S || !S.db || !S.api || !S.user) { toast('سجّل دخول الكابتن الأول'); return }
+    if (busy['re:' + id]) return;
+    busy['re:' + id] = 1;
+    var old = btn.textContent;
+    btn.disabled = true; btn.textContent = 'بنفتح…';
+    try {
+      await S.api.updateDoc(S.api.doc(S.db, 'reviews', id), { reopenAt: Date.now() });
+      toast('اتفتح — المتدرب يقدر يقيّم تاني من تطبيقه');
+    } catch (e) {
+      toast('مش عارف أفتحه دلوقتي — جرّب تاني');
+    }
+    btn.disabled = false; btn.textContent = old;
+    delete busy['re:' + id];
+  }
+
   async function setAnon(id, btn) {
     var S = window.__cshS;
     if (!S || !S.db || !S.api) { toast('سجّل دخول الكابتن الأول'); return }
