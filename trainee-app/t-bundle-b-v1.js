@@ -166,7 +166,7 @@
   function takeScreen(who) { if (SCREEN.owner && Date.now() - SCREEN.at < 90000) return false; SCREEN.owner = who; SCREEN.at = Date.now(); return true; }
   function freeScreen(who) { if (!who || SCREEN.owner === who) { SCREEN.owner = null; SCREEN.at = 0; } }
   window.__cshTakeScreen = takeScreen; window.__cshFreeScreen = freeScreen;
-  function closeSheet() { if (sheet) { sheet.remove(); sheet = null; } if (SCREEN.owner === 'cheer' || SCREEN.owner === 'tour') freeScreen(SCREEN.owner); }
+  function closeSheet() { if (sheet) { sheet.remove(); sheet = null; if (SCREEN.owner === 'cheer' || SCREEN.owner === 'tour') freeScreen(SCREEN.owner); } }
   function openSheet(build) {
     closeSheet();
     sheet = el('div', 'ob-back'); sheet.id = 'cshObSheet';
