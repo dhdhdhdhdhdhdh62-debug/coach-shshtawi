@@ -48,7 +48,7 @@ const APP_SHELL = [
   '../assets/fonts/cairo-arabic.woff2',
   '../assets/fonts/cairo-latin.woff2',
   '../coach-app/js/csh-idb-store-v1.js?v=3',
-  './csh-more.js?v=10',
+  './csh-more.js?v=1',
   './progress-v1.js?v=2',
   './csh-followup-v1.js?v=1',
   './csh-install-v1.js?v=2',
@@ -65,6 +65,7 @@ const APP_SHELL = [
   './csh-track.js?v=8',
   './assets/mqt.js?v=1',
   './assets/sfx.js?v=1',
+  './assets/dhikr-rest.js?v=1',
   './exercise-stills.js?v=11',
   
   
