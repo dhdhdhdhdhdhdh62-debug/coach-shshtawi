@@ -392,7 +392,9 @@ const DAYS=['السبت','الأحد','الإثنين','الثلاثاء','ال�
 let editingProgramId=null;
 function readStore(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return []}}
 function writeStore(k,v){localStorage.setItem(k,JSON.stringify(v))}
-function loadClients(){return readStore(STORE.clients)}
+/* المؤرشف مش بيظهر في القايمة ولا في أي اختيار، وبياناته في التخزين زي ما هي */
+function loadClients(){var a=readStore(STORE.clients);try{if(window.CSHArchive&&window.CSHArchive.isArchived)return a.filter(function(c){return !c||!window.CSHArchive.isArchived(c.id)})}catch(e){}return a}
+function loadAllClients(){return readStore(STORE.clients)}
 function saveClient(){let name=clean($('clientName').value);if(!name){toast('اكتب اسم المتدرب');return}let all=loadClients(),id=$('clientEditId').value||('cl_'+Date.now());let obj={id,name,age:$('clientAge').value,height:$('clientHeight').value,weight:$('clientWeight').value,notes:$('clientNotes').value,updated:new Date().toISOString()};let i=all.findIndex(x=>x.id===id);if(i>=0)all[i]=obj;else all.unshift(obj);writeStore(STORE.clients,all);clearClientForm();renderClients();refreshClientSelectors();toast('تم حفظ ملف المتدرب')}
 
 function clearClientForm(){['clientEditId','clientName','clientPhone','clientAge','clientHeight','clientWeight','clientNotes','clientMembershipStart','clientMembershipEnd','clientMembershipFee','clientPhoto'].forEach(id=>{if($(id))$(id).value=''});if($('clientMembershipType'))$('clientMembershipType').value='شهري';if($('clientMembershipStatus'))$('clientMembershipStatus').value='نشط'}
