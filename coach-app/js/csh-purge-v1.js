@@ -942,27 +942,67 @@
         v: 1, gen: gen, parts: parts, z: sealed.z, salt: sealed.salt, iv: sealed.iv,
         updatedAt: Number(m.updatedAt) || Date.now(), device: m.device, size: sealed.data.length,
         auto: m.auto === true, counts: (window.CSHBkPolicy ? window.CSHBkPolicy.countsOf(obj.data) : null),
-        dropNote: note, keep: []
+        dropNote: note, keep: (Array.isArray(m.keep) ? m.keep : [])
       });
       await dropParts(S, m.gen, m.parts);
       emit({ ok: true, t: 'النسخة السحابية الحالية اتعادت كتابتها (' + n + ' سجل اتشال)' });
     }
-    /* كنس أي جيل قديم متبقي */
+    /* النسخ القديمة: اللي مفيهاش مفاتيحها مش قابلة للاسترجاع — تتمسح.
+       واللي فيها مفاتيحها بتتنضف هي كمان وبتفضل في القايمة (مايتحذفش تاريخ سليم). */
     try {
-      var keepP = null;
       var mx = await api.getDoc(metaRef);
-      if (mx.exists()) keepP = (mx.data() || {}).gen;
+      var m2 = mx.exists() ? (mx.data() || {}) : {};
+      var keepIn = Array.isArray(m2.keep) ? m2.keep.slice() : [];
+      var keepOut = [], killed = 0, cleaned = 0;
+      for (var ki = 0; ki < keepIn.length; ki++) {
+        var k = keepIn[ki] || {};
+        if (!k.gen || String(k.gen) === String(m2.gen)) continue;
+        var kparts = Number(k.parts) || 0;
+        var kbody = await readParts(S, k.gen, kparts);
+        var ktxt = null, kused = null;
+        if (k.salt && k.iv && kbody) {
+          for (var kp = 0; kp < pws.length && ktxt == null; kp++) {
+            try { ktxt = await unseal(k, kbody, pws[kp]); kused = pws[kp]; } catch (e) {}
+          }
+        }
+        if (ktxt == null) {
+          await dropParts(S, k.gen, kparts);
+          killed++;
+          continue;
+        }
+        var kobj = null;
+        try { kobj = JSON.parse(ktxt) || {}; } catch (e) { kobj = null; }
+        if (!kobj) { keepOut.push(k); continue; }
+        var kn = scrubFn(kobj.data || {});
+        if (!kn) { keepOut.push(k); continue; }
+        var ksealed = await seal(JSON.stringify(kobj), kused);
+        var kgen = 'g' + Date.now().toString(36) + 'k' + ki;
+        var kpartsN = await writeParts(S, kgen, ksealed);
+        var kback = await readParts(S, kgen, kpartsN);
+        var kchk = null;
+        try { kchk = await unseal({ z: ksealed.z, salt: ksealed.salt, iv: ksealed.iv }, kback, kused); } catch (e) { kchk = null; }
+        if (kchk == null || scrubFn((JSON.parse(kchk) || {}).data || {}) !== 0) { keepOut.push(k); continue; }
+        keepOut.push({ gen: kgen, parts: kpartsN, at: Number(k.at) || 0, counts: k.counts || null,
+          z: ksealed.z, salt: ksealed.salt, iv: ksealed.iv, auto: k.auto === true, pinned: !!k.pinned });
+        await dropParts(S, k.gen, kparts);
+        cleaned++;
+      }
+      /* كنس أجزاء يتيمة لأجيال مش في القايمة ولا الجيل الحالي */
+      var liveGen = {};
+      if (m2.gen) liveGen[String(m2.gen)] = 1;
+      keepOut.forEach(function (e) { liveGen[String(e.gen)] = 1; });
       var all = await api.getDocs(api.collection(S.db, COL));
-      var kills = 0;
       var ids = [];
       all.forEach(function (d) { ids.push(d.id); });
       for (var i = 0; i < ids.length; i++) {
         var id = ids[i];
-        if (id.indexOf('p_') === 0 && id.slice(2, id.lastIndexOf('_')) !== keepP) {
-          try { await api.deleteDoc(api.doc(S.db, COL, id)); kills++; } catch (e) {}
-        }
+        if (id.indexOf('p_') !== 0) continue;
+        var gid = id.slice(2, id.lastIndexOf('_'));
+        if (!liveGen[gid]) { try { await api.deleteDoc(api.doc(S.db, COL, id)); killed++; } catch (e) {} }
       }
-      if (kills) emit({ ok: true, t: 'اتشال ' + kills + ' بلوك نسخة قديم متبقي' });
+      await api.setDoc(metaRef, { keep: keepOut }, { merge: true });
+      if (cleaned) emit({ ok: true, t: 'اتنضفت ' + cleaned + ' نسخة قديمة قابلة للاسترجاع' });
+      if (killed) emit({ ok: true, t: 'اتشالت ' + killed + ' نسخة قديمة مش قابلة للاسترجاع' });
     } catch (e) {}
   }
 
