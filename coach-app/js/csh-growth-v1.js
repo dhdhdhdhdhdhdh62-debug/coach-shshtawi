@@ -27,6 +27,12 @@ function shell(title,sub,badge){
 function render(list,msg){
  last={list:list,msg:msg};
  var h=mount();if(!h)return;
+ /* نفس الطلبات بتيجي من Firestore أكتر من مرة، وكل مرة كنا بنعيد بناء الكارت
+    كله — ده كان بيحرّك الصفحة. بنقارن البصمة ونطلع لو مفيش تغيير حقيقي. */
+ var sig=null;
+ try{ sig=JSON.stringify([msg||'',(list||[]).map(function(r){return [r.id,r.name,r.phone,r.plan,r.goal,r.daysPerWeek,r.ref]}),Math.floor(Date.now()/60000)]); }catch(e){}
+ if(sig&&h.getAttribute('data-njsig')===sig) return;
+ if(sig) h.setAttribute('data-njsig',sig);
  if(msg){h.innerHTML=shell('📝 طلبات جديدة','متدربين سجّلوا من رابط التسجيل',0)+'<div class="muted" style="margin-top:8px">'+E(msg)+'</div>';bind(h);return}
  list=list||[];
  if(!list.length){
