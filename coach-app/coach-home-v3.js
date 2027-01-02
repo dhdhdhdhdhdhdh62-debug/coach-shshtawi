@@ -139,7 +139,7 @@
       '<div class="ch-alert-strip" id="chAlertStrip" aria-label="تنبيهات المدرب"></div>' +
       '<details class="ch-more-kpis" id="chMoreKpis"><summary>مؤشرات إضافية</summary><div class="ch-more-kpis-grid">' +
       kpi('nutri', IC.apple, 'خطط التغذية', 'chK_nutri') + kpi('fresh', IC.star, 'متدربين جدد', 'chK_fresh') + '</div></details>' +
-      '<div class="ch-card" id="chToday"><div class="ch-card-h"><div><h3><span class="ch-ico">' + IC.cal + '</span>حصص اليوم</h3><p>حسب جدول التدريب الأسبوعي</p></div><button type="button" data-chgo="schedule">فتح الجدول ↗</button></div><div id="chTodayList"></div></div>' +
+      '<div class="ch-card" id="chToday" hidden><div class="ch-card-h"><div><h3><span class="ch-ico">' + IC.cal + '</span>حصص اليوم</h3><p>حسب جدول التدريب الأسبوعي</p></div><button type="button" data-chgo="schedule">فتح الجدول ↗</button></div><div id="chTodayList"></div></div>' +
       '<div class="ch-card ch-quick-card" id="chQuick"><div class="ch-card-h"><h3><span class="ch-ico">' + IC.bolt + '</span>اختصارات سريعة</h3></div><div class="ch-quick">' +
       qk("go('clients');setTimeout(function(){var i=document.getElementById('clientName');if(i)i.focus()},120)", IC.userplus, 'إضافة متدرب') + qk("go('builder')", IC.dumbbell.replace('stroke-width="1.9"', 'stroke-width="2.4"'), 'إنشاء برنامج') +
       qk("go('library')", IC.book, 'مكتبة التمارين') + qk("go('nutrition')", IC.appleF, 'خطة غذائية') + '</div></div>' +
