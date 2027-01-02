@@ -12,7 +12,7 @@
   + ':where(#cshMoreSheet) :where(div,section,p,h3,h4,ul,li,figure){margin:0;padding:0}'
   + ':where(#cshMoreSheet) :where(button){font:inherit;color:inherit;background:transparent;border:0;margin:0;padding:0;appearance:none;-webkit-appearance:none}'
   + '.hero .wrap.cshHeroWrap{position:relative}'
-  + '.cshMenuBtn{position:absolute;top:8px;left:20px;display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 13px;'
+  + '.cshMenuBtn{position:absolute;z-index:2;top:8px;left:20px;display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 13px;'
   + 'border-radius:13px;border:1.5px solid #c8952f;background:linear-gradient(180deg,#fffaf1,#f6e5cc);color:#7d420e;'
   + 'font:800 13.5px/1 Changa,Tahoma,sans-serif;cursor:pointer;box-shadow:0 6px 16px rgba(80,45,10,.14);'
   + 'appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;white-space:nowrap}'
