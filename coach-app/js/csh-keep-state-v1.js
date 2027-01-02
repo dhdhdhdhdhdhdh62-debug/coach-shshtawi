@@ -11,6 +11,8 @@
 var PKEY='csh_ui_page_v1', PAT='csh_ui_page_at_v1', BKEY='csh_builder_draft_v1';
 var MAX_AGE=7*24*60*60*1000;
 var lastPage=null, ready=false, restored=false, touched=false;
+/* لو الرابط نفسه بيقول يفتح صفحة معيّنة (index.html?go=clients) — الرابط يكسب */
+var HAD_GO=/[?&]go=/.test(location.search);
 /* صفحات بتعتمد على اختيار متدرب أو سياق معيّن — بنرجّع التاب الأب بتاعها بدل ما نفتحها فاضية */
 var PARENT={saved:'builder','client-profile':'clients',dashboard:'progress',intelligence:'progress',
   followup:'home','client-portal':'clients','trainee':'clients','archive':'home'};
@@ -58,6 +60,7 @@ function syncSessionPage(p){
   }catch(e){}
 }
 function restorePage(){
+  if(HAD_GO){window.__cshPageRestored=1;return true}
   var p=savedPage();
   if(!p||p==='home'){window.__cshPageRestored=1;return true} /* الرئيسية هي الافتراضي أصلًا */
   if(typeof window.go!=='function')return false;
