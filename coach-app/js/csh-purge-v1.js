@@ -500,6 +500,38 @@
     } catch (e) {
       emit({ ok: false, t: 'نسخة صور التقدم: ' + ((e && e.code) || (e && e.message) || 'خطأ') });
     }
+
+    /* 3) كنس أخير: أي جيل قديم لسه موجود (حتى اللي مش مسجل في الميتا) بيتشال،
+          عشان مايفضلش أي بلوك مشفّر فيه بيانات المتدرب. الجيل الحالي بس هو اللي بيفضل. */
+    try {
+      var keepP = newMeta ? newMeta.gen : m.gen;
+      var keepPh = null;
+      try {
+        var pmx = await api.getDoc(api.doc(S.db, COL, PH_META));
+        if (pmx.exists()) keepPh = (pmx.data() || {}).gen;
+      } catch (e2) {}
+      var all = await api.getDocs(api.collection(S.db, COL));
+      var kills = [], errs = 0;
+      all.forEach(function (d) {
+        var id = d.id;
+        if (id.indexOf('p_') === 0) {
+          var g1 = id.slice(2, id.lastIndexOf('_'));
+          if (g1 !== keepP) kills.push(id);
+        } else if (id.indexOf('ph_') === 0 && id !== PH_META) {
+          var g2 = id.slice(3, id.lastIndexOf('_'));
+          if (g2 !== keepPh) kills.push(id);
+        } else if (id.indexOf('err_') === 0) {
+          /* سجلات أخطاء التطبيق ممكن يكون فيها اسمه أو معرّفه جوه نص الخطأ */
+          var txt2 = '';
+          try { txt2 = JSON.stringify(d.data() || {}); } catch (e) {}
+          if (txt2.indexOf(cid) >= 0 || (name && txt2.indexOf(name) >= 0)) { kills.push(id); errs++; }
+        }
+      });
+      for (var z = 0; z < kills.length; z++) { try { await api.deleteDoc(api.doc(S.db, COL, kills[z])); } catch (e3) {} }
+      if (kills.length) emit({ ok: true, t: 'اتشال ' + kills.length + ' بلوك نسخة قديمة متبقي' + (errs ? ' (منهم ' + errs + ' سجل خطأ فيه اسمه)' : '') });
+    } catch (e) {
+      emit({ ok: false, t: 'كنس النسخ القديمة: ' + ((e && e.code) || 'خطأ') });
+    }
   }
 
   /* ---------- التحقق بعد المسح ---------- */
@@ -536,6 +568,41 @@
         if (txt && txt.indexOf(cid) >= 0) bad.push('النسخة السحابية الحالية: لسه فيه أثر');
       }
     } catch (e) { bad.push('النسخة السحابية: تعذر التحقق'); }
+    /* نسخة صور التقدم */
+    try {
+      var pm = await S.api.getDoc(S.api.doc(S.db, COL, PH_META));
+      if (pm.exists()) {
+        var md = pm.data(), pb = await readParts(S, md.gen, Number(md.parts) || 0), ptxt = null;
+        var ppw = passes(S);
+        for (var q = 0; q < ppw.length && ptxt == null; q++) {
+          try { ptxt = await unseal(md, pb, ppw[q]); } catch (e) {}
+        }
+        if (ptxt && ptxt.indexOf(cid) >= 0) bad.push('نسخة صور التقدم: لسه فيه أثر');
+      }
+    } catch (e) {}
+    /* أي بلوك نسخة قديم متبقي */
+    try {
+      var all = await S.api.getDocs(S.api.collection(S.db, COL));
+      var keepG = null, keepPh = null;
+      try {
+        var mx = await S.api.getDoc(S.api.doc(S.db, COL, 'meta'));
+        if (mx.exists()) keepG = (mx.data() || {}).gen;
+        var px = await S.api.getDoc(S.api.doc(S.db, COL, PH_META));
+        if (px.exists()) keepPh = (px.data() || {}).gen;
+      } catch (e) {}
+      var left = 0, errLeft = 0;
+      all.forEach(function (d) {
+        var id = d.id;
+        if (id.indexOf('p_') === 0 && id.slice(2, id.lastIndexOf('_')) !== keepG) left++;
+        if (id.indexOf('ph_') === 0 && id !== PH_META && id.slice(3, id.lastIndexOf('_')) !== keepPh) left++;
+        if (id.indexOf('err_') === 0) {
+          var t3 = ''; try { t3 = JSON.stringify(d.data() || {}); } catch (e) {}
+          if (t3.indexOf(cid) >= 0 || (name && t3.indexOf(name) >= 0)) errLeft++;
+        }
+      });
+      if (left) bad.push('السحابة: ' + left + ' بلوك نسخة قديم لسه موجود');
+      if (errLeft) bad.push('السحابة: ' + errLeft + ' سجل خطأ فيه اسمه');
+    } catch (e) {}
     /* بيانات تطبيق المتدرب */
     if (tid) {
       try {
