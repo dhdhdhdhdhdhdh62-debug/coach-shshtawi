@@ -575,7 +575,14 @@
         for (var i = 0; i < pws.length && txt == null; i++) {
           try { txt = await unseal(m, body, pws[i]); } catch (e) {}
         }
-        if (txt && txt.indexOf(cid) >= 0) bad.push('النسخة السحابية الحالية: لسه فيه أثر');
+        if (txt) {
+          var dd = {};
+          try { dd = JSON.parse(txt).data || {}; } catch (e) {}
+          var cl2 = Array.isArray(dd.csh_clients_v1) ? dd.csh_clients_v1 : [];
+          for (var z4 = 0; z4 < cl2.length; z4++) {
+            if (cl2[z4] && str(cl2[z4].id) === cid) { bad.push('النسخة السحابية الحالية: ملف المتدرب لسه موجود'); break; }
+          }
+        }
       }
     } catch (e) { bad.push('النسخة السحابية: تعذر التحقق'); }
     /* نسخة صور التقدم */
@@ -1010,7 +1017,16 @@
           var t2 = null;
           var pw2 = passes(S);
           for (var q = 0; q < pw2.length && t2 == null; q++) { try { t2 = await unseal(md2, b2, pw2[q]); } catch (e) {} }
-          if (t2 && t2.indexOf(pid) >= 0) bad.push('النسخة السحابية الحالية: لسه فيه أثر');
+          if (t2) {
+            /* بنقارن المحتوى الحقيقي: وجود البرنامج نفسه في القايمة، مش مجرد معرّفه
+               (شاهد الحذف csh_prog_del_v1 بيحمل المعرّف عمدًا عشان مايرجعش) */
+            var d2 = {};
+            try { d2 = JSON.parse(t2).data || {}; } catch (e) {}
+            var arr2 = Array.isArray(d2.coachShshtawyPrograms) ? d2.coachShshtawyPrograms : [];
+            for (var z3 = 0; z3 < arr2.length; z3++) {
+              if (arr2[z3] && str(arr2[z3].id) === pid) { bad.push('النسخة السحابية الحالية: البرنامج لسه موجود'); break; }
+            }
+          }
         }
       } catch (e) {}
     }
