@@ -207,7 +207,7 @@
     snap.forEach(function (d) {
       var x = d.data() || {};
       var cid = String(d.id).indexOf(PREFIX) === 0 ? String(d.id).slice(PREFIX.length) : String(d.id);
-      if (x.deleted) { tombs[cid] = { deletedAt: x.deletedAt || x.serverUpdatedAt || 0 }; return; }
+      if (x.deleted) { tombs[cid] = { deletedAt: x.deletedAt || x.serverUpdatedAt || 0, purged: !!x.purged }; return; }
       rows.push(Object.assign({}, x, { id: cid }));
     });
     return { rows: rows, tombs: tombs };
@@ -297,6 +297,19 @@
         setClients(m.list);
         try { if (typeof window.renderClients === 'function') window.renderClients(); } catch (e) {}
       }
+      /* متدرب اتحذف حذف نهائي من جهاز تاني: بننضف نسخته من الجهاز ده كمان،
+         مرة واحدة بس لكل معرّف، من غير ما نلمس السحابة */
+      try {
+        var purgedIds = Object.keys(tombs).filter(function (id) { return tombs[id] && tombs[id].purged; });
+        if (purgedIds.length && window.CSHPurge && window.CSHPurge.localOnly) {
+          var done = jget('csh_purged_done_v1', {}) || {}, touched = false;
+          purgedIds.forEach(function (id) {
+            if (done[id]) return;
+            try { window.CSHPurge.localOnly(id, ''); done[id] = Date.now(); touched = true; } catch (e) {}
+          });
+          if (touched) jset('csh_purged_done_v1', done);
+        }
+      } catch (e) {}
       var upload = {};
       needUpload.concat(m.needUpload, jget(DIRTY, [])).forEach(function (id) { upload[String(id)] = 1; });
       var failed = [], code = '';

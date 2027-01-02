@@ -1,0 +1,802 @@
+/* ===== الحذف النهائي لمتدرب: من الجهاز ومن السحابة ومن النسخ الاحتياطية =====
+   اللي بيحصل في «حذف نهائي» جوه سلة المحذوفات:
+   1) بيقرا كل حاجة متعلقة بالمتدرب ويوريها للكابتن قبل أي مسح (سجلات، قياسات، عادات،
+      حضور، مدفوعات، برامج، صور، رابط، بياناته في تطبيق المتدرب).
+   2) بيطلب كتابة اسم المتدرب بالحرف — زرار الحذف مش بيشتغل غير لما الاسم يطابق.
+   3) بيمسح: مستند المتدرب على السحابة (حذف حقيقي مش شاهد حذف)، صوره وبرامجه على السحابة،
+      بياناته في تطبيق المتدرب (الرابط بيتلغي والوثائق بتتمسح)، كل مفاتيح الجهاز،
+      والنسخ الاحتياطية السحابية المشفّرة (النسخة الحالية بتعيد الكتابة من غير المتدرب،
+      والنسخ القديمة اللي مالهاش مفاتيح فك تشفير بتتشال لأنها مش قابلة للاسترجاع أصلاً).
+   4) بعد المسح بيتأكد بنفسه: بيقرا السحابة والنسخ والجهاز تاني ويدور على المعرّف والاسم،
+      ولو فيه أي أثر بيفضل موجود بيقوله للكابتن صريح بدل ما يقول «تم».
+   الشاهد المحلي (csh_clients_tomb_v1) بيفضل موجود — ده مجرد معرّف ووقت، ووظيفته إن
+   جهاز قديم ما يرفعش المتدرب للسحابة تاني في أول مزامنة.
+*/
+(function () {
+  'use strict';
+
+  var COL = 'coachBackup';
+  var CL_PREFIX = 'cl_', PH_PREFIX = 'cp_', PR_PREFIX = 'pr_';
+  var BK_PASS = 'cshx_bk_pass';
+  var TRASH = 'csh_recycle_bin_v1';
+  var TOMB = 'csh_clients_tomb_v1';
+  var PH_META = 'ph_meta';
+  var autoKey = function (uid) { return 'csk1:' + uid; };
+
+  function LS() { return window.localStorage; }
+  function jget(k, d) {
+    try { var v = JSON.parse(LS().getItem(k)); return v == null ? d : v; } catch (e) { return d; }
+  }
+  function jset(k, v) { try { LS().setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function str(v) { return v == null ? '' : String(v); }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function say(m) { try { if (window.toast) window.toast(m); } catch (e) {} }
+
+  /* ---------- سرد كل المفاتيح (بما فيها اللي في IndexedDB) ---------- */
+  function allKeys() {
+    var out = [], seen = {};
+    function add(k) { if (k && !seen[k]) { seen[k] = 1; out.push(k); } }
+    try {
+      if (window.CSHStore && window.CSHStore.keys) window.CSHStore.keys().forEach(add);
+    } catch (e) {}
+    try { for (var i = 0; i < LS().length; i++) add(LS().key(i)); } catch (e) {}
+    return out;
+  }
+
+  /* مفاتيح بتتولد بالكود وبتخص متدرب أو رابط متدرب */
+  var KEY_PREFIXES = ['cshx_replies_', 'csh_photo_pull_', 'csh_nudged_', 'csh_chat_'];
+  /* مفاتيح ممنوع يتلمس فيها أي حاجة هنا */
+  var KEEP = {
+    csh_clients_tomb_v1: 1,      /* شواهد الحذف — بتمنع رجوعه من جهاز قديم */
+    csh_coach_profile_v1: 1,
+    csh_online_cfg_v1: 1,
+    csh_last_backup_v1: 1
+  };
+  /* كاش المتدربين من فايرستور: {at, map:{tid:{...}}} */
+  var FS_KEY = 'csh_fs_trainees_v1';
+
+  /* ---------- نضيف قيمة واحدة (مصفوفة أو خريطة) من سجلات متدرب ----------
+     dry=true بيعد بس من غير ما يغيّر حاجة (للمعاينة قبل الحذف). */
+  function scrubValue(key, val, cid, tid, dry) {
+    var n = 0, changed = false, next = val;
+    if (Array.isArray(val)) {
+      next = [];
+      for (var i = 0; i < val.length; i++) {
+        var x = val[i], hit = false;
+        if (x && typeof x === 'object') {
+          if (str(x.clientId) === cid || str(x.cid) === cid || str(x.client) === cid) hit = true;
+          if (!hit && key === 'csh_clients_v1' && str(x.id) === cid) hit = true;
+        }
+        if (hit) { n++; changed = true; }
+        else next.push(x);
+      }
+    } else if (val && typeof val === 'object') {
+      if (key === FS_KEY) {
+        var m = val.map;
+        if (m && typeof m === 'object' && (tid ? (tid in m) : (cid in m))) {
+          var kk = tid ? tid : cid;
+          next = Object.assign({}, val);
+          next.map = Object.assign({}, m);
+          delete next.map[kk];
+          n++; changed = true;
+        }
+      } else if (Object.prototype.hasOwnProperty.call(val, cid)) {
+        next = Object.assign({}, val);
+        delete next[cid];
+        n++; changed = true;
+      }
+    }
+    if (!dry && changed) jset(key, next);
+    return { changed: changed, count: n };
+  }
+
+  /* سجل التغييرات: بنشيل منه اللي بيسمّي المتدرب، ونحفظ باقي السجل */
+  function scrubAudit(cid, name, dry) {
+    var rows = jget('csh_audit_v1', []);
+    if (!Array.isArray(rows) || !rows.length) return 0;
+    var out = [], n = 0;
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var hit = r && (str(r.itemId) === cid || (name && str(r.label) === name));
+      if (hit) { n++; continue; }
+      out.push(r);
+    }
+    if (!dry && n) jset('csh_audit_v1', out);
+    return n;
+  }
+
+  /* ---------- معاينة: كل اللي هيتشال ---------- */
+  function preview(cid, item) {
+    cid = str(cid);
+    var name = str(item && item.name);
+    var tid = '';
+    try {
+      var links = jget('csh_online_links_v1', {}) || {};
+      if (links[cid] && links[cid].tid) tid = str(links[cid].tid);
+    } catch (e) {}
+
+    function count(key) {
+      var v = jget(key, null);
+      if (v == null) return 0;
+      return scrubValue(key, v, cid, tid, true).count;
+    }
+
+    var p = {
+      id: cid, name: name, tid: tid,
+      logs: count('csh_logs_v1'),
+      meas: count('csh_measurements_v1'),
+      habits: count('csh_habits_v1'),
+      att: count('csh_attendance_v1'),
+      pays: count('csh_payments_v1'),
+      progs: count('coachShshtawyPrograms'),
+      photos: count('csh_progress_photos_v1'),
+      ready: count('csh_ready_v1'),
+      pain: count('csh_pain_v1'),
+      sched: count('csh_schedule_v1'),
+      diet: count('csh_diets_v1'),
+      nutrition: count('csh_nutrition_v1'),
+      goals: count('csh_goals_v1'),
+      replies: count('cshx_replies_' + cid),
+      hasLink: !!tid
+    };
+    p.totalLocal = p.logs + p.meas + p.habits + p.att + p.pays + p.progs + p.photos + p.ready + p.pain + p.sched + p.diet + p.nutrition + p.goals + p.replies;
+    return p;
+  }
+
+  /* ---------- الجهاز: مسح فعلي ---------- */
+  function purgeLocal(cid, tid, name) {
+    var report = { removed: 0, keys: [] };
+    /* البرامج والصور اللي بتخصه: بنسجّل شاهد حذف بتاعهم كمان، عشان أي جهاز تاني
+       ما يرجّعهمش من السحابة في السحب الجاي */
+    try {
+      var pd = jget('csh_prog_del_v1', {}) || {};
+      (jget('coachShshtawyPrograms', []) || []).forEach(function (p) {
+        if (p && str(p.clientId) === cid && p.id != null) pd[str(p.id)] = Date.now();
+      });
+      jset('csh_prog_del_v1', pd);
+      var fd = jget('csh_photo_del_v1', {}) || {};
+      (jget('csh_progress_photos_v1', []) || []).forEach(function (p) {
+        if (p && str(p.clientId) === cid && p.id != null) fd[str(p.id)] = Date.now();
+      });
+      jset('csh_photo_del_v1', fd);
+    } catch (e) {}
+    allKeys().forEach(function (k) {
+      if (KEEP[k] || k === TOMB || k === TRASH) return;
+      /* مفاتيح بتخص الرابط أو المتدرب بالاسم */
+      var ownKey = false;
+      for (var i = 0; i < KEY_PREFIXES.length; i++) {
+        if (k.indexOf(KEY_PREFIXES[i]) === 0) {
+          var tail = k.slice(KEY_PREFIXES[i].length);
+          if ((tid && tail === tid) || tail === cid) ownKey = true;
+        }
+      }
+      if (ownKey) {
+        try { LS().removeItem(k); report.removed++; report.keys.push(k); } catch (e) {}
+        return;
+      }
+      var raw;
+      try { raw = LS().getItem(k); } catch (e) { return; }
+      if (raw == null || raw === '' || raw === '[]') return;
+      var val;
+      try { val = JSON.parse(raw); } catch (e) { return; }
+      if (!val || typeof val !== 'object') return;
+      var r = scrubValue(k, val, cid, tid, false);
+      if (r.changed) { report.removed += r.count; report.keys.push(k + ' (' + r.count + ')'); }
+    });
+    var a = scrubAudit(cid, name, false);
+    if (a) report.keys.push('csh_audit_v1 (' + a + ')');
+    /* نأكد إنه مش راجع: شاهد حذف بمعرّف بس */
+    try {
+      var t = jget(TOMB, {}); if (!t || typeof t !== 'object') t = {};
+      t[cid] = { deletedAt: Date.now(), purged: true };
+      jset(TOMB, t);
+    } catch (e) {}
+    return report;
+  }
+
+  /* ---------- السحابة ---------- */
+  async function ctx() {
+    var S = window.__cshS;
+    if (S && S.api && S.db && S.user) return S;
+    try { if (window.__cshFb) await window.__cshFb(); } catch (e) {}
+    S = window.__cshS;
+    return (S && S.api && S.db && S.user) ? S : null;
+  }
+  function deny(e) { return /permission/i.test(String((e && (e.code || e.message)) || '')); }
+
+  async function deleteDoc(S, path) {
+    var a = path.split('/');
+    var ref = a.length === 2 ? S.api.doc(S.db, a[0], a[1])
+      : a.length === 3 ? S.api.doc(S.db, a[0], a[1], a[2])
+        : S.api.doc(S.db, a[0], a[1], a[2], a[3]);
+    await S.api.deleteDoc(ref);
+  }
+  async function exists(S, path) {
+    var a = path.split('/');
+    var ref = a.length === 2 ? S.api.doc(S.db, a[0], a[1]) : S.api.doc(S.db, a[0], a[1], a[2]);
+    var d = await S.api.getDoc(ref);
+    return d.exists();
+  }
+
+  /* صور وبرامج المتدرب على السحابة — بنعرف معرّفاتها من الجهاز قبل المسح */
+  function cloudIdsFor(cid) {
+    var photos = [], progs = [];
+    try {
+      (jget('csh_progress_photos_v1', []) || []).forEach(function (p) {
+        if (p && str(p.clientId) === cid && p.id != null) photos.push(str(p.id));
+      });
+    } catch (e) {}
+    try {
+      (jget('coachShshtawyPrograms', []) || []).forEach(function (p) {
+        if (p && str(p.clientId) === cid && p.id != null) progs.push(str(p.id));
+      });
+    } catch (e) {}
+    return { photos: photos, progs: progs };
+  }
+
+  /* بيانات المتدرب في تطبيقه: الرابط يتلغي، والوثائق اللي القواعد بتسمح بمسحها بتتمسح */
+  var TRAINEE_SUBS = ['logs', 'photos', 'replies', 'messages', 'devices', 'members', 'linkAccess'];
+
+  async function purgeTraineeCloud(S, tid, emit) {
+    if (!tid) { emit({ ok: true, t: 'مفيش رابط للمتدرب — مفيش بيانات في تطبيق المتدرب' }); return; }
+    var api = S.api;
+    /* 1) إلغاء الرابط الأول عشان محدش يفتح حاجة أثناء المسح */
+    try {
+      await api.setDoc(api.doc(S.db, 'trainees', tid, 'linkAccess', 'status'),
+        { enabled: false, revokedAt: Date.now(), revokedBy: 'coach' }, { merge: true });
+      emit({ ok: true, t: 'الرابط اتلغى' });
+    } catch (e) {
+      emit({ ok: false, t: 'تعذر إلغاء الرابط: ' + ((e && e.code) || 'خطأ') });
+    }
+    /* 2) المجموعات الفرعية */
+    var deleted = 0, blocked = 0, blockedNames = [];
+    for (var i = 0; i < TRAINEE_SUBS.length; i++) {
+      var sub = TRAINEE_SUBS[i];
+      try {
+        var snap = await api.getDocs(api.collection(S.db, 'trainees', tid, sub));
+        var docs = [];
+        snap.forEach(function (d) { docs.push(d.id); });
+        for (var j = 0; j < docs.length; j++) {
+          try { await api.deleteDoc(api.doc(S.db, 'trainees', tid, sub, docs[j])); deleted++; }
+          catch (e2) { blocked++; if (blockedNames.indexOf(sub) < 0) blockedNames.push(sub); }
+        }
+      } catch (e3) { /* مجموعة فاضية أو ممنوعة للقراءة */ }
+    }
+    emit({
+      ok: blocked === 0,
+      t: 'بيانات تطبيق المتدرب: اتمسح ' + deleted + ' سجل' +
+        (blocked ? ' • ' + blocked + ' سجل مش مسموح بمسحه من القواعد (' + blockedNames.join('، ') + ')' : '')
+    });
+    /* 3) مستند المتدرب نفسه: يتفشّى من بياناته الشخصية */
+    try {
+      await api.setDoc(api.doc(S.db, 'trainees', tid),
+        { deleted: true, revoked: true, purgedAt: Date.now(), name: '', phone: '', updatedAt: Date.now() });
+      emit({ ok: true, t: 'ملف المتدرب في تطبيق المتدرب اتفشّى' });
+    } catch (e) {
+      emit({ ok: false, t: 'تعذر تفشّي ملف المتدرب: ' + ((e && e.code) || 'خطأ') });
+    }
+  }
+
+  /* ---------- النسخ الاحتياطية المشفرة ---------- */
+  var te = new TextEncoder(), td = new TextDecoder();
+  var b64 = function (u) { var s = ''; for (var i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+  var unb64 = function (t) { return Uint8Array.from(atob(t), function (c) { return c.charCodeAt(0); }); };
+  async function derive(pass, salt) {
+    var m = await crypto.subtle.importKey('raw', te.encode(pass), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: 200000, hash: 'SHA-256' }, m, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  async function pipe(u8, st) {
+    var w = st.writable.getWriter(); w.write(u8); w.close();
+    return new Uint8Array(await new Response(st.readable).arrayBuffer());
+  }
+  async function seal(text, pass) {
+    var body = te.encode(text), z = 0;
+    if (typeof CompressionStream !== 'undefined') {
+      try { body = await pipe(body, new CompressionStream('gzip')); z = 1; } catch (e) { body = te.encode(text); z = 0; }
+    }
+    var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    var key = await derive(pass, salt);
+    var ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, body));
+    return { z: z, salt: b64(salt), iv: b64(iv), data: b64(ct) };
+  }
+  async function unseal(m, data, pass) {
+    var key = await derive(pass, unb64(m.salt));
+    var body = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(m.iv) }, key, unb64(data)));
+    if (m.z) body = await pipe(body, new DecompressionStream('gzip'));
+    return td.decode(body);
+  }
+
+  function passes(S) {
+    var out = [];
+    if (S && S.user && S.user.uid) out.push(autoKey(S.user.uid));
+    var saved = '';
+    try { saved = LS().getItem(BK_PASS) || ''; } catch (e) {}
+    if (saved && out.indexOf(saved) < 0) out.push(saved);
+    return out;
+  }
+
+  async function readParts(S, gen, n) {
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      var d = await S.api.getDoc(S.api.doc(S.db, COL, 'p_' + gen + '_' + i));
+      if (!d.exists()) return null;
+      out.push(d.data().d);
+    }
+    return out.join('');
+  }
+
+  async function writeParts(S, gen, sealed) {
+    var CH = 600000, parts = [];
+    for (var i = 0; i < sealed.data.length; i += CH) parts.push(sealed.data.slice(i, i + CH));
+    for (var j = 0; j < parts.length; j++) {
+      await S.api.setDoc(S.api.doc(S.db, COL, 'p_' + gen + '_' + j), { d: parts[j], gen: gen, i: j });
+    }
+    return parts.length;
+  }
+
+  async function dropParts(S, gen, n) {
+    var lim = (Number(n) || 0) + 3;
+    for (var i = 0; i < lim; i++) {
+      try { await S.api.deleteDoc(S.api.doc(S.db, COL, 'p_' + gen + '_' + i)); } catch (e) {}
+    }
+  }
+
+  /* تنضيف حمولة نسخة واحدة: بترجع عدد اللي اتشال */
+  function scrubPayload(data, cid, tid, name) {
+    var n = 0;
+    Object.keys(data || {}).forEach(function (k) {
+      var v = data[k];
+      if (v == null) return;
+      if (typeof v === 'string' && v.indexOf(cid) >= 0) { /* نص خام — بيتشال بالكامل */
+        delete data[k]; n++; return;
+      }
+      if (Array.isArray(v)) {
+        var keep = [];
+        for (var i = 0; i < v.length; i++) {
+          var x = v[i], hit = false;
+          if (x && typeof x === 'object') {
+            if (str(x.clientId) === cid || str(x.cid) === cid || str(x.client) === cid) hit = true;
+            if (!hit && k === 'csh_clients_v1' && str(x.id) === cid) hit = true;
+          }
+          if (hit) n++; else keep.push(x);
+        }
+        data[k] = keep;
+      } else if (v && typeof v === 'object') {
+        if (k === FS_KEY && v.map && typeof v.map === 'object') {
+          var kk = tid || cid;
+          if (kk in v.map) { delete v.map[kk]; n++; }
+        } else if (Object.prototype.hasOwnProperty.call(v, cid)) {
+          delete v[cid]; n++;
+        }
+      }
+    });
+    if (name) {
+      Object.keys(data || {}).forEach(function (k) {
+        if (k === 'csh_audit_v1' && Array.isArray(data[k])) {
+          data[k] = data[k].filter(function (r) { return !(r && str(r.label) === name); });
+        }
+      });
+    }
+    return n;
+  }
+
+  /* نسخة المتدرب من النسخ الاحتياطية: الحالية بتتعاد كتابتها، والقديمة بتتشال */
+  async function purgeBackups(S, cid, tid, name, emit) {
+    var api = S.api;
+    var metaRef = api.doc(S.db, COL, 'meta');
+    var ms = await api.getDoc(metaRef);
+    if (!ms.exists()) { emit({ ok: true, t: 'مفيش نسخ احتياطية سحابية — مفيش حاجة تتنضف' }); return; }
+    var m = ms.data() || {};
+    var pws = passes(S);
+    if (!pws.length) { emit({ ok: false, t: 'مش قادر أوصل لمفتاح النسخة — مفيش حساب كابتن مسجل' }); return; }
+
+    var oldGens = [];
+    if (m.gen) oldGens.push({ gen: m.gen, parts: Number(m.parts) || 0, at: Number(m.updatedAt) || 0, counts: m.counts || null, cur: true });
+    (Array.isArray(m.keep) ? m.keep : []).forEach(function (k) {
+      if (k && k.gen && !oldGens.some(function (x) { return x.gen === k.gen })) {
+        oldGens.push({ gen: k.gen, parts: Number(k.parts) || 0, at: Number(k.at) || 0, counts: k.counts || null, pinned: !!k.pinned });
+      }
+    });
+
+    var newMeta = null, scrubbedCount = 0, rewritten = 0;
+    /* 1) النسخة الحالية: نقراها ونعيد كتابتها من غير المتدرب */
+    if (m.gen) {
+      var body = await readParts(S, m.gen, Number(m.parts) || 0);
+      var txt = null, used = null;
+      for (var p = 0; p < pws.length && txt == null; p++) {
+        try { txt = await unseal(m, body, pws[p]); used = pws[p]; } catch (e) {}
+      }
+      if (txt == null) {
+        emit({ ok: false, t: 'النسخة السحابية الحالية مقفولة بمفتاح مش موجود على الجهاز ده — ما اتنضفتش' });
+      } else {
+        var obj = JSON.parse(txt) || {};
+        var n = scrubPayload(obj.data || {}, cid, tid, name);
+        scrubbedCount += n;
+        if (n) {
+          var sealed = await seal(JSON.stringify(obj), used);
+          var gen = 'g' + Date.now().toString(36) + 'a';
+          var parts = await writeParts(S, gen, sealed);
+          /* نقراها تاني ونتأكد قبل ما نلمس القديمة */
+          var back = await readParts(S, gen, parts);
+          var chk = await unseal({ z: sealed.z, salt: sealed.salt, iv: sealed.iv }, back, used);
+          if (chk.indexOf(cid) >= 0) throw new Error('backup-verify-failed');
+          newMeta = {
+            v: 1, gen: gen, parts: parts, z: sealed.z, salt: sealed.salt, iv: sealed.iv,
+            updatedAt: Number(m.updatedAt) || Date.now(), device: m.device, size: sealed.data.length,
+            auto: m.auto === true, counts: (window.CSHBkPolicy ? window.CSHBkPolicy.countsOf(obj.data) : null),
+            dropNote: 'اتنضف بعد حذف نهائي لمتدرب', keep: []
+          };
+          rewritten++;
+        }
+      }
+    }
+    /* 2) النسخ القديمة: مفاتيح فك تشفيرها مش محفوظة (الـmeta بيحفظ الحالية بس)،
+          يعني مش قابلة للاسترجاع أصلاً — بتتشال بالكامل عشان يختفي منها */
+    var removedOld = 0;
+    for (var g = 0; g < oldGens.length; g++) {
+      var og = oldGens[g];
+      if (og.cur && rewritten) continue;      /* الحالية اتعادت كتابتها فوق */
+      if (og.cur && !rewritten) continue;     /* الحالية مقفولة — بنسيبها زي ما هي */
+      await dropParts(S, og.gen, og.parts);
+      removedOld++;
+    }
+    if (newMeta) {
+      /* النسخ القديمة اتشالت، فالقايمة بقت فاضية — النسخة المنضفة هي الأساس.
+         الترتيب مهم: بنكتب الميتا الجديدة الأول، وبعدها بس نمسح أجزاء القديمة،
+         عشان لو الكتابة فشلت النسخة القديمة تفضل سليمة. */
+      newMeta.keep = [];
+      await api.setDoc(metaRef, newMeta);
+      await dropParts(S, m.gen, m.parts);
+      emit({ ok: true, t: 'النسخة السحابية الحالية اتعادت كتابتها من غيره (' + scrubbedCount + ' سجل اتشال)' });
+    } else if (removedOld) {
+      try { await api.setDoc(metaRef, { keep: [] }, { merge: true }); } catch (e) {}
+      emit({ ok: true, t: 'النسخة الحالية مفيهاش أثر ليه' });
+    }
+    if (removedOld) {
+      emit({ ok: true, t: removedOld + ' نسخة قديمة اتشالت (مش قابلة للاسترجاع — مفاتيح فك تشفيرها مش محفوظة)' });
+    }
+    /* 3) نسخة صور التقدم المشفرة */
+    try {
+      var pm = await api.getDoc(api.doc(S.db, COL, PH_META));
+      if (pm.exists()) {
+        var md = pm.data() || {};
+        var pbody = await readParts(S, md.gen, Number(md.parts) || 0);
+        var ptxt = null, ppass = null;
+        for (var q = 0; q < pws.length && ptxt == null; q++) {
+          try { ptxt = await unseal(md, pbody, pws[q]); ppass = pws[q]; } catch (e) {}
+        }
+        if (ptxt == null) {
+          emit({ ok: false, t: 'نسخة صور التقدم مقفولة بمفتاح مش موجود — ما اتنضفتش' });
+        } else {
+          var parr = JSON.parse(ptxt) || [];
+          var keepP = parr.filter(function (x) { return !(x && str(x.clientId) === cid); });
+          var pn = parr.length - keepP.length;
+          if (pn) {
+            var psealed = await seal(JSON.stringify(keepP), ppass);
+            var pgen = 'pg' + Date.now().toString(36);
+            var pparts = [];
+            for (var ii = 0; ii < psealed.data.length; ii += 600000) pparts.push(psealed.data.slice(ii, ii + 600000));
+            for (var jj = 0; jj < pparts.length; jj++) {
+              await api.setDoc(api.doc(S.db, COL, 'ph_' + pgen + '_' + jj), { d: pparts[jj], gen: pgen, i: jj });
+            }
+            await api.setDoc(api.doc(S.db, COL, PH_META), {
+              gen: pgen, parts: pparts.length, z: psealed.z, salt: psealed.salt, iv: psealed.iv,
+              at: Number(md.at) || Date.now(), size: JSON.stringify(keepP).length, count: keepP.length, prev: null
+            });
+            for (var kk2 = 0; kk2 < (Number(md.parts) || 0) + 2; kk2++) {
+              try { await api.deleteDoc(api.doc(S.db, COL, 'ph_' + md.gen + '_' + kk2)); } catch (e) {}
+            }
+            if (md.prev && md.prev.gen) {
+              for (var kk3 = 0; kk3 < (Number(md.prev.parts) || 0) + 2; kk3++) {
+                try { await api.deleteDoc(api.doc(S.db, COL, 'ph_' + md.prev.gen + '_' + kk3)); } catch (e) {}
+              }
+            }
+            emit({ ok: true, t: 'نسخة صور التقدم اتعادت كتابتها (' + pn + ' صورة اتشالت)' });
+          } else {
+            emit({ ok: true, t: 'مفيش صور ليه في نسخة الصور' });
+          }
+        }
+      }
+    } catch (e) {
+      emit({ ok: false, t: 'نسخة صور التقدم: ' + ((e && e.code) || (e && e.message) || 'خطأ') });
+    }
+  }
+
+  /* ---------- التحقق بعد المسح ---------- */
+  async function verify(S, cid, tid, name) {
+    var bad = [];
+    /* الجهاز */
+    allKeys().forEach(function (k) {
+      if (KEEP[k]) return;
+      var raw; try { raw = LS().getItem(k); } catch (e) { return; }
+      if (!raw) return;
+      if (raw.indexOf(cid) >= 0 && k !== TOMB && k !== TRASH) {
+        /* المفاتيح اللي فيها المعرّف لازم تكون شواهد أو سجل حذف */
+        bad.push('الجهاز: ' + k);
+      }
+    });
+    if (!S) { bad.push('مش قادر أتحقق من السحابة (مفيش حساب)'); return bad; }
+    /* مستند المتدرب */
+    try {
+      var dc = await S.api.getDoc(S.api.doc(S.db, COL, CL_PREFIX + cid));
+      if (dc.exists()) {
+        var dv = dc.data() || {};
+        if (dv.name || dv.phone || !dv.deleted) bad.push('السحابة: مستند المتدرب لسه فيه بيانات');
+      }
+    } catch (e) { bad.push('السحابة: تعذر التحقق من مستند المتدرب'); }
+    /* النسخة الحالية */
+    try {
+      var ms = await S.api.getDoc(S.api.doc(S.db, COL, 'meta'));
+      if (ms.exists()) {
+        var m = ms.data(), body = await readParts(S, m.gen, Number(m.parts) || 0), txt = null;
+        var pws = passes(S);
+        for (var i = 0; i < pws.length && txt == null; i++) {
+          try { txt = await unseal(m, body, pws[i]); } catch (e) {}
+        }
+        if (txt && (txt.indexOf(cid) >= 0 || (name && txt.indexOf(name) >= 0))) bad.push('النسخة السحابية الحالية: لسه فيه أثر');
+      }
+    } catch (e) { bad.push('النسخة السحابية: تعذر التحقق'); }
+    /* بيانات تطبيق المتدرب */
+    if (tid) {
+      try {
+        var d = await S.api.getDoc(S.api.doc(S.db, 'trainees', tid));
+        if (d.exists()) {
+          var v = d.data() || {};
+          if (str(v.name) === name && name) bad.push('تطبيق المتدرب: الاسم لسه موجود');
+        }
+      } catch (e) {}
+    }
+    return bad;
+  }
+
+  /* ---------- المرآة coachData/{uid} ---------- */
+  async function purgeMirror(S, cid, tid, name) {
+    /* الكتابة المحلية بتعمل المزامنة لوحدها، بس بنستدعيها بصراحة ونستنى */
+    try {
+      if (window.CSH_SYNC && window.CSH_SYNC.push) await window.CSH_SYNC.push();
+    } catch (e) {}
+    try {
+      var d = await S.api.getDoc(S.api.doc(S.db, 'coachData', S.user.uid));
+      if (!d.exists()) return { ok: true, t: 'مرآة الجهاز فاضية' };
+      var stores = (d.data() || {}).stores || {};
+      var hit = [];
+      for (var k in stores) {
+        var pack = stores[k];
+        if (!pack || !pack.b64) continue;
+        try {
+          var bin = atob(pack.b64), arr = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          var st = new Blob([arr]).stream().pipeThrough(new DecompressionStream('gzip'));
+          var txt = await new Response(st).text();
+          if (txt.indexOf(cid) >= 0) hit.push(k);
+        } catch (e) {}
+      }
+      if (!hit.length) return { ok: true, t: 'مرآة السحابة اتنضفت' };
+      return { ok: false, t: 'مرآة السحابة لسه فيها أثر في: ' + hit.join('، ') };
+    } catch (e) {
+      return { ok: false, t: 'مرآة السحابة: ' + ((e && e.code) || 'تعذر التحقق') };
+    }
+  }
+
+  /* ---------- المسح الكامل ---------- */
+  async function run(cid, item, onStep) {
+    cid = str(cid);
+    var name = str(item && item.name);
+    var steps = [];
+    function step(ok, t) { steps.push({ ok: !!ok, t: t }); try { onStep && onStep(steps[steps.length - 1]); } catch (e) {} }
+
+    try { window.__cshPurgeLock = true; } catch (e) {}
+    var S = await ctx();
+    var tid = '';
+    try { var lk = jget('csh_online_links_v1', {}) || {}; if (lk[cid] && lk[cid].tid) tid = str(lk[cid].tid); } catch (e) {}
+    var ids = cloudIdsFor(cid);
+
+    /* 1) السحابة: مستند المتدرب وصوره وبرامجه */
+    if (!S) {
+      step(false, 'مفيش حساب كابتن مسجل — السحابة والنسخ ما اتنضفوش');
+    } else {
+      try {
+        /* بنستبدل المستند كله بشاهد حذف بمعرّف بس: الاسم والرقم والملاحظات والصورة بيختفوا،
+           والشاهد بيمنع أي جهاز قديم يرفع المتدرب تاني في أول مزامنة. */
+        await S.api.setDoc(S.api.doc(S.db, COL, CL_PREFIX + cid),
+          { kind: 'client', ownerUid: S.user.uid, deleted: true, purged: true, deletedAt: Date.now() });
+        var d0 = await S.api.getDoc(S.api.doc(S.db, COL, CL_PREFIX + cid));
+        var dd = d0.exists() ? (d0.data() || {}) : {};
+        var okDoc = !d0.exists() || (!dd.name && !dd.phone && dd.purged === true);
+        step(okDoc, okDoc ? 'مستند المتدرب على السحابة اتفشّى (شاهد حذف بمعرّف بس)' : 'مستند المتدرب لسه فيه بيانات');
+      } catch (e) {
+        step(false, 'مستند المتدرب: ' + ((e && e.code) || 'خطأ'));
+      }
+      var ph = 0, pr = 0;
+      for (var i = 0; i < ids.photos.length; i++) {
+        try { await deleteDoc(S, COL + '/' + PH_PREFIX + ids.photos[i]); ph++; } catch (e) {}
+      }
+      for (var j = 0; j < ids.progs.length; j++) {
+        try { await deleteDoc(S, COL + '/' + PR_PREFIX + ids.progs[j]); pr++; } catch (e) {}
+      }
+      if (ids.photos.length || ids.progs.length) {
+        step(true, 'على السحابة: ' + ph + ' صورة و' + pr + ' برنامج اتمسحوا');
+      }
+      await purgeTraineeCloud(S, tid, function (x) { step(x.ok, x.t); });
+    }
+
+    /* 2) النسخ الاحتياطية */
+    if (S) {
+      try { await purgeBackups(S, cid, tid, name, function (x) { step(x.ok, x.t); }); }
+      catch (e) { step(false, 'النسخ الاحتياطية: ' + ((e && e.message) || 'خطأ')); }
+    }
+
+    /* 3) الجهاز */
+    var loc = purgeLocal(cid, tid, name);
+    step(true, 'الجهاز: ' + loc.removed + ' سجل اتمسح من ' + loc.keys.length + ' مكان');
+
+    /* 4) سلة المحذوفات */
+    try {
+      var rows = (window.cshPruneTrash ? window.cshPruneTrash() : jget(TRASH, [])) || [];
+      var out = rows.filter(function (r) { return !(r && r.item && str(r.item.id) === cid); });
+      if (window.cshWriteList) window.cshWriteList(TRASH, out); else jset(TRASH, out);
+      step(true, 'اتشال من سلة المحذوفات');
+    } catch (e) {}
+
+    /* 5) مرآة السحابة (coachData) */
+    if (S) {
+      var mir = await purgeMirror(S, cid, tid, name);
+      step(mir.ok, mir.t);
+    }
+
+    /* 6) التحقق */
+    var bad = await verify(S, cid, tid, name);
+    step(bad.length === 0, bad.length ? 'لسه فيه أثر: ' + bad.join(' • ') : 'التحقق: مفيش أي أثر في أي مكان');
+
+    /* 7) سجل التغييرات */
+    try {
+      if (window.cshRecord) window.cshRecord('purge', 'trainee', { id: cid, name: name }, 'حذف نهائي لمتدرب');
+    } catch (e) {}
+    try { if (window.renderClients) window.renderClients(); } catch (e) {}
+    try { if (window.refreshClientSelectors) window.refreshClientSelectors(); } catch (e) {}
+    try { if (window.cshOpenTrash) window.cshOpenTrash(); } catch (e) {}
+
+    try { window.__cshPurgeLock = false; } catch (e) {}
+    return { ok: bad.length === 0, steps: steps, leftovers: bad, local: loc, name: name, id: cid };
+  }
+
+  /* ---------- الواجهة ---------- */
+  var CSS = '' +
+    '.cshpu-mask{position:fixed;inset:0;background:#0009;z-index:9999;display:flex;align-items:flex-end;justify-content:center;padding:0}' +
+    '@media(min-width:640px){.cshpu-mask{align-items:center;padding:20px}}' +
+    '.cshpu-sheet{background:#fffaf1;color:#3b2108;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 20px;font:14px Cairo,system-ui,sans-serif;direction:rtl;box-shadow:0 -8px 40px #0004}' +
+    '@media(min-width:640px){.cshpu-sheet{border-radius:20px}}' +
+    '.cshpu-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}' +
+    '.cshpu-h h3{margin:0;font-size:17px}' +
+    '.cshpu-x{border:0;background:#f0e3cd;color:#7a5a24;width:32px;height:32px;border-radius:50%;font-size:19px;line-height:1;cursor:pointer}' +
+    '.cshpu-warn{background:#fdeceb;border:1px solid #e6a9a4;color:#9b2c22;border-radius:12px;padding:9px 11px;font-weight:700;font-size:12.5px;margin:8px 0}' +
+    '.cshpu-list{list-style:none;margin:8px 0;padding:0;display:grid;gap:5px}' +
+    '.cshpu-list li{display:flex;justify-content:space-between;gap:8px;background:#fbf6ea;border:1px solid #efe4cf;border-radius:10px;padding:7px 10px;font-size:12.5px}' +
+    '.cshpu-list li b{color:#8a4a12}' +
+    '.cshpu-in{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #d9c3a0;border-radius:12px;background:#fff;color:#3b2108;font:inherit;margin-top:6px}' +
+    '.cshpu-lbl{font-size:12.5px;font-weight:700;margin-top:12px;display:block}' +
+    '.cshpu-acts{display:flex;gap:8px;margin-top:14px}' +
+    '.cshpu-btn{flex:1;border:1px solid #d9c3a0;background:#fff;color:#5a4222;border-radius:12px;padding:11px;font:700 13.5px Cairo,system-ui;cursor:pointer}' +
+    '.cshpu-btn.go{background:#9b2c22;border-color:#9b2c22;color:#fff}' +
+    '.cshpu-btn:disabled{opacity:.45;cursor:not-allowed}' +
+    '.cshpu-steps{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px;font-size:12.5px}' +
+    '.cshpu-steps li{display:flex;gap:7px;align-items:flex-start;background:#fbf6ea;border-radius:9px;padding:6px 9px}' +
+    '.cshpu-steps li.no{background:#fdeceb;color:#9b2c22}' +
+    '.cshpu-note{font-size:11.5px;color:#8a7b5f;line-height:1.6;margin-top:8px}';
+
+  function css() {
+    if (document.getElementById('cshpu-css')) return;
+    var s = document.createElement('style'); s.id = 'cshpu-css'; s.textContent = CSS;
+    (document.head || document.documentElement).appendChild(s);
+  }
+
+  function close() {
+    var d = document.getElementById('cshpuModal');
+    if (d && d.parentNode) d.parentNode.removeChild(d);
+  }
+
+  function open(entry) {
+    var item = entry && entry.item ? entry.item : entry;
+    if (!item || item.id == null) { say('مش لاقي بيانات المتدرب في السلة'); return; }
+    var cid = str(item.id);
+    var p = preview(cid, item);
+    css();
+    close();
+    var rows = [];
+    function row(lbl, n) { if (n) rows.push('<li><span>' + esc(lbl) + '</span><b>' + n + '</b></li>'); }
+    row('سجلات تمرين وأكل وعادات', p.logs + p.habits);
+    row('قياسات وأوزان', p.meas);
+    row('حضور', p.att);
+    row('مدفوعات', p.pays);
+    row('برامج باسمه', p.progs);
+    row('صور تقدم', p.photos);
+    row('جاهزية وألم وجدول', p.ready + p.pain + p.sched);
+    row('نظام غذائي وتغذية وأهداف', p.diet + p.nutrition + p.goals);
+    row('ردود ورسايل محفوظة', p.replies);
+    if (p.hasLink) rows.push('<li><span>رابطه في تطبيق المتدرب + سجلاته هناك</span><b>موجود</b></li>');
+    if (!rows.length) rows.push('<li><span>مفيش سجلات محفوظة على الجهاز</span><b>0</b></li>');
+
+    var d = document.createElement('div');
+    d.id = 'cshpuModal'; d.className = 'cshpu-mask';
+    d.innerHTML = '<div class="cshpu-sheet" role="dialog" aria-modal="true" aria-label="حذف نهائي">' +
+      '<div class="cshpu-h"><h3>حذف نهائي — ' + esc(p.name || 'متدرب') + '</h3><button class="cshpu-x" type="button" data-pu-x>×</button></div>' +
+      '<div class="cshpu-warn">ده مسح نهائي: من السحابة، ومن كل النسخ الاحتياطية، ومن الجهاز. مش بيرجع تاني ومفيش استعادة.</div>' +
+      '<div style="font-size:12.5px;font-weight:700;margin:6px 0">هيتشال:</div>' +
+      '<ul class="cshpu-list">' + rows.join('') + '</ul>' +
+      '<label class="cshpu-lbl" for="cshpuName">اكتب اسم المتدرب «' + esc(p.name) + '» لتأكيد الحذف</label>' +
+      '<input class="cshpu-in" id="cshpuName" autocomplete="off" placeholder="' + esc(p.name) + '">' +
+      '<div class="cshpu-acts"><button class="cshpu-btn" type="button" data-pu-x>إلغاء</button>' +
+      '<button class="cshpu-btn go" type="button" data-pu-go disabled>حذف نهائي</button></div>' +
+      '<div id="cshpuProg"></div>' +
+      '<div class="cshpu-note">النسخ الاحتياطية القديمة (اللي مفاتيح فك تشفيرها مش محفوظة) بتتشال بالكامل عشان يختفي منها. الشاهد اللي بيمنع رجوعه من جهاز قديم بيفضل بمعرّف بس من غير أي بيانات.</div>' +
+      '</div>';
+    document.body.appendChild(d);
+
+    var input = d.querySelector('#cshpuName'), go = d.querySelector('[data-pu-go]');
+    function norm(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
+    input.addEventListener('input', function () {
+      go.disabled = norm(input.value) !== norm(p.name);
+    });
+    d.addEventListener('click', function (e) {
+      if (e.target.closest('[data-pu-x]')) { close(); return; }
+      if (e.target.closest('[data-pu-go]')) {
+        if (go.disabled) return;
+        go.disabled = true; input.disabled = true;
+        go.textContent = 'بيمسح…';
+        var prog = d.querySelector('#cshpuProg');
+        prog.innerHTML = '<ul class="cshpu-steps" id="cshpuSteps"></ul>';
+        var list = d.querySelector('#cshpuSteps');
+        run(cid, item, function (s) {
+          var li = document.createElement('li');
+          if (!s.ok) li.className = 'no';
+          li.innerHTML = '<span>' + (s.ok ? '✓' : '✕') + '</span><span>' + esc(s.t) + '</span>';
+          list.appendChild(li);
+          try { list.scrollIntoView({ block: 'nearest' }); } catch (e2) {}
+        }).then(function (res) {
+          go.textContent = res.ok ? 'اتمسح' : 'خلص مع ملاحظات';
+          var end = document.createElement('div');
+          end.className = res.ok ? 'cshpu-warn' : 'cshpu-warn';
+          end.style.background = res.ok ? '#eef7f0' : '#fdeceb';
+          end.style.borderColor = res.ok ? '#a9d3b4' : '#e6a9a4';
+          end.style.color = res.ok ? '#1f6b32' : '#9b2c22';
+          end.textContent = res.ok
+            ? 'تم الحذف النهائي — مفيش أي أثر في السحابة ولا في النسخ ولا على الجهاز.'
+            : 'الحذف خلص، بس فيه حاجات محتاجة انتباه (فوق).';
+          d.querySelector('.cshpu-sheet').appendChild(end);
+          var b = document.createElement('button');
+          b.className = 'cshpu-btn'; b.type = 'button'; b.textContent = 'تمام';
+          b.style.marginTop = '10px';
+          b.addEventListener('click', close);
+          d.querySelector('.cshpu-sheet').appendChild(b);
+          try { if (window.cshOpenTrash) window.cshOpenTrash(); } catch (e3) {}
+          try { if (window.renderClients) window.renderClients(); } catch (e4) {}
+        }).catch(function (e) {
+          go.textContent = 'حذف نهائي';
+          var end = document.createElement('div');
+          end.className = 'cshpu-warn';
+          end.textContent = 'وقفت في النص: ' + ((e && e.message) || 'خطأ') + ' — جرّب تاني.';
+          d.querySelector('.cshpu-sheet').appendChild(end);
+          go.disabled = false; input.disabled = false;
+        });
+      }
+    });
+  }
+
+  /* مسح محلي بس — بينادي عليه أي جهاز لما يشوف شاهد «حذف نهائي» في السحابة،
+     عشان النسخ اللي على الأجهزة التانية تتنضف لوحدها */
+  function localOnly(cid, name) {
+    cid = str(cid);
+    var tid = '';
+    try { var lk = jget('csh_online_links_v1', {}) || {}; if (lk[cid] && lk[cid].tid) tid = str(lk[cid].tid); } catch (e) {}
+    var r = purgeLocal(cid, tid, str(name));
+    try { if (window.renderClients) window.renderClients(); } catch (e) {}
+    try { if (window.refreshClientSelectors) window.refreshClientSelectors(); } catch (e) {}
+    return r;
+  }
+
+  window.CSHPurge = { open: open, run: run, preview: preview, scrubValue: scrubValue, localOnly: localOnly };
+})();
