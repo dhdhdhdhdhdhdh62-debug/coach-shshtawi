@@ -11,12 +11,10 @@ function ago(t){var d=Date.now()-Number(t||0);if(!t)return '';var m=Math.round(d
 function waNum(p){var x=String(p||'').replace(/[^\d]/g,'');if(x.indexOf('00')===0)x=x.slice(2);if(x.length===11&&x.charAt(0)==='0')x='20'+x.slice(1);return x}
 function waLink(p,t){return 'https://wa.me/'+waNum(p)+'?text='+encodeURIComponent(t)}
 function mount(){
- var h=$('cshNewJoins');if(h)return h;
- var sec=$('page-home');if(!sec)return null;
- h=document.createElement('div');h.id='cshNewJoins';h.className='home-panel';
- h.style.cssText='margin:0 0 14px;padding:14px';
- sec.insertBefore(h,sec.firstChild);
- return h;
+ /* الكابتن طلب (٢ يناير): كارت «طلبات جديدة» مالوش لازمة في الرئيسية —
+    ليه تاب لوحده اسمه «طلبات». فبنمتنع عن إنشائه خالص بدل ما نخفيه.
+    الطلبات نفسها لسه بتتقرأ وتتعرض في تابها زي ما هي. */
+ return null;
 }
 function shell(title,sub,badge){
  return '<div class="home-panel-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">'
@@ -27,12 +25,6 @@ function shell(title,sub,badge){
 function render(list,msg){
  last={list:list,msg:msg};
  var h=mount();if(!h)return;
- /* نفس الطلبات بتيجي من Firestore أكتر من مرة، وكل مرة كنا بنعيد بناء الكارت
-    كله — ده كان بيحرّك الصفحة. بنقارن البصمة ونطلع لو مفيش تغيير حقيقي. */
- var sig=null;
- try{ sig=JSON.stringify([msg||'',(list||[]).map(function(r){return [r.id,r.name,r.phone,r.plan,r.goal,r.daysPerWeek,r.ref]}),Math.floor(Date.now()/60000)]); }catch(e){}
- if(sig&&h.getAttribute('data-njsig')===sig) return;
- if(sig) h.setAttribute('data-njsig',sig);
  if(msg){h.innerHTML=shell('📝 طلبات جديدة','متدربين سجّلوا من رابط التسجيل',0)+'<div class="muted" style="margin-top:8px">'+E(msg)+'</div>';bind(h);return}
  list=list||[];
  if(!list.length){
