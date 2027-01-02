@@ -62,8 +62,13 @@
   /* ---------- نضيف سجلات متدرب من أي شكل بيانات (مصفوفة، خريطة، أو متداخل) ----------
      بيدور جوه أي عمق: بيشيل أي عنصر معرّفه أو معرّف رابطه هو، وأي مفتاح اسمه المعرّف،
      وأي نص بيشاور عليه (زي رابط تطبيقه). dry=true بيعد بس من غير ما يغيّر حاجة. */
-  function deepScrub(v, cid, tid) {
+  function deepScrub(v, cid, tid, name) {
     var n = 0;
+    var NAME = (name && String(name).trim().length >= 3) ? String(name).trim() : '';
+    function hasName(o) {
+      if (!NAME) return false;
+      try { return JSON.stringify(o).indexOf(NAME) >= 0; } catch (e) { return false; }
+    }
     function hit(o) {
       if (!o || typeof o !== 'object') return false;
       return str(o.clientId) === cid || str(o.cid) === cid || str(o.client) === cid ||
@@ -75,7 +80,7 @@
         var out = [];
         for (var i = 0; i < node.length; i++) {
           var x = node[i];
-          if (x && typeof x === 'object' && !Array.isArray(x) && hit(x)) { n++; continue; }
+          if (x && typeof x === 'object' && !Array.isArray(x) && (hit(x) || hasName(x))) { n++; continue; }
           if (typeof x === 'string' && (x === cid || (tid && x === tid))) { n++; continue; }
           out.push(walk(x, depth + 1));
         }
@@ -87,6 +92,8 @@
           if (k === cid || (tid && k === tid)) { n++; return; }
           var val = node[k];
           if (typeof val === 'string' && (val.indexOf(cid) >= 0 || (tid && val.indexOf(tid) >= 0))) { n++; return; }
+          /* كاش أو سجل جواه اسمه بالحرف (زي كاش الخطط ولوحة المتابعة) */
+          if (val && typeof val === 'object' && hasName(val)) { n++; return; }
           o[k] = walk(val, depth + 1);
         });
         return o;
@@ -96,8 +103,8 @@
     return { value: walk(v, 0), removed: n };
   }
 
-  function scrubValue(key, val, cid, tid, dry) {
-    var r = deepScrub(val, cid, tid);
+  function scrubValue(key, val, cid, tid, dry, name) {
+    var r = deepScrub(val, cid, tid, name);
     if (!dry && r.removed) jset(key, r.value);
     return { changed: r.removed > 0, count: r.removed };
   }
@@ -130,7 +137,7 @@
     function count(key) {
       var v = jget(key, null);
       if (v == null) return 0;
-      return scrubValue(key, v, cid, tid, true).count;
+      return scrubValue(key, v, cid, tid, true, name).count;
     }
 
     var p = {
@@ -194,7 +201,7 @@
       var val;
       try { val = JSON.parse(raw); } catch (e) { return; }
       if (!val || typeof val !== 'object') return;
-      var r = scrubValue(k, val, cid, tid, false);
+      var r = scrubValue(k, val, cid, tid, false, name);
       if (r.changed) { report.removed += r.count; report.keys.push(k + ' (' + r.count + ')'); }
     });
     var a = scrubAudit(cid, name, false);
@@ -202,7 +209,9 @@
     /* نأكد إنه مش راجع: شاهد حذف بمعرّف بس */
     try {
       var t = jget(TOMB, {}); if (!t || typeof t !== 'object') t = {};
-      t[cid] = { deletedAt: Date.now(), purged: true };
+      /* بنحفظ معرّف رابطه كمان: لو الزرار اتنادى تاني بعد ما الرابط اتلغى،
+         بنعرف ننضف مفاتيحه وكاشاته المبنية على المعرّف ده */
+      t[cid] = { deletedAt: Date.now(), purged: true, tid: tid || '' };
       jset(TOMB, t);
     } catch (e) {}
     return report;
@@ -281,13 +290,14 @@
       t: 'بيانات تطبيق المتدرب: اتمسح ' + deleted + ' سجل' +
         (blocked ? ' • ' + blocked + ' سجل مش مسموح بمسحه من القواعد (' + blockedNames.join('، ') + ')' : '')
     });
-    /* 3) مستند المتدرب نفسه: يتفشّى من بياناته الشخصية */
+    /* 3) مستند المتدرب نفسه بيتشال خالص. لو سيبنا مستند موجود، شاشات الكابتن
+          بترجع تعمل كاش لملفه من القايمة، فبيظهر تاني في كاش الخطط ولوحة المتابعة. */
     try {
-      await api.setDoc(api.doc(S.db, 'trainees', tid),
-        { deleted: true, revoked: true, purgedAt: Date.now(), name: '', phone: '', updatedAt: Date.now() });
-      emit({ ok: true, t: 'ملف المتدرب في تطبيق المتدرب اتفشّى' });
+      await api.deleteDoc(api.doc(S.db, 'trainees', tid));
+      var gone = await api.getDoc(api.doc(S.db, 'trainees', tid));
+      emit({ ok: !gone.exists(), t: gone.exists() ? 'ملف المتدرب في تطبيق المتدرب لسه موجود' : 'ملف المتدرب في تطبيق المتدرب اتمسح' });
     } catch (e) {
-      emit({ ok: false, t: 'تعذر تفشّي ملف المتدرب: ' + ((e && e.code) || 'خطأ') });
+      emit({ ok: false, t: 'تعذر مسح ملف المتدرب: ' + ((e && e.code) || 'خطأ') });
     }
   }
 
@@ -367,7 +377,7 @@
         if (v.indexOf(cid) >= 0) { delete data[k]; n++; }   /* نص خام — بيتشال بالكامل */
         return;
       }
-      var r = deepScrub(v, cid, tid);
+      var r = deepScrub(v, cid, tid, name);
       if (r.removed) { n += r.removed; data[k] = r.value; }
     });
     if (name) {
@@ -607,10 +617,7 @@
     if (tid) {
       try {
         var d = await S.api.getDoc(S.api.doc(S.db, 'trainees', tid));
-        if (d.exists()) {
-          var v = d.data() || {};
-          if (str(v.name) === name && name) bad.push('تطبيق المتدرب: الاسم لسه موجود');
-        }
+        if (d.exists()) bad.push('تطبيق المتدرب: ملفه لسه موجود');
       } catch (e) {}
     }
     return bad;
@@ -656,6 +663,7 @@
     var S = await ctx();
     var tid = '';
     try { var lk = jget('csh_online_links_v1', {}) || {}; if (lk[cid] && lk[cid].tid) tid = str(lk[cid].tid); } catch (e) {}
+    if (!tid) { try { var tb = jget(TOMB, {}) || {}; if (tb[cid] && tb[cid].tid) tid = str(tb[cid].tid); } catch (e) {} }
     var ids = cloudIdsFor(cid);
 
     /* 1) السحابة: مستند المتدرب وصوره وبرامجه */
