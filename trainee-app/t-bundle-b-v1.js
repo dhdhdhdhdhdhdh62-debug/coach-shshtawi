@@ -401,9 +401,10 @@
     '.ob-row{display:flex;gap:8px}.ob-chip{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font:inherit;font-weight:700;cursor:pointer}.ob-chip.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}' +
     '.ob-fs{margin:6px 0 4px}.ob-fs b{display:block;margin-bottom:6px;font-size:14px}' +
     '.ob-list{margin-top:10px}.ob-it{padding:10px 0;border-bottom:1px solid var(--line)}.ob-it b{display:block;color:var(--gold2);margin-bottom:2px}.ob-it span,.ob-mut{color:var(--mut);font-size:13.5px;line-height:1.7}' +
-    '.ob-today{margin:10px 12px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}.ob-th{display:block;margin-bottom:10px;color:var(--gold2);font-size:15px}' +
-    '.ob-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ob-step{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font:inherit;font-size:13px;font-weight:700;cursor:pointer}' +
-    '.ob-step i{font-style:normal;font-size:22px}.ob-step.done{border-color:var(--ok);color:var(--ok)}' +
+    '.ob-today{display:flex;flex-direction:column;gap:6px;margin:10px 12px 2px;padding:0;border:0;background:none}.ob-today[hidden]{display:none!important}' +
+    '.ob-th{display:block;margin:0;color:var(--mut);font-size:11.5px;font-weight:700;letter-spacing:.2px}' +
+    '.ob-steps{display:flex;flex-wrap:wrap;gap:6px}.ob-step{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;min-height:30px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font:inherit;font-size:11.5px;font-weight:700;line-height:1;cursor:pointer}' +
+    '.ob-step i{font-style:normal;font-size:15px;line-height:1}.ob-step.done{border-color:var(--ok);color:var(--ok);background:transparent}' +
     '.ob-tour{position:fixed;inset:0;z-index:99997;background:#0008;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}.ob-tcard{pointer-events:auto;width:100%;max-width:560px;margin:0 0 calc(86px + env(safe-area-inset-bottom,0px));background:var(--panel);color:var(--txt);border:1px solid var(--gold);border-radius:18px;padding:16px;box-sizing:border-box}' +
     '.ob-hl{position:relative;z-index:99998!important;outline:3px solid var(--gold);outline-offset:3px;border-radius:12px;animation:obp 1.2s ease-in-out infinite}@keyframes obp{50%{outline-color:transparent}}';
   var st = el('style'); st.textContent = css; document.head.appendChild(st);
@@ -454,7 +455,7 @@ const lastPhoto=()=>new Promise(ok=>{try{const r=indexedDB.open('csh_photos',1);
 async function remind(){
  const tabs=$('tabs');if(!tabs||tabs.classList.contains('hidden')||!logs().length)return;
  const now=Date.now(),need=[];
- if(!logs().some(x=>x.kind==='body'&&x.weight&&now/864e5-day(x.date)<14))need.push(['body','وزنك']);
+ /* «وزنك» اتشال من الكارت ده وانتقل لتاب «سجلي» — الكارت بقى للصورة بس. */
  if(now-await lastPhoto()>14*864e5)need.push(['photos','صورة جديدة']);
  let b=$('pvRemind');
  if(!need.length){if(b)b.remove();return}
