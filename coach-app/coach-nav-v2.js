@@ -2,7 +2,7 @@
    مفيش نقل عناصر: كل مربع بيضغط الزرار الأصلي، والأصلي مخفي في مكانه. */
 (function(){
 'use strict';
-window.CSH_NAV_VER='csh-nav-43';
+window.CSH_NAV_VER='csh-nav-44';
 var $=function(i){return document.getElementById(i)};
 var BAR='cshBar', SHEET='cshToolsSheet';
 function css(){
@@ -17,8 +17,9 @@ function css(){
   +'box-shadow:0 -8px 24px #0003}'
   +'#'+BAR+' button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;'
   +'border:1px solid transparent;border-radius:14px;background:transparent;color:var(--muted);font:800 11.5px/1.2 Cairo,system-ui,sans-serif;cursor:pointer}'
-  +'#'+BAR+' button i{font-style:normal;font-size:19px;line-height:1}'
+  +'#'+BAR+' button i{font-style:normal;font-size:19px;line-height:1;display:flex;align-items:center;justify-content:center}'
   +'#'+BAR+' button.on{background:var(--panel2);border-color:var(--gold);color:var(--txt)}'
+  +'#'+BAR+' button i svg{width:21px;height:21px;display:block}'
   +'#'+BAR+' button .badge{position:absolute;transform:translate(16px,-10px);background:#c0392b;color:#fff;border-radius:99px;'
   +'font:800 10px/1 Cairo;padding:2px 5px}'
   /* زر «أدوات» — نفس مكوّن تطبيق المتدرب بالحرف: كبسولة واحدة، أيقونة ونص جنب بعض */
@@ -87,6 +88,15 @@ function css(){
   m.textContent+='#moreSheet .more-grid,#moreSheet .more-panel>h3{display:none!important}';
   document.head.appendChild(m);
 }
+/* أيقونات الشريط السفلي بـSVG بدل الإيموجي — الإيموجي (👥 🌐) كان بيطلع مربع فاضي
+   على أجهزة/خطوط مالهاش الجليف، فالرسم بقى واحد على كل الأجهزة. */
+var ICON={
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.6 12 3l9 7.6"/><path d="M5.6 9.6V21h12.8V9.6"/><path d="M9.6 21v-5.6h4.8V21"/></svg>',
+ clients:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.4 20.2c0-3.1 2.5-5.2 5.6-5.2s5.6 2.1 5.6 5.2"/><path d="M16.2 5.4a3 3 0 0 1 0 5.6"/><path d="M17.6 15.2c1.9.7 3 2.4 3 5"/></svg>',
+ builder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.2v5.6"/><path d="M6.2 6.8v10.4"/><path d="M17.8 6.8v10.4"/><path d="M21 9.2v5.6"/><path d="M6.2 12h11.6"/></svg>',
+ community:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2"/><path d="M12 3.4c2.4 2.5 3.7 5.4 3.7 8.6s-1.3 6.1-3.7 8.6c-2.4-2.5-3.7-5.4-3.7-8.6S9.6 5.9 12 3.4z"/></svg>',
+ requests:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 12.4h4.2l1.6 2.6h5.2l1.6-2.6h4.2"/><path d="M5 12.4 7.4 4.6h9.2L19 12.4v6.9H5z"/></svg>'
+};
 var MAIN=[['home','🏠','الرئيسية'],['clients','👥','المتدربين'],['builder','🏋️','البرامج'],['community','🌐','المجتمع'],['requests','📥','طلبات']];
 var TOOLS=[['communication','💬','التواصل'],['library','📚','مكتبة التمارين'],['methods','🧩','طرق التدريب'],
   ['membership','🎟️','الحضور والاشتراكات'],['schedule','🗓️','الجدول'],['progress','📈','التطور والأداء'],['trprog','📉','تطور المتدرب'],
@@ -112,7 +122,7 @@ function build(){
   var bar=document.createElement('div');bar.id=BAR;
   MAIN.forEach(function(it){
     var b=document.createElement('button');b.type='button';b.dataset.p=it[0];
-    b.innerHTML='<i>'+it[1]+'</i><span>'+it[2]+'</span>';
+    b.innerHTML='<i>'+(ICON[it[0]]||it[1])+'</i><span>'+it[2]+'</span>';
     b.addEventListener('click',function(){press(it[0]);paint()});
     bar.appendChild(b);
   });

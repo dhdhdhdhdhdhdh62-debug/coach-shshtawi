@@ -12,7 +12,9 @@ var PKEY='csh_ui_page_v1', PAT='csh_ui_page_at_v1', BKEY='csh_builder_draft_v1';
 var MAX_AGE=7*24*60*60*1000;
 var lastPage=null, ready=false, restored=false, touched=false;
 /* لو الرابط نفسه بيقول يفتح صفحة معيّنة (index.html?go=clients) — الرابط يكسب */
-var HAD_GO=/[?&]go=/.test(location.search);
+var HAD_GO=/[?&]go=/.test(location.search)||/^#?go=/.test(String(location.hash||'').replace(/^#/,''));
+/* الرابط طالب صفحة معيّنة: نبلّغ أي كود بيسترجع التاب إنه مايتغلّبش عليه */
+if(HAD_GO){try{window.__cshDeepLink=1}catch(e){}}
 /* صفحات بتعتمد على اختيار متدرب أو سياق معيّن — بنرجّع التاب الأب بتاعها بدل ما نفتحها فاضية */
 var PARENT={saved:'builder','client-profile':'clients',dashboard:'progress',intelligence:'progress',
   followup:'home','client-portal':'clients','trainee':'clients','archive':'home'};
@@ -63,6 +65,8 @@ function restorePage(){
   if(HAD_GO){window.__cshPageRestored=1;return true}
   var p=savedPage();
   if(!p||p==='home'){window.__cshPageRestored=1;return true} /* الرئيسية هي الافتراضي أصلًا */
+  /* الصفحة بقت مسؤوليتنا من أول لحظة — عشان مسترجع تاني مايفتحش تاب قديم في نفس الوقت */
+  window.__cshPageRestored=1;
   if(typeof window.go!=='function')return false;
   try{
     window.go(p);

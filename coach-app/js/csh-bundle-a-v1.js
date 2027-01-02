@@ -453,12 +453,15 @@
 
   /* الرجوع: استرجع نفس الصفحة ومكان السكرول */
   function restore() {
+    if (window.__cshDeepLink) return; /* الرابط نفسه طالب صفحة — مايتغلّبش عليه */
     var fromSub = cameFromSub();
     if (!flagged() && !fromSub) return;
     flag(false);
     var s = read();
     if (!s) return;
-    if (s.page && s.page !== page) {
+    /* الصفحة مسؤولية csh-keep-state-v1 (بترجّع آخر تاب محفوظ حتى بعد قفل التطبيق).
+       هنا بيفضل استرجاع مكان السكرول بس. */
+    if (s.page && s.page !== page && !window.__cshPageRestored && !window.__cshDeepLink) {
       page = s.page;
       try { if (typeof window.go === 'function') window.go(s.page); } catch (e) {}
     }

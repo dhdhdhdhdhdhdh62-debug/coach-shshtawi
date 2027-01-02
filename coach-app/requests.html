@@ -91,10 +91,17 @@ body{padding-bottom:78px}
 <script>
 (function(){
   var bar=document.createElement('div');bar.id='rqBar';
-  bar.innerHTML='<a href="index.html?go=home">🏠<span>الرئيسية</span></a>'
-   +'<a href="index.html?go=clients">👥<span>المتدربين</span></a>'
-   +'<a href="index.html?go=builder">🏋️<span>البرامج</span></a>'
+  /* التاب المطلوب بيتكتب في نفس المكان اللي التطبيق بيسترجع منه،
+     لأن أي ?query في الرابط بيضيع من عامل الخدمة وقت التنقل. */
+  function goTab(p){try{localStorage.setItem('csh_ui_page_v1',p);localStorage.setItem('csh_ui_page_at_v1',String(Date.now()))}catch(e){}location.href='index.html'}
+  bar.innerHTML='<a href="index.html">🏠<span>الرئيسية</span></a>'
+   +'<a href="index.html">👥<span>المتدربين</span></a>'
+   +'<a href="index.html">🏋️<span>البرامج</span></a>'
    +'<a class="on" href="requests.html">📥<span>طلبات</span></a>';
+  [['home',0],['clients',1],['builder',2]].forEach(function(x){
+    var a=bar.children[x[1]];
+    if(a)a.addEventListener('click',function(ev){ev.preventDefault();goTab(x[0])});
+  });
   document.body.appendChild(bar);
   var off=document.createElement('div');off.id='rqOff';
   off.textContent='🔌 أوفلاين — الطلبات الجديدة هتظهر أول ما النت يرجع';

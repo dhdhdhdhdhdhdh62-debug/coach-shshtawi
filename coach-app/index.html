@@ -2927,7 +2927,7 @@ window.addEventListener('csh:exercises-ready',function(){
    else{changed.forEach(function(n){if(n.nodeValue===n.__eg)n.nodeValue=n.__en});changed.clear()}}});
 })();
 </script>
-<script src="js/app-main.js?v=36"></script><script src="js/csh-keep-state-v1.js?v=4"></script><script  defer src="js/csh-used-count-v1.js?v=2"></script><script defer src="js/csh-bundle-a-v1.js?v=3"></script><script  defer src="js/csh-ar-names-v1.js?v=74"></script><script  defer src="js/csh-lib-focus-v1.js?v=5"></script><script>document.addEventListener("DOMContentLoaded",()=>{try{renderGoalGuide()}catch(e){}});</script>
+<script src="js/app-main.js?v=36"></script><script src="js/csh-keep-state-v1.js?v=7"></script><script  defer src="js/csh-used-count-v1.js?v=2"></script><script defer src="js/csh-bundle-a-v1.js?v=5"></script><script  defer src="js/csh-ar-names-v1.js?v=74"></script><script  defer src="js/csh-lib-focus-v1.js?v=5"></script><script>document.addEventListener("DOMContentLoaded",()=>{try{renderGoalGuide()}catch(e){}});</script>
 
 
 <style id="wv-css">
@@ -3417,9 +3417,12 @@ html[data-theme=light] body .csh-sheet .saveditem small{color:#6b4a2b}
 <script id="csh-pe" defer src="js/csh-profile-edit-v1.js?v=1"></script>
 <script id="csh-aso" defer src="js/csh-assess-open-v1.js?v=1"></script>
 <script id="coach-go-v1">/* اختصارات الشاشة الرئيسية للكابتن: ?go=followup|clients|nutrition|library|home|membership */
-(function(){try{var q=new URLSearchParams(location.search),g=q.get('go');if(!g)return;
-var ok={followup:1,clients:1,nutrition:1,library:1,home:1,schedule:1,membership:1};if(!ok[g])return;
-q.delete('go');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
+(function(){try{var q=new URLSearchParams(location.search),g=q.get('go'),hq=null;
+/* #go= كمان: عامل الخدمة بيشيل الـ?query وقت التنقل، فاللينكات جوه التطبيق بقت بالهاش */
+if(!g){var hh=String(location.hash||'').replace(/^#/,'');if(/^go=/.test(hh)){hq=new URLSearchParams(hh);g=hq.get('go')}}
+if(!g)return;
+var ok={followup:1,clients:1,nutrition:1,library:1,home:1,schedule:1,membership:1,builder:1,community:1};if(!ok[g])return;
+q.delete('go');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+(hq?'':location.hash));
 var tries=0;(function run(){if(typeof window.go==='function'&&document.getElementById('page-'+g)){try{window.go(g)}catch(_){}return}
 if(++tries<40)setTimeout(run,150)})();}catch(_){}})();</script>
 <style id="csh-kpi-compact-v1">
@@ -3635,7 +3638,7 @@ window.go=function(page){
   window.__cshCurPage=page;
   return g.apply(this,arguments);
 };})();</script>
-<script  defer src="coach-nav-v2.js?v=22"></script>
+<script  defer src="coach-nav-v2.js?v=23"></script>
 <script  defer src="push-config.js?v=3"></script>
 <script  defer src="push-web.js?v=13"></script>
 <script  defer src="js/csh-clients-cloud-v1.js?v=85"></script><script  defer src="js/csh-photo-cloud-v1.js?v=2"></script>
