@@ -26,10 +26,8 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/trainees/$(tid)/linkAccess/status)
         && st.data.enabled == true
         && (exists(/databases/$(database)/documents/trainees/$(tid)/devices/$(request.auth.uid))
-            || (exists(/databases/$(database)/documents/trainees/$(tid)/linkAccess/claim)
-                && get(/databases/$(database)/documents/trainees/$(tid)/linkAccess/claim).data.uid == request.auth.uid)
-            || (!exists(/databases/$(database)/documents/trainees/$(tid)/linkAccess/claim)
-                && st.data.get('devicesOnly', false) != true));
+            || st.data.get('claimUid', '') == request.auth.uid
+            || (st.data.get('claimUid', '') == '' && st.data.get('devicesOnly', false) != true));
     }
     function canAccess(tid) { return isCoach() || ((isMember(tid) || hasApprovedLink(tid)) && subOpen(tid)); }
 
@@ -238,22 +236,20 @@ service cloud.firestore {
                       .hasOnly(['profile', 'updatedAt'])
                     && validTrialProfile(request.resource.data.profile))))));
 
-      // المتدرب المجهول يقرا حالة الرابط، ويقدر يسجّل نفسه «صاحب الرابط» مرة واحدة بس
-      // (create بس، ولو مفيش claim). أي تعديل أو مسح للـclaim للكابتن وحده.
+      // المتدرب المجهول يقرا حالة الرابط، ويقدر يحجز الرابط لنفسه مرة واحدة بس:
+      // تحديث واحد على مستند الحالة، وبس الحقل claimUid من فاضي لـuid بتاعه.
+      // أي تعديل تاني (أو مسح الربط) للكابتن وحده.
       match /linkAccess/{accessId} {
-        allow get: if isCoach() || (isTrainee() && (accessId == 'status' || accessId == 'claim'));
+        allow get: if isCoach() || (isTrainee() && accessId == 'status');
         allow list: if false;
-        allow create: if isCoach()
-          || (accessId == 'claim'
+        allow create, delete: if isCoach();
+        allow update: if isCoach()
+          || (accessId == 'status'
             && isTrainee()
-            && !exists(/databases/$(database)/documents/trainees/$(tid)/linkAccess/claim)
-            && exists(/databases/$(database)/documents/trainees/$(tid)/linkAccess/status)
-            && get(/databases/$(database)/documents/trainees/$(tid)/linkAccess/status).data.enabled == true
-            && request.resource.data.keys().hasOnly(['uid', 'at'])
-            && request.resource.data.uid == request.auth.uid
-            && request.resource.data.uid is string
-            && request.resource.data.at is number);
-        allow update, delete: if isCoach();
+            && resource.data.enabled == true
+            && resource.data.get('claimUid', '') == ''
+            && request.resource.data.claimUid == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimUid']));
       }
 
       // الأجهزة المسموحة للرابط: الكابتن وحده يضيف أو يشيل جهاز.

@@ -43,15 +43,14 @@
     var A=api(),D=db(); if(!A||!D)return {allowed:[],pend:[],locked:false};
     var res=await Promise.all([
       withTimeout(A.getDocs(A.collection(D,'trainees',tid,'devices')),12000,'devices').catch(function(){return {forEach:function(){}}}),
-      withTimeout(A.getDoc(A.doc(D,'trainees',tid,'linkAccess','status')),12000,'devices').catch(function(){return null}),
-      withTimeout(A.getDoc(A.doc(D,'trainees',tid,'linkAccess','claim')),12000,'claim').catch(function(){return null})
+      withTimeout(A.getDoc(A.doc(D,'trainees',tid,'linkAccess','status')),12000,'devices').catch(function(){return null})
     ]);
-    var dv=res[0],st=res[1],claimSnap=res[2],allowed=[];
+    var dv=res[0],st=res[1],allowed=[];
     try{ dv.forEach(function(d){ var x=d.data()||{}; allowed.push({uid:d.id,at:Number(x.addedAt)||0,label:String(x.label||x.platform||'')}); }); }catch(e){}
     var pend=(((window.__cshDevices||{})[tid]||{}).pend||[]).slice();
     var locked=!!(st&&st.exists&&st.exists()&&st.data().enabled===true&&st.data().devicesOnly===true);
     var claim=null;
-    try{ if(claimSnap&&claimSnap.exists&&claimSnap.exists()){var cd=claimSnap.data()||{};claim={uid:String(cd.uid||''),at:Number(cd.at)||0}} }catch(e){}
+    try{ if(st&&st.exists&&st.exists()){var cd=st.data()||{};if(cd.claimUid)claim={uid:String(cd.claimUid||''),at:Number(cd.claimAt)||0}} }catch(e){}
     window.__cshDevData=window.__cshDevData||{};
     window.__cshDevData[tid]={allowed:allowed,pend:pend,locked:locked,claim:claim};
     return window.__cshDevData[tid];
@@ -122,7 +121,7 @@
     var A=api(),D=db(); if(!A||!D||!tid)return;
     if(!confirm('هنفك ربط الرابط بالجهاز الحالي. أول جهاز يفتح الرابط بعد كده هو اللي هيبقى صاحبه، والجهاز القديم مش هيفتح. نكمّل؟'))return;
     try{
-      await A.deleteDoc(A.doc(D,'trainees',tid,'linkAccess','claim'));
+      await A.updateDoc(A.doc(D,'trainees',tid,'linkAccess','status'),{claimUid:'',claimAt:0});
       note('اتفك الربط — الرابط هيرتبط بأول جهاز يفتحه');
       try{ window.__cshLinkState&&(window.__cshLinkState[tid]=true) }catch(e){}
       paint(tid);
