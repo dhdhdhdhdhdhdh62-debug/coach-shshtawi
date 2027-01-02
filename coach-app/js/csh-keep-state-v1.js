@@ -1,24 +1,81 @@
-/* csh-keep-state-v1 — التطبيق يفضل زي ما هو لو الموبايل رجّعه من الخلفية أو أعاد تحميل الصفحة.
-   بيحفظ: الصفحة المفتوحة، ومسودة مصمم البرامج (الاسم/الهدف/المستوى/الملاحظات/المتدرب/التمارين).
-   بيسترجعها أول ما الصفحة تفتح تاني. مفيش أي كتابة سحابية هنا — كله محلي. */
+/* csh-keep-state-v1 — التطبيق يفضل زي ما هو لو الموبايل رجّعه من الخلفية، أو أعاد تحميل الصفحة،
+   أو المستخدم قفل التطبيق وفتحه تاني.
+   بيحفظ: الصفحة/التاب المفتوح، ومسودة مصمم البرامج (الاسم/الهدف/المستوى/الملاحظات/المتدرب/التمارين).
+   بيسترجعها أول ما الصفحة تفتح تاني. مفيش أي كتابة سحابية هنا — كله محلي.
+
+   ملاحظة مهمة (تعديل يناير 2027): قبل كده الملف ده كان بيحفظ الصفحة ومش بيرجّعها أبدًا،
+   وأول ما التطبيق يفتح من جديد كان بيحفظ «home» فوق آخر تاب، فيرجع المستخدم للرئيسية
+   كل مرة. دلوقتي: الاسترجاع بيحصل قبل أي حفظ، والملف بيستنى لحد ما go() تبقى جاهزة. */
 (function(){
 'use strict';
-var PKEY='csh_ui_page_v1', BKEY='csh_builder_draft_v1', lastPage=null, ready=false;
+var PKEY='csh_ui_page_v1', PAT='csh_ui_page_at_v1', BKEY='csh_builder_draft_v1';
+var MAX_AGE=7*24*60*60*1000;
+var lastPage=null, ready=false, restored=false, touched=false;
+/* صفحات بتعتمد على اختيار متدرب أو سياق معيّن — بنرجّع التاب الأب بتاعها بدل ما نفتحها فاضية */
+var PARENT={saved:'builder','client-profile':'clients',dashboard:'progress',intelligence:'progress',
+  followup:'home','client-portal':'clients','trainee':'clients','archive':'home'};
 function $(id){return document.getElementById(id)}
+function exists(p){try{return !!(p&&document.getElementById('page-'+p))}catch(e){return false}}
+function markTouched(){touched=true}
 function curPage(){
   try{
+    var b=document.querySelector('nav.nav button.active[data-page]');
+    if(b&&b.dataset&&exists(b.dataset.page))return b.dataset.page;
+    if(window.__cshPage&&exists(window.__cshPage))return window.__cshPage;
     var el=document.querySelector('main > section:not(.hidden)');
-    if(!el||!el.id) return null;
-    return el.id.indexOf('page-')===0?el.id.slice(5):el.id;
-  }catch(e){return null}
+    if(el&&el.id&&el.id.indexOf('page-')===0)return el.id.slice(5);
+  }catch(e){}
+  return null;
 }
 function snapPage(){
+  if(!restored)return; /* مفيش كتابة فوق آخر تاب قبل ما نحاول نرجّعه */
   try{
     var p=curPage();
     if(!p||p===lastPage)return;
     lastPage=p;
     localStorage.setItem(PKEY,p);
+    localStorage.setItem(PAT,String(Date.now()));
+    syncSessionPage(p);
   }catch(e){}
+}
+function savedPage(){
+  var p=null,at=0;
+  try{p=localStorage.getItem(PKEY);at=Number(localStorage.getItem(PAT)||0)}catch(e){return null}
+  if(!p)return null;
+  if(at&&Date.now()-at>MAX_AGE)return null;
+  if(PARENT[p])p=PARENT[p];
+  return exists(p)?p:null;
+}
+/* بنزامن نسخة الجلسة (csh_state_coach) مع الصفحة اللي رجّعناها، عشان أي كود تاني
+   بيسترجع من الجلسة مايرجّعش صفحة قديمة ويقلب الصفحة علينا. */
+function syncSessionPage(p){
+  try{
+    var k='csh_state_coach';
+    if(location.pathname.indexOf('/coach-app/')<0)return;
+    var o={};try{o=JSON.parse(sessionStorage.getItem(k)||'{}')||{}}catch(e){o={}}
+    o.page=p;o.at=Date.now();
+    sessionStorage.setItem(k,JSON.stringify(o));
+  }catch(e){}
+}
+function restorePage(){
+  var p=savedPage();
+  if(!p||p==='home'){window.__cshPageRestored=1;return true} /* الرئيسية هي الافتراضي أصلًا */
+  if(typeof window.go!=='function')return false;
+  try{
+    window.go(p);
+    var sec=$('page-'+p);
+    if(sec&&sec.classList.contains('hidden'))window.go(p);
+    if(sec&&sec.classList.contains('hidden'))return false;
+    lastPage=p;
+    window.__cshPageRestored=1;
+    syncSessionPage(p);
+    return true;
+  }catch(e){return false}
+}
+function tryRestore(tries){
+  if(touched)return;
+  if(restorePage()){restored=true;snapPage();return}
+  if(tries>0)setTimeout(function(){tryRestore(tries-1)},150);
 }
 function snapBuilder(){
   try{
@@ -56,24 +113,25 @@ function restoreBuilder(){
     }
   }catch(e){}
 }
-function restorePage(){
-  var p=null;
-  try{p=localStorage.getItem(PKEY)}catch(e){}
-  if(!p||p==='home')return;
-  if(!$('page-'+p))return;
-  try{go(p)}catch(e){}
-}
 function start(){
   if(ready)return; ready=true;
   restoreBuilder();
-  snapPage();
+  ['pointerdown','keydown','wheel','touchstart'].forEach(function(t){
+    document.addEventListener(t,markTouched,{capture:true,passive:true,once:true});
+  });
+  /* الاسترجاع الأول: أول ما go() تبقى موجودة */
+  tryRestore(20);
+  /* لو الصفحة اتأخرت في الرسم أو حاجة أعادت بناء الرئيسية، بنأكد تاني — بس لو المستخدمش لمس حاجة */
+  setTimeout(function(){if(!restored)tryRestore(6);else if(!touched&&savedPage()&&savedPage()!=='home'&&curPage()==='home'){tryRestore(2)}},1500);
+  /* لو go() ما جاتش خالص (نسخة قديمة/خطأ)، بنفكّ القفل عشان الحفظ يشتغل عادي */
+  setTimeout(function(){if(!restored){restored=true;window.__cshPageRestored=1;snapPage()}},5000);
   setInterval(snapPage,600);
   setInterval(snapBuilder,1500);
   document.addEventListener('input',function(e){ if(e.target&&e.target.closest&&e.target.closest('#page-builder')) snapBuilder(); },true);
   document.addEventListener('change',function(e){ if(e.target&&e.target.closest&&e.target.closest('#page-builder')) snapBuilder(); },true);
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(start,700)});else setTimeout(start,700);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(start,120)});else setTimeout(start,120);
 addEventListener('pagehide',function(){snapPage();snapBuilder()});
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){snapPage();snapBuilder()}});
-window.CSHKeepState={save:function(){snapPage();snapBuilder()},clearBuilder:function(){try{localStorage.removeItem(BKEY)}catch(e){}}};
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){snapPage();snapBuilder()}else if(!restored){tryRestore(4)}});
+window.CSHKeepState={save:function(){snapPage();snapBuilder()},restore:function(){restored=false;touched=false;tryRestore(20)},clearBuilder:function(){try{localStorage.removeItem(BKEY)}catch(e){}}};
 })();

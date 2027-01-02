@@ -2,7 +2,7 @@
    مفيش نقل عناصر: كل مربع بيضغط الزرار الأصلي، والأصلي مخفي في مكانه. */
 (function(){
 'use strict';
-window.CSH_NAV_VER='csh-nav-42';
+window.CSH_NAV_VER='csh-nav-43';
 var $=function(i){return document.getElementById(i)};
 var BAR='cshBar', SHEET='cshToolsSheet';
 function css(){
@@ -87,7 +87,7 @@ function css(){
   m.textContent+='#moreSheet .more-grid,#moreSheet .more-panel>h3{display:none!important}';
   document.head.appendChild(m);
 }
-var MAIN=[['home','🏠','الرئيسية'],['requests','📥','طلبات'],['clients','👥','المتدربين'],['builder','🏋️','البرامج'],['community','🌐','المجتمع']];
+var MAIN=[['home','🏠','الرئيسية'],['clients','👥','المتدربين'],['builder','🏋️','البرامج'],['community','🌐','المجتمع'],['requests','📥','طلبات']];
 var TOOLS=[['communication','💬','التواصل'],['library','📚','مكتبة التمارين'],['methods','🧩','طرق التدريب'],
   ['membership','🎟️','الحضور والاشتراكات'],['schedule','🗓️','الجدول'],['progress','📈','التطور والأداء'],['trprog','📉','تطور المتدرب'],
   ['nutrition','🥗','التغذية'],['trials','🎁','التجريبيين واللينكات'],['guide','📘','دليل الاستخدام'],

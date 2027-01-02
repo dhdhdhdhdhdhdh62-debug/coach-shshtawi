@@ -27,13 +27,25 @@ setInterval(addX,300);
 const coach=()=>typeof window.go==='function'&&!!document.getElementById('page-home');
 const arm=()=>{if(!(history.state&&history.state.cshBack))try{history.pushState({csh:1,cshBack:1},'')}catch(e){}};
 addEventListener('pointerdown',arm,true);
+/* الرجوع من صفحة جوه تاب بيرجع للتاب بتاعها، مش للرئيسية */
+const PARENT={saved:'builder','client-profile':'clients',dashboard:'progress',intelligence:'progress',
+  followup:'home','client-portal':'clients','trainee':'clients','archive':'home',loadmgmt:'membership',
+  beforeafter:'progress',trprog:'progress',reviews:'home',weekly:'home',numbers:'home'};
+const visPage=()=>{const s=document.querySelector('main > section:not(.hidden)');return s&&s.id&&s.id.indexOf('page-')===0?s.id.slice(5):''};
+function stepBack(){
+  const cur=visPage(), p=PARENT[cur];
+  if(!p||!document.getElementById('page-'+p))return false;
+  try{window.go(p)}catch(e){return false}
+  try{scrollTo(0,0)}catch(e){}
+  return true;
+}
 let warned=0;
 addEventListener('popstate',e=>{
   const top=open().pop();
   if(top){e.stopImmediatePropagation();close(top);arm();return}
   if(coach()){
     const h=document.getElementById('page-home');
-    if(h.classList.contains('hidden')){window.go('home');scrollTo(0,0);arm();return}
+    if(h.classList.contains('hidden')){ if(stepBack()){arm();return} window.go('home');scrollTo(0,0);arm();return }
   }else{
     const p=document.getElementById('prog');
     if(p&&p.classList.contains('hidden')){setTimeout(arm,0);return}

@@ -655,9 +655,10 @@
     var st = read();
     if (!st || !st.at || Date.now() - st.at > MAX_AGE) return;
     var go = 0;
-    /* الصفحة/التبويب */
+    /* الصفحة/التبويب — لو csh-keep-state-v1 استرجعت الصفحة بالفعل، هي المسؤولة
+       (وإلا ممكن ترجّع صفحة قديمة من الجلسة وتقلبها). السكرول والشيت بيفضلوا هنا. */
     try {
-      if (st.page) {
+      if (st.page && !window.__cshPageRestored) {
         if (app === 'coach' && typeof window.go === 'function') {
           var shown = document.querySelector('main > section:not(.hidden)');
           if (!shown || shown.id !== 'page-' + st.page) window.go(st.page);
