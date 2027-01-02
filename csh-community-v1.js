@@ -681,8 +681,11 @@
   function prune() {
     var f = S.fb, F = f.F;
     if (MODE === 'coach') {
-      return F.getCountFromServer(F.collection(f.db, 'community')).then(function (c) {
-        if (Number(c.data().count || 0) <= MAX_KEEP) return null;
+      /* مرة واحدة كل 24 ساعة بدل كل فتحة: استعلام العدّ كان بيترفض (429) مع كل تحميل */
+      try { if (Date.now() - Number(localStorage.getItem('csh_community_prune_at') || 0) < 86400000) return Promise.resolve(null); } catch (e) {}
+      return F.getDocs(F.query(F.collection(f.db, 'community'), F.orderBy('ts', 'asc'), F.limit(MAX_KEEP + 20))).then(function (snap) {
+        try { localStorage.setItem('csh_community_prune_at', String(Date.now())); } catch (e) {}
+        if (snap.size <= MAX_KEEP) return null;
         return F.getDocs(F.query(F.collection(f.db, 'community'), F.orderBy('ts', 'asc'), F.limit(20))).then(function (snap) {
           return Promise.all(snap.docs.map(function (d) { return F.deleteDoc(d.ref).catch(function () {}); }));
         });
