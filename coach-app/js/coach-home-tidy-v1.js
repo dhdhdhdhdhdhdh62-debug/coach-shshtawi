@@ -16,7 +16,13 @@
       + '@media (max-width:520px){#coachAv,.coach-av{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}.csh-credit{min-height:53px}}'
       /* بلوك home-priority بيتكوّن ويترمى خلال ثانيتين وبيفضل فاضي في الآخر —
          فبيحرّك الصفحة مرتين من غير فايدة. بنستخبيه من الأول: نفس الشكل النهائي. */
-      + '#page-home .home-priority{display:none!important}';
+      + '#page-home .home-priority{display:none!important}'
+      /* حجز مكان الكروت بمقاساتها النهائية: الصفحة تترسم مرة واحدة بمكانها
+         النهائي، والنص يتحط جوه الكارت لما يوصل بدل ما الكارت يكبر ويعيد الترتيب. */
+      + '#chKpis{min-height:72px}#cshNeeds{min-height:130px}#cshNewJoins{min-height:132px}'
+      + '#chAlertStrip{min-height:72px}#chToday{min-height:34px}'
+      /* شكل الحجز وهو فاضي: بلوك فاتح زي المعاينة */
+      + '#chKpis:empty,#cshNeeds:empty,#cshNewJoins:empty{background:#efe7d6!important;border:1px solid #e2d5ba!important;border-radius:16px!important}';
     document.head.appendChild(s);
   })();
   var ORDER = ['chHero', 'chStart', 'chKpis', 'chAlertStrip', 'chSysLine', 'cshNeeds', 'cshAbsent', 'chToday', 'cshBoard', 'chQuick', 'chActivity', 'chMoreKpis'];
