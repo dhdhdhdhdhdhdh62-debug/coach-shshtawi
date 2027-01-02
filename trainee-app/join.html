@@ -41,7 +41,7 @@ button.go:disabled{opacity:.6}
 .wiz-head{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 12px}
 .wiz-top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;font-weight:800}
 .wiz-track{height:7px;background:var(--line);border-radius:20px;overflow:hidden;margin-top:9px}
-.wiz-track i{display:block;height:100%;width:16.66%;background:var(--gold);border-radius:20px;transition:width .2s}
+.wiz-track i{display:block;height:100%;width:25%;background:var(--gold);border-radius:20px;transition:width .2s}
 .wiz-dots{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}
 .wiz-dots span{font-size:10px;color:var(--mut);padding:3px 7px;border:1px solid var(--line);border-radius:20px}
 .wiz-dots span.on{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:800}
@@ -69,9 +69,9 @@ button.go:disabled{opacity:.6}
 <form id="f" novalidate autocomplete="off">
 <input class="hp" name="website" tabindex="-1" aria-hidden="true">
 <div class="wiz-head" id="wizHead" aria-live="polite">
- <div class="wiz-top"><span id="wizTitle">الخطوة 1 من 6</span><span id="wizPercent">17%</span></div>
- <div class="wiz-track"><i id="wizBar"></i></div>
- <div class="wiz-dots" id="wizDots"><span class="on">بياناتك</span><span>الهدف</span><span>التمرين</span><span>الأكل (اختياري)</span><span>مراجعة</span></div>
+ <div class="wiz-top"><span id="wizTitle">الخطوة 1 من 4 — بياناتك وهدفك</span><span id="wizPercent" dir="ltr">25%</span></div>
+ <div class="wiz-track"><i id="wizBar" style="width:25%"></i></div>
+ <div class="wiz-dots" id="wizDots"><span class="on">بياناتك وهدفك</span><span>التمرين</span><span>الأكل (اختياري)</span><span>مراجعة</span></div>
 </div>
 
 <div class="card wiz-step" data-wiz-step="1"><h2>👤 بياناتك</h2>
@@ -81,9 +81,10 @@ button.go:disabled{opacity:.6}
 <div><label for="age">السن</label><input id="age" type="number" inputmode="numeric" min="8" max="90"></div>
 <div><label for="height">الطول (سم)</label><input id="height" type="number" inputmode="numeric" min="100" max="230"></div>
 <div><label for="weight">الوزن (كجم)</label><input id="weight" type="number" inputmode="decimal" min="25" max="300" step="0.1"></div>
-</div></div>
+</div>
 
-<div class="card wiz-step" data-wiz-step="2"><h2>🎯 الهدف والاشتراك</h2>
+<div id="goalPlanBox" style="margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)">
+<h2 style="font-size:15px;margin:0 0 4px">🎯 الهدف والاشتراك</h2>
 <label for="goal">هدفك إيه؟</label>
 <select id="goal"><option value="">اختار</option><option>تخفيض</option><option>تضخيم</option><option>قوة</option><option>خسارة وزن</option><option>زيادة عضلات</option><option>تضخيم وتنشيف</option><option>لياقة وصحة عامة</option><option>تأهيل بعد إصابة</option><option>حاجة تانية</option></select>
 <label for="plan">طريقة الاشتراك</label>
@@ -93,9 +94,9 @@ button.go:disabled{opacity:.6}
 <div id="discMsg" style="font-size:13px;font-weight:700;margin-top:4px" aria-live="polite"></div>
 <label for="refc">كود صاحبك <span style="font-weight:600;opacity:.7">(اختياري — لو حد من أصحابك قالك عليه)</span></label>
 <input id="refc" maxlength="20" placeholder="مثال: CSAB12CD" dir="ltr" autocapitalize="characters" autocomplete="off">
-</div>
+</div></div>
 
-<div class="card wiz-step" data-wiz-step="3"><h2>🏋️ التمرين</h2>
+<div class="card wiz-step" data-wiz-step="2"><h2>🏋️ التمرين</h2>
 <label>كام يوم في الأسبوع تقدر تتمرن؟</label>
 <div class="chips" id="daysPerWeek"><label><input type="radio" name="dpw" value="2"><span>2</span></label><label><input type="radio" name="dpw" value="3"><span>3</span></label><label><input type="radio" name="dpw" value="4"><span>4</span></label><label><input type="radio" name="dpw" value="5"><span>5</span></label><label><input type="radio" name="dpw" value="6"><span>6</span></label></div>
 <label>الأيام المناسبة ليك <small>(اختياري)</small></label>
@@ -110,7 +111,7 @@ button.go:disabled{opacity:.6}
 <label for="injuries">عندك إصابات أو ظروف صحية؟ <small>(اختياري)</small></label><textarea id="injuries" maxlength="500" placeholder="مثلًا: ألم في الركبة، ضغط..."></textarea>
 </div>
 
-<div class="card wiz-step" data-wiz-step="4"><h2>🍽 الأكل والملاحظات <span style="font-weight:600;font-size:12px;color:var(--mut)">(اختياري)</span></h2>
+<div class="card wiz-step" data-wiz-step="3"><h2>🍽 الأكل والملاحظات <span style="font-weight:600;font-size:12px;color:var(--mut)">(اختياري)</span></h2>
 <p style="font-size:12.5px;line-height:1.8;color:var(--mut);margin:0 0 8px">الجزء ده اختياري. تقدر تعدّيه دلوقتي وتكمّله بعدين من التطبيق (زرار «عاوز تاكل إيه؟») أو على واتساب، والكابتن يبني نظامك على اللي بتقوله.</p>
 <button type="button" id="skipFood" style="width:100%;margin:0 0 12px;padding:11px;border:1.5px dashed var(--gold);border-radius:12px;background:transparent;color:#8a4a12;font:800 13.5px Cairo,system-ui;cursor:pointer">عدّي الجزء ده — هكمّله بعدين</button>
 <label>إيه الأكل المتاح عندك؟ <small>(علّم عليه عشان الكابتن يعمل نظامك منه)</small></label>
@@ -126,7 +127,7 @@ button.go:disabled{opacity:.6}
 </div>
 
 
-<div class="card wiz-step" data-wiz-step="5" hidden>
+<div class="card wiz-step" data-wiz-step="4" hidden>
  <h2>🔎 راجع بياناتك</h2>
  <p style="font-size:13px;color:var(--mut);margin:0 0 10px">اتأكد إن البيانات صحيحة قبل ما تبعتها للكابتن.</p>
  <div id="reviewBox"></div>
@@ -139,7 +140,7 @@ button.go:disabled{opacity:.6}
 <p class="note">بياناتك بتوصل للكابتن بس.</p>
 </form>
 
-<div id="done" class="card done" style="display:none"><b>✅</b><h2 id="doneT">وصلت بياناتك للكابتن</h2><p id="doneP" style="color:var(--mut);margin:0">هيتواصل معاك على الواتساب قريبًا.</p><div id="payBox"></div><div id="reqState" style="display:none;margin-top:10px;padding:10px 12px;border-radius:12px;font:700 13px/1.8 Cairo,system-ui"></div>
+<div id="done" class="card done" style="display:none"><b>✅</b><h2 id="doneT">وصل طلبك للكابتن</h2><p id="doneP" style="color:var(--mut);margin:0">طلبك اتسجل في تطبيق الكابتن.</p><div id="doneWhen" style="margin:12px 0 0;padding:11px 13px;border-radius:13px;background:#fff1d6;border:1px solid #e3b774;text-align:start"></div><div id="payBox"></div><div id="reqState" style="display:none;margin-top:10px;padding:10px 12px;border-radius:12px;font:700 13px/1.8 Cairo,system-ui"></div>
 <button class="go" id="again" type="button" style="margin-top:14px;background:transparent;color:var(--gold);border:1px solid var(--gold)">تعديل بياناتي</button></div>
 
 <script src="foods.js"></script>
@@ -156,7 +157,7 @@ $('avail').innerHTML=catNames.map((c,i)=>`<details${i<1?' open':''}><summary sty
 $('avail').addEventListener('change',e=>{if(foodText().length>500){e.target.checked=false;say('اخترت أصناف كتير — اكتفي بالأساسي')}});
 function foodText(){const a=checked('#avail'),t=val('foodLikes');return a.length?'المتاح: '+a.join('، ')+(t?' | '+t:''):t}
 
-const WIZ_NAMES=['بياناتك','الهدف والاشتراك','التمرين','الأكل والملاحظات','مراجعة'];
+const WIZ_NAMES=['بياناتك وهدفك','التمرين','الأكل والملاحظات','مراجعة'];
 const STEPS=WIZ_NAMES.length;
 let wizStep=1;
 const PLAN_TXT={'تجريبي':'تجربة مجانية — الكابتن هيكلمك','جلسات':'باقة جلسات — السعر على واتساب'};
@@ -198,7 +199,7 @@ $('wizBack').addEventListener('click',()=>showWizard(wizStep-1));
 const DRAFT_KEY='csh_join_draft_v2';
 const DRAFT_FIELDS=['name','phone','age','height','weight','goal','plan','disc','refc','level','place','likesTxt','injuries','foodLikes','foodDislikes','allergies','meals','notes','payRef'];
 function draftData(){
- const d={v:2,at:Date.now(),step:wizStep,vals:{},checks:{}};
+ const d={v:3,at:Date.now(),step:wizStep,vals:{},checks:{}};
  DRAFT_FIELDS.forEach(k=>{const e=$(k);if(e)d.vals[k]=e.value});
  const r=document.querySelector('input[name=dpw]:checked');d.vals.dpw=r?r.value:'';
  ['#avail','#trainDays','#likes'].forEach(s=>{d.checks[s]=[...document.querySelectorAll(s+' input:checked')].map(i=>i.value)});
@@ -213,7 +214,9 @@ function restoreDraft(){
  DRAFT_FIELDS.forEach(k=>{if(d.vals[k]!=null&&$(k))$(k).value=d.vals[k]});
  if(d.vals.dpw){const r=document.querySelector('input[name=dpw][value="'+d.vals.dpw+'"]');if(r)r.checked=true}
  Object.keys(d.checks||{}).forEach(sel=>{const set=new Set(d.checks[sel]||[]);document.querySelectorAll(sel+' input').forEach(i=>{i.checked=set.has(i.value)})});
- const st=Math.max(1,Math.min(STEPS,Number(d.step)||1));
+ let st0=Number(d.step)||1;
+ if(Number(d.v)<3)st0=({1:1,2:1,3:2,4:3,5:4})[st0]||1;
+ const st=Math.max(1,Math.min(STEPS,st0));
  showWizard(st);
  const n=$('draftNote');
  if(n){n.textContent='رجّعنا اللي كتبته قبل كده — كمّل من '+(st===STEPS?'المراجعة':'الخطوة '+st+'.');n.hidden=false}
@@ -248,6 +251,7 @@ if(TRAINMODE){
    if(SPLITNAME){var sp=document.createElement('p');sp.className='note';sp.style.margin='8px 0 0';
     sp.textContent='البرنامج اللي اخترته: '+SPLITNAME;box.appendChild(sp)}
   }
+  var gp=document.getElementById('goalPlanBox');if(gp)gp.style.display='none';
   var wh=document.getElementById('wizHead');if(wh)wh.style.display='none';
   var wn=document.getElementById('wizNav');if(wn)wn.style.display='none';
   var go=document.getElementById('go');if(go)go.hidden=false;
@@ -440,8 +444,17 @@ async function freshUid(){
 function showDone(imported){
   $('f').style.display='none';$('done').style.display='block';
   const buy=(typeof PKGID!=='undefined'&&PKGID)?(' — '+PKGID+(PKGLEN?' '+PKGLEN:'')+(PKGPRICE?' '+PKGPRICE+' جنيه':'')):((typeof SPLITNAME!=='undefined'&&SPLITNAME)?(' — '+SPLITNAME):'');
-  $('doneT').textContent=(imported?'الكابتن استلم بياناتك':'وصلت بياناتك للكابتن')+buy;
-  $('doneP').textContent=imported?'اتضفت في قايمته وهيكمل معاك.':'طلبك محفوظ عند الكابتن في التطبيق — مش محتاج تبعته تاني. هو بيبص على الطلبات بنفسه ويرد عليك في خلال '+REPLY_WINDOW+'.';
+  $('doneT').textContent=(imported?'الكابتن استلم بياناتك':'وصل طلبك للكابتن')+buy;
+  $('doneP').textContent=imported?'اتضفت في قايمته وهيكمل معاك.':'طلبك اتسجل باسمك ورقمك في تطبيق الكابتن — مش محتاج تبعته تاني ولا تبعت حاجة على واتساب.';
+  const whenBox=$('doneWhen');
+  if(whenBox){
+    const trialNow=isTrialPlan();
+    whenBox.innerHTML='<div style="font:800 13.5px/1.85 Cairo,system-ui;color:#6b3a0c">⏱ التفعيل المتوقع: خلال '+REPLY_WINDOW+'</div>'
+      +'<div style="font:600 12.5px/1.95 Cairo,system-ui;color:#7a5a3a;margin-top:3px">'+(trialNow
+        ?'الكابتن بيراجع طلبك ويفعّل التجربة ويجهّزلك خطتك.'
+        :'الكابتن بيتأكد من التحويل الأول، وبعدها بيفعّل الاشتراك.')
+      +' وأول ما يتفعّل هيبعتلك رابط التطبيق على نفس رقم الواتساب اللي كتبته.</div>';
+  }
   (async function(){
     try{
       if(!db||!uid)return;
