@@ -680,8 +680,22 @@ body.csh-calc-open{padding-bottom:0}
   #pkList{align-items:stretch}
 }
 
-/* ===== زرار الواتساب العايم على الموبايل: بينزل لتحت، وبيختفي وقت ما قسم الباقات في الشاشة ===== */
+/* ===== زرار الواتساب على الموبايل: أيقونة في الهيدر جنب القائمة، ومفيش زرار عايم ===== */
+.cshHdrRow{position:absolute;z-index:2;top:8px;left:20px;display:flex;align-items:center;gap:8px}
+.cshHdrRow .cshMenuBtn{position:static;top:auto;left:auto}
+.cshChatBtn{display:none;align-items:center;justify-content:center;width:44px;height:42px;border-radius:13px;
+  border:1.5px solid #c8912f;background:linear-gradient(180deg,#ffd88f,#f4a72a 55%,#e08f1c);color:#2a1504;
+  box-shadow:0 6px 16px rgba(224,143,28,.40);text-decoration:none;-webkit-tap-highlight-color:transparent}
+.cshChatBtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.cshChatBtn:active{transform:translateY(1px)}
+@media (prefers-reduced-motion:no-preference){
+  .cshChatBtn{animation:cshChatGlow 2.8s ease-in-out infinite}
+  @keyframes cshChatGlow{
+    0%,100%{box-shadow:0 6px 16px rgba(224,143,28,.35),0 0 0 0 rgba(255,150,61,.55)}
+    55%{box-shadow:0 6px 18px rgba(224,143,28,.50),0 0 0 9px rgba(255,150,61,0)}
+  }
+}
 @media (max-width:640px){
-  .wa-float{transition:opacity .28s ease;bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
-  .wa-float.pk-away{opacity:0;pointer-events:none}
+  .cshChatBtn{display:inline-flex}
+  .wa-float{display:none}
 }

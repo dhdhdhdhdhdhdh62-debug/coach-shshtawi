@@ -230,7 +230,7 @@
     nutrition: 'js/csh-nutrition.js?v=2',
     diet: 'js/csh-diet.js?v=12',
     trprog: 'js/trainee-progress-v1.js?v=10',
-    weights: 'js/csh-weights-v1.js?v=42',
+    weights: 'js/csh-weights-v1.js?v=43',
     phase1: 'js/phase1-training-intelligence.js?v=4',
     loadmgmt: 'load-mgmt.js?v=4',
     savedTabs: 'js/csh-saved-tabs-v1.js?v=10',
