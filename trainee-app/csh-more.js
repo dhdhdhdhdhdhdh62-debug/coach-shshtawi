@@ -164,13 +164,13 @@
 
       /* 8) زرار الشات العائم ما يغطّيش الشريط السفلي (الستايل مكتوب inline بـ!important) */
       var fab=document.getElementById('cshFeaturesBtn');
-      if(fab&&fab.style.bottom!=='calc(env(safe-area-inset-bottom, 0px) + 96px)')fab.style.setProperty('bottom','calc(env(safe-area-inset-bottom, 0px) + 96px)','important');
+      if(fab&&!fab.__cshB96){fab.__cshB96=1;fab.style.setProperty('bottom','calc(env(safe-area-inset-bottom, 0px) + 96px)','important');}
     }catch(e){console.error('cshEasy',e)}
   }
 
   run();
   var tmr=null;
-  try{new MutationObserver(function(){clearTimeout(tmr);tmr=setTimeout(run,400)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  /* observer removed: it re-triggered run() on our own writes (render storm) */
   setInterval(run,2000);
 })();
 
@@ -314,7 +314,7 @@
   }
   run();
   var tmr=null;
-  try{new MutationObserver(function(){clearTimeout(tmr);tmr=setTimeout(run,350)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  /* observer removed: it re-triggered run() on our own writes (render storm) */
   setInterval(run,2000);
 })();
 
@@ -506,11 +506,11 @@
         if(det && det.parentNode === card) card.insertBefore(box, det);
         else card.insertBefore(box, card.firstChild);
       }
-      if(box.innerHTML !== html) box.innerHTML = html;
+      if(box.getAttribute('data-cshh') !== html){ box.setAttribute('data-cshh', html); box.innerHTML = html; }
     });
   }
   var t=null;
-  try{ new MutationObserver(function(){ clearTimeout(t); t=setTimeout(render,500); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+  /* observer removed: it re-triggered render() on our own writes (render storm) */
   setInterval(render, 2500);
   render();
 })();

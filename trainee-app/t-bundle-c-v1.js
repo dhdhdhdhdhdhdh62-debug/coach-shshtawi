@@ -1047,8 +1047,10 @@ addEventListener('popstate',e=>{
       if(el) sweep(el);
     }
   }
-  setInterval(all, 400);
+  var _aT=null;
+  function _aSoon(){ if(_aT) return; _aT=setTimeout(function(){ _aT=null; try{ all(); }catch(e){} }, 700); }
   try{
-    new MutationObserver(all).observe(document.body, {childList: true, subtree: true, characterData: true});
+    new MutationObserver(_aSoon).observe(document.body, {childList: true, subtree: true, characterData: true});
   }catch(e){}
+  setInterval(all, 4000);
 })();
