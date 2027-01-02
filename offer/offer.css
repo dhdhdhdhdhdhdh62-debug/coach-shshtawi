@@ -672,3 +672,10 @@ body.csh-calc-open{padding-bottom:0}
 .pk2-was{color:#a98b62}
 .pk2-per{color:#6b4a24}
 .pk2-save2{background:#2f7d52;color:#f2fff8}
+
+/* ===== كروت الباقات على الموبايل: كل الكروت بنفس الطول (أطول واحد) والزرار في آخر الكارت ===== */
+@media (max-width:640px){
+  /* align-items:stretch (الأساسي) بيخلي كل الكروت في الصف بطول واحد، وmargin-top:auto في .pk2-buy
+     بينزّل الزرار لآخر الكارت — فمفيش فرق في الطول بين الباقات. */
+  #pkList{align-items:stretch}
+}
