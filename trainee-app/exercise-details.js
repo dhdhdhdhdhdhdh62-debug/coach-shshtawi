@@ -223,7 +223,8 @@ const V=window.CSH_REAL_VIDEOS||{};
 for(const id in V){if(!D[id]){const g=gen(id,String(V[id].name||''));if(g)D[id]=g;}}
 /* تصحيح: العضلة الأساسية للصدر تتبع تقسيم المكتبة (علوي/مستوي/سفلي) */
 /* تصحيح: العضلة الأساسية للصدر تتبع تقسيم المكتبة (علوي/مستوي/سفلي) */
-{const CF={"3":"chest_upper","5":"chest_upper","6":"chest_upper","7":"chest_upper","8":"chest_upper","10":"chest_upper","29":"chest_lower","33":"chest_lower","39":"chest_lower","438":"chest_mid","586":"chest_upper","597":"chest_upper","606":"chest_mid","618":"chest_mid","619":"chest_mid","620":"chest_lower","624":"chest_upper","680":"chest_lower","681":"chest_upper","682":"chest_lower"};
+/* تصحيح: العضلة الأساسية للصدر تتبع تقسيم المكتبة (علوي/مستوي/سفلي) */
+{const CF={"3":"chest_upper","5":"chest_upper","6":"chest_upper","7":"chest_upper","8":"chest_upper","10":"chest_upper","29":"chest_lower","33":"chest_lower","36":"chest_lower","39":"chest_lower","438":"chest_mid","501":"chest_lower","586":"chest_upper","597":"chest_upper","606":"chest_mid","615":"chest_upper","618":"chest_mid","619":"chest_mid","620":"chest_lower","624":"chest_upper","680":"chest_lower","681":"chest_upper","682":"chest_lower"};
 for(const id in CF){if(D[id])D[id][0]=CF[id];}}
 /* شرح فردي: بطن وكارديو | الوضع|التنفيذ|النفس|المدى|الأخطاء|الأمان */
 const ONE=`519|على ركبك وإيدك في مقابض TRX تحت كتفك.|افرد دراعك لقدام وجسمك نازل كقطعة واحدة، وارجع بشد البطن.|شهيق في الفرد، زفير في الرجوع.|افرد لحد قبل ما ضهرك يقوّس.|وقوع الوسط، البدء بتني الحوض|ابدأ بمدى قصير.
