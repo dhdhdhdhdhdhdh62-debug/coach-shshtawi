@@ -13,7 +13,10 @@
       + '#moreSheet .ch-sys-wrap #cshDataCard,#moreSheet .ch-sys-wrap #cshPushCard,#moreSheet .ch-sys-wrap #cshDailyContent{display:block!important}'
       /* مقاسات ثابتة للعناصر اللي مش بتتغير: الصورة الشخصية وسطر الحقوق.
          من غيرها بيبدأوا صغيرين وبيكبروا لما الصورة/الخط يوصل، فبيدفعوا الصفحة. */
-      + '@media (max-width:520px){#coachAv,.coach-av{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}.csh-credit{min-height:53px}}';
+      + '@media (max-width:520px){#coachAv,.coach-av{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}.csh-credit{min-height:53px}}'
+      /* بلوك home-priority بيتكوّن ويترمى خلال ثانيتين وبيفضل فاضي في الآخر —
+         فبيحرّك الصفحة مرتين من غير فايدة. بنستخبيه من الأول: نفس الشكل النهائي. */
+      + '#page-home .home-priority{display:none!important}';
     document.head.appendChild(s);
   })();
   var ORDER = ['chHero', 'chStart', 'chKpis', 'chAlertStrip', 'chSysLine', 'cshNeeds', 'cshAbsent', 'chToday', 'cshBoard', 'chQuick', 'chActivity', 'chMoreKpis'];
