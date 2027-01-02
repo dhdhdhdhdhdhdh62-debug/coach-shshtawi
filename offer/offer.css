@@ -643,3 +643,58 @@ body.csh-calc-open{padding-bottom:0}
 .sp-grid .sp-box:nth-child(odd){--x:100%;--y:-40%;--r:8deg}
 .sp-grid .sp-box:nth-child(even){--x:-100%;--y:40%;--r:-8deg}
 }
+/* ===== كروت الباقات: جنب بعض على الموبايل + لون وسط بين الغامق والفاتح ===== */
+@media (max-width:860px){
+  #pkList{grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
+}
+@media (max-width:560px){
+  #pkList{gap:8px}
+  #pkList .pk2{border-radius:14px}
+  #pkList .pk2-h{padding:10px 9px 0;gap:4px}
+  #pkList .pk2-h h3{font-size:15.5px;line-height:1.25}
+  #pkList .pk2-fu{margin:6px 9px 0;padding:1px 6px;font-size:9.5px;line-height:1.75}
+  #pkList .pk2-switch{grid-template-columns:1fr;gap:3px;margin:8px 9px 0;padding:3px;border-radius:10px}
+  #pkList .pk2-switch button{padding:6px 4px;font-size:11px;gap:4px;border-radius:7px}
+  #pkList .pk2-switch .best{font-size:7.5px;padding:0 4px;line-height:1.7}
+  #pkList .pk2-who{margin:8px 9px 0;font-size:10.5px;line-height:1.7}
+  #pkList .pk2-pricebox{padding:9px 9px 2px;gap:2px}
+  #pkList .pk2-pricebox .pk2-p b{font-size:23px}
+  #pkList .pk2-p{gap:4px;flex-wrap:wrap}
+  #pkList .pk2-p i{font-size:9.5px}
+  #pkList .pk2-pricebox .pk2-p s{font-size:9.5px}
+  #pkList .pk2-was{font-size:9.5px;margin-inline-start:3px}
+  #pkList .pk2-per{font-size:10px;line-height:1.6}
+  #pkList .pk2-save2{font-size:8.5px;padding:1px 6px;line-height:1.75;margin-top:2px}
+  #pkList .pk2-list{margin:8px 9px 0;gap:3px}
+  #pkList .pk2-list li{font-size:10.5px;line-height:1.65;gap:4px}
+  #pkList .pk2-list li::before{font-size:9px;line-height:1.65}
+  #pkList .pk2-note{margin:8px 9px 0;font-size:9.5px;line-height:1.65}
+  #pkList .pk2-buy{padding:9px 9px 10px;gap:6px}
+  #pkList .pk2-cta{font-size:11.5px;padding:9px 6px;width:100%;margin:0;border-radius:10px}
+}
+@media (min-width:561px) and (max-width:860px){
+  #pkList .pk2-h{padding:13px 12px 0}
+  #pkList .pk2-fu{margin:8px 12px 0}
+  #pkList .pk2-switch{margin:9px 12px 0}
+  #pkList .pk2-who{margin:10px 12px 0}
+  #pkList .pk2-list{margin:9px 12px 0}
+  #pkList .pk2-note{margin:9px 12px 0}
+  #pkList .pk2-pricebox{padding:11px 12px 3px}
+  #pkList .pk2-buy{padding:11px 12px 12px}
+}
+.pk2{background:linear-gradient(180deg,#8f5f2f 0%,#7d4c21 45%,#6b3f1a 100%);border-color:#bd8f4e;color:#fdf1de}
+.pk2-h h3{color:#fdf1de}
+.pk2-fu{background:rgba(255,244,227,.14);border-color:rgba(255,244,227,.38);color:#ffeacd}
+.pk2-switch{background:rgba(0,0,0,.22);border-color:rgba(255,255,255,.16)}
+.pk2-switch button{color:#f5dfc0}
+.pk2-who{color:#f4e4cd}
+.pk2-list li{color:#fdf1de}
+.pk2-list li::before{color:#ffd39b}
+.pk2-note{color:#ecd6b6}
+.pk2-buy{background:rgba(0,0,0,.14);border-top-color:rgba(255,255,255,.16)}
+.pk2-pricebox .pk2-p b{color:#fff8ee}
+.pk2-p i{color:#f0d8ba}
+.pk2-pricebox .pk2-p s{color:#e8cca6}
+.pk2-was{color:#e8cca6}
+.pk2-per{color:#f0dcc0}
+.pk2-save2{background:#276b45}
