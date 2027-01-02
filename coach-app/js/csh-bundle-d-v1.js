@@ -234,7 +234,7 @@
     loadmgmt: 'load-mgmt.js?v=4',
     savedTabs: 'js/csh-saved-tabs-v1.js?v=10',
     publish: 'js/csh-publish-v1.js?v=7',
-    trialAdmin: 'trial-admin.js?v=5',
+    trialAdmin: 'trial-admin.js?v=6',
     weekBoard: 'js/csh-week-board.js?v=1',
     commFollow: 'js/csh-communication-followup-js.js?v=2',
     
