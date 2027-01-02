@@ -237,7 +237,8 @@ function bodyBlock(ms){
 function weekSelects(weeks){
   var opts=function(sel){
     return weeks.slice().reverse().map(function(w){
-      return '<option value="'+esc(w)+'"'+(w===sel?' selected':'')+'>'+dShort(w)+' – '+dShort(addDays(w,6))+'</option>';
+      /* علامات LTR حوالين المدى عشان التاريخ ما يتقلبش في الواجهة العربي */
+      return '<option value="'+esc(w)+'"'+(w===sel?' selected':'')+'>'+'\u2066'+dShort(w)+' – '+dShort(addDays(w,6))+'\u2069'+'</option>';
     }).join('');
   };
   return '<div class="cshw-wk2">'+
@@ -294,7 +295,7 @@ function compareBlock(cid,logs,weeks){
     h+='<div class="cshw-scroll"><table class="cshw-tbl"><thead><tr><th class="n">التمرين</th>'+
       '<th><bdi dir="ltr">'+dShort(wA)+'</bdi></th><th><bdi dir="ltr">'+dShort(wB)+'</bdi></th><th>الفرق</th></tr></thead><tbody>';
     rows.forEach(function(r){
-      var dc=(r.inA&&r.inB)?dcell(r.df):(r.inB?'<span class="cshw-new">جديد</span>':'<span class="cshw-mut">مش في التاني</span>');
+      var dc=(r.inA&&r.inB)?dcell(r.df):(r.inB?'<span class="cshw-new">جديد</span>':'<span class="cshw-mut">مبعوتش</span>');
       h+='<tr><td class="n">'+esc(r.n)+enHtml(r.row)+'</td><td>'+(r.a==null?'—':fmt(r.a))+'</td><td><b>'+(r.b==null?'—':fmt(r.b))+'</b></td><td>'+dc+'</td></tr>';
     });
     h+='</tbody></table></div></div>';
@@ -408,11 +409,11 @@ function listHtml(){
   if(!clients().length) return '<div class="cshw-empty">لسه مفيش متدربين. ضيف المتدرب الأول من صفحة المتدربين.</div>';
   if(!rows.length) return '<div class="cshw-empty">مفيش لاعب بالاسم ده.</div>';
   return rows.map(function(r){
-    var b=r.b, meta;
-    if(b.n&&b.top) meta='أعلى وزن '+fmt(b.top)+' كجم · آخر سجل <bdi dir="ltr">'+dShort(b.last)+'</bdi> · '+fmt(b.n)+' سجل';
-    else if(b.n) meta='تمرين من غير أوزان · آخر سجل <bdi dir="ltr">'+dShort(b.last)+'</bdi> · '+fmt(b.n)+' سجل';
-    else if(b.body) meta='وزن الجسم '+fmt(b.body.weight)+' كجم · <bdi dir="ltr">'+dShort(b.body.date)+'</bdi>';
-    else meta='لسه مفيش أوزان';
+    var b=r.b, meta, W=function(v){ return '<bdi dir="ltr">'+fmt(v)+'</bdi>'; };
+    if(b.n&&b.top) meta='<span>أعلى وزن '+W(b.top)+' كجم</span><span>'+W(b.n)+' سجل · آخر سجل <bdi dir="ltr">'+dShort(b.last)+'</bdi></span>';
+    else if(b.n) meta='<span>تمرين من غير أوزان</span><span>'+W(b.n)+' سجل · آخر سجل <bdi dir="ltr">'+dShort(b.last)+'</bdi></span>';
+    else if(b.body) meta='<span>وزن الجسم '+W(b.body.weight)+' كجم</span><span><bdi dir="ltr">'+dShort(b.body.date)+'</bdi></span>';
+    else meta='<span>لسه مفيش أوزان</span>';
     return '<button type="button" class="cshw-row'+(b.n?'':' cshw-row-empty')+'" data-c="'+esc(r.c.id)+'">'+
       '<span class="cshw-row-n">'+esc(r.c.name||'لاعب')+'</span><span class="cshw-row-m">'+meta+'</span></button>';
   }).join('');
@@ -567,7 +568,7 @@ var CSS=
    'background:var(--panel2,#111d33);border:1px solid var(--line,#213049);border-radius:13px;padding:10px 11px;min-height:70px;color:var(--txt,#f4f6fb)}'+
  '.cshw-row:hover{border-color:var(--gold,#e2b04e)}'+
  '.cshw-row-n{font-weight:800;font-size:12.5px;line-height:1.3;color:var(--txt,#f4f6fb);overflow-wrap:anywhere}'+
- '.cshw-row-m{font-size:10.5px;line-height:1.5;color:var(--muted,#9ba8ba);text-align:start}'+
+ '.cshw-row-m{display:flex;flex-direction:column;gap:1px;font-size:10.5px;line-height:1.45;color:var(--muted,#9ba8ba);text-align:start}'+
  '.cshw-row-empty .cshw-row-m{color:var(--muted,#9ba8ba);opacity:.75}'+
  '.cshw-detail{margin:0 0 14px}'+
  '.cshw-dhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line,#213049)}'+
