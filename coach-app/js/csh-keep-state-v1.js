@@ -148,6 +148,17 @@ function start(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(start,120)});else setTimeout(start,120);
 addEventListener('pagehide',function(){snapPage();snapBuilder()});
+/* رجوع من الكاش الخلفي للمتصفح (bfcache): الصفحة بترجع زي ما كانت سايبها،
+   فلو المستخدم طلب تاب تاني من صفحة زي «طلبات» بنطبّقه هنا. */
+addEventListener('pageshow',function(e){
+  if(!e||!e.persisted)return;
+  try{
+    restored=false;touched=false;
+    var want=savedPage();
+    if(want&&want!=='home'&&curPage()!==want){window.go(want);lastPage=want;restored=true;snapPage();return}
+    restored=true;
+  }catch(err){restored=true}
+});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){snapPage();snapBuilder()}else if(!restored){tryRestore(4)}});
 window.CSHKeepState={save:function(){snapPage();snapBuilder()},restore:function(){restored=false;touched=false;tryRestore(20)},clearBuilder:function(){try{localStorage.removeItem(BKEY)}catch(e){}}};
 })();
