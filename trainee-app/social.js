@@ -85,7 +85,7 @@
     const app = A.getApps().find(a => a.name === '[DEFAULT]') || A.initializeApp(cfg);
     const auth = Au.getAuth(app);
     await auth.authStateReady();
-    if(traineeMode){try{await Au.authStateReady()}catch(_){};if(!auth.currentUser)await Au.signInAnonymously(auth)}
+    if(traineeMode){try{await Au.authStateReady()}catch(_){};if(!auth.currentUser){if(window.cshAuthGuard)await window.cshAuthGuard.ensureUser({auth:auth,signInAnonymously:Au.signInAnonymously,waitMs:12000});else await Au.signInAnonymously(auth)}}
     if (!auth.currentUser) throw new Error('سجّل دخول الكابتن الأول');
     api = { auth, db: (window.cshDb?window.cshDb(Fs,app):Fs.getFirestore(app)), ...Fs };
     return api;

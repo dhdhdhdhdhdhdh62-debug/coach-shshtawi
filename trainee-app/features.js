@@ -26,7 +26,7 @@ const CSH_FEATURE_FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
     ]);
     const app = getApps().find(a => a.name === '[DEFAULT]') || initializeApp(cfg);
     const auth = Au.getAuth(app);
-    if(traineeMode){try{await Au.authStateReady()}catch(_){};if(!auth.currentUser)await Au.signInAnonymously(auth)}
+    if(traineeMode){try{await Au.authStateReady()}catch(_){};if(!auth.currentUser){if(window.cshAuthGuard)await window.cshAuthGuard.ensureUser({auth:auth,signInAnonymously:Au.signInAnonymously,waitMs:12000});else await Au.signInAnonymously(auth)}}
     if(!auth.currentUser) throw new Error('سجّل دخول الكابتن أولًا لمزامنة البيانات');
     api = { db: (window.cshDb?window.cshDb(Fs,app):Fs.getFirestore(app)), auth, storage: St.getStorage(app), storageRef: St.ref, uploadBytes: St.uploadBytes, getDownloadURL: St.getDownloadURL, deleteObject: St.deleteObject, ...Fs };
     return api;

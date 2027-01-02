@@ -748,6 +748,8 @@
         if(auth.currentUser){
           return auth.currentUser.getIdToken(true).then(function(){ return true }, function(){ return true });
         }
+        /* منسجّلش مجهول لو فيه جلسة كابتن محفوظة — التسجيل المجهول كان بيستبدلها */
+        if(window.cshAuthGuard) return window.cshAuthGuard.ensureUser({auth:auth,signInAnonymously:A.signInAnonymously,waitMs:8000}).then(function(u){ return !!u }, function(){ return false });
         return A.signInAnonymously(auth).then(function(){ return true }, function(){ return false });
       });
     }).catch(function(){ return false });

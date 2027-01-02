@@ -138,7 +138,8 @@
     var app = (App.getApps && App.getApps().length) ? App.getApp() : App.initializeApp(window.firebaseConfig || window.FIREBASE_CONFIG);
     var auth = Au.getAuth(app);
     if (!auth.currentUser) {
-      try { await Au.signInAnonymously(auth) } catch (e) {}
+      /* منسجّلش مجهول لو فيه جلسة كابتن محفوظة على نفس المتصفح */
+      try { if (window.cshAuthGuard) await window.cshAuthGuard.ensureUser({ auth: auth, signInAnonymously: Au.signInAnonymously, waitMs: 8000 }); else await Au.signInAnonymously(auth) } catch (e) {}
     }
     var db = window.cshDb ? window.cshDb(F, app) : F.getFirestore(app);
     return { F: F, db: db, auth: auth };
