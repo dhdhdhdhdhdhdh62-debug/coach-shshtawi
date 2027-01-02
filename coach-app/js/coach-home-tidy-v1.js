@@ -15,6 +15,33 @@
   })();
   var ORDER = ['chHero', 'chStart', 'chKpis', 'chAlertStrip', 'chSysLine', 'cshNeeds', 'cshAbsent', 'chToday', 'cshBoard', 'chQuick', 'chActivity', 'chMoreKpis'];
 
+  /* الرئيسية تترسم مرة واحدة: كل كارت كان بيظهر لوحده لما بياناته توصل، فالصفحة
+     كانت بتكبر حتة حتة قدام المستخدم. بنستخبى لحد ما الكروت الأساسية تتكوّن،
+     وبعدين نظهر — بس بحد أقصى 1.2 ثانية، وأول لمسة بتظهر على طول. */
+  (function () {
+    try {
+      var st = document.createElement('style'); st.id = 'chWaitCss';
+      st.textContent = 'html.ch-wait #page-home{visibility:hidden!important}';
+      (document.head || document.documentElement).appendChild(st);
+      var h = document.documentElement;
+      h.classList.add('ch-wait');
+      var t0 = Date.now(), done = false;
+      var NEED = ['chKpis', 'cshNeeds', 'chToday', 'cshNewJoins'];
+      function show() {
+        if (done) return; done = true;
+        try { clearInterval(iv) } catch (e) { }
+        try { h.classList.remove('ch-wait') } catch (e) { }
+      }
+      var iv = setInterval(function () {
+        var ok = NEED.every(function (id) { return document.getElementById(id) });
+        if (ok || Date.now() - t0 > 1200) show();
+      }, 100);
+      document.addEventListener('touchstart', show, { passive: true, once: true });
+      document.addEventListener('click', show, { once: true });
+      setTimeout(show, 1400);
+    } catch (e) { }
+  })();
+
   /* 1) ترتيب الكروت: اللي محتاج تتصرف فيه الأول، وبعدين الإحصاءات */
   function reorder() {
     var home = $('chHome'); if (!home) return;
