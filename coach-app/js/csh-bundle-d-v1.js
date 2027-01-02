@@ -765,9 +765,9 @@
 
 
 /* ==== تحديث تلقائي من غير ما الكابتن يدوس حاجة ====
-   - بيفحص نسخة جديدة أول ما التطبيق يفتح، وكل 10 دقايق وهو مفتوح.
-   - لو لقى نسخة جديدة بيستنى لحد ما الشاشة تبقى مستقرة (مفيش كتابة ولا نافذة مفتوحة)
-     وبعدين يفعّلها ويعمل إعادة تحميل واحدة.
+   - بيفحص نسخة جديدة أول ما التطبيق يفتح، وكل 10 دقايق وهو مفتوح (فحص بس، مفيش reload).
+   - لو لقى نسخة جديدة بيفعّلها في الخلفية من غير إعادة تحميل؛ النسخة الجديدة بتخدم
+     أول تنقّل طبيعي، والصفحة الحالية تفضل زي ما هي.
    - بيخفي شريط «فيه نسخة جديدة» لأن مفيش داعي يطلب من المستخدم يدوس. */
 (function () {
   if (!('serviceWorker' in navigator)) return;
@@ -787,14 +787,10 @@
   }
   function apply(reg) {
     if (applied) return;
-    try {
-      var last = Number(sessionStorage.getItem('csh_autoupd_at') || 0);
-      if (Date.now() - last < 90000) return;      /* إعادة تحميل واحدة كل دقيقة ونص بالكتير */
-      sessionStorage.setItem('csh_autoupd_at', String(Date.now()));
-    } catch (e) {}
     applied = true;
+    /* بنفعّل العامل الجديد بهدوء: يخدم التنقّل الجاي، والصفحة اللي الكابتن واقف عليها
+       تفضل في مكانها. مفيش إعادة تحميل تلقائية — كانت بتضيّع اللي بيتكتب وترجّعه لأول خطوة. */
     try { if (reg && reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
-    setTimeout(function () { location.reload(); }, 900);
   }
   function check() {
     if (applied || ticks > 200) return;

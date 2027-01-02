@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><script id="csh-canon-domain">/* الدومين القديم (GitHub Pages) يحوّل على الدومين الجديد بنفس المسار والرمز */(function(){try{var h=(location.hostname||"").toLowerCase();if(!/(^|\.)github\.io$/.test(h))return;var p=location.pathname.replace(/^\/coach-shshtawi(?=\/|$)/i,"")||"/";location.replace("https://coach-shshtawy.pages.dev"+p+location.search+location.hash)}catch(e){}})();</script><script>window.__CSH_BUILD="2026-12-31.7";</script>
+<html lang="ar" dir="rtl"><head><script id="csh-canon-domain">/* الدومين القديم (GitHub Pages) يحوّل على الدومين الجديد بنفس المسار والرمز */(function(){try{var h=(location.hostname||"").toLowerCase();if(!/(^|\.)github\.io$/.test(h))return;var p=location.pathname.replace(/^\/coach-shshtawi(?=\/|$)/i,"")||"/";location.replace("https://coach-shshtawy.pages.dev"+p+location.search+location.hash)}catch(e){}})();</script><script>window.__CSH_BUILD="2027-01-02.211";</script>
 <script src="js/csh-idb-store-v1.js?v=3"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080b12">
@@ -121,10 +121,9 @@ body{padding-bottom:78px}
   }
   function apply(reg){
     if(applied)return;
-    try{var last=Number(sessionStorage.getItem('csh_autoupd_at')||0);if(Date.now()-last<90000)return;sessionStorage.setItem('csh_autoupd_at',String(Date.now()))}catch(e){}
     applied=true;
+    /* تفعيل العامل الجديد في الخلفية من غير إعادة تحميل: يخدم التنقّل الجاي */
     try{if(reg&&reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'})}catch(e){}
-    setTimeout(function(){location.reload()},900);
   }
   function check(){
     if(applied||ticks>200)return;ticks++;

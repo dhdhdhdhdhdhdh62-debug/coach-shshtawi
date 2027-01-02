@@ -30,35 +30,18 @@ window.CSH_VAPID_KEY = 'BPLB9skhXt8u3EVNPMF64z49I77VdUVfuNDtqQ3u84kzMcx5qKRU4Or-
   };
 })();
 
-/* التحديث التلقائي: أي لينك قديم — حتى اللي فيه ?cb= قديم — يفتح النسخة الجديدة لوحده من غير Refresh يدوي.
-   بيقارن رقم النسخة اللي في version.json بالرقم اللي المتصفح شافه آخر مرة، وبيعمل إعادة تحميل واحدة بس. */
+/* التحديث في الخلفية من غير إعادة تحميل:
+   بنقارن رقم نسخة الصفحة (__CSH_BUILD) برقم version.json. لو فيه نسخة أحدث، بنطلب من
+   عامل الخدمة ينزّلها في الكاش بهدوء — من غير ما الصفحة اللي المستخدم واقف عليها تتبني
+   من الأول. النسخة الجديدة بتخدم أول تنقّل طبيعي أو أول فتحة جديدة للتطبيق.
+   السبب: إعادة التحميل التلقائية كانت بتضيّع اللي المستخدم بيكتبه في التسجيل، وبترجّعه
+   لأول خطوة، وكانت بتعمل كذا لفة تحميل ورا بعض على نفس الصفحة. */
 (function () {
-  var VURL = '../version.json', KEY = 'csh_build_seen', SKEY = 'csh_auto_reload_for';
+  var VURL = '../version.json', KEY = 'csh_build_seen';
   /* تخزين دائم: من غير كده أندرويد ممكن يمسح كاش التطبيق عند نقص مساحة الجهاز */
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () { }); } catch (e) { }
-  var lastInput = 0;
-  try { ['keydown', 'input', 'paste', 'change'].forEach(function (ev) { document.addEventListener(ev, function () { lastInput = Date.now() }, true) }) } catch(e){console.error("[csh]",e)}
-  function busy() {
-    try {
-      var a = document.activeElement;
-      if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) {
-        var v = (a.value != null ? String(a.value) : String(a.textContent || '')).trim();
-        if (v) return true;
-      }
-      var ds = document.querySelectorAll('dialog[open],[role="dialog"],.fp.open,#sheet.open,.modal.open');
-      for (var i = 0; i < ds.length; i++) {
-        var d = ds[i];
-        if (d.tagName === 'DIALOG' && !d.open) continue;
-        var r = d.getBoundingClientRect(), cs = getComputedStyle(d);
-        if (r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden') return true;
-      }
-    } catch(e){console.error("[csh]",e)}
-    return (Date.now() - lastInput) < 60000;
-  }
-  /* التحديث من غير مسح كاش ومن غير إلغاء تسجيل العامل:
-     بنطلب من عامل الخدمة ينزّل الصفحة الجديدة ويحفظها في الكاش (REFRESH_SHELL)،
-     وبعدها إعادة تحميل واحدة. مسح الكاش كان بيضيّع نسخة الأوفلاين، وإلغاء التسجيل
-     كان بيلغي اشتراك الإشعارات كمان (410). */
+  /* تنزيل الصفحة الجديدة في الكاش من غير مسح كاش ومن غير إلغاء تسجيل العامل:
+     مسح الكاش كان بيضيّع نسخة الأوفلاين، وإلغاء التسجيل كان بيلغي اشتراك الإشعارات كمان. */
   function askSw(type, ms) {
     return new Promise(function (res) {
       try {
@@ -77,7 +60,7 @@ window.CSH_VAPID_KEY = 'BPLB9skhXt8u3EVNPMF64z49I77VdUVfuNDtqQ3u84kzMcx5qKRU4Or-
   }
   /* زر «تحديث التطبيق» في شاشة «الصفحة واقفة» (موجود في index.html): سلوكه القديم
      كان بيمسح الكاش كله ويلغي تسجيل العامل — يعني بيضيّع نسخة الأوفلاين واشتراك
-     الإشعارات. بنعترض الضغطة قبل ما توصل له ونعمل تحديث آمن بدالها. */
+     الإشعارات. بنعترض الضغطة قبل ما توصل له ونعمل تحديث آمن بدالها. ده بمزاج المستخدم بس. */
   try {
     document.addEventListener('click', function (ev) {
       var t = ev.target;
@@ -94,52 +77,33 @@ window.CSH_VAPID_KEY = 'BPLB9skhXt8u3EVNPMF64z49I77VdUVfuNDtqQ3u84kzMcx5qKRU4Or-
     }, true);
   } catch (e) { }
 
-  function currentV() { try { return new URLSearchParams(location.search).get('v') || '' } catch (e) { return '' } }
-  function go(id) {
-    var attempt = 0;
-    try { attempt = Number(sessionStorage.getItem('csh_upd_try') || 0) } catch (e) { attempt = 0 }
-    attempt = attempt + 1;
-    try { sessionStorage.setItem('csh_upd_try', String(attempt)) } catch(e){console.error("[csh]",e)}
-    var p; try { p = new URLSearchParams(location.search) } catch (e) { return }
-    p.set('v', id); p.set('t', String(Date.now()));
-    var url = location.pathname + '?' + p.toString() + location.hash, done = false;
-    function nav() { if (done) return; done = true; try { location.replace(url) } catch(e){console.error("[csh]",e)} }
-    var t = setTimeout(nav, 13000);
-    askSw('REFRESH_SHELL', 11000).then(function () { clearTimeout(t); nav() }, function () { clearTimeout(t); nav() });
+  var asked = '';
+  function refreshShell(id) {
+    if (asked === id) return;
+    asked = id;
+    try { if (!navigator.serviceWorker || !navigator.serviceWorker.controller) return } catch (e) { return }
+    askSw('REFRESH_SHELL', 15000).then(function (ok) {
+      if (ok) { try { localStorage.setItem(KEY, id) } catch (e) { } }
+    }, function () { });
   }
-  var retry = null;
   function check() {
     if (!navigator.onLine) return;
-    fetch(VURL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null }).then(function (j) {
-      if (!j) return;
-      var id = String(j.trainee || '');
-      if (!id) return;
-      /* النسخة اللي الصفحة دي اتبنت بيها — مكتوبة في الهيدر نفسه (__CSH_BUILD).
-         لو هي نفس النسخة المنشورة: مفيش إعادة تحميل ومفيش مسح للكاش خالص.
-         قبل كده كانت المقارنة بالـ?v اللي في اللينك، واللينك العادي (من واتساب أو من
-         الشاشة الرئيسية) مفيش فيه ?v، فكان بيمسح كاش التطبيق ويعيد التحميل مع كل فتحة. */
-      var built = ''; try { built = String(window.__CSH_BUILD || '') } catch (e) { built = '' }
-      if (built && built === id) { try { localStorage.setItem(KEY, id); sessionStorage.removeItem('csh_upd_try'); sessionStorage.removeItem('csh_upd_wait') } catch(e){console.error('[csh]',e)} return }
-      /* حماية من حلقة إعادة تحميل: محاولتين على الأكثر لنفس النسخة */
-      var triedFor = null, triedN = 0;
-      try { triedFor = sessionStorage.getItem('csh_upd_for'); triedN = Number(sessionStorage.getItem('csh_upd_try') || 0) || 0 } catch (e) {}
-      /* إعادة تحميل واحدة لكل نسخة، لكن لو التحميل رجّع نفس النسخة القديمة (كاش
-         المتصفح أو نت ضعيف) بنسمح بمحاولة تانية وبنمسح الكاش أكتر — عشان المتدرب
-         مايفضلش على نسخة قديمة للأبد. الحد الأقصى محاولتين لكل نسخة. */
-      if (triedFor === id && triedN >= 2) return;
-      try { sessionStorage.setItem('csh_upd_for', id); sessionStorage.setItem('csh_upd_done', id) } catch (e) {}
-      var waits = 0; try { waits = Number(sessionStorage.getItem('csh_upd_wait') || 0) } catch (e) { waits = 0 }
-      if (busy() && waits < 3) {
-        try { sessionStorage.setItem('csh_upd_wait', String(waits + 1)) } catch(e){console.error("[csh]",e)}
-        if (!retry) retry = setTimeout(function () { retry = null; check() }, 20000);
-        return;
-      }
-      try { sessionStorage.setItem('csh_upd_wait', '0') } catch(e){console.error("[csh]",e)}
-      go(id);
-    }).catch(function () { });
+    fetch(VURL + '?t=' + Date.now(), { cache: 'no-store', signal: (window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined) })
+      .then(function (r) { return r.ok ? r.json() : null })
+      .then(function (j) {
+        if (!j) return;
+        var coach = String(j.coach || ''), trainee = String(j.trainee || '');
+        if (!coach && !trainee) return;
+        var id = coach + '|' + trainee;
+        var built = ''; try { built = String(window.__CSH_BUILD || '') } catch (e) { built = '' }
+        /* الصفحة دي مبنية بنفس النسخة المنشورة (كابتن أو متدرب) — مفيش حاجة تتعمل */
+        if (built && (built === coach || built === trainee)) { try { localStorage.setItem(KEY, id) } catch (e) { } return }
+        var seen = ''; try { seen = String(localStorage.getItem(KEY) || '') } catch (e) { seen = '' }
+        if (seen === id) return; /* نزّلنا النسخة دي على الجهاز قبل كده */
+        refreshShell(id);
+      }).catch(function () { });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(check, 2500) });
   else setTimeout(check, 2500);
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') setTimeout(check, 800) });
-  setInterval(function () { if (document.visibilityState === 'visible') check() }, 300000);
+  window.addEventListener('online', function () { setTimeout(check, 1500) });
 })();

@@ -27,10 +27,38 @@ const bumpFile = (p, from, to) => {
 const bumpMarker = p => {
   if (!fs.existsSync(p)) { console.warn('تحذير: الملف مش موجود: ' + p); return false; }
   const s = read(p);
+  if (!/window\.__CSH_BUILD="/.test(s)) { console.warn('تحذير: مفيش window.__CSH_BUILD في ' + p); return false; }
   const fixed = s.replace(/window\.__CSH_BUILD="[^"]*"/, `window.__CSH_BUILD="${next}"`);
-  if (fixed === s) { console.warn('تحذير: مفيش window.__CSH_BUILD في ' + p); return false; }
+  if (fixed === s) return true; /* الرقم متزامن خلاص */
   write(p, fixed);
   return true;
+};
+
+/* كل صفحة HTML لازم تحمل رقم البيلد الحقيقي بتاعها في __CSH_BUILD.
+   قبل كده كان بيتحدّث في index.html بس، وباقي الصفحات (صفحة العرض، التسجيل، الطلبات)
+   تفضل شايلة رقم قديم — ففحص النسخة في firebase-config.js يشوف فرق ويعيد تحميل الصفحة
+   من غير داعي، وأحيانًا كذا لفة ورا بعض. */
+const appOfHtml = p => (/^trainee-app\//.test(p) ? 'trainee' : 'coach');
+const syncMarkers = which => {
+  const out = [];
+  const walk = dir => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (e.name === '.git' || e.name === 'node_modules') continue;
+      const p = dir === '.' ? e.name : dir + '/' + e.name;
+      if (e.isDirectory()) walk(p);
+      else if (/\.html?$/i.test(e.name)) out.push(p);
+    }
+  };
+  walk('.');
+  let n = 0;
+  for (const p of out) {
+    if (appOfHtml(p) !== which) continue;
+    const s = read(p);
+    if (!s.includes('window.__CSH_BUILD=')) continue;
+    const fixed = s.replace(/window\.__CSH_BUILD="[^"]*"/, `window.__CSH_BUILD="${v[which]}"`);
+    if (fixed !== s) { write(p, fixed); n++; }
+  }
+  return n;
 };
 
 const bumpQuery = (p, name) => {
@@ -77,4 +105,5 @@ if (which === 'coach') {
   });
 }
 
-console.log(`${which} -> ${next}`);
+const synced = syncMarkers(which);
+console.log(`${which} -> ${next} (صفحات اتزامنت: ${synced})`);
