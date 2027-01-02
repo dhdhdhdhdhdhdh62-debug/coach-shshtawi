@@ -1,4 +1,4 @@
-/* «اعرف أكتر» — قائمة زي قائمة الأدوات في تطبيق الكابتن: عن الكابتن / عن البرامج.
+/* «اعرف أكتر» — قائمة زي قائمة الأدوات في تطبيق الكابتن: عن الكابتن / تمرين / نظام غذائي.
    صفحة العرض نفسها ما اتغيّرتش: السطر اللي تحت الهيرو هو المدخل الوحيد، وكل حاجة تانية جوه اللوحة. */
 (function () {
   'use strict';
@@ -74,6 +74,8 @@
   + '.cshTags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}'
   + '.cshTags span{font-size:11.5px;font-weight:700;color:#7d420e;background:#fff3dc;border:1px solid #e6cfa8;border-radius:999px;padding:3px 10px}'
   + '.cshNote{margin:0 0 8px;font-size:13.5px;line-height:1.85;color:#5f4226}'
+  + '.cshSplitLine{margin:0 0 8px;padding:8px 10px;background:#fff3dc;border:1px solid #e6cfa8;border-radius:10px;font-size:12.5px;line-height:1.8;color:#6b4a24}'
+  + '.cshSplitLine i{display:inline-block;margin-inline-start:5px;font-style:normal;font:800 10.5px/1.7 Changa,Tahoma,sans-serif;color:#7d420e;background:#fffdf8;border:1px solid #e6cfa8;border-radius:999px;padding:0 7px;white-space:nowrap}'
   + '.cshDay{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed #ecd7b6}'
   + '.cshDay:last-child{border-bottom:0;padding-bottom:2px}'
   + '.cshDayN{flex:0 0 auto;font:800 11.5px/1.6 Changa,Tahoma,sans-serif;color:#7d420e;background:#f7e7d0;border:1px solid #e0c49c;border-radius:8px;padding:2px 8px;white-space:nowrap}'
@@ -93,6 +95,13 @@
   + 'background:linear-gradient(180deg,#ffd88f,#f4a72a 55%,#e08f1c);color:#2a1504;font:800 15px/1 Changa,Tahoma,sans-serif;box-shadow:0 6px 14px rgba(200,120,20,.28)}'
   + '.cshCta.alt{background:transparent;border:1.5px solid #c8952f;color:#7d420e;box-shadow:none}'
   + '.cshContact{display:grid;gap:8px;margin-top:16px}'
+  + '.cshSplits{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px}'
+  + '.cshSplit{display:flex;align-items:flex-start;gap:9px;background:#fffdf8;border:1px solid #ecd7b6;border-radius:12px;padding:8px 10px}'
+  + '.cshSplitN{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:#f7e7d0;border:1px solid #e0c49c;color:#7d420e;font:800 11.5px/22px Changa,Tahoma,sans-serif;text-align:center}'
+  + '.cshSplitB{min-width:0}'
+  + '.cshSplitT{display:block;font-size:12.5px;line-height:1.7;color:#5f4226}'
+  + '.cshSplitD{display:inline-block;margin-top:3px;font:800 10.5px/1.7 Changa,Tahoma,sans-serif;color:#7d420e;background:#fff3dc;border:1px solid #e6cfa8;border-radius:999px;padding:0 7px;white-space:nowrap}'
+  + '@media(min-width:600px){#cshMoreSheet .cshSplits{grid-template-columns:1fr 1fr}}'
   + 'body.cshMoreLock{overflow:hidden}';
 
   function esc(s) {
@@ -107,6 +116,8 @@
   var ICON_LIST = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>';
   var CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg>';
   var ICON_DUMB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.4v5.2M6.4 6.6v10.8M17.6 6.6v10.8M21 9.4v5.2M6.4 12h11.2"/></svg>';
+  var ICON_FOOD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.4c-1.2-1.5-3-2.2-4.6-1.6C5.2 7.6 4.1 9.7 4.1 12.2c0 4 3.2 8 6.4 8 .9 0 1.2-.4 1.5-.4s.6.4 1.5.4c3.2 0 6.4-4 6.4-8 0-2.5-1.1-4.6-3.3-5.4-1.6-.6-3.4.1-4.6 1.6z"/><path d="M12 8.4V5.2"/><path d="M12 5.2c1.7 0 2.8-1 2.8-2.6-1.7 0-2.8 1-2.8 2.6z"/></svg>';
+  var ICON_TRAIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5 5 13.5h5.5L10 21.5l8-11H12.5z"/></svg>';
 
 
   var ABOUT_HTML = ''
@@ -132,6 +143,27 @@
     + '<a class="cshCta" href="https://wa.me/' + WA + '?text=' + encodeURIComponent('عايز أعرف أكتر يا كابتن') + '" target="_blank" rel="noopener">كلّم الكابتن على واتساب</a>'
     + '</div>';
 
+  /* التقسيمات الجاهزة — نفس نص وصور شريط «تمرين بس» القديم */
+  var SPLITS = [
+    {"s": "اليومين فل بادي: صدر، ضهر، كتف، رجل، بطن.", "d": "2 أيام في الأسبوع", "a": "فل بادي يومين"},
+    {"s": "كل يوم فل بادي: صدر، ضهر، كتف، رجل، بطن.", "d": "3 أيام في الأسبوع", "a": "فل بادي 3 أيام"},
+    {"s": "دفع: صدر، كتف، تراي · سحب: ضهر، باي، بطن · رجل: رجل، سمانة.", "d": "3 أيام في الأسبوع", "a": "دفع / سحب / رجل 3 أيام"},
+    {"s": "علوي: صدر، ضهر، كتف، باي · سفلي: رجل، سمانة · فل بادي: كل الجسم.", "d": "3 أيام في الأسبوع", "a": "علوي / سفلي / فل 3 أيام"},
+    {"s": "يوم 1 و3: رجل، صدر، ضهر · يوم 2: رجل، كتف، ضهر.", "d": "3 أيام في الأسبوع", "a": "5×5 للمبتدئين"},
+    {"s": "يوم 1: صدر، ضهر، رجل، بطن · يوم 2: صدر، بطن · يوم 3: كتف، تراي، رجل، بطن.", "d": "3 أيام في الأسبوع", "a": "وزن الجسم 3 أيام"},
+    {"s": "يومين أمامي: صدر، كتف، رجل أمامي، بطن · يومين خلفي: ضهر، باي، رجل خلفي.", "d": "4 أيام في الأسبوع", "a": "أمامي / خلفي 4 أيام"},
+    {"s": "يومين علوي: صدر، ضهر، كتف، باي، تراي · يومين سفلي: رجل، سمانة، بطن.", "d": "4 أيام في الأسبوع", "a": "علوي / سفلي 4 أيام"},
+    {"s": "كل يوم رجل وأرداف: أرداف، فخذ أمامي وخلفي، سمانة.", "d": "4 أيام في الأسبوع", "a": "أرداف ورجل 4 أيام"},
+    {"s": "يومين علوي: صدر، ضهر، كتف، باي، تراي · يومين سفلي: رجل، سمانة، بطن.", "d": "4 أيام في الأسبوع", "a": "PHUL 4 أيام"},
+    {"s": "يوم لكل عضلة: صدر · ضهر · كتف · باي وتراي · رجل.", "d": "5 أيام في الأسبوع", "a": "برو سبليت 5 أيام"},
+    {"s": "كل تقسيمة مرتين: دفع (صدر، كتف، تراي) · سحب (ضهر، باي) · رجل (رجل، بطن).", "d": "6 أيام في الأسبوع", "a": "دفع / سحب / رجل 6 أيام"},
+    {"s": "صدر وضهر · كتف وذراع · رجل — وكل واحدة مرتين.", "d": "6 أيام في الأسبوع", "a": "أرنولد 6 أيام"}
+  ];
+
+  var SPLIT_BY_NAME = {};
+  SPLITS.forEach(function (x) { SPLIT_BY_NAME[x.a] = x; });
+  function splitFor(name) { return SPLIT_BY_NAME[name] || null; }
+
   function daysWord(n) { return n === 2 ? 'يومين' : String(n) + ' أيام'; }
 
   function dayHTML(d) {
@@ -146,6 +178,7 @@
 
   function progHTML(p, i) {
     var days = p.days.map(dayHTML).join('');
+    var sp = splitFor(p.name);
     var wa = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('عايز أشترك في برنامج ' + p.name + ' (149 جنيه) يا كابتن');
     return '<article class="cshProg" data-p="' + i + '">'
       + '<button type="button" class="cshProgHd" aria-expanded="false">'
@@ -154,17 +187,17 @@
       + '<span class="cshProgCh">' + CHEV + '</span></button>'
       + '<div class="cshProgBody" hidden>'
       + '<div class="cshTags"><span>' + esc(p.level) + '</span><span>' + esc(p.goal) + '</span><span>' + esc(String(p.days.length)) + ' أيام في الأسبوع</span></div>'
+      + (sp ? '<p class="cshSplitLine">' + esc(sp.s) + ' <i>' + esc(sp.d) + '</i></p>' : '')
       + '<p class="cshNote">' + esc(p.note) + '</p>'
       + '<div class="cshDays">' + days + '</div>'
-      + '<div class="cshPrice"><b>149</b><span>جنيه · سعر البرنامج<i>الدفع إنستاباي أو فودافون كاش، والكابتن بيفعّل الاشتراك بعد ما يوصله التحويل.</i></span></div>'
       + '<div class="cshBtns">'
-      + '<a class="cshCta" href="#plans" data-csh-goto="1">سجّل في صفحة العرض</a>'
+      + '<a class="cshCta" href="#plans" data-csh-goto="1">اشترك</a>'
       + '<a class="cshCta alt" href="' + wa + '" target="_blank" rel="noopener">اسأل الكابتن على واتساب</a>'
       + '</div></div></article>';
   }
 
   var PROGS_HTML = (function () {
-    var out = '<p class="cshLead">13 برنامج جاهز. دوس على أي برنامج تشوف أيامه، ومجموعات العضلات في كل يوم، وعدد التمارين. سعر البرنامج 149 جنيه.</p>';
+    var out = '<p class="cshLead">13 برنامج تمرين جاهز على حسب أيامك وهدفك. دوس على أي برنامج تشوف أيامه ومجموعات العضلات وعدد التمارين.</p>';
     var levels = ['مبتدئ', 'متوسط', 'متقدم'];
     levels.forEach(function (lv) {
       var items = PROGS.map(function (p, i) { return [p, i]; }).filter(function (x) { return x[0].level === lv; });
@@ -174,6 +207,23 @@
     });
     return out;
   })();
+
+  /* التمرين بس: السعر والاشتراك — بيتحطوا بعد البرامج الـ13 في نفس السطر */
+  var TRAIN_HTML = ''
+    + '<div class="cshPrice"><b>149</b><span>جنيه في الشهر<i>الدفع إنستاباي أو فودافون كاش، والكابتن بيفعّل الاشتراك بعد ما يوصله التحويل.</i></span></div>'
+    + '<div class="cshBtns">'
+    + '<a class="cshCta" href="../trainee-app/join.html?mode=train&amp;src=offer">اشترك الآن</a>'
+    + '<a class="cshCta alt" href="https://wa.me/' + WA + '?text=' + encodeURIComponent('عايز أعرف أكتر عن نظام التمرين بس يا كابتن') + '" target="_blank" rel="noopener">اسأل الكابتن على واتساب</a>'
+    + '</div>';
+
+  /* النظام الغذائي بس — نفس نص وسعر بوكس الإضافات في الصفحة */
+  var DIET_HTML = ''
+    + '<p class="cshLead">نظام غذائي حسب هدفك.</p>'
+    + '<div class="cshPrice"><b>149</b><span>جنيه في الشهر<i>الدفع إنستاباي أو فودافون كاش، والكابتن بيفعّل الاشتراك بعد ما يوصله التحويل.</i></span></div>'
+    + '<div class="cshBtns">'
+    + '<a class="cshCta" href="../trainee-app/nutrition-intake.html?system=' + encodeURIComponent('نظام غذائي بس') + '&amp;src=offer">اشترك الآن</a>'
+    + '<a class="cshCta alt" href="https://wa.me/' + WA + '?text=' + encodeURIComponent('عايز أعرف أكتر عن النظام الغذائي بس يا كابتن') + '" target="_blank" rel="noopener">اسأل الكابتن على واتساب</a>'
+    + '</div>';
 
   function openSheet() {
     var sh = document.getElementById('cshMoreSheet');
@@ -245,7 +295,7 @@
       open.type = 'button';
       open.className = 'cshMenuBtn';
       open.setAttribute('aria-haspopup', 'dialog');
-      open.setAttribute('aria-label', 'اعرف أكتر — عن الكابتن والبرامج');
+      open.setAttribute('aria-label', 'اعرف أكتر — الكابتن والتمرين والنظام');
       open.innerHTML = ICON_LIST + '<span>اعرف أكتر</span>';
       open.addEventListener('click', openSheet);
       heroWrap.insertBefore(open, heroWrap.firstChild);
@@ -256,7 +306,7 @@
     sheet.hidden = true;
     sheet.innerHTML = '<div class="cshMoreBg" data-csh-close="1"></div>'
       + '<div class="cshMoreBox" role="dialog" aria-modal="true" aria-labelledby="cshMoreT">'
-      + '<div class="cshMoreHead"><h3 id="cshMoreT">اعرف أكتر<small>عن الكابتن والبرامج</small></h3>'
+      + '<div class="cshMoreHead"><h3 id="cshMoreT">اعرف أكتر<small>عن الكابتن والتمرين والنظام</small></h3>'
       + '<button type="button" class="cshMoreX" aria-label="إغلاق" data-csh-close="1">✕</button></div>'
       + '<div class="cshRows">'
       + '<div class="cshRow" data-k="about"><button type="button" class="cshRowHd" aria-expanded="false" aria-controls="cshRowAbout">'
@@ -264,11 +314,16 @@
       + '<span class="cshRowTx"><b>عن الكابتن</b><i>مين هو، والشغل مبني على إيه، وأسلوبه</i></span>'
       + '<span class="cshRowCh">' + CHEV + '</span></button>'
       + '<div class="cshRowBody" id="cshRowAbout" hidden>' + ABOUT_HTML + '</div></div>'
-      + '<div class="cshRow" data-k="progs"><button type="button" class="cshRowHd" aria-expanded="false" aria-controls="cshRowProgs">'
+      + '<div class="cshRow" data-k="train"><button type="button" class="cshRowHd" aria-expanded="false" aria-controls="cshRowTrain">'
       + '<span class="cshRowIc">' + ICON_DUMB + '</span>'
-      + '<span class="cshRowTx"><b>عن البرامج</b><i>13 برنامج جاهز — 149 جنيه للبرنامج</i></span>'
+      + '<span class="cshRowTx"><b>تمرين</b><i>13 برنامج جاهز — 149 جنيه في الشهر</i></span>'
       + '<span class="cshRowCh">' + CHEV + '</span></button>'
-      + '<div class="cshRowBody" id="cshRowProgs" hidden>' + PROGS_HTML + '</div></div>'
+      + '<div class="cshRowBody" id="cshRowTrain" hidden>' + PROGS_HTML + TRAIN_HTML + '</div></div>'
+      + '<div class="cshRow" data-k="diet"><button type="button" class="cshRowHd" aria-expanded="false" aria-controls="cshRowDiet">'
+      + '<span class="cshRowIc">' + ICON_FOOD + '</span>'
+      + '<span class="cshRowTx"><b>نظام غذائي</b><i>حسب هدفك — 149 جنيه في الشهر</i></span>'
+      + '<span class="cshRowCh">' + CHEV + '</span></button>'
+      + '<div class="cshRowBody" id="cshRowDiet" hidden>' + DIET_HTML + '</div></div>'
       + '</div></div>';
     document.body.appendChild(sheet);
 
