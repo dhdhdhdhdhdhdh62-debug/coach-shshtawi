@@ -1,6 +1,6 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
 let OFFLINE_TEST = false; // للاختبار بس: بيخلي الـservice worker يخدم من الكاش كإن النت مقفول
-const CACHE_NAME = 'csh-coach-2027-01-02.262';
+const CACHE_NAME = 'csh-coach-2027-01-02.263';
 const FONT_CACHE = 'csh-trainee-fonts-v1';
 const NETWORK_TIMEOUT = 4500;
 
@@ -23,7 +23,7 @@ function fetchT(url, ms){
    وده كان بيخلي register() يرجّع AbortError ومفيش عامل جديد يتفعّل خالص. */
 // الملفات الأساسية اللازمة لفتح التطبيق والصفحات الرئيسية دون اتصال.
 const APP_SHELL = [
-  './js/csh-needs-me.js?v=6','./js/csh-absent-v1.js?v=7','./js/csh-offline-bar-v1.js?v=124','./js/csh-alerts-v1.js?v=2','./js/csh-prog-templates-v1.js?v=2','./js/csh-weekly-report-v1.js?v=9', './js/csh-numbers-v1.js?v=2','./js/csh-before-after-v1.js?v=4','./js/csh-home-merge-v1.js?v=1','./js/csh-week-board.js?v=1',
+  './js/csh-needs-me.js?v=6','./js/csh-absent-v1.js?v=7','./js/csh-offline-bar-v1.js?v=125','./js/csh-alerts-v1.js?v=2','./js/csh-prog-templates-v1.js?v=2','./js/csh-weekly-report-v1.js?v=9', './js/csh-numbers-v1.js?v=2','./js/csh-before-after-v1.js?v=4','./js/csh-home-merge-v1.js?v=1','./js/csh-week-board.js?v=1',
   './js/coach-home-tidy-v1.js?v=2',
   './coach-home-v3.js?v=8',
   './coach-home-v3.css?v=10',
@@ -45,7 +45,7 @@ const APP_SHELL = [
   './js/data-safety-v7.js?v=8',
   './js/coach-ops-v2.js?v=1',
   './js/trainee-progress-v1.js?v=6',
-  './js/csh-weights-v1.js?v=35',
+  './js/csh-weights-v1.js?v=36',
   './js/coach-insights-v1.js?v=1',
   './js/coach-insights-v2.js?v=1',
   './js/coach-v50.js?v=1',
@@ -59,7 +59,7 @@ const APP_SHELL = [
   './js/csh-publish-v1.js?v=6',
   './js/csh-followup-board-v1.js?v=10',
   './js/csh-shell-v1.js?v=3',
-  './js/csh-sync-v1.js?v=124',
+  './js/csh-sync-v1.js?v=125',
   './js/csh-saved-tabs-v1.js?v=10',
   './js/csh-client-tabs-v1.js?v=1',
   './js/coach-load-nutrition.js?v=1',
@@ -134,7 +134,7 @@ APP_SHELL.push(
   './assets/startup/startup-1206x2622.jpg?v=4',
   './assets/startup/startup-1320x2868.jpg?v=4',
   './../assets/csh-brand-lockup.css?v=3',
-  './js/csh-errcatch-v1.js?v=128',
+  './js/csh-errcatch-v1.js?v=129',
   './js/csh-latin-nums-v1.js?v=2',
   './../trainee-app/local-video-bindings.js?v=11',
   './js/csh-used-count-v1.js?v=2',
@@ -148,10 +148,10 @@ APP_SHELL.push(
   '../csh-community-v1.js?v=4',
   './push-config.js?v=3',
   './push-web.js?v=13',
-  './js/csh-clients-cloud-v1.js?v=128',
+  './js/csh-clients-cloud-v1.js?v=129',
   './js/csh-photo-cloud-v1.js?v=2',
   './push-state-v1.js?v=11',
-  './js/csh-bundle-d-v1.js?v=145',
+  './js/csh-bundle-d-v1.js?v=146',
   './js/csh-reviews-v1.js?v=20',
   './js/csh-photo-mark-v1.js?v=1',
   './js/csh-before-after-pub-v1.js?v=1',
@@ -184,7 +184,11 @@ function withTimeout(promise, ms) {
 
 async function putIfValid(cache, request, response) {
   if (response && (response.ok || response.type === 'opaque')) {
-    await cache.put(request, response.clone());
+    /* الرد اللي جه من تحويل بيتخزّن بعد ما تتشال منه علامة الـredirect،
+       لأن المتصفح بيرفضه لو رجع للـnavigation وهو لسه معلّم كده. */
+    const clean = plainResponse(response);
+    await cache.put(request, clean.clone());
+    return clean;
   }
   return response;
 }
@@ -485,8 +489,18 @@ function deferBg(event) {
 function navRequest(request) {
   try {
     const u = new URL(request.url);
+    if (!isSameOrigin(u)) return request;
+    let changed = false;
     if (/\/index\.html$/i.test(u.pathname)) {
       u.pathname = u.pathname.replace(/index\.html$/i, '');
+      changed = true;
+    } else if (/\.html?$/i.test(u.pathname)) {
+      /* نفس المشكلة مع أي صفحة بتتنشر بصيغة /x.html: السيرفر بيعمل تحويل
+         للعنوان من غير .html، فالطلب لازم يبقى على العنوان النضيف. */
+      u.pathname = u.pathname.replace(/\.html?$/i, '');
+      changed = true;
+    }
+    if (changed) {
       return new Request(u.href, { headers: request.headers, credentials: 'same-origin', mode: 'same-origin' });
     }
   } catch (_) {}
@@ -515,7 +529,7 @@ async function fastNavigation(request, event) {
     return clean;
   }).catch(() => null);
   bg(refresh);
-  if (cached) return cached;
+  if (cached) return plainResponse(cached);
   const fresh = await refresh;
   return fresh || navigationFallback(req);
 }
