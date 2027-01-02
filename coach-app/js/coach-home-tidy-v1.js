@@ -133,6 +133,16 @@
   }
 
   function tick() { try { reorder(); relocate(); sysLine(); bar(); } catch (e) { try { console.error('home-tidy', e); } catch (_) { } } }
+  /* شاشة «الصفحة واقفة» بتظهر لو الصفحة فضلت فاضية 14 ثانية. لو التطبيق قام فعلاً
+     بعدها (نت بطيء)، لازم تقفل لوحدها — مش تفضل قاعدة فوق تطبيق شغال. */
+  try {
+    setInterval(function () {
+      var b = document.getElementById('cshStuckBox'); if (!b) return;
+      if (document.getElementById('goFab') || document.querySelector('.coach-home') || document.querySelector('nav.nav')) {
+        try { b.remove() } catch (e) { }
+      }
+    }, 1000);
+  } catch (e) { }
   function boot() {
     tick(); setTimeout(tick, 300); setTimeout(tick, 900);
     setInterval(function () { if (!document.hidden) tick(); }, 1500);
