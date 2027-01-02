@@ -109,7 +109,7 @@ function origBtn(page){
 }
 
 function press(page){
-  if(page==='requests'){location.href='requests.html';return}
+  if(page==='requests'){location.href='requests';return}
   var b=origBtn(page)||document.querySelector('#moreSheet [data-more="'+page+'"]');
   if(b){try{b.click();return}catch(e){console.error("[csh]",e)}}
   try{ if(typeof go==='function') go(page) }catch(e){console.error("[csh]",e)}
@@ -240,7 +240,7 @@ function paint(){
   /* الشريط القديم بيتعاد بناؤه من غير data-page، فبنعرف الصفحة من القسم الظاهر نفسه */
   var sec=[].filter.call(document.querySelectorAll('[id^="page-"]'),function(e){return e.offsetParent})[0];
   if(sec)active=sec.id.slice(5);
-  if(location.pathname.indexOf('requests.html')>=0)active='requests';
+  if(location.pathname.indexOf('requests')>=0)active='requests';
   var bar=$(BAR);if(!bar)return;
   [].forEach.call(bar.children,function(b){var p=b.dataset.p;
     if(p){b.classList.toggle('on',p===active);return}
@@ -503,7 +503,7 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
     [].forEach.call(el.querySelectorAll('.csh-today-go'),function(b){
       b.onclick=function(){
         var k=b.getAttribute('data-k');
-        if(k==='requests'){location.href='requests.html';return}
+        if(k==='requests'){location.href='requests';return}
         goFilter(k==='expired'?'expired':'absent');
       };
     });
@@ -553,7 +553,7 @@ window.CSHCoachNav={build:build,press:press,paint:paint};
     var p=document.getElementById('cshMiniPanel');
     if(!p||document.getElementById('cshDiscLink'))return;
     var a=document.createElement('a');
-    a.id='cshDiscLink';a.href='discounts.html';
+    a.id='cshDiscLink';a.href='discounts';
     a.style.cssText='display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:60px;padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--txt);font:800 10.5px/1.3 Cairo,system-ui,sans-serif;text-decoration:none;text-align:center';
     a.innerHTML='<span style="font-size:15px;line-height:1">\ud83c\udff7\ufe0f</span><span>\u0623\u0643\u0648\u0627\u062f \u0627\u0644\u062e\u0635\u0645</span>';
     var acts=p.querySelector('.acts')||p;

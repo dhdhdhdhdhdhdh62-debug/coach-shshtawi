@@ -77,7 +77,7 @@ S.render=function(host,items,opt){
  opt=opt||{};if(!host)return;
  if(!items||!items.length){host.innerHTML='<p class="muted" style="opacity:.75">مفيش برامج منشورة لسه.</p>';return}
  var lv={'مبتدئ':'#2e7d32','متوسط':'#7d420e','متقدم':'#8e2020'};
- var base=(opt.base||'../trainee-app/trial.html');
+ var base=(opt.base||'../trainee-app/trial');
  host.innerHTML=items.map(function(p){
   var _sep=base.indexOf('?')<0?'?':'&';
   var _nm=encodeURIComponent(p.name),_lv=encodeURIComponent(p.level||''),_sd=encodeURIComponent((p.days||[]).length),_id=encodeURIComponent(String(p.id||''));
@@ -99,7 +99,7 @@ S.renderReady=function(){
  if(!host||!sec)return false;
  S.list().then(function(items){
   if(!items||!items.length)return;
-  S.render(host,items,{base:'../trainee-app/join.html?mode=train&src=offer'});
+  S.render(host,items,{base:'../trainee-app/join?mode=train&src=offer'});
   var tile=window.tileOf;
   if(typeof tile==='function'){[].slice.call(host.querySelectorAll('.showcase-card')).forEach(function(c,i){
    var nm=c.querySelector('h3');if(!nm)return;

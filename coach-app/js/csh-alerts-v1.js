@@ -141,7 +141,7 @@ function askRender(){
       await window.CSHNotify.enable();
       askHide();
       say('الإشعارات اتفعّلت ✓');
-      try{sysNotify('الإشعارات شغالة ✓','هيوصلك إشعار أول ما طلب جديد يوصل.','csh-alerts-on','requests.html')}catch(e){}
+      try{sysNotify('الإشعارات شغالة ✓','هيوصلك إشعار أول ما طلب جديد يوصل.','csh-alerts-on','requests')}catch(e){}
     }catch(e){
       go.disabled=false;go.textContent='حاول تاني';
       var why='';
@@ -198,14 +198,14 @@ function alertJoin(r){
   var name=String(r.name||'متدرب');
   var sub=planText(r)+(amountOf(r)?' • '+amountOf(r)+' جنيه':'');
   ping();
-  barShow('طلب تسجيل جديد — '+name,sub,'requests.html');
-  sysNotify('طلب تسجيل جديد — '+name,sub,'csh-join-'+(r.id||name),'requests.html');
+  barShow('طلب تسجيل جديد — '+name,sub,'requests');
+  sysNotify('طلب تسجيل جديد — '+name,sub,'csh-join-'+(r.id||name),'requests');
 }
 function alertDevice(r){
   var p=devShort(r.platform);
   ping();
-  barShow('جهاز جديد بيطلب فتح رابط','متدرب بيطلب يفتح رابطه على '+p,'index.html?go=clients');
-  sysNotify('جهاز جديد بيطلب فتح رابط','متدرب بيطلب يفتح رابطه على '+p,'csh-dev-'+(r.id||p),'index.html?go=clients');
+  barShow('جهاز جديد بيطلب فتح رابط','متدرب بيطلب يفتح رابطه على '+p,'./?go=clients');
+  sysNotify('جهاز جديد بيطلب فتح رابط','متدرب بيطلب يفتح رابطه على '+p,'csh-dev-'+(r.id||p),'./?go=clients');
 }
 
 function scan(kind,snap,first){
@@ -269,6 +269,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 window.CSHAlerts={
   refresh:function(){try{askRender()}catch(e){}},
-  test:function(){ping();barShow('تجربة إشعار','كده هيظهرلك أول ما طلب جديد يوصل.','requests.html');sysNotify('تجربة إشعار','كده هيظهرلك أول ما طلب جديد يوصل.','csh-alerts-test','requests.html')}
+  test:function(){ping();barShow('تجربة إشعار','كده هيظهرلك أول ما طلب جديد يوصل.','requests');sysNotify('تجربة إشعار','كده هيظهرلك أول ما طلب جديد يوصل.','csh-alerts-test','requests')}
 };
 })();

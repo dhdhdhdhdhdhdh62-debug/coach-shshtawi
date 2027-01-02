@@ -305,7 +305,7 @@ function renderMini(c){
    +'<div class="actions"><button class="btn primary" type="button" id="jnOpen">افتح طلبات'+(pend.length?' ('+pend.length+')':'')+'</button><button class="btn" type="button" id="jnWa">📤 ابعت الرابط واتساب</button><button class="btn" type="button" id="jnCp">📋 نسخ الرابط</button></div>'
    +(authReady&&!signed?'<div class="muted" style="margin-top:10px">سجّل دخول الكابتن من القايمة عشان تظهر الطلبات.</div>':'')
    +codesPanel();
-  $('jnOpen').onclick=()=>{location.href='requests.html'};
+  $('jnOpen').onclick=()=>{location.href='requests'};
   $('jnWa').onclick=()=>window.open(waLink(),'_blank','noopener');
   $('jnCp').onclick=()=>copyJoin();
   wireCodes(c);

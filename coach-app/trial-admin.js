@@ -14,9 +14,9 @@ const say=m=>{try{if(typeof window.toast==='function')return window.toast(m)}cat
 const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'')||d}catch(e){return d}};
 
 function root(){return new URL(location.pathname.indexOf('/coach-app/')>=0?'../':'./',location.href).href}
-const LINKS=()=>[['📱 تطبيق المتدرب','trainee-app/'],['👨‍🏫 تطبيق الكابتن','coach-app/'],['🛒 صفحة العرض والاشتراك','offer/'],['🎁 التسجيل التجريبي','trainee-app/trial.html'],['📝 التسجيل العادي (بيانات المتدرب)','trainee-app/join.html']].map(x=>[x[0],root()+x[1]]);
+const LINKS=()=>[['📱 تطبيق المتدرب','trainee-app/'],['👨‍🏫 تطبيق الكابتن','coach-app/'],['🛒 صفحة العرض والاشتراك','offer/'],['🎁 التسجيل التجريبي','trainee-app/trial'],['📝 التسجيل العادي (بيانات المتدرب)','trainee-app/join']].map(x=>[x[0],root()+x[1]]);
 const CSH_CANON='https://coach-shshtawy.pages.dev';
-function trialLink(){return CSH_CANON+'/trainee-app/trial.html'}
+function trialLink(){return CSH_CANON+'/trainee-app/trial'}
 function appLink(tid){return CSH_CANON+'/trainee-app/#'+tid}
 function startMs(t){const v=t.trialStartedAt;if(v&&typeof v.toMillis==='function')return v.toMillis();return typeof v==='number'?v:Date.now()}
 function info(t){

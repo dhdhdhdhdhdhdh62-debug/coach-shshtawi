@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><script id="csh-canon-domain">/* الدومين القديم (GitHub Pages) يحوّل على الدومين الجديد بنفس المسار والرمز */(function(){try{var h=(location.hostname||"").toLowerCase();if(!/(^|\.)github\.io$/.test(h))return;var p=location.pathname.replace(/^\/coach-shshtawi(?=\/|$)/i,"")||"/";location.replace("https://coach-shshtawy.pages.dev"+p+location.search+location.hash)}catch(e){}})();</script><script>window.__CSH_BUILD="2027-01-02.264";</script>
+<html lang="ar" dir="rtl"><head><script id="csh-canon-domain">/* الدومين القديم (GitHub Pages) يحوّل على الدومين الجديد بنفس المسار والرمز */(function(){try{var h=(location.hostname||"").toLowerCase();if(!/(^|\.)github\.io$/.test(h))return;var p=location.pathname.replace(/^\/coach-shshtawi(?=\/|$)/i,"")||"/";location.replace("https://coach-shshtawy.pages.dev"+p+location.search+location.hash)}catch(e){}})();</script><script>window.__CSH_BUILD="2027-01-02.265";</script>
 <script src="js/csh-idb-store-v1.js?v=3"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080b12">
@@ -52,7 +52,7 @@ button.p,.btn.primary{background:#b8651a;border-color:#8a4a12;color:#fff}
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><div><h1>📥 طلبات المتدربين</h1><div class="sub">كل طلب جديد، والدفع مش بيتأكد غير لما أنت تأكده.</div></div><a class="back" href="index.html">رجوع</a></div>
+  <div class="top"><div><h1>📥 طلبات المتدربين</h1><div class="sub">كل طلب جديد، والدفع مش بيتأكد غير لما أنت تأكده.</div></div><a class="back" href="./">رجوع</a></div>
 
   <div id="rqLoading" class="card"><div class="muted">بنتأكد من جلسة الكابتن…</div></div>
 
@@ -93,11 +93,11 @@ body{padding-bottom:78px}
   var bar=document.createElement('div');bar.id='rqBar';
   /* التاب المطلوب بيتكتب في نفس المكان اللي التطبيق بيسترجع منه،
      لأن أي ?query في الرابط بيضيع من عامل الخدمة وقت التنقل. */
-  function goTab(p){try{localStorage.setItem('csh_ui_page_v1',p);localStorage.setItem('csh_ui_page_at_v1',String(Date.now()))}catch(e){}location.href='index.html'}
-  bar.innerHTML='<a href="index.html">🏠<span>الرئيسية</span></a>'
-   +'<a href="index.html">👥<span>المتدربين</span></a>'
-   +'<a href="index.html">🏋️<span>البرامج</span></a>'
-   +'<a class="on" href="requests.html">📥<span>طلبات</span></a>';
+  function goTab(p){try{localStorage.setItem('csh_ui_page_v1',p);localStorage.setItem('csh_ui_page_at_v1',String(Date.now()))}catch(e){}location.href='./'}
+  bar.innerHTML='<a href="./">🏠<span>الرئيسية</span></a>'
+   +'<a href="./">👥<span>المتدربين</span></a>'
+   +'<a href="./">🏋️<span>البرامج</span></a>'
+   +'<a class="on" href="requests">📥<span>طلبات</span></a>';
   [['home',0],['clients',1],['builder',2]].forEach(function(x){
     var a=bar.children[x[1]];
     if(a)a.addEventListener('click',function(ev){ev.preventDefault();goTab(x[0])});
