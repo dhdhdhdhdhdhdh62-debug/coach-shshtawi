@@ -3,13 +3,13 @@
 'use strict';
 var DOORS=[
  {k:'home',t:'الرئيسية',screens:['home']},
- {k:'clients',t:'المتدربين',screens:['clients','client-profile','trprog','communication']},
+ {k:'clients',t:'المتدربين',screens:['clients','client-profile','trprog','communication','weights']},
  {k:'programs',t:'البرامج',screens:['builder','saved','library','methods','intelligence','loadmgmt']},
  {k:'nutrition',t:'التغذية',screens:['nutrition']},
  {k:'more',t:'المزيد',screens:['schedule','membership','trials','followup','guide','trainee','client-portal']}
 ];
 var ICO={home:'🏠',clients:'👥',programs:'📋',nutrition:'🍽',more:'☰'};
-var TITLES={home:'الرئيسية',clients:'ملفات المتدربين','client-profile':'ملف المتدرب',progress:'تقدم المتدرب',trprog:'تطور المتدرب',loadmgmt:'إدارة الحمل',dashboard:'تقدم المتدرب — القياسات',communication:'التواصل',
+var TITLES={home:'الرئيسية',clients:'ملفات المتدربين','client-profile':'ملف المتدرب',progress:'تقدم المتدرب',trprog:'تطور المتدرب',weights:'الأوزان',loadmgmt:'إدارة الحمل',dashboard:'تقدم المتدرب — القياسات',communication:'التواصل',
  builder:'اعمل برنامج',saved:'برامجي',library:'مكتبة التمارين',methods:'طرق التدريب',intelligence:'تحليل البرنامج',
  nutrition:'التغذية',schedule:'الجدول الأسبوعي',membership:'الحضور والفلوس',trials:'التجريبيين واللينكات',followup:'مين غايب',guide:'دليل الاستخدام',trainee:'وضع المتدرب','client-portal':'مساحتي التدريبية'};
 var KEY='cshDoorV1';
