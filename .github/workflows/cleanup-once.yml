@@ -1,0 +1,93 @@
+name: cleanup-once
+on:
+  push:
+    paths:
+      - .github/workflows/cleanup-once.yml
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: remove unused and duplicate files
+        run: |
+          set -e
+          git config user.name cleanup-bot
+          git config user.email cleanup-bot@users.noreply.github.com
+          git rm -q --ignore-unmatch -- \
+            errlog-snapshot.json \
+            legacy-link-sw.js \
+            README.txt \
+            coach-app/js/csh-lib-cats-v1.js \
+            coach-app/js/coach-insights-v1.js \
+            coach-app/js/coach-insights-v2.js \
+            coach-app/js/coach-v50.js \
+            coach-app/js/coach-load-nutrition.js \
+            coach-app/js/coach-stall-v1.js \
+            coach-app/js/csh-sfx-v1.js \
+            csh-xclose-v1.js \
+            csh-nav-memory-v1.js \
+            csh-visible-guard-v1.js \
+            csh-state-keep-v1.js \
+            trainee-app/csh-track.js \
+            trainee-app/csh-drop-v1.js \
+            trainee-app/csh-swap-v1.js \
+            trainee-app/exercise-animations.js \
+            trainee-app/csh-clarity-v1.js \
+            trainee-app/progress-v1.js \
+            trainee-app/csh-review-btn-v1.js \
+            coach-app/cards/p1.webp \
+            coach-app/cards/p2.webp \
+            coach-app/cards/p3.webp \
+            coach-app/cards/p4.webp \
+            coach-app/cards/t14.webp \
+            trainee-app/assets/splash-phone.jpg \
+            trainee-app/assets/splash-laptop.jpg \
+            trainee-app/assets/splash-phone-1440.jpg \
+            trainee-app/banner-900.jpg \
+            trainee-app/assets/videos/_new/README.txt \
+            trainee-app/assets/videos/chest/README.txt \
+            trainee-app/assets/videos/chest/hip-flexor-stretch.jpg \
+            trainee-app/assets/videos/chest/kneeling-hamstring-stretch.jpg \
+            trainee-app/assets/videos/chest/lunging-calf-stretch.jpg \
+            trainee-app/assets/videos/chest/lying-glute-stretch.jpg \
+            trainee-app/assets/videos/chest/smith-back-squat.jpg \
+            trainee-app/assets/videos/chest/smith-bulgarian-split-squat.jpg \
+            trainee-app/assets/videos/chest/smith-deadlift.jpg \
+            trainee-app/assets/videos/chest/smith-front-squat.jpg \
+            trainee-app/assets/videos/chest/smith-standing-calf-raise.jpg \
+            trainee-app/assets/videos/chest/standing-forward-bending.jpg \
+            trainee-app/assets/videos/chest/standing-knee-to-chest-stretch.jpg \
+            trainee-app/assets/videos/chest/trx-ab-rollout.jpg \
+            trainee-app/assets/videos/chest/trx-atomic-push-up.jpg \
+            trainee-app/assets/videos/chest/trx-bent-knee-row.jpg \
+            trainee-app/assets/videos/chest/trx-bicep-curl.jpg \
+            trainee-app/assets/videos/chest/trx-body-saw.jpg \
+            trainee-app/assets/videos/chest/trx-calf-raise.jpg \
+            trainee-app/assets/videos/chest/trx-hammer-curl.jpg \
+            trainee-app/assets/videos/chest/trx-hamstring-curl.jpg \
+            trainee-app/assets/videos/chest/trx-lunge.jpg \
+            trainee-app/assets/videos/chest/trx-mountain-climber.jpg \
+            trainee-app/assets/videos/chest/trx-overhead-bicep-curl.jpg \
+            trainee-app/assets/videos/chest/trx-pike.jpg \
+            trainee-app/assets/videos/chest/trx-pistol-squat.jpg \
+            trainee-app/assets/videos/chest/trx-pullover.jpg \
+            trainee-app/assets/videos/chest/trx-reverse-lunge-to-knee-drive.jpg \
+            trainee-app/assets/videos/chest/trx-romanian-deadlift.jpg \
+            trainee-app/assets/videos/chest/trx-row.jpg \
+            trainee-app/assets/videos/chest/trx-side-bridge.jpg \
+            trainee-app/assets/videos/chest/trx-squat.jpg \
+            trainee-app/assets/videos/chest/trx-standing-row.jpg \
+            trainee-app/assets/videos/chest/trx-standing-wide-grip-row.jpg \
+            trainee-app/assets/videos/chest/trx-tuck-knee.jpg \
+            trainee-app/assets/videos/chest/trx-wide-grip-row.jpg
+          if git diff --cached --quiet; then echo "nothing to remove"; exit 0; fi
+          git commit -q -m "chore: remove unused, duplicate and orphan files"
+          for i in 1 2 3 4 5; do
+            if git push -q origin HEAD:main; then echo pushed; break; fi
+            git fetch -q origin main || true
+            git rebase -q origin/main || { git rebase --abort || true; }
+            sleep 5
+          done
+          git show --stat --oneline HEAD | tail -4
