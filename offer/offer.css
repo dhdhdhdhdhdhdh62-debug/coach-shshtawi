@@ -679,3 +679,9 @@ body.csh-calc-open{padding-bottom:0}
      بينزّل الزرار لآخر الكارت — فمفيش فرق في الطول بين الباقات. */
   #pkList{align-items:stretch}
 }
+
+/* ===== زرار الواتساب العايم على الموبايل: بينزل لتحت، وبيختفي وقت ما قسم الباقات في الشاشة ===== */
+@media (max-width:640px){
+  .wa-float{transition:opacity .28s ease;bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
+  .wa-float.pk-away{opacity:0;pointer-events:none}
+}
