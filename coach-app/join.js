@@ -9,7 +9,7 @@ const HIDE=new Set();
 const BOOT_AT=Date.now();
 const say=m=>{try{if(typeof window.toast==='function')return window.toast(m)}catch(e){}alert(m)};
 const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'')||d}catch(e){return d}};
-function joinLink(){return 'https://coach-shshtawy.pages.dev/trainee-app/join.html'}
+function joinLink(){return 'https://coach-shshtawy.pages.dev/trainee-app/join'}
 function waLink(){return 'https://wa.me/?text='+encodeURIComponent('أهلًا بيك مع الكابتن ششتاوي 💪\nسجّل بياناتك من اللينك ده (دقيقتين) وهتوصل للكابتن على طول:\n'+joinLink())}
 const GIFT={'شهري':1,'ربع سنوي':2,'نصف سنوي':3,'سنوي':6};
 /* شهور الهدية = وعد صفحة العرض بالظبط (شهر ← شهر، 3 شهور ← شهرين، 6 ← 3، سنة ← 6)
