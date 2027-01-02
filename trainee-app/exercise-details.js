@@ -221,6 +221,9 @@ function gen(id,name){
 }
 const V=window.CSH_REAL_VIDEOS||{};
 for(const id in V){if(!D[id]){const g=gen(id,String(V[id].name||''));if(g)D[id]=g;}}
+/* تصحيح: العضلة الأساسية للصدر تتبع تقسيم المكتبة (علوي/مستوي/سفلي) */
+{const CF={"3":"chest_upper","5":"chest_upper","6":"chest_upper","7":"chest_upper","8":"chest_upper","10":"chest_upper","29":"chest_lower","33":"chest_lower","39":"chest_lower","438":"chest_lower","586":"chest_upper","597":"chest_upper","606":"chest_upper","618":"chest_upper","619":"chest_upper","620":"chest_lower","624":"chest_upper","680":"chest_lower","681":"chest_upper","682":"chest_lower"};
+for(const id in CF){if(D[id])D[id][0]=CF[id];}}
 /* شرح فردي: بطن وكارديو | الوضع|التنفيذ|النفس|المدى|الأخطاء|الأمان */
 const ONE=`519|على ركبك وإيدك في مقابض TRX تحت كتفك.|افرد دراعك لقدام وجسمك نازل كقطعة واحدة، وارجع بشد البطن.|شهيق في الفرد، زفير في الرجوع.|افرد لحد قبل ما ضهرك يقوّس.|وقوع الوسط، البدء بتني الحوض|ابدأ بمدى قصير.
 520|رجلك في المقابض وإيدك على الأرض في وضع ضغط.|اعمل ضغطة، وبعدها اسحب ركبك لصدرك، وافرد تاني.|زفير في الطلوع وفي سحب الركبة.|صدر قريب من الأرض ثم ركبة تحت البطن.|دمج الحركتين بسرعة، وقوع الحوض|اتقن الضغط والتك لوحدهم الأول.
