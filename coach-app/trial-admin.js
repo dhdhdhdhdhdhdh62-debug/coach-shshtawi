@@ -7,8 +7,8 @@ const DAY=86400000;
 let subs=null,soonOnly=false,showHidden=false,converted=null,convErr=false,db=null,F=null,unsub=null,unsubCfg=null,items=[],defDays=15,signed=false;
 const counts={}; /* tid -> {n, at} */
 const cntFail={}; /* tid -> true لو القراءة فشلت */
-/* كاش عدد المشتركين: مفيش استعلام عدّ غير لما صفحة التجريبيين تتفتح، وبحد أقصى مرة كل 10 دقايق */
-const CNT_KEY='csh_tr_count_v1',CNT_TTL=600000;
+/* كاش عدد المشتركين: مفيش استعلام عدّ غير لما صفحة التجريبيين تتفتح، وبحد أقصى مرة كل ساعة */
+const CNT_KEY='csh_tr_count_v1',CNT_TTL=3600000,CNT_RETRY=600000;
 function cachedCount(){const c=LS(CNT_KEY,null);if(c&&typeof c.n==='number'){converted=c.n;convErr=false;return true}return false}
 const say=m=>{try{if(typeof window.toast==='function')return window.toast(m)}catch(e){}alert(m)};
 const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'')||d}catch(e){return d}};
@@ -199,11 +199,16 @@ function stop(){subs=null;if(unsub){unsub();unsub=null}if(unsubCfg){unsubCfg();u
 function refreshCount(force){
   const c=LS(CNT_KEY,null)||{},age=Date.now()-(c.at||0);
   if(!force&&typeof c.n==='number'&&age<CNT_TTL){converted=c.n;convErr=false;return}
+  /* لو آخر محاولة فشلت (429 أو نت) مانسألش تاني قبل 10 دقايق — آخر رقم معروف بيفضل ظاهر */
+  if(!force&&c.failAt&&Date.now()-Number(c.failAt)<CNT_RETRY){if(typeof c.n==='number'){converted=c.n;convErr=false}else{convErr=true}return}
   F.getCountFromServer(F.query(F.collection(db,'trainees'),F.where('convertedAt','>',0))).then(r=>{
     converted=r.data().count;convErr=false;
     try{localStorage.setItem(CNT_KEY,JSON.stringify({n:converted,at:Date.now()}))}catch(e){}
     render();
-  }).catch(()=>{convErr=true;render()});
+  }).catch(()=>{convErr=true;
+    try{const o=LS(CNT_KEY,null)||{};if(typeof o.n==='number')converted=o.n;
+      localStorage.setItem(CNT_KEY,JSON.stringify({n:typeof o.n==='number'?o.n:null,at:Number(o.at)||0,failAt:Date.now()}))}catch(e){}
+    render()});
 }
 function onTrialsPage(){const p=$('page-trials');return !!(p&&(p.offsetWidth||p.offsetHeight||p.getClientRects().length))}
 function listen(){
