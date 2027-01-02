@@ -822,14 +822,14 @@ function cshCairoYmd(){
   }catch(e){}
   return new Date().toISOString().slice(0,10);
 }
-async function cshDayLogged(){
+async function cshDayFlag(){
   try{
     const c = await caches.open(CSH_DAY_CACHE);
     const hit = await c.match(CSH_DAY_KEY);
-    if(!hit) return false;
+    if(!hit) return null;
     const f = await hit.json();
-    return !!(f && f.d === cshCairoYmd() && (f.w || f.f));
-  }catch(e){ return false }
+    return (f && f.d === cshCairoYmd()) ? f : null;
+  }catch(e){ return null }
 }
 async function pushFetch(path, opts){
   const list = [CSH_STORE, CSH_PUSH_WORKER];
@@ -857,8 +857,16 @@ self.addEventListener('push', event => {
         }
       } catch (e) {}
     }
-    /* تنبيه «لسه ما سجلتش النهاردة» بيتلغي لو المتدرب سجل تمرين أو أكل قبل ميعاده */
-    if (/ما سجلتش النهاردة/.test(String((d && d.title) || '')) && await cshDayLogged()) return;
+    /* تنبيه «لسه ما سجلتش» بيتلغي لو المتدرب سجل اللي التنبيه بيتكلم عنه قبل ميعاده */
+    const pTitle = String((d && d.title) || '');
+    if (pTitle.indexOf('ما سجلتش') >= 0) {
+      const dayF = await cshDayFlag();
+      if (dayF) {
+        const wOnly = pTitle.indexOf('تمرين') >= 0;
+        const fOnly = pTitle.indexOf('أكل') >= 0;
+        if ((wOnly && dayF.w) || (fOnly && dayF.f) || (!wOnly && !fOnly && (dayF.w || dayF.f))) return;
+      }
+    }
     const title = (d && d.title) || 'الكابتن ششتاوي';
     const body = (d && d.body) || 'فيه تحديث جديد على التطبيق.';
     /* بلّغ السيرفر إن الإشعار وصل فعلًا واتعرض على الجهاز */

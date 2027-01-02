@@ -15,7 +15,6 @@
   var WEEK_OPEN = 'csh_wksum_open_v1';
   var NUDGE_HOUR = 21;   /* ٩ بالليل بتوقيت القاهرة */
   var CARD_HOUR  = 17;   /* البطاقة بتظهر من ٥ العصر */
-  var NUDGE_TITLE = 'لسه ما سجلتش النهاردة';
   var TZ = 'Africa/Cairo';
 
   function pad(n){ return (n < 10 ? '0' : '') + n; }
@@ -70,6 +69,29 @@
     if(!s || !/^\d{4}-\d{2}-\d{2}$/.test(String(s.end || ''))) return true;
     return String(s.end) >= todayYmd();
   }
+  function hasNutrition(){
+    try{
+      var t = T();
+      if(t && t.nutrition && Array.isArray(t.nutrition.meals) && t.nutrition.meals.length) return true;
+      if(typeof window.selfPlan === 'function'){ var sp = window.selfPlan(); if(sp && Array.isArray(sp.meals) && sp.meals.length) return true }
+    }catch(e){}
+    return false;
+  }
+  /* يوم تمرين حسب أيام التذكير اللي الكابتن ظبطها (0 = الأحد … 6 = السبت) */
+  function trainDay(){
+    try{
+      var t = T(), d = t && t.reminderDays;
+      if(!Array.isArray(d) || !d.length) return true;
+      var idx = new Date(todayYmd() + 'T00:00:00Z').getUTCDay();
+      return d.indexOf(idx) >= 0;
+    }catch(e){ return true }
+  }
+  /* إيه اللي ناقص تسجيله النهاردة: تمرين (لو النهاردة يوم تمرين) و/أو أكل (لو له نظام) */
+  function missing(){
+    var w = hasExercises() && trainDay() && !workoutToday();
+    var f = hasNutrition() && !foodToday();
+    return {w:w, f:f};
+  }
   function workoutToday(){
     var d = todayYmd();
     return LOGS().some(function(l){ return l && !l.deleted && l.kind === 'workout' && String(l.date||'') === d });
@@ -92,21 +114,35 @@
   }
 
   /* ===== حجز إشعار المساء (مرة واحدة في اليوم لكل جهاز) ===== */
+  /* نص التنبيه على حسب اللي ناقص فعلًا، عشان ما نقولش حاجة غلط */
+  function nudgeText(kind){
+    if(kind === 'w') return {title:'لسه ما سجلتش تمرين النهاردة', body:'تمرينك لسه مش متسجل. افتح التطبيق وسجل جولاتك، دقيقتين وخلاص 💪'};
+    if(kind === 'f') return {title:'لسه ما سجلتش أكلك النهاردة', body:'أكلك لسه مش متسجل. افتح التطبيق وسجل وجباتك، دقيقتين وخلاص 💪'};
+    return {title:'لسه ما سجلتش النهاردة', body:'لا تمرين ولا أكل النهاردة. افتح التطبيق وسجل يومك، دقيقتين وخلاص 💪'};
+  }
+  function kindOf(m){
+    if(m.w && m.f) return 'both';
+    if(m.w) return 'w';
+    if(m.f) return 'f';
+    return '';
+  }
   function bookNudge(){
     try{
-      if(!hasExercises() || !subOk()) return;
+      if(!subOk()) return;
       if(typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
       if(typeof window.__cshSchedule !== 'function') return;
-      if(workoutToday() && foodToday()) return;
+      var kind = kindOf(missing());
+      if(!kind) return;
       var d = todayYmd();
       var at = cairoAt(d, NUDGE_HOUR);
       if(!(at - Date.now() > 8 * 60000)) return;
       var last = '';
       try{ last = localStorage.getItem(BOOK_KEY) || '' }catch(e){}
-      if(last === d) return;
-      try{ localStorage.setItem(BOOK_KEY, d) }catch(e){}
-      var clear = function(){ try{ if((localStorage.getItem(BOOK_KEY)||'') === d) localStorage.removeItem(BOOK_KEY) }catch(e){} };
-      Promise.resolve(window.__cshSchedule(at, NUDGE_TITLE, 'لا تمرين ولا أكل النهاردة. افتح التطبيق وسجل يومك، دقيقتين وخلاص 💪'))
+      if(last === d + '|' + kind) return;          /* محجوز خلاص بنفس الحالة */
+      try{ localStorage.setItem(BOOK_KEY, d + '|' + kind) }catch(e){}
+      var clear = function(){ try{ if((localStorage.getItem(BOOK_KEY)||'') === d + '|' + kind) localStorage.removeItem(BOOK_KEY) }catch(e){} };
+      var t = nudgeText(kind);
+      Promise.resolve(window.__cshSchedule(at, t.title, t.body))
         .then(function(st){ if(st !== 200 && st !== 201) clear(); })
         .catch(clear);
     }catch(e){}
@@ -208,19 +244,24 @@
   /* ===== بطاقة «لسه ما سجلتش النهاردة» في تاب عاداتي ===== */
   function nudgeCard(){
     try{
-      if(!hasExercises() || !subOk()) return '';
+      if(!subOk()) return '';
       if(cairoParts(Date.now()).hour < CARD_HOUR) return '';
-      if(workoutToday() || foodToday()) return '';
+      var m = missing();
+      if(!m.w && !m.f) return '';
       var d = todayYmd(), hid = '';
       try{ hid = localStorage.getItem(HIDE_KEY) || '' }catch(e){}
       if(hid === d) return '';
+      var t = nudgeText(kindOf(m));
+      var line = (m.w && m.f)
+        ? 'مفيش تمرين ولا أكل متسجلين النهاردة. سجل واحد منهم على الأقل قبل ما اليوم يخلص.'
+        : (m.w ? 'تمرينك لسه مش متسجل النهاردة. سجل جولاتك قبل ما اليوم يخلص.'
+               : 'أكلك لسه مش متسجل النهاردة. سجل وجباتك قبل ما اليوم يخلص.');
+      var btns = (m.w ? '<button type="button" class="btn" data-nudge-go="prog">سجل تمرينك</button>' : '')
+        + (m.f ? '<button type="button" class="btn" data-nudge-go="food">سجل أكلك</button>' : '');
       return '<section class="ex cshNudge" id="cshNudge">'
-        + '<div class="hl"><b>لسه ما سجلتش النهاردة</b><button type="button" class="mini" data-nudge-x="1" aria-label="إخفاء التنبيه">✕</button></div>'
-        + '<p class="tip" style="margin:4px 0 10px">مفيش تمرين ولا أكل متسجلين النهاردة. سجل واحد منهم على الأقل قبل ما اليوم يخلص.</p>'
-        + '<div class="cshNudgeBtns">'
-        + '<button type="button" class="btn" data-nudge-go="prog">سجل تمرينك</button>'
-        + '<button type="button" class="btn" data-nudge-go="food">سجل أكلك</button>'
-        + '</div></section>';
+        + '<div class="hl"><b>' + t.title + '</b><button type="button" class="mini" data-nudge-x="1" aria-label="إخفاء التنبيه">✕</button></div>'
+        + '<p class="tip" style="margin:4px 0 10px">' + line + '</p>'
+        + '<div class="cshNudgeBtns">' + btns + '</div></section>';
     }catch(e){ return '' }
   }
   function injectNudge(){
