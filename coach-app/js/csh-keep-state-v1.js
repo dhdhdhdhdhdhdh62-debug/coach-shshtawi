@@ -128,8 +128,17 @@ function start(){
   });
   /* الاسترجاع الأول: أول ما go() تبقى موجودة */
   tryRestore(20);
-  /* لو الصفحة اتأخرت في الرسم أو حاجة أعادت بناء الرئيسية، بنأكد تاني — بس لو المستخدمش لمس حاجة */
-  setTimeout(function(){if(!restored)tryRestore(6);else if(!touched&&savedPage()&&savedPage()!=='home'&&curPage()==='home'){tryRestore(2)}},1500);
+  /* في موديولات تانية بتنادي go() وقت الفتح (سكرول، شيت، إلخ) وممكن تقلب الصفحة بعدنا.
+     بنأكّد التاب المطلوب كام مرة في أول ثانيتين — بس لو المستخدم ما لمسش حاجة بنفسه. */
+  [400,900,1600,2400].forEach(function(ms){
+    setTimeout(function(){
+      if(touched)return;
+      if(!restored){tryRestore(6);return}
+      var want=savedPage();
+      if(!want||want==='home')return;
+      if(curPage()!==want){try{window.go(want)}catch(e){}}
+    },ms);
+  });
   /* لو go() ما جاتش خالص (نسخة قديمة/خطأ)، بنفكّ القفل عشان الحفظ يشتغل عادي */
   setTimeout(function(){if(!restored){restored=true;window.__cshPageRestored=1;snapPage()}},5000);
   setInterval(snapPage,600);
