@@ -6,7 +6,11 @@
   (function css() {
     if (document.getElementById('chTidyCss')) return;
     var s = document.createElement('style'); s.id = 'chTidyCss';
-    s.textContent = '.ch-sys-num{font-family:Tahoma,Arial,"Segoe UI",sans-serif;font-weight:700;unicode-bidi:isolate;letter-spacing:.2px}';
+    s.textContent = '.ch-sys-num{font-family:Tahoma,Arial,"Segoe UI",sans-serif;font-weight:700;unicode-bidi:isolate;letter-spacing:.2px}'
+      /* الكروت التقنية مكانها "المزيد" أصلاً: بنخفيها من الأول بدل ما تظهر في
+         الرئيسية ثانية وبعدين تتنقل — ده كان بيحرّك الصفحة بعد ما المستخدم شافها. */
+      + '#cshDataCard,#cshPushCard,#cshDailyContent{display:none!important}'
+      + '#moreSheet .ch-sys-wrap #cshDataCard,#moreSheet .ch-sys-wrap #cshPushCard,#moreSheet .ch-sys-wrap #cshDailyContent{display:block!important}';
     document.head.appendChild(s);
   })();
   var ORDER = ['chHero', 'chStart', 'chKpis', 'chAlertStrip', 'chSysLine', 'cshNeeds', 'cshAbsent', 'chToday', 'cshBoard', 'chQuick', 'chActivity', 'chMoreKpis'];
