@@ -342,6 +342,22 @@
     });
   }
 
+  /* مدخل من برّه: أي عنصر في الصفحة يفتح اللوحة على سطر معيّن (about / train / diet) */
+  window.__cshMoreOpen = function (key) {
+    var sh = document.getElementById('cshMoreSheet');
+    if (!sh) return;
+    openSheet();
+    if (!key) return;
+    var row = sh.querySelector('.cshRow[data-k="' + key + '"]');
+    if (!row) return;
+    toggleRow(row, true);
+    var box = sh.querySelector('.cshMoreBox');
+    if (!box) return;
+    var head = sh.querySelector('.cshMoreHead');
+    var r = row.getBoundingClientRect(), b = box.getBoundingClientRect();
+    box.scrollTop += (r.top - b.top) - (head ? head.offsetHeight : 0) - 8;
+  };
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
   else build();
 })();

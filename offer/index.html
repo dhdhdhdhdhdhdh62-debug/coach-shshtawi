@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><script id="csh-canon-domain">/* الدومين القديم (GitHub Pages) يحوّل على الدومين الجديد بنفس المسار والرمز */(function(){try{var h=(location.hostname||"").toLowerCase();if(!/(^|\.)github\.io$/.test(h))return;var p=location.pathname.replace(/^\/coach-shshtawi(?=\/|$)/i,"")||"/";location.replace("https://coach-shshtawy.pages.dev"+p+location.search+location.hash)}catch(e){}})();</script><script>window.__CSH_BUILD="2027-01-02.255";</script>
+<head><script id="csh-canon-domain">/* الدومين القديم (GitHub Pages) يحوّل على الدومين الجديد بنفس المسار والرمز */(function(){try{var h=(location.hostname||"").toLowerCase();if(!/(^|\.)github\.io$/.test(h))return;var p=location.pathname.replace(/^\/coach-shshtawi(?=\/|$)/i,"")||"/";location.replace("https://coach-shshtawy.pages.dev"+p+location.search+location.hash)}catch(e){}})();</script><script>window.__CSH_BUILD="2027-01-02.256";</script>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0c0b09">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -292,16 +292,32 @@
 <section class="ad" id="addons">
   <div class="wrap">
     <div class="ad-box">
-      <div class="ad-panel" id="adPanelDiet">
-        <p class="ad-desc">نظام غذائي حسب هدفك.</p>
-        <div class="ad-buyrow">
-          <span class="ad-price"><b>149</b> جنيه <i>في الشهر</i></span>
-          <a class="ad-cta" href="../trainee-app/nutrition-intake.html?system=%D9%86%D8%B8%D8%A7%D9%85%20%D8%BA%D8%B0%D8%A7%D8%A6%D9%8A%20%D8%A8%D8%B3&amp;src=offer" data-track="site:addDiet">اشترك الآن</a>
-        </div>
-      </div>
+      <button type="button" class="ad-entry" id="adDietEntry" aria-haspopup="dialog" aria-controls="cshMoreSheet">
+        <span class="ad-entry-tx"><span class="ad-desc">نظام غذائي حسب هدفك.</span></span>
+        <span class="ad-entry-end"><span class="ad-price"><b>149</b> جنيه <i>في الشهر</i></span>
+          <span class="ad-entry-ch" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg></span></span>
+      </button>
     </div>
   </div>
 </section>
+<style>
+.ad-entry{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:11px 8px;border:0;border-radius:12px;background:transparent;cursor:pointer;text-align:start;font-family:inherit;-webkit-tap-highlight-color:transparent}
+.ad-entry-tx{min-width:0}
+.ad-entry .ad-desc{margin:0}
+.ad-entry-end{display:flex;align-items:center;gap:9px;flex:0 0 auto}
+.ad-entry-ch{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:linear-gradient(#ffd88f,#f4a72a 55%,#e08f1c);color:#2a1504;box-shadow:0 4px 10px #00000029}
+.ad-entry-ch svg{width:17px;height:17px}
+.ad-entry:active{transform:translateY(1px)}
+</style>
+<script>
+(function () {
+  var b = document.getElementById('adDietEntry');
+  if (!b) return;
+  b.addEventListener('click', function () {
+    if (window.__cshMoreOpen) window.__cshMoreOpen('diet');
+  });
+})();
+</script>
 
 <a class="wa-float" aria-label="اسأل على واتساب" target="_blank" rel="noopener" href="https://wa.me/201211066612?text=%D8%B9%D9%86%D8%AF%D9%8A%20%D8%B3%D8%A4%D8%A7%D9%84%20%D9%8A%D8%A7%20%D9%83%D8%A7%D8%A8%D8%AA%D9%86"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></a>
 
@@ -1083,7 +1099,7 @@ window.__cshBarPaint=paint;})();</script>
   if('requestIdleCallback' in window){ try{ requestIdleCallback(load,{timeout:6000}); }catch(e){} }
 })();
 </script>
-<script defer src="more-menu.js?v=2"></script>
+<script defer src="more-menu.js?v=3"></script>
 </body>
 </html>
 
