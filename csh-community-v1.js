@@ -18,6 +18,7 @@
   var IMG_MAX_CHARS = 170000;   // ~125 كيلو بايت بعد الضغط
   var WORKER = 'https://csh-push.cshcoach.workers.dev';
   var APP_URL = 'https://coach-shshtawy.pages.dev/trainee-app/';
+  var COACH_URL = 'https://coach-shshtawy.pages.dev/coach-app/';
   var FBV = '10.12.2';
 
   var S = { fb: null, user: null, tid: '', name: '', canPost: true, posts: [], last: null, done: false, filter: '', seen: 0 };
@@ -162,6 +163,22 @@
       '.cm-mbtn.danger{background:#fdeceb;border-color:#e8a9a2;color:#9b2c22}',
       '.cm-mbtn.ghost{background:transparent;color:#7a5a3a;justify-content:center}',
       '.cm-badge{position:absolute;top:2px;inset-inline-end:2px;width:9px;height:9px;border-radius:50%;background:#ff5a3c;border:1.5px solid #3b2410}',
+      '.cm-kids{margin:2px 0 10px 26px;padding-inline-start:10px;border-inline-start:2px solid #e2b04e66}',
+      '.cm-cmt.cm-reply .cm-av{width:26px;height:26px;font-size:11px}',
+      '.cm-cmt.cm-reply{margin-bottom:8px}',
+      '.cm-to{display:inline-block;font-size:10.5px;font-weight:700;color:#8a5a12;background:#ffe9cc;border:1px solid #e2b04e66;border-radius:99px;padding:0 7px;margin-inline-start:6px}',
+      'html:not([data-theme="light"]) .cm-to{background:#3a2a12;color:#f0c97a;border-color:#7a5a36}',
+      '.cm-cacts{display:flex;align-items:center;gap:8px;margin-top:4px}',
+      '.cm-cacts small{font-size:10.5px;color:#8a6a48;margin-inline-start:auto}',
+      '.cm-clike,.cm-creply{display:inline-flex;align-items:center;gap:4px;font-family:inherit;font-size:11.5px;font-weight:700;color:#7a5a3a;background:transparent;border:0;padding:2px 2px;cursor:pointer}',
+      '.cm-clike span{min-width:8px}',
+      '.cm-clike.on{color:#c2410c}',
+      '.cm-clike svg,.cm-creply svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}',
+      '.cm-clike.on svg{fill:#ff963d;stroke:#e07020}',
+      '.cm-rep{display:flex;align-items:center;gap:7px;background:#ffe9cc;border:1px solid #e2b04e77;border-radius:12px;padding:5px 9px;margin:0 0 6px;font-size:11.5px;font-weight:700;color:#6b4a2f}',
+      'html:not([data-theme="light"]) .cm-rep{background:#3a2a12;color:#f0c97a;border-color:#7a5a36}',
+      '.cm-rep b{font-weight:800}',
+      '.cm-rep button{margin-inline-start:auto;border:0;background:transparent;font-size:15px;line-height:1;color:#8a5a12;cursor:pointer;padding:0 2px}',
       '@media(min-width:761px){.cm{max-width:760px;margin:0 auto}}',
       /* شريط التابات: 7 تابات + زرار الإضافة. الأيقونة فوق والاسم تحت، والخط بيصغر مع عرض الشاشة
          عشان كل اسم يبان كامل من غير قص على أي موبايل. */
@@ -424,6 +441,7 @@
     if (span) span.textContent = num(n);
     F.updateDoc(ref, { likes: liked ? F.arrayRemove(uid) : F.arrayUnion(uid) }).then(function () {
       p.likes = liked ? (p.likes || []).filter(function (x) { return x !== uid; }) : (p.likes || []).concat([uid]);
+      if (!liked) { try { notifyPostLike(p); } catch (e) {} }
     }).catch(function () {
       if (btn) btn.classList.toggle('liked', liked);
       if (span) span.textContent = num((p.likes || []).length);
@@ -523,6 +541,7 @@
       S.done = false;
       paint();
       if (MODE === 'coach') notifyCoachPost(data);
+      else notifyTid('coach', 'بوست جديد من ' + who(), short(data.text || '') || 'بوست صورة جديد في المجتمع');
       return ref.id;
     });
   }
@@ -533,21 +552,68 @@
       '<h3>' + esc(p.name || 'البوست') + '<button class="cm-x" type="button"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h3>' +
       (p.text ? '<p class="cm-cap" style="margin:0 0 10px">' + esc(p.text) + '</p>' : '') +
       '<div id="cmList"><div class="cm-empty">بنجيب التعليقات…</div></div>' +
-      (S.canPost ? '<div class="cm-cin"><input id="cmIn" maxlength="' + MAX_CMT + '" placeholder="اكتب تعليق…"><button class="cm-send" type="button" id="cmSend"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-6-7-2Z"/></svg></button></div>' : '<div class="cm-lock" style="margin:8px 0 0"><span>اشتراكك واقف — تقدر تقرا التعليقات بس.</span></div>')
+      (S.canPost ? '<div id="cmRep" class="cm-rep" hidden></div>' +
+        '<div class="cm-cin"><input id="cmIn" maxlength="' + MAX_CMT + '" placeholder="اكتب تعليق…"><button class="cm-send" type="button" id="cmSend"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-6-7-2Z"/></svg></button></div>'
+        : '<div class="cm-lock" style="margin:8px 0 0"><span>اشتراكك واقف — تقدر تقرا التعليقات بس.</span></div>')
     );
     $('.cm-x', w).onclick = function () { w.close(); };
     var list = $('#cmList', w);
+    var replyTo = null;
+    var repEl = $('#cmRep', w);
+
+    function setReply(c) {
+      replyTo = c;
+      if (!repEl) return;
+      if (!c) { repEl.hidden = true; repEl.innerHTML = ''; return; }
+      repEl.hidden = false;
+      repEl.innerHTML = 'بترد على <b>' + esc(c.name || 'متدرب') + '</b><button type="button" aria-label="إلغاء الرد">×</button>';
+      repEl.querySelector('button').onclick = function () { setReply(null); };
+      var inp = $('#cmIn', w);
+      if (inp) { inp.placeholder = 'اكتب رد على ' + (c.name || 'متدرب') + '…'; try { inp.focus(); } catch (e) {} }
+    }
+
+    function cOne(c, isReply) {
+      var isC = c.tid === 'coach';
+      var liked = (c.likes || []).indexOf(S.user ? S.user.uid : '') >= 0;
+      var n = (c.likes || []).length;
+      return '<div class="cm-cmt' + (isReply ? ' cm-reply' : '') + '" data-id="' + esc(c.id) + '">' +
+        '<span class="cm-av' + (isC ? ' coach' : '') + '">' + esc(String(c.name || '؟').charAt(0)) + '</span>' +
+        '<div class="cm-cbody' + (isC ? ' coach' : '') + (MODE === 'coach' ? ' cm-hasdots' : '') + '">' +
+          '<b>' + esc(c.name || 'متدرب') + '</b>' +
+          (isReply && c.toName ? '<span class="cm-to">رد على ' + esc(c.toName) + '</span>' : '') +
+          '<p>' + esc(c.text || '') + '</p>' +
+          '<div class="cm-cacts">' +
+            '<button class="cm-clike' + (liked ? ' on' : '') + '" type="button" aria-label="لايك">' +
+              '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.3-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.7-7 9-7 9Z"/></svg><span>' + (n ? num(n) : '') + '</span></button>' +
+            (S.canPost ? '<button class="cm-creply" type="button">رد</button>' : '') +
+            '<small>' + ago(c.ts) + '</small>' +
+          '</div>' +
+          (MODE === 'coach' ? '<button class="cm-cdots" type="button" aria-label="خيارات"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/></svg></button>' : '') +
+        '</div></div>';
+    }
+
     function paintComments(docs) {
       if (!docs.length) { list.innerHTML = '<div class="cm-empty" style="padding:14px">مفيش تعليقات لسه — كن أول واحد.</div>'; return; }
-      list.innerHTML = docs.map(function (d) {
-        var v = d.data() || {};
-        var isC = v.tid === 'coach';
-        return '<div class="cm-cmt" data-id="' + esc(d.id) + '">' +
-          '<span class="cm-av' + (isC ? ' coach' : '') + '">' + esc(String(v.name || '؟').charAt(0)) + '</span>' +
-          '<div class="cm-cbody' + (isC ? ' coach' : '') + (MODE === 'coach' ? ' cm-hasdots' : '') + '">' +
-            '<b>' + esc(v.name || 'متدرب') + '</b><p>' + esc(v.text || '') + '</p><small>' + ago(v.ts) + '</small>' +
-            (MODE === 'coach' ? '<button class="cm-cdots" type="button" aria-label="خيارات"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/></svg></button>' : '') +
-          '</div></div>';
+      var all = docs.map(function (d) { var v = d.data() || {}; v.id = d.id; return v; });
+      var byId = {};
+      all.forEach(function (c) { byId[c.id] = c; });
+      /* الرد على رد بيتعرض تحت صاحب السلسلة نفسه (مستويين بس)، ومكتوب فوقه بيرد على مين */
+      function rootOf(c) {
+        var cur = c, guard = 0;
+        while (cur.parentId && byId[cur.parentId] && guard++ < 60) cur = byId[cur.parentId];
+        return cur.id;
+      }
+      var groups = {}, order = [];
+      all.forEach(function (c) {
+        var r = rootOf(c);
+        if (!groups[r]) { groups[r] = []; order.push(r); }
+        groups[r].push(c);
+      });
+      list.innerHTML = order.map(function (rid) {
+        var g = groups[rid] || [];
+        if (!g.length) return '';
+        var head = g[0], rest = g.slice(1);
+        return cOne(head, false) + (rest.length ? '<div class="cm-kids">' + rest.map(function (k) { return cOne(k, true); }).join('') + '</div>' : '');
       }).join('');
       if (MODE === 'coach') {
         [].forEach.call(list.querySelectorAll('.cm-cmt'), function (el) {
@@ -555,7 +621,16 @@
           if (b) b.onclick = function () { openCommentMenu(p, el.getAttribute('data-id'), w, paintComments); };
         });
       }
+      [].forEach.call(list.querySelectorAll('.cm-cmt'), function (el) {
+        var id = el.getAttribute('data-id'), c = byId[id];
+        if (!c) return;
+        var lk = el.querySelector('.cm-clike');
+        if (lk) lk.onclick = function () { toggleCommentLike(p, c, lk); };
+        var rp = el.querySelector('.cm-creply');
+        if (rp) rp.onclick = function () { setReply(c); };
+      });
     }
+
     function fetchC() {
       return F.getDocs(F.query(F.collection(f.db, 'community', p.id, 'comments'), F.orderBy('ts', 'asc'), F.limit(100)))
         .then(function (snap) { paintComments(snap.docs); return snap.docs; })
@@ -567,22 +642,50 @@
       var t = String(inp.value || '').trim();
       if (!t) return;
       send.disabled = true;
+      var parent = replyTo;
       F.addDoc(F.collection(f.db, 'community', p.id, 'comments'), {
         tid: MODE === 'coach' ? 'coach' : S.tid,
         uid: S.user.uid,
         name: MODE === 'coach' ? 'الكابتن ششتاوي' : (S.name || 'متدرب'),
         text: t.slice(0, MAX_CMT),
-        ts: Date.now()
+        ts: Date.now(),
+        likes: [],
+        parentId: parent ? parent.id : '',
+        toUid: parent ? (parent.uid || '') : '',
+        toName: parent ? (parent.name || '') : ''
       }).then(function () {
         inp.value = ''; send.disabled = false;
+        setReply(null);
+        if (inp) inp.placeholder = 'اكتب تعليق…';
         F.updateDoc(F.doc(f.db, 'community', p.id), { nComments: F.increment(1) }).catch(function () {});
         p.nComments = Number(p.nComments || 0) + 1;
         paint();
         fetchC();
-        if (MODE === 'trainee' && p.tid && p.tid !== 'coach' && p.uid !== S.user.uid) notifyComment(p, t);
-        if (MODE === 'coach') notifyCommentByCoach(p, t);
+        notifyCommentFlow(p, parent, t);
       }).catch(function (err) { send.disabled = false; toast(errText(err)); });
     };
+  }
+
+  /* لايك على تعليق: بيتخزن جوه التعليق نفسه، وصاحب التعليق بيجيله إشعار (مش الكابتن، اللايك مش نشر) */
+  function toggleCommentLike(p, c, btn) {
+    var f = S.fb, F = f.F, me = S.user ? S.user.uid : '';
+    if (!me) return;
+    var liked = (c.likes || []).indexOf(me) >= 0;
+    var ref = F.doc(f.db, 'community', p.id, 'comments', c.id);
+    c.likes = liked ? (c.likes || []).filter(function (x) { return x !== me; }) : (c.likes || []).concat([me]);
+    if (btn) {
+      btn.classList.toggle('on', !liked);
+      var sp = btn.querySelector('span');
+      if (sp) sp.textContent = c.likes.length ? num(c.likes.length) : '';
+    }
+    F.updateDoc(ref, liked ? { likes: F.arrayRemove(me) } : { likes: F.arrayUnion(me) }).catch(function () {
+      c.likes = liked ? (c.likes || []).concat([me]) : (c.likes || []).filter(function (x) { return x !== me; });
+      if (btn) { btn.classList.toggle('on', liked); var s2 = btn.querySelector('span'); if (s2) s2.textContent = c.likes.length ? num(c.likes.length) : ''; }
+      toast('اللايك مش راضي يتحفظ — جرّب تاني');
+    });
+    if (!liked && c.uid && c.uid !== me && c.tid && c.tid !== 'coach') {
+      notifyTid(c.tid, 'إعجاب بتعليقك', (MODE === 'coach' ? 'الكابتن ششتاوي' : (S.name || 'متدرب')) + ' عمل لايك على تعليقك: ' + String(c.text || '').slice(0, 80));
+    }
   }
 
   function openMenu(p) {
@@ -663,18 +766,48 @@
       }).then(function (r) { return r.json().catch(function () { return null; }); }).catch(function () { return null; });
     });
   }
-  function notifyCoachPost(d) {
-    var txt = String(d.text || '').trim().slice(0, 120) || 'نزل بوست جديد في المجتمع';
-    post('/send', { title: 'الكابتن ششتاوي نزّل بوست', body: txt, url: APP_URL }).catch(function () {});
+  /* كل الإشعارات بتخرج من هنا. to='coach' بيروح لأجهزة الكابتن، وغير كده لصاحب tid. */
+  function notifyTid(tid, title, body) {
+    tid = String(tid || '');
+    if (!tid) return Promise.resolve(null);
+    if (tid === 'coach') return post('/community-push', { to: 'coach', title: title, body: body, url: COACH_URL })
+      .then(function (r) { if (!r || r.ok !== true) return post('/to-coach', { tid: S.tid, name: S.name || 'متدرب', text: title + ': ' + body }); return r; })
+      .catch(function () {});
+    return post('/community-notify', { tid: tid, title: title, body: body, url: APP_URL }).catch(function () {});
   }
-  function notifyComment(p, txt) {
-    if (!p.tid) return;
-    if (p.tid === 'coach') { post('/to-coach', { tid: S.tid, name: S.name || 'متدرب', text: 'علّق على بوستك: ' + String(txt).slice(0, 120) }).catch(function () {}); return; }
-    post('/community-notify', { tid: p.tid, title: 'تعليق جديد على بوستك', body: (S.name || 'متدرب') + ': ' + String(txt).slice(0, 120), url: APP_URL }).catch(function () {});
+  function who() { return MODE === 'coach' ? 'الكابتن ششتاوي' : (S.name || 'متدرب'); }
+  function short(t) { return String(t || '').replace(/\s+/g, ' ').trim().slice(0, 120); }
+
+  /* بوست جديد من متدرب → الكابتن. بوست الكابتن مش بيبلّغ نفسه. */
+  function notifyCoachPost(d) { /* الكابتن كتب: مفيش إشعار لنفسه */ }
+
+  /* تعليق أو رد جديد: بنبلّغ صاحب التعليق اللي اترد عليه، وصاحب البوست، والكابتن لو اللي كتب متدرب */
+  function notifyCommentFlow(p, parent, txt) {
+    var me = S.user ? S.user.uid : '';
+    var body = short(txt);
+    var sent = [];
+    function once(tid, title, text) {
+      tid = String(tid || '');
+      if (!tid || sent.indexOf(tid + '|' + title) >= 0) return;
+      sent.push(tid + '|' + title);
+      notifyTid(tid, title, text);
+    }
+    if (parent) {
+      if (parent.uid && parent.uid !== me && parent.tid && parent.tid !== 'coach') once(parent.tid, 'رد على تعليقك', who() + ': ' + body);
+      if (p.uid && p.uid !== me && p.tid && p.tid !== 'coach' && p.tid !== parent.tid) once(p.tid, 'رد جديد على بوستك', who() + ': ' + body);
+    } else if (p.uid && p.uid !== me && p.tid && p.tid !== 'coach') {
+      once(p.tid, 'تعليق جديد على بوستك', who() + ': ' + body);
+    }
+    if (MODE === 'trainee') {
+      notifyTid('coach', parent ? ('رد جديد من ' + who()) : ('تعليق جديد من ' + who()), body + (p.text ? (' — على بوست: ' + short(p.text).slice(0, 60)) : ''));
+    }
   }
-  function notifyCommentByCoach(p, txt) {
-    if (!p.tid || p.tid === 'coach') return;
-    post('/community-notify', { tid: p.tid, title: 'الكابتن ششتاوي علّق على بوستك', body: String(txt).slice(0, 120), url: APP_URL }).catch(function () {});
+
+  /* لايك على بوست → صاحب البوست (لو مش هو اللي عمل اللايك) */
+  function notifyPostLike(p) {
+    var me = S.user ? S.user.uid : '';
+    if (!p.uid || p.uid === me || !p.tid || p.tid === 'coach') return;
+    notifyTid(p.tid, 'إعجاب ببوستك', who() + ' عمل لايك على بوستك');
   }
 
   /* ---------- نضافة المجتمع ---------- */
