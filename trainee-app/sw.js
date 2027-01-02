@@ -1,5 +1,5 @@
 /* Coach Shshtawy service worker — Offline-first مع تحديث آمن */
-const CACHE_NAME = 'csh-trainee-2027-01-02.130';
+const CACHE_NAME = 'csh-trainee-2027-01-02.140';
 let OFFLINE_TEST = false; // للاختبار بس: بيخدم من الكاش كإن النت مقفول
 const META_CACHE = 'csh-trainee-meta-v1';   // وقت آخر فحص تحديث لكل ملف
 const REVALIDATE_MS = 10 * 60 * 1000;       // لا نعيد فحص نفس الملف أكثر من مرة كل 10 دقائق
@@ -220,6 +220,7 @@ const APP_SHELL = [
   './trainee.webmanifest',
   './push.js?v=2',
   './features.js',
+  './csh-weekly-nudge-v1.js?v=1',
   './load-mgmt.js',
   './social.js',
   './ai-coach.js?v=2',
@@ -808,6 +809,28 @@ self.addEventListener('fetch', event => {
    الرسالة ممكن تيجي معبّاة في الـpush نفسه، ولو فاضية بنجيب آخر رسالة محفوظة عند الوركر. */
 const CSH_PUSH_WORKER = 'https://csh-push.cshcoach.workers.dev';
 const CSH_STORE = 'https://csh-store.cshcoach.workers.dev';
+/* يوم المتدرب: التطبيق بيكتب علامة في الكاش فيها إذا سجل تمرين أو أكل النهاردة،
+   وتذكير «لسه ما سجلتش النهاردة» بيتلغي لو العلامة دي اتحدثت قبل ميعاد الإشعار. */
+const CSH_DAY_CACHE = 'csh-day-v1';
+const CSH_DAY_KEY = '/__csh_day';
+function cshCairoYmd(){
+  try{
+    const p = new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+    const g = k => { const x = p.find(v => v.type === k); return x ? x.value : '' };
+    const s = g('year') + '-' + g('month') + '-' + g('day');
+    if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  }catch(e){}
+  return new Date().toISOString().slice(0,10);
+}
+async function cshDayLogged(){
+  try{
+    const c = await caches.open(CSH_DAY_CACHE);
+    const hit = await c.match(CSH_DAY_KEY);
+    if(!hit) return false;
+    const f = await hit.json();
+    return !!(f && f.d === cshCairoYmd() && (f.w || f.f));
+  }catch(e){ return false }
+}
 async function pushFetch(path, opts){
   const list = [CSH_STORE, CSH_PUSH_WORKER];
   let last = null;
@@ -834,6 +857,8 @@ self.addEventListener('push', event => {
         }
       } catch (e) {}
     }
+    /* تنبيه «لسه ما سجلتش النهاردة» بيتلغي لو المتدرب سجل تمرين أو أكل قبل ميعاده */
+    if (/ما سجلتش النهاردة/.test(String((d && d.title) || '')) && await cshDayLogged()) return;
     const title = (d && d.title) || 'الكابتن ششتاوي';
     const body = (d && d.body) || 'فيه تحديث جديد على التطبيق.';
     /* بلّغ السيرفر إن الإشعار وصل فعلًا واتعرض على الجهاز */
