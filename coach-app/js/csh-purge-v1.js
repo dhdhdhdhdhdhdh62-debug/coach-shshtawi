@@ -887,6 +887,11 @@
     function txt(o) { try { return JSON.stringify(o); } catch (e) { return ''; } }
     Object.keys(data || {}).forEach(function (k) {
       var v = data[k];
+      if (v && !Array.isArray(v) && typeof v === 'object' && Object.prototype.hasOwnProperty.call(v, pid)) {
+        /* شواهد الحذف (csh_prog_del_v1 وغيره) مفتاحها معرّف البرنامج — بتتشال من النسخة */
+        delete v[pid]; n++;
+        return;
+      }
       if (!Array.isArray(v)) return;
       var out = [];
       for (var i = 0; i < v.length; i++) {
@@ -971,7 +976,7 @@
         step(!d.exists(), d.exists() ? 'نسخة البرنامج على السحابة لسه موجودة' : 'نسخة البرنامج على السحابة اتمسحت');
       } catch (e) { step(false, 'نسخة البرنامج على السحابة: ' + ((e && e.code) || 'خطأ')); }
       try {
-        await rewriteCurrentGen(S, function (data) { return scrubProgramPayload(data, pid, name); }, 'اتنضف بعد حذف نهائي لبرنامج', step);
+        await rewriteCurrentGen(S, function (data) { return scrubProgramPayload(data, pid, name); }, 'اتنضف بعد حذف نهائي لبرنامج', function (x) { step(x && x.ok, (x && x.t) || 'النسخ الاحتياطية: تم'); });
       } catch (e) { step(false, 'النسخ الاحتياطية: ' + ((e && e.message) || 'خطأ')); }
     }
     var n = 0;
