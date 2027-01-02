@@ -15,12 +15,23 @@
     document.body.appendChild(b);
     return b;
   }
+  /* الرسالة بتظهر فوق الشاشة زي ما هو متفق، بس من غير ما تغطي الهيدر:
+     بنحسب آخر الهيدر ونزقّها تحته. */
+  function pad(b){
+    try{
+      var hdr=document.getElementById('cshHdr');
+      var top=0;
+      if(hdr){ var r=hdr.getBoundingClientRect(); if(r.height>0) top=Math.max(0, Math.min(Math.round(r.bottom), Math.round(window.innerHeight*0.4))); }
+      b.style.paddingTop=(top>0?(top+8):10)+'px';
+    }catch(e){}
+  }
   function show(text, opts){
     opts=opts||{};
     var t=String(text==null?'':text).trim();
     if(!t) return;
     var warn=(opts.warn!=null)?!!opts.warn:WARN.test(t);
     var b=box();
+    pad(b);
     /* مفيش تكديس: الرسالة العادية الجديدة بتحل مكان اللي قبلها (زي التوست القديم)،
        والتحذير بيفضل — بس بحد أقصى 3 تحذيرات على الشاشة عشان ما يغطّوش التطبيق. */
     try{
