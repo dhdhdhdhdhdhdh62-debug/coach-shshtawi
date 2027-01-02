@@ -1,4 +1,3 @@
-/* ==== csh-devices-v1.js ==== */
 /* csh-devices-v1: قفل رابط المتدرب على أجهزة معيّنة.
    - القايمة في trainees/{tid}/devices/{uid} — الكابتن وحده يكتبها (قواعد Firestore).
    - الجهاز اللي مش في القايمة بيتقفل عليه الرابط ويقول للمتدرب يكلّم الكابتن.
@@ -90,8 +89,30 @@
     catch(e){ box.innerHTML='<div style="font:600 12px Cairo,system-ui;color:var(--muted);padding:8px 0">تعذر تحميل الأجهزة — جرّب تاني</div>'; }
   }
 
-  window.cshDevPanel=function(tid){
-    var box=document.querySelector('[data-devpanel="'+tid+'"]'); if(!box)return;
+  /* حالة الرابط (مفعّل/مش مفعّل) تظهر في كارت المتدرب — من غير ما الكابتن يفتح صفحة تانية */
+  window.__cshLinkState=window.__cshLinkState||{};
+  var linkLoading={};
+  window.cshLoadLinkState=function(tid){
+    var A=api(),D=db(); if(!A||!D||!tid)return;
+    if(linkLoading[tid])return; linkLoading[tid]=1;
+    withTimeout(A.getDoc(A.doc(D,'trainees',tid,'linkAccess','status')),12000,'link')
+      .then(function(s){ window.__cshLinkState[tid]=!!(s&&s.exists&&s.exists()&&s.data().enabled===true); })
+      .catch(function(){ /* فشل شبكة: ما بنعلّمش حالة غلط */ })
+      .then(function(){ linkLoading[tid]=0; try{ window.renderClients&&window.renderClients(); }catch(e){} });
+  };
+
+  /* تفعيل الرابط بضغطة من الكارت — من غير أي تأكيد، لأنه قابل للإلغاء في أي وقت */
+  window.cshEnableLink=async function(tid){
+    var A=api(),D=db(); if(!A||!D||!tid)return;
+    try{
+      await A.setDoc(A.doc(D,'trainees',tid,'linkAccess','status'),{enabled:true,devicesOnly:false,approvedAt:Date.now(),approvedBy:'coach'},{merge:true});
+      window.__cshLinkState[tid]=true;
+      note('الرابط اتفعّل ✓ — المتدرب يقدر يسجّل تمرينه دلوقتي');
+      try{ window.renderClients&&window.renderClients(); }catch(e){}
+    }catch(e){ note('تعذر تفعيل الرابط: '+((e&&e.code)||'خطأ')); }
+  };
+
+  window.cshDevPanel=function(tid){    var box=document.querySelector('[data-devpanel="'+tid+'"]'); if(!box)return;
     if(!box.hidden){ box.hidden=true; box.innerHTML=''; return; }
     box.hidden=false; paint(tid);
   };
@@ -160,8 +181,6 @@
     else if(tries>60)clearInterval(t);
   },3000);
 })();
-
-
 /* ==== csh-xclose-v1.js ==== */
 /* ===== زر إغلاق موحّد =====
    أي حاجة بتتفتح وبتغطي الشاشة (شيت، بوب أب، لوحة، معاينة صورة) لازم يبقى فيها
