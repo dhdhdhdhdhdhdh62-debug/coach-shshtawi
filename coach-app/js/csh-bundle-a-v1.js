@@ -475,12 +475,8 @@
     flag(false);
     var s = read();
     if (!s) return;
-    /* الصفحة مسؤولية csh-keep-state-v1 (بترجّع آخر تاب محفوظ حتى بعد قفل التطبيق).
-       هنا بيفضل استرجاع مكان السكرول بس. */
-    if (s.page && s.page !== page && !window.__cshPageRestored && !window.__cshDeepLink) {
-      page = s.page;
-      try { if (typeof window.go === 'function') window.go(s.page); } catch (e) {}
-    }
+    /* استرجاع الصفحة مسؤولية csh-keep-state-v1 لوحدها (فيها نسخة دائمة بتفضل بعد قفل التطبيق).
+       هنا مكان السكرول بس — أي استرجاع تاني للصفحة كان بيقلب التاب اللي المستخدم طلبه. */
     var y = Number(s.y) || 0;
     if (!y) return;
     [60, 260, 700, 1400].forEach(function (ms) {
@@ -674,19 +670,8 @@
     var st = read();
     if (!st || !st.at || Date.now() - st.at > MAX_AGE) return;
     var go = 0;
-    /* الصفحة/التبويب — لو csh-keep-state-v1 استرجعت الصفحة بالفعل، هي المسؤولة
-       (وإلا ممكن ترجّع صفحة قديمة من الجلسة وتقلبها). السكرول والشيت بيفضلوا هنا. */
-    try {
-      if (st.page && !window.__cshPageRestored) {
-        if (app === 'coach' && typeof window.go === 'function') {
-          var shown = document.querySelector('main > section:not(.hidden)');
-          if (!shown || shown.id !== 'page-' + st.page) window.go(st.page);
-        } else if (app === 'trainee') {
-          var btn = document.querySelector('#tabs button[data-t="' + st.page + '"]');
-          if (btn && !btn.classList.contains('on')) btn.click();
-        }
-      }
-    } catch (e) {}
+    /* الصفحة/التبويب: مسؤولية csh-keep-state-v1 لوحدها.
+       هنا الشيت المفتوح ومكان السكرول بس. */
     /* الشيت المفتوح */
     try {
       if (st.ov && st.opener && !document.getElementById(st.ov)) {
