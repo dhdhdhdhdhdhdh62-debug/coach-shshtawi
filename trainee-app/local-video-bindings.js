@@ -273,7 +273,6 @@ var items=[[20, "Smith Machine Flat Bench Press", "assets/videos/chest/smith-ben
 [229, "Hack Squat Machine", "assets/videos/quads/sled-full-hack-squat"],
 [233, "Leg Extension", "assets/videos/quads/lever-leg-extension"],
 [37, "Dip Machine", "assets/videos/triceps/lever-dip"],
-[38, "Assisted Dip Machine", "assets/videos/triceps/assisted-dip"],
 [149, "Overhead Dumbbell Triceps Extension", "assets/videos/triceps/dumbbell-seated-tricep-extension"],
 [154, "Skull Crusher", "assets/videos/triceps/dumbbell-bench-lying-tricep-extension"],
 [170, "Dumbbell Triceps Kickback", "assets/videos/triceps/dumbbell-tricep-kickback"],
