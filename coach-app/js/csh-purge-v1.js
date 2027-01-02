@@ -174,6 +174,8 @@
           if ((tid && tail === tid) || tail === cid) ownKey = true;
         }
       }
+      /* مفاتيح بتتولد باسم الرابط: csh_badges_<tid> و csh_draft_<tid> و csh_cache_v1_<tid> … */
+      if (!ownKey && tid.length >= 6 && k.slice(-(tid.length + 1)) === '_' + tid) ownKey = true;
       if (ownKey) {
         try { LS().removeItem(k); report.removed++; report.keys.push(k); } catch (e) {}
         return;
@@ -349,6 +351,8 @@
   function scrubPayload(data, cid, tid, name) {
     var n = 0;
     Object.keys(data || {}).forEach(function (k) {
+      /* مفاتيح بتخص رابطه (csh_badges_<tid>، csh_draft_<tid>، csh_chat_<tid> …) */
+      if (tid.length >= 6 && k.slice(-(tid.length + 1)) === '_' + tid) { delete data[k]; n++; return; }
       var v = data[k];
       if (v == null) return;
       if (typeof v === 'string' && v.indexOf(cid) >= 0) { /* نص خام — بيتشال بالكامل */
