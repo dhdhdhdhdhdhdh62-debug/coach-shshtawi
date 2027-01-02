@@ -42,8 +42,8 @@
       cta = '';
       alt = '';
     } else {
-      sub = 'برنامج جاهز · 150 جنيه';
-      cta = '<a class="dtcta" target="_blank" rel="noopener" href="https://wa.me/' + (window.WA_NUMBER || '') + '?text=' + encodeURIComponent('عايز أشترك في برنامج ' + key + ' (150 جنيه) يا كابتن') + '">اشتري — 150 جنيه</a>';
+      sub = 'برنامج جاهز · 149 جنيه';
+      cta = '<a class="dtcta" target="_blank" rel="noopener" href="https://wa.me/' + (window.WA_NUMBER || '') + '?text=' + encodeURIComponent('عايز أشترك في برنامج ' + key + ' (149 جنيه) يا كابتن') + '">اشتري — 149 جنيه</a>';
       alt = '<a class="dtcta alt" href="../trainee-app/join.html?plan=' + encodeURIComponent('برنامج ' + key) + '&src=offer">أو سجّل بياناتك الأول</a>';
     }
     var m = document.createElement('div'); m.id = 'dtSheet';

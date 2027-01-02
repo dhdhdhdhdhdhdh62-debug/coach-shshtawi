@@ -16,7 +16,7 @@ const GIFT={'شهري':1,'ربع سنوي':2,'نصف سنوي':3,'سنوي':6};
    والمصدر واحد: csh-referral-core.js، وهو اللي بيتختبر. */
 const RC=window.CSHReferral||null;
 const giftOf=r=>RC?RC.giftFor(r):(GIFT[r&&r.plan]||0);
-const PRICE_DEF={'شهري':250,'ربع سنوي':500,'نصف سنوي':750,'سنوي':1000};
+const PRICE_DEF={'شهري':249,'ربع سنوي':499,'نصف سنوي':749,'سنوي':999};
 /* الأسعار من شاشة «الباقات والعروض» (لو الكابتن عدّلها)، وإلا الافتراضي */
 const PRICE=new Proxy(PRICE_DEF,{get(t,k){try{const nm={1:'شهري',3:'ربع سنوي',6:'نصف سنوي',12:'سنوي'};if(typeof window.cshPkgs==='function'){const hit=window.cshPkgs(true).find(x=>nm[Number(x.m)]===k&&Number(x.p)>0);if(hit)return Number(hit.p)}}catch(e){}return t[k]}});
 const DISC_RE=/كود خصم ([A-Z0-9]{2,12}) \((\d{1,2})%\)/;
@@ -159,7 +159,7 @@ function tidySplit(s){
 }
 function buyOf(r){
   if(r&&(r.pkg||r.split)){
-    const price=Number(r.pkgPrice)||0,amt=price||PRICE[r.plan]||(r.split?150:0);
+    const price=Number(r.pkgPrice)||0,amt=price||PRICE[r.plan]||(r.split?149:0);
     const label=r.pkg?('باقة '+r.pkg+(r.pkgLen?' — '+r.pkgLen:'')):(r.split?('نظام تمرين — '+tidySplit(r.split)):'');
     return {pkg:r.pkg?{name:r.pkg,len:r.pkgLen||'',price}:null,split:r.split||'',amt,label};
   }
@@ -167,7 +167,7 @@ function buyOf(r){
   let pkg=null;
   if(p){const a=p[1].split('—').map(x=>x.trim());pkg={name:a[0]||'',len:a[1]||'',price:num(a[2]||'')}}
   const split=sp?sp[1].trim():'';
-  const amt=pkg&&pkg.price?pkg.price:(PRICE[r.plan]||(split?150:0));
+  const amt=pkg&&pkg.price?pkg.price:(PRICE[r.plan]||(split?149:0));
   const label=pkg?('باقة '+pkg.name+(pkg.len?' — '+pkg.len:'')):(split?('نظام تمرين — '+tidySplit(split)):(planTxt(r.plan)||'من غير باقة'));
   return {pkg,split,amt,label};
 }
