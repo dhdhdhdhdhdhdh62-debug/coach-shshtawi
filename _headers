@@ -12,6 +12,10 @@
 /assets/og/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 
+# ملف التنسيق: نسخة في الاسم (?v=) فكاش طويل أمان
+/offer/*.css
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
 # صفحات HTML: من غير كاش طويل
 /offer/
   Cache-Control: public, max-age=0, must-revalidate
