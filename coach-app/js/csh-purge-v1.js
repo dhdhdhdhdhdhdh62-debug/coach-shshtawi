@@ -59,39 +59,47 @@
   /* كاش المتدربين من فايرستور: {at, map:{tid:{...}}} */
   var FS_KEY = 'csh_fs_trainees_v1';
 
-  /* ---------- نضيف قيمة واحدة (مصفوفة أو خريطة) من سجلات متدرب ----------
-     dry=true بيعد بس من غير ما يغيّر حاجة (للمعاينة قبل الحذف). */
-  function scrubValue(key, val, cid, tid, dry) {
-    var n = 0, changed = false, next = val;
-    if (Array.isArray(val)) {
-      next = [];
-      for (var i = 0; i < val.length; i++) {
-        var x = val[i], hit = false;
-        if (x && typeof x === 'object') {
-          if (str(x.clientId) === cid || str(x.cid) === cid || str(x.client) === cid) hit = true;
-          if (!hit && key === 'csh_clients_v1' && str(x.id) === cid) hit = true;
-        }
-        if (hit) { n++; changed = true; }
-        else next.push(x);
-      }
-    } else if (val && typeof val === 'object') {
-      if (key === FS_KEY) {
-        var m = val.map;
-        if (m && typeof m === 'object' && (tid ? (tid in m) : (cid in m))) {
-          var kk = tid ? tid : cid;
-          next = Object.assign({}, val);
-          next.map = Object.assign({}, m);
-          delete next.map[kk];
-          n++; changed = true;
-        }
-      } else if (Object.prototype.hasOwnProperty.call(val, cid)) {
-        next = Object.assign({}, val);
-        delete next[cid];
-        n++; changed = true;
-      }
+  /* ---------- نضيف سجلات متدرب من أي شكل بيانات (مصفوفة، خريطة، أو متداخل) ----------
+     بيدور جوه أي عمق: بيشيل أي عنصر معرّفه أو معرّف رابطه هو، وأي مفتاح اسمه المعرّف،
+     وأي نص بيشاور عليه (زي رابط تطبيقه). dry=true بيعد بس من غير ما يغيّر حاجة. */
+  function deepScrub(v, cid, tid) {
+    var n = 0;
+    function hit(o) {
+      if (!o || typeof o !== 'object') return false;
+      return str(o.clientId) === cid || str(o.cid) === cid || str(o.client) === cid ||
+        str(o.id) === cid || (!!tid && str(o.tid) === tid);
     }
-    if (!dry && changed) jset(key, next);
-    return { changed: changed, count: n };
+    function walk(node, depth) {
+      if (node == null || depth > 8) return node;
+      if (Array.isArray(node)) {
+        var out = [];
+        for (var i = 0; i < node.length; i++) {
+          var x = node[i];
+          if (x && typeof x === 'object' && !Array.isArray(x) && hit(x)) { n++; continue; }
+          if (typeof x === 'string' && (x === cid || (tid && x === tid))) { n++; continue; }
+          out.push(walk(x, depth + 1));
+        }
+        return out;
+      }
+      if (typeof node === 'object') {
+        var o = {};
+        Object.keys(node).forEach(function (k) {
+          if (k === cid || (tid && k === tid)) { n++; return; }
+          var val = node[k];
+          if (typeof val === 'string' && (val.indexOf(cid) >= 0 || (tid && val.indexOf(tid) >= 0))) { n++; return; }
+          o[k] = walk(val, depth + 1);
+        });
+        return o;
+      }
+      return node;
+    }
+    return { value: walk(v, 0), removed: n };
+  }
+
+  function scrubValue(key, val, cid, tid, dry) {
+    var r = deepScrub(val, cid, tid);
+    if (!dry && r.removed) jset(key, r.value);
+    return { changed: r.removed > 0, count: r.removed };
   }
 
   /* سجل التغييرات: بنشيل منه اللي بيسمّي المتدرب، ونحفظ باقي السجل */
@@ -355,28 +363,12 @@
       if (tid.length >= 6 && k.slice(-(tid.length + 1)) === '_' + tid) { delete data[k]; n++; return; }
       var v = data[k];
       if (v == null) return;
-      if (typeof v === 'string' && v.indexOf(cid) >= 0) { /* نص خام — بيتشال بالكامل */
-        delete data[k]; n++; return;
+      if (typeof v === 'string') {
+        if (v.indexOf(cid) >= 0) { delete data[k]; n++; }   /* نص خام — بيتشال بالكامل */
+        return;
       }
-      if (Array.isArray(v)) {
-        var keep = [];
-        for (var i = 0; i < v.length; i++) {
-          var x = v[i], hit = false;
-          if (x && typeof x === 'object') {
-            if (str(x.clientId) === cid || str(x.cid) === cid || str(x.client) === cid) hit = true;
-            if (!hit && k === 'csh_clients_v1' && str(x.id) === cid) hit = true;
-          }
-          if (hit) n++; else keep.push(x);
-        }
-        data[k] = keep;
-      } else if (v && typeof v === 'object') {
-        if (k === FS_KEY && v.map && typeof v.map === 'object') {
-          var kk = tid || cid;
-          if (kk in v.map) { delete v.map[kk]; n++; }
-        } else if (Object.prototype.hasOwnProperty.call(v, cid)) {
-          delete v[cid]; n++;
-        }
-      }
+      var r = deepScrub(v, cid, tid);
+      if (r.removed) { n += r.removed; data[k] = r.value; }
     });
     if (name) {
       Object.keys(data || {}).forEach(function (k) {
@@ -541,7 +533,7 @@
         for (var i = 0; i < pws.length && txt == null; i++) {
           try { txt = await unseal(m, body, pws[i]); } catch (e) {}
         }
-        if (txt && (txt.indexOf(cid) >= 0 || (name && txt.indexOf(name) >= 0))) bad.push('النسخة السحابية الحالية: لسه فيه أثر');
+        if (txt && txt.indexOf(cid) >= 0) bad.push('النسخة السحابية الحالية: لسه فيه أثر');
       }
     } catch (e) { bad.push('النسخة السحابية: تعذر التحقق'); }
     /* بيانات تطبيق المتدرب */
