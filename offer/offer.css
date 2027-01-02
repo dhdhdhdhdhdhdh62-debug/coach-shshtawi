@@ -643,7 +643,7 @@ body.csh-calc-open{padding-bottom:0}
 .sp-grid .sp-box:nth-child(odd){--x:100%;--y:-40%;--r:8deg}
 .sp-grid .sp-box:nth-child(even){--x:-100%;--y:40%;--r:-8deg}
 }
-/* ===== كروت الباقات: سحب أفقي على الموبايل (كارت كامل واللي بعده باين) + لون وسط بين الغامق والفاتح ===== */
+/* ===== كروت الباقات: سحب أفقي على الموبايل (كارت كامل واللي بعده باين) + كارت كريمي بإطار دهبي ===== */
 @media (max-width:640px){
   #pkList{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:86%;align-items:stretch;gap:10px;
     overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
@@ -654,19 +654,21 @@ body.csh-calc-open{padding-bottom:0}
 @media (min-width:641px) and (max-width:860px){
   #pkList{grid-template-columns:1fr 1fr;align-items:stretch;gap:10px}
 }
-.pk2{background:linear-gradient(180deg,#8f5f2f 0%,#7d4c21 45%,#6b3f1a 100%);border-color:#bd8f4e;color:#fdf1de}
-.pk2-h h3{color:#fdf1de}
-.pk2-fu{background:rgba(255,244,227,.14);border-color:rgba(255,244,227,.38);color:#ffeacd}
-.pk2-switch{background:rgba(0,0,0,.22);border-color:rgba(255,255,255,.16)}
-.pk2-switch button{color:#f5dfc0}
-.pk2-who{color:#f4e4cd}
-.pk2-list li{color:#fdf1de}
-.pk2-list li::before{color:#ffd39b}
-.pk2-note{color:#ecd6b6}
-.pk2-buy{background:rgba(0,0,0,.14);border-top-color:rgba(255,255,255,.16)}
-.pk2-pricebox .pk2-p b{color:#fff8ee}
-.pk2-p i{color:#f0d8ba}
-.pk2-pricebox .pk2-p s{color:#e8cca6}
-.pk2-was{color:#e8cca6}
-.pk2-per{color:#f0dcc0}
-.pk2-save2{background:#276b45}
+.pk2{background:linear-gradient(180deg,#fffdf7 0%,#fdf4e5 52%,#f9ecd7 100%);border-color:#c8952f;color:#3b2108;
+  box-shadow:0 10px 26px rgba(120,70,20,.10)}
+.pk2-h h3{color:#6b3a0c}
+.pk2-fu{background:#f8e8cf;border-color:#e3c194;color:#7d420e}
+.pk2-switch{background:#f7e7d0;border-color:#e3c194}
+.pk2-switch button{color:#7d420e}
+.pk2-switch button.on{color:#2a1504}
+.pk2-who{color:#5f4226}
+.pk2-list li{color:#4a2c0f}
+.pk2-list li::before{color:#8a5a12}
+.pk2-note{color:#7a5a35}
+.pk2-buy{background:rgba(255,255,255,.55);border-top-color:#e8d3b1}
+.pk2-pricebox .pk2-p b{color:#7d420e}
+.pk2-p i{color:#7a5a35}
+.pk2-pricebox .pk2-p s{color:#a98b62}
+.pk2-was{color:#a98b62}
+.pk2-per{color:#6b4a24}
+.pk2-save2{background:#2f7d52;color:#f2fff8}
