@@ -23,7 +23,24 @@ function weekStart(s){ var d=parseD(s); if(!d)return ''; d.setDate(d.getDate()-(
 function addDays(s,n){ var d=parseD(s); if(!d)return ''; d.setDate(d.getDate()+n); return iso(d); }
 function dFull(s){ var d=parseD(s); return d?(pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()):String(s||''); }
 function dShort(s){ var d=parseD(s); return d?(pad(d.getDate())+'/'+pad(d.getMonth()+1)):String(s||''); }
-function nm(l){ return String((l&&l.exercise)||'تمرين').replace(/\s+/g,' ').trim(); }
+/* الاسم العربي أساسي (من السجل، ولو لسه إنجليزي بيتحوّل من رقم التمرين)، والإنجليزي صغير تحته */
+function nm(l){
+  var id=l&&l.exerciseId?String(l.exerciseId):'';
+  try{ var a=id&&window.CSH_ARNAME&&window.CSH_ARNAME[id]; if(a)return a; }catch(e){}
+  return String((l&&l.exercise)||'تمرين').replace(/\s+/g,' ').trim();
+}
+function enOf(l){
+  var id=l&&l.exerciseId?String(l.exerciseId):'';
+  try{ var e=id&&window.CSH_ENNAME&&window.CSH_ENNAME[id]; if(e)return e; }catch(e){}
+  var raw=String((l&&l.exercise)||'').trim();
+  /* لو الاسم المتخزن إنجليزي أصلًا (مفيش رقم تمرين)، نعرضه هو تحت العربي */
+  if(raw&&/^[\x20-\x7F]+$/.test(raw)) return raw;
+  return '';
+}
+function enHtml(l){
+  var e=enOf(l), ar=nm(l);
+  return (e&&e!==ar)?'<small class="cshw-en">'+esc(e)+'</small>':'';
+}
 function ago(dstr){
   var a=parseD(dstr); if(!a)return '';
   var t=new Date(); t.setHours(0,0,0,0);
@@ -142,9 +159,11 @@ function compareBlock(logs,weeks){
   S.wA=wA; S.wB=wB;
   var tw=topsByWeek(logs), names={};
   Object.keys(tw).forEach(function(n){ if(tw[n][wA]||tw[n][wB]) names[n]=1; });
+  var sample={};
+  logs.forEach(function(l){ var n=nm(l); if(!sample[n])sample[n]=l; });
   var rows=Object.keys(names).map(function(n){
     var a=tw[n][wA]?tw[n][wA].top:null, b=tw[n][wB]?tw[n][wB].top:null;
-    return { n:n, a:a, b:b, df:(a!=null&&b!=null)?Math.round((b-a)*10)/10:null };
+    return { n:n, a:a, b:b, row:sample[n], df:(a!=null&&b!=null)?Math.round((b-a)*10)/10:null };
   });
   rows.sort(function(x,y){
     var dx=(x.df==null?-1e9:x.df), dy=(y.df==null?-1e9:y.df);
@@ -155,7 +174,7 @@ function compareBlock(logs,weeks){
   h+='<div class="cshw-scroll"><table class="cshw-tbl"><thead><tr><th class="n">التمرين</th>'+
      '<th><bdi dir="ltr">'+dShort(wA)+'</bdi></th><th><bdi dir="ltr">'+dShort(wB)+'</bdi></th><th>الفرق</th></tr></thead><tbody>';
   rows.forEach(function(r){
-    h+='<tr><td class="n">'+esc(r.n)+'</td><td>'+(r.a==null?'—':fmt(r.a))+'</td><td><b>'+(r.b==null?'—':fmt(r.b))+'</b></td><td>'+dcell(r.df)+'</td></tr>';
+    h+='<tr><td class="n">'+esc(r.n)+enHtml(r.row)+'</td><td>'+(r.a==null?'—':fmt(r.a))+'</td><td><b>'+(r.b==null?'—':fmt(r.b))+'</b></td><td>'+dcell(r.df)+'</td></tr>';
   });
   return h+'</tbody></table></div><div class="cshw-mut cshw-note">الفرق = الأسبوع التاني ناقص الأول (كجم)</div>';
 }
@@ -181,8 +200,10 @@ function progBlock(logs,weeks){
   h+='<div class="cshw-scroll"><table class="cshw-tbl cshw-prog"><thead><tr><th class="n">التمرين</th>';
   ws.forEach(function(w){ h+='<th><bdi dir="ltr">'+dShort(w)+'</bdi></th>'; });
   h+='<th>الفرق</th></tr></thead><tbody>';
+  var sample2={};
+  logs.forEach(function(l){ var n2=nm(l); if(!sample2[n2])sample2[n2]=l; });
   names.forEach(function(n){
-    h+='<tr><td class="n">'+esc(n)+'</td>';
+    h+='<tr><td class="n">'+esc(n)+enHtml(sample2[n])+'</td>';
     var vals=[];
     ws.forEach(function(w){
       var e=tw[n][w];
@@ -207,7 +228,7 @@ function listBlock(logs){
     var ls=by[w];
     var head='أسبوع من <bdi dir="ltr">'+dShort(w)+'</bdi> إلى <bdi dir="ltr">'+dShort(addDays(w,6))+'</bdi>';
     var rows=ls.map(function(l){
-      return '<div class="cshw-l"><b>'+esc(nm(l))+'</b><span><bdi dir="ltr">'+esc(setTxt(l))+'</bdi> · <bdi dir="ltr">'+dShort(l.date)+'</bdi>'+(String(l.rir||'')!==''?' · RIR '+esc(l.rir):'')+'</span></div>';
+      return '<div class="cshw-l"><b>'+esc(nm(l))+'</b>'+enHtml(l)+'<span><bdi dir="ltr">'+esc(setTxt(l))+'</bdi> · <bdi dir="ltr">'+dShort(l.date)+'</bdi>'+(String(l.rir||'')!==''?' · RIR '+esc(l.rir):'')+'</span></div>';
     }).join('');
     return '<details class="cshw-wk" data-w="'+esc(w)+'"'+(i===0?' open':'')+'><summary><span>'+head+'</span><span class="cshw-m">'+fmt(ls.length)+' سجل</span></summary>'+rows+'</details>';
   }).join('');
@@ -441,7 +462,7 @@ var CSS=
  '.cshw-tbl{width:100%;border-collapse:collapse;font-size:11.5px}'+
  '.cshw-tbl th{font-weight:700;color:var(--muted,#9ba8ba);font-size:10.5px;padding:4px 3px;text-align:center;white-space:nowrap}'+
  '.cshw-tbl td{padding:6px 3px;border-top:1px dashed var(--line,#213049);text-align:center;color:var(--txt,#f4f6fb)}'+
- '.cshw-tbl td.n{text-align:start;font-weight:700;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+ '.cshw-tbl td.n{text-align:start;font-weight:700;max-width:132px;white-space:normal;line-height:1.35}'+
  '.cshw-tbl.cshw-prog td.n{max-width:108px}'+
  '.cshw-tbl td.cshw-dot{color:var(--muted,#9ba8ba)}'+
  '.cshw-wk{border-top:1px dashed var(--line,#213049);padding:2px 0}'+
@@ -452,6 +473,7 @@ var CSS=
  '.cshw-l{display:flex;flex-direction:column;gap:2px;padding:6px 2px;border-bottom:1px dotted var(--line,#213049)}'+
  '.cshw-l b{font-size:12.5px;font-weight:700;color:var(--txt,#f4f6fb)}'+
  '.cshw-l span{font-size:11.5px;color:var(--muted,#9ba8ba);line-height:1.6}'+
+ '.cshw-en{display:block;font-size:9.5px;font-weight:600;color:var(--muted,#9ba8ba);opacity:.8;line-height:1.25;margin-top:1px}'+
  '.cshw-empty{padding:14px 10px;text-align:center;color:var(--muted,#9ba8ba);font-size:12px;border:1px dashed var(--line,#213049);border-radius:12px;margin-top:10px}'+
  '.cshw-up{color:#1d7a46;font-weight:800}.cshw-dn{color:#b03a2e;font-weight:800}'+
  '.cshw-eq{color:var(--muted,#9ba8ba)}.cshw-new{color:var(--gold,#e2b04e);font-weight:700}'+
