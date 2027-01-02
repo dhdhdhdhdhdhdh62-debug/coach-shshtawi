@@ -1,0 +1,26 @@
+# Cloudflare Pages headers
+# الصور والخطوط: كاش أسبوع + تحديث في الخلفية
+/offer/img/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/assets/fonts/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/assets/logo/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/assets/og/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+# صفحات HTML: من غير كاش طويل
+/offer/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/offer/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
