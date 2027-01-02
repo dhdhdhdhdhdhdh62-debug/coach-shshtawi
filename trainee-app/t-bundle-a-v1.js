@@ -297,7 +297,7 @@
         var fromId=cur.id,fromName=nm(cur);
         if(applySwap(day,fromId,to,toname,fromName)){
           record(day,fromId,to,fromName,toname);
-          try{window.__cshNotifyCoach&&window.__cshNotifyCoach('بدّلت التمرين: '+fromName+' ← '+toname+' (يوم '+(day+1)+')')}catch(e){}
+          try{window.__cshNotifyCoach&&window.__cshNotifyCoach('بدّلت تمرين يوم '+(day+1)+': «'+fromName+'» اتبدل بـ «'+toname+'»')}catch(e){}
           render()
           try{toast('اتبدل التمرين ✓')}catch(e){}
         }
@@ -317,6 +317,7 @@
         }
         saveSwaps(a);
         render()
+        try{window.__cshNotifyCoach&&window.__cshNotifyCoach('رجّعت تمرين يوم '+(day+1)+': «'+(last.fromName||'')+'» زي الأصل')}catch(e){}
         try{toast('رجع للأصلي')}catch(e){}
       }
       close();

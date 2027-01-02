@@ -162,6 +162,8 @@
     if (later) later.onclick = function () { tipSeenSet(); snooze(); close(); };
     sheet.addEventListener('click', function (e) { if (e.target === sheet) close() });
   }
+  /* بنستخدمها من بطاقة الإشعارات: «إزاي أضيفه؟» بيفتح نفس خطوات التثبيت */
+  window.cshInstallSteps = steps;
 
   window.addEventListener('beforeinstallprompt', function (e) {
     try { e.preventDefault() } catch (_) {}
