@@ -401,10 +401,10 @@
     if (!pws.length) { emit({ ok: false, t: 'مش قادر أوصل لمفتاح النسخة — مفيش حساب كابتن مسجل' }); return; }
 
     var oldGens = [];
-    if (m.gen) oldGens.push({ gen: m.gen, parts: Number(m.parts) || 0, at: Number(m.updatedAt) || 0, counts: m.counts || null, cur: true });
+    if (m.gen) oldGens.push({ gen: m.gen, parts: Number(m.parts) || 0, at: Number(m.updatedAt) || 0, counts: m.counts || null, cur: true, salt: m.salt, iv: m.iv, z: m.z, auto: m.auto === true });
     (Array.isArray(m.keep) ? m.keep : []).forEach(function (k) {
       if (k && k.gen && !oldGens.some(function (x) { return x.gen === k.gen })) {
-        oldGens.push({ gen: k.gen, parts: Number(k.parts) || 0, at: Number(k.at) || 0, counts: k.counts || null, pinned: !!k.pinned });
+        oldGens.push({ gen: k.gen, parts: Number(k.parts) || 0, at: Number(k.at) || 0, counts: k.counts || null, pinned: !!k.pinned, salt: k.salt, iv: k.iv, z: k.z, auto: k.auto === true });
       }
     });
 
@@ -440,27 +440,47 @@
         }
       }
     }
-    /* 2) النسخ القديمة: مفاتيح فك تشفيرها مش محفوظة (الـmeta بيحفظ الحالية بس)،
-          يعني مش قابلة للاسترجاع أصلاً — بتتشال بالكامل عشان يختفي منها */
-    var removedOld = 0;
+    /* 2) النسخ القديمة: اللي ليها مفاتيحها بتتنضف وتفضل في القايمة (تاريخ سليم مايتمسحش)،
+          واللي مالهاش مفاتيح مش قابلة للاسترجاع أصلاً — دي بس اللي بتتشال */
+    var removedOld = 0, keptOld = 0, keepNew = [];
     for (var g = 0; g < oldGens.length; g++) {
       var og = oldGens[g];
-      if (og.cur && rewritten) continue;      /* الحالية اتعادت كتابتها فوق */
-      if (og.cur && !rewritten) continue;     /* الحالية مقفولة — بنسيبها زي ما هي */
+      if (og.cur) continue;                   /* الحالية بتتعالج فوق */
+      var kb = await readParts(S, og.gen, og.parts);
+      var kt = null, ku = null;
+      if (og.salt && og.iv && kb) {
+        for (var q2 = 0; q2 < pws.length && kt == null; q2++) {
+          try { kt = await unseal(og, kb, pws[q2]); ku = pws[q2]; } catch (e) {}
+        }
+      }
+      if (kt == null) { await dropParts(S, og.gen, og.parts); removedOld++; continue; }
+      var kobj = null;
+      try { kobj = JSON.parse(kt) || {}; } catch (e) { kobj = null; }
+      if (!kobj) { await dropParts(S, og.gen, og.parts); removedOld++; continue; }
+      var kn = scrubPayload(kobj.data || {}, cid, tid, name);
+      if (!kn) { keepNew.push(og); keptOld++; continue; }
+      var ksealed = await seal(JSON.stringify(kobj), ku);
+      var kgen = 'g' + Date.now().toString(36) + 'k' + g;
+      var kparts = await writeParts(S, kgen, ksealed);
+      var kback = await readParts(S, kgen, kparts);
+      var kchk = null;
+      try { kchk = await unseal({ z: ksealed.z, salt: ksealed.salt, iv: ksealed.iv }, kback, ku); } catch (e) { kchk = null; }
+      if (kchk == null || kchk.indexOf(cid) >= 0) { keepNew.push(og); keptOld++; continue; }
+      keepNew.push({ gen: kgen, parts: kparts, at: og.at, counts: og.counts, z: ksealed.z, salt: ksealed.salt, iv: ksealed.iv, auto: og.auto === true, pinned: !!og.pinned });
       await dropParts(S, og.gen, og.parts);
-      removedOld++;
+      keptOld++;
     }
     if (newMeta) {
-      /* النسخ القديمة اتشالت، فالقايمة بقت فاضية — النسخة المنضفة هي الأساس.
-         الترتيب مهم: بنكتب الميتا الجديدة الأول، وبعدها بس نمسح أجزاء القديمة،
-         عشان لو الكتابة فشلت النسخة القديمة تفضل سليمة. */
-      newMeta.keep = [];
+      newMeta.keep = keepNew;
       await api.setDoc(metaRef, newMeta);
       await dropParts(S, m.gen, m.parts);
       emit({ ok: true, t: 'النسخة السحابية الحالية اتعادت كتابتها من غيره (' + scrubbedCount + ' سجل اتشال)' });
-    } else if (removedOld) {
-      try { await api.setDoc(metaRef, { keep: [] }, { merge: true }); } catch (e) {}
+    } else {
+      try { await api.setDoc(metaRef, { keep: keepNew }, { merge: true }); } catch (e) {}
       emit({ ok: true, t: 'النسخة الحالية مفيهاش أثر ليه' });
+    }
+    if (keptOld) {
+      emit({ ok: true, t: keptOld + ' نسخة قديمة قابلة للاسترجاع اتنضفت وفضلت في القايمة' });
     }
     if (removedOld) {
       emit({ ok: true, t: removedOld + ' نسخة قديمة اتشالت (مش قابلة للاسترجاع — مفاتيح فك تشفيرها مش محفوظة)' });
@@ -600,17 +620,22 @@
     /* أي بلوك نسخة قديم متبقي */
     try {
       var all = await S.api.getDocs(S.api.collection(S.db, COL));
-      var keepG = null, keepPh = null;
+      var keepG = null, keepPh = null, keepGens = {};
       try {
         var mx = await S.api.getDoc(S.api.doc(S.db, COL, 'meta'));
-        if (mx.exists()) keepG = (mx.data() || {}).gen;
+        if (mx.exists()) {
+          var mm = mx.data() || {};
+          keepG = mm.gen;
+          if (keepG) keepGens[String(keepG)] = 1;
+          (Array.isArray(mm.keep) ? mm.keep : []).forEach(function (k) { if (k && k.gen) keepGens[String(k.gen)] = 1; });
+        }
         var px = await S.api.getDoc(S.api.doc(S.db, COL, PH_META));
         if (px.exists()) keepPh = (px.data() || {}).gen;
       } catch (e) {}
       var left = 0, errLeft = 0;
       all.forEach(function (d) {
         var id = d.id;
-        if (id.indexOf('p_') === 0 && id.slice(2, id.lastIndexOf('_')) !== keepG) left++;
+        if (id.indexOf('p_') === 0 && !keepGens[id.slice(2, id.lastIndexOf('_'))]) left++;
         if (id.indexOf('ph_') === 0 && id !== PH_META && id.slice(3, id.lastIndexOf('_')) !== keepPh) left++;
         if (id.indexOf('err_') === 0) {
           var t3 = ''; try { t3 = JSON.stringify(d.data() || {}); } catch (e) {}
