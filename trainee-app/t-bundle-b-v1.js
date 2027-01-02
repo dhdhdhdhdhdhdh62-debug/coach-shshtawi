@@ -452,6 +452,22 @@ function compare(){
 }
 const lastPhoto=()=>new Promise(ok=>{try{const r=indexedDB.open('csh_photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'id'});r.onerror=()=>ok(0);
  r.onsuccess=()=>{const q=r.result.transaction('p').objectStore('p').getAll();q.onsuccess=()=>ok(Math.max(0,...q.result.map(x=>x.ts||0)));q.onerror=()=>ok(0)}}catch(e){ok(0)}});
+/* الكارت ده جوه «سجلي» بس: بيتحط تحت شرايط «سجلي» (#logSeg) وبيختفي في أي تاب تاني. */
+const LOGTABS=['hist','body','photos'];
+function inLogTab(){for(let i=0;i<LOGTABS.length;i++){const el=$(LOGTABS[i]);if(el&&!el.classList.contains('hidden'))return true}return false}
+function syncCard(){const b=$('pvRemind');if(b)b.style.display=inLogTab()?'':'none'}
+/* زرار الكارت بيفتح «سجلي › الصور» ويفتح منتقي الصور في نفس اللمسة، وأول ما تختار صورة بتتحفظ على طول. */
+function pickNewPhoto(){
+ try{window.cshLogGo&&window.cshLogGo('photos')}catch(e){}
+ let f=$('pfile');
+ if(!f){try{const seg=document.querySelector('#logSeg [data-log="photos"]');if(seg)seg.click()}catch(e){}f=$('pfile')}
+ if(!f)return;
+ if(!f.__pvAuto){f.__pvAuto=1;f.addEventListener('change',function(){
+  let n=0;const iv=setInterval(function(){const btn=$('psend');
+   if(btn&&!btn.disabled){clearInterval(iv);try{btn.click()}catch(e){}}
+   else if(++n>60)clearInterval(iv)},150)})}
+ try{f.click()}catch(e){try{const lb=document.querySelector('label[for="pfile"]');if(lb)lb.click()}catch(_){}}
+}
 async function remind(){
  const tabs=$('tabs');if(!tabs||tabs.classList.contains('hidden')||!logs().length)return;
  const now=Date.now(),need=[];
@@ -459,12 +475,21 @@ async function remind(){
  if(now-await lastPhoto()>14*864e5)need.push(['photos','صورة جديدة']);
  let b=$('pvRemind');
  if(!need.length){if(b)b.remove();return}
- if(!b){b=document.createElement('div');b.id='pvRemind';b.style.cssText='margin:10px;padding:12px;border:1px solid #d4a443;border-radius:12px';tabs.after(b)}
+ if(!b){b=document.createElement('div');b.id='pvRemind';b.style.cssText='margin:10px 12px;padding:12px;border:1px solid #d4a443;border-radius:12px';const host=$('logSeg');if(host)host.after(b);else tabs.after(b)}
+ syncCard();
  const key=need.map(n=>n[0]).join();if(b.dataset.k===key)return;b.dataset.k=key;
  b.innerHTML='⏰ ميعاد المتابعة: سجّل '+need.map(n=>n[1]).join(' و')+' <div></div>';
  need.forEach(n=>{const t=document.createElement('button');t.type='button';t.className='btn';t.textContent=n[1];
-  t.onclick=()=>{const x=document.querySelector('#tabs [data-t="'+n[0]+'"]')||document.querySelector('#tabs [data-t="body"]');if(x)x.click()};b.lastChild.append(t)});
+  t.onclick=()=>{if(n[0]==='photos')pickNewPhoto();else{try{window.cshLogGo&&window.cshLogGo(n[0])}catch(e){}}};b.lastChild.append(t)});
 }
+/* الكارت يختفي/يظهر فورًا مع تغيير التاب، مش بعد ٣٠ ثانية */
+(function(){
+ const st=window.showTab;
+ if(typeof st==='function'&&!st.__pvSync){const w=function(){const r=st.apply(this,arguments);try{syncCard()}catch(e){}return r};w.__pvSync=1;window.showTab=w}
+ const mo=new MutationObserver(function(){syncCard()});
+ LOGTABS.forEach(function(id){const el=$(id);if(el)mo.observe(el,{attributes:true,attributeFilter:['class']})});
+ document.addEventListener('click',function(){setTimeout(syncCard,80)},true);
+})();
 const h=$('hist');if(h){new MutationObserver(compare).observe(h,{childList:true});compare()}
 setTimeout(remind,4000);setInterval(remind,30000);
 /* قفل التجربة المجانية: بعد المدة أو بعد 3 أيام تمرين */
