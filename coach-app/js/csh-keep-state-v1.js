@@ -130,15 +130,14 @@ function start(){
   tryRestore(20);
   /* في موديولات تانية بتنادي go() وقت الفتح (سكرول، شيت، إلخ) وممكن تقلب الصفحة بعدنا.
      بنأكّد التاب المطلوب كام مرة في أول ثانيتين — بس لو المستخدم ما لمسش حاجة بنفسه. */
-  [400,900,1600,2400].forEach(function(ms){
-    setTimeout(function(){
-      if(touched)return;
-      if(!restored){tryRestore(6);return}
-      var want=savedPage();
-      if(!want||want==='home')return;
-      if(curPage()!==want){try{window.go(want)}catch(e){}}
-    },ms);
-  });
+  var guardEnd=Date.now()+4500;
+  var guard=setInterval(function(){
+    if(touched||Date.now()>guardEnd){clearInterval(guard);return}
+    if(!restored){tryRestore(6);return}
+    var want=savedPage();
+    if(!want||want==='home')return;
+    if(curPage()!==want){try{window.go(want)}catch(e){}}
+  },250);
   /* لو go() ما جاتش خالص (نسخة قديمة/خطأ)، بنفكّ القفل عشان الحفظ يشتغل عادي */
   setTimeout(function(){if(!restored){restored=true;window.__cshPageRestored=1;snapPage()}},5000);
   setInterval(snapPage,600);

@@ -40,7 +40,7 @@ const APP_SHELL = [
   './js/coach-tweaks-v1.js?v=7',
   './css/theme-consistency.css?v=3',
   './js/methods-v1.js?v=1',
-  './js/csh-idb-store-v1.js?v=2','./js/csh-keep-state-v1.js?v=9',
+  './js/csh-idb-store-v1.js?v=2','./js/csh-keep-state-v1.js?v=10',
   './js/csh-backup-policy-v1.js?v=2',
   './js/data-safety-v7.js?v=8',
   './js/coach-ops-v2.js?v=1',
