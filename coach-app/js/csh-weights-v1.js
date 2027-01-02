@@ -1,6 +1,7 @@
 /* صفحة «الأوزان» في تطبيق الكابتن
    مكان واحد بيوصل فيه كل وزن بعته المتدرب: بحث بالاسم، تختار اللاعب، تلاقي كل اللي بعته
-   (مش آخر جلسة بس) مقسّم أسبوع بأسبوع، ومقارنة أي أسبوعين جنب بعض، ووزن الجسم لو بيسجله.
+   (مش آخر جلسة بس) مقسّم أسبوع بأسبوع وجوّه كل أسبوع بالأيام (اليوم الأول صدر وظهر، التاني كتف وأذرع…)،
+   ومقارنة يوم بيوم بين أي أسبوعين (نفس اليوم قصاد نفس اليوم)، ووزن الجسم لو بيسجله.
    بتقرا من اللي محفوظ على الجهاز (csh_logs_v1 و csh_measurements_v1) اللي بيتسحب من سجلات
    المتدرب في السحابة — يعني بتفتح أوفلاين، وبتتحدّث لوحدها لما يوصل جديد وهي مفتوحة. */
 (function(){
@@ -118,6 +119,100 @@ function brief(cid){
   return { n:d.logs.length, last:(d.logs[0]&&d.logs[0].date)||'', top:top, body:d.body[0]||null };
 }
 
+/* ===== برنامج المتدرب: أيامه، اسم كل يوم، والتمرين اللي في أنهي يوم ===== */
+function progOf(cid){
+  var all=jget('coachShshtawyPrograms',[]);
+  if(!Array.isArray(all)||!all.length)return null;
+  var links=jget('csh_online_links_v1',{})||{}, l=links[cid]||null;
+  var pm=jget('csh_link_prog_v1',{})||{};
+  var pid=(l&&l.pid!=null)?l.pid:(pm[cid]!=null?pm[cid]:null);
+  var p=null;
+  if(pid!=null)p=all.filter(function(x){return x&&String(x.id)===String(pid)})[0]||null;
+  if(!p&&l&&l.program){var by=all.filter(function(x){return x&&x.name===l.program});if(by.length===1)p=by[0]}
+  return p||null;
+}
+function dayPlan(cid){
+  var p=progOf(cid), out={names:[],focus:[],exDay:{}};
+  if(!p)return out;
+  (p.days||[]).forEach(function(d,i){
+    if(typeof d==='string')out.names[i]=d;
+    else if(d&&typeof d==='object'){out.names[i]=String(d.name||'');out.focus[i]=String(d.focus||'')}
+  });
+  (p.items||[]).forEach(function(it){
+    if(it&&it.id!=null&&out.exDay[String(it.id)]==null)out.exDay[String(it.id)]=Number(it.day)||0;
+  });
+  return out;
+}
+var WDAYS=['الأحد','الاتنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function dayTitle(plan,d){
+  if(d<0)return 'من غير يوم محدد';
+  var n=String((plan&&plan.names&&plan.names[d])||'').trim();
+  var f=String((plan&&plan.focus&&plan.focus[d])||'').trim();
+  var t=/^يوم/.test(n)?n:('يوم '+(d+1)+(n?' · '+n:''));
+  if(f&&t.indexOf(f)<0)t+=' · '+f;
+  return t;
+}
+/* أنهي يوم تدريب فيه السجل: رقم اليوم اللي المتدرب سجّل تحته، ولو مش موجود من برنامج المتدرب */
+function dayOf(l,plan){
+  if(l&&l.pday!=null&&l.pday!==''){var d=Number(l.pday);if(isFinite(d)&&d>=0)return d}
+  var k=(l&&l.exerciseId!=null)?String(l.exerciseId):'';
+  if(k&&plan&&plan.exDay&&plan.exDay[k]!=null)return plan.exDay[k];
+  return -1;
+}
+function volOf(l){
+  var ps=Array.isArray(l&&l.perSet)?l.perSet.filter(function(q){return q&&num(q.weight)!=null&&num(q.reps)!=null}):[];
+  if(ps.length)return ps.reduce(function(a,q){return a+(num(q.weight)||0)*(num(q.reps)||0)},0);
+  var v=num(l&&l.volume);if(v)return v;
+  return (num(l&&l.sets)||0)*(num(l&&l.reps)||0)*(num(l&&l.weight)||0);
+}
+function setsOf(l){
+  var ps=Array.isArray(l&&l.perSet)?l.perSet.filter(function(q){return q&&num(q.weight)!=null&&num(q.reps)!=null}):[];
+  return ps.length?ps.length:(num(l&&l.sets)||0);
+}
+function fnum(x){
+  var n=num(x); if(n==null)return '—';
+  return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+}
+function keyOrder(k){
+  if(k[0]==='d')return Number(k.slice(1));
+  if(k[0]==='w')return (Number(k.slice(1))+1)%7;
+  return 99;
+}
+function keyTitle(k,plan){
+  if(k[0]==='d')return dayTitle(plan,Number(k.slice(1)));
+  if(k[0]==='w')return WDAYS[Number(k.slice(1))]||'يوم';
+  return 'من غير يوم محدد';
+}
+/* تجميع سجلات أسبوع بالأيام: أيام البرنامج لو موجودة، وإلا أيام الأسبوع */
+function groupLogs(ls,plan){
+  var hasPlan=!!(plan&&((plan.names&&plan.names.length)||Object.keys(plan.exDay||{}).length));
+  var g={}, extra=[];
+  ls.forEach(function(l){
+    var k;
+    if(hasPlan){var d=dayOf(l,plan);k=d>=0?('d'+d):'x'}
+    else{var dd=parseD(l.date);k=dd?('w'+dd.getDay()):'x'}
+    if(k==='x'){extra.push(l);return}
+    (g[k]=g[k]||[]).push(l);
+  });
+  var keys=Object.keys(g).sort(function(a,b){return keyOrder(a)-keyOrder(b)});
+  return {hasPlan:hasPlan,groups:keys.map(function(k){return {key:k,title:keyTitle(k,plan),logs:g[k]}}),extra:extra};
+}
+/* ملخص اليوم: كام تمرين، كام جولة، إجمالي الحجم، وأعلى وزن لكل تمرين */
+function dayStats(ls){
+  var ex={}, vol=0, sets=0;
+  (ls||[]).forEach(function(l){
+    vol+=volOf(l); sets+=setsOf(l);
+    var k=(l&&l.exerciseId!=null)?('i'+l.exerciseId):('n'+nm(l));
+    var t=topOf(l);
+    if(!ex[k]||t>ex[k].top)ex[k]={top:t,row:l};
+  });
+  return {n:Object.keys(ex).length,sets:sets,vol:vol,ex:ex};
+}
+function daySummary(ls){
+  if(!ls||!ls.length)return '<span class="cshw-mut">مفيش تسجيل</span>';
+  var s=dayStats(ls);
+  return '<b>'+fmt(s.n)+'</b> تمرين · <b>'+fmt(s.sets)+'</b> جولة · <b>'+fnum(s.vol)+'</b> كجم';
+}
 function bodyBlock(ms){
   if(!ms.length) return '';
   var a=ms[0], b=ms[1], w=num(a.weight), delta='';
@@ -138,7 +233,7 @@ function bodyBlock(ms){
     (ms.length>1?'<div class="cshw-bws">'+rows+'</div>':'');
 }
 
-/* مقارنة أسبوعين: زرارين جنب بعض، كل واحد بيختار منه الأسبوع، والنتيجة جنب بعض */
+/* مقارنة أسبوعين: زرارين جنب بعض، كل واحد بيختار منه الأسبوع */
 function weekSelects(weeks){
   var opts=function(sel){
     return weeks.slice().reverse().map(function(w){
@@ -150,35 +245,62 @@ function weekSelects(weeks){
     '<label class="cshw-wbtn"><span>الأسبوع التاني</span><div class="cshw-wsel"><select data-wk="b">'+opts(S.wB)+'</select><i aria-hidden="true">⌄</i></div></label>'+
   '</div>';
 }
-function compareBlock(logs,weeks){
-  if(!logs.length||!weeks.length) return '';
-  var h='<div class="cshw-h">مقارنة أسبوعين</div>';
-  if(weeks.length<2) return h+'<div class="cshw-empty">لسه أسبوع واحد بس. المقارنة هتظهر أول ما يبعت أسبوع تاني.</div>';
+/* المقارنة يوم بيوم: كل يوم تدريب قصاد نفس اليوم في الأسبوع التاني — مش الأسبوع كله قصاد الأسبوع كله */
+function compareBlock(cid,logs,weeks){
+  if(!logs.length||!weeks.length)return '';
+  var h='<div class="cshw-h">مقارنة يوم بيوم</div>';
+  if(weeks.length<2)return h+'<div class="cshw-empty">لسه أسبوع واحد بس. المقارنة هتظهر أول ما يبعت أسبوع تاني.</div>';
   var wA=(S.wA&&weeks.indexOf(S.wA)>=0)?S.wA:weeks[weeks.length-2];
   var wB=(S.wB&&weeks.indexOf(S.wB)>=0)?S.wB:weeks[weeks.length-1];
-  S.wA=wA; S.wB=wB;
-  var tw=topsByWeek(logs), names={};
-  Object.keys(tw).forEach(function(n){ if(tw[n][wA]||tw[n][wB]) names[n]=1; });
-  var sample={};
-  logs.forEach(function(l){ var n=nm(l); if(!sample[n])sample[n]=l; });
-  var rows=Object.keys(names).map(function(n){
-    var a=tw[n][wA]?tw[n][wA].top:null, b=tw[n][wB]?tw[n][wB].top:null;
-    return { n:n, a:a, b:b, row:sample[n], df:(a!=null&&b!=null)?Math.round((b-a)*10)/10:null };
-  });
-  rows.sort(function(x,y){
-    var dx=(x.df==null?-1e9:x.df), dy=(y.df==null?-1e9:y.df);
-    return (dy-dx)||String(x.n).localeCompare(String(y.n));
-  });
+  S.wA=wA;S.wB=wB;
   h+=weekSelects(weeks);
-  if(wA===wB) return h+'<div class="cshw-empty">اخترت نفس الأسبوع في الاتنين — غيّر واحد منهم عشان تشوف الفرق.</div>';
-  h+='<div class="cshw-scroll"><table class="cshw-tbl"><thead><tr><th class="n">التمرين</th>'+
-     '<th><bdi dir="ltr">'+dShort(wA)+'</bdi></th><th><bdi dir="ltr">'+dShort(wB)+'</bdi></th><th>الفرق</th></tr></thead><tbody>';
-  rows.forEach(function(r){
-    h+='<tr><td class="n">'+esc(r.n)+enHtml(r.row)+'</td><td>'+(r.a==null?'—':fmt(r.a))+'</td><td><b>'+(r.b==null?'—':fmt(r.b))+'</b></td><td>'+dcell(r.df)+'</td></tr>';
+  if(wA===wB)return h+'<div class="cshw-empty">اخترت نفس الأسبوع في الاتنين — غيّر واحد منهم عشان تشوف الفرق.</div>';
+  var plan=dayPlan(cid), inA=[], inB=[];
+  logs.forEach(function(l){var w=weekStart(l.date);if(w===wA)inA.push(l);else if(w===wB)inB.push(l)});
+  if(!inA.length&&!inB.length)return h+'<div class="cshw-empty">مفيش سجلات في الأسبوعين دول.</div>';
+  var A=groupLogs(inA,plan), B=groupLogs(inB,plan), by={}, order=[];
+  A.groups.concat(B.groups).forEach(function(g){ if(!by[g.key]){by[g.key]={key:g.key,a:[],b:[]};order.push(g.key)} });
+  A.groups.forEach(function(g){ by[g.key].a=g.logs });
+  B.groups.forEach(function(g){ by[g.key].b=g.logs });
+  if(A.extra.length||B.extra.length){ by.x={key:'x',a:A.extra,b:B.extra}; order.push('x'); }
+  order.sort(function(x,y){return keyOrder(x)-keyOrder(y)});
+  h+='<div class="cshw-mut cshw-note">كل يوم قصاد نفس اليوم: الأول <bdi dir="ltr">'+dShort(wA)+'</bdi> · التاني <bdi dir="ltr">'+dShort(wB)+'</bdi></div>';
+  order.forEach(function(k){
+    var box=by[k], a=box.a||[], b=box.b||[], sa=dayStats(a), sb=dayStats(b);
+    h+='<div class="cshw-day"><div class="cshw-dayh"><b>'+esc(keyTitle(k,plan))+'</b>'+
+      '<span class="cshw-mut">'+((a.length||b.length)?(fmt(a.length)+' سجل في الأول · '+fmt(b.length)+' في التاني'):'مفيش تسجيل في الأسبوعين')+'</span></div>';
+    h+='<div class="cshw-dsum">'+
+      '<div><span>الأول <bdi dir="ltr">'+dShort(wA)+'</bdi></span><div>'+daySummary(a)+'</div></div>'+
+      '<div><span>التاني <bdi dir="ltr">'+dShort(wB)+'</bdi></span><div>'+daySummary(b)+'</div></div>'+
+      '</div>';
+    if(a.length&&b.length){
+      var dv=Math.round(sb.vol-sa.vol);
+      h+='<div class="cshw-mut cshw-note">حجم اليوم: '+(dv===0?'نفس الحجم':(dv>0?'أعلى بـ '+fnum(Math.abs(dv))+' كجم':'أقل بـ '+fnum(Math.abs(dv))+' كجم'))+'</div>';
+    }
+    var keys={}, rows=[];
+    Object.keys(sa.ex).forEach(function(x){keys[x]=1});
+    Object.keys(sb.ex).forEach(function(x){keys[x]=1});
+    Object.keys(keys).forEach(function(x){
+      var ea=sa.ex[x], eb=sb.ex[x], row=(eb||ea).row;
+      /* الوزن 0 معناه تمرين بوزن الجسم، فمش بنكتب 0 ولا بنحسب فرق عليه */
+      var at=ea?(ea.top>0?ea.top:null):null, bt=eb?(eb.top>0?eb.top:null):null;
+      var df=(ea&&eb)?((at!=null&&bt!=null)?Math.round((bt-at)*10)/10:0):null;
+      rows.push({n:nm(row),row:row,a:at,b:bt,df:df,inA:!!ea,inB:!!eb});
+    });
+    rows.sort(function(p,q){
+      var dp=(p.df==null?-1e9:p.df), dq=(q.df==null?-1e9:q.df);
+      return (dq-dp)||String(p.n).localeCompare(String(q.n));
+    });
+    h+='<div class="cshw-scroll"><table class="cshw-tbl"><thead><tr><th class="n">التمرين</th>'+
+      '<th><bdi dir="ltr">'+dShort(wA)+'</bdi></th><th><bdi dir="ltr">'+dShort(wB)+'</bdi></th><th>الفرق</th></tr></thead><tbody>';
+    rows.forEach(function(r){
+      var dc=(r.inA&&r.inB)?dcell(r.df):(r.inB?'<span class="cshw-new">جديد</span>':'<span class="cshw-mut">مش في التاني</span>');
+      h+='<tr><td class="n">'+esc(r.n)+enHtml(r.row)+'</td><td>'+(r.a==null?'—':fmt(r.a))+'</td><td><b>'+(r.b==null?'—':fmt(r.b))+'</b></td><td>'+dc+'</td></tr>';
+    });
+    h+='</tbody></table></div></div>';
   });
-  return h+'</tbody></table></div><div class="cshw-mut cshw-note">الفرق = الأسبوع التاني ناقص الأول (كجم)</div>';
+  return h+'<div class="cshw-mut cshw-note">الفرق = الأسبوع التاني ناقص الأول (كجم) لكل تمرين في نفس اليوم</div>';
 }
-
 function progBlock(logs,weeks){
   if(weeks.length<2) return '';
   var tw=topsByWeek(logs);
@@ -218,23 +340,46 @@ function progBlock(logs,weeks){
   return h;
 }
 
-function listBlock(logs){
-  if(!logs.length) return '';
-  var by={};
-  logs.forEach(function(l){ var w=weekStart(l.date); if(w)(by[w]=by[w]||[]).push(l); });
+function logLine(l){
+  return '<div class="cshw-l"><b>'+esc(nm(l))+'</b>'+enHtml(l)+
+    '<span><bdi dir="ltr">'+esc(setTxt(l))+'</bdi> · <bdi dir="ltr">'+dShort(l.date)+'</bdi>'+(String(l.rir||'')!==''?' · RIR '+esc(l.rir):'')+'</span></div>';
+}
+/* تمرين الأسبوع كله مقسّم بالأيام: اليوم الأول صدر وظهر، التاني كتف وأذرع، وهكذا */
+function listBlock(cid,logs){
+  if(!logs.length)return '';
+  var plan=dayPlan(cid), by={};
+  logs.forEach(function(l){var w=weekStart(l.date);if(w)(by[w]=by[w]||[]).push(l)});
   var ws=Object.keys(by).sort().reverse();
-  var h='<div class="cshw-h">كل اللي بعته</div>';
+  var h='<div class="cshw-h">كل اللي بعته — بالأيام</div>';
   h+=ws.map(function(w,i){
-    var ls=by[w];
+    var ls=by[w], G=groupLogs(ls,plan), inner='';
+    G.groups.forEach(function(g){
+      var dl=g.logs.slice().sort(function(a,b){
+        return String(a.date).localeCompare(String(b.date))||((Number(a.createdAt)||0)-(Number(b.createdAt)||0));
+      });
+      var st=dayStats(dl);
+      inner+='<div class="cshw-dayb"><div class="cshw-dayh"><b>'+esc(g.title)+'</b>'+
+        '<span class="cshw-mut">'+fmt(st.n)+' تمرين · '+fmt(st.sets)+' جولة</span></div>'+
+        dl.map(logLine).join('')+'</div>';
+    });
+    if(G.extra.length){
+      inner+='<div class="cshw-dayb"><div class="cshw-dayh"><b>من غير يوم محدد</b>'+
+        '<span class="cshw-mut">'+fmt(G.extra.length)+' سجل</span></div>'+
+        G.extra.map(logLine).join('')+'</div>';
+    }
+    var miss=[];
+    if(i===0&&G.hasPlan&&plan.names&&plan.names.length){
+      for(var k=0;k<plan.names.length;k++){
+        var has=G.groups.some(function(g){return g.key==='d'+k});
+        if(!has)miss.push(dayTitle(plan,k));
+      }
+    }
     var head='أسبوع من <bdi dir="ltr">'+dShort(w)+'</bdi> إلى <bdi dir="ltr">'+dShort(addDays(w,6))+'</bdi>';
-    var rows=ls.map(function(l){
-      return '<div class="cshw-l"><b>'+esc(nm(l))+'</b>'+enHtml(l)+'<span><bdi dir="ltr">'+esc(setTxt(l))+'</bdi> · <bdi dir="ltr">'+dShort(l.date)+'</bdi>'+(String(l.rir||'')!==''?' · RIR '+esc(l.rir):'')+'</span></div>';
-    }).join('');
-    return '<details class="cshw-wk" data-w="'+esc(w)+'"'+(i===0?' open':'')+'><summary><span>'+head+'</span><span class="cshw-m">'+fmt(ls.length)+' سجل</span></summary>'+rows+'</details>';
+    return '<details class="cshw-wk" data-w="'+esc(w)+'"'+(i===0?' open':'')+'><summary><span>'+head+'</span><span class="cshw-m">'+fmt(ls.length)+' سجل</span></summary>'+
+      inner+(miss.length?'<div class="cshw-mut cshw-note">لسه مبعوتش في الأسبوع ده: '+miss.map(esc).join(' · ')+'</div>':'')+'</details>';
   }).join('');
   return h;
 }
-
 function detailHtml(cid){
   var c=clients().filter(function(x){ return String(x.id)===String(cid); })[0];
   var d=collect(cid), weeks=weeksOf(d.logs);
@@ -246,7 +391,7 @@ function detailHtml(cid){
       '<div class="cshw-empty">لسه المتدرب ده ما بعتش أي وزن. أول ما يبعت تمرين بأوزانه أو يسجل وزن جسمه من تطبيق المتدرب، هيظهر هنا لوحده.</div></div>';
   }
   return '<div class="panel cshw-detail">'+head+
-    bodyBlock(d.body)+compareBlock(d.logs,weeks)+progBlock(d.logs,weeks)+listBlock(d.logs)+'</div>';
+    bodyBlock(d.body)+compareBlock(cid,d.logs,weeks)+progBlock(d.logs,weeks)+listBlock(cid,d.logs)+'</div>';
 }
 
 function listHtml(){
@@ -376,7 +521,7 @@ function build(){
   sec.className='hidden';
   sec.innerHTML=
     '<div class="sectionhead"><div><div class="eyebrow">ATHLETE WEIGHTS</div><h2>الأوزان</h2>'+
-    '<div class="muted">كل وزن بعته المتدرب في مكان واحد — أسبوع بأسبوع، ومقارنة أي أسبوعين جنب بعض.</div></div></div>'+
+    '<div class="muted">كل وزن بعته المتدرب في مكان واحد — الأسبوع مقسّم بأيام التدريب، والمقارنة يوم قصاد نفس اليوم.</div></div></div>'+
     '<div class="panel cshw-top" id="cshwTop">'+
       '<div class="field"><label for="cshwSearch">ابحث باسم اللاعب</label>'+
       '<input id="cshwSearch" type="search" autocomplete="off" placeholder="اكتب اسم اللاعب أو جزء منه"></div>'+
@@ -417,12 +562,12 @@ function build(){
 
 var CSS=
  '.cshw-top{margin:0 0 14px}'+
- '.cshw-list{display:flex;flex-direction:column;gap:8px;margin-top:12px;max-height:46vh;overflow:auto;-webkit-overflow-scrolling:touch}'+
- '.cshw-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;width:100%;text-align:start;cursor:pointer;'+
-   'background:var(--panel2,#111d33);border:1px solid var(--line,#213049);border-radius:13px;padding:11px 13px;min-height:46px;color:var(--txt,#f4f6fb)}'+
+ '.cshw-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;max-height:46vh;overflow:auto;-webkit-overflow-scrolling:touch}'+
+ '.cshw-row{display:flex;flex-direction:column;align-items:stretch;gap:3px;width:100%;text-align:start;cursor:pointer;'+
+   'background:var(--panel2,#111d33);border:1px solid var(--line,#213049);border-radius:13px;padding:10px 11px;min-height:70px;color:var(--txt,#f4f6fb)}'+
  '.cshw-row:hover{border-color:var(--gold,#e2b04e)}'+
- '.cshw-row-n{font-weight:800;font-size:14px;color:var(--txt,#f4f6fb)}'+
- '.cshw-row-m{margin-inline-start:auto;font-size:11.5px;color:var(--muted,#9ba8ba);text-align:end}'+
+ '.cshw-row-n{font-weight:800;font-size:12.5px;line-height:1.3;color:var(--txt,#f4f6fb);overflow-wrap:anywhere}'+
+ '.cshw-row-m{font-size:10.5px;line-height:1.5;color:var(--muted,#9ba8ba);text-align:start}'+
  '.cshw-row-empty .cshw-row-m{color:var(--muted,#9ba8ba);opacity:.75}'+
  '.cshw-detail{margin:0 0 14px}'+
  '.cshw-dhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line,#213049)}'+
@@ -433,6 +578,17 @@ var CSS=
  '.cshw-h{font-size:12.5px;font-weight:800;color:var(--gold,#e2b04e);margin:16px 0 6px}'+
  '.cshw-note{font-size:11px;margin:6px 0 0;line-height:1.5}'+
  '.cshw-mut{color:var(--muted,#9ba8ba)}'+
+ '.cshw-day{border:1px solid var(--line,#213049);border-radius:12px;padding:8px 10px;margin:10px 0 0}'+
+ '.cshw-dayh{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:baseline;margin-bottom:2px}'+
+ '.cshw-dayh b{font-size:12.5px;font-weight:800;color:var(--gold,#e2b04e)}'+
+ '.cshw-dayh .cshw-mut{font-size:10.5px;margin-inline-start:auto}'+
+ '.cshw-dayb{padding:7px 0;border-top:1px dashed var(--line,#213049)}'+
+ '.cshw-dayb:first-child{border-top:0;padding-top:2px}'+
+ '.cshw-dayb .cshw-dayh b{color:var(--txt,#f4f6fb)}'+
+ '.cshw-dsum{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 2px}'+
+ '.cshw-dsum>div{background:var(--panel2,#111d33);border:1px solid var(--line,#213049);border-radius:10px;padding:6px 8px;font-size:10.5px;line-height:1.5;color:var(--txt,#f4f6fb)}'+
+ '.cshw-dsum span{display:block;color:var(--muted,#9ba8ba);font-size:10px}'+
+ '.cshw-dsum b{font-size:11px;font-weight:800}'+
  '.cshw-bw{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;background:var(--panel2,#111d33);border:1px solid var(--line,#213049);border-radius:12px;padding:10px 12px}'+
  '.cshw-bw b{font-size:16px;color:var(--txt,#f4f6fb)}'+
  '.cshw-bwl{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}'+
@@ -480,8 +636,8 @@ var CSS=
  'html:not([data-theme="light"]) .cshw-up{color:#6bd6a1}'+
  'html:not([data-theme="light"]) .cshw-dn{color:#f08a8a}'+
  '@media(min-width:1000px){#page-weights{max-width:1120px;margin-inline:auto}'+
-   '.cshw-list{max-height:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:9px}'+
-   '.cshw-row{align-items:center}'+
+   '.cshw-list{max-height:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}'+
+   '.cshw-row{min-height:66px}'+
    '.cshw-wk2{max-width:560px}}';
 
 function ensureCss(){

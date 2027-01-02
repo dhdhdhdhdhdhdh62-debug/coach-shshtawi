@@ -94,6 +94,10 @@ if (which === 'coach') {
     bumpQuery('coach-app/index.html', n);
     bumpQuery('coach-app/sw.js', n);
   });
+  // صفحة الأوزان بتتحمّل بالطلب (lazy) — لازم نسختها تتغيّر مع كل بيلد عشان الكاش ما يخدمش نسخة قديمة
+  ['js/csh-lazy-v1.js', 'js/csh-bundle-d-v1.js', 'sw.js'].forEach(function (f) {
+    bumpQuery('coach-app/' + f, 'csh-weights-v1.js');
+  });
 } else {
   bumpFile('trainee-app/sw.js', `csh-trainee-${cur}`, `csh-trainee-${next}`);
   // __CSH_BUILD في صفحة المتدرب لازم يتغيّر مع كل بيلد، وإلا الصفحة تفضل تقول رقم قديم
