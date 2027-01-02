@@ -670,7 +670,7 @@
 
   /* ---------- الواجهة ---------- */
   var CSS = '' +
-    '.cshpu-mask{position:fixed;inset:0;background:#0009;z-index:9999;display:flex;align-items:flex-end;justify-content:center;padding:0}' +
+    '.cshpu-mask{position:fixed;inset:0;background:#0009;z-index:20000;display:flex;align-items:flex-end;justify-content:center;padding:0}' +
     '@media(min-width:640px){.cshpu-mask{align-items:center;padding:20px}}' +
     '.cshpu-sheet{background:#fffaf1;color:#3b2108;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 20px;font:14px Cairo,system-ui,sans-serif;direction:rtl;box-shadow:0 -8px 40px #0004}' +
     '@media(min-width:640px){.cshpu-sheet{border-radius:20px}}' +
@@ -709,6 +709,8 @@
     var cid = str(item.id);
     var p = preview(cid, item);
     css();
+    /* سلة المحذوفات نفسها بتتشال من ورا شاشة التأكيد (كانت بتغطيها) */
+    try { if (window.cshClosePanel) window.cshClosePanel(); } catch (e) {}
     close();
     var rows = [];
     function row(lbl, n) { if (n) rows.push('<li><span>' + esc(lbl) + '</span><b>' + n + '</b></li>'); }
