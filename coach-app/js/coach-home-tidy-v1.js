@@ -10,7 +10,10 @@
       /* الكروت التقنية مكانها "المزيد" أصلاً: بنخفيها من الأول بدل ما تظهر في
          الرئيسية ثانية وبعدين تتنقل — ده كان بيحرّك الصفحة بعد ما المستخدم شافها. */
       + '#cshDataCard,#cshPushCard,#cshDailyContent{display:none!important}'
-      + '#moreSheet .ch-sys-wrap #cshDataCard,#moreSheet .ch-sys-wrap #cshPushCard,#moreSheet .ch-sys-wrap #cshDailyContent{display:block!important}';
+      + '#moreSheet .ch-sys-wrap #cshDataCard,#moreSheet .ch-sys-wrap #cshPushCard,#moreSheet .ch-sys-wrap #cshDailyContent{display:block!important}'
+      /* مقاسات ثابتة للعناصر اللي مش بتتغير: الصورة الشخصية وسطر الحقوق.
+         من غيرها بيبدأوا صغيرين وبيكبروا لما الصورة/الخط يوصل، فبيدفعوا الصفحة. */
+      + '@media (max-width:520px){#coachAv,.coach-av{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}.csh-credit{min-height:53px}}';
     document.head.appendChild(s);
   })();
   var ORDER = ['chHero', 'chStart', 'chKpis', 'chAlertStrip', 'chSysLine', 'cshNeeds', 'cshAbsent', 'chToday', 'cshBoard', 'chQuick', 'chActivity', 'chMoreKpis'];
