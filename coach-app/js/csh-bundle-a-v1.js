@@ -43,14 +43,17 @@
     var A=api(),D=db(); if(!A||!D)return {allowed:[],pend:[],locked:false};
     var res=await Promise.all([
       withTimeout(A.getDocs(A.collection(D,'trainees',tid,'devices')),12000,'devices').catch(function(){return {forEach:function(){}}}),
-      withTimeout(A.getDoc(A.doc(D,'trainees',tid,'linkAccess','status')),12000,'devices').catch(function(){return null})
+      withTimeout(A.getDoc(A.doc(D,'trainees',tid,'linkAccess','status')),12000,'devices').catch(function(){return null}),
+      withTimeout(A.getDoc(A.doc(D,'trainees',tid,'linkAccess','claim')),12000,'claim').catch(function(){return null})
     ]);
-    var dv=res[0],st=res[1],allowed=[];
+    var dv=res[0],st=res[1],claimSnap=res[2],allowed=[];
     try{ dv.forEach(function(d){ var x=d.data()||{}; allowed.push({uid:d.id,at:Number(x.addedAt)||0,label:String(x.label||x.platform||'')}); }); }catch(e){}
     var pend=(((window.__cshDevices||{})[tid]||{}).pend||[]).slice();
     var locked=!!(st&&st.exists&&st.exists()&&st.data().enabled===true&&st.data().devicesOnly===true);
+    var claim=null;
+    try{ if(claimSnap&&claimSnap.exists&&claimSnap.exists()){var cd=claimSnap.data()||{};claim={uid:String(cd.uid||''),at:Number(cd.at)||0}} }catch(e){}
     window.__cshDevData=window.__cshDevData||{};
-    window.__cshDevData[tid]={allowed:allowed,pend:pend,locked:locked};
+    window.__cshDevData[tid]={allowed:allowed,pend:pend,locked:locked,claim:claim};
     return window.__cshDevData[tid];
   }
 
@@ -72,7 +75,8 @@
     }).join('');
     return '<div style="margin-top:8px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel)">'
       +'<div style="font:800 12.5px Cairo,system-ui;margin-bottom:2px">📱 أجهزة الرابط</div>'
-      +'<div style="font:600 11.5px Cairo,system-ui;color:var(--muted);margin-bottom:6px">'+(d&&d.locked?'مقفول على '+allowed.length+' جهاز — أي جهاز تاني مايفتحش':'مفتوح لأي جهاز يفتح الرابط')+'</div>'
+      +'<div style="font:600 11.5px Cairo,system-ui;color:var(--muted);margin-bottom:6px">'+(d&&d.locked?'مقفول على '+allowed.length+' جهاز — أي جهاز تاني مايفتحش':((d&&d.claim)?'مربوط بجهاز واحد — أي حد تاني بيفتح الرابط بيشوف «الرابط مش ليك»':'لسه ما اتفتحش على أي جهاز — أول جهاز يفتحه هو اللي هيبقى صاحبه'))+'</div>'
+      +((d&&d.claim)?'<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--line)"><div style="min-width:0"><div style="font:700 12.5px Cairo,system-ui">الجهاز صاحب الرابط</div><div style="font:600 11px Cairo,system-ui;color:var(--muted)">'+(d.claim.at?'اتربط '+new Date(d.claim.at).toLocaleDateString('ar-EG-u-nu-latn'):'مربوط')+'</div></div><button type="button" style="'+btn+'" onclick="cshLinkUnbind(\''+tid+'\')">فك الربط</button></div>':'')
       +(aRows||'<div style="font:600 12px Cairo,system-ui;color:var(--muted);padding:5px 0">مفيش أجهزة مسموحة لسه</div>')
       +(pRows?'<div style="font:800 12px Cairo,system-ui;margin:9px 0 2px">طلبات جديدة</div>'+pRows:'')
       +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'
@@ -110,6 +114,19 @@
       note('الرابط اتفعّل ✓ — المتدرب يقدر يسجّل تمرينه دلوقتي');
       try{ window.renderClients&&window.renderClients(); }catch(e){}
     }catch(e){ note('تعذر تفعيل الرابط: '+((e&&e.code)||'خطأ')); }
+  };
+
+  /* فك ربط الرابط بالجهاز الحالي: أول جهاز يفتحه بعد كده هو اللي هيبقى صاحبه.
+     بيستخدمه الكابتن لما المتدرب يغيّر موبايله أو لو حد تاني فتح اللينك بالغلط. */
+  window.cshLinkUnbind=async function(tid){
+    var A=api(),D=db(); if(!A||!D||!tid)return;
+    if(!confirm('هنفك ربط الرابط بالجهاز الحالي. أول جهاز يفتح الرابط بعد كده هو اللي هيبقى صاحبه، والجهاز القديم مش هيفتح. نكمّل؟'))return;
+    try{
+      await A.deleteDoc(A.doc(D,'trainees',tid,'linkAccess','claim'));
+      note('اتفك الربط — الرابط هيرتبط بأول جهاز يفتحه');
+      try{ window.__cshLinkState&&(window.__cshLinkState[tid]=true) }catch(e){}
+      paint(tid);
+    }catch(e){ note('تعذر فك الربط: '+((e&&e.code)||'خطأ')); }
   };
 
   window.cshDevPanel=function(tid){    var box=document.querySelector('[data-devpanel="'+tid+'"]'); if(!box)return;

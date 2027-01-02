@@ -32,7 +32,7 @@ function build(){
   var h=host();if(!h)return false;
   css();
   var c=document.createElement('section');c.id=ID;c.setAttribute('aria-live','polite');c.hidden=true;
-  c.innerHTML='<span class="ic">🔔</span><div class="cp"><h3>الإشعارات</h3><p>مش مفعّل</p></div>'
+  c.innerHTML='<span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span><div class="cp"><h3>الإشعارات</h3><p>مش مفعّل</p></div>'
    +'<div class="act"><button type="button" id="cshNotifyBtn">تفعيل</button></div>';
   h.insertAdjacentElement('afterend',c);
   /* حرس أخير: مهما حصل، الكارت ما يفضلش فاضي — بعد 8 ثواني لو مفيش حالة مكتوبة، بنكتب «مش مفعّل» بزر تفعيل */

@@ -16,8 +16,25 @@ function pending(){
    الرفع بياخد ثواني بعد كل كتابة، فقبل كده الشريط كان بيلمع مع كل حفظ
    حتى وهو بيرفع عادي. */
 var pendSince=0;
+/* navigator.onLine لوحده مش دليل: الموبايل ساعات بيقول أوفلاين والنت شغال.
+   عشان كده بنسأل ملف صغير قبل ما نعلن الأوفلاين، والشريط ما يطلعش غير لما الطلب نفسه يفشل. */
+var offOk=0,offBusy=false,offConfirmed=false;
+function confirmOff(){
+  if(offBusy||Date.now()-offOk<8000)return;
+  offBusy=true;offOk=Date.now();
+  var ctrl=typeof AbortController!=='undefined'?new AbortController():null;
+  var t=setTimeout(function(){if(ctrl)try{ctrl.abort()}catch(e){}offBusy=false;offConfirmed=false;paint()},9000);
+  try{
+    fetch('version.json?cb='+Date.now(),{method:'GET',cache:'no-store',credentials:'same-origin',signal:ctrl?ctrl.signal:undefined})
+      .then(function(r){clearTimeout(t);offBusy=false;offConfirmed=!(r&&r.ok);paint()})
+      .catch(function(){clearTimeout(t);offBusy=false;offConfirmed=true;paint()});
+  }catch(e){clearTimeout(t);offBusy=false;offConfirmed=false}
+}
 function paint(){
-  var off=(navigator.onLine===false),p=pending(),busy=(p.n>0||p.sd);
+  var rawOff=(navigator.onLine===false);
+  if(!rawOff)offConfirmed=false;
+  var off=rawOff&&offConfirmed,p=pending(),busy=(p.n>0||p.sd);
+  if(rawOff&&!offConfirmed)confirmOff();
   if(busy&&!pendSince)pendSince=Date.now();
   if(!busy)pendSince=0;
   if(!off&&busy&&(Date.now()-pendSince)<20000&&p.err!=='signed-out'){bar&&(bar.style.display='none');return}

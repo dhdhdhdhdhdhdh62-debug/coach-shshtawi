@@ -15,16 +15,21 @@ service cloud.firestore {
       return isTrainee()
         && exists(/databases/$(database)/documents/trainees/$(tid)/members/$(request.auth.uid));
     }
-    /* الرابط المتفعّل. ولو الكابتن قفل المتدرب على أجهزته (devicesOnly)،
-       يبقى الجهاز اللي الكابتن ضافه بنفسه في trainees/{tid}/devices بس هو اللي يعدي.
-       الجهاز ميقدرش يضيف نفسه: الكتابة في devices للكابتن وحده. */
+    /* الرابط المتفعّل، ومربوط بجهاز واحد (قرار 2 يناير 2027):
+       أول جهاز يفتح الرابط بيسجّل نفسه في linkAccess/claim، وأي جهاز تاني مش بيعرف
+       يقرا ملف المتدرب خالص (وزنه، سجلاته، بياناته) — حتى لو معاه اللينك.
+       الكابتن بيفك الربط من تطبيقه وقت ما يحب، والجهاز اللي الكابتن ضافه بنفسه في
+       devices بيفضل مسموح دايمًا. الجهاز ميقدرش يضيف نفسه: الكتابة في devices للكابتن وحده. */
     function hasApprovedLink(tid) {
       let st = get(/databases/$(database)/documents/trainees/$(tid)/linkAccess/status);
       return isTrainee()
         && exists(/databases/$(database)/documents/trainees/$(tid)/linkAccess/status)
         && st.data.enabled == true
-        && (st.data.get('devicesOnly', false) != true
-            || exists(/databases/$(database)/documents/trainees/$(tid)/devices/$(request.auth.uid)));
+        && (exists(/databases/$(database)/documents/trainees/$(tid)/devices/$(request.auth.uid))
+            || (exists(/databases/$(database)/documents/trainees/$(tid)/linkAccess/claim)
+                && get(/databases/$(database)/documents/trainees/$(tid)/linkAccess/claim).data.uid == request.auth.uid)
+            || (!exists(/databases/$(database)/documents/trainees/$(tid)/linkAccess/claim)
+                && st.data.get('devicesOnly', false) != true));
     }
     function canAccess(tid) { return isCoach() || ((isMember(tid) || hasApprovedLink(tid)) && subOpen(tid)); }
 
@@ -233,11 +238,22 @@ service cloud.firestore {
                       .hasOnly(['profile', 'updatedAt'])
                     && validTrialProfile(request.resource.data.profile))))));
 
-      // يُسمح للمتدرب المسجّل مجهولًا بفحص حالة الرابط فقط؛ الموافقة تفعّل الرابط على كل الأجهزة.
+      // المتدرب المجهول يقرا حالة الرابط، ويقدر يسجّل نفسه «صاحب الرابط» مرة واحدة بس
+      // (create بس، ولو مفيش claim). أي تعديل أو مسح للـclaim للكابتن وحده.
       match /linkAccess/{accessId} {
-        allow get: if isCoach() || (isTrainee() && accessId == 'status');
+        allow get: if isCoach() || (isTrainee() && (accessId == 'status' || accessId == 'claim'));
         allow list: if false;
-        allow create, update, delete: if isCoach();
+        allow create: if isCoach()
+          || (accessId == 'claim'
+            && isTrainee()
+            && !exists(/databases/$(database)/documents/trainees/$(tid)/linkAccess/claim)
+            && exists(/databases/$(database)/documents/trainees/$(tid)/linkAccess/status)
+            && get(/databases/$(database)/documents/trainees/$(tid)/linkAccess/status).data.enabled == true
+            && request.resource.data.keys().hasOnly(['uid', 'at'])
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.uid is string
+            && request.resource.data.at is number);
+        allow update, delete: if isCoach();
       }
 
       // الأجهزة المسموحة للرابط: الكابتن وحده يضيف أو يشيل جهاز.
