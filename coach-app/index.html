@@ -1447,13 +1447,13 @@ async function backupNow(manual){
     let keep=[],drop=[],dropNote='';
     if(window.CSHBkPolicy){
       const pl=window.CSHBkPolicy.plan(cur,{gen,parts:parts.length,at,counts},counts);
-      keep=pl.keep.map(x=>({gen:x.gen,parts:x.parts,at:x.at,counts:x.counts,pinned:!!x.pinned}));
+      keep=pl.keep.map(x=>({gen:x.gen,parts:x.parts,at:x.at,counts:x.counts,pinned:!!x.pinned,z:x.z,salt:x.salt||'',iv:x.iv||'',auto:x.auto===true}));
       drop=pl.drop;dropNote=pl.note||'';
     }else{
       const cand=(Array.isArray(cur&&cur.keep)?cur.keep:[]).slice();
       if(cur&&cur.gen&&cur.gen!==gen)cand.push({gen:cur.gen,parts:Number(cur.parts)||0,at:Number(cur.updatedAt)||0});
       for(const k of cand){if(!k||!k.gen||k.gen===gen)continue;if(keep.some(x=>x.gen===k.gen)||drop.some(x=>x.gen===k.gen))continue;
-        (at-Number(k.at||0)<BK_KEEP?keep:drop).push({gen:k.gen,parts:Number(k.parts)||0,at:Number(k.at)||0})}
+        (at-Number(k.at||0)<BK_KEEP?keep:drop).push({gen:k.gen,parts:Number(k.parts)||0,at:Number(k.at)||0,z:k.z,salt:k.salt||'',iv:k.iv||'',auto:k.auto===true})}
     }
     await setDoc(mref,{v:1,gen,parts:parts.length,z:sealed.z,salt:sealed.salt,iv:sealed.iv,updatedAt:at,device:devId(),size:sealed.data.length,auto:!!useAuto,counts,dropNote,keep});
     /* بنحاول عدد الأجزاء + 3: أجزاء ناقصة أو مسجّلة غلط في النسخ القديمة بتتمسح كمان، والحذف لمستند مش موجود مش مشكلة */
@@ -1469,15 +1469,20 @@ async function backupNow(manual){
     throw e;
   }
 }
-async function restoreCloud(pass){
+async function restoreCloud(pass,gen){
   const {doc,getDoc}=S.api,ms=await getDoc(doc(S.db,BK,'meta'));
   if(!ms.exists())throw new Error('مفيش نسخة سحابية على الحساب ده');
-  const m=ms.data(),auto=m.auto===true;
+  const m=ms.data();
+  /* النسخة المطلوبة: الحالية، أو واحدة من القايمة المحفوظة بمفاتيحها هي */
+  const e=(gen&&String(gen)!==String(m.gen))?((Array.isArray(m.keep)?m.keep:[]).find(x=>x&&String(x.gen)===String(gen))||null):m;
+  if(!e)throw new Error('النسخة دي مش موجودة في القايمة');
+  const auto=(e.auto!==undefined?e.auto===true:m.auto===true);
   if(auto){if(!S.user)throw new Error('سجّل دخول الكابتن الأول');pass=autoKey(S.user.uid)}
   else if(!pass)throw new Error('اكتب كلمة سر النسخة');
+  if(!e.salt||!e.iv)throw new Error('النسخة دي قديمة ومفاتيح فك تشفيرها مش محفوظة — مش قابلة للاسترجاع');
   let b='';
-  for(let i=0;i<m.parts;i++){const p=await getDoc(doc(S.db,BK,'p_'+m.gen+'_'+i));if(!p.exists())throw new Error('النسخة السحابية ناقصة — جرّب تاني');b+=p.data().d}
-  let txt;try{txt=await unseal(m,b,pass)}catch(e){throw new Error('كلمة سر النسخة غلط (أو النسخة تالفة)')}
+  for(let i=0;i<e.parts;i++){const p=await getDoc(doc(S.db,BK,'p_'+e.gen+'_'+i));if(!p.exists())throw new Error('النسخة السحابية ناقصة — جرّب تاني');b+=p.data().d}
+  let txt;try{txt=await unseal(e,b,pass)}catch(err){throw new Error('كلمة سر النسخة غلط (أو النسخة تالفة)')}
   const d=(JSON.parse(txt)||{}).data||{},keys=Object.keys(d).filter(isBkKey);
   if(!keys.length)throw new Error('النسخة فاضية');
   const snap={};keys.forEach(k=>{snap[k]=LS.getItem(k)});
@@ -1491,7 +1496,7 @@ async function restoreCloud(pass){
     keys.forEach(k=>{try{if(snap[k]===null)LS.removeItem(k);else LS.setItem(k,snap[k])}catch(_){}});
     throw new Error('المساحة على الجهاز مش كفاية — بياناتك الحالية ما اتغيرتش');
   }
-  try{if(!auto)LS.setItem(BK_PASS,pass);LS.setItem(BK_AT,String(m.updatedAt));LS.removeItem(BK_SIG)}catch(e){}
+  try{if(!auto)LS.setItem(BK_PASS,pass);LS.setItem(BK_AT,String(e.updatedAt||e.at||Date.now()));LS.removeItem(BK_SIG)}catch(e){}
   S.bkConflict=null;S.links=jget(LINK_KEY,{});
   try{await syncLinks();for(const c of jget('csh_clients_v1',[])){if(S.links[c.id]){try{await pull(c.id)}catch(e){console.error(e)}}}}catch(e){console.error(e)}
   const n=k=>Array.isArray(d[k])?d[k].length:0;
@@ -1987,8 +1992,9 @@ function bkExtraHtml(){
   const cnt=c=>c?((Number(c.clients)||0)+' متدرب • '+(Number(c.programs)||0)+' خطة'):'—';
   h+=`<details class="ol-cm" data-cm="bk-all"><summary>كل النسخ (${rows.length})</summary>`
     +'<div class="ol-s" style="margin:0 0 5px;font-weight:700">آخر 7 + نسخة لكل شهر</div>'
-    +rows.map(r=>'<div class="ol-s" style="display:flex;gap:8px;justify-content:space-between;margin:2px 0;font-size:12px">'
-      +'<span>'+esc(fmtT(r.at))+'</span><span>'+cnt(r.counts)+'</span><span>'+(r.current?'<b>الأحدث</b> ':'')+(r.pinned?'📌 مثبتة ':'')+(r.monthly?'🗓 شهري':'')+'</span></div>').join('')
+    +rows.map(r=>'<div class="ol-s" style="display:flex;gap:8px;justify-content:space-between;align-items:center;margin:2px 0;font-size:12px">'
+      +'<span>'+esc(fmtT(r.at))+'</span><span>'+cnt(r.counts)+'</span><span>'+(r.current?'<b>الأحدث</b> ':'')+(r.pinned?'📌 مثبتة ':'')+(r.monthly?'🗓 شهري':'')+'</span>'
+      +(!r.current?'<button class="ol-b ol-g" data-a="bk_restore_gen" data-gen="'+esc(r.gen)+'" style="padding:4px 9px;font-size:11px;margin:0">استرجاع</button>':'')+'</div>').join('')
     +'</details>';
   return h;
 }
@@ -2163,6 +2169,14 @@ document.addEventListener('click',async e=>{
     if(!autoOn&&!pass){S.msg='اكتب كلمة سر النسخة';return render()}
     if(!confirm('هيتبدّل محتوى التطبيق على الجهاز ده بالنسخة السحابية'+(mt?' (بتاريخ '+fmtT(mt.updatedAt)+')':'')+'. متأكد؟'))return;
     await act(()=>restoreCloud(pass),r=>`اتسترجع ${r.clients} متدرب و${r.programs} برنامج و${r.payments} دفعة — التطبيق هيتحدث دلوقتي`);
+    if(/اتسترجع/.test(S.msg))setTimeout(()=>location.reload(),2500);
+    return;
+  }
+  if(a==='bk_restore_gen'){
+    const gen=b.dataset.gen;
+    const pass=(($('olBkPw')||{}).value||'')||LS.getItem(BK_PASS)||'';
+    if(!confirm('هيتبدّل محتوى التطبيق على الجهاز ده بالنسخة السحابية دي. متأكد؟'))return;
+    await act(()=>restoreCloud(pass,gen),r=>`اتسترجع ${r.clients} متدرب و${r.programs} برنامج و${r.payments} دفعة — التطبيق هيتحدث دلوقتي`);
     if(/اتسترجع/.test(S.msg))setTimeout(()=>location.reload(),2500);
     return;
   }

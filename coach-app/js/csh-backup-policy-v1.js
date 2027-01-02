@@ -62,12 +62,18 @@
 
   function norm(e) {
     if (!e || !e.gen) return null;
+    /* z/salt/iv/auto بتاعة كل نسخة بقت بتتحفظ معاها، عشان أي نسخة تبقى قابلة
+       للاسترجاع لوحدها — قبل كده كان بيتحفظ بتاع النسخة الأخيرة بس */
     return {
       gen: String(e.gen),
       parts: Number(e.parts) || 0,
       at: Number(e.at || e.updatedAt || 0) || 0,
       counts: (e.counts && typeof e.counts === 'object') ? e.counts : null,
-      pinned: !!e.pinned
+      pinned: !!e.pinned,
+      z: (e.z === 0 || e.z === 1) ? e.z : undefined,
+      salt: e.salt || '',
+      iv: e.iv || '',
+      auto: e.auto === true
     };
   }
 
@@ -102,7 +108,8 @@
     var prev = (prevMeta && Array.isArray(prevMeta.keep)) ? prevMeta.keep.slice() : [];
     if (prevMeta && prevMeta.gen) {
       prev.push({ gen: prevMeta.gen, parts: prevMeta.parts, at: prevMeta.updatedAt,
-        counts: prevMeta.counts, pinned: !!a.dropped || false });
+        counts: prevMeta.counts, pinned: !!a.dropped || false,
+        z: prevMeta.z, salt: prevMeta.salt, iv: prevMeta.iv, auto: prevMeta.auto === true });
     }
     var r = retain(prev, newEntry);
     var keepOlder = r.keep.filter(function (e) { return e.gen !== String(newEntry && newEntry.gen) });
