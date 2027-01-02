@@ -120,17 +120,19 @@ function askRender(){
   if(document.getElementById(ASK_ID))return;
   var host=document.getElementById('chHome')||home;
   var box=document.createElement('div');box.id=ASK_ID;
+  /* ألوان الشريط من متغيرات التطبيق نفسها: فاتح في الفاتح وغامق في الغامق */
   box.style.cssText='display:flex;align-items:center;gap:10px;margin:10px 0 12px;padding:10px 12px;border-radius:14px;'
-    +'border:1px solid #d4b48a;background:#f7ead2;color:#3b2108;font:600 12.5px/1.55 Cairo,system-ui,Tahoma,sans-serif';
+    +'border:1px solid var(--line,#d4b48a);background:var(--panel2,#f7ead2);color:var(--txt,#3b2108);'
+    +'font:600 12.5px/1.55 Cairo,system-ui,Tahoma,sans-serif';
   var denied=Notification.permission==='denied';
-  box.innerHTML='<span style="flex:0 0 auto;display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#d7ad6229;color:#8a5a12">'+BELL+'</span>'
+  box.innerHTML='<span style="flex:0 0 auto;display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#d7ad6229;color:var(--gold2,#8a5a12)">'+BELL+'</span>'
     +'<span style="flex:1 1 auto;min-width:0"><b style="display:block;font:800 13px Cairo,system-ui">إشعار الطلبات</b>'
-    +'<small style="display:block;color:#6b4a27;font-weight:600">'+(denied
+    +'<small style="display:block;color:var(--muted,#6b4a27);font-weight:600">'+(denied
         ? 'الإشعارات مرفوضة من المتصفح — من إعدادات الموقع اختار «الإشعارات» ثم «سماح».'
         : 'فعّلها عشان يوصلك صوت وإشعار أول ما طلب جديد يوصل، حتى والتطبيق مقفول.')+'</small></span>'
     +(denied
-      ? '<button type="button" id="cshAlertAskClose" style="flex:0 0 auto;border:1px solid #b99a66;background:transparent;color:#5b3518;border-radius:10px;padding:7px 10px;font:800 12px Cairo,system-ui;cursor:pointer">تمام</button>'
-      : '<button type="button" id="cshAlertAskGo" style="flex:0 0 auto;border:0;background:linear-gradient(135deg,#f0cc87,#d7ad62);color:#211600;border-radius:10px;padding:8px 12px;font:800 12.5px Cairo,system-ui;cursor:pointer;white-space:nowrap">تفعيل</button>');
+      ? '<button type="button" id="cshAlertAskClose" style="flex:0 0 auto;border:1px solid var(--line,#b99a66);background:transparent;color:var(--txt,#5b3518);border-radius:10px;padding:7px 10px;font:800 12px Cairo,system-ui;cursor:pointer">تمام</button>'
+      : '<button type="button" id="cshAlertAskGo" style="flex:0 0 auto;border:0;background:linear-gradient(135deg,var(--gold2,#f0cc87),var(--gold,#d7ad62));color:#211600;border-radius:10px;padding:8px 12px;font:800 12.5px Cairo,system-ui;cursor:pointer;white-space:nowrap">تفعيل</button>');
   host.insertBefore(box,host.firstChild);
   var go=document.getElementById('cshAlertAskGo');
   if(go)go.onclick=async function(){
