@@ -67,23 +67,30 @@ function sysNotify(title,body,tag,url){
 
 /* ===== شريط التنبيه جوه التطبيق ===== */
 var bar=null,barTimer=0;
+function isLight(){try{return document.documentElement.getAttribute('data-theme')==='light'}catch(e){return false}}
+function barStyle(){
+  var base='position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:100002;'
+    +'display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:16px;'
+    +'font:700 13px/1.6 Cairo,system-ui,Tahoma,sans-serif;cursor:pointer;';
+  /* الوضع الفاتح فاتح بالكامل — مفيش أي عنصر غامق فيه */
+  return base+(isLight()
+    ? 'border:1px solid #c9a878;background:#f7ead2;color:#3b2108;box-shadow:0 12px 30px #5c3a1826;'
+    : 'border:1px solid #d7ad62;background:#2a1f0e;color:#f7e3b5;box-shadow:0 12px 30px #0007;');
+}
 function barShow(title,sub,url,count){
   if(!bar){
     bar=document.createElement('div');
     bar.id='cshAlertBar';
     bar.setAttribute('role','alert');
-    bar.style.cssText='position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:100002;'
-      +'display:none;align-items:center;gap:10px;padding:11px 13px;border-radius:16px;'
-      +'border:1px solid #d7ad62;background:#2a1f0e;color:#f7e3b5;box-shadow:0 12px 30px #0007;'
-      +'font:700 13px/1.6 Cairo,system-ui,Tahoma,sans-serif;cursor:pointer';
     document.body.appendChild(bar);
   }
-  bar.innerHTML='<span style="flex:0 0 auto;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#d7ad6226;color:#f0cc87">'
+  bar.style.cssText=barStyle();
+  var light=isLight();
+  bar.innerHTML='<span style="flex:0 0 auto;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:'+(light?'#d7ad6229':'#d7ad6226')+';color:'+(light?'#8a5a12':'#f0cc87')+'">'
     +'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>'
     +'</span><span style="flex:1 1 auto;min-width:0"><b style="display:block">'+esc(title)+'</b>'
-    +'<small style="display:block;font-weight:600;color:#e6cf9f">'+esc(sub)+'</small></span>'
+    +'<small style="display:block;font-weight:600;color:'+(light?'#6b4a27':'#e6cf9f')+'">'+esc(sub)+'</small></span>'
     +(count>1?'<span style="flex:0 0 auto;background:#d7ad62;color:#241a06;border-radius:99px;padding:1px 9px;font-weight:900">'+count+'</span>':'');
-  bar.style.display='flex';
   bar.onclick=function(){try{if(url)location.href=url}catch(e){}};
   clearTimeout(barTimer);
   barTimer=setTimeout(function(){try{bar.style.display='none'}catch(e){}},12000);
@@ -93,13 +100,23 @@ function barShow(title,sub,url,count){
 function snoozed(){
   try{return Date.now()-Number(localStorage.getItem(SNOOZE_KEY)||0)<12*3600*1000}catch(e){return false}
 }
-function askHide(){var e=document.getElementById(ASK_ID);if(e)e.remove()}
+function askHide(){
+  var e=document.getElementById(ASK_ID);if(e)e.remove();
+  /* كارت الإشعارات القديم بيرجع لحالته العادية */
+  var oc=document.getElementById('cshNotifyCard');if(oc)oc.style.display='';
+}
+/* مفيش سبب يبقى فيه تنبيهين لنفس الحاجة: الشريط الجديد بياخد مكان الكارت القديم */
+function hideOldCard(){
+  var oc=document.getElementById('cshNotifyCard');
+  if(oc&&oc.style.display!=='none')oc.style.display='none';
+}
 var BELL='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
 function askRender(){
   if(!('Notification' in window)||!window.CSHNotify||!window.CSHNotify.isSupported||!window.CSHNotify.isSupported()){askHide();return}
   if(Notification.permission==='granted'){askHide();return}
   if(snoozed()){askHide();return}
   var home=document.getElementById('page-home');if(!home){setTimeout(askRender,1500);return}
+  hideOldCard();
   if(document.getElementById(ASK_ID))return;
   var host=document.getElementById('chHome')||home;
   var box=document.createElement('div');box.id=ASK_ID;
