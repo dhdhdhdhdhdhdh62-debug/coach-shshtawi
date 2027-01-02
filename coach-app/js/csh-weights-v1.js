@@ -490,7 +490,25 @@ function ensureCss(){
   (document.head||document.documentElement).appendChild(st);
 }
 
+/* ترحيل أسماء السجلات القديمة للإنجليزي (مرة واحدة): رقم التمرين → الاسم العربي من الخريطة المدمجة.
+   المزامنة بتعملها كمان، ودي شبكة أمان عشان تتنفذ أول ما يفتح الصفحة حتى لو النت مقفول. */
+function migrateNames(){
+  try{
+    if(!window.CSH_ARNAME)return 0;
+    var logs=jget('csh_logs_v1',[]);
+    if(!Array.isArray(logs)||!logs.length)return 0;
+    var n=0;
+    logs.forEach(function(l){
+      if(!l||!l.exerciseId)return;
+      var ar=window.CSH_ARNAME[String(l.exerciseId)];
+      if(ar&&l.exercise!==ar){ l.exercise=ar; n++; }
+    });
+    if(n){ try{ localStorage.setItem('csh_logs_v1',JSON.stringify(logs)); }catch(e){} }
+    return n;
+  }catch(e){ return 0; }
+}
 function boot(){
+  try{ if(migrateNames())LASTSIG=''; }catch(e){}
   try{ build(); }catch(e){ try{console.error('[cshw]',e)}catch(_){} }
   /* لو الصفحة اتطلبت قبل ما الملف يوصل (التحميل المتأخر)، نعرضها بعد البناء */
   try{ if(window.__cshCurPage===PAGE){ var sec=$('page-'+PAGE); if(sec&&sec.classList.contains('hidden')&&typeof window.go==='function') window.go(PAGE); } }catch(e){}
